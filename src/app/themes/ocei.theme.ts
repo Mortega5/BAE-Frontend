@@ -1,4 +1,3 @@
-import { DashboardPaths } from '../pages/dashboard/dashboard.paths';
 import { NavHeaderLink, NavLink, ThemeConfig } from './theme.interfaces';
 
 // Define navigation links for the theme
@@ -9,17 +8,12 @@ const oceiHeaderLinks: NavLink[] = [
     isRouterLink: true
   },
   {
-    label: 'WORKSPACE._dashboard',
-    url: DashboardPaths.root(),
-    isRouterLink: true,
-    requiresLogin: true
-  },
-  {
     label: 'HEADER._browse',
     id: 'searchDropdown', // ID para el toggle de Flowbite
     children: [
       { label: 'HEADER._services', url: '/search', isRouterLink: true },
       { label: 'HEADER._catalogs', url: '/catalogues', isRouterLink: true },
+      { label: 'HEADER._blueprints', url: '/search/urn:ngsi-ld:product-offering:bd1bb611-0b9e-4e79-ba25-abf1240039e1', isRouterLink: true }
     ]
   }
 ];
@@ -49,5 +43,6 @@ export const OCEI_THEME_CONFIG: ThemeConfig = {
   },
   dashboard: {
     showFeaturedOfferings: true,
+    showPlatformBenefits: false,
   }
 };
