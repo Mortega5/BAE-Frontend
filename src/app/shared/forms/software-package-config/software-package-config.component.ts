@@ -6,6 +6,7 @@ import { SOFTWARE_CONFIG_COLUMNS, SOFTWARE_CONFIG_FIELDS } from 'src/app/models/
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 import { SchemaFormGroup } from '../../json-schema/schema-form-group';
+import { SchemaChoice } from '../../json-schema/schema-version';
 import { PackageDeploymentComponent } from '../package-deployment/package-deployment';
 
 /** What the resource specification of a software asks for, in one step: its package deployment (required) and, in a closed
@@ -20,7 +21,8 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
   imports: [TranslateModule, PackageDeploymentComponent, DynamicFormComponent],
   template: `
     <div class="flex flex-col gap-5">
-      <app-package-deployment [initialValue]="deploymentInitialValue" (formReady)="onDeploymentFormReady($event)" />
+      <app-package-deployment [initialValue]="deploymentInitialValue" [schemaLocation]="schemaLocation"
+        (formReady)="onDeploymentFormReady($event)" (readOnly)="readOnly.emit($event)" />
       @if (configFields.length) {
         <div class="w-full border border-line rounded-lg bg-surface">
           <h3>
@@ -51,10 +53,15 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
 export class SoftwarePackageConfigComponent {
   /** The deployment to start from, shaped like the form's own value. It keeps what was typed when the step is left and opened again. */
   @Input() deploymentInitialValue?: any;
+  /** The `@schemaLocation` the existing deployment was stored with. */
+  @Input() schemaLocation?: string;
   /** The form of the configuration, kept by the host so that it survives leaving the step. */
   @Input() configForm: FormGroup = buildSoftwareConfigForm();
   /** Both forms, once the deployment one exists. */
   @Output() formsReady = new EventEmitter<{ deployment: SchemaFormGroup; configuration: FormGroup }>();
+
+  /** The stored deployment cannot be edited and has to be kept as it is. */
+  @Output() readOnly = new EventEmitter<SchemaChoice>();
 
   readonly configFields: FormField[] = SOFTWARE_CONFIG_FIELDS;
   readonly configColumns = SOFTWARE_CONFIG_COLUMNS;
