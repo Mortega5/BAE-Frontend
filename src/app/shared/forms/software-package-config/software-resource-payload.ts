@@ -1,29 +1,32 @@
+import { deploymentProfile } from 'src/app/models/deployment-profiles';
 import { SoftwareDeploymentDefinition } from 'src/app/models/software.model';
 import { environment } from 'src/environments/environment';
 
 /** The kind of artifact a deployment definition describes, which the proxy keeps next to it. */
 export function artifactTypeOf(deployment: SoftwareDeploymentDefinition): string | undefined {
-  switch (deployment.type) {
-    case 'helm':
-      return 'HelmChart';
-    case 'docker':
-      return deployment.properties?.composeFile ? 'DockerCompose' : 'DockerImage';
-  }
+  return deploymentProfile(deployment)?.artifactType(deployment);
 }
 
-/** The "Package Deployment" characteristics of a software resource specification: the deployment definition and its artifact type.
- * They go under `resourceCharacteristic` (not the spec's own `resourceSpecCharacteristic`): the proxy moves them onto the software
- * support package resource it makes together with the specification. */
+/** The "Package Deployment" characteristics of a software resource specification: the deployment definition, its artifact type and
+ * the environment it needs. They go under `resourceCharacteristic` (not the spec's own `resourceSpecCharacteristic`): the proxy moves
+ * them onto the software support package resource it makes together with the specification. */
 export function deploymentCharacteristics(deployment: SoftwareDeploymentDefinition): any[] {
-  return [
+  const chars: any[] = [
     {
       name: 'deploymentDefinition',
-      valueType: 'deployment',
+      valueType: 'DeploymentDefinition',
       value: deployment,
       '@schemaLocation': environment.DEPLOYMENT_SCHEMA_LOCATION,
     },
-    { name: 'artifactType', valueType: 'string', value: artifactTypeOf(deployment) },
   ];
+  const profile = deploymentProfile(deployment);
+  if (profile) {
+    chars.push(
+      { name: 'artifactType', valueType: 'string', value: profile.artifactType(deployment) },
+      { name: 'requiredEnvironmentType', valueType: 'string', value: profile.requiredEnvironmentType },
+    );
+  }
+  return chars;
 }
 
 /** What the resource specification of a software takes besides the name and description: its package deployment, the

@@ -2188,7 +2188,11 @@
     "_ph_docker_image": "Docker image to deploy, with its registry",
     "_ph_image_tag": "Tag of the image to deploy",
     "_ph_compose_file": "Docker Compose definition, in YAML",
-    "_ph_env_file": "Environment variables, one NAME=value per line"
+    "_ph_env_file": "Environment variables, one NAME=value per line",
+    "_type_opennebula": "OpenNebula",
+    "_opennebula_properties": "OpenNebula Properties",
+    "_enforced_opennebula_values": "Enforced values",
+    "_enforced_opennebula_values_hint": "Fields of this backend that no order can change, e.g. templateId: 237. An order that sets one of them to another value is rejected."
   },
   "UPDATE_SERV_SPEC": {
     "_not_found": "This service specification could not be found.",
@@ -4580,5 +4584,20 @@
     "_view_as": "View the overview as",
     "_view_as_seller": "Seller",
     "_view_as_buyer": "Buyer"
+  },
+  "SCHEMA_FORM": {
+    "_none": "—",
+    "_loading": "Loading the form…",
+    "_load_error": "The form could not be loaded because its schema is unreachable:",
+    "_retry": "Retry",
+    "_error_pattern": "The value does not have the expected format.",
+    "_error_min": "The value is below the minimum.",
+    "_error_max": "The value is above the maximum.",
+    "_error_minlength": "The value is too short.",
+    "_error_maxlength": "The value is too long.",
+    "_error_integer": "Enter a whole number.",
+    "_error_uri": "Enter a full URL, e.g. https://example.com.",
+    "_error_yaml": "This is not valid YAML.",
+    "_error_json": "This is not valid JSON."
   }
 }

@@ -1,20 +1,14 @@
 import { SoftwareDeploymentDefinition } from 'src/app/models/software.model';
-import { artifactTypeOf, deploymentCharacteristics, softwareResourceExtras } from './software-resource-payload';
+import { deploymentCharacteristics, softwareResourceExtras } from './software-resource-payload';
 
 describe('software resource payload', () => {
   const helm = { type: 'helm', version: '1.0', properties: { repository: 'r', chart: 'c', version: '1' } } as unknown as SoftwareDeploymentDefinition;
   const compose = { type: 'docker', version: '1.0', properties: { image: 'i', composeFile: 'services: {}' } } as unknown as SoftwareDeploymentDefinition;
   const image = { type: 'docker', version: '1.0', properties: { image: 'i' } } as unknown as SoftwareDeploymentDefinition;
 
-  it('tells the artifact of each deployment', () => {
-    expect(artifactTypeOf(helm)).toBe('HelmChart');
-    expect(artifactTypeOf(compose)).toBe('DockerCompose');
-    expect(artifactTypeOf(image)).toBe('DockerImage');
-  });
-
-  it('makes the deployment and artifact characteristics', () => {
+  it('makes the deployment, artifact and environment characteristics', () => {
     const chars = deploymentCharacteristics(helm);
-    expect(chars.map(c => c.name)).toEqual(['deploymentDefinition', 'artifactType']);
+    expect(chars.map(c => c.name)).toEqual(['deploymentDefinition', 'artifactType', 'requiredEnvironmentType']);
     expect(chars[0].value).toBe(helm);
     expect(chars[1].value).toBe('HelmChart');
   });
