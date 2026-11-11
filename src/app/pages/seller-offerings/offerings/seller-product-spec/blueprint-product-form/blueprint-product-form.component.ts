@@ -17,6 +17,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import type { CreateProductSpecComponent } from '../create-product-spec/create-product-spec.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { yamlValidator } from 'src/app/validators/validators';
+import { SchemaIssuePipe } from 'src/app/shared/json-schema/schema-issue.pipe';
 import { LoadedSchema, SchemaRegistryService, SchemaValidationError } from 'src/app/shared/json-schema/schema-registry.service';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
@@ -63,7 +64,7 @@ const ON_FAILURE_OPTIONS = [
 @Component({
   selector: 'app-blueprint-product-form',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
+  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent, SchemaIssuePipe],
   templateUrl: './blueprint-product-form.component.html',
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {
