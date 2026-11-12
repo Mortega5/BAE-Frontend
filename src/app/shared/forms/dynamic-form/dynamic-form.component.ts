@@ -1,28 +1,29 @@
-import { OptionCardsComponent } from '../option-cards/option-cards.component';
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
-import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
+import { TranslateModule } from '@ngx-translate/core';
+import { AttachmentFormField, BubbleSelectFormField, CodeFormField, FormField, HelpTooltip, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
+import { ExpandableTextComponent } from 'src/app/shared/expandable-text/expandable-text.component';
 import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
-import { AttachmentFormField, HelpTooltip, BubbleSelectFormField, CodeFormField, FormField, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
-import { environment } from 'src/environments/environment';
-import { AttachmentUploadComponent } from '../attachment-upload/attachment-upload.component';
-import { MarkdownTextareaComponent } from '../markdown-textarea/markdown-textarea.component';
-import { MultiValueInputComponent } from '../multi-value-input/multi-value-input.component';
-import { PhoneNumberInputComponent } from '../phone-number-input/phone-number-input.component';
-import { RangeValueInputComponent } from '../range-value-input/range-value-input.component';
-import { UnitValueInputComponent } from '../unit-value-input/unit-value-input.component';
-import { StatusFieldComponent } from '../../status-field/status-field.component';
-import { TableInputComponent } from '../table-input/table-input.component';
-import { PaginatedTableComponent } from '../paginated-table/paginated-table.component';
-import { CodeEditorComponent } from '../code-editor/code-editor.component';
-import { OdrlPolicyInputComponent } from '../odrl-policy-input/odrl-policy-input.component';
 import { MultipleSelectComponent } from 'src/app/shared/multiple-select/multiple-select.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
+import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
+import { environment } from 'src/environments/environment';
+import { StatusFieldComponent } from '../../status-field/status-field.component';
+import { AttachmentUploadComponent } from '../attachment-upload/attachment-upload.component';
+import { CodeEditorComponent } from '../code-editor/code-editor.component';
+import { MarkdownTextareaComponent } from '../markdown-textarea/markdown-textarea.component';
+import { MultiValueInputComponent } from '../multi-value-input/multi-value-input.component';
+import { OdrlPolicyInputComponent } from '../odrl-policy-input/odrl-policy-input.component';
+import { OptionCardsComponent } from '../option-cards/option-cards.component';
+import { PaginatedTableComponent } from '../paginated-table/paginated-table.component';
+import { PhoneNumberInputComponent } from '../phone-number-input/phone-number-input.component';
+import { RangeValueInputComponent } from '../range-value-input/range-value-input.component';
+import { TableInputComponent } from '../table-input/table-input.component';
+import { UnitValueInputComponent } from '../unit-value-input/unit-value-input.component';
 
 /** Written out in full, not built as `col-span-${n}`: Tailwind only generates classes it finds
  * literally in the source, so an interpolated one that is never spelled elsewhere (e.g. col-span-4)
@@ -38,7 +39,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
   selector: 'app-dynamic-form',
   templateUrl: './dynamic-form.component.html',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent, ExpandableTextComponent],
 })
 export class DynamicFormComponent {
   @Input() fields: FormField[] = [];

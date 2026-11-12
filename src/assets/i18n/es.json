@@ -3473,7 +3473,9 @@
       "_add_link": "Añadir enlace",
       "_add_emoji": "Añadir emoji",
       "_publish_post": "Publicar entrada"
-    }
+    },
+    "_show_more": "Ver más",
+    "_show_less": "Ver menos"
   },
   "ORGANIZATION_PROFILE_NOTICE": {
     "_title": "Datos de la organización incompletos",

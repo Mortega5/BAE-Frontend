@@ -240,7 +240,7 @@
     }
 
     @if (field.hint) {
-    <p class="mt-1 text-xs text-content-muted">{{ field.hint | translate: field.hintParams }}</p>
+    <p class="mt-1 text-xs text-content-muted"><app-expandable-text [text]="field.hint | translate: field.hintParams" /></p>
     }
 
     <!-- These draw their error themselves, in the foot of their editor -->
