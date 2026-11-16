@@ -18,6 +18,7 @@ import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { components } from 'src/app/models/product-catalog';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 type Catalog_Update = components['schemas']['Catalog_Update'];
 
@@ -141,8 +142,9 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
     return this.unsavedChangesModal?.confirm(() => this.updateCatalog()) ?? true;
   }
 
-  goBack() {
-    this.router.navigate([SellerOfferingsPaths.catalogues.list()]);
+  /** Back to the list, on the tab of the status of what was changed, when it is known. */
+  goBack(status?: string) {
+    this.router.navigate([SellerOfferingsPaths.catalogues.list()], { queryParams: lifecycleTabParams(status) });
   }
 
   statusBadgeVariant(status: string): BadgeStatus {
@@ -173,7 +175,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_CATALOG._update_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.cat?.lifecycleStatus);
       },
       error: error => {
         console.error('There was an error while updating the catalog!', error);
@@ -206,7 +208,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_CATALOG._delete_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.cat?.lifecycleStatus);
       },
       error: error => {
         console.error('There was an error while deleting the catalog!', error);

@@ -686,7 +686,8 @@ describe('OfferComponent', () => {
       component.saveOfferInfo();
 
       expect(postSpy).toHaveBeenCalledWith(jasmine.objectContaining({ name: 'Offer name', version: '1.0.0' }), 'cat-1');
-      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()]);
+      // The list opens on the tab of what was just made, so that a draft is in sight
+      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()], { queryParams: { status: 'Active' } });
       expect(component.loading).toBeFalse();
     });
 
@@ -963,7 +964,15 @@ describe('OfferComponent', () => {
 
       component.goBack();
 
-      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()]);
+      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()], { queryParams: undefined });
+    });
+
+    it('should open the list on the tab of a status', () => {
+      const navigateSpy = spyOn(router, 'navigate');
+
+      component.goBack('Launched');
+
+      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()], { queryParams: { status: 'Launched' } });
     });
   });
 
@@ -1301,7 +1310,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()]);
+      expect(navigateSpy).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()], { queryParams: { status: component.offer.lifecycleStatus } });
       expect(component.loading).toBeFalse();
     });
 

@@ -159,7 +159,7 @@ describe('CreateProductSpecComponent', () => {
 
   it('goBack should navigate to the product specs list', () => {
     component.goBack();
-    expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.productSpecs.list()]);
+    expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.productSpecs.list()], { queryParams: undefined });
   });
 
   it('onStepChanged should update currentStepId and rebuild the characteristic editor items', () => {
@@ -573,7 +573,7 @@ describe('CreateProductSpecComponent', () => {
 
       component.embedded = false;
       component.goBack();
-      expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.datasets.list()]);
+      expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.datasets.list()], { queryParams: undefined });
     });
 
     it('is only active when the flag is on and the dataset template is chosen', () => {

@@ -22,6 +22,7 @@ import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.direct
 
 import { components } from 'src/app/models/product-catalog';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 type Catalog_Create = components['schemas']['Catalog_Create'];
 
@@ -124,12 +125,13 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
     }) ?? true;
   }
 
-  goBack() {
+  /** Back to the list, on the tab of the status of what was made, when it is known. */
+  goBack(status?: string) {
     if (this.embedded) {
       this.cancelled.emit();
       return;
     }
-    this.router.navigate([SellerOfferingsPaths.catalogues.list()]);
+    this.router.navigate([SellerOfferingsPaths.catalogues.list()], { queryParams: lifecycleTabParams(status) });
   }
 
   setCatalogData() {
@@ -173,7 +175,7 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
           this.created.emit(created);
         } else {
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(lifecycleStatus);
         }
       },
       error: error => {

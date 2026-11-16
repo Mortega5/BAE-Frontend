@@ -63,6 +63,7 @@ const BASE_TEMPLATE_OPTIONS = [
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 @Component({
   animations: [reveal],
   selector: 'update-product-spec',
@@ -923,9 +924,10 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     });
   }
 
-  goBack() {
+  /** Back to the list, on the tab of the status of what was changed, when it is known. */
+  goBack(status?: string) {
     const fromDatasets = environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true;
-    this.router.navigate([fromDatasets ? SellerOfferingsPaths.datasets.list() : SellerOfferingsPaths.productSpecs.list()]);
+    this.router.navigate([fromDatasets ? SellerOfferingsPaths.datasets.list() : SellerOfferingsPaths.productSpecs.list()], { queryParams: lifecycleTabParams(status) });
   }
 
   toggleBundleCheck() {
@@ -1473,7 +1475,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         this.loading = false;
         this.notificationService.showSuccess('CREATE_PROD_SPEC._update_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.prod?.lifecycleStatus);
       },
       error: error => {
         console.error('There was an error while updating!', error);
@@ -1504,7 +1506,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_PROD_SPEC._delete_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.prod?.lifecycleStatus);
       },
       error: error => {
         console.error('There was an error while deleting the product specification!', error);

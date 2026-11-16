@@ -23,6 +23,7 @@ import { ApiServiceService } from "../../../services/product-service.service";
 import { UsageSpecGeneralInfoComponent } from './usage-spec-general-info/usage-spec-general-info.component';
 import { UsageSpecMetricsComponent } from './usage-spec-metrics/usage-spec-metrics.component';
 import { UsageSpecSummaryComponent } from './usage-spec-summary/usage-spec-summary.component';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 /** At least one metric, and no two with the same name (usage prices reference a metric by its name). */
 function metricsValidator(control: AbstractControl): ValidationErrors | null {
@@ -256,7 +257,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
         console.log(data)
         this.notificationService.showSuccess('USAGE_SPECS._create_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(lifecycleStatus);
       },
       error: error => {
         console.error('There was an error while creating the usageSpec!', error);
@@ -289,7 +290,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
       console.log('✅ Usage Spec updated successfully');
       this.notificationService.showSuccess('USAGE_SPECS._update_success');
       this.leaveAllowed = true;
-      this.goBack();
+      this.goBack(this.usageSpec?.lifecycleStatus);
     } catch (error: any) {
       console.error('❌ Error updating Usage Spec:', error);
       this.notificationService.showError('USAGE_SPECS._update_error', { details: error?.error?.error || error?.error?.message || error?.message });
@@ -332,6 +333,8 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   private changeLifecycleStatus(lifecycleStatus: string, successKey: string, errorKey: string, leave: boolean): void {
     this.actionLoading = true;
+    // The list is opened on the tab the spec was in, also when it is the one it leaves (deleting it)
+    const previousStatus = this.usageSpec.lifecycleStatus;
     this.usageSpecService.updateUsageSpec({ lifecycleStatus }, this.usageSpec.id).subscribe({
       next: () => {
         this.actionLoading = false;
@@ -339,7 +342,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
         this.notificationService.showSuccess(successKey);
         if (leave) {
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(previousStatus);
         }
       },
       error: error => {
@@ -349,8 +352,9 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     });
   }
 
-  goBack() {
-    this.router.navigate([SellerOfferingsPaths.usageSpecs.list()]);
+  /** Back to the list, on the tab of the status of what was made or changed, when it is known. */
+  goBack(status?: string) {
+    this.router.navigate([SellerOfferingsPaths.usageSpecs.list()], { queryParams: lifecycleTabParams(status) });
   }
 
 }

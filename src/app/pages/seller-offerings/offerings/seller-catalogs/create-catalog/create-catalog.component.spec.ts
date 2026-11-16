@@ -51,7 +51,7 @@ describe('CreateCatalogComponent', () => {
 
     component.goBack();
 
-    expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.catalogues.list()]);
+    expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.catalogues.list()], { queryParams: undefined });
   });
 
   it('onSubmitCatalog should populate catalogToCreate from the current form (no step change needed, since the wizard has a single step)', () => {

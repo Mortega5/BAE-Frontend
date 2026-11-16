@@ -55,6 +55,7 @@ import { BlueprintProductFormComponent, BlueprintProductFormValue } from '../blu
 import { buildBundleProductColumns } from '../bundle-product-columns';
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
 type ProductSpecification_Create = components["schemas"]["ProductSpecification_Create"];
@@ -686,12 +687,13 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return !this.loading && this.generalForm.valid && (!this.generalForm.value.dspCompatible || this.dspConfigForm.valid);
   }
 
-  goBack() {
+  /** Back to the list, on the tab of the status of what was made, when it is known. */
+  goBack(status?: string) {
     if (this.embedded) {
       this.cancelled.emit();
       return;
     }
-    this.router.navigate([this.datasetOnly ? SellerOfferingsPaths.datasets.list() : SellerOfferingsPaths.productSpecs.list()]);
+    this.router.navigate([this.datasetOnly ? SellerOfferingsPaths.datasets.list() : SellerOfferingsPaths.productSpecs.list()], { queryParams: lifecycleTabParams(status) });
   }
 
   toggleBundleCheck() {
@@ -1197,7 +1199,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
           this.created.emit(data);
         } else {
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(lifecycleStatus);
         }
       },
       error: error => {

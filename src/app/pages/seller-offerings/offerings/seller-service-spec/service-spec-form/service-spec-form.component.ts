@@ -36,6 +36,7 @@ import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step
 
 import { components } from 'src/app/models/service-catalog';
 import { environment } from 'src/environments/environment';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 type ServiceSpecification_Create = components['schemas']['ServiceSpecification_Create'];
 type ServiceSpecification_Update = components['schemas']['ServiceSpecification_Update'];
@@ -341,12 +342,13 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     return !this.loading && this.generalForm.valid;
   }
 
-  goBack(): void {
+  /** Back to the list, on the tab of the status of what was made, when it is known. */
+  goBack(status?: string): void {
     if (this.embedded) {
       this.cancelled.emit();
       return;
     }
-    this.router.navigate([SellerOfferingsPaths.serviceSpecs.list()]);
+    this.router.navigate([SellerOfferingsPaths.serviceSpecs.list()], { queryParams: lifecycleTabParams(status) });
   }
 
   private buildCharacteristicItems(): CharacteristicItem[] {
@@ -405,7 +407,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
           this.loading = false;
           this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(this.serv?.lifecycleStatus);
         },
         error: e => this.handleError(e),
       });
@@ -433,7 +435,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
           this.created.emit(event.body);
         } else {
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack('Launched');
         }
       },
       error: e => this.handleDatasetError(e),
@@ -453,7 +455,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         this.loading = false;
         this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.serv?.lifecycleStatus);
       },
       error: e => this.handleDatasetError(e),
     });
@@ -487,7 +489,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
           this.created.emit(created);
         } else {
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(lifecycleStatus);
         }
       },
       error: e => this.handleError(e),
@@ -532,7 +534,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_SERV_SPEC._delete_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.serv?.lifecycleStatus);
       },
       error: (error: any) => {
         console.error('There was an error while deleting the service specification!', error);

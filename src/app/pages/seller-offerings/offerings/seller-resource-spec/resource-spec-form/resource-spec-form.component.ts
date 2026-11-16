@@ -36,6 +36,7 @@ import { environment } from 'src/environments/environment';
 import { buildResourceConfigUpdate, buildResourceConfiguration } from '../../../../../models/formFields/software-resource-fields';
 import { SoftwareCharacteristic, SoftwareDeploymentDefinition, SoftwareSpecification } from '../../../../../models/software.model';
 import { CharValueType } from '../../../../../shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 type ResourceSpecification_Create = components['schemas']['ResourceSpecification_Create'];
 type ResourceSpecification_Update = components['schemas']['ResourceSpecification_Update'];
@@ -386,12 +387,13 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       && (this.templateConfigFields.length === 0 || this.templateConfigForm.valid);
   }
 
-  goBack(): void {
+  /** Back to the list, on the tab of the status of what was made or changed, when it is known. */
+  goBack(status?: string): void {
     if (this.embedded) {
       this.cancelled.emit();
       return;
     }
-    this.router.navigate([SellerOfferingsPaths.resourceSpecs.list()]);
+    this.router.navigate([SellerOfferingsPaths.resourceSpecs.list()], { queryParams: lifecycleTabParams(status) });
   }
 
   private buildCharacteristicItems(): CharacteristicItem[] {
@@ -545,7 +547,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
             this.loading = false;
             this.notificationService.showSuccess('CREATE_RES_SPEC._update_success');
             this.leaveAllowed = true;
-            this.goBack();
+            this.goBack(this.res?.lifecycleStatus);
           },
           error: e => this.handleError(e),
         });
@@ -566,7 +568,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.created.emit(dataset);
       } else {
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack('Launched');
       }
     });
   }
@@ -592,7 +594,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
           this.loading = false;
           this.notificationService.showSuccess('CREATE_RES_SPEC._update_success');
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(this.res?.lifecycleStatus);
         },
         error: e => this.handleError(e),
       });
@@ -648,7 +650,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
             this.created.emit(created);
           } else {
             this.leaveAllowed = true;
-            this.goBack();
+            this.goBack(lifecycleStatus);
           }
         },
         error: e => this.handleError(e),
@@ -693,7 +695,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
           this.loading = false;
           this.notificationService.showSuccess('UPDATE_RES_SPEC._delete_success');
           this.leaveAllowed = true;
-          this.goBack();
+          this.goBack(this.res?.lifecycleStatus);
         },
         error: err => {
           this.loading = false;
@@ -707,7 +709,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_RES_SPEC._delete_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.res?.lifecycleStatus);
       },
       error: (error: any) => {
         console.error('There was an error while deleting the resource specification!', error);

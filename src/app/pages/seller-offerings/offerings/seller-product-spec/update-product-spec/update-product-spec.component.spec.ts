@@ -184,7 +184,7 @@ describe('UpdateProductSpecComponent', () => {
 
   it('goBack should navigate to the product specs list', () => {
     component.goBack();
-    expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.productSpecs.list()]);
+    expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.productSpecs.list()], { queryParams: undefined });
   });
 
   describe('canAdvance', () => {

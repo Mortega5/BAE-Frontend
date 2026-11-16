@@ -1,4 +1,4 @@
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { expandLifecycleStatusFilter } from 'src/app/shared/badge/badge.component';
 
 /** The lifecycle states a list is split into: a draft is `Active`, a published item `Launched`, and a deleted one
@@ -28,4 +28,11 @@ export class LifecycleTabState {
     this.active = tab;
     this.router.navigate([], { relativeTo: this.route, queryParams: { status: tab }, replaceUrl: true });
   }
+}
+
+/** The query that opens a list on the tab of a lifecycle status, so that what was just made (a draft, say) is in sight:
+ * `router.navigate([list], { queryParams: lifecycleTabParams(status) })`. Nothing for a status without a tab. */
+export function lifecycleTabParams(status?: string | null): Params | undefined {
+  const tab = status === 'Obsolete' ? 'Retired' : status;
+  return tab && LIFECYCLE_TAB_IDS.includes(tab) ? { status: tab } : undefined;
 }

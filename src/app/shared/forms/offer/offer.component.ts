@@ -61,6 +61,7 @@ const DISCOUNT_PRICE_TYPE = 'discount';
 
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { previewPricesFromPlans } from './offer-preview.util';
+import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 @Component({
   animations: [reveal],
   selector: 'app-offer-form',
@@ -1548,7 +1549,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
         this.loading = false;
         this.notificationService.showSuccess(this.formType === 'create' ? 'CREATE_OFFER._create_success' : 'UPDATE_OFFER._update_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(offer.lifecycleStatus ?? this.offer?.lifecycleStatus);
       },
       error: (error) => {
         console.error('Error during offer save/update:', error);
@@ -1573,11 +1574,13 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     return !this.loading && this.canSubmit;
   }
 
-  /** Back to the section the offer is in: the one of datasets when it was opened from there, even to edit an existing offer. */
-  goBack() {
+  /** Back to the section the offer is in: the one of datasets when it was opened from there, even to edit an existing offer.
+   * The list opens on the tab of the status of the offer that was made or changed, when it is known. */
+  goBack(status?: string) {
     const inDatasets = this.dataset || (environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true);
     const inApis = this.apiOffer || (environment.API_ACCESS_ENABLED && this.route.snapshot.data['api'] === true);
-    this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : SellerOfferingsPaths.offers.list()]);
+    this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : SellerOfferingsPaths.offers.list()],
+      { queryParams: lifecycleTabParams(status) });
   }
 
   statusBadgeVariant(status: string): BadgeStatus {
@@ -1609,7 +1612,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_OFFER._delete_success');
         this.leaveAllowed = true;
-        this.goBack();
+        this.goBack(this.offer?.lifecycleStatus);
       },
       error: (error: any) => {
         console.error('There was an error while deleting the offer!', error);
@@ -1935,7 +1938,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       this.loading = false;
       this.notificationService.showSuccess('UPDATE_OFFER._update_success');
       this.leaveAllowed = true;
-      this.goBack();
+      this.goBack(this.offer?.lifecycleStatus);
     } catch (error: any) {
       console.error('❌ Error updating offer:', error);
       this.loading = false;

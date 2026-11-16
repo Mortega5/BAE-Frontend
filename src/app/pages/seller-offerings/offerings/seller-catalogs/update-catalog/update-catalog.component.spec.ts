@@ -51,7 +51,7 @@ describe('UpdateCatalogComponent', () => {
 
     component.goBack();
 
-    expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.catalogues.list()]);
+    expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.catalogues.list()], { queryParams: undefined });
   });
 
   it('updateCatalog should refresh catalogToUpdate from the current form before submitting (no step change needed, since the wizard has a single step)', () => {
