@@ -10,8 +10,12 @@
       {{ 'OFFERINGS._add_new_serv' | translate }}
     </app-button>
   </div>
-  <app-filtered-paginated-table data-cy="servSpecTable" [columns]="servSpecColumns" [fetchPage]="fetchServSpecs"
-    [filters]="servSpecFilters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-tabs [activeTab]="activeTab" (activeTabChange)="onTabChange($event)" [fullWidth]="true">
+    <ng-template appTab="OFFERINGS._active" tabId="Active" dataCy="servSpecDraftTab"></ng-template>
+    <ng-template appTab="OFFERINGS._launched" tabId="Launched" dataCy="servSpecPublishedTab"></ng-template>
+    <ng-template appTab="OFFERINGS._retired" tabId="Retired" dataCy="servSpecDeletedTab"></ng-template>
+    <app-filtered-paginated-table data-cy="servSpecTable" [columns]="servSpecColumns" [fetchPage]="fetchServSpecs"
+      [clickable]="true" (rowClick)="goToUpdate($event.id)" [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-tabs>
 </app-card>

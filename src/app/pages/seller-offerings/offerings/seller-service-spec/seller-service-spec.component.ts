@@ -1,11 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
-import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
+import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -33,28 +31,20 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   servSpecColumns: TableColumn<any>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
-  servSpecFilters: FormField[] = [
-    {
-      name: 'status',
-      label: 'OFFERINGS._filter_state',
-      type: 'select',
-      icon: faSwatchbook,
-      multiple: true,
-      defaultValue: ['Active', 'Launched'],
-      options: [
-        { value: 'Active', label: 'OFFERINGS._active' },
-        { value: 'Launched', label: 'OFFERINGS._launched' },
-        { value: 'Retired', label: 'OFFERINGS._retired' },
-      ],
-    },
-  ];
+  /** One tab per lifecycle state. 'Retired' also matches the legacy 'Obsolete' (see expandLifecycleStatusFilter). */
+  private readonly tabIds = ['Active', 'Launched', 'Retired'];
+  activeTab = this.tabIds[0];
 
   constructor(
     private servSpecService: ServiceSpecServiceService,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
+    const requested = this.route.snapshot.queryParamMap.get('status');
+    if (requested && this.tabIds.includes(requested)) this.activeTab = requested;
+
     this.servSpecColumns = [
       {
         header: 'OFFERINGS._name',
@@ -98,6 +88,13 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /** The tab lives in the URL, so coming back from an edit lands on the same tab. */
+  onTabChange(tabId: string) {
+    this.activeTab = tabId;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: tabId }, replaceUrl: true });
+    this.paginatedTable?.refresh(true);
+  }
+
   goToCreate() {
     this.router.navigate([SellerOfferingsPaths.serviceSpecs.new()])
   }
@@ -134,8 +131,8 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
     initFlowbite();
   }
 
-  fetchServSpecs = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
-    const status = expandLifecycleStatusFilter((filters['status'] ?? []) as string[]);
+  fetchServSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+    const status = expandLifecycleStatusFilter([this.activeTab]);
     return this.servSpecService.getServiceSpecByUserPaged(params, this.filter, status, this.partyId);
   }
 

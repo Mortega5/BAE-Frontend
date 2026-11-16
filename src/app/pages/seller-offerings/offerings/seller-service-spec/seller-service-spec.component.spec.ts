@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { Router } from '@angular/router';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { SellerServiceSpecComponent } from './seller-service-spec.component';
 
 describe('SellerServiceSpecComponent', () => {
@@ -51,5 +52,39 @@ describe('SellerServiceSpecComponent', () => {
     expect(component.hasLongWord('short text', 20)).toBeFalse();
     expect(component.hasLongWord('averyveryverylongword', 10)).toBeTrue();
     expect(component.hasLongWord(undefined, 10)).toBeFalse();
+  });
+
+  it('starts on the draft tab', () => {
+    expect(component.activeTab).toBe('Active');
+  });
+
+  it('lists the specs of the active tab only, Deleted including the legacy Obsolete', async () => {
+    const service = TestBed.inject(ServiceSpecServiceService);
+    const spy = spyOn(service, 'getServiceSpecByUserPaged').and.resolveTo({ items: [], total: 0 });
+    component.partyId = 'party-1';
+    const params = { offset: 0, limit: 10 } as any;
+
+    await component.fetchServSpecs(params);
+    expect(spy.calls.mostRecent().args[2]).toEqual(['Active']);
+
+    component.activeTab = 'Launched';
+    await component.fetchServSpecs(params);
+    expect(spy.calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.activeTab = 'Retired';
+    await component.fetchServSpecs(params);
+    expect(spy.calls.mostRecent().args[2]).toEqual(['Retired', 'Obsolete']);
+  });
+
+  it('keeps the tab in the URL and reloads the table from the first page when it changes', () => {
+    spyOn(router, 'navigate');
+    const refresh = jasmine.createSpy('refresh');
+    (component as any).paginatedTable = { refresh };
+
+    component.onTabChange('Launched');
+
+    expect(component.activeTab).toBe('Launched');
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { status: 'Launched' }, replaceUrl: true }));
+    expect(refresh).toHaveBeenCalledWith(true);
   });
 });
