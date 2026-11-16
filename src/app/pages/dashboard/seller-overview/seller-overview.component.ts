@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { API_PRODUCT_MARKER } from 'src/app/models/api-access.model';
+import { productKindOf } from 'src/app/models/offer-kind.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -15,7 +15,6 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../seller-offerings/seller-offerings.paths';
 
-type ProductKind = 'product' | 'dataset' | 'api';
 
 interface CreateShortcut {
   label: string;
@@ -82,27 +81,15 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
       : aux.organizations?.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
   }
 
-  /** The latest offers the user touched, each told apart as a product, a dataset or an API from its product spec. */
+  /** The latest offers the user touched, each told apart as a product, a dataset or an API from its offerKind. */
   fetchLatestProducts = async (params: PageRequest): Promise<PageResult<any>> => {
     params.orderBy = 'lastUpdate';
     params.orderDirection = 'desc';
     const status = expandLifecycleStatusFilter(['Active', 'Launched', 'Retired']);
     const page = await this.api.getProductOfferByOwnerPaged(params, undefined, status, this.partyId, undefined);
-    const items = await Promise.all(page.items.map(async offer => ({ ...offer, kind: await this.kindOf(offer) })));
+    const items = page.items.map(offer => ({ ...offer, kind: productKindOf(offer) }));
     return { items, total: page.total };
   };
-
-  private async kindOf(offer: any): Promise<ProductKind> {
-    try {
-      const spec = await this.api.getProductSpecification(offer.productSpecification?.id);
-      const characteristics: any[] = spec?.productSpecCharacteristic ?? [];
-      if (characteristics.some(c => c.name === API_PRODUCT_MARKER)) return 'api';
-      if (characteristics.some(c => c.valueType === 'dataset')) return 'dataset';
-    } catch {
-      // The row is still worth showing, as a plain product
-    }
-    return 'product';
-  }
 
   iconOf(name: string) {
     return findButtonIcon(name);

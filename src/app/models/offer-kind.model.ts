@@ -10,3 +10,10 @@ export const OFFER_KIND_API: OfferKind = 'api';
 export function offerKindLabelKey(kind: OfferKind): string {
   return `WORKSPACE._type_${kind}`;
 }
+
+/** What an offer is for a list that tells them apart: its offerKind, or a plain product when it has none. */
+export type ProductKind = OfferKind | 'product';
+
+export function productKindOf(offer: any): ProductKind {
+  return offer?.offerKind === OFFER_KIND_DATASET || offer?.offerKind === OFFER_KIND_API ? offer.offerKind : 'product';
+}
