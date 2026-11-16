@@ -9,10 +9,10 @@ import { TabsComponent } from './tabs.component';
   standalone: true,
   imports: [TabsComponent, TabDirective],
   template: `
-    <app-tabs [(activeTab)]="active">
+    <app-tabs [(activeTab)]="active" [variant]="variant">
       <ng-template appTab="First" tabId="first" dataCy="firstTab"><p class="body">first body</p></ng-template>
       <ng-template appTab="Second" tabId="second" [tabHidden]="hideSecond"><p class="body">second body</p></ng-template>
-      <ng-template appTab="Third" tabId="third"></ng-template>
+      <ng-template appTab="Third" tabId="third" [tabCount]="thirdCount"></ng-template>
       <p class="shared">shared body</p>
     </app-tabs>
   `,
@@ -20,6 +20,8 @@ import { TabsComponent } from './tabs.component';
 class HostComponent {
   active?: string;
   hideSecond = false;
+  variant: 'pill' | 'underline' = 'pill';
+  thirdCount: number | null | undefined = 7;
 }
 
 describe('TabsComponent', () => {
@@ -73,5 +75,32 @@ describe('TabsComponent', () => {
 
   it('sets data-cy on the tab button', () => {
     expect(tabButtons()[0].getAttribute('data-cy')).toBe('firstTab');
+  });
+
+  it('uses the pill style by default', () => {
+    expect(fixture.nativeElement.querySelector('.tabs-track')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.tabs-indicator--pill')).not.toBeNull();
+  });
+
+  it('can go back to the underline style', () => {
+    host.variant = 'underline';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.tabs-track')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.tabs-indicator--pill')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.tabs-indicator')?.classList).toContain('h-0.5');
+  });
+
+  it('shows a count badge on the tabs that have one, including a zero', () => {
+    expect(tabButtons()[2].textContent).toContain('7');
+    expect(tabButtons()[0].textContent?.trim()).toBe('First');
+
+    host.thirdCount = 0;
+    fixture.detectChanges();
+    expect(tabButtons()[2].textContent).toContain('0');
+
+    host.thirdCount = undefined;
+    fixture.detectChanges();
+    expect(tabButtons()[2].textContent?.trim()).toBe('Third');
   });
 });

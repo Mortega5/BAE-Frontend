@@ -5,7 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { TabDirective } from './tab.directive';
 
-/** Shared underlined tab strip, consolidating the hand-rolled "As customer / As provider"
+/** Shared tab strip (a muted track with a raised active pill, or the classic underline), consolidating the hand-rolled "As customer / As provider"
  * tabs duplicated across product-orders and quotes. Tabs are declared as
  * `<ng-template appTab>` children; the active one's template is rendered below the strip,
  * followed by anything projected directly (a body shared by every tab). */
@@ -22,6 +22,9 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
   @Output() activeTabChange = new EventEmitter<string>();
   /** Stretches the tabs to share the full width of the strip. */
   @Input() fullWidth = false;
+  /** 'pill' (default): tabs on a muted track, the active one raised with a shadow. 'underline': the classic
+   * strip with a line under the active tab. */
+  @Input() variant: 'pill' | 'underline' = 'pill';
 
   @ContentChildren(TabDirective) tabs!: QueryList<TabDirective>;
   @ViewChild('strip') private strip?: ElementRef<HTMLElement>;
@@ -50,7 +53,7 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
     this.resizeObserver?.disconnect();
   }
 
-  /** Puts the indicator under the active tab. Written straight to the element: it is a presentation detail, and
+  /** Puts the indicator (the raised pill) behind the active tab. Written straight to the element: it is a presentation detail, and
    * binding it would change a value after the view was checked. */
   private placeIndicator(): void {
     const indicator = this.indicator?.nativeElement;
@@ -59,16 +62,26 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
     if (!indicator || !button) return;
     // The button's box inside the strip, whatever row it wrapped to; the strip is the positioned parent
     const x = button.parentElement!.offsetLeft;
-    const y = button.parentElement!.offsetTop + button.offsetHeight - indicator.offsetHeight;
+    // The pill covers the whole tab; the underline sits on the strip's bottom edge, with the height its class gives it
+    const pill = this.isPill;
+    const y = pill
+      ? button.parentElement!.offsetTop
+      : button.parentElement!.offsetTop + button.offsetHeight - indicator.offsetHeight;
     const width = button.offsetWidth;
-    const placement = `${x}|${y}|${width}`;
+    const height = pill ? button.offsetHeight : 0;
+    const placement = `${pill}|${x}|${y}|${width}|${height}`;
     if (placement === this.lastPlacement) return;
     const first = this.lastPlacement === '';
     this.lastPlacement = placement;
     indicator.style.width = `${width}px`;
+    indicator.style.height = pill ? `${height}px` : '';
     indicator.style.transform = `translate(${x}px, ${y}px)`;
     // The first position is set without a transition, then it is turned on
     if (first) requestAnimationFrame(() => indicator.classList.add('is-placed'));
+  }
+
+  get isPill(): boolean {
+    return this.variant === 'pill';
   }
 
   get visibleTabs(): TabDirective[] {

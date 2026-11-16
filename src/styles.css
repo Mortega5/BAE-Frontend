@@ -79,6 +79,10 @@ body {
   /* hints, meta lines, secondary icons */
   --theme-surface-muted: rgb(243 244 246);
   /* gray-100: chips, hovered rows, soft wells */
+  /* app-tabs: a muted track holding the tabs, and the raised pill that marks the active one */
+  --tabs-track-bg: var(--theme-surface-muted);
+  --tabs-active-bg: var(--card-bg);
+  --tabs-active-shadow: 0 2px 6px rgb(0 0 0 / 18%), 0 1px 2px rgb(0 0 0 / 12%);
   --theme-skeleton: rgb(229 231 235);
   /* gray-200: loading placeholders, empty tracks */
   --theme-overlay: rgb(0 0 0 / 40%);
@@ -313,6 +317,10 @@ body.theme-bae {
   /* gray-300 */
   --theme-text-muted: var(--form-hint-text);
   --theme-surface-muted: color-mix(in srgb, var(--card-bg), white 6%);
+  /* Dark: the track sinks below the card and the active pill is lighter, so it still reads as raised */
+  --tabs-track-bg: color-mix(in srgb, var(--card-bg), black 25%);
+  --tabs-active-bg: color-mix(in srgb, var(--card-bg), white 10%);
+  --tabs-active-shadow: 0 2px 6px rgb(0 0 0 / 45%), 0 1px 2px rgb(0 0 0 / 35%);
   --theme-skeleton: rgb(55 65 81);
   /* gray-700 */
   --theme-overlay: rgb(0 0 0 / 60%);

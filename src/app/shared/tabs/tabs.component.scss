@@ -1,4 +1,12 @@
+.tabs-track {
+  background: var(--tabs-track-bg);
+}
+
 .tabs-indicator {
+  &--pill {
+    background: var(--tabs-active-bg);
+    box-shadow: var(--tabs-active-shadow);
+  }
   // Hidden until the first position is set, so it does not slide in from the corner
   opacity: 0;
   will-change: transform, width;

@@ -17,6 +17,8 @@ export class TabDirective {
   /** Hides the tab (e.g. a role the session doesn't have) without removing the template. */
   @Input() tabHidden = false;
   @Input() dataCy?: string;
+  /** Number shown in a small badge after the label (e.g. how many results the tab holds). Hidden when unset. */
+  @Input() tabCount?: number | null;
 
   constructor(public templateRef: TemplateRef<void>) {}
 }

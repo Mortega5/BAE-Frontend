@@ -1,26 +1,32 @@
-<div class="border-b border-line mb-2">
-  <ul #strip role="tablist" class="relative flex flex-wrap -mb-px text-sm font-medium text-center">
+<div [ngClass]="isPill ? 'mb-3' : 'border-b border-line mb-2'">
+  <ul #strip role="tablist" class="relative flex flex-wrap text-sm font-medium text-center"
+    [ngClass]="isPill ? 'tabs-track gap-1 p-1 rounded-lg' : '-mb-px'">
     @for (tab of visibleTabs; track tab.tabId) {
-    <li role="presentation" [ngClass]="fullWidth ? 'flex-1' : 'me-2'">
+    <li role="presentation" [ngClass]="fullWidth ? 'flex-1' : (isPill ? '' : 'me-2')">
       <button #tabButton type="button" role="tab" [attr.aria-selected]="tab === currentTab" [attr.data-cy]="tab.dataCy"
         (click)="select(tab)" [class.w-full]="fullWidth"
-        class="inline-flex items-center justify-center p-4 border-b-2 border-transparent rounded-t-lg"
-        [ngClass]="tab === currentTab
-          ? 'text-primary-100 dark:text-primary-50'
-          : 'text-content-muted hover:text-content-secondary hover:border-line-input'">
+        class="inline-flex items-center justify-center"
+        [ngClass]="[
+          isPill ? 'relative z-10 px-4 py-2.5 rounded-md' : 'p-4 border-b-2 border-transparent rounded-t-lg',
+          tab === currentTab
+            ? (isPill ? 'font-semibold text-primary-100 dark:text-primary-50' : 'text-primary-100 dark:text-primary-50')
+            : (isPill ? 'text-content-muted hover:text-content-secondary' : 'text-content-muted hover:text-content-secondary hover:border-line-input')
+        ]">
         @if (iconFor(tab); as icon) {
         <fa-icon [icon]="icon" class="me-2" />
         }
         {{ tab.appTab | translate }}
+        @if (tab.tabCount != null) {
+        <span class="ms-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-surface-inset px-1.5 text-xs font-semibold text-content">{{ tab.tabCount }}</span>
+        }
       </button>
     </li>
     }
-    <!-- Slides under the active tab; moved from the code, not bound, so it can animate between tabs -->
-    <span #indicator aria-hidden="true"
-      class="tabs-indicator absolute left-0 top-0 h-0.5 w-0 bg-primary-100 dark:bg-primary-50"></span>
+    <!-- Slides to the active tab (the raised pill, or the line under it); moved from the code, not bound, so it can animate between tabs -->
+    <span #indicator aria-hidden="true" class="tabs-indicator absolute left-0 top-0 w-0"
+      [ngClass]="isPill ? 'tabs-indicator--pill rounded-md' : 'h-0.5 bg-primary-100 dark:bg-primary-50'"></span>
   </ul>
 </div>
-
 @if (currentTab; as tab) {
 <ng-container [ngTemplateOutlet]="tab.templateRef" />
 }
