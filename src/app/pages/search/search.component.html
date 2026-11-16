@@ -96,21 +96,10 @@
         <app-card class="block rounded-xl overflow-hidden">
           <div appCardHeader>
             @if (showOfferTabs) {
-            <div role="tablist" class="-mb-4 flex border-b border-line">
-              @for (tab of offerTabs; track tab.value) {
-              <button type="button" role="tab" [attr.aria-selected]="offerTab === tab.value"
-                [attr.data-cy]="tab.value === 'private' ? 'privateOffersTab' : 'publicOffersTab'"
-                (click)="selectOfferTab(tab.value)"
-                [ngClass]="offerTab === tab.value
-                  ? 'border-link text-link'
-                  : 'border-transparent text-content-muted hover:text-content'"
-                class="-mb-px flex flex-1 items-center justify-center gap-[10px] border-b-2 pb-[16px] text-[16px] font-semibold leading-[24px] transition-colors">
-                {{ tab.label | translate }}
-                <span class="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-surface-inset px-1.5 text-[12px] font-semibold">{{
-                  tab.value === 'public' ? publicTotal : privateTotal }}</span>
-              </button>
-              }
-            </div>
+            <app-tabs [activeTab]="offerTab" (activeTabChange)="selectOfferTab($any($event))" [fullWidth]="true">
+              <ng-template appTab="DASHBOARD._public_catalog" tabId="public" dataCy="publicOffersTab" [tabCount]="publicTotal"></ng-template>
+              <ng-template appTab="ORGANIZATION._private_offers" tabId="private" dataCy="privateOffersTab" [tabCount]="privateTotal"></ng-template>
+            </app-tabs>
             } @else {
             <h2 class="text-[18px] font-semibold text-content">{{ 'DASHBOARD._public_catalog' |
               translate }}</h2>

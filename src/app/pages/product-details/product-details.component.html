@@ -111,28 +111,14 @@
     </div>
 
     <div id="tabs-container" class="pt-2 shadow-[0_4px_8px_-4px_rgba(11,18,32,0.08)]">
-      <div
-        class="flex items-center justify-between rounded-[16px] bg-secondary-50 dark:bg-secondary-300 p-1.5 overflow-hidden">
-        <div class="relative flex w-full gap-1.5">
-          <div class="absolute inset-y-0 z-0 rounded-[12px] bg-primary-100 transition-all duration-300 ease-out"
-            [style.left]="tabIndicatorStyle.left" [style.width]="tabIndicatorStyle.width"></div>
-          <button #tabButton (click)="setActiveTab('overview')" [ngClass]="tabClass('overview')"
-            class="relative z-10 flex-1 py-2.5 px-4 text-[15px] leading-[22px] tracking-[0.5px] text-center rounded-[12px] transition-colors duration-200 ease-out">
-            {{ 'PRODUCT_DETAILS._tab_overview' | translate }}
-          </button>
-          <button #tabButton (click)="setActiveTab('features')" [ngClass]="tabClass('features')"
-            class="relative z-10 flex-1 py-2.5 px-4 text-[15px] leading-[22px] tracking-[0.5px] text-center rounded-[12px] transition-colors duration-200 ease-out">
-            {{ 'PRODUCT_DETAILS._tab_features' | translate }}
-          </button>
-          <button #tabButton (click)="setActiveTab('pricing')" [ngClass]="tabClass('pricing')"
-            class="relative z-10 flex-1 py-2.5 px-4 text-[15px] leading-[22px] tracking-[0.5px] text-center rounded-[12px] transition-colors duration-200 ease-out">
-            {{ 'PRODUCT_DETAILS._tab_pricing' | translate }}
-          </button>
-          <button #tabButton (click)="setActiveTab('compliance')" [ngClass]="tabClass('compliance')"
-            class="relative z-10 flex-1 py-2.5 px-4 text-[15px] leading-[22px] tracking-[0.5px] text-center rounded-[12px] transition-colors duration-200 ease-out">
-            {{ 'PRODUCT_DETAILS._tab_compliance' | translate }}
-          </button>
-        </div>
+      <div class="flex items-center justify-between gap-3">
+        <app-tabs class="block min-w-0 flex-1 [&>div:first-child]:mb-0" [activeTab]="activeTab"
+          (activeTabChange)="setActiveTab($event)" [fullWidth]="true">
+          <ng-template appTab="PRODUCT_DETAILS._tab_overview" tabId="overview"></ng-template>
+          <ng-template appTab="PRODUCT_DETAILS._tab_features" tabId="features"></ng-template>
+          <ng-template appTab="PRODUCT_DETAILS._tab_pricing" tabId="pricing"></ng-template>
+          <ng-template appTab="PRODUCT_DETAILS._tab_compliance" tabId="compliance"></ng-template>
+        </app-tabs>
         @if(check_logged){
         @if (!isCustom()) {
         <app-button data-cy="openAddToCartDrawer" type="button" (click)="openDrawer()"

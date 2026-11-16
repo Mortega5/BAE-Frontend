@@ -2,7 +2,7 @@ import { ApiDefinition } from 'src/app/models/api-access.model';
 import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { DATASET_URL_CHARACTERISTIC } from 'src/app/services/dataset.service';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
 import { initFlowbite } from 'flowbite';
@@ -40,7 +40,7 @@ interface UsageMetricCard {
   templateUrl: './product-details.component.html',
   styleUrl: './product-details.component.css'
 })
-export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewInit {
+export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   /** When set, the page renders this offer directly instead of fetching by route id —
    * used to preview an in-progress offer from the seller wizard before it's saved. */
@@ -182,13 +182,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewInit
   productAlreadyInCart: boolean = false;
   activeTab: string = 'overview';
 
-  /** The 4 tab buttons, queried so the sliding indicator below can measure the
-   * active one's actual offsetLeft/offsetWidth — computed in JS rather than pure
-   * CSS since the gap between flex-1 buttons makes percentage math not line up
-   * with each button's real edges. */
-  @ViewChildren('tabButton') private tabButtonEls!: QueryList<ElementRef<HTMLButtonElement>>;
-  private readonly TAB_ORDER = ['overview', 'features', 'pricing', 'compliance'];
-  tabIndicatorStyle: { left: string; width: string } = { left: '0px', width: '0px' };
 
   protected readonly faScaleBalanced = faScaleBalanced;
   protected readonly faArrowProgress = faArrowProgress;
@@ -394,7 +387,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.pageLoading = false;
     this.cdr.detectChanges();
-    setTimeout(() => this.updateTabIndicator());
   }
 
   /** Preview mode: render the offer being built in the seller wizard directly, with no
@@ -415,7 +407,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.pageLoading = false;
     this.cdr.detectChanges();
-    setTimeout(() => this.updateTabIndicator());
   }
 
   /** Derives prodChars/additionalCerts/complianceProf/selfAtt from this.prodSpec.
@@ -1173,39 +1164,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewInit
     this.activeTab = 'overview';
   }
 
-  ngAfterViewInit(): void {
-    // Buttons aren't in the DOM yet on the first pass (pageLoading gates the whole
-    // template) — the real placement happens once pageLoading flips, see the
-    // setTimeout after it in ngOnInit/applyPreviewOffer.
-    this.updateTabIndicator();
-  }
-
   setActiveTab(tab: string): void {
     this.activeTab = tab;
-    // Let the click's own change detection pass render first, then measure.
-    setTimeout(() => this.updateTabIndicator());
-  }
-
-  @HostListener('window:resize')
-  updateTabIndicator(): void {
-    const buttons = this.tabButtonEls?.toArray();
-    if (!buttons || buttons.length === 0) {
-      return;
-    }
-    const activeButton = buttons[this.TAB_ORDER.indexOf(this.activeTab)]?.nativeElement;
-    if (!activeButton) {
-      return;
-    }
-    this.tabIndicatorStyle = {
-      left: `${activeButton.offsetLeft}px`,
-      width: `${activeButton.offsetWidth}px`,
-    };
-  }
-
-  tabClass(name: string): string {
-    return this.activeTab === name
-      ? 'text-on-primary font-semibold'
-      : 'pd-body-text font-medium hover:bg-primary-100/10 hover:text-primary-100 dark:hover:bg-primary-50/10 dark:hover:text-primary-50';
   }
 
   toggleTermsReadMore() {

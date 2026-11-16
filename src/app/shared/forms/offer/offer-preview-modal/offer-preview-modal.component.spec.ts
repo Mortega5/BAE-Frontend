@@ -1,17 +1,19 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { TabDirective } from 'src/app/shared/tabs/tab.directive';
+import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { OfferPreviewModalComponent } from './offer-preview-modal.component';
 
 describe('OfferPreviewModalComponent', () => {
   let fixture: ComponentFixture<OfferPreviewModalComponent>;
   let component: OfferPreviewModalComponent;
-  const tabs = () => fixture.nativeElement.querySelectorAll('button.border-b-\\[3px\\]');
+  const tabs = () => fixture.nativeElement.querySelectorAll('[role="tab"]');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [OfferPreviewModalComponent],
-      imports: [TranslateModule.forRoot()],
+      imports: [TranslateModule.forRoot(), TabsComponent, TabDirective],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(OfferPreviewModalComponent);
@@ -25,6 +27,15 @@ describe('OfferPreviewModalComponent', () => {
     expect(tabs().length).toBe(2);
     expect(component.activeTab).toBe('details');
     expect(fixture.nativeElement.querySelector('[data-cy=createConfirmDesc]')).toBeNull();
+  });
+
+  it('switches to the card preview when its tab is pressed', () => {
+    fixture.detectChanges();
+
+    (tabs()[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(component.activeTab).toBe('card');
   });
 
   it('only asks what to do with the offer, with nothing to preview, when the product does not exist yet', () => {

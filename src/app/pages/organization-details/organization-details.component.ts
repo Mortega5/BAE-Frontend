@@ -104,10 +104,6 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   /** Whether the party has any private offer here at all (from an unfiltered request),
    * so the tabs don't disappear just because a filter leaves the private tab empty. */
   private hasPrivateOffers = false;
-  readonly offerTabs: { value: 'public' | 'private'; label: string }[] = [
-    { value: 'public', label: 'DASHBOARD._public_catalog' },
-    { value: 'private', label: 'ORGANIZATION._private_offers' },
-  ];
   get showOfferTabs(): boolean {
     return this.mode === 'catalog' && this.hasPrivateOffers;
   }

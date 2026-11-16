@@ -89,10 +89,6 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   /** Public catalogue / private offers tabs, same as the catalogue details page. */
   offerTab: 'public' | 'private' = 'public';
-  readonly offerTabs: { value: 'public' | 'private'; label: string }[] = [
-    { value: 'public', label: 'DASHBOARD._public_catalog' },
-    { value: 'private', label: 'ORGANIZATION._private_offers' },
-  ];
   /** Stays visible while the private tab is open even if a filter empties it, so the
    * user isn't stranded on a tab bar that just disappeared. */
   get showOfferTabs(): boolean {

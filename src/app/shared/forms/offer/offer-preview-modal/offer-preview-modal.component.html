@@ -6,18 +6,10 @@
       </div>
 
       @if (!confirmOnly) {
-        <div class="flex items-stretch -mb-4">
-          <button type="button" (click)="activeTab = 'details'"
-            class="px-6 py-3 text-base font-semibold border-b-[3px] -mb-px transition-colors"
-            [ngClass]="activeTab === 'details' ? 'text-content border-primary-100 dark:border-primary-50' : 'text-content-muted border-transparent hover:text-content'">
-            {{ 'CREATE_OFFER._preview_product_details' | translate }}
-          </button>
-          <button type="button" (click)="activeTab = 'card'"
-            class="px-6 py-3 text-base font-semibold border-b-[3px] -mb-px transition-colors"
-            [ngClass]="activeTab === 'card' ? 'text-content border-primary-100 dark:border-primary-50' : 'text-content-muted border-transparent hover:text-content'">
-            {{ 'CREATE_OFFER._preview_card' | translate }}
-          </button>
-        </div>
+        <app-tabs class="block -mb-3" [activeTab]="activeTab" (activeTabChange)="activeTab = $any($event)" [fullWidth]="true">
+          <ng-template appTab="CREATE_OFFER._preview_product_details" tabId="details"></ng-template>
+          <ng-template appTab="CREATE_OFFER._preview_card" tabId="card"></ng-template>
+        </app-tabs>
       }
     </div>
 
