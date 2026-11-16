@@ -719,6 +719,28 @@ describe('OfferComponent', () => {
       expect(component.offerKind).toBe('api');
     });
 
+    it('should send the mark of a dataset or an API offer when its draft is published', async () => {
+      component.offer = { id: 'offer-1', lifecycleStatus: 'Active' };
+      component.datasetProduct = true;
+      const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+      spyOn(component as any, 'publishSoldSpecs').and.resolveTo(true);
+
+      component.onPublishResolved(true);
+      await new Promise(resolve => setTimeout(resolve));
+
+      expect(updateSpy).toHaveBeenCalledWith({ lifecycleStatus: 'Launched', offerKind: 'dataset' }, 'offer-1');
+    });
+
+    it('should publish an ordinary offer without any mark', async () => {
+      component.offer = { id: 'offer-1', lifecycleStatus: 'Active' };
+      const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+
+      component.onPublishResolved(true);
+      await new Promise(resolve => setTimeout(resolve));
+
+      expect(updateSpy).toHaveBeenCalledWith({ lifecycleStatus: 'Launched' }, 'offer-1');
+    });
+
     it('should mark the offer it updates with what it sells', () => {
       fillMinimalForm();
       component.formType = 'update';

@@ -1655,7 +1655,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private async publishOffer() {
     this.loading = true;
     if ((this.datasetProduct || this.apiProduct) && !(await this.publishSoldSpecs(this.selectedProdSpec))) return;
-    this.api.updateProductOffering({ lifecycleStatus: 'Launched' }, this.offer.id).subscribe({
+    // The mark goes with it, so that the offers made before it existed get it when they are published
+    this.api.updateProductOffering({ lifecycleStatus: 'Launched', ...(this.offerKind ? { offerKind: this.offerKind } : {}) }, this.offer.id).subscribe({
       next: () => {
         this.loading = false;
         this.offer.lifecycleStatus = 'Launched';
