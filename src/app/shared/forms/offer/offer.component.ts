@@ -2,6 +2,7 @@ import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { ApiDefinitionFieldsComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-definition-fields/api-definition-fields.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
+import { OFFER_KIND_API, OFFER_KIND_DATASET, OfferKind } from 'src/app/models/offer-kind.model';
 import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
@@ -217,6 +218,17 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }];
   /** The proxy's message when it refuses the policy (422), shown next to the editor */
   policyServerError = '';
+  /** What the offer sells when it is a dataset or an API (creating one, or editing the one a product sells), or null for
+   * any other offer. It is sent with the offer so that the datasets and the APIs can be listed with a filter. The mark an
+   * offer already has is kept; the ones made before it existed get it when they are saved. */
+  get offerKind(): OfferKind | null {
+    const stored = this.offer?.offerKind;
+    if (stored === OFFER_KIND_DATASET || stored === OFFER_KIND_API) return stored;
+    if (this.dataset || this.datasetProduct) return OFFER_KIND_DATASET;
+    if (this.apiOffer || this.apiProduct) return OFFER_KIND_API;
+    return null;
+  }
+
   /** Upload progress of the dataset file while saving, or null when nothing is being uploaded */
   uploadProgress: number | null = null;
   //UPDATE of an offer that sells a dataset: its file is shown and can be replaced
@@ -1470,6 +1482,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       bundledProductOffering: this.offersBundle,
       place: [],
       version: generalInfo.version,
+      ...(this.offerKind ? { offerKind: this.offerKind } : {}),
       ...(formValue.procurementMode.extBillingEnabled && formValue.procurementMode.plaSpecId ? {
         pricingLogicAlgorithm: [{ name: 'external billing', plaSpecId: formValue.procurementMode.plaSpecId }]
       } : {}),
@@ -1701,6 +1714,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       description: this.offer.description,
       lifecycleStatus: this.offer.lifecycleStatus,
       version: this.offer.version,
+      ...(this.offerKind ? { offerKind: this.offerKind } : {}),
       // Only the references: the TM Forum answers the whole category, and its extra fields are refused when sent back
       category: (this.offer.category ?? []).map((cat: any) => ({ id: cat.id, href: cat.href ?? cat.id })),
       productOfferingPrice: this.offer.productOfferingPrice?.map((price: any) => {

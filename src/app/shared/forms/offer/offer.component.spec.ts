@@ -690,6 +690,59 @@ describe('OfferComponent', () => {
       expect(component.loading).toBeFalse();
     });
 
+    it('should not mark an ordinary offer as a dataset or an API', () => {
+      fillMinimalForm();
+      component.formType = 'create';
+      component.catalogManagementEnabled = false;
+      component.autoCatalogue = { id: 'cat-1' };
+      const postSpy = spyOn(api, 'postProductOffering').and.returnValue(of({ id: 'offer-1' }));
+      spyOn(router, 'navigate');
+
+      component.saveOfferInfo();
+
+      expect(component.offerKind).toBeNull();
+      expect(postSpy.calls.mostRecent().args[0].offerKind).toBeUndefined();
+    });
+
+    it('should know whether the offer sells a dataset or an API', () => {
+      expect(component.offerKind).toBeNull();
+      component.dataset = true;
+      expect(component.offerKind).toBe('dataset');
+      component.dataset = false;
+      component.datasetProduct = true;
+      expect(component.offerKind).toBe('dataset');
+      component.datasetProduct = false;
+      component.apiOffer = true;
+      expect(component.offerKind).toBe('api');
+      component.apiOffer = false;
+      component.apiProduct = true;
+      expect(component.offerKind).toBe('api');
+    });
+
+    it('should mark the offer it updates with what it sells', () => {
+      fillMinimalForm();
+      component.formType = 'update';
+      component.datasetProduct = true;
+      component.offer = { id: 'offer-1' };
+      const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+
+      component.saveOfferInfo();
+
+      expect(updateSpy.calls.mostRecent().args[0].offerKind).toBe('dataset');
+    });
+
+    it('should keep the mark the offer it updates already has', () => {
+      fillMinimalForm();
+      component.formType = 'update';
+      component.datasetProduct = true;
+      component.offer = { id: 'offer-1', offerKind: 'api' };
+      const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+
+      component.saveOfferInfo();
+
+      expect(updateSpy.calls.mostRecent().args[0].offerKind).toBe('api');
+    });
+
     it('should update the offer in update mode', () => {
       fillMinimalForm();
       component.formType = 'update';
