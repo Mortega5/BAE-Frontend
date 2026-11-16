@@ -3,16 +3,22 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EventMessageService } from 'src/app/services/event-message.service';
-
-import { UpdateOfferComponent } from './update-offer.component';
 import { Router } from '@angular/router';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ApiServiceService } from 'src/app/services/product-service.service';
+import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
+import { UpdateOfferComponent } from './update-offer.component';
 
 describe('UpdateOfferComponent', () => {
   let component: UpdateOfferComponent;
   let fixture: ComponentFixture<UpdateOfferComponent>;
   let router: Router;
+  let api: ApiServiceService;
+  const openedFrom = (data: Record<string, boolean>, id = 'offer-1') => {
+    (component as any).route = { snapshot: { data, paramMap: { get: () => id } } };
+  };
+  const originalFlags = { datasets: environment.DATASETS_ENABLED, api: environment.API_ACCESS_ENABLED };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,53 +31,91 @@ describe('UpdateOfferComponent', () => {
     fixture = TestBed.createComponent(UpdateOfferComponent);
     component = fixture.componentInstance;
     router = TestBed.inject(Router);
-    component.offer = {
-      id: 'offer-1',
-      name: 'Offer',
-      description: 'Description',
-      lifecycleStatus: 'Active',
-      productSpecification: {},
-      category: [],
-      productOfferingTerm: [],
-      productOfferingPrice: [],
-    };
+    api = TestBed.inject(ApiServiceService);
+    spyOn(TestBed.inject(LocalStorageService), 'getValidLoginInfo').and.returnValue({ id: 'u1', logged_as: 'u1', partyId: 'party-user', organizations: [] } as any);
+  });
+
+  afterEach(() => {
+    environment.DATASETS_ENABLED = originalFlags.datasets;
+    environment.API_ACCESS_ENABLED = originalFlags.api;
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onClick should hide emoji picker when open', () => {
-    component.showEmoji = true;
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+  describe('goBack', () => {
+    beforeEach(() => spyOn(router, 'navigate'));
 
-    component.onClick();
+    it('goes to the offers list, or to the one of datasets or APIs when it was opened from there', () => {
+      openedFrom({});
+      component.goBack();
+      expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()]);
 
-    expect(component.showEmoji).toBeFalse();
-    expect(detectSpy).toHaveBeenCalled();
+      environment.DATASETS_ENABLED = true;
+      openedFrom({ dataset: true });
+      component.goBack();
+      expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.datasets.list()]);
+
+      environment.API_ACCESS_ENABLED = true;
+      openedFrom({ api: true });
+      component.goBack();
+      expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.apis.list()]);
+    });
   });
 
-  it('goBack should emit seller offer event', () => {
-    spyOn(router, 'navigate');
+  describe('loading the offer', () => {
+    it('loads the offer of the route and takes the party of the user', async () => {
+      openedFrom({}, 'offer-9');
+      const spy = spyOn(api, 'getProductById').and.resolveTo({ id: 'offer-9', name: 'Offer' } as any);
 
-    component.goBack();
+      await component.ngOnInit();
 
-    expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.offers.list()]);
+      expect(spy).toHaveBeenCalledWith('offer-9');
+      expect(component.offer.name).toBe('Offer');
+      expect(component.loading).toBeFalse();
+      expect(component.notFound).toBeFalse();
+      expect(component.partyId).toBe('party-user');
+    });
+
+    it('is not found when the offer cannot be loaded', async () => {
+      openedFrom({});
+      spyOn(api, 'getProductById').and.rejectWith(new Error('404'));
+      spyOn(console, 'error');
+
+      await component.ngOnInit();
+
+      expect(component.offer).toBeUndefined();
+      expect(component.notFound).toBeTrue();
+    });
   });
 
-  it('toggleGeneral should reset section visibility', () => {
-    component.showGeneral = false;
-    component.showBundle = true;
-    component.showSummary = true;
-    component.showPreview = true;
-    spyOn(component, 'selectStep');
+  describe('the preview', () => {
+    let form: any;
+    beforeEach(() => {
+      form = jasmine.createSpyObj('OfferComponent', ['saveDraft', 'publish', 'confirmUpdate', 'confirmLeave']);
+      (component as any).offerForm = form;
+    });
 
-    component.toggleGeneral();
+    it('closes the preview and has the form save or update the offer as the user chose', () => {
+      component.onPreviewRequested({ name: 'Offer' }, 'update');
+      expect(component.previewProductOff).toEqual({ name: 'Offer' });
+      expect(component.previewSubmitMode).toBe('update');
 
-    expect(component.showGeneral).toBeTrue();
-    expect(component.showBundle).toBeFalse();
-    expect(component.showSummary).toBeFalse();
-    expect(component.showPreview).toBeFalse();
-    expect(component.selectStep).toHaveBeenCalledWith('general-info', 'general-circle');
+      component.onPreviewSubmitted('update');
+      expect(component.previewProductOff).toBeNull();
+      expect(form.confirmUpdate).toHaveBeenCalled();
+
+      component.onPreviewSubmitted('publish');
+      expect(form.publish).toHaveBeenCalled();
+    });
+
+    it('asks the form before leaving, and lets leave without one', () => {
+      form.confirmLeave.and.returnValue(false);
+      expect(component.confirmLeave()).toBeFalse();
+
+      (component as any).offerForm = undefined;
+      expect(component.confirmLeave()).toBeTrue();
+    });
   });
 });
