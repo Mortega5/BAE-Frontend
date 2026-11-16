@@ -45,22 +45,6 @@ describe('UsageSpecComponent', () => {
     expect(component.isDraft).toBeFalse();
   });
 
-  it('should load the names of the provider\'s other, non-deleted usage specs', async () => {
-    const usageService = TestBed.inject(UsageServiceService);
-    spyOn(usageService, 'getAllUsageSpecsOfParty').and.resolveTo([
-      { id: 'self', name: 'Mine' },
-      { id: 'u2', name: 'Other' },
-      { id: 'u3', name: 'Gone', lifecycleStatus: 'Retired' },
-    ]);
-    component.usageSpec = { id: 'self' };
-    component.partyId = 'party-1';
-
-    component.ngOnChanges({ partyId: {} as any });
-    await fixture.whenStable();
-
-    expect(component.existingNames).toEqual(['Other']);
-  });
-
   describe('delete', () => {
     let api: ApiServiceService;
     let usageService: UsageServiceService;

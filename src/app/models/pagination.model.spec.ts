@@ -1,4 +1,4 @@
-import { nameContainsPattern } from './pagination.model';
+import { nameContainsPattern, nameEqualsPattern } from './pagination.model';
 
 describe('nameContainsPattern', () => {
   it('should build a case-insensitive pattern from the trimmed text', () => {
@@ -13,5 +13,12 @@ describe('nameContainsPattern', () => {
 
   it('should replace ; and & with a single-character wildcard', () => {
     expect(nameContainsPattern('R&D; tools')).toBe('(?i)R.D. tools');
+  });
+});
+
+describe('nameEqualsPattern', () => {
+  it('matches the whole name, ignoring case, trimmed and with the metacharacters escaped', () => {
+    expect(nameEqualsPattern('  Cloud storage ')).toBe('(?i)^Cloud storage$');
+    expect(nameEqualsPattern('a.b (c)')).toBe('(?i)^a\\.b \\(c\\)$');
   });
 });

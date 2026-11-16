@@ -1,10 +1,12 @@
 import {Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges} from '@angular/core';
-import {AbstractControl, FormControl, FormGroup} from "@angular/forms";
+import {AbstractControl, FormControl, FormGroup, ValidationErrors} from "@angular/forms";
 import {EventMessageService} from "../../../../services/event-message.service";
 import {FormChangeState} from "../../../../models/interfaces";
-import {Subject} from "rxjs";
+import {Observable, Subject, catchError, map, of, switchMap, timer} from "rxjs";
 import {debounceTime, takeUntil} from "rxjs/operators";
-import { noWhitespaceValidator, uniqueValueValidatorFactory } from 'src/app/validators/validators';
+import { noWhitespaceValidator } from 'src/app/validators/validators';
+import { UsageServiceService } from 'src/app/services/usage-service.service';
+import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 
@@ -17,7 +19,8 @@ interface GeneralInfo {
   selector: 'usage-spec-general-info',
   standalone: true,
   imports: [
-    DynamicFormComponent
+    DynamicFormComponent,
+    TranslateModule
   ],
   templateUrl: './usage-spec-general-info.component.html',
   styleUrl: './usage-spec-general-info.component.css'
@@ -26,8 +29,10 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
-  /** Names already taken by the provider's other usage specs. */
-  @Input() existingNames: string[] = [];
+  /** The provider whose usage specs the name has to be different from. */
+  @Input() partyId: any;
+  /** The usage spec being edited, which does not clash with itself. */
+  @Input() currentSpecId?: string;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
   fields: FormField[] = [];
@@ -36,7 +41,12 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
   private isEditMode = false;
   private destroy$ = new Subject<void>();
 
-  constructor(private eventMessage: EventMessageService) {
+  constructor(private eventMessage: EventMessageService, private usageService: UsageServiceService) {
+  }
+
+  /** The name control, once the step has built it: it is PENDING while the API is asked if the name is taken. */
+  get nameControl(): AbstractControl | null {
+    return this.formGroup?.get('name') ?? null;
   }
 
   get formGroup(): FormGroup {
@@ -76,16 +86,34 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
     // formControlName bindings) is deferred together with it so the template never
     // sees fields without controls.
     Promise.resolve().then(() => {
-      this.formGroup.addControl('name', new FormControl<string>(this.data?.name ?? '', [
-        noWhitespaceValidator, uniqueValueValidatorFactory(() => this.existingNames)
-      ]));
+      this.formGroup.addControl('name', new FormControl<string>(this.data?.name ?? '', {
+        validators: [noWhitespaceValidator],
+        asyncValidators: [control => this.validateName(control)]
+      }));
       this.formGroup.addControl('description', new FormControl<string>(this.data?.description ?? ''));
       this.buildFields();
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['existingNames']) this.formGroup?.get('name')?.updateValueAndValidity();
+    if (changes['partyId'] || changes['currentSpecId']) this.nameControl?.updateValueAndValidity();
+  }
+
+  /** Asks the API, half a second after the last keystroke, if the provider already has a usage spec with this name.
+   * Angular unsubscribes on every edit, which cancels the wait and the request for the previous name. If the API
+   * cannot answer the name is refused: it cannot be told apart from a taken one. */
+  private validateName(control: AbstractControl): Observable<ValidationErrors | null> {
+    const name = String(control.value ?? '').trim();
+    if (!name) return of(null);
+    // Still the name the spec has: it cannot clash with the others
+    if (this.formType === 'update' && name === String(this.data?.name ?? '').trim()) return of(null);
+    if (!this.partyId) return of({ nameCheckFailed: true });
+    return timer(500).pipe(
+      switchMap(() => this.usageService.isUsageSpecNameTaken(name, this.partyId, this.currentSpecId)),
+      map(taken => taken ? { nonUniqueName: true } : null),
+      catchError(() => of({ nameCheckFailed: true })),
+      takeUntil(this.destroy$)
+    );
   }
 
   ngOnDestroy() {
@@ -97,7 +125,7 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
     this.fields = [
       {
         type: 'string', name: 'name', label: 'USAGE_SPECS._name', required: true, maxLength: 100, dataCy: 'usageSpecName',
-        errorMessages: { nonUniqueName: 'USAGE_SPECS._unique' }
+        errorMessages: { nonUniqueName: 'USAGE_SPECS._unique', nameCheckFailed: 'USAGE_SPECS._name_check_error' }
       },
       { type: 'markdownTextarea', name: 'description', label: 'USAGE_SPECS._description', maxLength: 100000 },
     ];

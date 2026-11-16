@@ -3242,6 +3242,8 @@
   },
   "USAGE_SPECS": {
     "_unique": "A pay per use metric with this name already exists.",
+    "_checking_name": "Checking name availability…",
+    "_name_check_error": "Couldn't check that the name is free. Try again.",
     "_metrics_required": "Add at least one metric to continue.",
     "_metric_name_unique": "A metric with this name already exists.",
     "_duplicate_metric_names": "Metric names must be unique within this pay per use metric. Remove the duplicate rows on the Metrics step.",

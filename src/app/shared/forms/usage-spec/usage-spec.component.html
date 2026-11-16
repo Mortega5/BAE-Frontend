@@ -31,7 +31,7 @@
     previousLabel="USAGE_SPECS._previous" nextLabel="USAGE_SPECS._next"
     [submitLabel]="formType === 'update' ? 'USAGE_SPECS._update' : 'USAGE_SPECS._create'"
     [submitAlwaysVisible]="formType === 'update'"
-    [submitDisabled]="usageSpecForm.invalid"
+    [submitDisabled]="!usageSpecForm.valid"
     (stepChanged)="onStepChanged($event)" (submitted)="submitForm()">
 
     <ng-template stepperStep="USAGE_SPECS._general_info" stepId="generalInfo">
@@ -41,7 +41,7 @@
           <p class="text-sm text-content-muted mt-2">{{ 'USAGE_SPECS._general_info_desc' | translate }}</p>
         </div>
         <usage-spec-general-info [data]="usageSpec" [formType]="formType" [form]="usageSpecForm.controls['generalInfo']"
-          [existingNames]="existingNames"
+          [partyId]="partyId" [currentSpecId]="usageSpec?.id"
           (formChange)="handleSubformChange($event)">
         </usage-spec-general-info>
       </div>

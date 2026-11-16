@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from "@angular/forms";
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
@@ -53,7 +53,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
   templateUrl: './usage-spec.component.html',
   styleUrl: './usage-spec.component.css'
 })
-export class UsageSpecComponent implements OnInit, OnDestroy, OnChanges, LeaveConfirmable {
+export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   @Input() formType: 'create' | 'update' = 'create';
   @Input() usageSpec: any = {};
@@ -69,9 +69,6 @@ export class UsageSpecComponent implements OnInit, OnDestroy, OnChanges, LeaveCo
   private destroy$ = new Subject<void>();
   hasChanges: boolean = false;
 
-  /** Names of the provider's other usage specs, which this one's name must not repeat. */
-  existingNames: string[] = [];
-  private namesLoadedForParty: any = null;
 
   actionLoading = false;
   showPublishConfirm = false;
@@ -130,10 +127,6 @@ export class UsageSpecComponent implements OnInit, OnDestroy, OnChanges, LeaveCo
     }
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['partyId'] && this.partyId) this.loadExistingNames();
   }
 
   get canAdvance(): boolean {
@@ -236,6 +229,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, OnChanges, LeaveCo
 
   async createUsageSpec(lifecycleStatus: 'Active' | 'Launched' = 'Active') {
     this.showPublishDraftModal = false;
+    if (!this.usageSpecForm.valid) return;
 
     const formValue = this.usageSpecForm.value;
     const generalInfo = formValue.generalInfo;
@@ -302,22 +296,6 @@ export class UsageSpecComponent implements OnInit, OnDestroy, OnChanges, LeaveCo
     }
   }
 
-
-  private async loadExistingNames(): Promise<void> {
-    if (this.namesLoadedForParty === this.partyId) return;
-    this.namesLoadedForParty = this.partyId;
-    try {
-      const specs = await this.usageSpecService.getAllUsageSpecsOfParty(this.partyId);
-      this.existingNames = specs
-        .filter(spec => spec?.id !== this.usageSpec?.id && !DELETED_STATUSES.includes(spec?.lifecycleStatus))
-        .map(spec => spec?.name)
-        .filter(name => !!name);
-    } catch (error) {
-      console.error('Could not load usage spec names for the uniqueness check', error);
-      this.namesLoadedForParty = null;
-      this.existingNames = [];
-    }
-  }
 
   openDeleteConfirm(): void {
     this.showDeleteConfirm = true;

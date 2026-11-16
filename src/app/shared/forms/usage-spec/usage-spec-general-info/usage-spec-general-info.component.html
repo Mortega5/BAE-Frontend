@@ -1,1 +1,4 @@
 <app-dynamic-form class="block" [fields]="fields" [formGroup]="formGroup" />
+@if (nameControl?.pending) {
+  <p role="status" data-cy="usageSpecNameChecking" class="mt-1 text-xs text-content-muted">{{ 'USAGE_SPECS._checking_name' | translate }}</p>
+}

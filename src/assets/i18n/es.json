@@ -3242,6 +3242,8 @@
   },
   "USAGE_SPECS": {
     "_unique": "Ya existe una métrica de pago por uso con este nombre.",
+    "_checking_name": "Comprobando si el nombre está disponible…",
+    "_name_check_error": "No se ha podido comprobar que el nombre esté libre. Inténtalo de nuevo.",
     "_metrics_required": "Añade al menos una métrica para continuar.",
     "_metric_name_unique": "Ya existe una métrica con este nombre.",
     "_duplicate_metric_names": "Los nombres de las métricas deben ser únicos dentro de esta métrica de pago por uso. Elimina las filas duplicadas en el paso Métricas.",

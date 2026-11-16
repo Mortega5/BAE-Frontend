@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { components } from "../models/product-catalog";
-import { applySort, fetchAllPages, PageRequest, PageResult } from '../models/pagination.model';
+import { applySort, fetchAllPages, nameEqualsPattern, PageRequest, PageResult } from '../models/pagination.model';
 import { LocalStorageService } from "./local-storage.service";
 type ProductOffering = components["schemas"]["ProductOffering"];
 
@@ -36,6 +36,21 @@ export class UsageServiceService {
     // specs: load them all and filter and page here instead.
     const matching = await this.getAllUsageSpecsOfParty(partyId, status, params, filter);
     return { items: matching.slice(params.offset, params.offset + params.limit), total: matching.length };
+  }
+
+  /** Whether the provider already has a draft or a published usage spec with this name (ignoring case). A deleted one
+   * does not count, and neither does the spec being edited, when `currentSpecId` is given. It asks for one or two
+   * specs only, so it costs the same however many the provider has. */
+  isUsageSpecNameTaken(name: string, partyId: string, currentSpecId?: string): Observable<boolean> {
+    const params = new HttpParams()
+      .set('name*', nameEqualsPattern(name))
+      .set('relatedParty.id', partyId)
+      .set('lifecycleStatus', 'Active,Launched')
+      .set('limit', currentSpecId ? 2 : 1);
+    const url = `${UsageServiceService.BASE_URL}/usage/usageSpecification`;
+    return this.http.get<{ id?: string }[]>(url, { params }).pipe(
+      map(items => items.some(item => !currentSpecId || item.id !== currentSpecId))
+    );
   }
 
   /** Every usage spec of the provider in the given statuses (any status when empty). */

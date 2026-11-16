@@ -35,6 +35,11 @@ export function nameContainsPattern(text: string): string {
   return `(?i)${escaped}`;
 }
 
+/** Same as nameContainsPattern, but the whole name has to match (ignoring case): for asking whether a name is taken. */
+export function nameEqualsPattern(text: string): string {
+  return `(?i)^${nameContainsPattern(text).slice('(?i)'.length)}$`;
+}
+
 /**
  * Fetches every item across all pages of a `fetchPage`-shaped call (the same shape every
  * `*Paged` service method already returns), paging with a large limit to keep the number of
