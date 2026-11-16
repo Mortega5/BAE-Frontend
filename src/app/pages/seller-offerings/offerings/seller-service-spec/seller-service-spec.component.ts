@@ -33,7 +33,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   servSpecColumns: TableColumn<any>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
-  /** The Draft / Published / Deleted tab, kept in the URL. */
+  /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
 
   constructor(

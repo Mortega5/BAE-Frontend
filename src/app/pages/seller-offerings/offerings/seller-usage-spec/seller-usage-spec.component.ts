@@ -59,7 +59,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
     },
   ];
 
-  /** The Draft / Published / Deleted tab, kept in the URL. */
+  /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };

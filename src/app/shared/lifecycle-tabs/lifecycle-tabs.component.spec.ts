@@ -23,9 +23,9 @@ describe('LifecycleTabsComponent', () => {
 
   const tabs = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]'));
 
-  it('shows the draft, published and deleted tabs, with the active one selected', () => {
-    expect(tabs().map(tab => tab.getAttribute('data-cy'))).toEqual(['thingDraftTab', 'thingPublishedTab', 'thingDeletedTab']);
-    expect(tabs().map(tab => tab.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
+  it('shows the published, draft and deleted tabs, in that order, with the active one selected', () => {
+    expect(tabs().map(tab => tab.getAttribute('data-cy'))).toEqual(['thingPublishedTab', 'thingDraftTab', 'thingDeletedTab']);
+    expect(tabs().map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
   });
 
   it('emits the id of the lifecycle state that is pressed', () => {
@@ -33,6 +33,11 @@ describe('LifecycleTabsComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.active).toBe('Retired');
+
+    tabs()[1].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.active).toBe('Active');
   });
 
   it('shows what is projected under the tabs', () => {

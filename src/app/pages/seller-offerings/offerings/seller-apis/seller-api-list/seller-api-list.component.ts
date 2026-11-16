@@ -29,7 +29,7 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
-  /** The Draft / Published / Deleted tab, kept in the URL. */
+  /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
 
   readonly columns: TableColumn<any>[] = [

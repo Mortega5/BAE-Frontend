@@ -39,7 +39,7 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy {
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
 
-  /** The Draft / Published / Deleted tab, kept in the URL. */
+  /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
 
   constructor(
