@@ -1,3 +1,4 @@
+import { DashboardPaths } from '../pages/dashboard/dashboard.paths';
 import { NavHeaderLink, NavLink, ThemeConfig } from './theme.interfaces';
 
 // Define navigation links for the theme
@@ -6,6 +7,12 @@ const oceiHeaderLinks: NavLink[] = [
     label: 'HEADER._home', // Translation key
     url: '/dashboard',
     isRouterLink: true
+  },
+  {
+    label: 'WORKSPACE._dashboard',
+    url: DashboardPaths.root(),
+    isRouterLink: true,
+    requiresLogin: true
   },
   {
     label: 'HEADER._browse',
