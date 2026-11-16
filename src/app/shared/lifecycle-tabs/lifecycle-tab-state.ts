@@ -1,0 +1,28 @@
+import { ActivatedRoute, Router } from '@angular/router';
+import { expandLifecycleStatusFilter } from 'src/app/shared/badge/badge.component';
+
+/** The lifecycle states a list is split into: a draft is `Active`, a published item `Launched`, and a deleted one
+ * `Retired` (which also matches the legacy `Obsolete`, see expandLifecycleStatusFilter). */
+export const LIFECYCLE_TAB_IDS = ['Active', 'Launched', 'Retired'];
+
+/** Which lifecycle tab a list is on, kept in the URL (`?status=Launched`) so that coming back from an edit, or
+ * reloading, lands on the same tab. Create it in the page's constructor, so the tab is known before the table loads. */
+export class LifecycleTabState {
+  active = LIFECYCLE_TAB_IDS[0];
+
+  constructor(private router: Router, private route: ActivatedRoute) {
+    const requested = this.route.snapshot.queryParamMap.get('status');
+    if (requested && LIFECYCLE_TAB_IDS.includes(requested)) this.active = requested;
+  }
+
+  /** The statuses to ask the API for on the active tab. */
+  get statuses(): string[] {
+    return expandLifecycleStatusFilter([this.active]);
+  }
+
+  /** Switches tab and puts it in the URL without adding a history entry. */
+  select(tab: string): void {
+    this.active = tab;
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: tab }, replaceUrl: true });
+  }
+}

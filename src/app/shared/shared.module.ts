@@ -15,6 +15,7 @@ import { SplitButtonComponent } from './split-button/split-button.component';
 import { SideNavComponent } from './side-nav/side-nav.component';
 import { TabDirective } from './tabs/tab.directive';
 import { TabsComponent } from './tabs/tabs.component';
+import { LifecycleTabsComponent } from './lifecycle-tabs/lifecycle-tabs.component';
 import { CartDrawerComponent } from "./cart-drawer/cart-drawer.component";
 import { LoadingSpinnerComponent } from './loading-spinner/loading-spinner.component';
 import { CategoriesPanelComponent } from "./categories-panel/categories-panel.component";
@@ -59,6 +60,7 @@ const STANDALONE_IMPORTS = [
   SideNavComponent,
   TabsComponent,
   TabDirective,
+  LifecycleTabsComponent,
   SearchSelectComponent
 ];
 

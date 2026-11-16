@@ -1,0 +1,41 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { LifecycleTabsComponent } from './lifecycle-tabs.component';
+
+@Component({
+  standalone: true,
+  imports: [LifecycleTabsComponent],
+  template: `<app-lifecycle-tabs dataCyPrefix="thing" [activeTab]="active" (activeTabChange)="active = $event"><p class="body">table</p></app-lifecycle-tabs>`,
+})
+class HostComponent {
+  active = 'Launched';
+}
+
+describe('LifecycleTabsComponent', () => {
+  let fixture: ComponentFixture<HostComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] }).compileComponents();
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+  });
+
+  const tabs = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]'));
+
+  it('shows the draft, published and deleted tabs, with the active one selected', () => {
+    expect(tabs().map(tab => tab.getAttribute('data-cy'))).toEqual(['thingDraftTab', 'thingPublishedTab', 'thingDeletedTab']);
+    expect(tabs().map(tab => tab.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
+  });
+
+  it('emits the id of the lifecycle state that is pressed', () => {
+    tabs()[2].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.active).toBe('Retired');
+  });
+
+  it('shows what is projected under the tabs', () => {
+    expect(fixture.nativeElement.querySelector('.body')?.textContent).toBe('table');
+  });
+});
