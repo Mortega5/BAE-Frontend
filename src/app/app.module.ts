@@ -47,9 +47,8 @@ import { InventoryTabsComponent } from "./pages/product-inventory/inventory-tabs
 import { SearchComponent } from "./pages/search/search.component";
 import { SellerCatalogsComponent } from './pages/seller-offerings/offerings/seller-catalogs/seller-catalogs.component';
 import { UpdateCatalogComponent } from './pages/seller-offerings/offerings/seller-catalogs/update-catalog/update-catalog.component';
-import { CreateOfferComponent } from './pages/seller-offerings/offerings/seller-offer/create-offer/create-offer.component';
+import { OfferPageComponent } from './pages/seller-offerings/offerings/seller-offer/offer-page/offer-page.component';
 import { SellerOfferComponent } from './pages/seller-offerings/offerings/seller-offer/seller-offer.component';
-import { UpdateOfferComponent } from './pages/seller-offerings/offerings/seller-offer/update-offer/update-offer.component';
 import { BlueprintProductFormComponent } from './pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
 import { SellerApiListComponent } from './pages/seller-offerings/offerings/seller-apis/seller-api-list/seller-api-list.component';
 import { SellerDatasetListComponent } from './pages/seller-offerings/offerings/seller-datasets/seller-dataset-list/seller-dataset-list.component';
@@ -167,11 +166,10 @@ import { StepperComponent } from './shared/stepper/stepper.component';
     SellerServiceSpecComponent,
     SellerResourceSpecComponent,
     SellerOfferComponent,
-    CreateOfferComponent,
+    OfferPageComponent,
     CategoriesRecursionComponent,
     UpdateProductSpecComponent,
     CreateCustomOfferComponent,
-    UpdateOfferComponent,
     UpdateCatalogComponent,
     ErrorMessageComponent,
     CartCardComponent,

@@ -4,9 +4,8 @@ import { CreateCatalogComponent } from './offerings/seller-catalogs/create-catal
 import { SellerCatalogsComponent } from './offerings/seller-catalogs/seller-catalogs.component';
 import { UpdateCatalogComponent } from './offerings/seller-catalogs/update-catalog/update-catalog.component';
 import { CreateCustomOfferComponent } from './offerings/seller-offer/create-custom-offer/create-custom-offer.component';
-import { CreateOfferComponent } from './offerings/seller-offer/create-offer/create-offer.component';
+import { OfferPageComponent } from './offerings/seller-offer/offer-page/offer-page.component';
 import { SellerOfferComponent } from './offerings/seller-offer/seller-offer.component';
-import { UpdateOfferComponent } from './offerings/seller-offer/update-offer/update-offer.component';
 import { SellerDatasetListComponent } from './offerings/seller-datasets/seller-dataset-list/seller-dataset-list.component';
 import { SellerApiListComponent } from './offerings/seller-apis/seller-api-list/seller-api-list.component';
 import { CreateProductSpecComponent } from './offerings/seller-product-spec/create-product-spec/create-product-spec.component';
@@ -37,9 +36,9 @@ export const sellerOfferingsRoutes: Routes = [
     path: segments.offers,
     children: [
       { path: '', component: SellerOfferComponent },
-      { path: segments.new, component: CreateOfferComponent, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.new, component: OfferPageComponent, canDeactivate: [unsavedChangesGuard] },
       { path: segments.custom, component: CreateCustomOfferComponent, canDeactivate: [unsavedChangesGuard] },
-      { path: segments.id, component: UpdateOfferComponent, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: OfferPageComponent, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   // Software is now managed inside Resources (SoftwareSpecification / SoftwareSupportPackageSpecification baseTemplate).
@@ -57,9 +56,9 @@ export const sellerOfferingsRoutes: Routes = [
     children: [
       { path: '', component: SellerDatasetListComponent },
       // Selling a dataset starts from the offer form: it makes the dataset and its product before the offer
-      { path: segments.new, component: CreateOfferComponent, data: { dataset: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.new, component: OfferPageComponent, data: { dataset: true }, canDeactivate: [unsavedChangesGuard] },
       // The rows of the list are the offers of the datasets: one opens here, so its back button returns to the datasets
-      { path: segments.id, component: UpdateOfferComponent, data: { dataset: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: OfferPageComponent, data: { dataset: true }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   // An API is sold like a dataset served from an address: its offer is made with the API and its product.
@@ -67,9 +66,9 @@ export const sellerOfferingsRoutes: Routes = [
     path: segments.apis,
     children: [
       { path: '', component: SellerApiListComponent },
-      { path: segments.new, component: CreateOfferComponent, data: { api: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.new, component: OfferPageComponent, data: { api: true }, canDeactivate: [unsavedChangesGuard] },
       // The rows of the list are the offers of the APIs: one opens here, so its back button returns to the APIs
-      { path: segments.id, component: UpdateOfferComponent, data: { api: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: OfferPageComponent, data: { api: true }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   {

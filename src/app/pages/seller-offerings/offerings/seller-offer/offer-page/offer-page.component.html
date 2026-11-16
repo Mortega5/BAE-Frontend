@@ -1,0 +1,26 @@
+<div class="w-full flex-1 flex flex-col">
+  <!-- Breadcrumb -->
+  <div class="p-4">
+    <app-button [attr.data-cy]="isUpdate ? 'editOfferBack' : null" (click)="goBack()" variant="link" prefixIcon="chevron-left">
+      {{ (isUpdate ? 'UPDATE_OFFER._back' : 'CREATE_OFFER._back') | translate }}
+    </app-button>
+  </div>
+  <!-- End Breadcrumb -->
+
+  @if (notFound) {
+  <app-not-found-state message="UPDATE_OFFER._not_found" (back)="goBack()" />
+  } @else if (loading) {
+  <app-loading-spinner />
+  } @else if (isUpdate) {
+  <app-offer-form [offer]="offer" [partyId]="partyId" [formType]="'update'" (previewRequested)="onPreviewRequested($event)"
+    (submitPreviewRequested)="onPreviewRequested($event, 'update')"></app-offer-form>
+  } @else {
+  <app-offer-form [partyId]="partyId" [formType]="'create'" [dataset]="dataset" [apiOffer]="apiOffer"
+    (previewRequested)="onPreviewRequested($event)"
+    (submitPreviewRequested)="onPreviewRequested($event, 'create')"></app-offer-form>
+  }
+
+  <!-- A dataset or an API is made with its offer when this is saved, so there is nothing to preview: it only asks what to do with it -->
+  <app-offer-preview-modal [previewProductOff]="previewProductOff" [confirmOnly]="!isUpdate && (dataset || apiOffer)" [submitMode]="previewSubmitMode"
+    (submitted)="onPreviewSubmitted($event)" (closed)="closePreview()" />
+</div>
