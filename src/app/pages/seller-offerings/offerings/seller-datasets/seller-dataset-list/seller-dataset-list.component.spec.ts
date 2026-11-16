@@ -18,14 +18,14 @@ describe('SellerDatasetListComponent', () => {
     component.ngOnInit();
   });
 
-  it('asks for the offers marked as datasets, of the active tab, and returns the page the server answers', async () => {
+  it('asks for the offers marked as datasets, of the published tab, and returns the page the server answers', async () => {
     const page = { items: [{ id: 'offer-1' }], total: 25 };
     api.getProductOfferByOwnerPaged.and.resolveTo(page);
     const params = { offset: 10, limit: 10 } as any;
 
     const result = await component.fetchDatasets(params);
 
-    expect(api.getProductOfferByOwnerPaged).toHaveBeenCalledWith(params, { offerKind: 'dataset' }, ['Active'], 'party-1', false);
+    expect(api.getProductOfferByOwnerPaged).toHaveBeenCalledWith(params, { offerKind: 'dataset' }, ['Launched'], 'party-1', false);
     expect(result).toBe(page);
   });
 

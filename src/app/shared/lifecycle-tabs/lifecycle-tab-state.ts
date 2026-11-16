@@ -5,10 +5,13 @@ import { expandLifecycleStatusFilter } from 'src/app/shared/badge/badge.componen
  * `Retired` (which also matches the legacy `Obsolete`, see expandLifecycleStatusFilter). */
 export const LIFECYCLE_TAB_IDS = ['Active', 'Launched', 'Retired'];
 
+/** The tab a list opens on: what is published, which is what a seller mostly looks for. */
+export const DEFAULT_LIFECYCLE_TAB = 'Launched';
+
 /** Which lifecycle tab a list is on, kept in the URL (`?status=Launched`) so that coming back from an edit, or
  * reloading, lands on the same tab. Create it in the page's constructor, so the tab is known before the table loads. */
 export class LifecycleTabState {
-  active = LIFECYCLE_TAB_IDS[0];
+  active = DEFAULT_LIFECYCLE_TAB;
 
   constructor(private router: Router, private route: ActivatedRoute) {
     const requested = this.route.snapshot.queryParamMap.get('status');

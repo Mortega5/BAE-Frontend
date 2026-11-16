@@ -54,8 +54,8 @@ describe('SellerServiceSpecComponent', () => {
     expect(component.hasLongWord(undefined, 10)).toBeFalse();
   });
 
-  it('starts on the draft tab', () => {
-    expect(component.tabState.active).toBe('Active');
+  it('starts on the published tab', () => {
+    expect(component.tabState.active).toBe('Launched');
   });
 
   it('lists the specs of the active tab only, Deleted including the legacy Obsolete', async () => {
@@ -65,11 +65,11 @@ describe('SellerServiceSpecComponent', () => {
     const params = { offset: 0, limit: 10 } as any;
 
     await component.fetchServSpecs(params);
-    expect(spy.calls.mostRecent().args[2]).toEqual(['Active']);
-
-    component.tabState.active = 'Launched';
-    await component.fetchServSpecs(params);
     expect(spy.calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Active';
+    await component.fetchServSpecs(params);
+    expect(spy.calls.mostRecent().args[2]).toEqual(['Active']);
 
     component.tabState.active = 'Retired';
     await component.fetchServSpecs(params);

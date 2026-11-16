@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { DEFAULT_LIFECYCLE_TAB } from './lifecycle-tab-state';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 
@@ -19,7 +20,7 @@ import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
   `,
 })
 export class LifecycleTabsComponent {
-  @Input() activeTab = 'Active';
+  @Input() activeTab = DEFAULT_LIFECYCLE_TAB;
   @Output() activeTabChange = new EventEmitter<string>();
   @Input() dataCyPrefix = '';
 }

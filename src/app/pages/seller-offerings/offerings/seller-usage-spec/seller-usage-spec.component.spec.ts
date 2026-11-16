@@ -34,11 +34,11 @@ describe('SellerUsageSpecComponent', () => {
     const params = { offset: 0, limit: 10 } as any;
 
     await component.fetchUsageSpecs(params);
-    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
-
-    component.tabState.active = 'Launched';
-    await component.fetchUsageSpecs(params);
     expect((spy as any).calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Active';
+    await component.fetchUsageSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
 
     component.tabState.active = 'Retired';
     await component.fetchUsageSpecs(params);

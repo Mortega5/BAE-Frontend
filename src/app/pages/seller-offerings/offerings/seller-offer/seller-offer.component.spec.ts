@@ -140,7 +140,7 @@ describe('SellerOfferComponent', () => {
     expect(apiSpy.getProductOfferByOwnerPaged).toHaveBeenCalledWith(
       params,
       component.filter,
-      ['Active'],
+      ['Launched'],
       'party-user',
       component.isBundle
     );

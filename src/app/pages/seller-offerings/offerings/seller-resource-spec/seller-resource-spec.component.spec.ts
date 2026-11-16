@@ -69,11 +69,11 @@ describe('SellerResourceSpecComponent', () => {
     const params = { offset: 0, limit: 10 } as any;
 
     await component.fetchResSpecs(params);
-    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
-
-    component.tabState.active = 'Launched';
-    await component.fetchResSpecs(params);
     expect((spy as any).calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Active';
+    await component.fetchResSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
 
     component.tabState.active = 'Retired';
     await component.fetchResSpecs(params);

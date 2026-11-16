@@ -70,11 +70,11 @@ describe('SellerProductSpecComponent', () => {
     const params = { offset: 0, limit: 10 } as any;
 
     await component.fetchProdSpecs(params);
-    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
-
-    component.tabState.active = 'Launched';
-    await component.fetchProdSpecs(params);
     expect((spy as any).calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Active';
+    await component.fetchProdSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
 
     component.tabState.active = 'Retired';
     await component.fetchProdSpecs(params);

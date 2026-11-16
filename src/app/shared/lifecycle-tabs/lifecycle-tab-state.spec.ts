@@ -11,22 +11,22 @@ describe('LifecycleTabState', () => {
     router = jasmine.createSpyObj('Router', ['navigate']);
   });
 
-  it('starts on the draft tab', () => {
-    expect(new LifecycleTabState(router, routeWith()).active).toBe('Active');
+  it('starts on the published tab', () => {
+    expect(new LifecycleTabState(router, routeWith()).active).toBe('Launched');
   });
 
   it('starts on the tab in the URL, ignoring anything that is not a lifecycle tab', () => {
-    expect(new LifecycleTabState(router, routeWith('Launched')).active).toBe('Launched');
+    expect(new LifecycleTabState(router, routeWith('Active')).active).toBe('Active');
     expect(new LifecycleTabState(router, routeWith('Retired')).active).toBe('Retired');
-    expect(new LifecycleTabState(router, routeWith('Obsolete')).active).toBe('Active');
-    expect(new LifecycleTabState(router, routeWith('nonsense')).active).toBe('Active');
+    expect(new LifecycleTabState(router, routeWith('Obsolete')).active).toBe('Launched');
+    expect(new LifecycleTabState(router, routeWith('nonsense')).active).toBe('Launched');
   });
 
   it('asks for the statuses of the active tab, Deleted including the legacy Obsolete', () => {
     const state = new LifecycleTabState(router, routeWith());
-    expect(state.statuses).toEqual(['Active']);
-    state.active = 'Launched';
     expect(state.statuses).toEqual(['Launched']);
+    state.active = 'Active';
+    expect(state.statuses).toEqual(['Active']);
     state.active = 'Retired';
     expect(state.statuses).toEqual(['Retired', 'Obsolete']);
   });
