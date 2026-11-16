@@ -5,3 +5,8 @@ export type OfferKind = 'dataset' | 'api';
 
 export const OFFER_KIND_DATASET: OfferKind = 'dataset';
 export const OFFER_KIND_API: OfferKind = 'api';
+
+/** The i18n key of the name of a kind (Dataset, API), the one the workspace overview already uses. */
+export function offerKindLabelKey(kind: OfferKind): string {
+  return `WORKSPACE._type_${kind}`;
+}

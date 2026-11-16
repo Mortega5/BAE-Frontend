@@ -1,4 +1,12 @@
-/** What a Type column shows for a resource spec: its TMF `@type`, or Dataset for the specs that describe a dataset file. */
+import { OFFER_KIND_DATASET, OfferKind, offerKindLabelKey } from 'src/app/models/offer-kind.model';
+
+/** What a resource spec is when it describes a dataset file; null for any other resource. */
+export function resourceSpecKind(resSpec: any): OfferKind | null {
+  return resSpec?.category === 'dataset' ? OFFER_KIND_DATASET : null;
+}
+
+/** What a Type column shows for a resource spec: Dataset for the specs that describe a dataset file, or its TMF `@type`. */
 export function resourceSpecTypeLabel(resSpec: any): string {
-  return resSpec?.category === 'dataset' ? 'Dataset' : resSpec?.['@type'] ?? 'ResourceSpecification';
+  const kind = resourceSpecKind(resSpec);
+  return kind ? offerKindLabelKey(kind) : resSpec?.['@type'] ?? 'ResourceSpecification';
 }

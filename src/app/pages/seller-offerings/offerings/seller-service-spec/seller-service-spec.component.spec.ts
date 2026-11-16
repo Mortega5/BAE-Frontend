@@ -87,4 +87,12 @@ describe('SellerServiceSpecComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { status: 'Launched' }, replaceUrl: true }));
     expect(refresh).toHaveBeenCalledWith(true);
   });
+
+  it('shows the kind of a dataset or an API service as its type, and the @type of the rest', () => {
+    const type = component.servSpecColumns.find(c => c.header === 'OFFERINGS._type')!;
+
+    expect(type.getValue!({ specCharacteristic: [{ name: 'apiOperations' }] })).toBe('WORKSPACE._type_api');
+    expect(type.getValue!({ specCharacteristic: [{ name: 'datasetUrl' }] })).toBe('WORKSPACE._type_dataset');
+    expect(type.getValue!({ '@type': 'ServiceSpecification' })).toBe('ServiceSpecification');
+  });
 });

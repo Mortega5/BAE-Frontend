@@ -12,6 +12,7 @@ import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { serviceSpecTypeLabel } from './service-spec-type';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
@@ -51,6 +52,13 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
         width: 'min-w-[120px]',
         sortKey: 'name',
         cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
+      },
+      {
+        header: 'OFFERINGS._type',
+        getValue: (item: any) => serviceSpecTypeLabel(item),
+        type: 'badge',
+        hideOnMobile: true,
+        width: 'w-[230px]',
       },
       {
         header: 'OFFERINGS._status',

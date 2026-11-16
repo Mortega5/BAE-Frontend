@@ -48,10 +48,10 @@ describe('SellerResourceSpecComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.resourceSpecs.edit(res.id)]);
   });
 
-  it('shows Dataset as the type of a dataset resource spec and the @type of the rest', () => {
+  it('shows the dataset kind as the type of a dataset resource spec and the @type of the rest', () => {
     const type = component.resSpecColumns.find(c => c.header === 'OFFERINGS._type')!;
 
-    expect(type.getValue!({ category: 'dataset', '@type': 'ResourceSpecification' })).toBe('Dataset');
+    expect(type.getValue!({ category: 'dataset', '@type': 'ResourceSpecification' })).toBe('WORKSPACE._type_dataset');
     expect(type.getValue!({ '@type': 'SoftwareSpecification' })).toBe('SoftwareSpecification');
     expect(type.getValue!({})).toBe('ResourceSpecification');
   });
