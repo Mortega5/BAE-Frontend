@@ -10,8 +10,9 @@
       <span class="inline lg:hidden">{{ 'API_ACCESS._add_api_short' | translate }}</span>
     </app-button>
   </div>
-  <app-filtered-paginated-table data-cy="apiTable" [columns]="columns" [fetchPage]="fetchApis"
-    [filters]="filters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-lifecycle-tabs dataCyPrefix="api" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="apiTable" [columns]="columns" [fetchPage]="fetchApis"
+      [clickable]="true" (rowClick)="goToUpdate($event.id)" [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
 </app-card>

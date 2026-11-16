@@ -11,8 +11,9 @@
       <span class="inline lg:hidden">{{ 'OFFERINGS._add_new_prod_short' | translate }}</span>
     </app-button>
   </div>
-  <app-filtered-paginated-table data-cy="prodSpecTable" [columns]="prodSpecColumns" [fetchPage]="fetchProdSpecs"
-    [filters]="prodSpecFilters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-lifecycle-tabs dataCyPrefix="prodSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="prodSpecTable" [columns]="prodSpecColumns" [fetchPage]="fetchProdSpecs" [clickable]="true" (rowClick)="goToUpdate($event.id)"
+      [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
 </app-card>

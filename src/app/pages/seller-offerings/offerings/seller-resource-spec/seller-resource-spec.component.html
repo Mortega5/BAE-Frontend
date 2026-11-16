@@ -10,8 +10,9 @@
       {{ 'OFFERINGS._add_new_res' | translate }}
     </app-button>
   </div>
-  <app-filtered-paginated-table data-cy="resSpecTable" [columns]="resSpecColumns" [fetchPage]="fetchResSpecs"
-    [filters]="resSpecFilters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-lifecycle-tabs dataCyPrefix="resSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="resSpecTable" [columns]="resSpecColumns" [fetchPage]="fetchResSpecs" [clickable]="true" (rowClick)="goToUpdate($event.id)"
+      [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
 </app-card>

@@ -23,8 +23,6 @@ export const API_LIST_FILTER = { 'specCharacteristic.name': API_CHARACTERISTICS.
  * recognises the products of an API by. */
 export const API_PRODUCT_MARKER = 'apiAccess';
 
-/** Query of the product specs that sell an API: the TM Forum filters on the name of their marker characteristic. */
-export const API_PRODUCT_FILTER = { 'productSpecCharacteristic.name': API_PRODUCT_MARKER };
 
 /** A policy of the API: a path with the kind of access it needs, or a custom ODRL policy (stored under the name
  * `apiOperations`, which is what makes a service an API). */

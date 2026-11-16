@@ -4,7 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Subject } from 'rxjs';
-import { Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -48,6 +48,7 @@ describe('SellerOfferComponent', () => {
       imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
       declarations: [SellerOfferComponent],
       providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
         { provide: Router, useValue: routerSpy },
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
@@ -134,7 +135,7 @@ describe('SellerOfferComponent', () => {
     priceServiceSpy.isCustomOffering.and.callFake(async (offer: any) => offer.id === 'off-1');
 
     const params = { limit: 10, offset: 0 };
-    const result = await component.fetchOffers(params, { status: ['Active'] });
+    const result = await component.fetchOffers(params);
 
     expect(apiSpy.getProductOfferByOwnerPaged).toHaveBeenCalledWith(
       params,

@@ -5,6 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { SellerUsageSpecComponent } from './seller-usage-spec.component';
+import { UsageServiceService } from 'src/app/services/usage-service.service';
 
 describe('SellerUsageSpecComponent', () => {
   let component: SellerUsageSpecComponent;
@@ -24,5 +25,23 @@ describe('SellerUsageSpecComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('lists the items of the active tab only, Deleted including the legacy Obsolete', async () => {
+    const service = TestBed.inject(UsageServiceService);
+    const spy = spyOn(service, 'getUsageSpecByUserPaged' as any).and.resolveTo({ items: [], total: 0 });
+    component.partyId = 'party-1';
+    const params = { offset: 0, limit: 10 } as any;
+
+    await component.fetchUsageSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
+
+    component.tabState.active = 'Launched';
+    await component.fetchUsageSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Retired';
+    await component.fetchUsageSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Retired', 'Obsolete']);
   });
 });

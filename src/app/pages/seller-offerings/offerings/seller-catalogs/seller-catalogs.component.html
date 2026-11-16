@@ -10,8 +10,9 @@
     </app-button>
   </div>
 
-  <app-filtered-paginated-table data-cy="catalogTable" [columns]="catalogColumns" [fetchPage]="fetchCatalogs"
-    [filters]="catalogFilters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id!)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-lifecycle-tabs dataCyPrefix="catalog" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="catalogTable" [columns]="catalogColumns" [fetchPage]="fetchCatalogs" [clickable]="true" (rowClick)="goToUpdate($event.id!)"
+      [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
 </app-card>

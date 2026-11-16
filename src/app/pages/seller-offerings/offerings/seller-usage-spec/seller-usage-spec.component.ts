@@ -1,29 +1,29 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { UsageServiceService } from 'src/app/services/usage-service.service';
-import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabsComponent } from 'src/app/shared/lifecycle-tabs/lifecycle-tabs.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
   selector: 'seller-usage-spec',
   standalone: true,
   imports: [TranslateModule, FontAwesomeModule, CommonModule,
-    ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent
+    ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent
   ],
   templateUrl: './seller-usage-spec.component.html',
   styleUrl: './seller-usage-spec.component.css'
@@ -59,21 +59,8 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
     },
   ];
 
-  usageSpecFilters: FormField[] = [
-    {
-      name: 'status',
-      label: 'OFFERINGS._filter_state',
-      type: 'select',
-      icon: faSwatchbook,
-      multiple: true,
-      defaultValue: ['Active', 'Launched'],
-      options: [
-        { value: 'Active', label: 'OFFERINGS._active' },
-        { value: 'Launched', label: 'OFFERINGS._launched' },
-        { value: 'Retired', label: 'OFFERINGS._retired' },
-      ],
-    },
-  ];
+  /** The Draft / Published / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
 
@@ -81,8 +68,11 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
     private usageService: UsageServiceService,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
+    this.tabState = new LifecycleTabState(this.router, this.route);
+
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -127,9 +117,14 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
     }
   }
 
-  fetchUsageSpecs = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
-    const status = expandLifecycleStatusFilter((filters['status'] ?? []) as string[]);
+  fetchUsageSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+    const status = this.tabState.statuses;
     return this.usageService.getUsageSpecByUserPaged(params, this.filter, status, this.partyId);
+  }
+
+  onTabChange(tabId: string) {
+    this.tabState.select(tabId);
+    this.paginatedTable?.refresh(true);
   }
 
   goToCreate() {

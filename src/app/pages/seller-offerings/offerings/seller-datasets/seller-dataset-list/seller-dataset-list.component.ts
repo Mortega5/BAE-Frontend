@@ -1,43 +1,34 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
-import { fetchAllPages, PageRequest, PageResult } from 'src/app/models/pagination.model';
+import { OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
+import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
-import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
-/** Only the product specs that sell a dataset: the proxy marks them with a characteristic of value type `dataset`. */
-export const DATASET_PRODUCTS_FILTER = { 'productSpecCharacteristic.atValueType': 'dataset' };
-
-/** The datasets the seller sells: the offers whose product is a dataset. An offer does not carry the marker of its
- * product, and the offers cannot be filtered by it, so the dataset products are read first and the seller's offers
- * are kept when they point at one of them. Creating one opens the offer form in dataset mode. */
+/** The datasets the seller sells: the offers marked as datasets. Creating one opens the offer form in dataset mode. */
 @Component({
   selector: 'seller-dataset-list',
   templateUrl: './seller-dataset-list.component.html',
   styleUrl: './seller-dataset-list.component.css',
 })
 export class SellerDatasetListComponent implements OnInit, OnDestroy {
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
   partyId: any;
   private destroy$ = new Subject<void>();
 
   readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
-  readonly filters: FormField[] = [{
-    name: 'status', label: 'OFFERINGS._filter_state', type: 'select', icon: faSwatchbook, multiple: true, defaultValue: ['Active', 'Launched'],
-    options: [
-      { value: 'Active', label: 'OFFERINGS._active' },
-      { value: 'Launched', label: 'OFFERINGS._launched' },
-      { value: 'Retired', label: 'OFFERINGS._retired' },
-    ],
-  }];
+  /** The Draft / Published / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
+
   readonly columns: TableColumn<any>[] = [
     {
       header: 'OFFERINGS._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
@@ -52,12 +43,13 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   ];
 
   constructor(
-    private prodSpecService: ProductSpecServiceService,
     private api: ApiServiceService,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
     private router: Router,
+    private route: ActivatedRoute,
   ) {
+    this.tabState = new LifecycleTabState(this.router, this.route);
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'ChangedSession') this.initPartyInfo();
     });
@@ -81,22 +73,14 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Both lists are loaded in full and the page is cut here, since the marker is only on the product. */
-  fetchDatasets = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
-    const status = expandLifecycleStatusFilter((filters['status'] ?? []) as string[]);
-    const [products, offers] = await Promise.all([
-      fetchAllPages(page => this.prodSpecService.getProdSpecByUserPaged(page, DATASET_PRODUCTS_FILTER, [], this.partyId, undefined)),
-      fetchAllPages(page => this.api.getProductOfferByOwnerPaged(page, undefined, status, this.partyId, false)),
-    ]);
-    const datasetProducts = new Set(products.map(product => product.id));
-    const items = offers.filter(offer => datasetProducts.has(offer.productSpecification?.id));
+  /** The datasets are the offers marked `offerKind=dataset`: the TM Forum filters and pages them. */
+  fetchDatasets = (params: PageRequest): Promise<PageResult<any>> =>
+    this.api.getProductOfferByOwnerPaged(params, { offerKind: OFFER_KIND_DATASET }, this.tabState.statuses, this.partyId, false);
 
-    if (params.orderBy) {
-      const direction = params.orderDirection === 'desc' ? -1 : 1;
-      items.sort((a, b) => direction * String(a[params.orderBy!] ?? '').localeCompare(String(b[params.orderBy!] ?? '')));
-    }
-    return { items: items.slice(params.offset, params.offset + params.limit), total: items.length };
-  };
+  onTabChange(tabId: string): void {
+    this.tabState.select(tabId);
+    this.paginatedTable?.refresh(true);
+  }
 
   goToCreate(): void {
     this.router.navigate([SellerOfferingsPaths.datasets.new()]);

@@ -7,6 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerProductSpecComponent } from './seller-product-spec.component';
+import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 
 describe('SellerProductSpecComponent', () => {
   let component: SellerProductSpecComponent;
@@ -60,5 +61,23 @@ describe('SellerProductSpecComponent', () => {
 
     component.onTypeChange({ target: { value: 'all' } });
     expect(component.isBundle).toBeUndefined();
+  });
+
+  it('lists the items of the active tab only, Deleted including the legacy Obsolete', async () => {
+    const service = TestBed.inject(ProductSpecServiceService);
+    const spy = spyOn(service, 'getProdSpecByUserPaged' as any).and.resolveTo({ items: [], total: 0 });
+    component.partyId = 'party-1';
+    const params = { offset: 0, limit: 10 } as any;
+
+    await component.fetchProdSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
+
+    component.tabState.active = 'Launched';
+    await component.fetchProdSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Retired';
+    await component.fetchProdSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Retired', 'Obsolete']);
   });
 });

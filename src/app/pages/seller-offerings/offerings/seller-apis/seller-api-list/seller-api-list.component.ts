@@ -1,18 +1,17 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
-import { fetchAllPages, PageRequest, PageResult } from 'src/app/models/pagination.model';
+import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
-import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
-import { API_PRODUCT_FILTER } from 'src/app/models/api-access.model';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { OFFER_KIND_API } from 'src/app/models/offer-kind.model';
+import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 
@@ -25,18 +24,14 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
   styleUrl: './seller-api-list.component.css',
 })
 export class SellerApiListComponent implements OnInit, OnDestroy {
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
   partyId: any;
   private destroy$ = new Subject<void>();
 
   readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
-  readonly filters: FormField[] = [{
-    name: 'status', label: 'OFFERINGS._filter_state', type: 'select', icon: faSwatchbook, multiple: true, defaultValue: ['Active', 'Launched'],
-    options: [
-      { value: 'Active', label: 'OFFERINGS._active' },
-      { value: 'Launched', label: 'OFFERINGS._launched' },
-      { value: 'Retired', label: 'OFFERINGS._retired' },
-    ],
-  }];
+  /** The Draft / Published / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
+
   readonly columns: TableColumn<any>[] = [
     {
       header: 'OFFERINGS._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
@@ -51,12 +46,13 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
   ];
 
   constructor(
-    private prodSpecService: ProductSpecServiceService,
     private api: ApiServiceService,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
     private router: Router,
+    private route: ActivatedRoute,
   ) {
+    this.tabState = new LifecycleTabState(this.router, this.route);
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'ChangedSession') this.initPartyInfo();
     });
@@ -80,22 +76,14 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Both lists are loaded in full and the page is cut here, since the marker is only on the product. */
-  fetchApis = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
-    const status = expandLifecycleStatusFilter((filters['status'] ?? []) as string[]);
-    const [products, offers] = await Promise.all([
-      fetchAllPages(page => this.prodSpecService.getProdSpecByUserPaged(page, API_PRODUCT_FILTER, [], this.partyId, undefined)),
-      fetchAllPages(page => this.api.getProductOfferByOwnerPaged(page, undefined, status, this.partyId, false)),
-    ]);
-    const apiProducts = new Set(products.map(product => product.id));
-    const items = offers.filter(offer => apiProducts.has(offer.productSpecification?.id));
+  /** The APIs are the offers marked `offerKind=api`: the TM Forum filters and pages them. */
+  fetchApis = (params: PageRequest): Promise<PageResult<any>> =>
+    this.api.getProductOfferByOwnerPaged(params, { offerKind: OFFER_KIND_API }, this.tabState.statuses, this.partyId, false);
 
-    if (params.orderBy) {
-      const direction = params.orderDirection === 'desc' ? -1 : 1;
-      items.sort((a, b) => direction * String(a[params.orderBy!] ?? '').localeCompare(String(b[params.orderBy!] ?? '')));
-    }
-    return { items: items.slice(params.offset, params.offset + params.limit), total: items.length };
-  };
+  onTabChange(tabId: string): void {
+    this.tabState.select(tabId);
+    this.paginatedTable?.refresh(true);
+  }
 
   goToCreate(): void {
     this.router.navigate([SellerOfferingsPaths.apis.new()]);

@@ -10,8 +10,9 @@ import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
-import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
@@ -31,9 +32,8 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   servSpecColumns: TableColumn<any>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
-  /** One tab per lifecycle state. 'Retired' also matches the legacy 'Obsolete' (see expandLifecycleStatusFilter). */
-  private readonly tabIds = ['Active', 'Launched', 'Retired'];
-  activeTab = this.tabIds[0];
+  /** The Draft / Published / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
 
   constructor(
     private servSpecService: ServiceSpecServiceService,
@@ -42,8 +42,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute
   ) {
-    const requested = this.route.snapshot.queryParamMap.get('status');
-    if (requested && this.tabIds.includes(requested)) this.activeTab = requested;
+    this.tabState = new LifecycleTabState(this.router, this.route);
 
     this.servSpecColumns = [
       {
@@ -88,10 +87,8 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /** The tab lives in the URL, so coming back from an edit lands on the same tab. */
   onTabChange(tabId: string) {
-    this.activeTab = tabId;
-    this.router.navigate([], { relativeTo: this.route, queryParams: { status: tabId }, replaceUrl: true });
+    this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
   }
 
@@ -132,7 +129,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   }
 
   fetchServSpecs = (params: PageRequest): Promise<PageResult<any>> => {
-    const status = expandLifecycleStatusFilter([this.activeTab]);
+    const status = this.tabState.statuses;
     return this.servSpecService.getServiceSpecByUserPaged(params, this.filter, status, this.partyId);
   }
 

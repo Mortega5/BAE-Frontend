@@ -10,8 +10,9 @@
       <span class="inline lg:hidden">{{ 'DATASETS._add_dataset_short' | translate }}</span>
     </app-button>
   </div>
-  <app-filtered-paginated-table data-cy="datasetTable" [columns]="columns" [fetchPage]="fetchDatasets"
-    [filters]="filters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-lifecycle-tabs dataCyPrefix="dataset" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="datasetTable" [columns]="columns" [fetchPage]="fetchDatasets"
+      [clickable]="true" (rowClick)="goToUpdate($event.id)" [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
 </app-card>

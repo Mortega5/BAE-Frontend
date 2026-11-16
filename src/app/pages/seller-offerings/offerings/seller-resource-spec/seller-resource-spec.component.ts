@@ -1,19 +1,18 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { Router } from '@angular/router';
-import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
+import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
-import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { resourceSpecTypeLabel } from './resource-spec-type';
 
@@ -35,28 +34,18 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy {
   resSpecColumns: TableColumn<any>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
-  resSpecFilters: FormField[] = [
-    {
-      name: 'status',
-      label: 'OFFERINGS._filter_state',
-      type: 'select',
-      icon: faSwatchbook,
-      multiple: true,
-      defaultValue: ['Active', 'Launched'],
-      options: [
-        { value: 'Active', label: 'OFFERINGS._active' },
-        { value: 'Launched', label: 'OFFERINGS._launched' },
-        { value: 'Retired', label: 'OFFERINGS._retired' },
-      ],
-    },
-  ];
+  /** The Draft / Published / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
 
   constructor(
     private resSpecService: ResourceSpecServiceService,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
+    this.tabState = new LifecycleTabState(this.router, this.route);
+
     this.resSpecColumns = [
       {
         header: 'OFFERINGS._name',
@@ -107,6 +96,11 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  onTabChange(tabId: string) {
+    this.tabState.select(tabId);
+    this.paginatedTable?.refresh(true);
+  }
+
   goToCreate() {
     this.router.navigate([SellerOfferingsPaths.resourceSpecs.new()])
   }
@@ -143,8 +137,8 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy {
     initFlowbite();
   }
 
-  fetchResSpecs = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
-    const status = expandLifecycleStatusFilter((filters['status'] ?? []) as string[]);
+  fetchResSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+    const status = this.tabState.statuses;
     return this.resSpecService.getResourceSpecByUserPaged(params, this.filter, status, this.partyId);
   }
 

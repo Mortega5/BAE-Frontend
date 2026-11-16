@@ -7,6 +7,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerResourceSpecComponent } from './seller-resource-spec.component';
+import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 
 describe('SellerResourceSpecComponent', () => {
   let component: SellerResourceSpecComponent;
@@ -59,5 +60,23 @@ describe('SellerResourceSpecComponent', () => {
     expect(component.hasLongWord('short text', 20)).toBeFalse();
     expect(component.hasLongWord('averyveryverylongword', 10)).toBeTrue();
     expect(component.hasLongWord(undefined, 10)).toBeFalse();
+  });
+
+  it('lists the items of the active tab only, Deleted including the legacy Obsolete', async () => {
+    const service = TestBed.inject(ResourceSpecServiceService);
+    const spy = spyOn(service, 'getResourceSpecByUserPaged' as any).and.resolveTo({ items: [], total: 0 });
+    component.partyId = 'party-1';
+    const params = { offset: 0, limit: 10 } as any;
+
+    await component.fetchResSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Active']);
+
+    component.tabState.active = 'Launched';
+    await component.fetchResSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Launched']);
+
+    component.tabState.active = 'Retired';
+    await component.fetchResSpecs(params);
+    expect((spy as any).calls.mostRecent().args[2]).toEqual(['Retired', 'Obsolete']);
   });
 });

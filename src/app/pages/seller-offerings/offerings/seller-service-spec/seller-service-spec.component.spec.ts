@@ -55,7 +55,7 @@ describe('SellerServiceSpecComponent', () => {
   });
 
   it('starts on the draft tab', () => {
-    expect(component.activeTab).toBe('Active');
+    expect(component.tabState.active).toBe('Active');
   });
 
   it('lists the specs of the active tab only, Deleted including the legacy Obsolete', async () => {
@@ -67,11 +67,11 @@ describe('SellerServiceSpecComponent', () => {
     await component.fetchServSpecs(params);
     expect(spy.calls.mostRecent().args[2]).toEqual(['Active']);
 
-    component.activeTab = 'Launched';
+    component.tabState.active = 'Launched';
     await component.fetchServSpecs(params);
     expect(spy.calls.mostRecent().args[2]).toEqual(['Launched']);
 
-    component.activeTab = 'Retired';
+    component.tabState.active = 'Retired';
     await component.fetchServSpecs(params);
     expect(spy.calls.mostRecent().args[2]).toEqual(['Retired', 'Obsolete']);
   });
@@ -83,7 +83,7 @@ describe('SellerServiceSpecComponent', () => {
 
     component.onTabChange('Launched');
 
-    expect(component.activeTab).toBe('Launched');
+    expect(component.tabState.active).toBe('Launched');
     expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { status: 'Launched' }, replaceUrl: true }));
     expect(refresh).toHaveBeenCalledWith(true);
   });

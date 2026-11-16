@@ -9,8 +9,9 @@
     </app-button>
   </div>
 
-  <app-filtered-paginated-table data-cy="usageSpecTable" [columns]="usageSpecColumns" [fetchPage]="fetchUsageSpecs"
-    [filters]="usageSpecFilters" [filterColumns]="1" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-    [defaultSort]="defaultSort">
-  </app-filtered-paginated-table>
+  <app-lifecycle-tabs dataCyPrefix="usageSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="usageSpecTable" [columns]="usageSpecColumns" [fetchPage]="fetchUsageSpecs" [clickable]="true" (rowClick)="goToUpdate($event.id)"
+      [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
 </app-card>

@@ -101,25 +101,28 @@ describe('SellerCatalogsComponent', () => {
       Promise.resolve({ items: [], total: 0 })
     );
 
-    await component.fetchCatalogs({ limit: 10, offset: 0 }, { status: ['Active', 'Launched'] });
+    component.tabState.active = 'Active';
+
+    await component.fetchCatalogs({ limit: 10, offset: 0 });
 
     expect(getCatalogsSpy).toHaveBeenCalledWith(
       { limit: 10, offset: 0 },
       { name: 'cloud' },
-      ['Active', 'Launched'],
+      ['Active'],
       'party-1'
     );
   });
 
-  it('fetchCatalogs should default the status filter to an empty list when none is selected', async () => {
+  it('fetchCatalogs should ask for the statuses of the active tab, Deleted including the legacy Obsolete', async () => {
     component.partyId = 'party-1';
+    component.tabState.active = 'Retired';
     const getCatalogsSpy = spyOn(api, 'getCatalogsByUserPaged').and.returnValue(
       Promise.resolve({ items: [], total: 0 })
     );
 
-    await component.fetchCatalogs({ limit: 10, offset: 0 }, {});
+    await component.fetchCatalogs({ limit: 10, offset: 0 });
 
-    expect(getCatalogsSpy).toHaveBeenCalledWith({ limit: 10, offset: 0 }, undefined, [], 'party-1');
+    expect(getCatalogsSpy.calls.mostRecent().args[2]).toEqual(['Retired', 'Obsolete']);
   });
 
   it('hasLongWord should detect long words and handle undefined', () => {
