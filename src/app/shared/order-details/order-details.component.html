@@ -31,7 +31,7 @@
           </div>
           <div>
             <p class="text-xs text-content-muted">{{ 'PRODUCT_ORDERS._date' | translate }}</p>
-            <p class="text-sm font-medium text-content">{{orderToShow?.orderDate | date:'EEEE,
+            <p class="text-sm font-medium text-content">{{orderToShow?.orderDate | localeDate:'EEEE,
               dd/MM/yy, HH:mm'}}</p>
           </div>
           <div>
@@ -268,7 +268,7 @@
           {{ note.author === partyId
           ? currentUser
           : (userCache.get(note.author) || ('COMMON._loading' | translate) )
-          }} - {{note.date | date:'EEEE, dd/MM/yy, HH:mm'}}
+          }} - {{note.date | localeDate:'EEEE, dd/MM/yy, HH:mm'}}
 
           <!-- Forzar la obtención del nombre de usuario si no está en caché -->
           <ng-container *ngIf="!userCache.has(note.author)">

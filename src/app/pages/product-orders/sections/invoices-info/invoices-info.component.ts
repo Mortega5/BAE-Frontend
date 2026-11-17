@@ -23,11 +23,12 @@ import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { environment } from 'src/environments/environment';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 @Component({
   selector: 'app-invoices-info',
   standalone: true,
-  imports: [TranslateModule, FontAwesomeModule, CommonModule, FormsModule,
+  imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, FormsModule,
     PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent,
     TabsComponent, TabDirective, ContentCardComponent
   ],

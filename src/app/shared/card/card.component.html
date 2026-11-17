@@ -340,7 +340,7 @@
               <li class="text-wrap break-all line-clamp-1">{{ 'CARD._brand' | translate }}: {{prodSpec.brand}}</li>
               <li class="text-wrap break-all line-clamp-1">{{ 'CARD._last_update' | translate }}:
                 {{productOff?.lastUpdate
-                | date:'dd/MM/yy, HH:mm'}}</li>
+                | localeDate:'dd/MM/yy, HH:mm'}}</li>
               <li class="text-wrap break-all line-clamp-1">{{ 'CARD._product_version' | translate }}:
                 v{{prodSpec.version}}</li>
               @if(prodSpec.productNumber != ''){

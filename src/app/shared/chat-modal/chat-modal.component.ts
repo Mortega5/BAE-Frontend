@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild } from '@angular/core';
-import { DatePipe, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { faComments } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -12,13 +12,14 @@ import {LocalStorageService} from "src/app/services/local-storage.service";
 import { NotificationService } from '../../services/notification.service';
 import { Quote, Note } from '../../models/quote.model';
 import { LoginInfo } from 'src/app/models/interfaces';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 type QuoteNote = Note;
 
 @Component({
   selector: 'app-chat-modal',
   standalone: true,
-  imports: [NgClass, DatePipe, FormsModule, TranslateModule, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
+  imports: [NgClass, LocaleDatePipe, FormsModule, TranslateModule, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
   templateUrl: './chat-modal.component.html',
 })
 export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {

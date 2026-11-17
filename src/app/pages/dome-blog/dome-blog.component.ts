@@ -10,10 +10,11 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { blogEntryExcerpt, blogEntryFeaturedImage, blogEntryRouteId, extractBlogEntries, matchesBlogContentType } from './blog-entry.util';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
   selector: 'app-dome-blog',
   standalone: true,
-  imports: [CommonModule, ConfirmModalComponent, ButtonComponent, TranslateModule],
+  imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslateModule],
   templateUrl: './dome-blog.component.html',
   styleUrl: './dome-blog.component.css'
 })

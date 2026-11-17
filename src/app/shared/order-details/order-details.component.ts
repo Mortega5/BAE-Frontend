@@ -21,6 +21,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { SharedModule } from 'src/app/shared/shared.module';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 type ProductOffering = components['schemas']['ProductOffering'];
 
 interface OrderItemAction extends TableColumnAction {
@@ -39,7 +40,7 @@ interface OrderItemAction extends TableColumnAction {
 @Component({
   selector: 'app-order-details',
   standalone: true,
-  imports: [TranslateModule, FontAwesomeModule, CommonModule, SharedModule, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+  imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, SharedModule, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
   providers: [DatePipe],
   templateUrl: './order-details.component.html',
 })

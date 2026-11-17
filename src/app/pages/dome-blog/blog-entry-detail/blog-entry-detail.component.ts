@@ -11,10 +11,11 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { blogEntryFeaturedImage, stripMarkdown, truncateText } from '../blog-entry.util';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
   selector: 'app-blog-entry-detail',
   standalone: true,
-  imports: [CommonModule, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslateModule],
+  imports: [LocaleDatePipe, CommonModule, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslateModule],
   templateUrl: './blog-entry-detail.component.html',
   styleUrl: './blog-entry-detail.component.css'
 })

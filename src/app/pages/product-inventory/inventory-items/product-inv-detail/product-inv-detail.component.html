@@ -69,13 +69,13 @@
             @if (prod.startDate) {
             <div>
               <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._start_date' | translate }}</dt>
-              <dd class="mt-0.5 text-content">{{ prod.startDate | date:'EEEE, dd/MM/yy, HH:mm' }}</dd>
+              <dd class="mt-0.5 text-content">{{ prod.startDate | localeDate:'EEEE, dd/MM/yy, HH:mm' }}</dd>
             </div>
             }
             @if (productOff?.lastUpdate) {
             <div>
               <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._last_update' | translate }}</dt>
-              <dd class="mt-0.5 text-content">{{ productOff?.lastUpdate | date:'dd/MM/yyyy' }}</dd>
+              <dd class="mt-0.5 text-content">{{ productOff?.lastUpdate | localeDate:'dd/MM/yyyy' }}</dd>
             </div>
             }
             @if (productOff?.version) {

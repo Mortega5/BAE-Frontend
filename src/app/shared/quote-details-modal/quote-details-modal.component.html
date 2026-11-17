@@ -75,12 +75,12 @@
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-xs text-content-muted">{{ 'QUOTES.DETAILS._requested_date' | translate }}</p>
-          <p class="text-sm font-medium text-content">{{ quote.requestedQuoteCompletionDate ? (quote.requestedQuoteCompletionDate | date:'dd/MM/yyyy') : '-' }}</p>
+          <p class="text-sm font-medium text-content">{{ quote.requestedQuoteCompletionDate ? (quote.requestedQuoteCompletionDate | localeDate:'dd/MM/yyyy') : '-' }}</p>
         </div>
         <div>
           <p class="text-xs text-content-muted">{{ 'QUOTES.DETAILS._expected_date' | translate }}</p>
           <div class="flex items-center gap-2">
-            <p class="text-sm font-medium text-content">{{ quote.expectedQuoteCompletionDate ? (quote.expectedQuoteCompletionDate | date:'dd/MM/yyyy') : '-' }}</p>
+            <p class="text-sm font-medium text-content">{{ quote.expectedQuoteCompletionDate ? (quote.expectedQuoteCompletionDate | localeDate:'dd/MM/yyyy') : '-' }}</p>
             @if (canEditExpectedDate()) {
             <app-button type="button" variant="link" size="sm" prefixIcon="pen-to-square" dataCy="setExpectedDate"
               (click)="showExpectedDatePicker = true">
@@ -94,11 +94,11 @@
       <div class="grid grid-cols-2 gap-4">
         <div>
           <p class="text-xs text-content-muted">{{ 'QUOTES.DETAILS._tender_start' | translate }}</p>
-          <p class="text-sm font-medium text-content">{{ getTenderStartDate() ? (getTenderStartDate() | date:'dd/MM/yyyy') : '-' }}</p>
+          <p class="text-sm font-medium text-content">{{ getTenderStartDate() ? (getTenderStartDate() | localeDate:'dd/MM/yyyy') : '-' }}</p>
         </div>
         <div>
           <p class="text-xs text-content-muted">{{ 'QUOTES.DETAILS._tender_end' | translate }}</p>
-          <p class="text-sm font-medium text-content">{{ getTenderEndDate() ? (getTenderEndDate() | date:'dd/MM/yyyy') : '-' }}</p>
+          <p class="text-sm font-medium text-content">{{ getTenderEndDate() ? (getTenderEndDate() | localeDate:'dd/MM/yyyy') : '-' }}</p>
         </div>
       </div>
       }

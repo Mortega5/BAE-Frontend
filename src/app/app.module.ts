@@ -1,7 +1,12 @@
 import { NgOptimizedImage } from '@angular/common';
 import { TruncateValuePipe } from 'src/app/shared/pipes/truncate-value.pipe';
 import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
-import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { APP_INITIALIZER, LOCALE_ID, NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+import { DynamicLocaleId } from './services/dynamic-locale-id';
+import { LocaleService } from './services/locale.service';
+import { LocaleDatePipe } from './shared/pipes/locale-date.pipe';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -133,6 +138,9 @@ import { StatusFieldComponent } from './shared/status-field/status-field.compone
 import { StepperStepDirective } from './shared/stepper/stepper-step.directive';
 import { StepperComponent } from './shared/stepper/stepper.component';
 
+// The data of the locales the app has besides the default one (English): the names of the days and the months of the dates
+registerLocaleData(localeEs);
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -261,6 +269,7 @@ import { StepperComponent } from './shared/stepper/stepper.component';
     ContentCardComponent,
     ModalComponent,
     AccessInfoComponent,
+    LocaleDatePipe,
     StepperComponent,
     StepperStepDirective,
     StatusFieldComponent,
@@ -282,6 +291,12 @@ import { StepperComponent } from './shared/stepper/stepper.component';
       provide: HTTP_INTERCEPTORS,
       useClass: RequestInterceptor,
       multi: true,
+    },
+    // Every date, number and currency pipe follows the language the user has chosen
+    {
+      provide: LOCALE_ID,
+      useFactory: (locale: LocaleService) => new DynamicLocaleId(locale),
+      deps: [LocaleService],
     }
   ],
   exports: [

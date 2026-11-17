@@ -5,6 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { CategoriesRecursionComponent } from './categories-recursion.component';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 describe('CategoriesRecursionComponent', () => {
   let component: CategoriesRecursionComponent;
@@ -13,7 +14,7 @@ describe('CategoriesRecursionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
+      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
       declarations: [CategoriesRecursionComponent]
     })
     .compileComponents();

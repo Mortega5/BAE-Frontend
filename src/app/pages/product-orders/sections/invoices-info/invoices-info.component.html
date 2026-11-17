@@ -113,8 +113,8 @@
                   {{ 'INVOICES._period_coverage' | translate }}:
                 </p>
                 <p class="text-sm text-content-secondary">
-                  {{acbr.periodCoverage.startDateTime | date:'dd/MM/yyyy'}} - {{acbr.periodCoverage.endDateTime |
-                  date:'dd/MM/yyyy'}}
+                  {{acbr.periodCoverage.startDateTime | localeDate:'dd/MM/yyyy'}} - {{acbr.periodCoverage.endDateTime |
+                  localeDate:'dd/MM/yyyy'}}
                 </p>
               </div>
               }

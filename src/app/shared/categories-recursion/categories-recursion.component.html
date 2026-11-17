@@ -5,7 +5,7 @@
         {{path}} / <b>{{child.name}}</b>
     </td>
     <td class="hidden md:flex px-6 py-4 w-fit">
-        {{child.lastUpdate | date:'EEEE, dd/MM/yy, HH:mm'}} 
+        {{child.lastUpdate | localeDate:'EEEE, dd/MM/yy, HH:mm'}} 
     </td> 
     <td class="flex px-6 py-4 w-fit justify-end">
         <input id="select-checkbox" data-cy="adminParentCategoryCheckbox" [checked]="isCategorySelected(child)" type="checkbox" value="" (click)="addCategory(child)" class="flex w-4 h-4 justify-end text-info bg-surface-muted border-line-input rounded focus:ring-focus ring-offset-surface focus:ring-2">

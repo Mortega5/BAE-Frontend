@@ -40,7 +40,7 @@
                 <p class="mb-3 text-sm text-content-muted">
                     {{ 'BLOG_ENTRY._created_by' | translate }}
                     <b class="font-semibold text-content-secondary">{{entry.author}}</b>
-                    {{ 'BLOG_ENTRY._on' | translate }} {{entry.date | date:'dd/MM/yy, HH:mm'}}
+                    {{ 'BLOG_ENTRY._on' | translate }} {{entry.date | localeDate:'dd/MM/yy, HH:mm'}}
                 </p>
                 @if(getEntryTags(entry); as tags){
                     @if(tags.length > 0){

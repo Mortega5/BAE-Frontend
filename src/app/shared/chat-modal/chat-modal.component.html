@@ -28,7 +28,7 @@
             : 'bg-surface-inset border border-line text-content'">
           <p class="whitespace-pre-wrap break-words">{{ message.text }}</p>
           <p class="mt-1 text-xs opacity-70" [ngClass]="isMyMessage(message) ? 'text-right' : 'text-left'">
-            {{ message.date | date:'dd/MM/yyyy HH:mm' }}
+            {{ message.date | localeDate:'dd/MM/yyyy HH:mm' }}
           </p>
         </div>
       </div>

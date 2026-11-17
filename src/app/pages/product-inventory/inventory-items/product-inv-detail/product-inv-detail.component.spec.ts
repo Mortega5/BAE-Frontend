@@ -9,6 +9,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { ProductInvDetailComponent } from './product-inv-detail.component';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 describe('ProductInvDetailComponent', () => {
   let component: ProductInvDetailComponent;
@@ -17,7 +18,7 @@ describe('ProductInvDetailComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
+      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
       declarations: [ProductInvDetailComponent]
     })
     .compileComponents();
@@ -44,7 +45,7 @@ describe('ProductInvDetailComponent as a route', () => {
     api.getProductById.and.rejectWith(new Error('stop'));
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
+      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
       declarations: [ProductInvDetailComponent],
       providers: [
         { provide: ProductInventoryServiceService, useValue: inventory },
@@ -120,7 +121,7 @@ describe('ProductInvDetailComponent loaded', () => {
     else accounts.getOrgInfo.and.resolveTo({ tradingName: 'Acme Energy' });
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
+      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
       declarations: [ProductInvDetailComponent],
       providers: [
         { provide: ApiServiceService, useValue: api },

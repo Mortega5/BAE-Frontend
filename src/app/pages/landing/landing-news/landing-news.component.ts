@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -10,6 +9,7 @@ import { TileCardComponent } from 'src/app/shared/tile-card/tile-card.component'
 import {
   blogEntryExcerpt, blogEntryFeaturedImage, blogEntryRouteId, extractBlogEntries, matchesBlogContentType
 } from '../../dome-blog/blog-entry.util';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 export const NEWS_WIDGET_CARD_COUNT = 3;
 
@@ -19,7 +19,7 @@ export const NEWS_WIDGET_CARD_COUNT = 3;
   standalone: true,
   templateUrl: './landing-news.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, TranslateModule, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
+  imports: [LocaleDatePipe, TranslateModule, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
 })
 export class LandingNewsComponent implements OnInit {
   protected readonly faArrowRight = faArrowRight;

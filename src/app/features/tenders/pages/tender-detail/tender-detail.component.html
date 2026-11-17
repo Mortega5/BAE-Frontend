@@ -47,13 +47,13 @@
       <div class="rounded-2xl border border-line bg-surface p-4">
         <p class="text-xs text-content-muted">{{ 'TENDERS._start_date' | translate }}</p>
         <p class="text-sm font-medium text-content">
-          {{ tender.expectedFulfillmentStartDate ? (tender.expectedFulfillmentStartDate | date:'dd/MM/yyyy') : '-' }}
+          {{ tender.expectedFulfillmentStartDate ? (tender.expectedFulfillmentStartDate | localeDate:'dd/MM/yyyy') : '-' }}
         </p>
       </div>
       <div class="rounded-2xl border border-line bg-surface p-4">
         <p class="text-xs text-content-muted">{{ 'TENDERS._end_date' | translate }}</p>
         <p class="text-sm font-medium text-content">
-          {{ tender.effectiveQuoteCompletionDate ? (tender.effectiveQuoteCompletionDate | date:'dd/MM/yyyy') : '-' }}
+          {{ tender.effectiveQuoteCompletionDate ? (tender.effectiveQuoteCompletionDate | localeDate:'dd/MM/yyyy') : '-' }}
         </p>
       </div>
       <div class="rounded-2xl border border-line bg-surface p-4">

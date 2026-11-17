@@ -42,7 +42,7 @@
               <bae-badge variant="plain" [label]="'V' + (inv.product?.version || 'latest')"></bae-badge>
             </div>
             @if (inv.startDate) {
-            <p class="mt-1 text-sm text-content-muted">{{ 'WORKSPACE._acquired_on' | translate }} {{ inv.startDate | date: 'dd/MM/yyyy' }}</p>
+            <p class="mt-1 text-sm text-content-muted">{{ 'WORKSPACE._acquired_on' | translate }} {{ inv.startDate | localeDate: 'dd/MM/yyyy' }}</p>
             }
           </app-tile-card>
           }

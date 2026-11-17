@@ -43,7 +43,7 @@
                 <b class="text-primary-100 dark:text-primary-50">
                     {{entry.author}}
                 </b>
-                {{ 'BLOG_ENTRY._on' | translate }} {{entry.date | date:'EEEE, dd/MM/yy, HH:mm'}}.
+                {{ 'BLOG_ENTRY._on' | translate }} {{entry.date | localeDate:'EEEE, dd/MM/yy, HH:mm'}}.
             </p>
             @if(getEntryTags(); as tags){
                 @if(tags.length > 0){

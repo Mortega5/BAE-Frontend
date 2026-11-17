@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faCommentDots, faDownload } from '@fortawesome/pro-solid-svg-icons';
@@ -28,6 +27,7 @@ import { QuoteDetailsModalComponent } from 'src/app/shared/quote-details-modal/q
 import { environment } from 'src/environments/environment';
 import { QuoteService } from '../../../quotes/services/quote.service';
 import { TendersPaths } from '../../tenders.paths';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 /** A provider's offer in this tender, with the provider name resolved once on load. */
 type OfferRow = Quote & { providerName: string; primaryState: string };
@@ -36,7 +36,7 @@ type OfferRow = Quote & { providerName: string; primaryState: string };
 @Component({
   selector: 'app-tender-detail',
   standalone: true,
-  imports: [DatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
+  imports: [LocaleDatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
     NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
     CreateTenderModalComponent],
   templateUrl: './tender-detail.component.html',

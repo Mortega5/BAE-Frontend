@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Router } from '@angular/router';
@@ -20,6 +19,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
 import { BadgeComponent, BadgeStatus, quoteStateBadgeVariant } from '../badge/badge.component';
 import { AttachmentUploadComponent, UploadedAttachment } from '../forms/attachment-upload/attachment-upload.component';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 const KNOWN_STATES: string[] = Object.values(QUOTE_STATUSES);
 /** Coordinator states that have a buyer-facing explanation (a rejected tender has none). */
@@ -28,7 +28,7 @@ const COORDINATOR_INFO_STATES: string[] = KNOWN_STATES.filter(state => state !==
 @Component({
   selector: 'app-quote-details-modal',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslateModule, ChatModalComponent, ConfirmModalComponent, ButtonComponent,
+  imports: [LocaleDatePipe, FormsModule, TranslateModule, ChatModalComponent, ConfirmModalComponent, ButtonComponent,
     ModalComponent, LoadingSpinnerComponent, BadgeComponent, AttachmentUploadComponent],
   templateUrl: './quote-details-modal.component.html',
 })
