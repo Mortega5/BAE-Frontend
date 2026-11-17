@@ -86,6 +86,11 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
     return environment.API_ACCESS_ENABLED && this.route.snapshot.data['api'] === true;
   }
 
+  /** Opened from the blueprints section: the offer sells a blueprint */
+  get blueprintOffer(): boolean {
+    return this.route.snapshot.data['blueprint'] === true;
+  }
+
   /** Opened from the datasets section: the offer sells a dataset */
   get dataset(): boolean {
     return environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true;
@@ -110,7 +115,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   /** Back to the section the offer was opened from: offers, datasets or APIs. */
   goBack() {
-    this.router.navigate([this.dataset ? SellerOfferingsPaths.datasets.list() : this.apiOffer ? SellerOfferingsPaths.apis.list() : SellerOfferingsPaths.offers.list()]);
+    this.router.navigate([this.dataset ? SellerOfferingsPaths.datasets.list() : this.apiOffer ? SellerOfferingsPaths.apis.list() : this.blueprintOffer ? SellerOfferingsPaths.blueprints.list() : SellerOfferingsPaths.offers.list()]);
   }
 
   onPreviewRequested(productOff: any, submitMode: 'create' | 'update' | null = null): void {

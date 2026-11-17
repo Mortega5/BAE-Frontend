@@ -112,6 +112,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
   openProduct(offer: any): void {
     const edit = offer.kind === 'dataset' && environment.DATASETS_ENABLED ? SellerOfferingsPaths.datasets.edit
       : offer.kind === 'api' && environment.API_ACCESS_ENABLED ? SellerOfferingsPaths.apis.edit
+        : offer.kind === 'blueprint' ? SellerOfferingsPaths.blueprints.edit
         : SellerOfferingsPaths.offers.edit;
     this.router.navigate([edit(offer.id)]);
   }
@@ -127,6 +128,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     if (environment.API_ACCESS_ENABLED) {
       shortcuts.push({ label: 'WORKSPACE._create_api', description: 'WORKSPACE._create_api_desc', icon: 'code', dataCy: 'createApi', path: SellerOfferingsPaths.apis.new() });
     }
+    shortcuts.push({ label: 'WORKSPACE._create_blueprint', description: 'WORKSPACE._create_blueprint_desc', icon: 'server', dataCy: 'createBlueprint', path: SellerOfferingsPaths.blueprints.new() });
     return shortcuts;
   }
 }

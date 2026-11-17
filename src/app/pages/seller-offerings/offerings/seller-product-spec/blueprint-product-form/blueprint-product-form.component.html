@@ -16,7 +16,15 @@
     <!-- Toggle / Step form -->
     @if (showStepForm) {
     <div class="bg-surface-input border border-line rounded-lg p-4 mt-4">
+      <div class="mb-3 flex justify-end">
+        <app-button type="button" (click)="openCreateSpecModal()" variant="primary" size="sm" prefixIcon="plus"
+          dataCy="blueprintCreateProductSpec">
+          {{ 'BLUEPRINT_PROD._create_product_spec' | translate }}
+        </app-button>
+      </div>
+      @for (revision of [stepFormRevision]; track revision) {
       <app-dynamic-form [fields]="stepFormFields" [formGroup]="stepForm" [columns]="6" />
+      }
 
       @if (cycleError) {
       <app-alert variant="danger" size="sm" class="mt-3">
@@ -55,3 +63,15 @@
   </div>
 
 </div>
+
+<app-modal data-cy="createBlueprintStepSpecModal" [visible]="showCreateSpecModal" width="max-w-7xl"
+  (closed)="closeCreateSpecModal()">
+  <div appCardHeader class="flex items-center justify-between">
+    <h3 class="text-xl font-bold text-content">{{ 'CREATE_PROD_SPEC._new' | translate }}</h3>
+    <app-button type="button" (click)="closeCreateSpecModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+  </div>
+
+  @if (showCreateSpecModal) {
+  <ng-container #createSpecHost></ng-container>
+  }
+</app-modal>

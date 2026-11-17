@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -10,9 +10,11 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
-import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import type { CreateProductSpecComponent } from '../create-product-spec/create-product-spec.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { yamlValidator } from 'src/app/validators/validators';
 import { v4 as uuidv4 } from 'uuid';
@@ -59,7 +61,7 @@ const ON_FAILURE_OPTIONS = [
 @Component({
   selector: 'app-blueprint-product-form',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, AlertComponent],
+  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
   templateUrl: './blueprint-product-form.component.html',
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {
@@ -166,6 +168,46 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
+  // — Creating the component's product spec without leaving the plan —
+  showCreateSpecModal = false;
+  /** Bumped when a spec is created, so the step form (and the table of specs in it) is rebuilt and lists it. */
+  stepFormRevision = 0;
+  private createSpecRef?: ComponentRef<CreateProductSpecComponent>;
+
+  /** Where the product spec form is placed. The form is loaded on demand: it imports this component, so importing it
+   * here would be a cycle. */
+  @ViewChild('createSpecHost', { read: ViewContainerRef }) set createSpecHost(host: ViewContainerRef | undefined) {
+    if (host && !this.createSpecRef) void this.mountCreateSpec(host);
+  }
+
+  private async mountCreateSpec(host: ViewContainerRef): Promise<void> {
+    const { CreateProductSpecComponent } = await import('../create-product-spec/create-product-spec.component');
+    if (!this.showCreateSpecModal || this.createSpecRef) return;
+    const ref = host.createComponent(CreateProductSpecComponent);
+    ref.setInput('embedded', true);
+    ref.instance.created.subscribe(created => this.onSpecCreated(created));
+    ref.instance.cancelled.subscribe(() => this.closeCreateSpecModal());
+    this.createSpecRef = ref;
+  }
+
+  openCreateSpecModal(): void {
+    this.showCreateSpecModal = true;
+  }
+
+  closeCreateSpecModal(): void {
+    this.showCreateSpecModal = false;
+    this.createSpecRef?.destroy();
+    this.createSpecRef = undefined;
+  }
+
+  /** The new spec is picked for the step being edited, and listed in the table. */
+  private onSpecCreated(created: any): void {
+    this.closeCreateSpecModal();
+    this.specsCache.set(created.id, created);
+    this.stepForm.patchValue({ componentProductSpec: created });
+    this.stepFormRevision++;
+  }
+
   constructor(
     private prodSpecService: ProductSpecServiceService,
     private localStorage: LocalStorageService,
@@ -180,6 +222,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.createSpecRef?.destroy();
     this.destroy$.next();
     this.destroy$.complete();
   }

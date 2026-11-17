@@ -1,0 +1,18 @@
+<app-card>
+  <div appCardHeader class="flex w-full flex-cols items-center md:flex-row justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-content">{{ 'BLUEPRINT_OFFER._list_title' | translate }}</h2>
+      <p class="text-sm text-content-muted mt-1">{{ 'BLUEPRINT_OFFER._list_subtitle' | translate }}</p>
+    </div>
+
+    <app-button dataCy="createBlueprint" (click)="goToCreate()" prefixIcon="plus">
+      <span class="hidden lg:inline">{{ 'BLUEPRINT_OFFER._add' | translate }}</span>
+      <span class="inline lg:hidden">{{ 'BLUEPRINT_OFFER._add_short' | translate }}</span>
+    </app-button>
+  </div>
+  <app-lifecycle-tabs dataCyPrefix="blueprint" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="blueprintTable" [columns]="columns" [fetchPage]="fetchBlueprints"
+      [clickable]="true" (rowClick)="goToUpdate($event.id)" [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
+</app-card>

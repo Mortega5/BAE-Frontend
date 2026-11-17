@@ -114,6 +114,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
   readonly createActions: SplitButtonAction[] = [
     ...(environment.DATASETS_ENABLED ? [{ id: 'dataset', label: 'DATASETS._add_dataset', icon: 'database' as const, dataCy: 'newDatasetOffering' }] : []),
     ...(environment.API_ACCESS_ENABLED ? [{ id: 'api', label: 'API_ACCESS._add_api', icon: 'code' as const, dataCy: 'newApiOffering' }] : []),
+    { id: 'blueprint', label: 'BLUEPRINT_OFFER._add', icon: 'server' as const, dataCy: 'newBlueprintOffering' },
   ];
   /** The split button is only worth showing when there is another kind of offer to make. */
   readonly hasCreateActions = this.createActions.length > 0;
@@ -123,6 +124,8 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
       this.router.navigate([SellerOfferingsPaths.datasets.new()]);
     } else if (id === 'api') {
       this.router.navigate([SellerOfferingsPaths.apis.new()]);
+    } else if (id === 'blueprint') {
+      this.router.navigate([SellerOfferingsPaths.blueprints.new()]);
     }
   }
 

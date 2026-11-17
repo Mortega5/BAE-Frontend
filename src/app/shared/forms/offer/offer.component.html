@@ -58,7 +58,7 @@
         <app-general-info-form [data]="offer" [formType]="formType" [form]="productOfferForm.controls['generalInfo']"
           [catalogSelectionRequired]="catalogSelectionRequired()" [availableCatalogs]="availableCatalogs"
           (catalogCreated)="onCatalogCreated($event)" />
-        @if (dataset || apiOffer || datasetProduct || apiProduct) {
+        @if (dataset || apiOffer || blueprintOffer || datasetProduct || apiProduct) {
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
           <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
@@ -121,6 +121,16 @@
         </div>
         <app-api-definition-fields [form]="apiForm" [operations]="apiOperations"
           (operationsChange)="onApiOperationsChange($event)" />
+      </div>
+    </ng-template>
+    } @else if (blueprintOffer) {
+    <ng-template stepperStep="BLUEPRINT_OFFER._step" stepId="blueprint">
+      <div class="flex flex-col gap-5">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'BLUEPRINT_OFFER._step' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'BLUEPRINT_OFFER._step_desc' | translate }}</p>
+        </div>
+        <app-blueprint-product-form (formChange)="onBlueprintConfigChange($event)" [blueprintConfig]="blueprintConfig" />
       </div>
     </ng-template>
     } @else if (dataset) {

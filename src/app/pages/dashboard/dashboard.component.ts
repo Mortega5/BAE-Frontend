@@ -121,6 +121,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             ...(environment.API_ACCESS_ENABLED
               ? [{ label: 'WORKSPACE._apis', routerLink: SellerOfferingsPaths.apis.list(), icon: 'code' as IconName, dataCy: 'apiSection' }]
               : []),
+            { label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprints.list(), icon: 'server' as IconName, dataCy: 'blueprintSection' },
           ],
         },
       );

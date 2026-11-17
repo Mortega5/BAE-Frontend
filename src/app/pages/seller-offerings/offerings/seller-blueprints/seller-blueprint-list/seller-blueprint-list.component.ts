@@ -1,0 +1,98 @@
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { LoginInfo } from 'src/app/models/interfaces';
+import { PageRequest, PageResult } from 'src/app/models/pagination.model';
+import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import { EventMessageService } from 'src/app/services/event-message.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ApiServiceService } from 'src/app/services/product-service.service';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { OFFER_KIND_BLUEPRINT } from 'src/app/models/offer-kind.model';
+import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
+
+
+/** The blueprints the seller sells: the offers marked `offerKind=blueprint`. Creating one opens the offer form in
+ * blueprint mode, which makes the blueprint product and the offer together. */
+@Component({
+  selector: 'seller-blueprint-list',
+  templateUrl: './seller-blueprint-list.component.html',
+  styleUrl: './seller-blueprint-list.component.css',
+})
+export class SellerBlueprintListComponent implements OnInit, OnDestroy {
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  partyId: any;
+  private destroy$ = new Subject<void>();
+
+  readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
+  /** The Published / Draft / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
+
+  readonly columns: TableColumn<any>[] = [
+    {
+      header: 'OFFERINGS._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
+      cellClass: (item: any) => this.hasLongWord(item.name) ? 'break-all' : 'break-words',
+    },
+    { header: 'BLUEPRINT_OFFER._version', getValue: (item: any) => item.version ?? '-', hideOnMobile: true, width: 'w-[120px]' },
+    {
+      header: 'OFFERINGS._status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), type: 'status-badge',
+      width: 'w-[140px]', sortKey: 'lifecycleStatus', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
+    },
+    { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, sortKey: 'lastUpdate', getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
+  ];
+
+  constructor(
+    private api: ApiServiceService,
+    private localStorage: LocalStorageService,
+    private eventMessage: EventMessageService,
+    private router: Router,
+    private route: ActivatedRoute,
+  ) {
+    this.tabState = new LifecycleTabState(this.router, this.route);
+    this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
+      if (ev.type === 'ChangedSession') this.initPartyInfo();
+    });
+  }
+
+  ngOnInit(): void {
+    this.initPartyInfo();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private initPartyInfo(): void {
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
+    if (aux.logged_as == aux.id) {
+      this.partyId = aux.partyId;
+    } else {
+      this.partyId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+    }
+  }
+
+  /** The blueprints are the offers marked `offerKind=blueprint`: the TM Forum filters and pages them. */
+  fetchBlueprints = (params: PageRequest): Promise<PageResult<any>> =>
+    this.api.getProductOfferByOwnerPaged(params, { offerKind: OFFER_KIND_BLUEPRINT }, this.tabState.statuses, this.partyId, false);
+
+  onTabChange(tabId: string): void {
+    this.tabState.select(tabId);
+    this.paginatedTable?.refresh(true);
+  }
+
+  goToCreate(): void {
+    this.router.navigate([SellerOfferingsPaths.blueprints.new()]);
+  }
+
+  goToUpdate(id: string): void {
+    this.router.navigate([SellerOfferingsPaths.blueprints.edit(id)]);
+  }
+
+  private hasLongWord(text: string | undefined, threshold = 20): boolean {
+    return !!text && text.split(/\s+/).some(word => word.length > threshold);
+  }
+}

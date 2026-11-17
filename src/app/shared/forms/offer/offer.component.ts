@@ -2,9 +2,10 @@ import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { ApiDefinitionFieldsComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-definition-fields/api-definition-fields.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
-import { OFFER_KIND_API, OFFER_KIND_DATASET, OfferKind } from 'src/app/models/offer-kind.model';
+import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind } from 'src/app/models/offer-kind.model';
 import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
+import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
@@ -89,6 +90,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DatasetFilePanelComponent,
     AttachmentUploadComponent,
     ApiDefinitionFieldsComponent,
+    BlueprintProductFormComponent,
   ],
   templateUrl: './offer.component.html',
   styleUrl: './offer.component.css'
@@ -102,6 +104,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   @Input() dataset = false;
   /** Selling an API: the API and its product are made, from the name of the offer, right before the offer itself. */
   @Input() apiOffer = false;
+  /** Selling a blueprint: its product, with the orchestration plan the seller defines here, is made right before the offer itself. */
+  @Input() blueprintOffer = false;
   @Output() previewRequested = new EventEmitter<any>();
   /** Submitting first shows the preview; the host calls publish()/saveDraft()/confirmUpdate() once it's confirmed there. */
   @Output() submitPreviewRequested = new EventEmitter<any>();
@@ -147,6 +151,18 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
       return false;
     }
+  }
+
+  //BLUEPRINT MODE: the orchestration plan of the product the offer sells. Its name and description come from the offer's.
+  blueprintConfig?: BlueprintProductFormValue;
+
+  get blueprintValid(): boolean {
+    return this.blueprintConfig?.valid ?? false;
+  }
+
+  onBlueprintConfigChange(value: BlueprintProductFormValue): void {
+    this.blueprintConfig = value;
+    this.productOfferForm.markAsDirty();
   }
 
   get apiValid(): boolean {
@@ -224,9 +240,10 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
    * offer already has is kept; the ones made before it existed get it when they are saved. */
   get offerKind(): OfferKind | null {
     const stored = this.offer?.offerKind;
-    if (stored === OFFER_KIND_DATASET || stored === OFFER_KIND_API) return stored;
+    if (stored === OFFER_KIND_DATASET || stored === OFFER_KIND_API || stored === OFFER_KIND_BLUEPRINT) return stored;
     if (this.dataset || this.datasetProduct) return OFFER_KIND_DATASET;
     if (this.apiOffer || this.apiProduct) return OFFER_KIND_API;
+    if (this.blueprintOffer) return OFFER_KIND_BLUEPRINT;
     return null;
   }
 
@@ -481,7 +498,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }
 
   get canSubmit(): boolean {
-    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid);
+    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid);
   }
 
   validateCurrentStep(): boolean {
@@ -494,6 +511,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
         return this.datasetValid;
       case 'api':
         return this.apiValid;
+      case 'blueprint':
+        return this.blueprintValid;
       case 'category':
         return this.hasRootCategory;
       case 'license':
@@ -530,7 +549,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }
 
   async ngOnInit() {
-    if (this.apiOffer) {
+    if (this.apiOffer || this.blueprintOffer) {
       // The product does not exist yet: it is made when the offer is saved
       this.productOfferForm.get('prodSpec')?.clearValidators();
       this.productOfferForm.get('prodSpec')?.updateValueAndValidity();
@@ -1414,10 +1433,50 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     }
   }
 
+  /** A blueprint is sold in two requests: the product specification that carries its orchestration plan and the
+   * components it depends on, and then the offer. The product is kept once made, so saving again after the offer fails
+   * does not duplicate it. Resolves false, after telling the seller, when it fails. */
+  private async createBlueprintProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
+    const general = this.productOfferForm.value.generalInfo;
+    const name = (general.name ?? '').trim();
+    try {
+      if (!this.createdSpec) {
+        this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec({
+          name: `${name} product spec`,
+          description: general.description || '',
+          version: general.version,
+          brand: '',
+          productNumber: '',
+          lifecycleStatus,
+          isBundle: false,
+          bundledProductSpecification: [],
+          productSpecCharacteristic: [],
+          productSpecificationRelationship: (this.blueprintConfig?.selectedItems ?? []).map((item: any) => ({
+            id: item.id, href: item.href, name: item.name, relationshipType: 'dependency',
+          })),
+          attachment: this.soldImageAttachments,
+          relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
+          '@type': 'BlueprintProductSpecification',
+          '@baseType': 'ProductSpecification',
+          '@schemaLocation': environment.BLUEPRINT_SCHEMA,
+          orchestrationPlan: { steps: this.blueprintConfig?.orchestrationSteps ?? [] },
+        } as any));
+      }
+      this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while making the blueprint product!', error);
+      this.loading = false;
+      this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
+      return false;
+    }
+  }
+
   async createOffer(lifecycleStatus: 'Active' | 'Launched' = 'Active') {
     this.loading = true;
     if (this.dataset && !(await this.createDatasetProduct(lifecycleStatus))) return;
     if (this.apiOffer && !(await this.createApiProduct(lifecycleStatus))) return;
+    if (this.blueprintOffer && !(await this.createBlueprintProduct(lifecycleStatus))) return;
     if (this.dataset && lifecycleStatus === 'Launched' && !(await this.publishSoldSpecs(this.createdSpec))) return;
     const plans = this.productOfferForm.value.pricePlans;
 
@@ -1579,7 +1638,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   goBack(status?: string) {
     const inDatasets = this.dataset || (environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true);
     const inApis = this.apiOffer || (environment.API_ACCESS_ENABLED && this.route.snapshot.data['api'] === true);
-    this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : SellerOfferingsPaths.offers.list()],
+    const inBlueprints = this.blueprintOffer || this.route.snapshot.data['blueprint'] === true;
+    this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : inBlueprints ? SellerOfferingsPaths.blueprints.list() : SellerOfferingsPaths.offers.list()],
       { queryParams: lifecycleTabParams(status) });
   }
 
@@ -1983,7 +2043,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   /** What the offer sells is made when it is saved (a dataset or an API), so there is nothing real to preview while creating it. */
   get previewable(): boolean {
-    return !this.dataset && !this.apiOffer;
+    return !this.dataset && !this.apiOffer && !this.blueprintOffer;
   }
 
   emitPreview(): void {

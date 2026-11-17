@@ -7,6 +7,7 @@ import { CreateCustomOfferComponent } from './offerings/seller-offer/create-cust
 import { OfferPageComponent } from './offerings/seller-offer/offer-page/offer-page.component';
 import { SellerOfferComponent } from './offerings/seller-offer/seller-offer.component';
 import { SellerDatasetListComponent } from './offerings/seller-datasets/seller-dataset-list/seller-dataset-list.component';
+import { SellerBlueprintListComponent } from './offerings/seller-blueprints/seller-blueprint-list/seller-blueprint-list.component';
 import { SellerApiListComponent } from './offerings/seller-apis/seller-api-list/seller-api-list.component';
 import { CreateProductSpecComponent } from './offerings/seller-product-spec/create-product-spec/create-product-spec.component';
 import { SellerProductSpecComponent } from './offerings/seller-product-spec/seller-product-spec.component';
@@ -69,6 +70,15 @@ export const sellerOfferingsRoutes: Routes = [
       { path: segments.new, component: OfferPageComponent, data: { api: true }, canDeactivate: [unsavedChangesGuard] },
       // The rows of the list are the offers of the APIs: one opens here, so its back button returns to the APIs
       { path: segments.id, component: OfferPageComponent, data: { api: true }, canDeactivate: [unsavedChangesGuard] },
+    ],
+  },
+  // A blueprint is sold from the offer form too: it makes the blueprint product (its orchestration plan) with the offer.
+  {
+    path: segments.blueprints,
+    children: [
+      { path: '', component: SellerBlueprintListComponent },
+      { path: segments.new, component: OfferPageComponent, data: { blueprint: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: OfferPageComponent, data: { blueprint: true }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   {
