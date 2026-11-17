@@ -7,98 +7,267 @@
   </div>
   <!-- End Breadcrumb -->
 
-  <app-card>
-    <div class="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-6">
-      <div class="flex flex-col gap-3">
-        <h1 class="text-2xl md:text-3xl font-bold text-content">{{productOff?.name}}</h1>
-        <markdown [ngClass]="{
-            'break-all': hasLongWord(productOff?.description, 20),
-            'break-words': !hasLongWord(productOff?.description, 20)
-            }" class="text-sm text-content-muted text-wrap" [data]="productOff?.description"></markdown>
-        @if (prod.startDate) {
-        <p class="text-sm text-content-muted">
-          <span class="font-semibold text-content-secondary">{{ 'PRODUCT_INVENTORY._start_date' | translate }}:</span>
-          {{ prod.startDate | date:'EEEE, dd/MM/yy, HH:mm' }}
-        </p>
-        }
-      </div>
-      <div class="rounded-2xl overflow-hidden shadow-sm border border-line bg-surface-muted dark:bg-secondary-300 h-56 lg:h-full">
-        <img class="w-full h-full object-cover" [src]="getProductImage()" alt="Product image">
-      </div>
-    </div>
-
-    <div class="mt-8 flex flex-col gap-8">
-      @if (prod?.productPrice != undefined) {
-      <div>
-        <h2 class="text-2xl font-bold text-content">{{ 'PRODUCT_INVENTORY._pricing' | translate }}</h2>
-        @if (pricePlans.length === 0) {
-        <div class="mt-3">
-          <app-item-card [selected]="true">
-            <div class="w-full">
-              <p class="font-semibold text-content">{{ 'SHOPPING_CART._free' | translate }}</p>
-              <p class="text-sm text-content-muted mt-1">{{ 'SHOPPING_CART._free_desc' | translate }}</p>
-            </div>
-          </app-item-card>
-        </div>
-        } @else {
-        <div class="mt-3 grid gap-4 sm:grid-cols-2">
-          @for (plan of pricePlans; track plan.id) {
-          <app-item-card [selected]="true">
-            <div class="w-full">
-              <div class="flex items-center gap-2 mb-2">
-                <h3 [ngClass]="{
-                    'break-all': hasLongWord(plan.name, 20),
-                    'break-words': !hasLongWord(plan.name, 20)
-                    }" class="font-semibold text-content break-words">{{plan.name}}</h3>
-                <span [ngClass]="priceTypeBadgeClass(plan.priceType)"
-                  class="text-xs font-medium px-2 py-0.5 rounded border shrink-0">{{plan.priceType}}</span>
-              </div>
-              <markdown [ngClass]="{
-                  'break-all': hasLongWord(plan?.description, 20),
-                  'break-words': !hasLongWord(plan?.description, 20)
-                  }" class="text-sm text-content-muted text-wrap" [data]="plan?.description"></markdown>
-            </div>
-          </app-item-card>
+  <div class="flex flex-col gap-6">
+    <!-- What it is: a small thumbnail, never a banner -->
+    <app-card>
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-start" data-cy="inventoryHeader">
+        <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-muted dark:bg-secondary-300"
+          data-cy="inventoryThumbnail">
+          @if (thumbnail) {
+          <img class="h-full w-full object-contain p-1" [src]="thumbnail" alt="">
+          } @else {
+          <fa-icon [icon]="faBox" class="text-2xl text-content-muted"></fa-icon>
           }
         </div>
+
+        <div class="flex min-w-0 flex-1 flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 class="min-w-0 break-words text-2xl font-bold text-content md:text-3xl" data-cy="inventoryName">{{ productOff?.name }}</h1>
+            @if (prod.status) {
+            <bae-badge variant="status" [status]="statusBadgeVariant(prod.status)" [label]="statusLabel(prod.status) | translate"></bae-badge>
+            }
+            @if (productOff?.version) {
+            <bae-badge variant="plain" [label]="'V' + productOff?.version"></bae-badge>
+            }
+          </div>
+
+          @if (productOff?.category?.length) {
+          <div class="flex flex-wrap gap-1.5">
+            @for (cat of productOff?.category; track cat.id) {
+            <bae-badge [category]="cat"></bae-badge>
+            }
+          </div>
+          }
+
+          @if (productOff?.description) {
+          <div>
+            <div class="overflow-hidden" [class.line-clamp-4]="isLongDescription && !descriptionOpen">
+              <markdown [ngClass]="{
+                  'break-all': hasLongWord(productOff?.description, 20),
+                  'break-words': !hasLongWord(productOff?.description, 20)
+                  }" class="text-sm text-content-muted text-wrap" [data]="productOff?.description"></markdown>
+            </div>
+            @if (isLongDescription) {
+            <app-button variant="link" size="sm" dataCy="toggleInventoryDescription" (click)="descriptionOpen = !descriptionOpen">
+              {{ (descriptionOpen ? 'PRODUCT_DETAILS._read_less' : 'PRODUCT_DETAILS._read_more') | translate }}
+            </app-button>
+            }
+          </div>
+          }
+        </div>
+      </div>
+    </app-card>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <!-- The facts about the purchase: first on a narrow screen, on the side on a wide one -->
+      <aside class="order-first lg:order-none lg:col-start-2 lg:row-start-1 lg:self-start lg:sticky lg:top-4">
+        <app-card>
+          <div appCardHeader>
+            <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._summary' | translate }}</h3>
+          </div>
+          <dl class="flex flex-col gap-4 text-sm" data-cy="inventorySummary">
+            @if (prod.startDate) {
+            <div>
+              <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._start_date' | translate }}</dt>
+              <dd class="mt-0.5 text-content">{{ prod.startDate | date:'EEEE, dd/MM/yy, HH:mm' }}</dd>
+            </div>
+            }
+            @if (productOff?.lastUpdate) {
+            <div>
+              <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._last_update' | translate }}</dt>
+              <dd class="mt-0.5 text-content">{{ productOff?.lastUpdate | date:'dd/MM/yyyy' }}</dd>
+            </div>
+            }
+            @if (productOff?.version) {
+            <div>
+              <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._version' | translate }}</dt>
+              <dd class="mt-0.5 text-content">V{{ productOff?.version }}</dd>
+            </div>
+            }
+            @if (sellerName) {
+            <div>
+              <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._seller' | translate }}</dt>
+              <dd class="mt-0.5 break-words text-content" data-cy="inventorySeller">{{ sellerName }}</dd>
+            </div>
+            }
+            @if (prod.id) {
+            <div>
+              <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._inventory_id' | translate }}</dt>
+              <dd class="mt-0.5 flex items-start gap-1">
+                <span class="min-w-0 break-all font-mono text-xs text-content" data-cy="inventoryId">{{ prod.id }}</span>
+                <app-button type="button" variant="link" size="sm" prefixIcon="copy" class="shrink-0" dataCy="copyInventoryId"
+                  [attr.aria-label]="'PRODUCT_INVENTORY._copy_id' | translate" [attr.title]="'PRODUCT_INVENTORY._copy_id' | translate"
+                  (click)="copyId()" />
+              </dd>
+              @if (idCopied) {
+              <p class="mt-1 text-xs text-success">{{ 'PRODUCT_INVENTORY._id_copied' | translate }}</p>
+              }
+            </div>
+            }
+          </dl>
+        </app-card>
+      </aside>
+
+      <div class="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
+        <!-- A dataset or an API: where it is read -->
+        @if (access) {
+        <app-card>
+          <app-access-info [access]="access" [active]="prod.status === 'active'" />
+        </app-card>
+        }
+
+        @if (prodSpec.description) {
+        <app-card>
+          <div appCardHeader>
+            <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_DETAILS._description' | translate }}</h3>
+          </div>
+          <markdown [ngClass]="{
+              'break-all': hasLongWord(prodSpec.description, 20),
+              'break-words': !hasLongWord(prodSpec.description, 20)
+              }" class="text-sm text-content-muted text-wrap" [data]="prodSpec.description"></markdown>
+        </app-card>
+        }
+
+        <!-- What the buyer configured, and what comes with the product -->
+        @if (features.configured.length > 0 || features.included.length > 0) {
+        <app-card>
+          <div appCardHeader>
+            <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._features' | translate }}</h3>
+          </div>
+          <div class="flex flex-col gap-6">
+            @if (features.configured.length > 0) {
+            <div data-cy="inventoryConfigured">
+              <h4 class="mb-3 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._configured_chars' | translate }}</h4>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                @for (row of features.configured; track row.name) {
+                <div class="flex flex-col gap-2 rounded-xl border border-line bg-surface-muted p-4 dark:bg-secondary-300" data-cy="inventoryFeature">
+                <h5 class="break-words text-base font-semibold text-content">{{ row.name }}</h5>
+                @if (row.description) {
+                <p class="break-words text-sm text-content-muted">{{ row.description }}</p>
+                }
+                <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+                  @if (row.enabled !== undefined) {
+                  <bae-badge variant="status" [status]="row.enabled ? 'success' : 'neutral'"
+                    [label]="(row.enabled ? 'PRODUCT_DETAILS._enabled' : 'PRODUCT_DETAILS._disabled') | translate"></bae-badge>
+                  } @else {
+                  @for (value of row.values; track value) {
+                  <bae-badge variant="plain" [label]="value"></bae-badge>
+                  }
+                  }
+                </div>
+              </div>
+                }
+              </div>
+            </div>
+            }
+            @if (features.included.length > 0) {
+            <div data-cy="inventoryIncluded">
+              <h4 class="mb-3 text-base font-semibold text-content">{{ 'PRODUCT_DETAILS._fixed_chars' | translate }}</h4>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                @for (row of features.included; track row.name) {
+                <div class="flex flex-col gap-2 rounded-xl border border-line bg-surface-muted p-4 dark:bg-secondary-300" data-cy="inventoryFeature">
+                <h5 class="break-words text-base font-semibold text-content">{{ row.name }}</h5>
+                @if (row.description) {
+                <p class="break-words text-sm text-content-muted">{{ row.description }}</p>
+                }
+                <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+                  @if (row.enabled !== undefined) {
+                  <bae-badge variant="status" [status]="row.enabled ? 'success' : 'neutral'"
+                    [label]="(row.enabled ? 'PRODUCT_DETAILS._enabled' : 'PRODUCT_DETAILS._disabled') | translate"></bae-badge>
+                  } @else {
+                  @for (value of row.values; track value) {
+                  <bae-badge variant="plain" [label]="value"></bae-badge>
+                  }
+                  }
+                </div>
+              </div>
+                }
+              </div>
+            </div>
+            }
+          </div>
+        </app-card>
+        }
+
+        <!-- What it is made of -->
+        @if (serviceSpecs.length > 0 || resourceSpecs.length > 0) {
+        <app-card>
+          <div appCardHeader>
+            <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._components' | translate }}
+              <span class="text-sm font-normal text-content-muted">({{ serviceSpecs.length + resourceSpecs.length }})</span>
+            </h3>
+          </div>
+          <div class="flex flex-col gap-6" data-cy="inventoryComponents">
+            @if (serviceSpecs.length > 0) {
+            <div>
+              <h4 class="mb-2 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._service_specs' | translate }}</h4>
+              <app-table-input [columns]="specColumns" [items]="serviceSpecs" [selectable]="false"
+                [emptyMessage]="'PRODUCT_INVENTORY._no_services'" />
+            </div>
+            }
+            @if (resourceSpecs.length > 0) {
+            <div>
+              <h4 class="mb-2 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._resource_specs' | translate }}</h4>
+              <app-table-input [columns]="specColumns" [items]="resourceSpecs" [selectable]="false"
+                [emptyMessage]="'PRODUCT_INVENTORY._no_resources'" />
+            </div>
+            }
+          </div>
+        </app-card>
+        }
+
+        @if (attatchments.length > 0) {
+        <app-card>
+          <div appCardHeader>
+            <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._documents' | translate }}</h3>
+          </div>
+          <ul class="flex flex-col divide-y divide-line" data-cy="inventoryDocuments">
+            @for (att of attatchments; track att.id || att.url) {
+            <li class="flex items-center justify-between gap-3 py-2">
+              <span class="min-w-0 text-sm text-content" [ngClass]="hasLongWord(att.name, 20) ? 'break-all' : 'break-words'">{{ att.name }}</span>
+              <app-button type="button" variant="ghost" size="sm" shape="pill" prefixIcon="download" class="shrink-0"
+                [attr.aria-label]="'PRODUCT_INVENTORY._download' | translate" [attr.title]="'PRODUCT_INVENTORY._download' | translate"
+                (click)="openLink(att.url)" />
+            </li>
+            }
+          </ul>
+        </app-card>
+        }
+
+        @if (licenseTerm?.description || termsFiles.length > 0 || sla) {
+        <app-card>
+          <div appCardHeader>
+            <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._terms' | translate }}</h3>
+          </div>
+          <div class="flex flex-col gap-5" data-cy="inventoryTerms">
+            @if (licenseTerm?.description) {
+            <markdown [ngClass]="{
+                'break-all': hasLongWord(licenseTerm.description, 20),
+                'break-words': !hasLongWord(licenseTerm.description, 20)
+                }" class="text-sm text-content-muted text-wrap" [data]="licenseTerm.description"></markdown>
+            }
+            @if (termsFiles.length > 0) {
+            <ul class="flex flex-col divide-y divide-line">
+              @for (file of termsFiles; track file.id) {
+              <li class="flex items-center justify-between gap-3 py-2">
+                <span class="min-w-0 break-words text-sm text-content">{{ file.name }}</span>
+                <app-button type="button" variant="ghost" size="sm" shape="pill" prefixIcon="download" class="shrink-0"
+                  [attr.aria-label]="'PRODUCT_INVENTORY._download' | translate" [attr.title]="'PRODUCT_INVENTORY._download' | translate"
+                  (click)="openLink(file.url)" />
+              </li>
+              }
+            </ul>
+            }
+            @if (sla) {
+            <div>
+              <h4 class="mb-1 text-base font-semibold text-content">{{ 'PRODUCT_DETAILS._sla' | translate }}</h4>
+              <p class="break-words text-sm text-content-muted">{{ sla }}</p>
+            </div>
+            }
+          </div>
+        </app-card>
         }
       </div>
-      }
-
-      @if (prodSpec.description) {
-      <div>
-        <h2 class="text-2xl font-bold text-content">{{ 'PRODUCT_DETAILS._description' | translate }}</h2>
-        <markdown [ngClass]="{
-            'break-all': hasLongWord(prodSpec.description, 20),
-            'break-words': !hasLongWord(prodSpec.description, 20)
-            }" class="text-sm text-content-muted text-wrap mt-3" [data]="prodSpec.description"></markdown>
-      </div>
-      }
-
-      <div>
-        <h2 class="text-2xl font-bold text-content">{{ 'PRODUCT_INVENTORY._service_specs' | translate }}</h2>
-        <div class="mt-3">
-          <app-table-input [columns]="specColumns" [items]="serviceSpecs" [selectable]="false"
-            [emptyMessage]="'PRODUCT_INVENTORY._no_services'" />
-        </div>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-bold text-content">{{ 'PRODUCT_INVENTORY._resource_specs' | translate }}</h2>
-        <div class="mt-3">
-          <app-table-input [columns]="specColumns" [items]="resourceSpecs" [selectable]="false"
-            [emptyMessage]="'PRODUCT_INVENTORY._no_resources'" />
-        </div>
-      </div>
-
-      @if (prod.productCharacteristic != undefined && prod.productCharacteristic.length > 0) {
-      <div>
-        <h2 class="text-2xl font-bold text-content">{{ 'PRODUCT_INVENTORY._chars' | translate }}</h2>
-        <div class="mt-3">
-          <app-table-input [columns]="characteristicColumns" [items]="prod.productCharacteristic" [selectable]="false" />
-        </div>
-      </div>
-      }
     </div>
-  </app-card>
+  </div>
 </div>

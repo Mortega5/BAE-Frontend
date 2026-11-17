@@ -1,0 +1,90 @@
+import { API_PRODUCT_MARKER } from './api-access.model';
+
+/** One characteristic of a product as the buyer reads it. */
+export interface CharacteristicRow {
+  name: string;
+  /** What the specification says it is for, when it says */
+  description?: string;
+  /** Its values, each with its unit when it has one; a characteristic of several values has several */
+  values: string[];
+  /** Set when the characteristic is a switch: on or off, instead of a value */
+  enabled?: boolean;
+}
+
+/** The characteristics of what was bought, in the two groups the buyer cares about. */
+export interface CharacteristicGroups {
+  /** What the buyer chose when buying it, among the options the product has */
+  configured: CharacteristicRow[];
+  /** What comes with the product and nobody chooses */
+  included: CharacteristicRow[];
+}
+
+/** The value types the portal keeps in the characteristics of a product for itself: the access policies, the credentials,
+ * and the mark of a product that sells a dataset. */
+const INTERNAL_VALUE_TYPES = ['authorizationPolicy', 'credentialsConfiguration', 'dataset'];
+
+/** A characteristic of a product specification that says something to a buyer: not an internal one, not a certificate
+ * of compliance (it has its own place) and not the switch of an optional one. */
+export function isDisplayableCharacteristic(char: any): boolean {
+  const name: string = char?.name ?? '';
+  return !!name
+    && !INTERNAL_VALUE_TYPES.includes(char?.valueType)
+    && name !== API_PRODUCT_MARKER
+    && !name.startsWith('Compliance:')
+    && !name.endsWith(' - enabled');
+}
+
+/** A value of a characteristic: the value with its unit, or the range it covers. */
+export function characteristicValueText(valueSpec: any): string {
+  if (valueSpec?.value !== undefined && valueSpec?.value !== null) {
+    return valueSpec.unitOfMeasure ? `${valueSpec.value} (${valueSpec.unitOfMeasure})` : `${valueSpec.value}`;
+  }
+  if (valueSpec?.valueFrom !== undefined && valueSpec?.valueTo !== undefined) {
+    const range = `${valueSpec.valueFrom} - ${valueSpec.valueTo}`;
+    return valueSpec.unitOfMeasure ? `${range} (${valueSpec.unitOfMeasure})` : range;
+  }
+  return '';
+}
+
+/** `true` or `false` when the only value of a characteristic says so: it is a switch. */
+function switchOf(values: string[]): boolean | undefined {
+  if (values.length !== 1) return undefined;
+  const text = values[0].trim().toLowerCase();
+  return text === 'true' ? true : text === 'false' ? false : undefined;
+}
+
+function rowOf(name: string, description: string | undefined, values: string[]): CharacteristicRow {
+  const enabled = switchOf(values);
+  return enabled === undefined
+    ? { name, description, values }
+    : { name, description, values: [], enabled };
+}
+
+/**
+ * What the buyer knows about the characteristics of what they bought, in two groups: the ones they chose when they bought
+ * it (the characteristics of the inventory product), and the fixed ones the specification says it includes, which nobody
+ * chooses. The options the buyer did not choose are left out: they are not part of what they have. A fixed characteristic
+ * that was also chosen is shown once, as chosen.
+ */
+export function characteristicGroupsOf(chosen: any[] | undefined, specCharacteristics: any[] | undefined): CharacteristicGroups {
+  const specByName = new Map<string, any>();
+  for (const char of specCharacteristics ?? []) {
+    if (char?.name) specByName.set(char.name, char);
+  }
+
+  const configured = (chosen ?? [])
+    .filter(isDisplayableCharacteristic)
+    .map(char => {
+      const text = characteristicValueText(char);
+      return rowOf(char.name, specByName.get(char.name)?.description, text === '' ? [] : [text]);
+    });
+  const taken = new Set(configured.map(row => row.name));
+
+  const included: CharacteristicRow[] = [];
+  for (const char of specCharacteristics ?? []) {
+    if (!isDisplayableCharacteristic(char) || char.configurable !== false || taken.has(char.name)) continue;
+    const values = (char.productSpecCharacteristicValue ?? []).map(characteristicValueText).filter((text: string) => text !== '');
+    if (values.length > 0) included.push(rowOf(char.name, char.description, values));
+  }
+  return { configured, included };
+}

@@ -1,24 +1,29 @@
-import { Component, EventEmitter, Input, OnInit, Output, ElementRef, ViewChild,ChangeDetectorRef, HostListener } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ApiServiceService } from 'src/app/services/product-service.service';
-import {components} from "src/app/models/product-catalog";
-import { initFlowbite } from 'flowbite';
-import { PriceServiceService } from 'src/app/services/price-service.service';
-import {faScaleBalanced, faArrowProgress, faArrowRightArrowLeft, faObjectExclude, faSwap, faGlobe, faBook, faShieldHalved, faAtom, faDownload} from "@fortawesome/pro-solid-svg-icons";
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
-//type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
-import { certifications } from 'src/app/models/certification-standards.const'
-import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { cartProduct,productSpecCharacteristicValueCart } from 'src/app/models/interfaces';
-import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service'
-import {EventMessageService} from "src/app/services/event-message.service";
-import { jwtDecode } from "jwt-decode";
-import { environment } from 'src/environments/environment';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Location } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { faBox } from '@fortawesome/pro-solid-svg-icons';
+import { components } from 'src/app/models/product-catalog';
+import { licenseTermOf, TermsFile, termsFilesOf } from 'src/app/models/offering-terms';
+import { CharacteristicGroups, characteristicGroupsOf } from 'src/app/models/product-characteristics';
 import { TableColumn } from 'src/app/models/table-column.model';
+import { AccountServiceService } from 'src/app/services/account-service.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ApiServiceService } from 'src/app/services/product-service.service';
+import { SoldAccess, soldAccessOf } from 'src/app/shared/access-info/sold-access';
+import { inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
+import { environment } from 'src/environments/environment';
 
+type Product = components['schemas']['ProductOffering'];
+type ProductSpecification = components['schemas']['ProductSpecification'];
+type AttachmentRefOrValue = components['schemas']['AttachmentRefOrValue'];
+
+/** A description longer than this is shown cut, with a button to read the rest. */
+const LONG_DESCRIPTION = 320;
+
+/** The detail of a product the user has acquired: what it is, where it is read when it is a dataset or an API, what it is
+ * made of and under which terms. Nothing here changes the purchase: that is done from the inventory list. */
 @Component({
   selector: 'app-product-inv-detail',
   templateUrl: './product-inv-detail.component.html',
@@ -36,55 +41,55 @@ export class ProductInvDetailComponent implements OnInit {
   @Input() inv?: any;
   @Output() closeRequested = new EventEmitter<void>();
 
-  id:any;
-  partyId:any='';
+  id: any;
+  partyId: any = '';
   productOff: Product | undefined;
-  check_logged:boolean=false;
-  images: AttachmentRefOrValue[]  = [];
-  attatchments: AttachmentRefOrValue[]  = [];
-  serviceSpecs:any[] = [];
-  resourceSpecs:any[]=[];
-  prod:any = {};
-  prodSpec:ProductSpecification = {};
-  pricePlans: any[] = [];
+  check_logged = false;
+  /** The pictures of the product; the first one is its thumbnail. */
+  images: AttachmentRefOrValue[] = [];
+  /** What the product carries that is not a picture: its documents. */
+  attatchments: AttachmentRefOrValue[] = [];
+  serviceSpecs: any[] = [];
+  resourceSpecs: any[] = [];
+  /** What the product sells that is read at an address (a dataset or an API), from its specifications; null for any other. */
+  access: SoldAccess | null = null;
+  prod: any = {};
+  prodSpec: ProductSpecification = {};
+  /** The text of the license and the files of conditions of the offering, and its service level agreement. */
+  licenseTerm: any = undefined;
+  termsFiles: TermsFile[] = [];
+  sla: string | undefined;
+  /** The name of the organization that sells it; empty until read, and when it cannot be. */
+  sellerName = '';
+
+  /** What the buyer chose when buying it, and what the product includes. */
+  features: CharacteristicGroups = { configured: [], included: [] };
+
+  descriptionOpen = false;
+  idCopied = false;
+
+  readonly faBox = faBox;
+  readonly statusBadgeVariant = inventoryStatusBadgeVariant;
+  readonly statusLabel = inventoryStatusLabel;
 
   readonly specColumns: TableColumn[] = [
     { header: 'OFFERINGS._name', getValue: (spec: any) => spec.name, cellClass: (spec: any) => this.hasLongWord(spec.name, 20) ? 'break-all' : 'break-words' },
     { header: 'PRODUCT_DETAILS._description', hideOnMobile: true, getValue: (spec: any) => spec.description || '-' },
   ];
 
-  readonly characteristicColumns: TableColumn[] = [
-    { header: 'PRODUCT_INVENTORY._char_name', getValue: (char: any) => char.name },
-    { header: 'PRODUCT_INVENTORY._char_value', getValue: (char: any) => this.getCharacteristicValue(char) },
-  ];
-
-  protected readonly faScaleBalanced = faScaleBalanced;
-  protected readonly faArrowProgress = faArrowProgress;
-  protected readonly faArrowRightArrowLeft = faArrowRightArrowLeft;
-  protected readonly faObjectExclude = faObjectExclude;
-  protected readonly faSwap = faSwap;
-  protected readonly faGlobe = faGlobe;
-  protected readonly faBook = faBook;
-  protected readonly faShieldHalved = faShieldHalved;
-  protected readonly faAtom = faAtom;
-  protected readonly faDownload = faDownload;
-
   constructor(
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
     private api: ApiServiceService,
-    private priceService: PriceServiceService,
-    private router: Router,
-    private elementRef: ElementRef,
+    private accountService: AccountServiceService,
     private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
+    private notificationService: NotificationService,
     private inventoryServ: ProductInventoryServiceService,
     private location: Location
   ) {
   }
 
   async ngOnInit() {
-    initFlowbite();
     this.handleLoginState();
 
     if (!this.inv) {
@@ -107,13 +112,6 @@ export class ProductInvDetailComponent implements OnInit {
       const offering = await this.api.getProductById(this.prod.productOffering.id);
       this.prodSpec = await this.api.getProductSpecification(offering.productSpecification.id);
 
-      this.pricePlans = await Promise.all(
-        (this.prod.productPrice ?? []).map(async (productPrice: any) => {
-          const plan = await this.loadPricePlan(productPrice.productOfferingPrice.id);
-          return { ...plan, priceType: productPrice.priceType ?? plan.priceType };
-        })
-      );
-
       this.productOff = {
         id: offering.id,
         name: offering.name,
@@ -121,37 +119,25 @@ export class ProductInvDetailComponent implements OnInit {
         description: offering.description,
         lastUpdate: offering.lastUpdate,
         attachment: this.prodSpec?.attachment ?? [],
-        productOfferingPrice: this.prod.productPrice,
-        productSpecification: offering.productSpecification,
         productOfferingTerm: offering.productOfferingTerm,
         serviceLevelAgreement: offering.serviceLevelAgreement,
         version: offering.version
       };
 
-      console.log(this.productOff)
-
       this.organizeAttachments();
-      this.completeCharacteristics();
+      this.features = characteristicGroupsOf(this.prod.productCharacteristic, this.prodSpec?.productSpecCharacteristic);
+      this.licenseTerm = licenseTermOf(offering.productOfferingTerm);
+      this.termsFiles = termsFilesOf(offering.productOfferingTerm);
+      this.sla = offering.serviceLevelAgreement?.name;
 
       // Fetch service & resource specs concurrently
       await this.fetchSpecifications();
 
       this.cdr.detectChanges();
+      void this.loadSeller();
     } catch (error) {
       console.error('Error fetching product details:', error);
     }
-  }
-
-  private completeCharacteristics() {
-    this.prod.productCharacteristic = this.prod?.productCharacteristic?.map((spec: any) => {
-      this.prodSpec?.productSpecCharacteristic?.forEach((char: any) => {
-        if (spec.name === char.name && char.productSpecCharacteristicValue &&
-            char.productSpecCharacteristicValue.length > 0 && char.productSpecCharacteristicValue[0].unitOfMeasure) {
-          spec.unitOfMeasure = char.productSpecCharacteristicValue[0].unitOfMeasure;
-        }
-      });
-      return spec;
-    })
   }
 
   private handleLoginState() {
@@ -198,11 +184,23 @@ export class ProductInvDetailComponent implements OnInit {
 
     this.serviceSpecs = serviceSpecs;
     this.resourceSpecs = resourceSpecs;
+    this.access = soldAccessOf(serviceSpecs, resourceSpecs);
   }
 
-  private async loadPricePlan(priceId: string) {
-    const pricePlan = await this.api.getOfferingPrice(priceId);
-    return pricePlan;
+  /** The seller, told apart in the specification by the configured role. The detail does not wait for it, and it is not
+   * missed when it cannot be read. */
+  private async loadSeller(): Promise<void> {
+    const seller = this.prodSpec?.relatedParty?.find(
+      (party: any) => party.role == environment.SELLER_ROLE && party.id?.includes('organization')
+    );
+    if (!seller?.id) return;
+    try {
+      const organization = await this.accountService.getOrgInfo(seller.id);
+      this.sellerName = organization?.tradingName ?? '';
+      this.cdr.detectChanges();
+    } catch (error) {
+      console.error('Error reading the seller of the product:', error);
+    }
   }
 
   back(){
@@ -213,8 +211,13 @@ export class ProductInvDetailComponent implements OnInit {
     }
   }
 
-  getProductImage() {
-    return this.images.length > 0 ? this.images?.at(0)?.url : 'https://placehold.co/600x400/svg';
+  /** The thumbnail of the product, if it has a picture. */
+  get thumbnail(): string | undefined {
+    return this.images.at(0)?.url;
+  }
+
+  get isLongDescription(): boolean {
+    return (this.productOff?.description?.length ?? 0) > LONG_DESCRIPTION;
   }
 
   hasLongWord(str: string | undefined, threshold = 20) {
@@ -225,20 +228,17 @@ export class ProductInvDetailComponent implements OnInit {
     }
   }
 
-  getCharacteristicValue(char: any): string {
-    if (char.value != undefined) {
-      return char.unitOfMeasure ? `${char.value} (${char.unitOfMeasure})` : `${char.value}`;
-    }
-    const range = `${char.valueFrom} - ${char.valueTo}`;
-    return char.unitOfMeasure ? `${range} (${char.unitOfMeasure})` : range;
+  openLink(url: string | undefined): void {
+    if (url) window.open(url, '_blank', 'noopener');
   }
 
-  priceTypeBadgeClass(priceType: string | undefined): string {
-    switch (priceType) {
-      case 'recurring': return 'bg-success-soft text-success border-success-border';
-      case 'usage': return 'bg-warning-soft text-warning border-warning-border';
-      case 'custom': return 'bg-surface-muted text-content-secondary border-line-input';
-      default: return 'bg-info-soft text-info border-info-border';
+  async copyId(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(String(this.prod?.id ?? ''));
+      this.idCopied = true;
+      setTimeout(() => { this.idCopied = false; this.cdr.markForCheck(); }, 2000);
+    } catch {
+      this.notificationService.showError('PRODUCT_INVENTORY._id_copy_error');
     }
   }
 

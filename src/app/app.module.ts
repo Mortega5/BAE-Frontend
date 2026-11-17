@@ -88,6 +88,7 @@ import { ThemeService } from './services/theme.service';
 import { BadgeComponent } from "./shared/badge/badge.component";
 import { ContentCardComponent } from "./shared/content-card/content-card.component";
 import { ModalComponent } from "./shared/modal/modal.component";
+import { AccessInfoComponent } from "./shared/access-info/access-info.component";
 import { BillingAccountFormComponent } from "./shared/billing-account-form/billing-account-form.component";
 import { CardComponent } from "./shared/card/card.component";
 import { CategoriesFilterComponent } from "./shared/categories-filter/categories-filter.component";
@@ -259,6 +260,7 @@ import { StepperComponent } from './shared/stepper/stepper.component';
     BadgeComponent,
     ContentCardComponent,
     ModalComponent,
+    AccessInfoComponent,
     StepperComponent,
     StepperStepDirective,
     StatusFieldComponent,
