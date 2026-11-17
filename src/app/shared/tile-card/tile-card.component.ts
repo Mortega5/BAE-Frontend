@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 /** Shared visual shell for a media-first tile — a full-bleed cover image plus
  * freeform projected content (name, description, badges, actions...) below or
@@ -7,10 +8,15 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
  * specific "product/offering tile" pattern. Purely presentational — content
  * and semantics are left to the caller; the whole card emits `cardClick` when
  * `clickable`, so any projected element that needs its own action (a button,
- * a secondary link) should call `$event.stopPropagation()` to opt out. */
+ * a secondary link) should call `$event.stopPropagation()` to opt out.
+ *
+ * A tile that opens a page should also have a `link` to it: a real anchor covers the card, so the page can be opened in
+ * another tab or copied as a link, and the click is the navigation (no `cardClick`). A projected button or menu stays
+ * usable by raising itself over the link (`relative z-10`). */
 @Component({
   selector: 'app-tile-card',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './tile-card.component.html',
   styleUrl: './tile-card.component.scss',
 })
@@ -22,9 +28,15 @@ export class TileCardComponent {
    * inside it with some padding (logos, which must never be cropped). */
   @Input() imageFit: 'cover' | 'contain' = 'cover';
   @Input() clickable = false;
+  /** Where the tile goes: a real link over the whole card. With it there is no `cardClick`, the link is the click. */
+  @Input() link?: string | any[];
+  /** The state that goes along when the link is followed (what the page it opens can use so as not to read it again). */
+  @Input() linkState?: { [key: string]: any };
+  /** The name of the link for whoever cannot see the card, normally the name of what it shows. */
+  @Input() linkLabel?: string;
   @Output() cardClick = new EventEmitter<void>();
 
   onCardClick(): void {
-    if (this.clickable) this.cardClick.emit();
+    if (this.clickable && !this.link) this.cardClick.emit();
   }
 }

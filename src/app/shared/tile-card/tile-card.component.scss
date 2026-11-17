@@ -11,7 +11,7 @@
 }
 
 .app-tile-card {
-  @apply h-full flex rounded-2xl overflow-hidden shadow-sm transition-all duration-200;
+  @apply relative h-full flex rounded-2xl overflow-hidden shadow-sm transition-all duration-200;
   background-color: var(--card-bg);
   border: 1px solid var(--card-border);
 
@@ -30,6 +30,15 @@
   &[data-clickable]:hover {
     @apply shadow-lg -translate-y-0.5;
     border-color: var(--card-hover-border);
+  }
+}
+
+/* The link of a tile covers the whole card; what is interactive inside it raises itself above (`relative z-10`) */
+.app-tile-card-link {
+  @apply absolute inset-0 z-[1] rounded-2xl;
+
+  &:focus-visible {
+    @apply outline outline-2 -outline-offset-2 outline-primary-100;
   }
 }
 

@@ -1,5 +1,8 @@
-<div class="app-tile-card" [attr.data-view-mode]="viewMode" [attr.data-clickable]="clickable || null"
+<div class="app-tile-card" [attr.data-view-mode]="viewMode" [attr.data-clickable]="clickable || link || null"
   (click)="onCardClick()">
+  @if (link) {
+  <a class="app-tile-card-link" [routerLink]="link" [state]="linkState" [attr.aria-label]="linkLabel || null"></a>
+  }
   <div class="app-tile-card-media" [attr.data-image-fit]="imageFit">
     <!-- A missing logo just leaves the tinted box; only cover photos get a placeholder -->
     @if (image || imageFit === 'cover') {
