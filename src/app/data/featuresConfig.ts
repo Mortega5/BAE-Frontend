@@ -10,7 +10,8 @@ export type FeatureFlagKey =
   | 'launchValidationEnabled'
   | 'tenderDevButtonsOpenCloseEnabled'
   | 'datasetsEnabled'
-  | 'apiAccessEnabled';
+  | 'apiAccessEnabled'
+  | 'blueprintsEnabled';
 
 // Runtime-only flags come from the deployment, not from the admin toggles in FEATURE_FLAG_DEFINITIONS.
 // Whether datasets can be made from a file depends on a file service being deployed, which an admin toggle cannot guarantee.
@@ -74,6 +75,11 @@ export const FEATURE_FLAG_DEFINITIONS: FeatureFlagDefinition[] = [
     key: 'apiAccessEnabled',
     labelKey: 'ADMIN.FEATURES._api_access_label',
     descriptionKey: 'ADMIN.FEATURES._api_access_description'
+  },
+  {
+    key: 'blueprintsEnabled',
+    labelKey: 'ADMIN.FEATURES._blueprints_label',
+    descriptionKey: 'ADMIN.FEATURES._blueprints_description'
   }
 ];
 
@@ -95,6 +101,7 @@ export function readFeaturesConfig(config: any): FeaturesConfig {
   result.datasetsEnabled = readBoolean(source, 'datasetsEnabled');
   result.datasetFilesEnabled = readBoolean(source, 'datasetFilesEnabled');
   result.apiAccessEnabled = readBoolean(source, 'apiAccessEnabled');
+  result.blueprintsEnabled = readBoolean(source, 'blueprintsEnabled');
   result.purchaseEnabled = readBoolean(source, 'purchaseEnabled');
   result.quotesEnabled = readBoolean(source, 'quotesEnabled');
   result.tenderingEnabled = readBoolean(source, 'tenderingEnabled');
@@ -119,6 +126,7 @@ export function applyRuntimeFeaturesConfig(config: any): void {
   environment.DATASETS_ENABLED = features.datasetsEnabled ?? environment.DATASETS_ENABLED;
   environment.DATASET_FILES_ENABLED = features.datasetFilesEnabled ?? environment.DATASET_FILES_ENABLED;
   environment.API_ACCESS_ENABLED = features.apiAccessEnabled ?? environment.API_ACCESS_ENABLED;
+  environment.BLUEPRINTS_ENABLED = features.blueprintsEnabled ?? environment.BLUEPRINTS_ENABLED;
   environment.PURCHASE_ENABLED = features.purchaseEnabled ?? true;
   environment.QUOTES_ENABLED = features.quotesEnabled ?? false;
   environment.TENDER_ENABLED = features.tenderingEnabled ?? false;

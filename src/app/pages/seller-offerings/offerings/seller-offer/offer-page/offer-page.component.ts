@@ -88,7 +88,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   /** Opened from the blueprints section: the offer sells a blueprint */
   get blueprintOffer(): boolean {
-    return this.route.snapshot.data['blueprint'] === true;
+    return environment.BLUEPRINTS_ENABLED && this.route.snapshot.data['blueprint'] === true;
   }
 
   /** Opened from the datasets section: the offer sells a dataset */

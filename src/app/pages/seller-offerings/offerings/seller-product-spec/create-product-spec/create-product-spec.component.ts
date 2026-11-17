@@ -70,6 +70,7 @@ const BASE_TEMPLATE_OPTIONS = [
   { value: '', label: 'None' },
   { value: 'BlueprintProductSpecification', label: 'Blueprint Product Specification' },
 ];
+const BLUEPRINT_TEMPLATE = 'BlueprintProductSpecification';
 /** Not a TMF @type: it only switches the wizard to dataset mode (a dataset ProductSpec has no custom @type). */
 export const DATASET_TEMPLATE = 'dataset';
 @Component({
@@ -358,9 +359,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return environment.DSP_ENABLED && this.DATA_SPACE_ENABLED;
   }
 
-  private readonly baseTemplateOptions = environment.DATASETS_ENABLED
-    ? [...BASE_TEMPLATE_OPTIONS, { value: DATASET_TEMPLATE, label: 'Dataset' }]
-    : BASE_TEMPLATE_OPTIONS;
+  /** The templates a spec can be created from: blueprints and datasets only when the marketplace has them on. */
+  private readonly baseTemplateOptions = [
+    ...BASE_TEMPLATE_OPTIONS.filter(option => option.value !== BLUEPRINT_TEMPLATE || environment.BLUEPRINTS_ENABLED),
+    ...(environment.DATASETS_ENABLED ? [{ value: DATASET_TEMPLATE, label: 'Dataset' }] : []),
+  ];
 
   generalFormFields: FormField[] = [
     { type: 'string', name: 'name', label: 'CREATE_PROD_SPEC._product_name', required: true, maxLength: 100, colSpan: 1, dataCy: 'inputName', placeholder: 'CREATE_PROD_SPEC._name_placeholder' },

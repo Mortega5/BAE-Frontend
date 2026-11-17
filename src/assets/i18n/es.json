@@ -2892,6 +2892,8 @@
       "_datasets_description": "Activa la venta de datasets: la sección Datasets en Mis ofertas y las ofertas de datasets.",
       "_api_access_label": "Acceso a APIs",
       "_api_access_description": "Activa la venta de acceso a APIs: la sección APIs en Mis ofertas y las ofertas de API.",
+      "_blueprints_label": "Blueprints",
+      "_blueprints_description": "Activa los blueprints: la sección Blueprints, sus accesos de creación y la plantilla blueprint de una especificación de producto.",
       "_load_error": "Se ha producido un error al cargar la configuración de funcionalidades.",
       "_save_success": "La configuración de funcionalidades se ha guardado correctamente.",
       "_save_error": "Se ha producido un error al guardar la configuración de funcionalidades.",

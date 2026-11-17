@@ -1638,7 +1638,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   goBack(status?: string) {
     const inDatasets = this.dataset || (environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true);
     const inApis = this.apiOffer || (environment.API_ACCESS_ENABLED && this.route.snapshot.data['api'] === true);
-    const inBlueprints = this.blueprintOffer || this.route.snapshot.data['blueprint'] === true;
+    const inBlueprints = this.blueprintOffer || (environment.BLUEPRINTS_ENABLED && this.route.snapshot.data['blueprint'] === true);
     this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : inBlueprints ? SellerOfferingsPaths.blueprints.list() : SellerOfferingsPaths.offers.list()],
       { queryParams: lifecycleTabParams(status) });
   }

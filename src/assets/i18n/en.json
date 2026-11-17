@@ -2891,6 +2891,8 @@
       "_datasets_description": "Enable selling datasets: the Datasets section in My offerings and the dataset offers.",
       "_api_access_label": "API access",
       "_api_access_description": "Enable selling access to APIs: the APIs section in My offerings and the API offers.",
+      "_blueprints_label": "Blueprints",
+      "_blueprints_description": "Enable blueprints: the Blueprints section, its create shortcuts and the blueprint template of a product specification.",
       "_load_error": "There was an error while loading features configuration.",
       "_save_success": "Features configuration saved successfully.",
       "_save_error": "There was an error while saving features configuration.",
