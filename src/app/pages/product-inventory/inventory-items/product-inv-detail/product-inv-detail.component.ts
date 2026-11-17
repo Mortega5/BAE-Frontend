@@ -7,7 +7,6 @@ import { licenseTermOf, TermsFile, termsFilesOf } from 'src/app/models/offering-
 import { CharacteristicGroups, characteristicGroupsOf } from 'src/app/models/product-characteristics';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
-import { NotificationService } from 'src/app/services/notification.service';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -63,7 +62,6 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   features: CharacteristicGroups = { configured: [], included: [] };
 
   descriptionOpen = false;
-  idCopied = false;
 
   readonly faBox = faBox;
   readonly statusBadgeVariant = inventoryStatusBadgeVariant;
@@ -81,7 +79,6 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
     private api: ApiServiceService,
     private accountService: AccountServiceService,
     private localStorage: LocalStorageService,
-    private notificationService: NotificationService,
     private inventoryServ: ProductInventoryServiceService,
     private location: Location,
     private eventMessage: EventMessageService,
@@ -255,16 +252,6 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
 
   openLink(url: string | undefined): void {
     if (url) window.open(url, '_blank', 'noopener');
-  }
-
-  async copyId(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(String(this.prod?.id ?? ''));
-      this.idCopied = true;
-      setTimeout(() => { this.idCopied = false; this.cdr.markForCheck(); }, 2000);
-    } catch {
-      this.notificationService.showError('PRODUCT_INVENTORY._id_copy_error');
-    }
   }
 
 }

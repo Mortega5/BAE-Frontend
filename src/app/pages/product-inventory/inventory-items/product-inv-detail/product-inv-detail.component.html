@@ -100,15 +100,7 @@
             @if (prod.id) {
             <div>
               <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._inventory_id' | translate }}</dt>
-              <dd class="mt-0.5 flex items-start gap-1">
-                <span class="min-w-0 break-all font-mono text-xs text-content" data-cy="inventoryId">{{ prod.id }}</span>
-                <app-button type="button" variant="link" size="sm" prefixIcon="copy" class="shrink-0" dataCy="copyInventoryId"
-                  [attr.aria-label]="'PRODUCT_INVENTORY._copy_id' | translate" [attr.title]="'PRODUCT_INVENTORY._copy_id' | translate"
-                  (click)="copyId()" />
-              </dd>
-              @if (idCopied) {
-              <p class="mt-1 text-xs text-success">{{ 'PRODUCT_INVENTORY._id_copied' | translate }}</p>
-              }
+              <dd class="mt-0.5 break-all font-mono text-xs text-content" data-cy="inventoryId">{{ prod.id }}</dd>
             </div>
             }
           </dl>

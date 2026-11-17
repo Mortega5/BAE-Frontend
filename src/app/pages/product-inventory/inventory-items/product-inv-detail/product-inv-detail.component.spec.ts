@@ -281,14 +281,4 @@ describe('ProductInvDetailComponent loaded', () => {
 
     expect(component.isLongDescription).toBeTrue();
   });
-
-  it('copies the inventory id', async () => {
-    const fixture = await create(item);
-    const write = spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.resolve());
-
-    await fixture.componentInstance.copyId();
-
-    expect(write).toHaveBeenCalledWith('inv-1');
-    expect(fixture.componentInstance.idCopied).toBeTrue();
-  });
 });
