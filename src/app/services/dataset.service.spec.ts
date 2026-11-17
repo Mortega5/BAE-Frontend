@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Dataset, datasetFormat, datasetPolicyUid, datasetSize, DatasetService } from './dataset.service';
+import { Dataset, datasetFileUrl, datasetFormat, datasetPolicyUid, datasetSize, DatasetService } from './dataset.service';
 import { environment } from 'src/environments/environment';
 
 /** FormData keeps insertion order; the proxy needs the text fields before the file. */
@@ -84,6 +84,10 @@ describe('DatasetService', () => {
     const req = httpMock.expectOne(`${api}/id1`);
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('reads the file of a dataset through the proxy, by its encoded id', () => {
+    expect(datasetFileUrl('urn:ngsi-ld:resource-specification:1')).toBe(`${api}/urn%3Angsi-ld%3Aresource-specification%3A1/file`);
   });
 
   describe('toError', () => {

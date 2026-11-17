@@ -1429,7 +1429,6 @@
     "_general_info": "Catalogue's general information",
     "_actions": "Actions",
     "_type": "Type",
-    "_preview": "Preview",
     "_show_preview": "Show preview",
     "_name": "Name",
     "_description": "Description",
@@ -3205,6 +3204,15 @@
     },
     "CODE_EDITOR": {
       "_format": "Format"
+    },
+    "TEXT_PREVIEW": {
+      "_loading": "Reading the file...",
+      "_truncated": "Showing the first {{shown}} of {{total}}. Download the file to read all of it.",
+        "_download": "Download file",
+      "_close": "Close",
+      "_preview": "Preview",
+      "_error": "The preview could not be read.",
+      "_download_error": "The file could not be downloaded."
     },
     "ATTACHMENT": {
       "_drop_label": "Drop one file to attach or",

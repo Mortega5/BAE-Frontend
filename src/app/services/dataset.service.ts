@@ -90,7 +90,7 @@ export function datasetMaxSizeBytes(): number {
 /** The file field of a dataset form. The limit is read when the field is rendered, which is after /config has loaded. */
 export function datasetFileField(dataCy: string): FormField {
   return {
-    type: 'attachment', name: 'file', label: 'DATASETS._file', required: true, deferUpload: true,
+    type: 'attachment', name: 'file', label: 'DATASETS._file', required: true, deferUpload: true, previewable: true,
     accept: DATASET_ACCEPT_ATTR, hint: 'DATASETS._file_hint', dataCy,
     get maxFileSize() { return datasetMaxSizeBytes(); },
     get hintParams() { return { size: `${Math.round(datasetMaxSizeBytes() / (1024 * 1024))} MB` }; },
@@ -111,6 +111,12 @@ export function datasetFormat(dataset: Dataset): string {
  * last segment of the id (its uuid) is used, to keep the uid short; the proxy matches on the same. */
 export function datasetPolicyUid(datasetId: string): string {
   return `urn:policy:dataset:${datasetId.slice(datasetId.lastIndexOf(':') + 1)}`;
+}
+
+/** Where the owner reads the file of a dataset, whatever its visibility: through the proxy, which checks the dataset is theirs.
+ * It answers ranges, so a part of it can be asked for. */
+export function datasetFileUrl(id: string): string {
+  return `${environment.BASE_URL}/dataset/${encodeURIComponent(id)}/file`;
 }
 
 export function datasetSize(dataset: Dataset): string {

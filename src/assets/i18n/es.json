@@ -3206,6 +3206,15 @@
     "CODE_EDITOR": {
       "_format": "Formatear"
     },
+    "TEXT_PREVIEW": {
+      "_loading": "Leyendo el archivo...",
+      "_truncated": "Mostrando los primeros {{shown}} de {{total}}. Descarga el archivo para leerlo entero.",
+        "_download": "Descargar archivo",
+      "_preview": "Previsualizar",
+      "_close": "Cerrar",
+        "_error": "No se ha podido leer la previsualización.",
+      "_download_error": "No se ha podido descargar el archivo."
+    },
     "ATTACHMENT": {
       "_drop_label": "Suelta un archivo para adjuntarlo o",
       "_select_label": "selecciona un archivo.",

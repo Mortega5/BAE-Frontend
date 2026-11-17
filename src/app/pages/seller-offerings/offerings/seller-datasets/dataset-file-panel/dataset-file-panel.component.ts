@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { Dataset, datasetFileField, datasetFormat, DatasetReplacement, datasetSize, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
+import { Dataset, datasetFileField, datasetFileUrl, datasetFormat, DatasetReplacement, datasetSize, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { datasetVisibility } from '../dataset-table';
 
@@ -46,7 +46,7 @@ export function showStoredDataset(form: FormGroup, dataset?: Dataset): void {
   if (isExternalDataset(dataset)) {
     form.get('url')!.setValue(dataset.url);
   } else {
-    form.get('file')!.setValue({ name: datasetFileName(dataset), url: '', attachmentType: dataset.mimeType ?? '' });
+    form.get('file')!.setValue({ name: datasetFileName(dataset), url: datasetFileUrl(dataset.id), attachmentType: dataset.mimeType ?? '' });
   }
 }
 
@@ -75,7 +75,6 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
       @if (external) {
       <div class="sm:col-span-2"><dt class="text-content-muted">{{ 'DATASETS._url' | translate }}</dt><dd class="text-content break-all">{{ dataset?.url }}</dd></div>
       } @else {
-      <div><dt class="text-content-muted">{{ 'DATASETS._file' | translate }}</dt><dd class="text-content break-all">{{ fileName }}</dd></div>
       <div><dt class="text-content-muted">{{ 'DATASETS._format' | translate }}</dt><dd class="text-content">{{ format }}</dd></div>
       }
       <div><dt class="text-content-muted">{{ 'DATASETS._visibility' | translate }}</dt><dd data-cy="datasetVisibilityValue" class="text-content">{{ ('DATASETS._visibility_' + visibility) | translate }}</dd></div>
@@ -101,6 +100,7 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
 export class DatasetFilePanelComponent {
   @Input() dataset?: Dataset;
   @Input({ required: true }) form!: FormGroup;
+
   /** Only the field that applies to the dataset */
   get fields(): FormField[] {
     return this.external ? URL_ONLY : FILE_ONLY;

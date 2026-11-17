@@ -261,6 +261,8 @@ export interface AttachmentFormField extends BaseFormField {
   selectLabel?: string;
   /** Don't upload on pick: the value carries the `File` for the caller to send on save. */
   deferUpload?: boolean;
+  /** With `deferUpload`, the picked file can be read, raw, before it is sent: for text files. */
+  previewable?: boolean;
 }
 
 export type FormField = StringFormField | NumberFormField | DateFormField | PhoneNumberFormField | SelectableFormField | BooleanFormField | BubbleSelectFormField | OptionCardsFormField | MarkdownTextareaFormField | TextareaFormField | StatusPickerFormField | MultiValueStringFormField | UnitValueFormField | RangeValueFormField | SliderFormField | TableFormField | PaginatedTableFormField | CodeFormField | AttachmentFormField | OdrlPolicyFormField;

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { Subject, of, throwError } from 'rxjs';
 
@@ -61,6 +61,113 @@ describe('AttachmentUploadComponent', () => {
     expect(changes.length).toBe(1);
     expect(changes[0].file).toBe(file);
     expect(changes[0].name).toBe('request.pdf');
+  });
+
+  describe('preview of a picked file', () => {
+    const pick = (name = 'consumo.csv') => {
+      component.dataCy = 'file';
+      component.deferUpload = true;
+      component.accept = '.csv';
+      (component as any).handleFile(new File(['a,b\n1,2\n'], name, { type: 'text/csv' }));
+      fixture.detectChanges();
+    };
+    const previewTile = () => fixture.nativeElement.querySelector('[data-cy$="Preview"]');
+
+    it('opens the preview from the tile of the file only when it is previewable', () => {
+      pick();
+      expect(previewTile()).toBeNull();
+
+      component.previewable = true;
+      fixture.detectChanges();
+      expect(previewTile()).not.toBeNull();
+    });
+
+    it('opens the preview when the tile is clicked, and not when it is removed', async () => {
+      pick();
+      component.previewable = true;
+      fixture.detectChanges();
+
+      fixture.nativeElement.querySelector('[data-cy="fileRemove"]').click();
+      fixture.detectChanges();
+      expect(component.previewing).toBeNull();
+      expect(component.attachments.length).toBe(0);
+
+      pick();
+      component.previewable = true;
+      fixture.detectChanges();
+      previewTile().click();
+      await fixture.whenStable();
+      expect(component.previewing).toBe(component.attachments[0]);
+    });
+
+    it('opens the preview from the tile of a file that is already stored', () => {
+      component.dataCy = 'file';
+      component.previewable = true;
+      component.files = [{ name: 'a.csv', url: 'https://x/a.csv', attachmentType: 'text/csv' }];
+      fixture.detectChanges();
+
+      expect(previewTile()).not.toBeNull();
+    });
+
+    it('asks for the first bytes of a stored file at its url and shows them with the size of the whole', async () => {
+      const http = TestBed.inject(HttpTestingController);
+      const stored = { name: 'a.csv', url: 'https://x/a.csv', attachmentType: 'text/csv' };
+
+      const opening = component.openPreview(stored);
+      const req = http.expectOne('https://x/a.csv');
+      expect(req.request.headers.get('Range')).toBe(`bytes=0-${256 * 1024 - 1}`);
+      req.flush(new Blob(['a,b\n']), { status: 206, statusText: 'Partial Content', headers: { 'Content-Range': 'bytes 0-3/80000000' } });
+      await opening;
+
+      expect(component.preview).toEqual({ text: 'a,b\n', shownBytes: 4, totalBytes: 80_000_000, truncated: true });
+      http.verify();
+    });
+
+    it('says so when a stored file cannot be read', async () => {
+      const http = TestBed.inject(HttpTestingController);
+
+      const opening = component.openPreview({ name: 'a.csv', url: 'https://x/a.csv', attachmentType: 'text/csv' });
+      http.expectOne('https://x/a.csv').flush(new Blob(['']), { status: 404, statusText: 'Not Found' });
+      await opening;
+
+      expect(component.preview).toBeNull();
+      expect(component.previewError).toBe('FORMS.TEXT_PREVIEW._error');
+    });
+
+    it('downloads a stored file whole from the modal', async () => {
+      const http = TestBed.inject(HttpTestingController);
+      const click = spyOn(HTMLAnchorElement.prototype, 'click');
+      component.previewing = { name: 'a.csv', url: 'https://x/a.csv', attachmentType: 'text/csv' };
+
+      const downloading = component.downloadPreviewed();
+      const req = http.expectOne('https://x/a.csv');
+      expect(req.request.headers.has('Range')).toBe(false);
+      req.flush(new Blob(['a,b\n']));
+      await downloading;
+
+      expect(click).toHaveBeenCalled();
+    });
+
+    it('reads the start of the file in the browser and shows it', async () => {
+      pick();
+      await component.openPreview(component.attachments[0]);
+
+      expect(component.previewing).toBe(component.attachments[0]);
+      expect(component.preview).toEqual({ text: 'a,b\n1,2\n', shownBytes: 8, totalBytes: 8, truncated: false });
+      component.closePreview();
+      expect(component.previewing).toBeNull();
+      expect(component.preview).toBeNull();
+    });
+
+    it('saves the picked file from the modal', () => {
+      pick();
+      component.previewing = component.attachments[0];
+      const click = spyOn(HTMLAnchorElement.prototype, 'click');
+
+      component.downloadPreviewed();
+
+      expect(click).toHaveBeenCalled();
+    });
   });
 
   it('still validates type and size in deferUpload mode', () => {

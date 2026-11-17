@@ -1,0 +1,4 @@
+/* A tile that opens its preview when clicked: the template marks it with [data-previewable]. */
+.attachment-tile[data-previewable] {
+  @apply cursor-pointer transition-colors hover:border-primary-100 dark:hover:border-primary-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-100;
+}

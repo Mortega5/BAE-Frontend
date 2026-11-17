@@ -47,7 +47,12 @@
     @for (att of attachments; track att.url || att.name) {
     <div class="relative shrink-0 w-28 snap-start">
       <div
-        class="relative w-28 h-20 rounded-lg overflow-hidden bg-surface-muted dark:bg-secondary-300 border border-line flex items-center justify-center">
+        class="attachment-tile relative w-28 h-20 rounded-lg overflow-hidden bg-surface-muted dark:bg-secondary-300 border border-line flex items-center justify-center"
+        [attr.data-previewable]="canPreview(att) || null"
+        [attr.role]="canPreview(att) ? 'button' : null" [attr.tabindex]="canPreview(att) ? 0 : null"
+        [attr.title]="canPreview(att) ? ('FORMS.TEXT_PREVIEW._preview' | translate) : null"
+        [attr.data-cy]="canPreview(att) && dataCy ? dataCy + 'Preview' : null"
+        (click)="canPreview(att) && openPreview(att)" (keydown.enter)="canPreview(att) && openPreview(att)">
         @if (isImage(att)) {
         <img [src]="att.url" [alt]="att.name" class="w-full h-full object-cover" />
         } @else {
@@ -66,8 +71,8 @@
         </div>
         }
         @if (!isReadonly) {
-        <app-button type="button" (click)="remove(att)" [attr.data-cy]="dataCy ? dataCy + 'Remove' : null"
-          variant="danger" size="sm" prefixIcon="xmark" class="z-10 absolute top-1 right-1 shadow" />
+        <app-button type="button" (click)="$event.stopPropagation(); remove(att)" [attr.data-cy]="dataCy ? dataCy + 'Remove' : null"
+          variant="danger" size="xs" shape="pill" prefixIcon="xmark" class="z-10 absolute top-1 right-1 shadow" />
         }
       </div>
       <p class="mt-1 text-xs text-content-secondary text-center truncate" [title]="att.name">{{ att.name }}
@@ -77,3 +82,6 @@
   </div>
   }
 </div>
+
+<app-text-preview-modal [visible]="!!previewing" [title]="previewing?.name ?? ''" [preview]="preview" [loading]="!!previewing && !preview && !previewError"
+  [errorKey]="previewError" [downloadable]="true" [downloading]="downloading" (download)="downloadPreviewed()" (closed)="closePreview()" />

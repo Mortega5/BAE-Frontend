@@ -1,14 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
+import { lastValueFrom } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { PREVIEW_MAX_BYTES, previewOfBlob, saveBlob, TextPreview, totalBytesOf } from 'src/app/shared/text-preview/text-preview';
+import { TextPreviewModalComponent } from 'src/app/shared/text-preview/text-preview-modal.component';
 
 export interface UploadedAttachment {
   name: string;
@@ -24,7 +27,7 @@ export interface UploadedAttachment {
 @Component({
   selector: 'app-attachment-upload',
   standalone: true,
-  imports: [CommonModule, TranslateModule, NgxFileDropModule, ButtonComponent],
+  imports: [CommonModule, TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
   templateUrl: './attachment-upload.component.html',
   styleUrl: './attachment-upload.component.css',
   providers: [
@@ -47,6 +50,9 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   /** Keep picked files local instead of uploading them to the media service right away: the
    * value carries the `File` (and a local preview URL) so the caller uploads it on save. */
   @Input() deferUpload = false;
+  /** Clicking a file opens its start, raw, in a modal with a download button: for text files. A file still local
+   * (`deferUpload`) is read in the browser; one already stored is read at its `url`. */
+  @Input() previewable = false;
   /** Also check that the picked file really decodes as an image (not just that its name/MIME says so). */
   @Input() validateImage = false;
   @Output() filesChange = new EventEmitter<any>();
@@ -58,6 +64,10 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   }
 
   attachments: UploadedAttachment[] = [];
+  previewing: UploadedAttachment | null = null;
+  preview: TextPreview | null = null;
+  previewError: string | null = null;
+  downloading = false;
   uploading: boolean = false;
   /** True while a picked image is being decoded to check it is a real image. */
   private checking = false;
@@ -71,9 +81,67 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   private readonly filenameRegex = /^[A-Za-z0-9_.-]+$/;
 
   constructor(
+    private http: HttpClient,
     private attachmentService: AttachmentServiceService,
     private notificationService: NotificationService,
   ) { }
+
+  /** The tile opens the preview when the field is `previewable` and there is something to read: the local file or its `url`. */
+  canPreview(att: UploadedAttachment): boolean {
+    return this.previewable && !!(att.file || att.url);
+  }
+
+  /**
+   * Opens the preview: reads the start of the file as raw text. A file that is still local is read in the browser; one that is already
+   * stored is asked for its first bytes (a range) at its `url`, which must be readable with the session's token.
+   */
+  async openPreview(att: UploadedAttachment): Promise<void> {
+    this.previewing = att;
+    this.preview = null;
+    this.previewError = null;
+    try {
+      const preview = att.file ? await previewOfBlob(att.file) : await this.readStoredStart(att.url);
+      // Closed or changed to another file while it was being read
+      if (this.previewing === att) this.preview = preview;
+    } catch {
+      if (this.previewing === att) this.previewError = 'FORMS.TEXT_PREVIEW._error';
+    }
+  }
+
+  private async readStoredStart(url: string): Promise<TextPreview> {
+    const response = await lastValueFrom(this.http.get(url, {
+      headers: { Range: `bytes=0-${PREVIEW_MAX_BYTES - 1}` },
+      responseType: 'blob',
+      observe: 'response',
+    }));
+    const blob = response.body as Blob;
+    // A 206 carries the size of the whole file in Content-Range; a 200 is the whole file
+    return previewOfBlob(blob, totalBytesOf(response.headers.get('Content-Range'), blob.size));
+  }
+
+  /** The file of the modal, saved whole: the local one from memory, a stored one asked for at its url. */
+  async downloadPreviewed(): Promise<void> {
+    const att = this.previewing;
+    if (!att || this.downloading) return;
+    if (att.file) {
+      saveBlob(att.file, att.name);
+      return;
+    }
+    this.downloading = true;
+    try {
+      saveBlob(await lastValueFrom(this.http.get(att.url, { responseType: 'blob' })), att.name);
+    } catch {
+      this.notificationService.showError('FORMS.TEXT_PREVIEW._download_error');
+    } finally {
+      this.downloading = false;
+    }
+  }
+
+  closePreview(): void {
+    this.previewing = null;
+    this.preview = null;
+    this.previewError = null;
+  }
 
   get isReadonly(): boolean {
     return this.readonly || this.isDisabled;
