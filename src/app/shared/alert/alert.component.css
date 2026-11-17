@@ -29,6 +29,20 @@
   line-height: inherit;
 }
 
+.app-alert-close {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0 0.125rem;
+  color: inherit;
+  opacity: 0.7;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.app-alert-close:hover {
+  opacity: 1;
+}
+
 .app-alert-content {
   flex: 1 1 auto;
   min-width: 0;

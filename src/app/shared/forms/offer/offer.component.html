@@ -2,9 +2,9 @@
   <div class="flex items-center gap-3 min-w-0">
     <h1 class="text-3xl font-extrabold text-content truncate">
       @if(formType === 'update'){
-      {{ 'UPDATE_OFFER._update' | translate }}
+      {{ (isBlueprint ? 'BLUEPRINT_OFFER._update' : 'UPDATE_OFFER._update') | translate }}
       } @else {
-      {{ 'CREATE_OFFER._create' | translate }}
+      {{ (isBlueprint ? 'BLUEPRINT_OFFER._create' : 'CREATE_OFFER._create') | translate }}
       }
     </h1>
     @if (formType === 'update' && offer?.lifecycleStatus) {

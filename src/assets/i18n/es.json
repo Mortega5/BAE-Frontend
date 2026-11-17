@@ -3406,6 +3406,8 @@
     "_free_value_banner": "Sin valores predefinidos — el cliente podrá indicar este valor libremente al contratar una oferta basada en esta especificación."
   },
   "BLUEPRINT_OFFER": {
+    "_create": "Crear blueprint",
+    "_update": "Actualizar blueprint",
     "_list_title": "Blueprints",
     "_list_subtitle": "Los blueprints que vendes. Cada uno es una oferta cuyo producto despliega un conjunto de componentes siguiendo un plan de orquestación.",
     "_add": "Añadir blueprint",

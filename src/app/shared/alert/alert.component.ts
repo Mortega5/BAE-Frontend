@@ -1,7 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation } from '@fortawesome/pro-solid-svg-icons';
+import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
 
 export type AlertVariant = 'info' | 'danger' | 'warning' | 'success';
 /** md: p-4, the standalone notice. sm: p-3, for a notice inside a form or a panel. */
@@ -21,11 +22,12 @@ const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
  *
  *   <app-alert variant="danger">{{ 'X._error' | translate }}</app-alert>
  *   <app-alert variant="warning" size="sm" [bordered]="true" [showIcon]="false">...</app-alert>
+ *   <app-alert variant="danger" [dismissible]="true" (dismissed)="show = false">...</app-alert>
  */
 @Component({
   selector: 'app-alert',
   standalone: true,
-  imports: [FaIconComponent],
+  imports: [FaIconComponent, TranslateModule],
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.css',
 })
@@ -36,6 +38,11 @@ export class AlertComponent {
   @Input() showIcon = true;
   /** Replaces the icon of the variant. */
   @Input() icon?: IconDefinition;
+  /** Shows a close button; the host decides what closing means. */
+  @Input() dismissible = false;
+  @Output() dismissed = new EventEmitter<void>();
+
+  protected readonly faXmark = faXmark;
 
   get resolvedIcon(): IconDefinition {
     return this.icon ?? VARIANT_ICONS[this.variant];

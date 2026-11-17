@@ -3,4 +3,9 @@
   <fa-icon class="app-alert-icon" [icon]="resolvedIcon" aria-hidden="true" />
   }
   <div class="app-alert-content"><ng-content></ng-content></div>
+  @if (dismissible) {
+  <button type="button" class="app-alert-close" (click)="dismissed.emit()" [attr.aria-label]="'COMMON._close' | translate">
+    <fa-icon [icon]="faXmark" aria-hidden="true" />
+  </button>
+  }
 </div>

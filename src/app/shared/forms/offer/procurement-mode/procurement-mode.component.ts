@@ -9,6 +9,7 @@ import { EventMessageService } from "src/app/services/event-message.service";
 import { environment } from 'src/environments/environment';
 import { FormChangeState } from "../../../../models/interfaces";
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 interface ProcurementMode {
   id: string;
   name: string;
@@ -21,6 +22,7 @@ interface ProcurementMode {
   selector: 'app-procurement-mode',
   standalone: true,
   imports: [
+    AlertComponent,
     TranslateModule,
     ReactiveFormsModule,
     NgClass

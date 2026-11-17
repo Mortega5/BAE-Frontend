@@ -156,6 +156,11 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   //BLUEPRINT MODE: the orchestration plan of the product the offer sells. Its name and description come from the offer's.
   blueprintConfig?: BlueprintProductFormValue;
 
+  /** The offer sells a blueprint: the one being made, or the one being edited. */
+  get isBlueprint(): boolean {
+    return this.blueprintOffer || this.offer?.offerKind === OFFER_KIND_BLUEPRINT;
+  }
+
   get blueprintValid(): boolean {
     return this.blueprintConfig?.valid ?? false;
   }
