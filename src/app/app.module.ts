@@ -17,6 +17,7 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { MarkdownModule } from 'ngx-markdown';
 import { MatomoInitializationMode, MatomoInitializerService, MatomoModule, MatomoRouterModule } from 'ngx-matomo-client';
 import { CartCardComponent } from 'src/app/shared/cart-card/cart-card.component';
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { ErrorMessageComponent } from 'src/app/shared/error-message/error-message.component';
 import { appConfigFactory } from './app-config-factory';
 import { AppRoutingModule } from './app-routing.module';
@@ -203,6 +204,7 @@ registerLocaleData(localeEs);
     UpdateSoftwareComponent
   ],
   imports: [
+    AlertComponent,
     RequestValidationModalComponent,
     CarouselComponent,
     TruncateValuePipe,

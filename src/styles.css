@@ -173,6 +173,22 @@ body {
   --badge-plain-text: rgb(51 65 85);
   /* slate-700 */
 
+  /* app-alert (inline notice) — each variant reads the matching --theme-* status colors, which already change in the
+     dark theme, so the alert follows it with no .dark override. Re-theme one variant here, or one instance with an
+     inline style="--alert-danger-bg: ...". */
+  --alert-info-bg: var(--theme-info-bg);
+  --alert-info-border: var(--theme-info-border);
+  --alert-info-text: var(--theme-info-text);
+  --alert-danger-bg: var(--theme-danger-bg);
+  --alert-danger-border: var(--theme-danger-border);
+  --alert-danger-text: var(--theme-danger-text);
+  --alert-warning-bg: var(--theme-warning-bg);
+  --alert-warning-border: var(--theme-warning-border);
+  --alert-warning-text: var(--theme-warning-text);
+  --alert-success-bg: var(--theme-success-bg);
+  --alert-success-border: var(--theme-success-border);
+  --alert-success-text: var(--theme-success-text);
+
   /* app-markdown-textarea tokens, per the Stitch "product detail" mockup — the
      toolbar strip and the editor body are two DIFFERENT surfaces there (not one
      shared color as we first assumed): --md-body-bg (the outer container + the

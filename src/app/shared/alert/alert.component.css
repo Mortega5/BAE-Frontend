@@ -1,0 +1,56 @@
+/* --alert-* variables are defined globally in styles.css (body), so any theme can override them. Everything below
+   only consumes them. */
+
+:host {
+  /* Custom elements default to display:inline, which breaks width and margin utilities in a block parent. */
+  display: block;
+}
+
+.app-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  background-color: var(--alert-info-bg);
+  color: var(--alert-info-text);
+}
+
+.app-alert[data-size="sm"] {
+  padding: 0.75rem;
+}
+
+.app-alert-icon {
+  flex-shrink: 0;
+  /* Aligns the icon with the first line of text, whatever the font size. */
+  line-height: inherit;
+}
+
+.app-alert-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-alert[data-variant="danger"] {
+  background-color: var(--alert-danger-bg);
+  color: var(--alert-danger-text);
+}
+
+.app-alert[data-variant="warning"] {
+  background-color: var(--alert-warning-bg);
+  color: var(--alert-warning-text);
+}
+
+.app-alert[data-variant="success"] {
+  background-color: var(--alert-success-bg);
+  color: var(--alert-success-text);
+}
+
+/* The border is only drawn when asked for; it is always there (transparent) so the box does not change size. */
+.app-alert[data-bordered="true"][data-variant="info"] { border-color: var(--alert-info-border); }
+.app-alert[data-bordered="true"][data-variant="danger"] { border-color: var(--alert-danger-border); }
+.app-alert[data-bordered="true"][data-variant="warning"] { border-color: var(--alert-warning-border); }
+.app-alert[data-bordered="true"][data-variant="success"] { border-color: var(--alert-success-border); }

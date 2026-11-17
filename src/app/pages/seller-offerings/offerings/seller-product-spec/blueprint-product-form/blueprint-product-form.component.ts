@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleInfo, faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import * as yaml from 'js-yaml';
 import { Subject } from 'rxjs';
@@ -11,6 +10,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -59,7 +59,7 @@ const ON_FAILURE_OPTIONS = [
 @Component({
   selector: 'app-blueprint-product-form',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, FaIconComponent],
+  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, AlertComponent],
   templateUrl: './blueprint-product-form.component.html',
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {
@@ -163,8 +163,6 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
       },
     ];
   }
-
-  protected readonly faCircleInfo = faCircleInfo;
 
   private destroy$ = new Subject<void>();
 

@@ -10,12 +10,7 @@
     @if (orchestrationSteps.length > 0) {
     <app-table-input [columns]="stepsTableColumns" [items]="orchestrationSteps" [selectable]="false"></app-table-input>
     } @else {
-    <div
-      class="flex w-full items-center p-4 text-sm text-danger rounded-lg bg-danger-soft dark:bg-secondary-200"
-      role="alert">
-      <fa-icon [icon]="faCircleInfo" class="flex-shrink-0   me-3" aria-hidden="true" />
-      {{ 'BLUEPRINT_PROD._no_steps' | translate }}
-    </div>
+    <app-alert variant="danger">{{ 'BLUEPRINT_PROD._no_steps' | translate }}</app-alert>
     }
 
     <!-- Toggle / Step form -->
@@ -24,27 +19,21 @@
       <app-dynamic-form [fields]="stepFormFields" [formGroup]="stepForm" [columns]="6" />
 
       @if (cycleError) {
-      <div
-        class="flex items-start gap-2 mt-3 p-3 text-sm text-danger bg-danger-soft rounded-lg dark:bg-secondary-200"
-        role="alert">
-        <fa-icon [icon]="faCircleInfo" class="flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <app-alert variant="danger" size="sm" class="mt-3">
         <span class="flex flex-col gap-1">
           {{ 'BLUEPRINT_PROD._cycle_error' | translate }}
           <span class="font-mono font-semibold">{{ cycleError.join(' → ') }}</span>
         </span>
-      </div>
+      </app-alert>
       }
 
       @if (referenceError) {
-      <div
-        class="flex items-start gap-2 mt-3 p-3 text-sm text-danger bg-danger-soft rounded-lg dark:bg-secondary-200"
-        role="alert">
-        <fa-icon [icon]="faCircleInfo" class="flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <app-alert variant="danger" size="sm" class="mt-3">
         <span class="flex flex-col gap-1">
           {{ 'BLUEPRINT_PROD._reference_error' | translate }}
           <span class="font-mono font-semibold">{{ referenceError }}</span>
         </span>
-      </div>
+      </app-alert>
       }
       <div class="flex gap-3 mt-4 justify-end">
         <app-button type="button" (click)="cancelEdit()" variant="ghost" size="sm">

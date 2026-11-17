@@ -1,0 +1,6 @@
+<div class="app-alert" [attr.data-variant]="variant" [attr.data-size]="size" [attr.data-bordered]="bordered" [attr.role]="role">
+  @if (showIcon) {
+  <fa-icon class="app-alert-icon" [icon]="resolvedIcon" aria-hidden="true" />
+  }
+  <div class="app-alert-content"><ng-content></ng-content></div>
+</div>
