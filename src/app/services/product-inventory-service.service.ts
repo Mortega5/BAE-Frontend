@@ -74,6 +74,16 @@ export class ProductInventoryServiceService {
   }
 
 
+  /** One service of the inventory. The proxy only answers it to the customer it belongs to. */
+  getServiceItem(id: string): Promise<any> {
+    return lastValueFrom(this.http.get<any>(`${ProductInventoryServiceService.BASE_URL}/serviceInventory/service/${encodeURIComponent(id)}`));
+  }
+
+  /** One resource of the inventory. The proxy only answers it to the customer it belongs to. */
+  getResourceItem(id: string): Promise<any> {
+    return lastValueFrom(this.http.get<any>(`${ProductInventoryServiceService.BASE_URL}/resourceInventory/resource/${encodeURIComponent(id)}`));
+  }
+
   getResourceInventoryPaged(params: PageRequest, status: string[], partyId: any): Promise<PageResult<any>> {
     const url = `${ProductInventoryServiceService.BASE_URL}/resourceInventory/resource`;
     return this.getInventoryPage(url, params, partyId, status.length > 0 ? { resourceStatus: status.join(',') } : {});

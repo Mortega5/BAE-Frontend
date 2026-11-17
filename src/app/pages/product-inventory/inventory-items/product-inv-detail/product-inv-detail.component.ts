@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { faBox } from '@fortawesome/pro-solid-svg-icons';
 import { components } from 'src/app/models/product-catalog';
 import { licenseTermOf, TermsFile, termsFilesOf } from 'src/app/models/offering-terms';
@@ -11,9 +11,12 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
+import { ProductInventoryPaths } from '../../product-inventory.paths';
 import { SoldAccess, soldAccessOf } from 'src/app/shared/access-info/sold-access';
 import { inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
+import { EventMessageService } from 'src/app/services/event-message.service';
 import { environment } from 'src/environments/environment';
+import { Subject, takeUntil } from 'rxjs';
 
 type Product = components['schemas']['ProductOffering'];
 type ProductSpecification = components['schemas']['ProductSpecification'];
@@ -22,26 +25,20 @@ type AttachmentRefOrValue = components['schemas']['AttachmentRefOrValue'];
 /** A description longer than this is shown cut, with a button to read the rest. */
 const LONG_DESCRIPTION = 320;
 
-/** The detail of a product the user has acquired: what it is, where it is read when it is a dataset or an API, what it is
- * made of and under which terms. Nothing here changes the purchase: that is done from the inventory list. */
+/** The detail of a product the user has acquired, at its own address (`products/:id`): what it is, where it is read when it
+ * is a dataset or an API, what it is made of and under which terms. Nothing here changes the purchase: that is done from the
+ * inventory list. Coming from the list, the item it already has goes along (`state: { inv }`), so it is not read again;
+ * opened by its address, it is read by its id. */
 @Component({
   selector: 'app-product-inv-detail',
   templateUrl: './product-inv-detail.component.html',
   styleUrl: './product-inv-detail.component.css'
 })
-export class ProductInvDetailComponent implements OnInit {
-
-  /** When provided (embedded inline, e.g. from InventoryProductsComponent), used instead
-   * of the :id route param, and back() emits closeRequested instead of navigating back. */
-  @Input() productId?: string;
-  /** When provided, used directly as the inventory item instead of re-fetching it via
-   * getProduct() — avoids hitting the same request the caller's own list already made
-   * (and, right now, a backend authorization bug on GET-by-id). Takes precedence over
-   * productId/the route param. */
-  @Input() inv?: any;
-  @Output() closeRequested = new EventEmitter<void>();
+export class ProductInvDetailComponent implements OnInit, OnDestroy {
 
   id: any;
+  loading = true;
+  notFound = false;
   partyId: any = '';
   productOff: Product | undefined;
   check_logged = false;
@@ -80,34 +77,46 @@ export class ProductInvDetailComponent implements OnInit {
   constructor(
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
+    private router: Router,
     private api: ApiServiceService,
     private accountService: AccountServiceService,
     private localStorage: LocalStorageService,
     private notificationService: NotificationService,
     private inventoryServ: ProductInventoryServiceService,
-    private location: Location
+    private location: Location,
+    private eventMessage: EventMessageService,
   ) {
+    // The product belongs to the organization the user was acting as: with another one it is no longer theirs to see
+    this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(event => {
+      if (event.type === 'ChangedSession') this.router.navigate([ProductInventoryPaths.products()]);
+    });
+  }
+
+  private destroy$ = new Subject<void>();
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   async ngOnInit() {
     this.handleLoginState();
 
-    if (!this.inv) {
-      this.id = this.productId ?? this.route.snapshot.paramMap.get('id');
-      if (!this.id) return;
+    this.id = this.route.snapshot.paramMap.get('id');
+    if (!this.id) {
+      this.loading = false;
+      return;
     }
 
     try {
-      if (this.inv) {
-        this.prod = this.inv;
-      } else {
-        // Whoever navigated here can hand over the item it already has (`state: { inv }`), which spares the GET by id,
-        // and the backend authorization bug on it. A reload or a shared link has no state, and reads it by id.
-        const handedOver = history.state?.inv;
-        this.prod = handedOver && String(handedOver.id) === String(this.id)
-          ? handedOver
-          : await this.inventoryServ.getProduct(this.id, this.partyId);
-      }
+      // Whoever navigated here can hand over the item it already has (`state: { inv }`), which spares the GET by id. A reload
+      // or a shared link has no state, and reads it by id.
+      const handedOver = history.state?.inv;
+      const usingHandedOver = !!handedOver && String(handedOver.id) === String(this.id);
+      this.prod = usingHandedOver ? handedOver : await this.inventoryServ.getProduct(this.id, this.partyId);
+      // What was handed over is a copy that may be old (the browser keeps it when the page is reloaded): it is what is shown
+      // first, and the item is read again meanwhile
+      const fresh = usingHandedOver ? this.inventoryServ.getProduct(this.id, this.partyId).catch(() => null) : undefined;
 
       const offering = await this.api.getProductById(this.prod.productOffering.id);
       this.prodSpec = await this.api.getProductSpecification(offering.productSpecification.id);
@@ -135,8 +144,13 @@ export class ProductInvDetailComponent implements OnInit {
 
       this.cdr.detectChanges();
       void this.loadSeller();
+      if (fresh) void this.useFresh(fresh);
     } catch (error) {
       console.error('Error fetching product details:', error);
+      this.notFound = true;
+    } finally {
+      this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 
@@ -187,6 +201,15 @@ export class ProductInvDetailComponent implements OnInit {
     this.access = soldAccessOf(serviceSpecs, resourceSpecs);
   }
 
+  /** The item as it is now, when it could be read: its state and what the buyer chose may have changed since the list. */
+  private async useFresh(fresh: Promise<any>): Promise<void> {
+    const item = await fresh;
+    if (!item?.id || String(item.id) !== String(this.prod?.id)) return;
+    this.prod = item;
+    this.features = characteristicGroupsOf(item.productCharacteristic, this.prodSpec?.productSpecCharacteristic);
+    this.cdr.detectChanges();
+  }
+
   /** The seller, told apart in the specification by the configured role. The detail does not wait for it, and it is not
    * missed when it cannot be read. */
   private async loadSeller(): Promise<void> {
@@ -203,11 +226,13 @@ export class ProductInvDetailComponent implements OnInit {
     }
   }
 
-  back(){
-    if (this.productId || this.inv) {
-      this.closeRequested.emit();
-    } else {
+  /** Back to where the user came from, which keeps the filter of the list; with no previous page in the app (opened by its
+   * address) to the list of products. */
+  back() {
+    if (this.router.lastSuccessfulNavigation?.previousNavigation) {
       this.location.back();
+    } else {
+      this.router.navigate([ProductInventoryPaths.products()]);
     }
   }
 

@@ -5,6 +5,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { InventoryProductsComponent } from './inventory-products.component';
+import { Router } from '@angular/router';
+import { ProductInventoryPaths } from '../../product-inventory.paths';
 
 describe('InventoryProductsComponent', () => {
   let component: InventoryProductsComponent;
@@ -25,5 +27,20 @@ describe('InventoryProductsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('links the card of a product to its own address', () => {
+    expect(component.detailPath({ id: 'urn:ngsi-ld:product:1' })).toBe(ProductInventoryPaths.detail('urn:ngsi-ld:product:1'));
+  });
+
+  it('keeps the filter of the state in the address, without a page of the history for each change', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    spyOn(component, 'getInventory').and.resolveTo();
+
+    component.onFiltersChange({ status: ['suspended'] });
+    component.onFiltersChange({ status: [] });
+
+    expect(navigate.calls.argsFor(0)[1]).toEqual(jasmine.objectContaining({ queryParams: { status: 'suspended' }, queryParamsHandling: 'merge', replaceUrl: true }));
+    expect(navigate.calls.argsFor(1)[1]).toEqual(jasmine.objectContaining({ queryParams: { status: null } }));
   });
 });

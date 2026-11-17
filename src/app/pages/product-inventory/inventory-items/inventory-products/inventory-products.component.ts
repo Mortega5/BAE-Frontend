@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { faBoxOpen, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { TranslateService } from '@ngx-translate/core';
 import { Subject, firstValueFrom } from 'rxjs';
@@ -19,6 +19,9 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeStatus, inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
 import { environment } from 'src/environments/environment';
 type ProductOffering = components["schemas"]["ProductOffering"];
+
+/** The states a product of the inventory can be filtered by. */
+const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
 
 @Component({
   selector: 'inventory-products',
@@ -62,7 +65,6 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
   /** Populated by loadModifyData() right before opening the "modify" price-plan drawer. */
   selectedProduct: any;
-  selectedInv: any;
   productOff: any;
 
   private destroy$ = new Subject<void>();
@@ -79,6 +81,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     private api: ApiServiceService,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
     private orderService: ProductOrderService,
     private eventMessage: EventMessageService,
     private paginationService: PaginationService,
@@ -96,6 +99,12 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // The filter of the state travels in the address (`?status=active,created`), so coming back from a detail keeps it
+    const status = this.route.snapshot.queryParamMap.get('status');
+    if (status !== null) {
+      this.filters = status.split(',').filter(value => INVENTORY_STATUSES.includes(value));
+      this.productFilters[0].defaultValue = [...this.filters];
+    }
     this.initInventory();
   }
 
@@ -158,24 +167,9 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     return images.length > 0 ? images?.at(0)?.url : 'https://placehold.co/600x400/svg';
   }
 
-  goToProductDetails(productOff: ProductOffering | undefined) {
-    document.querySelector("body > div[modal-backdrop]")?.remove()
-    this.router.navigate([ProductInventoryPaths.detail(productOff?.id ?? '')]);
-  }
-
-  // TEMPORARY: shows the product detail inline (passing the already-fetched list item
-  // directly, so it doesn't need to re-fetch it and hit the same backend authorization bug
-  // as GET-by-id) instead of navigating to goToProductDetails()'s route. Revert to
-  // goToProductDetails() once that backend bug (relatedParty.role mismatch) is fixed.
-  showDetails = false;
-
-  openProductDetails(inv: any) {
-    this.selectedInv = inv;
-    this.showDetails = true;
-  }
-
-  closeProductDetails() {
-    this.showDetails = false;
+  /** Where the card of a product goes: its own address. The card carries the item it already has, so it is not read again. */
+  detailPath(inv: any): string {
+    return ProductInventoryPaths.detail(inv.id);
   }
 
   async getInventory(next: boolean) {
@@ -208,6 +202,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     // filter-bar also emits its defaults on init, which initInventory() already loaded.
     if (status.length === this.filters.length && status.every(s => this.filters.includes(s))) return;
     this.filters = [...status];
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: status.length > 0 ? status.join(',') : null }, queryParamsHandling: 'merge', replaceUrl: true });
     this.getInventory(false);
   }
 

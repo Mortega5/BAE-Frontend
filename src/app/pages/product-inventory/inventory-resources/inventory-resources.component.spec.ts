@@ -5,6 +5,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { InventoryResourcesComponent } from './inventory-resources.component';
+import { Router } from '@angular/router';
+import { ProductInventoryPaths } from '../product-inventory.paths';
 
 describe('InventoryResourcesComponent', () => {
   let component: InventoryResourcesComponent;
@@ -25,5 +27,24 @@ describe('InventoryResourcesComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('opens the detail of a resource at its own address, with the item it has', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const item = { id: 'urn:ngsi-ld:resource:1', name: 'x' };
+
+    component.selectResource(item);
+
+    expect(navigate).toHaveBeenCalledWith([ProductInventoryPaths.resourceDetail('urn:ngsi-ld:resource:1')], { state: { item } });
+  });
+
+  it('keeps the filter of the state in the address, without a page of the history for each change', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+
+    component.onFiltersChange({ status: ['active', 'inactive'] });
+    component.onFiltersChange({ status: [] });
+
+    expect(navigate.calls.argsFor(0)[1]).toEqual(jasmine.objectContaining({ queryParams: { status: 'active,inactive' }, queryParamsHandling: 'merge', replaceUrl: true }));
+    expect(navigate.calls.argsFor(1)[1]).toEqual(jasmine.objectContaining({ queryParams: { status: null } }));
   });
 });

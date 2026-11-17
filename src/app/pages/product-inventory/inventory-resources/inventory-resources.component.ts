@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
+import { RESOURCE_STATES } from 'src/app/pages/product-inventory/inventory-states';
 import {EventMessageService} from "src/app/services/event-message.service";
 import {faSwatchbook} from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from 'rxjs';
@@ -11,18 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
-
-/** TMF639 resource `resourceStatus` values, with their label key and badge color. */
-const RESOURCE_STATES: { value: string; label: string; badge: BadgeStatus }[] = [
-  { value: 'standby', label: 'PRODUCT_INVENTORY._standby', badge: 'info' },
-  { value: 'alarm', label: 'PRODUCT_INVENTORY._alarm', badge: 'danger' },
-  { value: 'available', label: 'PRODUCT_INVENTORY._available', badge: 'success' },
-  { value: 'reserved', label: 'PRODUCT_INVENTORY._reserved', badge: 'info' },
-  { value: 'suspended', label: 'PRODUCT_INVENTORY._suspended', badge: 'warning' },
-  { value: 'unknown', label: 'PRODUCT_INVENTORY._unknown', badge: 'neutral' },
-];
 
 @Component({
   selector: 'inventory-resources',
@@ -33,12 +22,7 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
-  resourceId: any = undefined;
-  prodId: any = undefined;
-
   partyId:any='';
-  showDetails:boolean=false;
-  selectedRes:any;
   private destroy$ = new Subject<void>();
 
   resourceFilters: FormField[] = [
@@ -73,7 +57,6 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
   constructor(
     private inventoryService: ProductInventoryServiceService,
     private localStorage: LocalStorageService,
-    private api: ApiServiceService,
     private router: Router,
     private route: ActivatedRoute,
     private eventMessage: EventMessageService,
@@ -89,12 +72,10 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.resourceId = this.route.snapshot.queryParamMap.get('openResourceId') ?? undefined;
-    this.prodId = this.route.snapshot.queryParamMap.get('openProdId') ?? undefined;
-    if(this.resourceId!=undefined){
-      this.api.getResourceSpec(this.resourceId).then(res => {
-        this.selectResource(res)
-      })
+    // The filter of the state travels in the address (`?status=...`), so coming back from a detail keeps it
+    const status = this.route.snapshot.queryParamMap.get('status');
+    if (status !== null) {
+      this.resourceFilters[0].defaultValue = status.split(',').filter(value => RESOURCE_STATES.some(state => state.value === value));
     }
     this.initInventory();
   }
@@ -120,17 +101,15 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
     return this.inventoryService.getResourceInventoryPaged(params, (filters['status'] ?? []) as string[], this.partyId);
   }
 
-  selectResource(res:any){
-    this.selectedRes=res;
-    this.showDetails=true;
+  /** Opens the detail at its own address, with the item it already has so it is not read again. */
+  selectResource(res: any) {
+    this.router.navigate([ProductInventoryPaths.resourceDetail(res.id)], { state: { item: res } });
   }
 
-  back(){
-    if(this.prodId!=undefined){
-      this.router.navigate([ProductInventoryPaths.products()], { queryParams: { openProdId: this.prodId } });
-    } else {
-      this.showDetails=false;
-    }
+  /** Keeps the filter of the state in the address, without making a page of the history of each change. */
+  onFiltersChange(filters: Record<string, any>) {
+    const status: string[] = filters['status'] ?? [];
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: status.length > 0 ? status.join(',') : null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   hasLongWord(str: string | undefined, threshold = 20) {

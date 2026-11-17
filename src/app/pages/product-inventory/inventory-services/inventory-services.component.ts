@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
+import { SERVICE_STATES } from 'src/app/pages/product-inventory/inventory-states';
 import {EventMessageService} from "src/app/services/event-message.service";
 import {faSwatchbook} from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from 'rxjs';
@@ -11,18 +11,7 @@ import { takeUntil } from 'rxjs/operators';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
-
-/** TMF638 service `state` values, with their label key and badge color. */
-const SERVICE_STATES: { value: string; label: string; badge: BadgeStatus }[] = [
-  { value: 'feasibilityChecked', label: 'PRODUCT_INVENTORY._feasibility', badge: 'info' },
-  { value: 'designed', label: 'PRODUCT_INVENTORY._designed', badge: 'info' },
-  { value: 'reserved', label: 'PRODUCT_INVENTORY._reserved', badge: 'info' },
-  { value: 'inactive', label: 'PRODUCT_INVENTORY._inactive', badge: 'warning' },
-  { value: 'active', label: 'PRODUCT_INVENTORY._active', badge: 'success' },
-  { value: 'terminated', label: 'PRODUCT_INVENTORY._terminated', badge: 'danger' },
-];
 
 @Component({
   selector: 'inventory-services',
@@ -33,12 +22,7 @@ export class InventoryServicesComponent implements OnInit, OnDestroy {
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
-  serviceId: any = undefined;
-  prodId: any = undefined;
-
   partyId:any='';
-  showDetails:boolean=false;
-  selectedServ:any;
   private destroy$ = new Subject<void>();
 
   serviceFilters: FormField[] = [
@@ -73,7 +57,6 @@ export class InventoryServicesComponent implements OnInit, OnDestroy {
   constructor(
     private inventoryService: ProductInventoryServiceService,
     private localStorage: LocalStorageService,
-    private api: ApiServiceService,
     private router: Router,
     private route: ActivatedRoute,
     private eventMessage: EventMessageService,
@@ -89,12 +72,10 @@ export class InventoryServicesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.serviceId = this.route.snapshot.queryParamMap.get('openServiceId') ?? undefined;
-    this.prodId = this.route.snapshot.queryParamMap.get('openProdId') ?? undefined;
-    if(this.serviceId!=undefined){
-      this.api.getServiceSpec(this.serviceId).then(serv => {
-        this.selectService(serv)
-      })
+    // The filter of the state travels in the address (`?status=...`), so coming back from a detail keeps it
+    const status = this.route.snapshot.queryParamMap.get('status');
+    if (status !== null) {
+      this.serviceFilters[0].defaultValue = status.split(',').filter(value => SERVICE_STATES.some(state => state.value === value));
     }
     this.initInventory();
   }
@@ -120,17 +101,15 @@ export class InventoryServicesComponent implements OnInit, OnDestroy {
     return this.inventoryService.getServiceInventoryPaged(params, (filters['status'] ?? []) as string[], this.partyId);
   }
 
-  selectService(serv:any){
-    this.selectedServ=serv;
-    this.showDetails=true;
+  /** Opens the detail at its own address, with the item it already has so it is not read again. */
+  selectService(serv: any) {
+    this.router.navigate([ProductInventoryPaths.serviceDetail(serv.id)], { state: { item: serv } });
   }
 
-  back(){
-    if(this.prodId!=undefined){
-      this.router.navigate([ProductInventoryPaths.products()], { queryParams: { openProdId: this.prodId } });
-    } else {
-      this.showDetails=false;
-    }
+  /** Keeps the filter of the state in the address, without making a page of the history of each change. */
+  onFiltersChange(filters: Record<string, any>) {
+    const status: string[] = filters['status'] ?? [];
+    this.router.navigate([], { relativeTo: this.route, queryParams: { status: status.length > 0 ? status.join(',') : null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   hasLongWord(str: string | undefined, threshold = 20) {

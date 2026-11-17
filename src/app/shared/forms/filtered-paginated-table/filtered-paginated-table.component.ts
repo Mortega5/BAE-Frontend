@@ -34,6 +34,8 @@ export class FilteredPaginatedTableComponent<T = any> implements OnInit {
   @Input() emptyMessage?: string;
   @Output() selectedChange = new EventEmitter<any>();
   @Output() rowClick = new EventEmitter<T>();
+  /** The filters the user has now (also when the filter bar starts), for whoever keeps them somewhere, like the address. */
+  @Output() filtersChange = new EventEmitter<Record<string, any>>();
 
   @ViewChild(PaginatedTableComponent) private paginatedTable?: PaginatedTableComponent<T>;
 
@@ -57,6 +59,7 @@ export class FilteredPaginatedTableComponent<T = any> implements OnInit {
 
   onFiltersChange(filters: Record<string, any>): void {
     this.currentFilters = filters;
+    this.filtersChange.emit(filters);
     this.paginatedTable?.refresh(true);
   }
 

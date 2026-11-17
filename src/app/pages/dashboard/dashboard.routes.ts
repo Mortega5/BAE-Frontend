@@ -5,7 +5,6 @@ import { quoteGuardGuard } from 'src/app/guard/quote-guard.guard';
 import { tenderGuardGuard } from 'src/app/guard/tender-guard.guard';
 import { AnalyticsComponent } from '../analytics/analytics.component';
 import { analyticsRoutes } from '../analytics/analytics.routes';
-import { ProductInvDetailComponent } from '../product-inventory/inventory-items/product-inv-detail/product-inv-detail.component';
 import { ProductInventoryComponent } from '../product-inventory/product-inventory.component';
 import { productInventoryRoutes } from '../product-inventory/product-inventory.routes';
 import { ProductOrdersComponent } from '../product-orders/product-orders.component';
@@ -34,10 +33,7 @@ export const dashboardRoutes: Routes = [
     path: segments.inventory,
     component: ProductInventoryComponent,
     canActivate: [AuthGuard], data: { roles: [] },
-    children: [
-      ...productInventoryRoutes,
-      { path: ':id', component: ProductInvDetailComponent },
-    ],
+    children: productInventoryRoutes,
   },
   {
     path: segments.analytics,

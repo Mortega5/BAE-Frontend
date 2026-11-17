@@ -1288,6 +1288,8 @@
   "PRODUCT_INVENTORY": {
     "_access": "Acceso",
     "_access_pending": "La dirección estará disponible cuando se complete el pedido.",
+    "_item_not_found": "No encontrado",
+    "_item_not_found_desc": "Este elemento no existe o no es tuyo.",
     "_features": "Funcionalidades",
     "_configured_chars": "Tu configuración",
     "_summary": "Resumen",

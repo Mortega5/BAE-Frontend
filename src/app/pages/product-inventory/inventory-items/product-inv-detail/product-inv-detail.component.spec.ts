@@ -2,8 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Location } from '@angular/common';
+import { ProductInventoryPaths } from '../../product-inventory.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
+import { EventMessageService } from 'src/app/services/event-message.service';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -61,16 +64,47 @@ describe('ProductInvDetailComponent as a route', () => {
 
   afterEach(() => history.replaceState(null, ''));
 
-  it('uses the item handed over by the navigation, without asking for it by id', async () => {
+  it('shows the item handed over by the navigation first, and reads it again meanwhile', async () => {
     const handedOver = { id: 'inv-1', productOffering: { id: 'offer-1' }, name: 'handed over' };
     const component = await create({ inv: handedOver });
     expect(component.prod).toEqual(handedOver);
-    expect(inventory.getProduct).not.toHaveBeenCalled();
+    expect(inventory.getProduct).toHaveBeenCalledTimes(1);
   });
 
   it('asks for the item by id when nothing was handed over (a reload, a shared link)', async () => {
     await create(null);
     expect(inventory.getProduct).toHaveBeenCalledWith('inv-1', jasmine.anything());
+  });
+
+  it('says so when the product cannot be read, instead of staying empty', async () => {
+    const component = await create({ inv: { id: 'inv-1', productOffering: { id: 'offer-1' } } });
+
+    expect(component.notFound).toBeTrue();
+    expect(component.loading).toBeFalse();
+  });
+
+  it('goes to the list when it was opened by its address: there is no page of the app to go back to', async () => {
+    const component = await create({ inv: { id: 'inv-1', productOffering: { id: 'offer-1' } } });
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const back = spyOn(TestBed.inject(Location), 'back');
+    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue({ previousNavigation: null } as any);
+
+    component.back();
+
+    expect(navigate).toHaveBeenCalledWith([ProductInventoryPaths.products()]);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('goes back in the history when the user came from another page of the app', async () => {
+    const component = await create({ inv: { id: 'inv-1', productOffering: { id: 'offer-1' } } });
+    const router = TestBed.inject(Router);
+    const back = spyOn(TestBed.inject(Location), 'back');
+    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue({ previousNavigation: {} } as any);
+
+    component.back();
+
+    expect(back).toHaveBeenCalled();
   });
 
   it('does not use an item handed over for another product', async () => {
@@ -107,11 +141,11 @@ describe('ProductInvDetailComponent loaded', () => {
     resourceSpecification: [],
     relatedParty: [{ id: 'urn:ngsi-ld:organization:seller', role: 'Seller' }],
   };
-  afterEach(() => { delete (spec as any).productSpecCharacteristic; });
+  afterEach(() => { delete (spec as any).productSpecCharacteristic; history.replaceState(null, ''); });
   let api: jasmine.SpyObj<ApiServiceService>;
   let accounts: jasmine.SpyObj<AccountServiceService>;
 
-  const create = async (item: any, sellerFails = false) => {
+  const create = async (item: any, sellerFails = false, fresh?: any) => {
     api = jasmine.createSpyObj('ApiServiceService', ['getProductById', 'getProductSpecification', 'getServiceSpec', 'getResourceSpec', 'getOfferingPrice']);
     api.getProductById.and.resolveTo(offering as any);
     api.getProductSpecification.and.resolveTo(spec as any);
@@ -126,10 +160,14 @@ describe('ProductInvDetailComponent loaded', () => {
       providers: [
         { provide: ApiServiceService, useValue: api },
         { provide: AccountServiceService, useValue: accounts },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => item.id } } } },
+        // What the item is when it is read again
+        { provide: ProductInventoryServiceService, useValue: { getProduct: () => (fresh ? Promise.resolve(fresh) : Promise.reject(new Error('down'))) } },
       ],
     }).compileComponents();
+    // The list hands over the item it already has
+    history.replaceState({ inv: item }, '');
     const fixture = TestBed.createComponent(ProductInvDetailComponent);
-    fixture.componentInstance.inv = item;
     fixture.detectChanges();
     await fixture.whenStable();
     await fixture.whenStable();
@@ -207,6 +245,31 @@ describe('ProductInvDetailComponent loaded', () => {
 
     expect(find(fixture, 'inventoryConfigured')).toBeNull();
     expect(find(fixture, 'inventoryIncluded')).toBeNull();
+  });
+
+  it('updates the item with what it is now, which may have changed since the list', async () => {
+    spec.productSpecCharacteristic = [{ name: 'Zone', configurable: true, productSpecCharacteristicValue: [{ value: 'EU' }, { value: 'US' }] }] as any;
+    const component = (await create(item, false, { ...item, status: 'suspended', productCharacteristic: [{ name: 'Zone', value: 'US' }] })).componentInstance;
+
+    expect(component.prod.status).toBe('suspended');
+    expect(component.features.configured.map(row => row.values)).toEqual([['US']]);
+  });
+
+  it('keeps the item it was handed when it cannot be read again', async () => {
+    const component = (await create(item)).componentInstance;
+
+    expect(component.prod.status).toBe('active');
+    expect(component.notFound).toBeFalse();
+  });
+
+  it('goes back to the list when the user changes the organization: the product is no longer theirs to see', async () => {
+    const fixture = await create(item);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+
+    TestBed.inject(EventMessageService).emitChangedSession({} as any);
+
+    expect(navigate).toHaveBeenCalledWith([ProductInventoryPaths.products()]);
+    fixture.destroy();
   });
 
   it('cuts a long description until the reader asks for the rest', async () => {

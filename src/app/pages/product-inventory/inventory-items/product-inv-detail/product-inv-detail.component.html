@@ -7,6 +7,13 @@
   </div>
   <!-- End Breadcrumb -->
 
+  @if (loading) {
+  <app-loading-spinner containerClass="w-full flex justify-center mt-8" />
+  } @else if (notFound) {
+  <app-card>
+    <app-empty-state data-cy="inventoryItemNotFound" heading="PRODUCT_INVENTORY._item_not_found" description="PRODUCT_INVENTORY._item_not_found_desc" />
+  </app-card>
+  } @else {
   <div class="flex flex-col gap-6">
     <!-- What it is: a small thumbnail, never a banner -->
     <app-card>
@@ -270,4 +277,5 @@
       </div>
     </div>
   </div>
+  }
 </div>

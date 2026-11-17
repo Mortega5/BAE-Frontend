@@ -21,6 +21,10 @@ export const ProductInventoryPaths = {
   products: () => `${root}/${segments.products}`,
   services: () => `${root}/${segments.services}`,
   resources: () => `${root}/${segments.resources}`,
-  /** The separate `product-inventory/:id` detail route (ProductInvDetailComponent). */
-  detail: (id: string) => `${root}/${id}`,
+  /** The detail of a product of the inventory, `products/:id`. The ids are URNs, which are fine in a path as they are. */
+  detail: (id: string) => `${root}/${segments.products}/${id}`,
+  /** The detail of a service of the inventory, `services/:id`. */
+  serviceDetail: (id: string) => `${root}/${segments.services}/${id}`,
+  /** The detail of a resource of the inventory, `resources/:id`. */
+  resourceDetail: (id: string) => `${root}/${segments.resources}/${id}`,
 } as const;

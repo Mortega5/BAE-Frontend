@@ -128,9 +128,9 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
     this.router.navigate(['/search']);
   }
 
-  /** The detail of the product, on its own route; the item it already has goes along, so it is not read again. */
-  openAcquired(inv: any): void {
-    this.router.navigate([ProductInventoryPaths.detail(inv.id)], { state: { inv } });
+  /** Where the card of an acquired product goes: its own address, with the item it already has so it is not read again. */
+  acquiredPath(inv: any): string {
+    return ProductInventoryPaths.detail(inv.id);
   }
 
   goToInventory(): void {
