@@ -98,7 +98,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
   private async readAcquired(): Promise<any[]> {
     try {
       const page = await this.paginationService.getInventoryPaged(
-        { limit: ACQUIRED_PRODUCTS, offset: 0 }, undefined, ['active', 'created'], this.partyId);
+        { limit: ACQUIRED_PRODUCTS, offset: 0, orderBy: 'startDate', orderDirection: 'desc' }, undefined, ['active', 'created'], this.partyId);
       return page.items;
     } catch (error) {
       console.error('Error reading the inventory:', error);

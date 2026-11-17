@@ -7,7 +7,7 @@ import {components} from "../models/product-catalog";
 type ProductOffering = components["schemas"]["ProductOffering"];
 import {LocalStorageService} from "./local-storage.service";
 import moment from 'moment';
-import { PageRequest, PageResult } from '../models/pagination.model';
+import { applySort, PageRequest, PageResult } from '../models/pagination.model';
 
 @Injectable({
   providedIn: 'root'
@@ -48,6 +48,11 @@ export class ProductInventoryServiceService {
     }
     if(keywords!=undefined){
       url = url + '&body=' + keywords
+    }
+    const sort: Record<string, string> = {};
+    applySort(params, sort);
+    if (sort['sort']) {
+      url = url + '&sort=' + sort['sort'];
     }
     const response = await lastValueFrom(this.http.get<any[]>(url, { observe: 'response' }));
     const items = response.body ?? [];

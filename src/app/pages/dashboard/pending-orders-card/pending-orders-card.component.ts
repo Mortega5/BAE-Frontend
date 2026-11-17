@@ -24,7 +24,7 @@ const needsAttention = (order: any): boolean => !order.state || ATTENTION_STATES
 const ORDERS_LOOKED_THROUGH = 100;
 
 /** The orders of the user that are still pending, as the provider who receives them or as the customer who made them
- * (`role`): a table of them, oldest first, each opening its detail in a modal and its conversation in a drawer. */
+ * (`role`): a table of them, the latest first, each opening its detail in a modal and its conversation in a drawer. */
 @Component({
   selector: 'app-pending-orders-card',
   templateUrl: './pending-orders-card.component.html',
@@ -40,7 +40,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   @Input() allOrdersLabel = 'WORKSPACE._view_all_orders';
 
   partyId: any;
-  /** The orders that are pending, the oldest first; null until read. */
+  /** The orders that are pending, the latest first; null until read. */
   private pendingOrders: any[] | null = null;
   /** How many are pending; null until read. */
   pending: number | null = null;
@@ -103,13 +103,13 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
     void this.loadPending().then(() => this.ordersTable?.refresh(true));
   }
 
-  /** Reads the latest orders once and keeps the ones that are pending, the oldest first, since those have been waiting
-   * the longest. The table pages through what is kept. */
+  /** Reads the latest orders once and keeps the ones that are pending, in the order they were read: the latest first. The
+   * table pages through what is kept. */
   private async loadPending(): Promise<void> {
     try {
       const page = await this.orderService.getProductOrdersPaged(
         { limit: ORDERS_LOOKED_THROUGH, offset: 0, orderBy: 'orderDate', orderDirection: 'desc' }, undefined, [], this.partyId, this.role);
-      this.pendingOrders = page.items.filter(needsAttention).reverse();
+      this.pendingOrders = page.items.filter(needsAttention);
     } catch (error) {
       console.error('Error reading the pending orders:', error);
       this.pendingOrders = [];
