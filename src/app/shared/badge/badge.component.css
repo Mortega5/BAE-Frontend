@@ -47,6 +47,28 @@
   color: var(--status-badge-danger);
 }
 
+/* Over a picture: the tint of the status over a solid base instead of over whatever is behind. */
+.bae-badge-status[data-solid] {
+  background-color: var(--status-badge-solid-base);
+  background-image: linear-gradient(var(--status-badge-neutral-bg), var(--status-badge-neutral-bg));
+}
+
+.bae-badge-status[data-solid][data-status="success"] {
+  background-image: linear-gradient(var(--status-badge-success-bg), var(--status-badge-success-bg));
+}
+
+.bae-badge-status[data-solid][data-status="info"] {
+  background-image: linear-gradient(var(--status-badge-info-bg), var(--status-badge-info-bg));
+}
+
+.bae-badge-status[data-solid][data-status="warning"] {
+  background-image: linear-gradient(var(--status-badge-warning-bg), var(--status-badge-warning-bg));
+}
+
+.bae-badge-status[data-solid][data-status="danger"] {
+  background-image: linear-gradient(var(--status-badge-danger-bg), var(--status-badge-danger-bg));
+}
+
 .bae-badge-status-dot {
   width: 0.5rem;
   height: 0.5rem;

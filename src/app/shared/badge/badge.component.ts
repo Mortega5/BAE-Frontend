@@ -167,6 +167,9 @@ export class BadgeComponent {
    * that isn't a state but still wants a semantic color when it needs one. */
   @Input() variant: 'tag' | 'status' | 'plain' = 'tag';
   @Input() status: BadgeStatus = 'neutral';
+  /** For a status pill laid over a picture: the tint of its status goes over a solid color, so the picture does not show
+   * through it and make it hard to read. */
+  @Input() solid = false;
   @Input() label = '';
     protected readonly faAddressCard = faAddressCard;
   protected readonly faCloud = faCloud;

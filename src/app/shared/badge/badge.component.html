@@ -1,5 +1,5 @@
 @if (variant === 'status') {
-<span class="bae-badge-status" [attr.data-status]="status">
+<span class="bae-badge-status" [attr.data-status]="status" [attr.data-solid]="solid || null">
   <span class="bae-badge-status-dot"></span>
   <!-- Narrow columns truncate long labels: the title keeps the full text reachable on hover -->
   <span class="truncate" [attr.title]="label">{{ label }}</span>

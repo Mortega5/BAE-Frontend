@@ -25,4 +25,28 @@ describe('BadgeComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('status pill over a picture', () => {
+    const pill = () => fixture.nativeElement.querySelector('.bae-badge-status');
+
+    beforeEach(() => {
+      component.variant = 'status';
+      component.status = 'info';
+      component.label = 'Active';
+    });
+
+    it('is the translucent tint by default', () => {
+      fixture.detectChanges();
+
+      expect(pill().hasAttribute('data-solid')).toBeFalse();
+    });
+
+    it('is marked solid when it is laid over a picture', () => {
+      component.solid = true;
+      fixture.detectChanges();
+
+      expect(pill().hasAttribute('data-solid')).toBeTrue();
+      expect(pill().getAttribute('data-status')).toBe('info');
+    });
+  });
 });

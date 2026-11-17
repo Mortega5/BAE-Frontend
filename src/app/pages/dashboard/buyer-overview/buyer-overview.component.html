@@ -34,7 +34,7 @@
           @for (inv of acquired; track inv.id) {
           <app-tile-card data-cy="acquiredProduct" [image]="getProductImage(inv.product)" [clickable]="true" (cardClick)="openAcquired(inv)">
             <div tileCardMediaOverlay class="absolute left-2 top-2">
-              <bae-badge variant="status" [status]="inventoryStatusBadgeVariant(inv.status)"
+              <bae-badge variant="status" [solid]="true" [status]="inventoryStatusBadgeVariant(inv.status)"
                 [label]="inventoryStatusLabel(inv.status) | translate"></bae-badge>
             </div>
             <div class="flex items-start justify-between gap-2">

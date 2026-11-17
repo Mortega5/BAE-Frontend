@@ -160,6 +160,9 @@ body {
      color, so the whole pill (not just the dot) reads as that status' color.
      color-mix keeps them derived from the single source of truth per status
      instead of duplicating hex values. */
+  /* The solid color under the tint when the pill sits on a picture (bae-badge `solid`): the card color, so the pill keeps
+     the color of its status and still reads on any image. */
+  --status-badge-solid-base: var(--card-bg);
   --status-badge-success-bg: color-mix(in srgb, var(--status-badge-success) 12%, transparent);
   --status-badge-success-border: color-mix(in srgb, var(--status-badge-success) 35%, transparent);
   --status-badge-info-bg: color-mix(in srgb, var(--status-badge-info) 12%, transparent);
