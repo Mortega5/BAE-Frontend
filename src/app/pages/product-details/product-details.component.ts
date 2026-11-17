@@ -1,7 +1,8 @@
 import { ApiDefinition } from 'src/app/models/api-access.model';
 import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
-import { DATASET_URL_CHARACTERISTIC } from 'src/app/services/dataset.service';
+import { soldAccessOf } from 'src/app/shared/access-info/sold-access';
+import { licenseTermOf, termsFilesOf } from 'src/app/models/offering-terms';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
@@ -1172,42 +1173,15 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     this.showTermsMore = !this.showTermsMore;
   }
 
-  /** The address of a dataset the seller serves from their own DSP: public, so it is shown to anyone looking at the product. */
-  datasetUrl(service: any): string | null {
-    const characteristic = (service?.specCharacteristic ?? []).find((c: any) => c?.name === DATASET_URL_CHARACTERISTIC);
-    const value = characteristic?.characteristicValueSpecification?.[0]?.value;
-    return typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
-  }
-
-  /** The address of the dataset the seller serves, when this product sells one. */
-  get datasetAddress(): string | null {
-    for (const service of this.serviceSpecs) {
-      const url = this.datasetUrl(service);
-      if (url) return url;
-    }
-    return null;
-  }
-
   /** The API a service specification defines, when it is one. */
   apiOf(service: any): ApiDefinition | null {
     return isApiSpec(service) ? readApiDefinition(service) : null;
   }
 
-  /** What the product sells that is served from an address of the seller: a dataset or an API, with the label to show. */
+  /** What the product sells that is read at an address (a dataset or an API), with the label to show. */
   get soldAddress(): { label: string; url: string } | null {
-    const dataset = this.datasetAddress;
-    if (dataset) return { label: 'PRODUCT_DETAILS._dataset_address', url: dataset };
-    for (const service of this.serviceSpecs) {
-      const url = this.apiOf(service)?.url;
-      if (url) return { label: 'PRODUCT_DETAILS._api_address', url };
-    }
-    // A dataset that is a file: the proxy keeps where it is read from in the resource specification
-    for (const resource of this.resourceSpecs) {
-      const characteristic = (resource?.resourceSpecCharacteristic ?? []).find((c: any) => c?.name === 'fileUrl');
-      const url = characteristic?.resourceSpecCharacteristicValue?.[0]?.value;
-      if (typeof url === 'string' && /^https?:\/\//i.test(url)) return { label: 'PRODUCT_DETAILS._dataset_address', url };
-    }
-    return null;
+    const access = soldAccessOf(this.serviceSpecs, this.resourceSpecs);
+    return access ? { label: access.kind === 'api' ? 'PRODUCT_DETAILS._api_address' : 'PRODUCT_DETAILS._dataset_address', url: access.url } : null;
   }
 
   async copyDatasetAddress(url: string): Promise<void> {
@@ -1223,32 +1197,11 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     window.open(url, "_blank");
   }
 
-  private extractTermsFileAttachments(terms: any[] | undefined): AttachmentRefOrValue[] {
-    return (terms || [])
-      .filter(term => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description)
-      .map((term, index) => ({
-        id: term.id || `terms-file-${index}`,
-        name: this.fileNameFromUrl(term.description),
-        url: term.description,
-        attachmentType: 'terms-file'
-      }));
-  }
-
   private setOfferingTerms(terms: any[] | undefined): void {
-    this.licenseTerm = terms?.find(
-      term => term.name === 'License'
-    );
-    this.termsFileAttachments = this.extractTermsFileAttachments(terms);
+    this.licenseTerm = licenseTermOf(terms);
+    this.termsFileAttachments = termsFilesOf(terms);
     this.showTermsMore = false;
     this.showReadMoreButton = false;
-  }
-
-  private fileNameFromUrl(value: string): string {
-    const last = value.split('/').pop() || value;
-    let decoded = last;
-    try { decoded = decodeURIComponent(last); } catch { }
-    const underscore = decoded.indexOf('_');
-    return underscore > -1 ? decoded.slice(underscore + 1) : decoded;
   }
 
   /** Awaited from ngOnInit/applyPreviewOffer so it's covered by pageLoading like
