@@ -8,11 +8,13 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { formatProfileValue, isProfileSelectableCharacteristic } from '../profile-value.util';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
   selector: 'app-configuration-profile-drawer',
   standalone: true,
   templateUrl: './configuration-profile-drawer.component.html',
   imports: [
+    AlertComponent,
     TranslateModule,
     ButtonComponent,
     ModalComponent,

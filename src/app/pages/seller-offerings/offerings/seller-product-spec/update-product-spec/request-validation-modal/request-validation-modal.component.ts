@@ -10,6 +10,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 type ValidationEvidenceRow = {
   type: string;
   name: string;
@@ -33,7 +34,7 @@ type OrganizationInfo = {
 @Component({
   selector: 'request-validation-modal',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
+  imports: [AlertComponent, TranslateModule, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
   templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {

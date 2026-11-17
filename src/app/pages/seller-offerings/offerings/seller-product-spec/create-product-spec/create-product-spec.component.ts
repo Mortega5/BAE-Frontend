@@ -57,6 +57,7 @@ import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } fro
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
 type ProductSpecification_Create = components["schemas"]["ProductSpecification_Create"];
 type BundledProductSpecification = components["schemas"]["BundledProductSpecification"];
@@ -76,6 +77,7 @@ export const DATASET_TEMPLATE = 'dataset';
   selector: 'create-product-spec',
   standalone: true,
   imports: [
+    AlertComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

@@ -11,9 +11,7 @@
         <app-dynamic-form [fields]="fields" [formGroup]="form" [columns]="2" />
       </app-card>
     } @else {
-      <div class="p-4 my-2 text-sm text-center text-primary-100 dark:text-primary-50 rounded-lg bg-info-soft" role="alert">
-        <span class="font-medium">{{ 'FORMS.PRICE_PLANS._prod_spec_no_chars' | translate }}</span>
-      </div>
+      <app-alert class="my-2" [showIcon]="false"><span class="block text-center font-medium">{{ 'FORMS.PRICE_PLANS._prod_spec_no_chars' | translate }}</span></app-alert>
     }
 
     @if(fields.length>0){

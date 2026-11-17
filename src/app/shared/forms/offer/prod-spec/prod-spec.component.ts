@@ -23,6 +23,7 @@ import { ProductSpecServiceService } from "../../../../services/product-spec-ser
 import { PaginatedTableComponent } from '../../paginated-table/paginated-table.component';
 import { TableInputComponent } from '../../table-input/table-input.component';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 interface ProductSpec {
   id: string;
   name: string;
@@ -36,6 +37,7 @@ interface ProductSpec {
   selector: 'app-prod-spec-form',
   standalone: true,
   imports: [
+    AlertComponent,
     DatePipe,
     TranslateModule,
     FormsModule,

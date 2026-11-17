@@ -83,9 +83,7 @@
               </app-button>
             </div>
           } @else {
-            <div class="p-4 my-2 text-sm text-center text-primary-100 dark:text-primary-50 rounded-lg bg-info-soft" role="alert">
-              <span class="font-medium">{{ 'FORMS.PRICE_PLANS._profile_desc' | translate }}</span>
-            </div>
+            <app-alert class="my-2" [showIcon]="false"><span class="block text-center font-medium">{{ 'FORMS.PRICE_PLANS._profile_desc' | translate }}</span></app-alert>
             <div>
               <app-button data-cy="configProfile" type="button" (click)="openConfigurationProfileDrawer()" variant="secondary" prefixIcon="sliders" class="mt-2">
                 {{ configurationProfileButtonText | translate }}
@@ -140,23 +138,17 @@
 
         <!-- Range Validation Error Message -->
         @if(rangeValidationError) {
-          <div class="mb-4 p-4 text-sm text-danger rounded-lg bg-danger-soft" role="alert">
-            <span class="font-medium">{{ rangeValidationError }}</span>
-          </div>
+          <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ rangeValidationError }}</span></app-alert>
         }
 
         <!-- Configuration Profile Required Error Message -->
         @if(profileRequiredError) {
-          <div class="mb-4 p-4 text-sm text-danger rounded-lg bg-danger-soft" role="alert">
-            <span class="font-medium">{{ profileRequiredError | translate }}</span>
-          </div>
+          <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ profileRequiredError | translate }}</span></app-alert>
         }
 
         <!-- Profile/Constraints Conflict Error Message -->
         @if(constraintsConflictError) {
-          <div class="mb-4 p-4 text-sm text-danger rounded-lg bg-danger-soft" role="alert">
-            <span class="font-medium">{{ constraintsConflictError | translate }}</span>
-          </div>
+          <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ constraintsConflictError | translate }}</span></app-alert>
         }
 
         <!-- Action Buttons -->

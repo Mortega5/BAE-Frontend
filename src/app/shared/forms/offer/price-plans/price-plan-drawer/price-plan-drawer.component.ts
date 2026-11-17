@@ -27,11 +27,13 @@ import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
   selector: 'app-price-plan-drawer',
   standalone: true,
   templateUrl: './price-plan-drawer.component.html',
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslateModule,
     NgClass,

@@ -165,14 +165,7 @@
                       }                      
                   } @else {
                       <div class="flex justify-center w-full m-4">
-                          <div class="flex w-2/3 items-center p-4 text-sm text-primary-100 rounded-lg bg-info-soft" role="alert">
-                              <svg class="flex-shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                              </svg>
-                              <div>
-                                  {{ 'CARD._no_chars' | translate }}
-                              </div>
-                          </div>
+                          <app-alert class="w-2/3">{{ 'CARD._no_chars' | translate }}</app-alert>
                       </div> 
                   }
                       <div class="flex justify-end">
@@ -208,14 +201,7 @@
                       </div>                    
                   } @else {
                       <div class="flex justify-center w-full m-4">
-                          <div class="flex w-2/3 items-center p-4 text-sm text-primary-100 rounded-lg bg-info-soft" role="alert">
-                              <svg class="flex-shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
-                              <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
-                              </svg>
-                              <div>
-                                  {{ 'CARD._no_terms' | translate }}
-                              </div>
-                          </div>
+                          <app-alert class="w-2/3">{{ 'CARD._no_terms' | translate }}</app-alert>
                       </div>
                       <div class="flex justify-end">
                           <app-button (click)="addProductToCart(productOff,true)" type="button" suffixIcon="arrow-right" class="w-1/2 md:w-1/4 mt-2 me-2">

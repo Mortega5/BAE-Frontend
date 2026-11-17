@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleInfo, faXmark } from '@fortawesome/pro-solid-svg-icons';
+import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { v4 as uuidv4 } from 'uuid';
@@ -13,6 +12,7 @@ import { CharValueType } from '../characteristic-value-spec/characteristic-value
 import { CharacteristicFormValue, SpecificationCharacteristicFormComponent } from '../specification-characteristic/specification-characteristic-form.component';
 import { TableInputComponent } from '../table-input/table-input.component';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 export interface CharacteristicItem extends CharacteristicFormValue {
   id?: string;
 }
@@ -20,7 +20,7 @@ export interface CharacteristicItem extends CharacteristicFormValue {
 @Component({
   selector: 'app-characteristics-editor',
   standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
+  imports: [AlertComponent, CommonModule, TranslateModule, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
   templateUrl: './characteristics-editor.component.html',
 })
 export class CharacteristicsEditorComponent {
@@ -35,7 +35,6 @@ export class CharacteristicsEditorComponent {
   errorMessage = '';
   showError = false;
 
-  protected readonly faCircleInfo = faCircleInfo;
 
   private readonly truncateValuePipe = new TruncateValuePipe();
 

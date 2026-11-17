@@ -9,6 +9,7 @@ import { disjointValueChannelsValidator, yamlValidator } from '../../../validato
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 type DeploymentType = 'helm' | 'docker';
 
 const DEPLOYMENT_TYPE_OPTIONS: SelectOption[] = [
@@ -54,7 +55,7 @@ const DOCKER_FIELDS: FormField[] = [
   selector: 'app-package-deployment',
   templateUrl: './package-deployment.html',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent],
+  imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent],
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {
 

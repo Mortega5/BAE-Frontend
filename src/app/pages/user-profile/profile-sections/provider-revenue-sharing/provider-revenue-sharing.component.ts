@@ -9,10 +9,11 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { RevenueReportComponent } from 'src/app/shared/revenue-report/revenue-report.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
   selector: 'provider-revenue-sharing',
   standalone: true,
-  imports: [TranslateModule, FontAwesomeModule, CommonModule, RevenueReportComponent,
+  imports: [AlertComponent, TranslateModule, FontAwesomeModule, CommonModule, RevenueReportComponent,
     LoadingSpinnerComponent, ContentCardComponent
   ],
   templateUrl: './provider-revenue-sharing.component.html',
