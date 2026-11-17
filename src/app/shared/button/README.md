@@ -67,7 +67,7 @@ Each variable has a default on `body` (light) and, where it differs, an override
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `variant` | `'primary' \| 'secondary' \| 'danger' \| 'link' \| 'ghost' \| 'neutral'` | `'primary'` | Visual style — see the table above for each variant's tokens |
-| `size` | `'sm' \| 'md'` | `'md'` | Padding/height |
+| `size` | `'xs' \| 'sm' \| 'md'` | `'md'` | Padding/height. `xs` (28px) is for an icon button laid over a small tile, such as the remove button of an attachment |
 | `shape` | `'default' \| 'pill'` | `'default'` | `'pill'` is a fixed square with fully rounded corners (`border-radius: 9999px`) — for icon-only circular buttons. It overrides the size's normal padding, since a single icon with text-oriented padding renders as an oval, not a circle. Orthogonal to `variant`/`outline`; not meant for a pill button with visible text |
 | `outline` | `boolean` | `false` | Transparent background with a colored border/text (using the variant's own bg color) that fills solid on hover. Only has a visible effect on `primary` and `danger` — `link`/`ghost` have no fill to outline, and `secondary` already reads as an outline style |
 | `type` | `'button' \| 'submit'` | `'button'` | Native `<button>` type |

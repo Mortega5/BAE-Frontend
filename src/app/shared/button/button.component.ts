@@ -4,7 +4,7 @@ import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'link' | 'ghost' | 'neutral';
-export type ButtonSize = 'sm' | 'md';
+export type ButtonSize = 'xs' | 'sm' | 'md';
 export type ButtonShape = 'default' | 'pill';
 /** Squares off the edge that touches a sibling button (used by app-split-button). */
 export type ButtonJoin = 'start' | 'end';

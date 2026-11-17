@@ -13,6 +13,10 @@
      the :not(:disabled) guards on every &:hover rule below exist only to stop hover color
      changes, which :hover matches on a disabled control regardless of pointer-events. */
 
+  &[data-size="xs"] {
+    @apply h-7 px-2 text-xs;
+  }
+
   &[data-size="sm"] {
     @apply h-9 px-3 text-sm;
   }
@@ -25,6 +29,10 @@
     border-radius: 9999px;
 
     /* Fixed square, not the text-oriented padding above — otherwise a single icon renders as an oval, not a circle. */
+    &[data-size="xs"] {
+      @apply h-7 w-7 p-0;
+    }
+
     &[data-size="sm"] {
       @apply h-9 w-9 p-0;
     }
