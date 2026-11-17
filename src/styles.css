@@ -21,23 +21,6 @@
   font-family: "Blinker", system-ui, sans-serif;
 }
 
-/* El resto de tus estilos... */
-:root {
-  /* Default light mode colors */
-  --blockquote-border-color: #ccc;
-  --blockquote-bg-color: #dde6f6;
-  --blockquote-text-color: black;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Dark mode colors */
-    --blockquote-border-color: #171717;
-    --blockquote-bg-color: #0c1c38;
-    --blockquote-text-color: #eee;
-  }
-}
-
 ngx-file-drop .ngx-file-drop__drop-zone {
   border-color: rgb(var(--theme-primary-100)) !important;
   /* your theme color */
@@ -49,6 +32,12 @@ ngx-file-drop .ngx-file-drop__drop-zone {
    an outside override, since it's closer to the consuming elements than anything
    in a global stylesheet could be. */
 body {
+  /* Markdown content (<markdown>): follows the active theme; a theme can override any of these. */
+  --markdown-border: var(--card-border);
+  --markdown-code-bg: rgb(var(--theme-primary-100));
+  --markdown-code-text: var(--theme-primary-text);
+  --markdown-link: var(--button-link-text);
+  --markdown-link-hover: var(--button-link-text-hover);
   /* General page background, replacing the old bg-[#F7F9FD] dark:bg-secondary-300 pattern. */
   --theme-page-bg: #F7F9FD;
   background-color: var(--theme-page-bg);
@@ -450,7 +439,6 @@ body.theme-bae {
 markdown {
   font-family: "Blinker", system-ui, sans-serif;
   line-height: 1.6;
-  font-style: var(--blockquote-text-color);
 }
 
 markdown h1 {
@@ -555,19 +543,21 @@ markdown ol li {
 markdown blockquote {
   margin-left: 0;
   padding-left: 1em;
-  border-left: 2px solid var(--blockquote-border-color);
+  border-left: 2px solid var(--markdown-border);
 }
 
 markdown code {
   font-family: monospace;
-  background-color: #2d58a7;
+  background-color: var(--markdown-code-bg);
+  color: var(--markdown-code-text);
   padding: 0.2em 0.4em;
   border-radius: 3px;
 }
 
 markdown pre {
   font-family: monospace;
-  background-color: #2d58a7;
+  background-color: var(--markdown-code-bg);
+  color: var(--markdown-code-text);
   padding: 0.5em;
   border-radius: 3px;
   overflow: auto;
@@ -580,16 +570,13 @@ markdown table {
 
 markdown table th,
 markdown table td {
-  border: 1px solid var(--blockquote-border-color);
+  border: 1px solid var(--markdown-border);
   padding: 8px;
 }
 
 markdown table th {
-  background-color: #2d58a7;
-}
-
-markdown body.dark table th {
-  background-color: #2d58a7;
+  background-color: var(--markdown-code-bg);
+  color: var(--markdown-code-text);
 }
 
 markdown img {
@@ -598,11 +585,12 @@ markdown img {
 }
 
 markdown a {
-  color: #007bff;
+  color: var(--markdown-link);
   text-decoration: none;
 }
 
 markdown a:hover {
+  color: var(--markdown-link-hover);
   text-decoration: underline;
 }
 

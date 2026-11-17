@@ -154,6 +154,7 @@ Classes currently defined:
 | `card` (offer card) | `.oc-heading`, `.oc-muted`, `.oc-label`, `.oc-body`, `.oc-free`, `.oc-chip`, `.oc-image`, `.oc-border` | `--offer-card-*` |
 | `organization-details` | `.od-primary-bg`, `.od-primary-bg-hover`, `.od-primary-text`, `.od-primary-border` | `--button-primary-*` |
 | `markdown-textarea` | `.md-body` | `--md-body-bg` |
+| `<markdown>` content (global element rules in `styles.css`) | `markdown a`, `code`, `pre`, `table th`, `blockquote` | `--markdown-border`, `--markdown-code-bg`, `--markdown-code-text`, `--markdown-link`, `--markdown-link-hover` |
 
 ## Adding or changing a role
 
