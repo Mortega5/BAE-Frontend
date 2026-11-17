@@ -11,14 +11,16 @@
   <app-loading-spinner containerClass="w-full flex justify-center mt-8" />
   } @else if (notFound) {
   <app-card>
-    <app-empty-state data-cy="inventoryItemNotFound" heading="PRODUCT_INVENTORY._item_not_found" description="PRODUCT_INVENTORY._item_not_found_desc" />
+    <app-empty-state data-cy="inventoryItemNotFound" heading="PRODUCT_INVENTORY._item_not_found"
+      description="PRODUCT_INVENTORY._item_not_found_desc" />
   </app-card>
   } @else {
   <div class="flex flex-col gap-6">
     <!-- What it is: a small thumbnail, never a banner -->
     <app-card>
       <div class="flex flex-col gap-5 sm:flex-row sm:items-start" data-cy="inventoryHeader">
-        <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-muted dark:bg-secondary-300"
+        <div
+          class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-muted dark:bg-secondary-300"
           data-cy="inventoryThumbnail">
           @if (thumbnail) {
           <img class="h-full w-full object-contain p-1" [src]="thumbnail" alt="">
@@ -29,9 +31,11 @@
 
         <div class="flex min-w-0 flex-1 flex-col gap-3">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 class="min-w-0 break-words text-2xl font-bold text-content md:text-3xl" data-cy="inventoryName">{{ productOff?.name }}</h1>
+            <h1 class="min-w-0 break-words text-2xl font-bold text-content md:text-3xl" data-cy="inventoryName">{{
+              productOff?.name }}</h1>
             @if (prod.status) {
-            <bae-badge variant="status" [status]="statusBadgeVariant(prod.status)" [label]="statusLabel(prod.status) | translate"></bae-badge>
+            <bae-badge variant="status" [status]="statusBadgeVariant(prod.status)"
+              [label]="statusLabel(prod.status) | translate"></bae-badge>
             }
             @if (productOff?.version) {
             <bae-badge variant="plain" [label]="'V' + productOff?.version"></bae-badge>
@@ -55,7 +59,8 @@
                   }" class="text-sm text-content-muted text-wrap" [data]="productOff?.description"></markdown>
             </div>
             @if (isLongDescription) {
-            <app-button variant="link" size="sm" dataCy="toggleInventoryDescription" (click)="descriptionOpen = !descriptionOpen">
+            <app-button variant="link" size="sm" dataCy="toggleInventoryDescription"
+              (click)="descriptionOpen = !descriptionOpen">
               {{ (descriptionOpen ? 'PRODUCT_DETAILS._read_less' : 'PRODUCT_DETAILS._read_more') | translate }}
             </app-button>
             }
@@ -136,50 +141,56 @@
           <div class="flex flex-col gap-6">
             @if (features.configured.length > 0) {
             <div data-cy="inventoryConfigured">
-              <h4 class="mb-3 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._configured_chars' | translate }}</h4>
+              <h4 class="mb-3 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._configured_chars' | translate
+                }}</h4>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @for (row of features.configured; track row.name) {
-                <div class="flex flex-col gap-2 rounded-xl border border-line bg-surface-muted p-4 dark:bg-secondary-300" data-cy="inventoryFeature">
-                <h5 class="break-words text-base font-semibold text-content">{{ row.name }}</h5>
-                @if (row.description) {
-                <p class="break-words text-sm text-content-muted">{{ row.description }}</p>
-                }
-                <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
-                  @if (row.enabled !== undefined) {
-                  <bae-badge variant="status" [status]="row.enabled ? 'success' : 'neutral'"
-                    [label]="(row.enabled ? 'PRODUCT_DETAILS._enabled' : 'PRODUCT_DETAILS._disabled') | translate"></bae-badge>
-                  } @else {
-                  @for (value of row.values; track value) {
-                  <bae-badge variant="plain" [label]="value"></bae-badge>
-                  }
-                  }
-                </div>
-              </div>
+                <app-card variant="inset" data-cy="inventoryFeature">
+                  <div class="flex flex-col gap-2">
+                    <h5 class="break-words text-base font-semibold text-content">{{ row.name }}</h5>
+                    @if (row.description) {
+                    <p class="break-words text-sm text-content-muted">{{ row.description }}</p>
+                    }
+                    <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+                      @if (row.enabled !== undefined) {
+                      <bae-badge variant="status" [status]="row.enabled ? 'success' : 'neutral'"
+                        [label]="(row.enabled ? 'PRODUCT_DETAILS._enabled' : 'PRODUCT_DETAILS._disabled') | translate"></bae-badge>
+                      } @else {
+                      @for (value of row.values; track value) {
+                      <bae-badge variant="plain" [label]="value"></bae-badge>
+                      }
+                      }
+                    </div>
+                  </div>
+                </app-card>
                 }
               </div>
             </div>
             }
             @if (features.included.length > 0) {
             <div data-cy="inventoryIncluded">
-              <h4 class="mb-3 text-base font-semibold text-content">{{ 'PRODUCT_DETAILS._fixed_chars' | translate }}</h4>
+              <h4 class="mb-3 text-base font-semibold text-content">{{ 'PRODUCT_DETAILS._fixed_chars' | translate }}
+              </h4>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @for (row of features.included; track row.name) {
-                <div class="flex flex-col gap-2 rounded-xl border border-line bg-surface-muted p-4 dark:bg-secondary-300" data-cy="inventoryFeature">
-                <h5 class="break-words text-base font-semibold text-content">{{ row.name }}</h5>
-                @if (row.description) {
-                <p class="break-words text-sm text-content-muted">{{ row.description }}</p>
-                }
-                <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
-                  @if (row.enabled !== undefined) {
-                  <bae-badge variant="status" [status]="row.enabled ? 'success' : 'neutral'"
-                    [label]="(row.enabled ? 'PRODUCT_DETAILS._enabled' : 'PRODUCT_DETAILS._disabled') | translate"></bae-badge>
-                  } @else {
-                  @for (value of row.values; track value) {
-                  <bae-badge variant="plain" [label]="value"></bae-badge>
-                  }
-                  }
-                </div>
-              </div>
+                <app-card variant="inset" data-cy="inventoryFeature">
+                  <div class="flex flex-col gap-2">
+                    <h5 class="break-words text-base font-semibold text-content">{{ row.name }}</h5>
+                    @if (row.description) {
+                    <p class="break-words text-sm text-content-muted">{{ row.description }}</p>
+                    }
+                    <div class="mt-auto flex flex-wrap gap-1.5 pt-1">
+                      @if (row.enabled !== undefined) {
+                      <bae-badge variant="status" [status]="row.enabled ? 'success' : 'neutral'"
+                        [label]="(row.enabled ? 'PRODUCT_DETAILS._enabled' : 'PRODUCT_DETAILS._disabled') | translate"></bae-badge>
+                      } @else {
+                      @for (value of row.values; track value) {
+                      <bae-badge variant="plain" [label]="value"></bae-badge>
+                      }
+                      }
+                    </div>
+                  </div>
+                </app-card>
                 }
               </div>
             </div>
@@ -193,20 +204,23 @@
         <app-card>
           <div appCardHeader>
             <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._components' | translate }}
-              <span class="text-sm font-normal text-content-muted">({{ serviceSpecs.length + resourceSpecs.length }})</span>
+              <span class="text-sm font-normal text-content-muted">({{ serviceSpecs.length + resourceSpecs.length
+                }})</span>
             </h3>
           </div>
           <div class="flex flex-col gap-6" data-cy="inventoryComponents">
             @if (serviceSpecs.length > 0) {
             <div>
-              <h4 class="mb-2 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._service_specs' | translate }}</h4>
+              <h4 class="mb-2 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._service_specs' | translate }}
+              </h4>
               <app-table-input [columns]="specColumns" [items]="serviceSpecs" [selectable]="false"
                 [emptyMessage]="'PRODUCT_INVENTORY._no_services'" />
             </div>
             }
             @if (resourceSpecs.length > 0) {
             <div>
-              <h4 class="mb-2 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._resource_specs' | translate }}</h4>
+              <h4 class="mb-2 text-base font-semibold text-content">{{ 'PRODUCT_INVENTORY._resource_specs' | translate
+                }}</h4>
               <app-table-input [columns]="specColumns" [items]="resourceSpecs" [selectable]="false"
                 [emptyMessage]="'PRODUCT_INVENTORY._no_resources'" />
             </div>
@@ -223,10 +237,11 @@
           <ul class="flex flex-col divide-y divide-line" data-cy="inventoryDocuments">
             @for (att of attatchments; track att.id || att.url) {
             <li class="flex items-center justify-between gap-3 py-2">
-              <span class="min-w-0 text-sm text-content" [ngClass]="hasLongWord(att.name, 20) ? 'break-all' : 'break-words'">{{ att.name }}</span>
+              <span class="min-w-0 text-sm text-content"
+                [ngClass]="hasLongWord(att.name, 20) ? 'break-all' : 'break-words'">{{ att.name }}</span>
               <app-button type="button" variant="ghost" size="sm" shape="pill" prefixIcon="download" class="shrink-0"
-                [attr.aria-label]="'PRODUCT_INVENTORY._download' | translate" [attr.title]="'PRODUCT_INVENTORY._download' | translate"
-                (click)="openLink(att.url)" />
+                [attr.aria-label]="'PRODUCT_INVENTORY._download' | translate"
+                [attr.title]="'PRODUCT_INVENTORY._download' | translate" (click)="openLink(att.url)" />
             </li>
             }
           </ul>
@@ -251,8 +266,8 @@
               <li class="flex items-center justify-between gap-3 py-2">
                 <span class="min-w-0 break-words text-sm text-content">{{ file.name }}</span>
                 <app-button type="button" variant="ghost" size="sm" shape="pill" prefixIcon="download" class="shrink-0"
-                  [attr.aria-label]="'PRODUCT_INVENTORY._download' | translate" [attr.title]="'PRODUCT_INVENTORY._download' | translate"
-                  (click)="openLink(file.url)" />
+                  [attr.aria-label]="'PRODUCT_INVENTORY._download' | translate"
+                  [attr.title]="'PRODUCT_INVENTORY._download' | translate" (click)="openLink(file.url)" />
               </li>
               }
             </ul>
