@@ -64,6 +64,18 @@ export class ProductSpecServiceService {
     return { items, total };
   }
 
+  /** The published specs of any seller (what a blueprint picks its components from). Apart from getProdSpecByUserPaged on
+   * purpose: that one must never go out without its owner, or a list of the seller's own specs would show everybody's. */
+  async getPublishedProdSpecsPaged(params: PageRequest): Promise<PageResult<any>> {
+    const queryParams: Record<string, any> = { limit: params.limit, offset: params.offset, lifecycleStatus: 'Launched' };
+    applySort(params, queryParams);
+    const url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}`;
+    const response = await lastValueFrom(this.http.get<any[]>(url, { params: queryParams, observe: 'response' }));
+    const items = response.body ?? [];
+    const total = Number(response.headers.get('X-Total-Count') ?? items.length);
+    return { items, total };
+  }
+
   getResSpecById(id: any) {
     let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
 

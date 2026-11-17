@@ -239,8 +239,9 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Any published spec, whoever sells it: the buyer of the blueprint gets each component through its own offer. */
   fetchProdSpecsPaged = async (params: PageRequest): Promise<PageResult<any>> => {
-    const result = await this.prodSpecService.getProdSpecByUserPaged(params, undefined, ['Active', 'Launched'], this.partyId, undefined);
+    const result = await this.prodSpecService.getPublishedProdSpecsPaged(params);
     result.items.forEach(item => this.specsCache.set(item.id, item));
     return result;
   }
