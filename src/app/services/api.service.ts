@@ -127,10 +127,11 @@ export function buildApiProductSpec(
   partyId: string,
   lifecycleStatus: 'Active' | 'Launched' = 'Active',
   attachment: any[] = [],
+  description: string = definition.description ?? '',
 ): any {
   return {
     name: `${definition.name} product spec`,
-    description: definition.description ?? '',
+    description,
     version: definition.version,
     brand: '',
     productNumber: '',
@@ -174,8 +175,8 @@ export class ApiService {
   }
 
   /** The product that goes with a new API. It is its own request, so the API may exist without it if this one fails. */
-  createProduct(service: { id: string; href?: string; name?: string }, definition: ApiDefinition, partyId: string, lifecycleStatus: 'Active' | 'Launched' = 'Active', attachment: any[] = []) {
-    return this.productSpecs.postProdSpec(buildApiProductSpec(service, definition, partyId, lifecycleStatus, attachment));
+  createProduct(service: { id: string; href?: string; name?: string }, definition: ApiDefinition, partyId: string, lifecycleStatus: 'Active' | 'Launched' = 'Active', attachment: any[] = [], description?: string) {
+    return this.productSpecs.postProdSpec(buildApiProductSpec(service, definition, partyId, lifecycleStatus, attachment, description));
   }
 
   /** Writes the policy of the product again after the API changed, so it grants what the API has now. Purchases already made keep

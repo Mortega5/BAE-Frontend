@@ -2179,6 +2179,8 @@
     "_wrong_org_notice": "This service spec belongs to a different organization — returning to the list."
   },
   "CREATE_OFFER": {
+    "_advanced_config": "Advanced information",
+    "_advanced_config_desc": "Optional. Attach documents and describe how the product works, so buyers know more before they get it.",
     "_back_to_edit": "Back to edit",
     "_back": "Back",
     "_create": "Create product offer",

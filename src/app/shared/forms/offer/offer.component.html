@@ -64,6 +64,40 @@
           <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
             data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" />
         </div>
+        @if (dataset || apiOffer || datasetProduct || apiProduct) {
+        <div class="w-full border border-line rounded-lg bg-surface">
+          <h3>
+            <button type="button" (click)="advancedConfigOpen = !advancedConfigOpen" data-cy="offerAdvancedConfig"
+              class="flex items-center justify-between w-full p-5 font-medium text-content-muted gap-3"
+              [attr.aria-expanded]="advancedConfigOpen" aria-controls="offer-advanced-config-body">
+              <span class="text-primary-100 dark:text-primary-50">{{ 'CREATE_OFFER._advanced_config' | translate }}</span>
+              <svg class="w-4 h-4 text-primary-100 dark:text-primary-50 transition-transform duration-500 ease-out"
+                [style.transform]="advancedConfigOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
+              </svg>
+            </button>
+          </h3>
+          <div id="offer-advanced-config-body" class="grid transition-[grid-template-rows] duration-300 ease-out"
+            [style.grid-template-rows]="advancedConfigOpen ? '1fr' : '0fr'">
+            <div class="overflow-hidden">
+              <div class="p-5 pt-0 flex flex-col gap-5">
+                <p class="text-sm text-content-muted">{{ 'CREATE_OFFER._advanced_config_desc' | translate }}</p>
+                <div>
+                  <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate }}</label>
+                  <app-attachment-upload [(ngModel)]="soldAttachments" [ngModelOptions]="{standalone: true}"
+                    data-cy="soldAttachments" accept=".pdf,.doc,.docx" [multiple]="true" />
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm text-content mb-1">{{ 'CREATE_PROD_SPEC._product_details' | translate }}</h4>
+                  <p class="text-sm text-content-muted mb-4">{{ 'CREATE_PROD_SPEC._product_details_desc' | translate }}</p>
+                  <app-product-details-form [details]="soldDetails" (changed)="productOfferForm.markAsDirty()" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        }
         }
       </div>
     </ng-template>

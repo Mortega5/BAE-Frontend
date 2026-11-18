@@ -11,7 +11,7 @@ import { ServiceSpecServiceService } from 'src/app/services/service-spec-service
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import moment from 'moment';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
@@ -61,6 +61,8 @@ const CONSTRAINT_PRICE_TYPE = 'constraint';
 const DISCOUNT_PRICE_TYPE = 'discount';
 
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
+import { ProductDetailsFormComponent } from 'src/app/shared/forms/product-details/product-details-form.component';
+import { ProductDetails, composeDescription, emptyProductDetails, hasProductDetails, parseDescription } from 'src/app/shared/forms/product-details/product-details.utils';
 import { previewPricesFromPlans } from './offer-preview.util';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 @Component({
@@ -89,6 +91,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DatasetUploadProgressComponent,
     DatasetFilePanelComponent,
     AttachmentUploadComponent,
+    ProductDetailsFormComponent,
     ApiDefinitionFieldsComponent,
     BlueprintProductFormComponent,
   ],
@@ -122,28 +125,59 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   /** Optional image of the product a dataset or an API is sold as, kept as the 'Profile Picture' attachment the rest of the app reads. */
   soldImage: any = null;
+  /** Optional documents (PDF, Word) attached to the product a dataset or an API is sold as. */
+  soldAttachments: any[] = [];
   private storedSoldImageUrl: string | null = null;
-
+  private storedSoldAttachmentUrls = '';
+  /** Optional details of the product a dataset or an API is sold as (how it works, key features...), kept in the description of the product. */
+  soldDetails: ProductDetails = emptyProductDetails();
+  /** The sections of the stored details this form does not edit, and the text of the stored description, kept when saving them again. */
+  private soldFaqsHtml = '';
+  private soldOverview = '';
+  private storedSoldDetails = JSON.stringify(emptyProductDetails());
+  /** Whether the advanced configuration of the general info step is open. */
+  advancedConfigOpen = false;
+  /** The description to store in the product: the plain text, with the details after it. */
+  private soldDescription(overview: string): string {
+    return composeDescription(overview, this.soldDetails, this.soldFaqsHtml, key => this.translate.instant(key));
+  }
   private get soldImageAttachments(): any[] {
-    return this.soldImage ? [{ ...this.soldImage, name: 'Profile Picture' }] : [];
+    const image = this.soldImage ? [{ ...this.soldImage, name: 'Profile Picture' }] : [];
+    return [...image, ...(this.soldAttachments ?? [])];
   }
-
+  private soldAttachmentUrls(): string {
+    return (this.soldAttachments ?? []).map((a: any) => a?.url).join('|');
+  }
   get soldImageChanged(): boolean {
-    return (this.soldImage?.url ?? null) !== this.storedSoldImageUrl;
+    return (this.soldImage?.url ?? null) !== this.storedSoldImageUrl || this.soldAttachmentUrls() !== this.storedSoldAttachmentUrls
+      || JSON.stringify(this.soldDetails) !== this.storedSoldDetails;
   }
-
   private loadSoldImage(prodSpec: any): void {
-    const picture = (prodSpec?.attachment ?? []).find((a: any) => a?.name === 'Profile Picture');
+    const attachments = prodSpec?.attachment ?? [];
+    const picture = attachments.find((a: any) => a?.name === 'Profile Picture');
     this.soldImage = picture ?? null;
+    this.soldAttachments = attachments.filter((a: any) => a !== picture);
     this.storedSoldImageUrl = picture?.url ?? null;
+    this.storedSoldAttachmentUrls = this.soldAttachmentUrls();
+    const parsed = parseDescription(prodSpec?.description);
+    this.soldOverview = parsed.overview;
+    this.soldDetails = parsed.details;
+    this.soldFaqsHtml = parsed.faqsHtml;
+    this.storedSoldDetails = JSON.stringify(parsed.details);
+    // Show the advanced configuration already open when it has something in it
+    this.advancedConfigOpen = this.soldAttachments.length > 0 || hasProductDetails(parsed.details);
   }
-
-  /** Writes the image of the sold product, keeping the rest of its attachments. Resolves false, after telling the seller, when it fails. */
+  /** Writes the image and the documents of the sold product. Resolves false, after telling the seller, when it fails. */
   private async saveSoldImage(): Promise<boolean> {
-    const others = (this.selectedProdSpec?.attachment ?? []).filter((a: any) => a?.name !== 'Profile Picture');
     try {
-      await lastValueFrom(this.prodSpecService.updateProdSpec({ attachment: [...this.soldImageAttachments, ...others] }, this.selectedProdSpec.id));
+      const detailsChanged = JSON.stringify(this.soldDetails) !== this.storedSoldDetails;
+      await lastValueFrom(this.prodSpecService.updateProdSpec({
+        attachment: this.soldImageAttachments,
+        ...(detailsChanged ? { description: this.soldDescription(this.soldOverview) } : {}),
+      }, this.selectedProdSpec.id));
+      this.storedSoldDetails = JSON.stringify(this.soldDetails);
       this.storedSoldImageUrl = this.soldImage?.url ?? null;
+      this.storedSoldAttachmentUrls = this.soldAttachmentUrls();
       return true;
     } catch (error: any) {
       console.error('There was an error while saving the product image!', error);
@@ -421,7 +455,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     private prodSpecService: ProductSpecServiceService,
     private resSpecService: ResourceSpecServiceService,
     private servSpecService: ServiceSpecServiceService,
-    private apiAccess: ApiService) {
+    private apiAccess: ApiService,
+    private translate: TranslateService) {
 
     this.productOfferForm = this.fb.group({
       generalInfo: this.fb.group({}),
@@ -1373,7 +1408,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
         const policy = this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;
         this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec({
           name: `${name} product spec`,
-          description: general.description || '',
+          description: this.soldDescription(general.description || ''),
           version: general.version,
           brand: '',
           productNumber: '',
@@ -1426,7 +1461,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       }
       step = 'product';
       if (!this.createdSpec) {
-        this.createdSpec = await lastValueFrom(this.apiAccess.createProduct(this.createdApi, definition, this.partyId, lifecycleStatus, this.soldImageAttachments));
+        this.createdSpec = await lastValueFrom(this.apiAccess.createProduct(this.createdApi, definition, this.partyId, lifecycleStatus, this.soldImageAttachments, this.soldDescription(definition.description ?? '')));
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
       return true;

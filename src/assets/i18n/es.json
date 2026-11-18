@@ -2180,6 +2180,8 @@
     "_wrong_org_notice": "Esta especificación de servicio pertenece a otra organización — volviendo a la lista."
   },
   "CREATE_OFFER": {
+    "_advanced_config": "Información avanzada",
+    "_advanced_config_desc": "Opcional. Adjunta documentos y describe cómo funciona el producto, para que los compradores sepan más antes de adquirirlo.",
     "_back_to_edit": "Volver a editar",
     "_back": "Atrás",
     "_create": "Crear oferta de producto",
