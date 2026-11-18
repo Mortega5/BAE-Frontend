@@ -41,7 +41,7 @@
   } @else {
   <app-stepper [allUnlocked]="isUpdate" [canAdvance]="canAdvance"
     [submitLabel]="isUpdate ? 'UPDATE_RES_SPEC._update_res' : 'CREATE_RES_SPEC._create_res'"
-    [submitAlwaysVisible]="isUpdate" [submitDisabled]="!generalValid || (datasetMode && !isUpdate && datasetForm.invalid) || loading || upload.uploading"
+    [submitAlwaysVisible]="isUpdate" [submitDisabled]="!generalValid || loading || upload.uploading"
     (stepChanged)="onStepChanged($event)" (submitted)="save()">
 
     <!-- Step 1: General Info -->
@@ -57,21 +57,17 @@
       </div>
     </ng-template>
 
-    <!-- Dataset: the file (create) or its details and replacement (update) -->
+    <!-- Dataset made before files were services: its details and the replacement of its file -->
     @if (datasetMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._dataset_file' | translate }}" stepId="dataset">
       <div class="flex flex-col gap-5">
         <div>
           <h2 class="text-2xl font-bold text-content">{{ 'DATASETS._file_step_title' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">
-            {{ (isUpdate ? 'DATASETS._file_step_desc_update' : 'DATASETS._file_step_desc_create') | translate }}
+            {{ 'DATASETS._file_step_desc_update' | translate }}
           </p>
         </div>
 
-        @if (!isUpdate) {
-        <app-dynamic-form class="block" [fields]="datasetCreateFields" [formGroup]="datasetForm" [columns]="2" />
-        <p data-cy="datasetVisibilityHint" class="text-sm text-content-muted">{{ datasetVisibilityHintKey | translate }}</p>
-        } @else {
         <dl data-cy="datasetFileInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div><dt class="text-content-muted">{{ 'DATASETS._file' | translate }}</dt><dd class="text-content break-all">{{ datasetFileName }}</dd></div>
           <div><dt class="text-content-muted">{{ 'DATASETS._format' | translate }}</dt><dd class="text-content">{{ datasetFormatLabel }}</dd></div>
@@ -91,7 +87,6 @@
           <p class="text-sm text-content-muted">{{ 'DATASETS._replace_hint' | translate }}</p>
           <app-dynamic-form class="block" [fields]="datasetReplaceFields" [formGroup]="replaceForm" />
         </div>
-        }
 
         @if (upload.uploading) {
         <app-dataset-upload-progress [progress]="upload.progress" />

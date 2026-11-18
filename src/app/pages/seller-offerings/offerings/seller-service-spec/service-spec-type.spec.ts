@@ -9,6 +9,10 @@ describe('serviceSpecKind', () => {
     expect(serviceSpecKind({ specCharacteristic: [{ name: 'datasetUrl' }] })).toBe('dataset');
   });
 
+  it('is dataset for a service that keeps the file of a dataset', () => {
+    expect(serviceSpecKind({ specCharacteristic: [{ name: 'fileId' }] })).toBe('dataset');
+  });
+
   it('is null for any other service', () => {
     expect(serviceSpecKind({ specCharacteristic: [{ name: 'Color' }] })).toBeNull();
     expect(serviceSpecKind({})).toBeNull();

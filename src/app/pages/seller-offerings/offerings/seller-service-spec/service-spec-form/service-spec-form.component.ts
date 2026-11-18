@@ -2,23 +2,24 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { HttpEventType } from '@angular/common/http';
 import { lastValueFrom, Subject } from 'rxjs';
-import { switchMap, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
-import { Dataset, DatasetService, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
+import { Dataset, DATASET_SOURCE_FIELD, DatasetService, DatasetSource, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { buildApiCharacteristics, isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { ApiDefinitionFieldsComponent } from '../../seller-apis/api-definition-fields/api-definition-fields.component';
 import { apiConnectionForm } from '../../seller-apis/api-fields';
 import { hasErrors, operationErrors } from '../../seller-apis/api-validation';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
-import { DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
-import { DATASET_SOLD_VISIBILITY_FIELD, datasetVisibilityHint } from '../../seller-datasets/dataset-visibility';
+import { DATASET_FILE_FIELD, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
+import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
+import { DatasetUploadTracker } from '../../seller-datasets/dataset-upload-tracker';
+import { DATASET_SOLD_VISIBILITY_FIELD, DATASET_VISIBILITY_FIELD, datasetVisibilityHint } from '../../seller-datasets/dataset-visibility';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { BadgeComponent, BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
@@ -65,8 +66,10 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
   { type: 'markdownTextarea', name: 'description', label: 'UPDATE_SERV_SPEC._description', placeholder: 'CREATE_SERV_SPEC._description_placeholder' },
 ];
 
-/** What a dataset served by the seller asks: who can read it and where the data is. */
-const DATASET_FIELDS: FormField[] = [DATASET_SOLD_VISIBILITY_FIELD, DATASET_URL_FIELD];
+/** Who can read a dataset served by the seller: the proxy does not serve it, so it cannot be public. */
+const URL_VISIBILITY_FIELDS: FormField[] = [DATASET_SOLD_VISIBILITY_FIELD];
+/** Who can read a dataset that is a file: a public one is read by anyone. */
+const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
 
 @Component({
   selector: 'app-service-spec-form',
@@ -81,6 +84,7 @@ const DATASET_FIELDS: FormField[] = [DATASET_SOLD_VISIBILITY_FIELD, DATASET_URL_
     DynamicFormComponent,
     CharacteristicsEditorComponent,
     DatasetFilePanelComponent,
+    DatasetUploadProgressComponent,
     ApiDefinitionFieldsComponent,
     ConfirmModalComponent,
     UnsavedChangesModalComponent,
@@ -165,22 +169,43 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   }
 
   //DATASET mode:
-  readonly datasetFields = DATASET_FIELDS;
-  readonly datasetForm: FormGroup = buildFormGroup(DATASET_FIELDS);
-  /** The address of the dataset being updated, to change it. */
+  /** A dataset is made from a file the marketplace keeps (when it has a file service) or from the address where the seller serves it. */
+  readonly datasetSourceFields: FormField[] = [DATASET_SOURCE_FIELD];
+  readonly datasetSourceForm: FormGroup = buildFormGroup(this.datasetSourceFields);
+  readonly urlVisibilityFields = URL_VISIBILITY_FIELDS;
+  readonly fileVisibilityFields = FILE_VISIBILITY_FIELDS;
+  /** Its visibility, the one control both kinds share. */
+  readonly datasetForm: FormGroup = buildFormGroup(FILE_VISIBILITY_FIELDS);
+  readonly datasetUrlFields: FormField[] = [DATASET_URL_FIELD];
+  readonly datasetUrlForm: FormGroup = buildFormGroup(this.datasetUrlFields);
+  readonly datasetFileFields: FormField[] = [DATASET_FILE_FIELD];
+  readonly datasetFileForm: FormGroup = buildFormGroup(this.datasetFileFields);
+  /** The file or the address of the dataset being updated, to replace it. */
   readonly replaceForm: FormGroup = buildFormGroup(DATASET_REPLACE_FIELDS);
-  /** The dataset as the dataset API sees it (address, visibility), when updating one. */
+  /** The dataset as the dataset API sees it (address or file, visibility), when updating one. */
   dataset?: Dataset;
+  readonly upload: DatasetUploadTracker;
 
+  get filesEnabled(): boolean {
+    return !!environment.DATASET_FILES_ENABLED;
+  }
+  get datasetSource(): DatasetSource {
+    return this.filesEnabled ? this.datasetSourceForm.value.source : 'url';
+  }
+  get urlSource(): boolean {
+    return this.datasetSource === 'url';
+  }
   get datasetVisibilityHint(): string {
     return datasetVisibilityHint(this.datasetForm.value.visibility as DatasetVisibility);
   }
-
-  /** A newly typed address (the stored one is just shown). */
-  private get urlReplacement() {
+  /** The newly typed address or the newly picked file (the stored one is just shown). */
+  private get replacement() {
     return datasetReplacement(this.replaceForm, this.dataset);
   }
-
+  /** What a new dataset needs: its visibility and the address or the file, in a step of their own. */
+  private get datasetValid(): boolean {
+    return this.datasetForm.valid && (this.urlSource ? this.datasetUrlForm.valid : this.datasetFileForm.valid);
+  }
   partyId: any = '';
   serviceData: ServiceSpecification_Create | ServiceSpecification_Update | undefined;
   currentStepId = 'general';
@@ -218,6 +243,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     private notificationService: NotificationService,
     private translate: TranslateService,
   ) {
+    this.upload = new DatasetUploadTracker(notificationService);
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -257,14 +283,14 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   get canAdvance(): boolean {
     if (this.currentStepId === 'general') return this.generalForm?.valid ?? false;
-    if (this.currentStepId === 'dataset' && !this.isUpdate) return this.datasetForm.valid;
+    if (this.currentStepId === 'dataset' && !this.isUpdate) return this.datasetValid;
     if (this.currentStepId === 'api') return this.apiValid;
     return true;
   }
 
-  /** What is needed to save: on create a dataset asks for its visibility and address, which are in a step of their own. */
+  /** What is needed to save: on create a dataset asks for its visibility and where its data is, which are in a step of their own. */
   get submittable(): boolean {
-    return this.generalForm.valid && (!this.datasetMode || this.isUpdate || this.datasetForm.valid) && (!this.apiMode || this.apiValid);
+    return this.generalForm.valid && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiValid);
   }
 
   private initPartyInfo(): void {
@@ -330,7 +356,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       return this.generalForm.dirty || (this.isUpdate ? this.apiSnapshot !== this.loadedApiSnapshot : this.apiForm.dirty);
     }
     if (this.datasetMode) {
-      return this.generalForm.dirty || (this.isUpdate ? !!this.urlReplacement : this.datasetForm.dirty);
+      return this.generalForm.dirty || this.upload.uploading || (this.isUpdate ? !!this.replacement : this.datasetForm.dirty || this.datasetUrlForm.dirty || !!this.datasetFileForm.value.file);
     }
     if (this.isUpdate) {
       return this.generalForm.dirty || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
@@ -416,41 +442,48 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     }
   }
 
-  /** A dataset is made through the dataset API, which writes the service specification: always Launched, with no draft to choose. */
+  /** A dataset is made through the dataset API, which writes the service specification (and keeps the file, when it has one):
+   * always Launched, with no draft to choose. */
   private createDataset(): void {
-    if (!this.submittable || this.loading) return;
-    const { visibility, url } = this.datasetForm.value;
-    this.loading = true;
-    this.datasetService.create({
+    if (!this.submittable || this.loading || this.upload.uploading) return;
+    const { visibility } = this.datasetForm.value;
+    const file: File | undefined = this.urlSource ? undefined : this.datasetFileForm.value.file.file;
+    const data = {
       name: (this.generalForm.value.name ?? '').trim(),
       description: this.generalForm.value.description ?? '',
       visibility,
-      url: (url ?? '').trim(),
-    }).subscribe({
-      next: event => {
-        if (event.type !== HttpEventType.Response) return;
-        this.loading = false;
-        this.notificationService.showSuccess('CREATE_SERV_SPEC._create_success');
-        if (this.embedded) {
-          this.created.emit(event.body);
-        } else {
-          this.leaveAllowed = true;
-          this.goBack('Launched');
-        }
-      },
-      error: e => this.handleDatasetError(e),
+      ...(this.urlSource ? { url: (this.datasetUrlForm.value.url ?? '').trim() } : {}),
+    };
+    this.upload.start(this.datasetService.create(data, file), dataset => {
+      this.notificationService.showSuccess('CREATE_SERV_SPEC._create_success');
+      if (this.embedded) {
+        this.created.emit(dataset);
+      } else {
+        this.leaveAllowed = true;
+        this.goBack('Launched');
+      }
     });
   }
 
-  /** The address goes first, through the dataset API that checks it: if it is refused nothing else is saved. Then the name and
-   * description, the only things the service specification is patched with (its characteristics are the dataset's). */
+  /** The new file or address goes first, through the dataset API that checks it: if it is refused nothing else is saved. Then the
+   * name and description, the only things the service specification is patched with (its characteristics are the dataset's). */
   private updateDataset(): void {
-    if (this.loading) return;
+    if (this.loading || this.upload.uploading) return;
+    const replacement = this.replacement;
+    if (!replacement) {
+      this.patchDataset();
+      return;
+    }
+    this.upload.start(this.datasetService.replace(this.serv.id, replacement), () => {
+      if (replacement.file) this.notificationService.showSuccess('DATASETS._replace_success');
+      this.patchDataset();
+    });
+  }
+
+  private patchDataset(): void {
     this.loading = true;
-    const replacement = this.urlReplacement;
     const body = { name: (this.generalForm.value.name ?? '').trim(), description: this.generalForm.value.description ?? '' };
-    const patchNames = () => this.servSpecService.updateServSpec(body as ServiceSpecification_Update, this.serv.id);
-    (replacement?.url ? this.datasetService.updateUrl(this.serv.id, replacement.url).pipe(switchMap(() => patchNames())) : patchNames()).subscribe({
+    this.servSpecService.updateServSpec(body as ServiceSpecification_Update, this.serv.id).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');

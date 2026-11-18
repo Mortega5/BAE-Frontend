@@ -52,17 +52,21 @@ export interface DatasetCreate {
 /** The characteristic that makes a service specification the dataset a seller serves from their own DSP: its address. */
 export const DATASET_URL_CHARACTERISTIC = 'datasetUrl';
 
-/** True for a service specification that is a dataset served by the seller: it has the characteristic of its address. */
-export const isDatasetServiceSpec = (spec: any): boolean =>
-  (spec?.specCharacteristic ?? []).some((characteristic: any) => characteristic?.name === DATASET_URL_CHARACTERISTIC);
+/** The characteristic that makes a service specification the dataset of a file the marketplace keeps: the id of the file. */
+export const DATASET_FILE_CHARACTERISTIC = 'fileId';
 
-/** The ids of the specifications a product references that can be its dataset: a file is a resource, an address a service. */
+/** True for a service specification that is a dataset: it has the characteristic of its address or the one of its file. */
+export const isDatasetServiceSpec = (spec: any): boolean =>
+  (spec?.specCharacteristic ?? []).some((characteristic: any) =>
+    characteristic?.name === DATASET_URL_CHARACTERISTIC || characteristic?.name === DATASET_FILE_CHARACTERISTIC);
+
+/** The ids of the specifications a product references that can be its dataset: a service (the older datasets that are a file are resources). */
 export const datasetReferenceIds = (productSpec: any): string[] =>
   [...(productSpec?.resourceSpecification ?? []), ...(productSpec?.serviceSpecification ?? [])]
     .map((reference: any) => reference?.id)
     .filter((id: any): id is string => typeof id === 'string' && id !== '');
 
-/** How a product references its dataset: by the kind of specification the id says it is (a service is served by the seller, a resource is a file). */
+/** How a product references its dataset: by the kind of specification the id says it is (a service, or a resource for the older datasets that are a file). */
 export const datasetReference = (dataset: Dataset): { resourceSpecification: any[]; serviceSpecification: any[] } => {
   const reference = [{ id: dataset.id, href: dataset.id }];
   return dataset.id.includes(':service-specification:')

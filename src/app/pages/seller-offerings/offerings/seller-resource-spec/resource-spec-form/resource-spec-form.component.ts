@@ -12,7 +12,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { DatasetUploadTracker } from '../../seller-datasets/dataset-upload-tracker';
-import { DATASET_VISIBILITY_FIELD, datasetVisibilityHint } from '../../seller-datasets/dataset-visibility';
+import { datasetVisibilityHint } from '../../seller-datasets/dataset-visibility';
 import { datasetVisibility } from '../../seller-datasets/dataset-table';
 import { Dataset, datasetFileField, datasetFormat, datasetSize, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -52,14 +52,9 @@ const BASE_TEMPLATE_OPTIONS = [
   // { value: 'SoftwareSupportPackageSpecification', label: 'Software Support Package Specification' },
 ];
 
-/** Not a TMF @type: it only switches the form to dataset mode (a dataset is a ResourceSpecification with category "dataset"). */
+/** Not a TMF @type: it only shows the form of a dataset that is a ResourceSpecification with category "dataset" (the ones made before files were services). */
 export const DATASET_TEMPLATE = 'dataset';
 const DATASET_CATEGORY = 'dataset';
-
-const DATASET_CREATE_FIELDS: FormField[] = [
-  DATASET_VISIBILITY_FIELD,
-  datasetFileField('datasetFile'),
-];
 
 const DATASET_REPLACE_FIELDS: FormField[] = [
   datasetFileField('datasetReplaceFile'),
@@ -137,31 +132,25 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private generalFieldsKey = '';
   private generalFieldsCache: FormField[] = [];
 
-  /** The dataset template is not offered when embedded: a product that is not a dataset one must not sell datasets. A dataset made
-   * from a file needs the file service; the ones served by the seller are made in the service form. */
+  /** Datasets are made in the service form, files included: a dataset that is a resource is one made before that, which is only
+   * shown here, with its template fixed, to change its name and description or replace its file. */
   private get templateOptions() {
-    return (environment.DATASETS_ENABLED && environment.DATASET_FILES_ENABLED && !this.embedded) || this.datasetMode
-      ? [...BASE_TEMPLATE_OPTIONS, { value: DATASET_TEMPLATE, label: 'Dataset' }]
-      : BASE_TEMPLATE_OPTIONS;
+    return this.datasetMode ? [...BASE_TEMPLATE_OPTIONS, { value: DATASET_TEMPLATE, label: 'Dataset' }] : BASE_TEMPLATE_OPTIONS;
   }
-
   get datasetMode(): boolean {
-    if (this.isUpdate) return this.res?.category === DATASET_CATEGORY;
-    return environment.DATASETS_ENABLED && this.generalForm.value.baseTemplate === DATASET_TEMPLATE;
+    return this.isUpdate && this.res?.category === DATASET_CATEGORY;
   }
 
   //DATASET mode:
-  readonly datasetCreateFields = DATASET_CREATE_FIELDS;
   readonly datasetReplaceFields = DATASET_REPLACE_FIELDS;
-  datasetForm: FormGroup = buildFormGroup(DATASET_CREATE_FIELDS);
   replaceForm: FormGroup = buildFormGroup(DATASET_REPLACE_FIELDS);
   /** The file service's view of the dataset being updated (format, size, checksum...). */
   dataset?: Dataset;
   readonly upload: DatasetUploadTracker;
 
-  /** Chosen on create; fixed once the dataset exists, so on update this is the stored one. */
+  /** Fixed once the dataset exists: the stored one. */
   get datasetVisibilityValue(): DatasetVisibility {
-    return this.isUpdate && this.dataset ? datasetVisibility(this.dataset) : this.datasetForm.value.visibility;
+    return this.dataset ? datasetVisibility(this.dataset) : 'private';
   }
   get datasetVisibilityHintKey(): string { return datasetVisibilityHint(this.datasetVisibilityValue); }
   get datasetVisibilityLabelKey(): string { return `DATASETS._visibility_${this.datasetVisibilityValue}`; }
@@ -266,20 +255,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         });
     }
 
-    this.datasetForm.get('file')!.valueChanges
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(value => this.suggestNameFromFile(value?.file));
-  }
-
-  private static nameOf(file: File): string {
-    return file.name.replace(/\.[^./\\]+$/, '').slice(0, 100);
-  }
-
-  /** An empty name is read from the file as soon as it is chosen; one the seller typed in General is kept. */
-  private suggestNameFromFile(file?: File): void {
-    const name = this.generalForm.controls['name'];
-    if (!file || name.dirty) return;
-    name.setValue(ResourceSpecFormComponent.nameOf(file));
   }
 
   private loadDataset(id: string): void {
@@ -364,8 +339,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     return this.unsavedChangesModal?.confirm(() => {
       if (this.isUpdate) {
         this.save();
-      } else if (this.datasetMode) {
-        this.createDataset();
       } else {
         this.prepareData();
         this.saveDraft();
@@ -374,7 +347,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   hasUnsavedChanges(): boolean {
-    if (this.datasetMode && !this.isUpdate) return this.generalForm.dirty || this.datasetForm.dirty || !!this.datasetForm.value.file;
     if (this.isUpdate) {
       return this.canReplace || this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty
       || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
@@ -537,7 +509,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   save(): void {
     if (this.datasetMode) {
-      this.isUpdate ? this.updateDataset() : this.createDataset();
+      this.updateDataset();
       return;
     }
     this.prepareData();
@@ -556,23 +528,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     } else {
       this.showPublishDraftModal = true;
     }
-  }
-
-  /** A dataset is created together with its file and is always Launched: there is no draft to choose. */
-  private createDataset(): void {
-    if (this.datasetForm.invalid || this.upload.uploading) return;
-    const { file, visibility } = this.datasetForm.value;
-    const name = (this.generalForm.value.name ?? '').trim() || ResourceSpecFormComponent.nameOf(file.file);
-
-    this.upload.start(this.datasetService.create({ name, description: this.generalForm.value.description ?? '', visibility }, file.file), dataset => {
-      this.notificationService.showSuccess('DATASETS._upload_success');
-      if (this.embedded) {
-        this.created.emit(dataset);
-      } else {
-        this.leaveAllowed = true;
-        this.goBack('Launched');
-      }
-    });
   }
 
   /** A newly picked file is uploaded first and the name and description are patched after it: if the file
@@ -740,7 +695,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   get canAdvance(): boolean {
     if (this.currentStepId === 'general') return this.generalValid;
-    if (this.currentStepId === 'dataset') return this.isUpdate || this.datasetForm.valid;
+    if (this.currentStepId === 'dataset') return true;
     if (this.currentStepId === 'packageDeployment') {
       return !this.requiresPackageDeployment || (this.deploymentForm?.valid ?? false);
     }

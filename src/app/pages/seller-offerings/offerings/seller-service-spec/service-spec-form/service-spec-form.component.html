@@ -39,7 +39,7 @@
   } @else {
   <app-stepper [allUnlocked]="isUpdate" [canAdvance]="canAdvance"
     [submitLabel]="isUpdate ? 'UPDATE_SERV_SPEC._update_serv' : 'CREATE_SERV_SPEC._create_serv'"
-    [submitDisabled]="!submittable || loading" [submitAlwaysVisible]="isUpdate"
+    [submitDisabled]="!submittable || loading || upload.uploading" [submitAlwaysVisible]="isUpdate"
     (stepChanged)="onStepChanged($event)" (submitted)="save()">
 
     <!-- Step 1: General Info -->
@@ -55,7 +55,7 @@
       </div>
     </ng-template>
 
-    <!-- Dataset: where the data is and who can read it (create), or its address to change (update) -->
+    <!-- Dataset: where the data is (a file or an address) and who can read it (create), or its file or address to replace (update) -->
     @if (datasetMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._datasets' | translate }}" stepId="dataset">
       <div class="flex flex-col gap-5">
@@ -64,9 +64,22 @@
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_SERV_SPEC._dataset_desc' | translate }}</p>
         </div>
         @if (!isUpdate) {
-        <app-dynamic-form class="block" [fields]="datasetFields" [formGroup]="datasetForm" />
+        @if (filesEnabled) {
+        <app-dynamic-form class="block" [fields]="datasetSourceFields" [formGroup]="datasetSourceForm" />
+        }
+        @if (urlSource) {
+        <app-dynamic-form class="block" [fields]="urlVisibilityFields" [formGroup]="datasetForm" />
+        <app-dynamic-form class="block" [fields]="datasetUrlFields" [formGroup]="datasetUrlForm" />
+        } @else {
+        <app-dynamic-form class="block" [fields]="fileVisibilityFields" [formGroup]="datasetForm" />
+        <app-dynamic-form class="block" [fields]="datasetFileFields" [formGroup]="datasetFileForm" />
+        }
+        <p data-cy="datasetVisibilityHint" class="text-sm text-content-muted">{{ datasetVisibilityHint | translate }}</p>
         } @else if (dataset) {
         <app-dataset-file-panel [dataset]="dataset" [form]="replaceForm" />
+        }
+        @if (upload.uploading) {
+        <app-dataset-upload-progress [progress]="upload.progress" />
         }
       </div>
     </ng-template>

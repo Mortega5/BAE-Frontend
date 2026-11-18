@@ -12,25 +12,27 @@ export interface SoldAccess {
   operations: ApiOperation[];
 }
 
-/** The characteristic of a dataset resource specification that keeps where its file is read from (the proxy writes it). */
+/** The characteristic of a dataset that is a file that keeps where the file is read from (the proxy writes it). */
 const FILE_URL_CHARACTERISTIC = 'fileUrl';
 
 const httpUrl = (value: unknown): string | null => (typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null);
 
-/** The address of a dataset the seller serves from their own DSP. */
+/** The address of a dataset: where the seller serves it from their own DSP, or where its file is read from. */
 export function datasetUrlOf(service: any): string | null {
-  const characteristic = (service?.specCharacteristic ?? []).find((c: any) => c?.name === DATASET_URL_CHARACTERISTIC);
+  const characteristics = service?.specCharacteristic ?? [];
+  const characteristic = characteristics.find((c: any) => c?.name === DATASET_URL_CHARACTERISTIC)
+    ?? characteristics.find((c: any) => c?.name === FILE_URL_CHARACTERISTIC);
   return httpUrl(characteristic?.characteristicValueSpecification?.[0]?.value);
 }
 
-/** The address a dataset that is a file is read from. */
+/** The address a dataset that is a file is read from, for the older datasets that are a resource specification. */
 export function fileUrlOf(resource: any): string | null {
   const characteristic = (resource?.resourceSpecCharacteristic ?? []).find((c: any) => c?.name === FILE_URL_CHARACTERISTIC);
   return httpUrl(characteristic?.resourceSpecCharacteristicValue?.[0]?.value);
 }
 
 /** What the product sells that is read at an address, from the service and resource specifications it references: a dataset
- * the seller serves, an API, or a dataset that is a file. Null when it sells none of them. */
+ * (a service, or a resource for the older ones that are a file) or an API. Null when it sells none of them. */
 export function soldAccessOf(serviceSpecs: any[], resourceSpecs: any[]): SoldAccess | null {
   for (const service of serviceSpecs ?? []) {
     const url = datasetUrlOf(service);

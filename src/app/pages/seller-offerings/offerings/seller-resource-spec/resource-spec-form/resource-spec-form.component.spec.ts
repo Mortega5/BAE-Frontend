@@ -12,7 +12,7 @@ import { ResourceSpecServiceService } from 'src/app/services/resource-spec-servi
 import { environment } from 'src/environments/environment';
 import { ResourceSpecFormComponent } from './resource-spec-form.component';
 
-describe('ResourceSpecFormComponent (dataset mode)', () => {
+describe('ResourceSpecFormComponent (dataset made before files were services)', () => {
   let component: ResourceSpecFormComponent;
   let fixture: ComponentFixture<ResourceSpecFormComponent>;
   let datasetSpy: jasmine.SpyObj<DatasetService>;
@@ -60,101 +60,13 @@ describe('ResourceSpecFormComponent (dataset mode)', () => {
   afterEach(() => { environment.DATASETS_ENABLED = originalFlag; environment.DATASET_FILES_ENABLED = originalFilesFlag; });
 
   describe('create', () => {
-    beforeEach(async () => {
+    it('does not offer the Dataset template: datasets are made in the service form, files included', async () => {
       await setup({ mode: 'create' });
-      component.generalForm.patchValue({ baseTemplate: 'dataset' });
-    });
-
-    it('offers the Dataset template only when the flag is on and not embedded', () => {
       const values = () => (component.generalFormFields.find(f => f.name === 'baseTemplate') as any).options.map((o: any) => o.value);
-      expect(values()).toContain('dataset');
-      component.generalForm.patchValue({ baseTemplate: '' });
-      expect(values()).toContain('dataset');
+      expect(values()).not.toContain('dataset');
+      expect(component.datasetMode).toBeFalse();
       component.embedded = true;
       expect(values()).not.toContain('dataset');
-      component.embedded = false;
-      environment.DATASETS_ENABLED = false;
-      expect(values()).not.toContain('dataset');
-    });
-
-    it('does not offer the Dataset template when the marketplace has no file service: the datasets are made from a url, in the service form', () => {
-      const values = () => (component.generalFormFields.find(f => f.name === 'baseTemplate') as any).options.map((o: any) => o.value);
-      component.generalForm.patchValue({ baseTemplate: '' });
-      environment.DATASET_FILES_ENABLED = false;
-
-      expect(values()).not.toContain('dataset');
-    });
-
-    it('keeps the usual general inputs, name still required', () => {
-      expect(component.datasetMode).toBeTrue();
-      const fields = component.generalFormFields;
-      expect(fields.map(f => f.name)).toEqual(['name', 'baseTemplate', 'description']);
-      expect(fields[0].required).toBeTrue();
-      expect(component.generalFormFields).toBe(fields);
-      expect(component.generalValid).toBeFalse();
-      component.generalForm.patchValue({ name: 'N' });
-      expect(component.generalValid).toBeTrue();
-    });
-
-    it('fills the name from the file without extension and lets it be edited', () => {
-      component.datasetForm.get('file')!.setValue({ file: csv });
-      expect(component.generalForm.value.name).toBe('madrid-consumption.2025');
-
-      const name = component.generalForm.controls['name'];
-      name.setValue('My name');
-      name.markAsDirty();
-      component.datasetForm.get('file')!.setValue({ file: new File(['x'], 'other.csv', { type: 'text/csv' }) });
-      expect(name.value).toBe('My name');
-    });
-
-    it('keeps a name typed before choosing the file', () => {
-      const name = component.generalForm.controls['name'];
-      name.setValue('Typed');
-      name.markAsDirty();
-      component.datasetForm.get('file')!.setValue({ file: csv });
-      expect(name.value).toBe('Typed');
-    });
-
-    it('uploads the file with its details and leaves, with no draft or resource request', async () => {
-      const events = new Subject<any>();
-      datasetSpy.create.and.returnValue(events);
-      component.datasetForm.get('file')!.setValue({ file: csv });
-      component.generalForm.patchValue({ description: 'hourly' });
-      component.datasetForm.patchValue({ visibility: 'custom' });
-
-      component.save();
-      events.next({ type: HttpEventType.UploadProgress, loaded: 50, total: 100 });
-      expect(component.upload.progress).toBe(50);
-      events.next(done({ id: 'rs-1' }));
-      await flush();
-
-      expect(datasetSpy.create).toHaveBeenCalledWith({ name: 'madrid-consumption.2025', description: 'hourly', visibility: 'custom' }, csv);
-      expect(resSpecSpy.postResSpec).not.toHaveBeenCalled();
-      expect(component.showPublishDraftModal).toBeFalse();
-      expect(routerSpy.navigate).toHaveBeenCalled();
-    });
-
-    it('shows the mapped error and stays when the upload fails', () => {
-      datasetSpy.create.and.returnValue(throwError(() => new HttpErrorResponse({ status: 415 })));
-      component.datasetForm.get('file')!.setValue({ file: csv });
-
-      component.save();
-
-      expect(notificationSpy.showError).toHaveBeenCalledWith('DATASETS._error_type_not_accepted', { details: undefined });
-      expect(component.upload.uploading).toBeFalse();
-      expect(routerSpy.navigate).not.toHaveBeenCalled();
-    });
-
-    it('uploads as private unless another visibility is chosen, with a hint that follows the choice', () => {
-      expect(component.datasetForm.value.visibility).toBe('private');
-      expect(component.datasetVisibilityHintKey).toBe('DATASETS._visibility_private_hint');
-      component.datasetForm.patchValue({ visibility: 'public' });
-      expect(component.datasetVisibilityHintKey).toBe('DATASETS._visibility_public_hint');
-    });
-
-    it('does not submit without a file', () => {
-      component.save();
-      expect(datasetSpy.create).not.toHaveBeenCalled();
     });
   });
 

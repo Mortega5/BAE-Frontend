@@ -18,6 +18,12 @@ describe('soldAccessOf', () => {
     });
   });
 
+  it('is the address a dataset that is a file, and a service, is read from', () => {
+    expect(soldAccessOf([service('fileUrl', 'https://files.example.org/private/f1')], [])).toEqual({
+      kind: 'dataset', url: 'https://files.example.org/private/f1', operations: [],
+    });
+  });
+
   it('is the address of an API, with its operations', () => {
     const access = soldAccessOf([api('https://api.example.org', [{ id: 'op1', action: 'read', path: '/items' }])], []);
 
