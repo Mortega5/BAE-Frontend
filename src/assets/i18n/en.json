@@ -3428,7 +3428,7 @@
     "_step_desc": "Where your API is served from and which policies buyers get access under.",
     "_product_new_operations_desc": "Each policy is a path of the API with the kind of access it needs, or a policy you write yourself. The offer sells all of them.",
     "_operations_title": "Policies",
-    "_url": "API address",
+    "_url": "API Endpoint",
     "_url_placeholder": "https://api.example.com/v1",
     "_url_hint": "Where your data space connector serves the API. Buyers see it, so it must be public.",
     "_load_error": "The API of this offer could not be loaded",

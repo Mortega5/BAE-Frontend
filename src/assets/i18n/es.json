@@ -3429,7 +3429,7 @@
     "_step_desc": "Desde dónde se sirve tu API y bajo qué políticas tienen acceso los compradores.",
     "_product_new_operations_desc": "Cada política es una ruta de la API con el tipo de acceso que necesita, o una política que escribes tú. La oferta las vende todas.",
     "_operations_title": "Políticas",
-    "_url": "Dirección de la API",
+    "_url": "API Endpoint",
     "_url_placeholder": "https://api.example.com/v1",
     "_url_hint": "Donde tu conector del espacio de datos sirve la API. Los compradores la ven, así que debe ser pública.",
     "_load_error": "No se ha podido cargar la API de esta oferta",
