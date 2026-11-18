@@ -81,9 +81,9 @@
     } @else if (newOffers.length === 0) {
     <p class="text-sm text-content-muted">{{ 'WORKSPACE._no_news' | translate }}</p>
     } @else {
-    <div class="grid grid-cols-1 place-items-center gap-4 sm:grid-cols-2 xl:grid-cols-4" data-cy="newOffers">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" data-cy="newOffers">
       @for (offer of newOffers; track offer.id; let i = $index) {
-      <bae-off-card [productOff]="offer" [cardId]="i" viewMode="grid"></bae-off-card>
+      <bae-off-card class="block w-full min-w-0" [productOff]="offer" [cardId]="i" viewMode="grid"></bae-off-card>
       }
     </div>
     }
