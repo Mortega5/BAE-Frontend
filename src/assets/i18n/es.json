@@ -2953,6 +2953,7 @@
     "_summary": "Resumen de la categoría",
     "_name": "Nombre",
     "_description": "Descripción",
+    "_status": "Estado",
     "_preview": "Vista previa",
     "_show_preview": "Mostrar vista previa",
     "_next": "Siguiente",

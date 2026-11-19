@@ -2952,6 +2952,7 @@
     "_summary": "Category's summary",
     "_name": "Name",
     "_description": "Description",
+    "_status": "Status",
     "_preview": "Preview",
     "_show_preview": "Show preview",
     "_next": "Next",
