@@ -9,14 +9,14 @@ import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offe
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
-import { Dataset, DATASET_SOURCE_FIELD, DatasetService, DatasetSource, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
+import { Dataset, DATASET_FORMAT_FIELD, DATASET_SOURCE_FIELD, DatasetService, DatasetSource, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { buildApiCharacteristics, isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { ApiDefinitionFieldsComponent } from '../../seller-apis/api-definition-fields/api-definition-fields.component';
 import { apiConnectionForm } from '../../seller-apis/api-fields';
 import { hasErrors, operationErrors } from '../../seller-apis/api-validation';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
-import { DATASET_FILE_FIELD, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
+import { DATASET_FILE_FIELD, DatasetFileFormatComponent, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { DatasetUploadTracker } from '../../seller-datasets/dataset-upload-tracker';
 import { DATASET_SOLD_VISIBILITY_FIELD, DATASET_VISIBILITY_FIELD, datasetVisibilityHint } from '../../seller-datasets/dataset-visibility';
@@ -84,6 +84,7 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
     DynamicFormComponent,
     CharacteristicsEditorComponent,
     DatasetFilePanelComponent,
+    DatasetFileFormatComponent,
     DatasetUploadProgressComponent,
     ApiDefinitionFieldsComponent,
     ConfirmModalComponent,
@@ -176,8 +177,10 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   readonly fileVisibilityFields = FILE_VISIBILITY_FIELDS;
   /** Its visibility, the one control both kinds share. */
   readonly datasetForm: FormGroup = buildFormGroup(FILE_VISIBILITY_FIELDS);
+  /** The address and its format are two fields of one form: the format is shown beside the visibility, the address under them. */
   readonly datasetUrlFields: FormField[] = [DATASET_URL_FIELD];
-  readonly datasetUrlForm: FormGroup = buildFormGroup(this.datasetUrlFields);
+  readonly datasetUrlFormatFields: FormField[] = [DATASET_FORMAT_FIELD];
+  readonly datasetUrlForm: FormGroup = buildFormGroup([...this.datasetUrlFields, ...this.datasetUrlFormatFields]);
   readonly datasetFileFields: FormField[] = [DATASET_FILE_FIELD];
   readonly datasetFileForm: FormGroup = buildFormGroup(this.datasetFileFields);
   /** The file or the address of the dataset being updated, to replace it. */
@@ -452,7 +455,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       name: (this.generalForm.value.name ?? '').trim(),
       description: this.generalForm.value.description ?? '',
       visibility,
-      ...(this.urlSource ? { url: (this.datasetUrlForm.value.url ?? '').trim() } : {}),
+      ...(this.urlSource ? { url: (this.datasetUrlForm.value.url ?? '').trim(), format: this.datasetUrlForm.value.format } : {}),
     };
     this.upload.start(this.datasetService.create(data, file), dataset => {
       this.notificationService.showSuccess('CREATE_SERV_SPEC._create_success');

@@ -67,11 +67,18 @@
         @if (filesEnabled) {
         <app-dynamic-form class="block" [fields]="datasetSourceFields" [formGroup]="datasetSourceForm" />
         }
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          @if (urlSource) {
+          <app-dynamic-form class="block" [fields]="urlVisibilityFields" [formGroup]="datasetForm" />
+          <app-dynamic-form class="block" [fields]="datasetUrlFormatFields" [formGroup]="datasetUrlForm" />
+          } @else {
+          <app-dynamic-form class="block" [fields]="fileVisibilityFields" [formGroup]="datasetForm" />
+          <app-dataset-file-format class="block" [form]="datasetFileForm" />
+          }
+        </div>
         @if (urlSource) {
-        <app-dynamic-form class="block" [fields]="urlVisibilityFields" [formGroup]="datasetForm" />
         <app-dynamic-form class="block" [fields]="datasetUrlFields" [formGroup]="datasetUrlForm" />
         } @else {
-        <app-dynamic-form class="block" [fields]="fileVisibilityFields" [formGroup]="datasetForm" />
         <app-dynamic-form class="block" [fields]="datasetFileFields" [formGroup]="datasetFileForm" />
         }
         <p data-cy="datasetVisibilityHint" class="text-sm text-content-muted">{{ datasetVisibilityHint | translate }}</p>

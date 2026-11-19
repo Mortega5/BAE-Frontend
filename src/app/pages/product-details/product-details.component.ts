@@ -1,3 +1,4 @@
+import { datasetFormatLabel } from 'src/app/services/dataset.service';
 import { ApiDefinition } from 'src/app/models/api-access.model';
 import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -1179,9 +1180,9 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   }
 
   /** What the product sells that is read at an address (a dataset or an API), with the label to show. */
-  get soldAddress(): { label: string; url: string } | null {
+  get soldAddress(): { label: string; url: string; format?: string } | null {
     const access = soldAccessOf(this.serviceSpecs, this.resourceSpecs);
-    return access ? { label: access.kind === 'api' ? 'PRODUCT_DETAILS._api_address' : 'PRODUCT_DETAILS._dataset_address', url: access.url } : null;
+    return access ? { label: access.kind === 'api' ? 'PRODUCT_DETAILS._api_address' : 'PRODUCT_DETAILS._dataset_address', url: access.url, format: access.format ? datasetFormatLabel(access.format) : undefined } : null;
   }
 
   async copyDatasetAddress(url: string): Promise<void> {

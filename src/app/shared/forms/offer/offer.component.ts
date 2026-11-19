@@ -20,9 +20,9 @@ import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
-import { Dataset, datasetSourceFieldWithExisting, DatasetSource, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
+import { Dataset, DATASET_FORMAT_FIELD, datasetSourceFieldWithExisting, DatasetSource, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
 import { DATASET_SOLD_VISIBILITY_FIELD } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-visibility';
-import { DATASET_FILE_FIELD, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
+import { DATASET_FILE_FIELD, DatasetFileFormatComponent, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
 import { productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
@@ -95,6 +95,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DynamicFormComponent,
     DatasetUploadProgressComponent,
     DatasetFilePanelComponent,
+    DatasetFileFormatComponent,
     AttachmentUploadComponent,
     ProductDetailsFormComponent,
     PaginatedTableComponent,
@@ -305,8 +306,10 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }
   readonly datasetFileFields: FormField[] = [DATASET_FILE_FIELD];
   readonly datasetFileForm: FormGroup = buildFormGroup(this.datasetFileFields);
+  /** The address and its format are two fields of one form: the format is shown beside the visibility, the address under them. */
   readonly datasetUrlFields: FormField[] = [DATASET_URL_FIELD];
-  readonly datasetUrlForm: FormGroup = buildFormGroup(this.datasetUrlFields);
+  readonly datasetUrlFormatFields: FormField[] = [DATASET_FORMAT_FIELD];
+  readonly datasetUrlForm: FormGroup = buildFormGroup([...this.datasetUrlFields, ...this.datasetUrlFormatFields]);
   /** The seller's access policy for a custom dataset */
   readonly policyForm = new FormGroup({ policy: new FormControl(DATASET_POLICY_TEMPLATE) });
   readonly policyFields: FormField[] = [{
@@ -1442,7 +1445,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     let step: 'dataset' | 'product' = 'dataset';
     try {
       if (!this.createdDataset) {
-        this.createdDataset = await lastValueFrom(this.datasetService.create({ name: `${name} dataset`, visibility, ...(url ? { url } : {}) }, file).pipe(
+        this.createdDataset = await lastValueFrom(this.datasetService.create({ name: `${name} dataset`, visibility, ...(url ? { url, format: this.datasetUrlForm.value.format } : {}) }, file).pipe(
           tap(event => {
             if (event.type === HttpEventType.UploadProgress && event.total) {
               this.uploadProgress = Math.round((100 * event.loaded) / event.total);

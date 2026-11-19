@@ -274,6 +274,9 @@
                 [attr.aria-label]="'PRODUCT_DETAILS._copy_dataset_address' | translate"
                 [attr.title]="'PRODUCT_DETAILS._copy_dataset_address' | translate" (click)="copyDatasetAddress(sold.url)" />
             </div>
+            @if (sold.format) {
+            <span class="text-[14px] pd-muted-text block" data-cy="soldFormat">{{ 'PRODUCT_DETAILS._dataset_format' | translate }}: <span class="font-semibold">{{ sold.format }}</span></span>
+            }
           </div>
         </div>
         }

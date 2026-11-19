@@ -122,6 +122,11 @@ export function applyRuntimeFeaturesConfig(config: any): void {
     environment.DATASET_MAX_SIZE_BYTES = maxSize;
   }
 
+  const accept = isRecord(config) ? config['datasetAcceptedTypes'] : undefined;
+  if (typeof accept === 'string' && accept.trim()) {
+    environment.DATASET_ACCEPT = accept.trim();
+  }
+
   environment.SEARCH_ENABLED = features.searchEnabled ?? environment.SEARCH_ENABLED;
   environment.DATASETS_ENABLED = features.datasetsEnabled ?? environment.DATASETS_ENABLED;
   environment.DATASET_FILES_ENABLED = features.datasetFilesEnabled ?? environment.DATASET_FILES_ENABLED;

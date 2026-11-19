@@ -184,7 +184,14 @@
           <p data-cy="existingProdSpecHint" class="text-sm text-content-muted mt-2">{{ (selectedExistingProdSpec ? 'DATASETS._reuse_policy_hint' : 'DATASETS._reuse_required') | translate }}</p>
         </div>
         } @else {
-        <app-dynamic-form class="block" [fields]="datasetFields" [formGroup]="datasetForm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <app-dynamic-form class="block" [fields]="datasetFields" [formGroup]="datasetForm" />
+          @if (urlSource) {
+          <app-dynamic-form @reveal class="block" [fields]="datasetUrlFormatFields" [formGroup]="datasetUrlForm" />
+          } @else {
+          <app-dataset-file-format class="block" [form]="datasetFileForm" />
+          }
+        </div>
         @if (urlSource) {
         <app-dynamic-form @reveal class="block" [fields]="datasetUrlFields" [formGroup]="datasetUrlForm" />
         } @else {

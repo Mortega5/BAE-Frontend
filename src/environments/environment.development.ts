@@ -115,6 +115,7 @@ export const environment = {
   DATASET_FILES_ENABLED: false,
   // Largest dataset file in bytes. The proxy sets it from /config (BAE_LP_FILE_SERVICE_MAX_SIZE_MB); this is the fallback
   DATASET_MAX_SIZE_BYTES: 100 * 1024 * 1024,
+  DATASET_ACCEPT: '.csv,.json,text/csv,application/json',
   // Selling an API: the seller's own contract management enforces its policies, nothing else is needed
   API_ACCESS_ENABLED: true,
   BLUEPRINTS_ENABLED: true,

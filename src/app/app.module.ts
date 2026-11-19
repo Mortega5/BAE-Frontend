@@ -122,7 +122,7 @@ export function createThemeAwareLoader(http: HttpClient, themeService: ThemeServ
 import { AboutDomeComponent } from "src/app/pages/about-dome/about-dome.component";
 import { ProviderRevenueSharingComponent } from "src/app/pages/user-profile/profile-sections/provider-revenue-sharing/provider-revenue-sharing.component";
 import { DynamicFormComponent } from "src/app/shared/forms/dynamic-form/dynamic-form.component";
-import { DatasetFilePanelComponent } from "./pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component";
+import { DatasetFilePanelComponent, DatasetFileFormatComponent } from "./pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component";
 import { DatasetUploadProgressComponent } from "./pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component";
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
 import { UnsavedChangesModalComponent } from "src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component";
@@ -258,6 +258,7 @@ registerLocaleData(localeEs);
     MarkdownTextareaComponent,
     DynamicFormComponent,
     DatasetFilePanelComponent,
+    DatasetFileFormatComponent,
     DatasetUploadProgressComponent,
     ConfirmModalComponent,
     UnsavedChangesModalComponent,

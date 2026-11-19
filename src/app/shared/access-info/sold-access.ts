@@ -1,6 +1,6 @@
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
-import { DATASET_URL_CHARACTERISTIC } from 'src/app/services/dataset.service';
+import { DATASET_URL_CHARACTERISTIC, FORMAT_CHARACTERISTIC } from 'src/app/services/dataset.service';
 
 /** What a product sells that is read at an address: a dataset or an API. */
 export type SoldAccessKind = 'dataset' | 'api';
@@ -10,6 +10,8 @@ export interface SoldAccess {
   url: string;
   /** What can be done at the address; only an API has them */
   operations: ApiOperation[];
+  /** The format of the data, when the seller said it (only a dataset has one) */
+  format?: string;
 }
 
 /** The characteristic of a dataset that is a file that keeps where the file is read from (the proxy writes it). */
@@ -25,6 +27,13 @@ export function datasetUrlOf(service: any): string | null {
   return httpUrl(characteristic?.characteristicValueSpecification?.[0]?.value);
 }
 
+/** The format the seller said the data of a dataset is in, when it did. */
+export function datasetFormatOf(service: any): string | undefined {
+  const characteristic = (service?.specCharacteristic ?? []).find((c: any) => c?.name === FORMAT_CHARACTERISTIC);
+  const value = characteristic?.characteristicValueSpecification?.[0]?.value;
+  return typeof value === 'string' && value ? value : undefined;
+}
+
 /** The address a dataset that is a file is read from, for the older datasets that are a resource specification. */
 export function fileUrlOf(resource: any): string | null {
   const characteristic = (resource?.resourceSpecCharacteristic ?? []).find((c: any) => c?.name === FILE_URL_CHARACTERISTIC);
@@ -36,7 +45,7 @@ export function fileUrlOf(resource: any): string | null {
 export function soldAccessOf(serviceSpecs: any[], resourceSpecs: any[]): SoldAccess | null {
   for (const service of serviceSpecs ?? []) {
     const url = datasetUrlOf(service);
-    if (url) return { kind: 'dataset', url, operations: [] };
+    if (url) return { kind: 'dataset', url, operations: [], format: datasetFormatOf(service) };
   }
   for (const service of serviceSpecs ?? []) {
     if (!isApiSpec(service)) continue;

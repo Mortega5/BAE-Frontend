@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { catchError, concatMap, defer, from, lastValueFrom, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { FormField, OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages } from 'src/app/models/pagination.model';
-import { FileService, fileContentUrl, StoredFile } from 'src/app/services/file.service';
+import { fileContentUrl, FileService, StoredFile } from 'src/app/services/file.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
@@ -35,6 +35,67 @@ export function datasetSourceFieldWithExisting(filesEnabled: boolean): FormField
   return { ...DATASET_SOURCE_FIELD, defaultValue: filesEnabled ? 'file' : 'url', options, columns: options.length as 2 | 3 } as FormField;
 }
 
+/** The formats a seller can say the data of an address is in: a file gets its own from what the file service detects. */
+export const DATASET_FORMATS: { value: string; label: string }[] = [
+  { value: 'text/csv', label: 'CSV' },
+  { value: 'text/tab-separated-values', label: 'TSV' },
+  { value: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', label: 'Excel (XLSX)' },
+  { value: 'application/vnd.apache.parquet', label: 'Parquet' },
+  { value: 'application/json', label: 'JSON' },
+  { value: 'application/ld+json', label: 'NGSI-LD' },
+  { value: 'application/geo+json', label: 'GeoJSON' },
+  { value: 'application/xml', label: 'XML' },
+  { value: 'application/yaml', label: 'YAML' },
+  { value: 'text/turtle', label: 'Turtle (RDF)' },
+  { value: 'application/rdf+xml', label: 'RDF/XML' },
+  { value: 'text/plain', label: 'Plain text' },
+];
+
+/** The media type of a format as it is stored; what is not a known one (an older dataset kept its label, a file keeps what was detected) stays as it is. */
+export function datasetMediaType(format: string): string {
+  const value = format.trim();
+  const known = DATASET_FORMATS.find(f => f.label.toLowerCase() === value.toLowerCase());
+  return known ? known.value : value;
+}
+
+const EXTENSION_MEDIA_TYPES: Record<string, string> = {
+  csv: 'text/csv', tsv: 'text/tab-separated-values', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  parquet: 'application/vnd.apache.parquet', json: 'application/json', jsonld: 'application/ld+json', geojson: 'application/geo+json',
+  xml: 'application/xml', yaml: 'application/yaml', yml: 'application/yaml', ttl: 'text/turtle', rdf: 'application/rdf+xml', txt: 'text/plain',
+};
+
+/** The formats the files of a dataset can be, as the seller reads them (CSV, JSON...), from the types the proxy accepts (extensions and media
+ * types, as the `accept` of a file input). The same format given by its extension and by its media type is said once. */
+export function datasetAcceptedFormats(accept: string = datasetAcceptAttr()): string {
+  const labels = new Set<string>();
+  for (const token of accept.split(',').map(t => t.trim()).filter(Boolean)) {
+    const media = token.startsWith('.') ? EXTENSION_MEDIA_TYPES[token.slice(1).toLowerCase()] ?? '' : token.toLowerCase();
+    labels.add(DATASET_FORMATS.find(f => f.value === media)?.label ?? (token.startsWith('.') ? token.slice(1).toUpperCase() : token));
+  }
+  return [...labels].join(', ');
+}
+
+/** The media type the browser (or else the extension) says a picked file has. */
+export function fileMediaType(file: File): string {
+  if (file.type) return file.type.split(';')[0].trim().toLowerCase();
+  const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
+  return EXTENSION_MEDIA_TYPES[extension] ?? '';
+}
+
+/** The name a seller or a buyer reads for a stored format: the friendly one when the media type is a known one, else the value itself. */
+export function datasetFormatLabel(format: string): string {
+  const value = format.trim();
+  const media = value.split(';')[0].trim().toLowerCase();
+  return DATASET_FORMATS.find(f => f.value === media)?.label ?? value;
+}
+
+/** Which format a dataset made from an address has: the seller's choice. */
+export const DATASET_FORMAT_FIELD: FormField = {
+  type: 'select', name: 'format', label: 'DATASETS._format', required: true, hint: 'DATASETS._format_hint', dataCy: 'datasetFormat',
+  options: [{ value: '', label: 'DATASETS._format_placeholder' }, ...DATASET_FORMATS.map(format => ({ value: format.value, label: format.label }))],
+  defaultValue: '', colSpan: 1
+} as FormField;
+
 export type DatasetVisibility = 'private' | 'public' | 'custom';
 export const DATASET_VISIBILITIES: DatasetVisibility[] = ['private', 'public', 'custom'];
 
@@ -46,6 +107,9 @@ export interface Dataset {
   lifecycleStatus: string;
   /** Who can read the file; fixed at upload. Missing (an old proxy) means private. */
   visibility: DatasetVisibility;
+  /** What the data is (CSV, JSON...): detected from the file when it is uploaded, or the one the seller chose for an address. Datasets made
+   * before it was kept have none. */
+  format?: string;
   fileId: string;
   /** Name the file had when it was uploaded; not updated when the file is replaced */
   filename: string;
@@ -63,6 +127,8 @@ export interface DatasetCreate {
   description?: string;
   version?: string;
   visibility?: DatasetVisibility;
+  /** What the data of an address is; a file is read for it. */
+  format?: string;
   /** Where the data is, for a dataset that is not uploaded: the seller serves it from their own DSP. */
   url?: string;
 }
@@ -98,11 +164,15 @@ export const isExternalDataset = (dataset: Dataset): boolean => !dataset.fileId 
 /** What a seller changes in a dataset: the new file, or the new address of one that is not uploaded. */
 export interface DatasetReplacement {
   file?: File;
+  /** The new format of one that is not uploaded; a file is read for it. */
+  format?: string;
   url?: string;
 }
 
-export const DATASET_ACCEPTED_TYPES = ['text/csv', 'application/json'];
-export const DATASET_ACCEPT_ATTR = '.csv,.json,text/csv,application/json';
+/** The types of file a dataset can be, in the form of the `accept` of a file input. It is configured in the proxy and arrives with /config, so it is read when used, never at load. */
+export function datasetAcceptAttr(): string {
+  return environment.DATASET_ACCEPT;
+}
 
 /** The largest dataset file. It is configured in the proxy and arrives with /config, so it is read when used, never at load. */
 export function datasetMaxSizeBytes(): number {
@@ -113,17 +183,17 @@ export function datasetMaxSizeBytes(): number {
 export function datasetFileField(dataCy: string): FormField {
   return {
     type: 'attachment', name: 'file', label: 'DATASETS._file', required: true, deferUpload: true, previewable: true,
-    accept: DATASET_ACCEPT_ATTR, hint: 'DATASETS._file_hint', dataCy,
+    hint: 'DATASETS._file_hint', dataCy,
+    get accept() { return datasetAcceptAttr(); },
     get maxFileSize() { return datasetMaxSizeBytes(); },
-    get hintParams() { return { size: `${Math.round(datasetMaxSizeBytes() / (1024 * 1024))} MB` }; },
+    get hintParams() { return { size: `${Math.round(datasetMaxSizeBytes() / (1024 * 1024))} MB`, types: datasetAcceptedFormats() }; },
   };
 }
 
-/** CSV/JSON from the mime type, else from the file extension; '-' when neither is known. */
+/** The format to show: the friendly name of the stored media type, else of the file's, else the file extension; '-' when none is known. */
 export function datasetFormat(dataset: Dataset): string {
-  if (dataset.mimeType === 'application/json') return 'JSON';
-  if (dataset.mimeType === 'text/csv') return 'CSV';
-  if (dataset.mimeType) return dataset.mimeType;
+  if (dataset.format) return datasetFormatLabel(dataset.format);
+  if (dataset.mimeType) return datasetFormatLabel(dataset.mimeType);
   const name = dataset.originalName || dataset.filename || '';
   const extension = name.includes('.') ? name.split('.').pop()!.toUpperCase() : '';
   return extension || '-';
@@ -168,6 +238,7 @@ export interface DatasetError {
 const FILENAME_CHARACTERISTIC = 'filename';
 const FILE_URL_CHARACTERISTIC = 'fileUrl';
 const VISIBILITY_CHARACTERISTIC = 'visibility';
+export const FORMAT_CHARACTERISTIC = 'datasetFormat';
 const DEFAULT_VERSION = '1.0';
 const METADATA_CONCURRENCY = 5;
 const INACTIVE_PRODUCT_STATES = ['retired', 'obsolete'];
@@ -187,6 +258,21 @@ const characteristicValue = (spec: any, name: string): string | undefined => {
 
 /** The error the portal answers itself, in the shape of the ones the APIs answer, so one handler maps both. */
 const datasetError = (status: number, message?: string) => new HttpErrorResponse({ status, error: message ? { error: message } : undefined });
+
+/** The format of a file the file service has, stored as the media type it detected (the extension's when it detected none). */
+const formatOfFile = (stored: StoredFile): string => {
+  if (stored.mimeType) return stored.mimeType;
+  const label = datasetFormat({ originalName: stored.originalName } as Dataset);
+  return datasetMediaType(label);
+};
+
+/** The characteristics of a specification with one set, replacing it or adding it. */
+const withCharacteristic = (spec: any, name: string, value: string): any[] => {
+  const characteristics: any[] = spec.specCharacteristic ?? [];
+  return characteristics.some(characteristic => characteristic?.name === name)
+    ? characteristics.map(characteristic => characteristic?.name === name ? serviceCharacteristic(name, value) : characteristic)
+    : [...characteristics, serviceCharacteristic(name, value)];
+};
 
 /** Where the path of an address is, which the access policy of a dataset served by the seller is restricted to. */
 const pathnameOf = (url: string): string => {
@@ -229,6 +315,7 @@ export class DatasetService {
       version: spec.version,
       lifecycleStatus: spec.lifecycleStatus,
       visibility: (characteristicValue(spec, VISIBILITY_CHARACTERISTIC) as DatasetVisibility | undefined) ?? 'private',
+      format: characteristicValue(spec, FORMAT_CHARACTERISTIC),
     };
     const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
     if (!fileId) {
@@ -287,6 +374,7 @@ export class DatasetService {
       return this.servSpecs.postServSpec(this.newSpec(data, [
         serviceCharacteristic(DATASET_URL_CHARACTERISTIC, data.url ?? ''),
         serviceCharacteristic(VISIBILITY_CHARACTERISTIC, visibility),
+        ...(data.format ? [serviceCharacteristic(FORMAT_CHARACTERISTIC, data.format)] : []),
       ])).pipe(map(spec => new HttpResponse<Dataset>({ body: this.toDataset(spec), status: 201 })));
     }
     // A custom dataset is a private file whose policy is written by the seller
@@ -298,6 +386,7 @@ export class DatasetService {
           serviceCharacteristic(DATASET_FILE_CHARACTERISTIC, stored.fileId),
           serviceCharacteristic(FILENAME_CHARACTERISTIC, stored.originalName ?? ''),
           serviceCharacteristic(VISIBILITY_CHARACTERISTIC, visibility),
+          serviceCharacteristic(FORMAT_CHARACTERISTIC, formatOfFile(stored)),
           ...(stored.url ? [serviceCharacteristic(FILE_URL_CHARACTERISTIC, stored.url)] : []),
         ])).pipe(
           map(spec => new HttpResponse<Dataset>({ body: this.toDataset(spec, stored), status: 201 })),
@@ -329,31 +418,48 @@ export class DatasetService {
         const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
         if (!fileId) return throwError(() => datasetError(422, 'The dataset has no file: change its url instead'));
         return this.files.replace(fileId, file).pipe(
-          map((event): HttpEvent<Dataset> => event.type === HttpEventType.Response
-            ? new HttpResponse<Dataset>({ body: this.toDataset(spec, event.body as StoredFile) })
-            : event as HttpEvent<any>),
+          concatMap((event): Observable<HttpEvent<Dataset>> => {
+            if (event.type !== HttpEventType.Response) return of(event as HttpEvent<any>);
+            const stored = event.body as StoredFile;
+            const format = formatOfFile(stored);
+            // The new content may be of another format: the one of the dataset follows it
+            if (datasetMediaType(characteristicValue(spec, FORMAT_CHARACTERISTIC) ?? '') === format) {
+              return of(new HttpResponse<Dataset>({ body: this.toDataset(spec, stored) }));
+            }
+            return this.servSpecs.updateServSpec({ specCharacteristic: withCharacteristic(spec, FORMAT_CHARACTERISTIC, format) }, id).pipe(
+              map(updated => new HttpResponse<Dataset>({ body: this.toDataset(updated, stored) })),
+            );
+          }),
         );
       }),
     );
   }
 
-  /** Only the address changes: it is the one thing of a dataset that is not uploaded that can. While a product that is not retired sells it
-   * the path of the address cannot change, because the policy of the product names it and a product cannot change its policy. */
-  updateUrl(id: string, url: string): Observable<Dataset> {
+  /** What of a dataset made from an address changes: its address and its format. While a product that is not retired sells it the path of the
+   * address cannot change, because the policy of the product names it and a product cannot change its policy. */
+  updateExternal(id: string, change: { url?: string; format?: string }): Observable<Dataset> {
     return defer(() => from((async () => {
       const spec = await this.getOwnedSpec(id);
-      if (characteristicValue(spec, DATASET_FILE_CHARACTERISTIC)) throw datasetError(422, 'Only a dataset made from a url can change its url: replace its file instead');
-      const stored = characteristicValue(spec, DATASET_URL_CHARACTERISTIC) ?? '';
-      if (pathnameOf(url) !== pathnameOf(stored)) {
-        const selling = await this.productsSelling(id);
-        if (selling.length > 0) {
-          throw datasetError(409, `The path of the url cannot change while product specifications that are not retired sell the dataset: ${selling.map(product => product.id).join(', ')}`);
+      if (characteristicValue(spec, DATASET_FILE_CHARACTERISTIC)) throw datasetError(422, 'Only a dataset made from a url can change its url or its format: replace its file instead');
+      let specCharacteristic: any[] = spec.specCharacteristic ?? [];
+      if (change.url !== undefined) {
+        const stored = characteristicValue(spec, DATASET_URL_CHARACTERISTIC) ?? '';
+        if (pathnameOf(change.url) !== pathnameOf(stored)) {
+          const selling = await this.productsSelling(id);
+          if (selling.length > 0) {
+            throw datasetError(409, `The path of the url cannot change while product specifications that are not retired sell the dataset: ${selling.map(product => product.id).join(', ')}`);
+          }
         }
+        specCharacteristic = withCharacteristic({ specCharacteristic }, DATASET_URL_CHARACTERISTIC, change.url);
       }
-      const specCharacteristic = (spec.specCharacteristic ?? []).map((characteristic: any) =>
-        characteristic?.name === DATASET_URL_CHARACTERISTIC ? serviceCharacteristic(DATASET_URL_CHARACTERISTIC, url) : characteristic);
+      if (change.format !== undefined) specCharacteristic = withCharacteristic({ specCharacteristic }, FORMAT_CHARACTERISTIC, change.format);
       return this.toDataset(await lastValueFrom(this.servSpecs.updateServSpec({ specCharacteristic }, id)));
     })()));
+  }
+
+  /** Only the address changes: it is the one thing of a dataset that is not uploaded that can, with its format. */
+  updateUrl(id: string, url: string): Observable<Dataset> {
+    return this.updateExternal(id, { url });
   }
 
   /** The new file or the new address, in the shape of an upload so that one handler shows the progress of both. */
@@ -361,7 +467,7 @@ export class DatasetService {
     if (replacement.file) {
       return this.replaceFile(id, replacement.file);
     }
-    return this.updateUrl(id, replacement.url!).pipe(map(body => new HttpResponse<Dataset>({ body })));
+    return this.updateExternal(id, { url: replacement.url, format: replacement.format }).pipe(map(body => new HttpResponse<Dataset>({ body })));
   }
 
   /** The product specifications of the organization that sell the dataset and are not retired or obsolete. */

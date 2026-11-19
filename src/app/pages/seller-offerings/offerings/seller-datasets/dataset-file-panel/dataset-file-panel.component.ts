@@ -1,8 +1,9 @@
-import { Component, Input } from '@angular/core';
-import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { startWith, Subscription } from 'rxjs';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { Dataset, datasetFileField, datasetFileUrl, datasetFormat, DatasetReplacement, datasetSize, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
+import { Dataset, DATASET_FORMAT_FIELD, DATASET_FORMATS, datasetFileField, fileMediaType, datasetFileUrl, datasetFormat, datasetMediaType, DatasetReplacement, datasetSize, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { datasetVisibility } from '../dataset-table';
 
@@ -28,15 +29,16 @@ export const DATASET_URL_FIELD: FormField = {
   placeholder: 'DATASETS._url_placeholder', dataCy: 'datasetUrl', validators: [httpUrlValidator], errorMessages: { url: 'DATASETS._url_invalid' },
 };
 
-/** What can be replaced: the file of an uploaded dataset, or the address of one that is not. Both controls exist in the
- * form; the panel shows the one that applies to the dataset. */
+/** What can be replaced: the file of an uploaded dataset, or the address and the format of one that is not. The controls exist in the
+ * form; the panel shows the ones that apply to the dataset. The format is not required: a dataset made before it was kept has none. */
 export const DATASET_REPLACE_FIELDS: FormField[] = [
   datasetFileField('datasetReplaceFile'),
   { ...DATASET_URL_FIELD, dataCy: 'datasetReplaceUrl' },
+  { ...DATASET_FORMAT_FIELD, required: false, dataCy: 'datasetReplaceFormat' },
 ];
 
 const FILE_ONLY = DATASET_REPLACE_FIELDS.filter(field => field.name === 'file');
-const URL_ONLY = DATASET_REPLACE_FIELDS.filter(field => field.name === 'url');
+const URL_ONLY = DATASET_REPLACE_FIELDS.filter(field => field.name === 'url' || field.name === 'format');
 
 /** The stored value of the dataset in its form: the file shown in the drop zone like an uploaded one (removing it frees
  * the zone for a new file), or the address. */
@@ -45,6 +47,7 @@ export function showStoredDataset(form: FormGroup, dataset?: Dataset): void {
   if (!dataset) return;
   if (isExternalDataset(dataset)) {
     form.get('url')!.setValue(dataset.url);
+    form.get('format')!.setValue(datasetMediaType(dataset.format ?? ''));
   } else {
     form.get('file')!.setValue({ name: datasetFileName(dataset), url: datasetFileUrl(dataset.fileId), attachmentType: dataset.mimeType ?? '' });
   }
@@ -56,7 +59,10 @@ export function datasetReplacement(form: FormGroup, dataset?: Dataset): DatasetR
   if (!dataset) return null;
   if (isExternalDataset(dataset)) {
     const url = (form.value.url ?? '').trim();
-    return form.get('url')!.valid && url && url !== dataset.url ? { url } : null;
+    const format = (form.value.format ?? '').trim();
+    const urlChange = form.get('url')!.valid && url && url !== dataset.url ? { url } : {};
+    const formatChange = format && format !== datasetMediaType(dataset.format ?? '') ? { format } : {};
+    return Object.keys(urlChange).length || Object.keys(formatChange).length ? { ...urlChange, ...formatChange } : null;
   }
   return form.value.file?.file ? { file: form.value.file.file } : null;
 }
@@ -64,19 +70,57 @@ export function datasetReplacement(form: FormGroup, dataset?: Dataset): DatasetR
 /** Name the file had when it was uploaded, or the one it has now. */
 export const datasetFileName = (dataset?: Dataset): string => dataset?.originalName || dataset?.filename || '-';
 
+/** The format of a picked file, as it is detected from it: always shown, disabled, because the file service reads it when the file is uploaded.
+ * Until there is a file (or when its format is not known) it says so instead of a format. It follows the `file` control of the form. */
+@Component({
+  selector: 'app-dataset-file-format',
+  standalone: true,
+  imports: [DynamicFormComponent],
+  template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`,
+})
+export class DatasetFileFormatComponent implements OnInit, OnDestroy {
+  @Input({ required: true }) form!: FormGroup;
+
+  fields: FormField[] = [];
+  readonly shown = new FormGroup({ format: new FormControl('') });
+  private lastFile: File | undefined | null = null;
+  private subscription?: Subscription;
+
+  ngOnInit(): void {
+    const file = this.form.get('file')!;
+    this.subscription = file.valueChanges.pipe(startWith(file.value)).subscribe(value => this.follow(value?.file));
+  }
+
+  ngOnDestroy(): void { this.subscription?.unsubscribe(); }
+
+  private follow(file?: File): void {
+    if (file === this.lastFile) return;
+    this.lastFile = file;
+    const media = file ? fileMediaType(file) : '';
+    this.fields = [this.fieldFor(media)];
+    this.shown.get('format')!.setValue(media);
+  }
+
+  /** The select with the known formats, the placeholder as its empty option, and the media type itself when it is not a known one. */
+  private fieldFor(media: string): FormField {
+    const known = !media || DATASET_FORMATS.some(f => f.value === media);
+    const options = [{ value: '', label: 'DATASETS._file_format_placeholder' }, ...DATASET_FORMATS, ...(known ? [] : [{ value: media, label: media }])];
+    return { type: 'select', name: 'format', label: 'DATASETS._format', hint: 'DATASETS._file_format_hint', dataCy: 'datasetFileFormat', readonly: true, options, colSpan: 1 } as FormField;
+  }
+}
+
 /** The stored file of a dataset and the way to replace it, shown where a product or an offer sells one. The parent owns
  * the form (`DATASET_REPLACE_FIELDS` built with buildFormGroup) and sends the new file when it saves. */
 @Component({
   selector: 'app-dataset-file-panel',
   standalone: true,
-  imports: [TranslateModule, DynamicFormComponent],
+  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent],
   template: `
     <dl data-cy="datasetFileInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       @if (external) {
       <div class="sm:col-span-2"><dt class="text-content-muted">{{ 'DATASETS._url' | translate }}</dt><dd class="text-content break-all">{{ dataset?.url }}</dd></div>
-      } @else {
-      <div><dt class="text-content-muted">{{ 'DATASETS._format' | translate }}</dt><dd class="text-content">{{ format }}</dd></div>
       }
+      <div><dt class="text-content-muted">{{ 'DATASETS._format' | translate }}</dt><dd class="text-content">{{ format }}</dd></div>
       <div><dt class="text-content-muted">{{ 'DATASETS._visibility' | translate }}</dt><dd data-cy="datasetVisibilityValue" class="text-content">{{ ('DATASETS._visibility_' + visibility) | translate }}</dd></div>
       @if (!external) {
       @if (!form.value.file?.file) {
@@ -93,6 +137,9 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
       <h3 class="text-lg font-semibold text-content">{{ (external ? 'DATASETS._change_url' : 'DATASETS._replace_file') | translate }}</h3>
       <p class="text-sm text-content-muted">{{ (external ? 'DATASETS._change_url_hint' : 'DATASETS._replace_hint') | translate }}</p>
       <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" />
+      @if (!external) {
+      <app-dataset-file-format [form]="form" />
+      }
     </div>
   `,
   host: { class: 'flex flex-col gap-5' },

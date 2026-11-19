@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
 import { lastValueFrom, of, throwError, toArray } from 'rxjs';
-import { Dataset, datasetFileUrl, datasetFormat, datasetPolicyUid, datasetSize, DatasetService } from './dataset.service';
+import { Dataset, datasetFileUrl, datasetAcceptedFormats, datasetFormat, datasetPolicyUid, datasetSize, DatasetService } from './dataset.service';
 import { FileService, StoredFile } from './file.service';
 import { LocalStorageService } from './local-storage.service';
 import { ProductSpecServiceService } from './product-spec-service.service';
@@ -48,15 +48,16 @@ describe('DatasetService', () => {
     it('makes a dataset from an address as a service specification the seller owns, launched', async () => {
       servSpecs.postServSpec.and.callFake((body: any) => of({ id: 'urn:ngsi-ld:service-specification:2', ...body }));
 
-      const event = await last(service.create({ name: 'URL', description: 'd', visibility: 'custom', url: 'https://dsp.example.org/data/a' }));
+      const event = await last(service.create({ name: 'URL', description: 'd', visibility: 'custom', url: 'https://dsp.example.org/data/a', format: 'NGSI-LD' }));
 
       const body = servSpecs.postServSpec.calls.mostRecent().args[0];
       expect(body).toEqual(jasmine.objectContaining({ name: 'URL', description: 'd', version: '1.0', lifecycleStatus: 'Launched', isBundle: false }));
       expect(body.relatedParty).toEqual([{ id: PARTY, role: environment.SELLER_ROLE, '@referredType': '' }]);
-      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility']);
+      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility', 'datasetFormat']);
+      expect(body.specCharacteristic[2].characteristicValueSpecification[0].value).toBe('NGSI-LD');
       expect(files.upload).not.toHaveBeenCalled();
       expect(event instanceof HttpResponse).toBeTrue();
-      expect(event.body).toEqual(jasmine.objectContaining({ id: 'urn:ngsi-ld:service-specification:2', url: 'https://dsp.example.org/data/a', visibility: 'custom' }));
+      expect(event.body).toEqual(jasmine.objectContaining({ id: 'urn:ngsi-ld:service-specification:2', url: 'https://dsp.example.org/data/a', visibility: 'custom', format: 'NGSI-LD' }));
     });
 
     it('uploads a file first, as private, and then makes its service specification with the file it points at', async () => {
@@ -70,9 +71,10 @@ describe('DatasetService', () => {
       expect(files.upload).toHaveBeenCalledWith(file, 'private');
       expect(events[0]).toBe(progress as any);
       const body = servSpecs.postServSpec.calls.mostRecent().args[0];
-      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['fileId', 'filename', 'visibility', 'fileUrl']);
+      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['fileId', 'filename', 'visibility', 'datasetFormat', 'fileUrl']);
       expect(body.specCharacteristic[0].characteristicValueSpecification[0].value).toBe('f-1');
-      expect(events[events.length - 1].body).toEqual(jasmine.objectContaining({ fileId: 'f-1', checksum: 'sha256:x', size: 12, mimeType: 'text/csv', url: stored.url }));
+      expect(body.specCharacteristic[3].characteristicValueSpecification[0].value).toBe('CSV');
+      expect(events[events.length - 1].body).toEqual(jasmine.objectContaining({ fileId: 'f-1', checksum: 'sha256:x', size: 12, mimeType: 'text/csv', url: stored.url, format: 'text/csv' }));
     });
 
     it('stores a custom file as private and a public one as public', async () => {
@@ -170,7 +172,7 @@ describe('DatasetService', () => {
 
   describe('replaceFile', () => {
     it('replaces the content of the file the dataset points at, keeping its id', async () => {
-      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      servSpecs.getServSpecById.and.resolveTo(fileSpec({ specCharacteristic: [...fileSpec().specCharacteristic, char('datasetFormat', 'CSV')] }));
       files.replace.and.returnValue(of(new HttpResponse<StoredFile>({ body: { ...stored, checksum: 'sha256:new' } })));
       const file = new File(['x'], 'b.csv');
 
@@ -178,6 +180,67 @@ describe('DatasetService', () => {
 
       expect(files.replace).toHaveBeenCalledWith('f-1', file);
       expect(event.body).toEqual(jasmine.objectContaining({ id: fileSpec().id, fileId: 'f-1', checksum: 'sha256:new' }));
+    });
+  });
+
+  describe('format', () => {
+    it('follows the content when a file is replaced by another of a different format', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec({ specCharacteristic: [...fileSpec().specCharacteristic, char('datasetFormat', 'CSV')] }));
+      files.replace.and.returnValue(of(new HttpResponse<StoredFile>({ body: { ...stored, mimeType: 'application/json', originalName: 'b.json' } })));
+      servSpecs.updateServSpec.and.callFake((body: any) => of({ ...fileSpec(), ...body }) as any);
+
+      const event = await last(service.replaceFile(fileSpec().id, new File(['{}'], 'b.json')));
+
+      const [body, id] = servSpecs.updateServSpec.calls.mostRecent().args;
+      expect(id).toBe(fileSpec().id);
+      expect(body.specCharacteristic.find((c: any) => c.name === 'datasetFormat').characteristicValueSpecification[0].value).toBe('application/json');
+      expect(body.specCharacteristic.length).toBe(fileSpec().specCharacteristic.length + 1);
+      expect(event.body.format).toBe('application/json');
+    });
+
+    it('is not written again when the new file has the same format', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec({ specCharacteristic: [...fileSpec().specCharacteristic, char('datasetFormat', 'CSV')] }));
+      files.replace.and.returnValue(of(new HttpResponse<StoredFile>({ body: stored })));
+
+      await last(service.replaceFile(fileSpec().id, new File(['x'], 'b.csv')));
+
+      expect(servSpecs.updateServSpec).not.toHaveBeenCalled();
+    });
+
+    it('is added to a dataset made before it was kept', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      files.replace.and.returnValue(of(new HttpResponse<StoredFile>({ body: stored })));
+      servSpecs.updateServSpec.and.callFake((body: any) => of({ ...fileSpec(), ...body }) as any);
+
+      await last(service.replaceFile(fileSpec().id, new File(['x'], 'b.csv')));
+
+      expect(servSpecs.updateServSpec.calls.mostRecent().args[0].specCharacteristic.map((c: any) => c.name)).toContain('datasetFormat');
+    });
+
+    it('is the seller\'s choice for an address, changed without touching its address or asking for products', async () => {
+      servSpecs.getServSpecById.and.resolveTo(urlSpec());
+      servSpecs.updateServSpec.and.callFake((body: any) => of({ ...urlSpec(), ...body }) as any);
+
+      const dataset = await lastValueFrom(service.updateExternal(urlSpec().id, { format: 'XML' }));
+
+      const body = servSpecs.updateServSpec.calls.mostRecent().args[0];
+      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility', 'datasetFormat']);
+      expect(body.specCharacteristic[0].characteristicValueSpecification[0].value).toBe('https://dsp.example.org/data/a');
+      expect(dataset.format).toBe('XML');
+      expect(prodSpecs.getProdSpecsSelling).not.toHaveBeenCalled();
+    });
+
+    it('cannot be changed for a dataset that has a file: it is read from the file', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      await expectAsync(lastValueFrom(service.updateExternal(fileSpec().id, { format: 'XML' }))).toBeRejectedWith(jasmine.objectContaining({ status: 422 }));
+    });
+
+    it('is shown as the dataset has it, and falls back to the file when it has none', () => {
+      const base = { id: 'i', name: 'n', version: '1', lifecycleStatus: 'Launched', visibility: 'private', fileId: 'f', filename: 'a.csv' } as Dataset;
+      expect(datasetFormat({ ...base, format: 'NGSI-LD', mimeType: 'text/csv' })).toBe('NGSI-LD');
+      expect(datasetFormat({ ...base, mimeType: 'text/csv' })).toBe('CSV');
+      expect(datasetFormat({ ...base, format: 'application/ld+json' })).toBe('NGSI-LD');
+      expect(datasetFormat({ ...base, format: 'application/x-custom' })).toBe('application/x-custom');
     });
   });
 
@@ -243,6 +306,13 @@ describe('DatasetService', () => {
     it('falls back to the generic key', () => {
       expect(DatasetService.toError(http(500)).key).toBe('DATASETS._error_generic');
       expect(DatasetService.toError(new Error('x')).key).toBe('DATASETS._error_generic');
+    });
+  });
+
+  describe('accepted formats', () => {
+    it('are read as the formats the seller knows, once each', () => {
+      expect(datasetAcceptedFormats('.csv,.json,text/csv,application/json')).toBe('CSV, JSON');
+      expect(datasetAcceptedFormats('.txt,.jsonld,.foo,application/x-bar')).toBe('Plain text, NGSI-LD, FOO, application/x-bar');
     });
   });
 
