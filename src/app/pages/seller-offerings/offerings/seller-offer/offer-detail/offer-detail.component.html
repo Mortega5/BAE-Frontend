@@ -6,7 +6,7 @@
         {{ 'OFFERINGS._detail_description' | translate }}
       </h4>
       @if (offer.description) {
-      <p class="whitespace-pre-line text-sm text-content-secondary">{{ offer.description }}</p>
+      <p class="line-clamp-4 whitespace-pre-line break-words text-sm text-content-secondary" [attr.title]="offer.description">{{ offer.description }}</p>
       } @else {
       <p class="text-sm italic text-content-muted">{{ 'OFFERINGS._detail_no_description' | translate }}</p>
       }
@@ -80,6 +80,8 @@
         }
       </dl>
     </section>
+
+    <app-offer-kind-detail [offer]="offer" [spec]="spec"></app-offer-kind-detail>
 
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">

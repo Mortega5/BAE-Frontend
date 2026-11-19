@@ -2,7 +2,7 @@
 <!-- Keeps the page content from ending underneath the fixed panel. -->
 <div aria-hidden="true" class="app-dock-spacer" [style.height.px]="shown() ? panelHeight() : 0"></div>
 
-<section #panel class="app-dock" role="region" [class.app-dock-shown]="shown()"
+<section #panel class="app-dock" role="region" [class.app-dock-shown]="shown()" [class.app-dock-page]="span === 'page'"
   [style.height.px]="height" [style.left]="leftStyle" [style.width]="widthStyle">
   <div class="flex h-full min-h-0 flex-col px-4" [class.container]="span === 'page'" [class.mx-auto]="span === 'page'">
     <div class="app-dock-bar flex items-center justify-between gap-4 py-3">

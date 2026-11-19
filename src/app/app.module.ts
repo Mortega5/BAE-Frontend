@@ -55,6 +55,7 @@ import { SellerCatalogsComponent } from './pages/seller-offerings/offerings/sell
 import { UpdateCatalogComponent } from './pages/seller-offerings/offerings/seller-catalogs/update-catalog/update-catalog.component';
 import { OfferPageComponent } from './pages/seller-offerings/offerings/seller-offer/offer-page/offer-page.component';
 import { SellerOfferComponent } from './pages/seller-offerings/offerings/seller-offer/seller-offer.component';
+import { OfferDockComponent } from './pages/seller-offerings/offerings/seller-offer/offer-dock/offer-dock.component';
 import { OfferActionsComponent } from './pages/seller-offerings/offerings/seller-offer/offer-actions/offer-actions.component';
 import { OfferDetailComponent } from './pages/seller-offerings/offerings/seller-offer/offer-detail/offer-detail.component';
 import { BlueprintProductFormComponent } from './pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
@@ -277,6 +278,7 @@ registerLocaleData(localeEs);
     BadgeComponent,
     OfferDetailComponent,
     OfferActionsComponent,
+    OfferDockComponent,
     ContentCardComponent,
     ModalComponent,
     AccessInfoComponent,

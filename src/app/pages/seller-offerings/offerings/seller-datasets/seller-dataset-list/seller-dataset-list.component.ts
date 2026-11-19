@@ -12,6 +12,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { OfferDockState } from '../../seller-offer/offer-dock/offer-dock-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 /** The datasets the seller sells: the offers that carry the system category of datasets. Creating one opens the offer form in dataset mode. */
@@ -28,10 +29,13 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
+  /** The offer open in the bottom dock. */
+  readonly dock = new OfferDockState();
 
   readonly columns: TableColumn<any>[] = [
     {
-      header: 'OFFERINGS._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
+      header: 'OFFERINGS._name', type: 'router-link', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
+      getRouterLink: (item: any) => SellerOfferingsPaths.datasets.edit(item.id),
       cellClass: (item: any) => this.hasLongWord(item.name) ? 'break-all' : 'break-words',
     },
     { header: 'DATASETS._version', getValue: (item: any) => item.version ?? '-', hideOnMobile: true, width: 'w-[120px]' },
@@ -51,7 +55,10 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   ) {
     this.tabState = new LifecycleTabState(this.router, this.route);
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
-      if (ev.type === 'ChangedSession') this.initPartyInfo();
+      if (ev.type === 'ChangedSession') {
+        this.dock.close();
+        this.initPartyInfo();
+      }
     });
   }
 
@@ -83,8 +90,15 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   };
 
   onTabChange(tabId: string): void {
+    this.dock.close();
     this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
+  }
+
+  /** The open offer was published or deleted from the dock: it leaves this tab, so close it and reload. */
+  onOfferChanged(): void {
+    this.dock.close();
+    this.paginatedTable?.refresh();
   }
 
   goToCreate(): void {

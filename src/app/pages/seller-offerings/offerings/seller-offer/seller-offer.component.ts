@@ -11,6 +11,7 @@ import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { OfferDockState } from './offer-dock/offer-dock-state';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { environment } from 'src/environments/environment';
 import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
@@ -77,6 +78,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
+          this.dock.close();
           this.initOffers();
         }
       })
@@ -91,30 +93,16 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /** While the dock is open the table scrolls inside a height that leaves room for it: the 420px of the dock plus what sits above
-   * and below the rows (site header, card title, tabs, pagination), and never less than a few rows. */
-  readonly tableMaxHeight = 'max(240px, calc(100vh - 780px))';
-
-  /** Offer whose detail is open in the bottom dock. */
-  selectedOffer?: any;
-
-  /** Clicking the open row again closes the dock. */
-  onRowClick(offer: any) {
-    this.selectedOffer = this.selectedOffer?.id === offer.id ? undefined : offer;
-  }
+  readonly dock = new OfferDockState();
 
   /** The open offer was published or deleted from the dock: it leaves this tab, so close it and reload. */
   onOfferChanged() {
-    this.closeDetail();
+    this.dock.close();
     this.paginatedTable?.refresh();
   }
 
-  closeDetail() {
-    this.selectedOffer = undefined;
-  }
-
   onTabChange(tabId: string) {
-    this.closeDetail();
+    this.dock.close();
     this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
   }
@@ -141,21 +129,8 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
     }
   }
 
-  statusLabel(offer: any): string {
-    return lifecycleStatusLabel(offer?.lifecycleStatus ?? '');
-  }
-
-  statusVariant(offer: any) {
-    return lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
-  }
-
   goToUpdate(offerId: any) {
     this.router.navigate([SellerOfferingsPaths.offers.edit(offerId)])
-  }
-
-  goToCreateCustom(offer: any) {
-    this.router.navigate([SellerOfferingsPaths.offers.custom()],
-      { queryParams: { offerId: offer.id, partyId: this.partyId } })
   }
 
   initOffers() {

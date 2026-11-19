@@ -2638,6 +2638,23 @@
     "_copied": "Copiado",
     "_error": "No se pudo copiar al portapapeles"
   },
+  "OFFER_KIND_DETAIL": {
+    "_operation": "Operación",
+    "_checksum": "Huella",
+    "_dataset": "Dataset",
+    "_api": "API",
+    "_blueprint": "Blueprint",
+    "_file": "Archivo",
+    "_incomplete": "Algunos detalles no se pudieron leer del servicio de archivos.",
+    "_url": "Endpoint",
+    "_custom_policy": "Política personalizada",
+    "_no_operations": "Sin operaciones definidas.",
+    "_depends_on": "después de",
+    "_waits_healthy": "espera a que esté sano",
+    "_no_steps": "Sin componentes definidos.",
+    "_load_error": "No se pudieron leer los detalles.",
+    "_none": "No hay detalles disponibles."
+  },
   "DOCK": {
     "_close": "Cerrar detalle"
   },
@@ -2661,7 +2678,7 @@
     "_detail_validity": "Vigencia",
     "_detail_spec": "Especificación de producto",
     "_detail_price_plans": "Planes de precio",
-    "_detail_open": "Abrir oferta",
+    "_detail_open": "Editar",
     "_catalogs": "Catálogos",
     "_softwares": "Software",
     "_offers": "Oferta",

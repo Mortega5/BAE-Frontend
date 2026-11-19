@@ -12,7 +12,10 @@
   </div>
   <app-lifecycle-tabs dataCyPrefix="dataset" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
     <app-filtered-paginated-table data-cy="datasetTable" [columns]="columns" [fetchPage]="fetchDatasets"
-      [clickable]="true" (rowClick)="goToUpdate($event.id)" [defaultSort]="defaultSort">
+      [clickable]="true" (rowClick)="dock.toggle($event)" [activeItem]="dock.selected"
+      [maxHeight]="dock.tableMaxHeight" [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>
+
+<app-offer-dock [offer]="dock.selected" [partyId]="partyId" (closed)="dock.close()" (changed)="onOfferChanged()"></app-offer-dock>

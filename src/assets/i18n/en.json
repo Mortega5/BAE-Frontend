@@ -2637,6 +2637,23 @@
     "_copied": "Copied",
     "_error": "Could not copy to the clipboard"
   },
+  "OFFER_KIND_DETAIL": {
+    "_operation": "Operation",
+    "_checksum": "Checksum",
+    "_dataset": "Dataset",
+    "_api": "API",
+    "_blueprint": "Blueprint",
+    "_file": "File",
+    "_incomplete": "Some details could not be read from the file service.",
+    "_url": "Endpoint",
+    "_custom_policy": "Custom policy",
+    "_no_operations": "No operations defined.",
+    "_depends_on": "after",
+    "_waits_healthy": "waits until healthy",
+    "_no_steps": "No components defined.",
+    "_load_error": "Could not read the details.",
+    "_none": "No details available."
+  },
   "DOCK": {
     "_close": "Close details"
   },
@@ -2660,7 +2677,7 @@
     "_detail_validity": "Validity",
     "_detail_spec": "Product specification",
     "_detail_price_plans": "Price plans",
-    "_detail_open": "Open offer",
+    "_detail_open": "Edit",
     "_catalogs": "Catalogues",
     "_softwares": "Software",
     "_offers": "Offer",

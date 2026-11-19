@@ -8,6 +8,7 @@ import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.componen
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
+import { OfferKindDetailComponent } from '../offer-kind-detail/offer-kind-detail.component';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 /** The detail of an offer shown in the bottom dock of the offers list: its own data plus jumps to the
@@ -16,7 +17,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
   selector: 'app-offer-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent],
   templateUrl: './offer-detail.component.html',
 })
 export class OfferDetailComponent {

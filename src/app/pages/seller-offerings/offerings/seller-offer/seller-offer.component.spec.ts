@@ -168,16 +168,6 @@ describe('SellerOfferComponent', () => {
     expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.offers.edit('off-1')]);
   });
 
-  it('goToCreateCustom should navigate to the custom offer route with offer id and party id', () => {
-    component.partyId = 'party-9';
-    component.goToCreateCustom({ id: 'off-2' });
-
-    expect(routerSpy.navigate).toHaveBeenCalledWith(
-      [SellerOfferingsPaths.offers.custom()],
-      { queryParams: { offerId: 'off-2', partyId: 'party-9' } }
-    );
-  });
-
   it('hasLongWord should detect words above threshold', () => {
     expect(component.hasLongWord('short words only', 10)).toBeFalse();
     expect(component.hasLongWord('containsaveryverylongword here', 10)).toBeTrue();

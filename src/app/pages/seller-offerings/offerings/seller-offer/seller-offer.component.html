@@ -18,27 +18,11 @@
   </div>
   <app-lifecycle-tabs dataCyPrefix="offer" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
     <app-filtered-paginated-table data-cy="offers" [columns]="offerColumns" [fetchPage]="fetchOffers"
-      [clickable]="true" (rowClick)="onRowClick($event)" [activeItem]="selectedOffer"
-      [maxHeight]="selectedOffer ? tableMaxHeight : null"
+      [clickable]="true" (rowClick)="dock.toggle($event)" [activeItem]="dock.selected"
+      [maxHeight]="dock.tableMaxHeight"
       [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>
 
-<app-dock [isOpen]="!!selectedOffer" (closed)="closeDetail()">
-  <div dockHeader class="flex min-w-0 items-center gap-3">
-    @if (selectedOffer; as offer) {
-      <h3 class="truncate text-lg font-bold text-content">{{ offer.name }}</h3>
-      <bae-badge variant="status" [status]="statusVariant(offer)" [label]="statusLabel(offer) | translate"></bae-badge>
-      @if (offer.isBundle) {
-      <bae-badge variant="plain" [label]="'OFFERINGS._bundle' | translate"></bae-badge>
-      }
-    }
-  </div>
-
-  <div dockActions>
-    <app-offer-actions [offer]="selectedOffer" (changed)="onOfferChanged()"></app-offer-actions>
-  </div>
-
-  <app-offer-detail [value]="selectedOffer" (createCustom)="goToCreateCustom($event)"></app-offer-detail>
-</app-dock>
+<app-offer-dock [offer]="dock.selected" [partyId]="partyId" (closed)="dock.close()" (changed)="onOfferChanged()"></app-offer-dock>
