@@ -116,9 +116,9 @@
           <div class="col-span-2">
             <div class="flex items-center gap-2 mb-2">
               <label class="block text-sm font-semibold text-content">
-                {{ 'CREATE_OFFER._category' | translate }}<span class="text-danger ml-0.5">*</span>
+                {{ 'CREATE_OFFER._category' | translate }}@if (rootCategoryRequired) {<span class="text-danger ml-0.5">*</span>}
               </label>
-              @if (!selectedRootCategory?.id) {
+              @if (rootCategoryRequired && !selectedRootCategory?.id) {
               <p class="text-xs text-content-muted">{{ 'CREATE_OFFER._mandatory_field' | translate }}</p>
               }
             </div>

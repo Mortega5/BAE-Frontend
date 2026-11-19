@@ -753,6 +753,32 @@ describe('OfferComponent', () => {
 
       afterEach(() => { environment.SYSTEM_CATEGORIES = originalCategories; });
 
+      it('should not ask for a category of the taxonomy when the offer carries the one of its kind', () => {
+        component.dataset = true;
+        component.selectedRootCategory = null;
+
+        expect(component.rootCategoryRequired).toBe(false);
+        expect(component.hasRootCategory).toBe(true);
+      });
+
+      it('should still ask for it on an ordinary offer', () => {
+        component.selectedRootCategory = null;
+
+        expect(component.rootCategoryRequired).toBe(true);
+        expect(component.hasRootCategory).toBe(false);
+        component.selectedRootCategory = { id: 'cat-1' };
+        expect(component.hasRootCategory).toBe(true);
+      });
+
+      it('should still ask for it while the id of the category of its kind is not known', () => {
+        environment.SYSTEM_CATEGORIES = {};
+        component.dataset = true;
+        component.selectedRootCategory = null;
+
+        expect(component.rootCategoryRequired).toBe(true);
+        expect(component.hasRootCategory).toBe(false);
+      });
+
       it('should give the offer it updates the category of what it sells, and no mark', () => {
         fillMinimalForm();
         component.formType = 'update';

@@ -4,7 +4,7 @@ import { metadataChanged } from 'src/app/shared/forms/spec-metadata/spec-metadat
 import { SpecMetadataComponent } from 'src/app/shared/forms/spec-metadata/spec-metadata.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
-import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf, withKindCategory } from 'src/app/models/offer-kind.model';
+import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
 import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
@@ -614,11 +614,17 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.currentStepId = event.stepId!;
   }
 
-  /** An offer must always carry a root category. It isn't a form control (the pick lives in
-   * selectedRootCategory), so the form's own validity can't see it — checked here explicitly
+  /** An offer must carry a category. The one of a dataset, an API or a blueprint is its system category, which it always carries, so its
+   * seller does not have to pick one. While the id of that category is not known (the proxy sends it with /config) it still has to be
+   * picked, or the offer would have none. */
+  get rootCategoryRequired(): boolean {
+    return !systemCategoryIdOf(this.offerKind);
+  }
+
+  /** It isn't a form control (the pick lives in selectedRootCategory), so the form's own validity can't see it — checked here explicitly
    * so update mode, where every step is unlocked, can't submit with it cleared. */
   get hasRootCategory(): boolean {
-    return !!this.selectedRootCategory?.id;
+    return !this.rootCategoryRequired || !!this.selectedRootCategory?.id;
   }
 
   get canSubmit(): boolean {
