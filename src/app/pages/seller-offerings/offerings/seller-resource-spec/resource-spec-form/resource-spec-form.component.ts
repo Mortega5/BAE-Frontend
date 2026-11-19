@@ -10,11 +10,6 @@ import { components } from 'src/app/models/resource-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
-import { DatasetUploadTracker } from '../../seller-datasets/dataset-upload-tracker';
-import { datasetVisibilityHint } from '../../seller-datasets/dataset-visibility';
-import { datasetVisibility } from '../../seller-datasets/dataset-table';
-import { Dataset, datasetFileField, datasetFormat, datasetSize, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { ResourceSpecServiceService, ResourceSpecType } from 'src/app/services/resource-spec-service.service';
@@ -52,13 +47,6 @@ const BASE_TEMPLATE_OPTIONS = [
   // { value: 'SoftwareSupportPackageSpecification', label: 'Software Support Package Specification' },
 ];
 
-/** Not a TMF @type: it only shows the form of a dataset that is a ResourceSpecification with category "dataset" (the ones made before files were services). */
-export const DATASET_TEMPLATE = 'dataset';
-const DATASET_CATEGORY = 'dataset';
-
-const DATASET_REPLACE_FIELDS: FormField[] = [
-  datasetFileField('datasetReplaceFile'),
-];
 
 const GENERAL_FORM_FIELDS_CREATE: FormField[] = [
   { type: 'string', name: 'name', label: 'CREATE_RES_SPEC._name', required: true, maxLength: 100, dataCy: 'resSpecName', placeholder: 'CREATE_RES_SPEC._name_placeholder' },
@@ -89,7 +77,6 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
     ConfirmModalComponent,
     UnsavedChangesModalComponent,
     LoadingSpinnerComponent,
-    DatasetUploadProgressComponent,
   ],
   templateUrl: './resource-spec-form.component.html',
 
@@ -132,32 +119,9 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private generalFieldsKey = '';
   private generalFieldsCache: FormField[] = [];
 
-  /** Datasets are made in the service form, files included: a dataset that is a resource is one made before that, which is only
-   * shown here, with its template fixed, to change its name and description or replace its file. */
   private get templateOptions() {
-    return this.datasetMode ? [...BASE_TEMPLATE_OPTIONS, { value: DATASET_TEMPLATE, label: 'Dataset' }] : BASE_TEMPLATE_OPTIONS;
+    return BASE_TEMPLATE_OPTIONS;
   }
-  get datasetMode(): boolean {
-    return this.isUpdate && this.res?.category === DATASET_CATEGORY;
-  }
-
-  //DATASET mode:
-  readonly datasetReplaceFields = DATASET_REPLACE_FIELDS;
-  replaceForm: FormGroup = buildFormGroup(DATASET_REPLACE_FIELDS);
-  /** The file service's view of the dataset being updated (format, size, checksum...). */
-  dataset?: Dataset;
-  readonly upload: DatasetUploadTracker;
-
-  /** Fixed once the dataset exists: the stored one. */
-  get datasetVisibilityValue(): DatasetVisibility {
-    return this.dataset ? datasetVisibility(this.dataset) : 'private';
-  }
-  get datasetVisibilityHintKey(): string { return datasetVisibilityHint(this.datasetVisibilityValue); }
-  get datasetVisibilityLabelKey(): string { return `DATASETS._visibility_${this.datasetVisibilityValue}`; }
-  get datasetFormatLabel(): string { return this.dataset ? datasetFormat(this.dataset) : '-'; }
-  get datasetSizeLabel(): string { return this.dataset ? datasetSize(this.dataset) : '-'; }
-  get datasetFileName(): string { return this.dataset?.originalName || this.dataset?.filename || '-'; }
-
   get generalValid(): boolean {
     return this.generalForm.valid;
   }
@@ -208,9 +172,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     private router: Router,
     private notificationService: NotificationService,
     private translate: TranslateService,
-    private datasetService: DatasetService,
   ) {
-    this.upload = new DatasetUploadTracker(notificationService);
     // Known before the first render, so an update never shows the create form while loading
     this.mode = this.route.snapshot.data?.['mode'] ?? 'create';
     this.loadingRes = this.isUpdate;
@@ -237,7 +199,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.res = await this.fetchResSpecById(id);
         this.generalForm.get('baseTemplate')!.disable();
         this.populateResInfo();
-        if (this.datasetMode) this.loadDataset(id);
         initFlowbite();
       } catch (error) {
         console.error('Error loading resource spec', error);
@@ -257,18 +218,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   }
 
-  private loadDataset(id: string): void {
-    this.datasetService.get(id).subscribe({
-      next: dataset => this.setDataset(dataset),
-      error: err => {
-        const { key, message } = DatasetService.toError(err);
-        this.notificationService.showError(key, { details: message });
-      },
-    });
-  }
-
   ngOnDestroy(): void {
-    this.upload.cancel();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -300,7 +250,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     const type = (this.res['@baseType'] ? this.res['@type'] : '') as ResourceSpecType;
     this.generalForm.controls['name'].setValue(this.res.name);
     this.generalForm.controls['description'].setValue(this.res.description);
-    this.generalForm.controls['baseTemplate'].setValue(this.datasetMode ? DATASET_TEMPLATE : this.res['@baseType'] ? this.res['@type'] : '');
+    this.generalForm.controls['baseTemplate'].setValue(this.res['@baseType'] ? this.res['@type'] : '');
     this.generalForm.controls['lifecycleStatus'].setValue(this.res.lifecycleStatus);
     this.prodChars = this.res.resourceSpecCharacteristic ?? [];
     this.characteristicItems = this.buildCharacteristicItems();
@@ -348,7 +298,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   hasUnsavedChanges(): boolean {
     if (this.isUpdate) {
-      return this.canReplace || this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty
+      return this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty
       || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
     }
     return this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty
@@ -356,7 +306,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   get canSaveDraft(): boolean {
-    return !this.loading && this.generalValid && !this.datasetMode
+    return !this.loading && this.generalValid
       && (!this.requiresPackageDeployment || !!this.deploymentForm?.valid)
       && (this.templateConfigFields.length === 0 || this.templateConfigForm.valid);
   }
@@ -472,7 +422,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   private prepareData(): void {
-    if (this.datasetMode || !this.generalForm.value.name) return;
+    if (!this.generalForm.value.name) return;
 
     const deploymentChars = this.buildDeploymentCharacteristics();
 
@@ -508,10 +458,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   save(): void {
-    if (this.datasetMode) {
-      this.updateDataset();
-      return;
-    }
     this.prepareData();
     if (this.isUpdate) {
       this.loading = true;
@@ -528,61 +474,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     } else {
       this.showPublishDraftModal = true;
     }
-  }
-
-  /** A newly picked file is uploaded first and the name and description are patched after it: if the file
-   * is refused nothing else is saved. */
-  private updateDataset(): void {
-    if (this.upload.uploading) return;
-    if (this.canReplace) {
-      this.replaceDatasetFile(() => this.patchDataset());
-    } else {
-      this.patchDataset();
-    }
-  }
-
-  /** Only the name and description can be patched: anything else is refused for a dataset. */
-  private patchDataset(): void {
-    this.loading = true;
-    const body = { name: this.generalForm.value.name!.trim(), description: this.generalForm.value.description ?? '' };
-    this.resSpecService.updateResSpec(body as ResourceSpecification_Update, this.res.id)
-      .subscribe({
-        next: () => {
-          this.loading = false;
-          this.notificationService.showSuccess('CREATE_RES_SPEC._update_success');
-          this.leaveAllowed = true;
-          this.goBack(this.res?.lifecycleStatus);
-        },
-        error: e => this.handleError(e),
-      });
-  }
-
-  /** The id and the buyers' access stay, the content is the new one. */
-  private replaceDatasetFile(onReplaced: () => void): void {
-    this.upload.start(this.datasetService.replaceFile(this.res.id, this.replaceForm.value.file.file), dataset => {
-      this.setDataset(dataset);
-      this.notificationService.showSuccess('DATASETS._replace_success');
-      onReplaced();
-    });
-  }
-
-  /** The stored file is shown in the drop zone like an uploaded one: removing it frees the zone for a new file. */
-  private setDataset(dataset: Dataset): void {
-    this.dataset = dataset;
-    this.replaceForm.get('file')!.reset({
-      name: this.datasetFileName,
-      url: '',
-      attachmentType: dataset.mimeType ?? '',
-    });
-  }
-
-  /** Only a newly picked file (it carries the File itself) can be sent: the stored one is just displayed. */
-  get canReplace(): boolean {
-    return !!this.replaceForm.value.file?.file;
-  }
-
-  private handleDatasetError(err: unknown): void {
-    this.upload.fail(err);
   }
 
   saveDraft(): void {
@@ -646,21 +537,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private deleteResource(): void {
     this.loading = true;
-    if (this.datasetMode) {
-      this.datasetService.remove(this.res.id).subscribe({
-        next: () => {
-          this.loading = false;
-          this.notificationService.showSuccess('UPDATE_RES_SPEC._delete_success');
-          this.leaveAllowed = true;
-          this.goBack(this.res?.lifecycleStatus);
-        },
-        error: err => {
-          this.loading = false;
-          this.handleDatasetError(err);
-        },
-      });
-      return;
-    }
     this.resSpecService.deleteResSpec(this.res.id, this.res?.['@type'] as ResourceSpecType).subscribe({
       next: () => {
         this.loading = false;
@@ -695,7 +571,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   get canAdvance(): boolean {
     if (this.currentStepId === 'general') return this.generalValid;
-    if (this.currentStepId === 'dataset') return true;
     if (this.currentStepId === 'packageDeployment') {
       return !this.requiresPackageDeployment || (this.deploymentForm?.valid ?? false);
     }
