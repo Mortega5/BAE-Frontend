@@ -2517,6 +2517,7 @@
     "_preview_placeholder_description": "Add a product overview in step 1 to see it here."
   },
   "UPDATE_OFFER": {
+    "_publish_blocked": "It does not meet the requirements to be published yet (for example, a product image, an organization with a country or a valid compliance credential).",
     "_confirm_update": "Confirm & update",
     "_not_found": "This offer could not be found.",
     "_back": "Back",

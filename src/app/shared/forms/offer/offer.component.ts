@@ -10,7 +10,7 @@ import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offer
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
@@ -108,7 +108,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
   templateUrl: './offer.component.html',
   styleUrl: './offer.component.css'
 })
-export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
+export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfirmable {
 
   @Input() formType: 'create' | 'update' = 'create';
   @Input() offer: any = {};
@@ -484,6 +484,36 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   get isDraft(): boolean {
     return this.formType === 'update' && this.offer?.lifecycleStatus === 'Active';
+  }
+
+  /** With launch validation on, what the proxy says about publishing this draft: `checking` until it answers.
+   * The proxy enforces it anyway (403 on publish); asking first lets the button say so before it is pressed. */
+  launchCheck: 'idle' | 'checking' | 'allowed' | 'blocked' = 'idle';
+
+  /** The publish button is held back while the launch validation has not allowed it. */
+  get publishBlocked(): boolean {
+    return environment.LAUNCH_VALIDATION_ENABLED && this.isDraft && this.launchCheck !== 'allowed';
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['offer']) this.checkLaunch();
+  }
+
+  private async checkLaunch(): Promise<void> {
+    const id = this.offer?.id;
+    if (!environment.LAUNCH_VALIDATION_ENABLED || !id || !this.isDraft) {
+      this.launchCheck = 'idle';
+      return;
+    }
+    this.launchCheck = 'checking';
+    let result: 'allowed' | 'blocked';
+    try {
+      result = (await this.api.checkOfferingLaunch(id)).canBeLaunched ? 'allowed' : 'blocked';
+    } catch {
+      result = 'blocked';
+    }
+    // The offer may have changed while the proxy was answering
+    if (this.offer?.id === id) this.launchCheck = result;
   }
   loadingData: boolean = false;
 

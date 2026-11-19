@@ -30,7 +30,10 @@
       {{ 'UPDATE_OFFER._delete' | translate }}
     </app-button>
     @if (isDraft) {
-    <app-button type="button" size="sm" [disabled]="loading" prefixIcon="rocket-launch"
+    @if (launchCheck === 'blocked') {
+    <span class="self-center text-xs text-content-muted" data-cy="publishBlockedHint">{{ 'UPDATE_OFFER._publish_blocked' | translate }}</span>
+    }
+    <app-button type="button" size="sm" [disabled]="loading || publishBlocked" prefixIcon="rocket-launch"
       (click)="showPublishConfirm = true">
       {{ 'UPDATE_OFFER._publish' | translate }}
     </app-button>

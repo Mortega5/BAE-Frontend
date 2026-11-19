@@ -2518,6 +2518,7 @@
     "_preview_placeholder_description": "Añade una descripción general del producto en el paso 1 para verla aquí."
   },
   "UPDATE_OFFER": {
+    "_publish_blocked": "Todavía no cumple los requisitos para publicarse (por ejemplo, una imagen de producto, una organización con país o una credencial de cumplimiento válida).",
     "_confirm_update": "Confirmar y actualizar",
     "_not_found": "No se pudo encontrar esta oferta.",
     "_back": "Atrás",
