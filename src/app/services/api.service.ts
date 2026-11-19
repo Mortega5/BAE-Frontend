@@ -59,13 +59,14 @@ export function buildApiCharacteristics(definition: ApiDefinition): any[] {
 export function readApiDefinition(spec: any): ApiDefinition {
   const characteristics = spec?.specCharacteristic;
   const url = single(characteristicValue(characteristics, API_CHARACTERISTICS.url));
+  const metadata = metadataOf(characteristics, API_RESERVED_CHARACTERISTICS);
   return {
     name: spec?.name ?? '',
     description: spec?.description,
     version: spec?.version ?? '',
     url: typeof url === 'string' ? url : undefined,
     operations: asList<any>(characteristicValue(characteristics, API_CHARACTERISTICS.operations)).map(storedOperation),
-    metadata: metadataOf(characteristics, API_RESERVED_CHARACTERISTICS),
+    ...(metadata.length ? { metadata } : {}),
   };
 }
 

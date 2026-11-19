@@ -45,7 +45,10 @@ export function fileUrlOf(resource: any): string | null {
 export function soldAccessOf(serviceSpecs: any[], resourceSpecs: any[]): SoldAccess | null {
   for (const service of serviceSpecs ?? []) {
     const url = datasetUrlOf(service);
-    if (url) return { kind: 'dataset', url, operations: [], format: datasetFormatOf(service) };
+    if (url) {
+      const format = datasetFormatOf(service);
+      return { kind: 'dataset', url, operations: [], ...(format ? { format } : {}) };
+    }
   }
   for (const service of serviceSpecs ?? []) {
     if (!isApiSpec(service)) continue;

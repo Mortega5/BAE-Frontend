@@ -16,7 +16,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
-import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
+import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { Dataset, datasetReferenceIds, DatasetReplacement, DatasetService, datasetPolicyUid } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
@@ -926,8 +926,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   /** Back to the list, on the tab of the status of what was changed, when it is known. */
   goBack(status?: string) {
-    const fromDatasets = environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true;
-    this.router.navigate([fromDatasets ? SellerOfferingsPaths.datasets.list() : SellerOfferingsPaths.productSpecs.list()], { queryParams: lifecycleTabParams(status) });
+    this.router.navigate([productSpecPathsOf(this.route.snapshot.data?.['kind']).list()], { queryParams: lifecycleTabParams(status) });
   }
 
   toggleBundleCheck() {

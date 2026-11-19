@@ -1,5 +1,6 @@
 import { API_PRODUCT_MARKER } from 'src/app/models/api-access.model';
 import { OFFER_KIND_API, OFFER_KIND_DATASET, OfferKind, offerKindLabelKey } from 'src/app/models/offer-kind.model';
+import { DATASET_PRODUCT_MARKER } from '../seller-datasets/dataset-policy';
 
 /** What a product spec sells when it is a dataset or an API, told by the mark the proxy writes in a dataset product and
  * the one the portal writes in an API product; null for any other product. It is the same kind an offer of the product
@@ -15,4 +16,15 @@ export function productSpecKind(prodSpec: any): OfferKind | null {
 export function productSpecTypeLabel(prodSpec: any): string {
   const kind = productSpecKind(prodSpec);
   return kind ? offerKindLabelKey(kind) : prodSpec?.['@type'] ?? 'ProductSpecification';
+}
+
+/** The `@type` of the product specs of a blueprint. */
+export const BLUEPRINT_SPEC_TYPE = 'BlueprintProductSpecification';
+
+/** The query that makes the TM Forum answer only the product specs of a kind: the characteristic that marks a dataset or an API product, or the
+ * `@type` of a blueprint. It is what `productSpecKind` reads, told to the server so that the list is paged by it. */
+export function productSpecKindFilter(kind: OfferKind): Record<string, string> {
+  if (kind === OFFER_KIND_API) return { 'productSpecCharacteristic.name': API_PRODUCT_MARKER };
+  if (kind === OFFER_KIND_DATASET) return { 'productSpecCharacteristic.name': DATASET_PRODUCT_MARKER };
+  return { '@type': BLUEPRINT_SPEC_TYPE };
 }

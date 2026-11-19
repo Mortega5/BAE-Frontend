@@ -1,15 +1,22 @@
 <app-card>
   <div appCardHeader class="flex w-full flex-cols items-center md:flex-row justify-between">
     <div>
-      <h2 class="text-2xl font-bold text-content">{{ 'OFFERINGS._prod_spec' | translate }}</h2>
+      <h2 class="text-2xl font-bold text-content">{{ titleKey | translate }}</h2>
       <p class="text-sm text-content-muted mt-1">{{ 'OFFERINGS._manage_offerings_subtitle' | translate }}
       </p>
     </div>
 
+    @if (hasCreateActions) {
+    <app-split-button dataCy="createProdSpec" prefixIcon="plus" [actions]="createActions" (mainClick)="goToCreate()"
+      (actionSelected)="onCreateAction($event)">
+      {{ addKey | translate }}
+    </app-split-button>
+    } @else {
     <app-button dataCy="createProdSpec" (click)="goToCreate()" prefixIcon="plus">
-      <span class="hidden lg:inline">{{ 'OFFERINGS._add_new_prod' | translate }}</span>
-      <span class="inline lg:hidden">{{ 'OFFERINGS._add_new_prod_short' | translate }}</span>
+      <span class="hidden lg:inline">{{ addKey | translate }}</span>
+      <span class="inline lg:hidden">{{ addShortKey | translate }}</span>
     </app-button>
+    }
   </div>
   <app-lifecycle-tabs dataCyPrefix="prodSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
     <app-filtered-paginated-table data-cy="prodSpecTable" [columns]="prodSpecColumns" [fetchPage]="fetchProdSpecs" [clickable]="true" (rowClick)="goToUpdate($event.id)"

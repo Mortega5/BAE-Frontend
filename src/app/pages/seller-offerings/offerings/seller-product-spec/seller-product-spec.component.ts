@@ -5,6 +5,7 @@ import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
+import { OfferKind } from 'src/app/models/offer-kind.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -13,8 +14,10 @@ import { ProductSpecServiceService } from 'src/app/services/product-spec-service
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
-import { SellerOfferingsPaths } from '../../seller-offerings.paths';
-import { productSpecTypeLabel } from './product-spec-type';
+import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
+import { environment } from 'src/environments/environment';
+import { productSpecPathsOf, SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type';
 
 @Component({
   selector: 'seller-product-spec',
@@ -22,6 +25,13 @@ import { productSpecTypeLabel } from './product-spec-type';
   styleUrl: './seller-product-spec.component.css'
 })
 export class SellerProductSpecComponent implements OnInit, OnDestroy {
+
+  /** The kind of product specification of the section (dataset, API, blueprint), or none for all of them. */
+  readonly kind: OfferKind | null;
+  /** What the header says and what the button adds in the section. */
+  readonly titleKey: string;
+  readonly addKey: string;
+  readonly addShortKey: string;
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
@@ -45,6 +55,17 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
   ) {
     this.tabState = new LifecycleTabState(this.router, this.route);
+    this.kind = this.route.snapshot.data['kind'] ?? null;
+    this.titleKey = this.kind ? `WORKSPACE._${this.kind}_specs_title` : 'OFFERINGS._prod_spec';
+    this.addKey = this.kind ? `WORKSPACE._add_${this.kind}_spec` : 'OFFERINGS._add_new_prod';
+    this.addShortKey = this.kind ? `WORKSPACE._add_${this.kind}_spec_short` : 'OFFERINGS._add_new_prod_short';
+
+    this.createActions = this.kind ? [] : [
+      ...(environment.DATASETS_ENABLED ? [{ id: 'dataset', label: 'WORKSPACE._add_dataset_spec', icon: 'database' as const, dataCy: 'newDatasetSpec' }] : []),
+      ...(environment.API_ACCESS_ENABLED ? [{ id: 'api', label: 'WORKSPACE._add_api_spec', icon: 'code' as const, dataCy: 'newApiSpec' }] : []),
+      ...(environment.BLUEPRINTS_ENABLED ? [{ id: 'blueprint', label: 'WORKSPACE._add_blueprint_spec', icon: 'server' as const, dataCy: 'newBlueprintSpec' }] : []),
+    ];
+    this.hasCreateActions = this.createActions.length > 0;
 
     this.prodSpecColumns = [
       {
@@ -53,13 +74,14 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
         sortKey: 'name',
         cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
-      {
+      // In a section of a kind they are all of it
+      ...(this.kind ? [] : [{
         header: 'OFFERINGS._type',
         getValue: (item: any) => productSpecTypeLabel(item),
-        type: 'badge',
+        type: 'badge' as const,
         hideOnMobile: true,
         width: 'w-[230px]'
-      },
+      }]),
       {
         header: 'OFFERINGS._status',
         getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
@@ -102,11 +124,19 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
   }
 
   goToCreate() {
-    this.router.navigate([SellerOfferingsPaths.productSpecs.new()])
+    this.router.navigate([productSpecPathsOf(this.kind).new()])
   }
 
   goToUpdate(prodId: string) {
-    this.router.navigate([SellerOfferingsPaths.productSpecs.edit(prodId)])
+    this.router.navigate([productSpecPathsOf(this.kind).edit(prodId)])
+  }
+
+  /** In the list of all of them, the kinds a spec can be made as: the main button makes a plain one. */
+  readonly createActions: SplitButtonAction[];
+  readonly hasCreateActions: boolean;
+
+  onCreateAction(kind: string) {
+    this.router.navigate([productSpecPathsOf(kind).new()]);
   }
 
   initProdSpecs() {
@@ -139,7 +169,8 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
 
   fetchProdSpecs = (params: PageRequest): Promise<PageResult<any>> => {
     const status = this.tabState.statuses;
-    return this.prodSpecService.getProdSpecByUserPaged(params, this.filter, status, this.partyId, this.isBundle);
+    const filter = this.kind ? { ...this.filter, ...productSpecKindFilter(this.kind) } : this.filter;
+    return this.prodSpecService.getProdSpecByUserPaged(params, filter, status, this.partyId, this.isBundle);
   }
 
   onTypeChange(event: any) {

@@ -40,6 +40,8 @@ export function checkDatasetPolicy(text: string | null | undefined): DatasetPoli
 
 const POLICY_VALUE_TYPE = 'authorizationPolicy';
 const DATASET_VALUE_TYPE = 'dataset';
+/** The name of the characteristic that marks the product of a dataset. */
+export const DATASET_PRODUCT_MARKER = DATASET_VALUE_TYPE;
 /** Where the files of the file service are read from; the proxy checks the policies that name them (see its fileGuards). */
 const FILE_PATH_PREFIX = '/private/';
 /** What tells in the uid of its policy a dataset served by the seller, which has no file id. */

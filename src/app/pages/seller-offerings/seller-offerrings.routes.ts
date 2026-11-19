@@ -23,6 +23,17 @@ import { SellerOfferingsPaths } from './seller-offerings.paths';
 
 const { segments } = SellerOfferingsPaths;
 
+/** The product specifications of a kind: the same list, form and edit as all of them, with the kind in `data` (the list is filtered by it and
+ * the form is opened with its template, not changeable). */
+const productSpecKindRoutes = (segment: string, kind: 'dataset' | 'api' | 'blueprint'): Routes[number] => ({
+  path: segment,
+  children: [
+    { path: '', component: SellerProductSpecComponent, data: { kind } },
+    { path: segments.new, component: CreateProductSpecComponent, data: { kind }, canDeactivate: [unsavedChangesGuard] },
+    { path: segments.id, component: UpdateProductSpecComponent, data: { kind }, canDeactivate: [unsavedChangesGuard] },
+  ],
+});
+
 export const sellerOfferingsRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: segments.offers },
   {
@@ -89,6 +100,9 @@ export const sellerOfferingsRoutes: Routes = [
       { path: segments.id, component: UpdateProductSpecComponent, canDeactivate: [unsavedChangesGuard] },
     ],
   },
+  productSpecKindRoutes(segments.datasetSpecs, 'dataset'),
+  productSpecKindRoutes(segments.apiSpecs, 'api'),
+  productSpecKindRoutes(segments.blueprintSpecs, 'blueprint'),
   {
     path: segments.serviceSpecs,
     children: [

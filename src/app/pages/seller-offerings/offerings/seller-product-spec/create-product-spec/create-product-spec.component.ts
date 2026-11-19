@@ -14,7 +14,8 @@ import { HELM_DEPLOYMENT_CHARACTERISTICS } from 'src/app/models/helm-deployment-
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
-import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
+import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
+import { ApiService, buildApiProductCharacteristics, readApiDefinition } from 'src/app/services/api.service';
 import { Dataset, datasetReference, DatasetService } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
@@ -50,7 +51,7 @@ import { buildDatasetColumns, datasetVisibility, pageOfDatasets } from '../../se
 import { buildDatasetProductCharacteristics, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from '../../seller-datasets/dataset-policy';
 import { DatasetUploadFormComponent } from '../../seller-datasets/dataset-upload-form/dataset-upload-form.component';
 import { ResourceSpecFormComponent } from '../../seller-resource-spec/resource-spec-form/resource-spec-form.component';
-import { ServiceSpecFormComponent } from '../../seller-service-spec/service-spec-form/service-spec-form.component';
+import { API_TEMPLATE, ServiceSpecFormComponent } from '../../seller-service-spec/service-spec-form/service-spec-form.component';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from '../blueprint-product-form/blueprint-product-form.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
@@ -64,7 +65,7 @@ type BundledProductSpecification = components["schemas"]["BundledProductSpecific
 type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
 type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'dataspace' | 'resource' | 'service' |
-  'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets';
+  'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis';
 
 const BASE_TEMPLATE_OPTIONS = [
   { value: '', label: 'None' },
@@ -268,6 +269,16 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   /** The proxy's message when it refuses the policy (422), shown next to the editor */
   policyServerError = '';
   showUploadDatasetModal = false;
+  //APIS (API mode): a product sells exactly one API; its policy is the one its operations give.
+  selectedApi: any | null = null;
+  readonly apiColumns: TableColumn[] = [
+    { header: 'OFFERINGS._name', getValue: (item: any) => item.name ?? '-', cellClass: (item: any) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
+    { header: 'API_ACCESS._version', getValue: (item: any) => item.version ?? '-', width: 'w-[120px]', hideOnMobile: true },
+    {
+      header: 'OFFERINGS._status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), type: 'status-badge', width: 'w-[140px]',
+      getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
+    },
+  ];
   @ViewChild('datasetsTable') private datasetsTable?: PaginatedTableComponent<Dataset>;
   readonly datasetColumns = buildDatasetColumns();
   @ViewChild('resourceSpecsTable') private resourceSpecsTable?: PaginatedTableComponent;
@@ -363,6 +374,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   private readonly baseTemplateOptions = [
     ...BASE_TEMPLATE_OPTIONS.filter(option => option.value !== BLUEPRINT_TEMPLATE || environment.BLUEPRINTS_ENABLED),
     ...(environment.DATASETS_ENABLED ? [{ value: DATASET_TEMPLATE, label: 'Dataset' }] : []),
+    ...(environment.API_ACCESS_ENABLED ? [{ value: API_TEMPLATE, label: 'API' }] : []),
   ];
 
   generalFormFields: FormField[] = [
@@ -398,6 +410,9 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (this.currentStepId === 'datasets') {
       return !!this.selectedDataset && !this.policyError;
     }
+    if (this.currentStepId === 'apis') {
+      return !!this.selectedApi;
+    }
 
     if (this.currentStepId === 'orchestrationPlan') {
       return this.blueprintConfig?.valid ?? false;
@@ -414,13 +429,33 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).error : undefined;
   }
 
-  /** Opened from the datasets section: the product is always a dataset, so there is no template to choose. */
-  get datasetOnly(): boolean {
-    return environment.DATASETS_ENABLED && this.route?.snapshot?.data?.['dataset'] === true;
+  /** The kind of the section the form is opened from (route `data.kind`), when it is one of a kind. */
+  get sectionKind(): string | null {
+    return this.route?.snapshot?.data?.['kind'] ?? null;
+  }
+
+  /** The template a section of a kind opens the form with: it is the one the spec is made from, so there is nothing to choose. */
+  get lockedTemplate(): string {
+    switch (this.sectionKind) {
+      case 'dataset': return DATASET_TEMPLATE;
+      case 'api': return API_TEMPLATE;
+      case 'blueprint': return BLUEPRINT_TEMPLATE;
+      default: return '';
+    }
   }
 
   get datasetMode(): boolean {
     return environment.DATASETS_ENABLED && this.templateName === DATASET_TEMPLATE;
+  }
+
+  /** A product that sells an API the seller has: chosen as the template, it picks the API and carries the policy that grants it. */
+  get apiMode(): boolean {
+    return environment.API_ACCESS_ENABLED && this.templateName === API_TEMPLATE;
+  }
+
+  /** A product that sells a dataset or an API: what it sells is picked, so it has no resources, services, configuration or bundle of its own. */
+  get kindMode(): boolean {
+    return this.datasetMode || this.apiMode;
   }
 
   get templateName(): string {
@@ -440,6 +475,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     private translate: TranslateService,
     private notificationService: NotificationService,
     private datasetService: DatasetService,
+    private apiService: ApiService,
     @Optional() private route?: ActivatedRoute,
   ) {
     this.eventMessage.messages$
@@ -452,8 +488,8 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   ngOnInit() {
-    if (this.datasetOnly) {
-      this.generalForm.patchValue({ baseTemplate: DATASET_TEMPLATE });
+    if (this.lockedTemplate) {
+      this.generalForm.patchValue({ baseTemplate: this.lockedTemplate });
       this.generalFormFields = this.generalFormFields.filter(field => field.name !== 'baseTemplate');
     }
     this.complianceForm.get('selfAttestation')!.valueChanges
@@ -698,7 +734,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       this.cancelled.emit();
       return;
     }
-    this.router.navigate([this.datasetOnly ? SellerOfferingsPaths.datasets.list() : SellerOfferingsPaths.productSpecs.list()], { queryParams: lifecycleTabParams(status) });
+    this.router.navigate([productSpecPathsOf(this.sectionKind).list()], { queryParams: lifecycleTabParams(status) });
   }
 
   toggleBundleCheck() {
@@ -907,6 +943,13 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   fetchDatasets = async (params: PageRequest): Promise<PageResult<Dataset>> =>
     pageOfDatasets((await this.datasetService.listAll()).filter(dataset => datasetVisibility(dataset) !== 'public'), params);
 
+  /** The APIs of the seller that are not retired: a product can sell a draft one, as it can be a draft itself. */
+  fetchApis = (params: PageRequest): Promise<PageResult<any>> => this.apiService.list(params, this.partyId, ['Active', 'Launched']);
+
+  onApiChange(api: any | null): void {
+    this.selectedApi = api;
+  }
+
   onDatasetChange(dataset: Dataset | null): void {
     this.selectDataset(dataset);
     this.publicDatasetSkipped = false;
@@ -986,7 +1029,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     console.log('--- set product data')
     console.log(this.prodChars)
     // A dataset product has no configurable characteristics: only compliance ones and the datasets one.
-    const editedChars = this.datasetMode ? [] : this.prodChars;
+    const editedChars = this.kindMode ? [] : this.prodChars;
     for (let i = 0; i < editedChars.length; i++) {
       const index = this.finishChars.findIndex(item => item.name === editedChars[i].name);
       if (index == -1) {
@@ -1059,10 +1102,10 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         brand: this.generalForm.value.brand,
         productNumber: this.generalForm.value.number != null ? this.generalForm.value.number : '',
         lifecycleStatus: "Active",
-        isBundle: !this.datasetMode && this.bundleChecked,
-        bundledProductSpecification: this.datasetMode ? [] : this.prodSpecsBundle,
+        isBundle: !this.kindMode && this.bundleChecked,
+        bundledProductSpecification: this.kindMode ? [] : this.prodSpecsBundle,
         productSpecCharacteristic: this.finishChars,
-        productSpecificationRelationship: this.datasetMode ? [] : rels,
+        productSpecificationRelationship: this.kindMode ? [] : rels,
         attachment: this.buildAttachments(),
         relatedParty: [
           {
@@ -1074,10 +1117,12 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         ],
         ...(this.datasetMode && this.selectedDataset
           ? datasetReference(this.selectedDataset)
-          : {
-            resourceSpecification: this.datasetMode ? [] : this.selectedResourceSpecs.map(res => ({ id: res.id, href: res.href })),
-            serviceSpecification: this.datasetMode ? [] : this.selectedServiceSpecs.map(res => ({ id: res.id, href: res.href })),
-          })
+          : this.apiMode && this.selectedApi
+            ? { resourceSpecification: [], serviceSpecification: [{ id: this.selectedApi.id, href: this.selectedApi.href ?? this.selectedApi.id, name: this.selectedApi.name }] }
+            : {
+              resourceSpecification: this.kindMode ? [] : this.selectedResourceSpecs.map(res => ({ id: res.id, href: res.href })),
+              serviceSpecification: this.kindMode ? [] : this.selectedServiceSpecs.map(res => ({ id: res.id, href: res.href })),
+            })
       }
       if (this.datasetMode) {
         // The product is marked as a dataset one and carries the policy that grants the dataset: the portal's for a private dataset,
@@ -1089,6 +1134,14 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
             ...buildDatasetProductCharacteristics(this.selectedDataset, policy),
           ];
         }
+      } else if (this.apiMode) {
+        // The product is marked as the one of the API and carries the policy its operations give
+        if (this.selectedApi) {
+          this.productSpecToCreate.productSpecCharacteristic = [
+            ...this.finishChars,
+            ...buildApiProductCharacteristics(this.selectedApi.id, readApiDefinition(this.selectedApi)),
+          ];
+        }
       } else if (this.blueprintConfig) {
         this.productSpecToCreate['@type'] = 'BlueprintProductSpecification';
         this.productSpecToCreate['@schemaLocation'] = environment.BLUEPRINT_SCHEMA;
@@ -1098,7 +1151,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         }
       }
     }
-    if (!this.datasetMode && this.generalForm.value.dspCompatible) {
+    if (!this.kindMode && this.generalForm.value.dspCompatible) {
       this.productSpecToCreate!.productSpecCharacteristic = this.productSpecToCreate?.productSpecCharacteristic || [];
       (this.productSpecToCreate! as any).externalId = uuidv4();
       this.productSpecToCreate!['@schemaLocation'] = environment.DSP_SCHEMA;

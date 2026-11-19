@@ -562,18 +562,18 @@ describe('CreateProductSpecComponent', () => {
 
     afterEach(() => { environment.DATASETS_ENABLED = originalFlag; });
 
-    it('opened from the datasets section, is a dataset without a template to choose and goes back to the datasets list', () => {
-      (component as any).route = { snapshot: { data: { dataset: true } } };
+    it('opened from the dataset specs section, is a dataset without a template to choose and goes back to its list', () => {
+      (component as any).route = { snapshot: { data: { kind: 'dataset' } } };
       component.generalForm.patchValue({ baseTemplate: '' });
       component.ngOnInit();
 
-      expect(component.datasetOnly).toBeTrue();
+      expect(component.lockedTemplate).toBe('dataset');
       expect(component.datasetMode).toBeTrue();
       expect(component.generalFormFields.map(f => f.name)).not.toContain('baseTemplate');
 
       component.embedded = false;
       component.goBack();
-      expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.datasets.list()], { queryParams: undefined });
+      expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.datasetSpecs.list()], { queryParams: undefined });
     });
 
     it('is only active when the flag is on and the dataset template is chosen', () => {
@@ -707,6 +707,72 @@ describe('CreateProductSpecComponent', () => {
       await flush();
 
       expect(component.policyServerError).toBe('bad policy');
+    });
+  });
+
+  describe('API mode', () => {
+    let originalFlag: boolean;
+    const api = {
+      id: 'urn:ngsi-ld:service-specification:9', name: 'Weather', version: '1.0', lifecycleStatus: 'Launched',
+      specCharacteristic: [
+        { name: 'apiUrl', valueType: 'string', characteristicValueSpecification: [{ isDefault: true, value: 'https://api.example.org/v1' }] },
+        { name: 'apiOperations', valueType: 'object', characteristicValueSpecification: [{ isDefault: true, value: [{ id: 'list', action: 'read', path: '/items' }] }] },
+      ],
+    } as any;
+
+    beforeEach(() => {
+      originalFlag = environment.API_ACCESS_ENABLED;
+      environment.API_ACCESS_ENABLED = true;
+      // The templates on offer are read when the component is made
+      fixture = TestBed.createComponent(CreateProductSpecComponent);
+      component = fixture.componentInstance;
+      component.ngOnInit();
+      component.partyId = 'org-1';
+    });
+
+    afterEach(() => { environment.API_ACCESS_ENABLED = originalFlag; });
+
+    it('opened from the API specs section, is an API without a template to choose and goes back to its list', () => {
+      (component as any).route = { snapshot: { data: { kind: 'api' } } };
+      component.ngOnInit();
+
+      expect(component.lockedTemplate).toBe('api');
+      expect(component.apiMode).toBeTrue();
+      expect(component.generalFormFields.map(f => f.name)).not.toContain('baseTemplate');
+
+      component.embedded = false;
+      component.goBack();
+      expect(routerSpy.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.apiSpecs.list()], { queryParams: undefined });
+    });
+
+    it('offers the API template only when the flag is on', () => {
+      const options = (component.generalFormFields.find(f => f.name === 'baseTemplate') as any).options;
+      expect(options.map((o: any) => o.value)).toContain('api');
+      environment.API_ACCESS_ENABLED = false;
+      expect(component.apiMode).toBeFalse();
+    });
+
+    it('needs an API to go past its step', () => {
+      component.generalForm.patchValue({ baseTemplate: 'api' });
+      component.currentStepId = 'apis' as any;
+      expect(component.canAdvance).toBeFalse();
+      component.onApiChange(api);
+      expect(component.canAdvance).toBeTrue();
+    });
+
+    it('builds a product spec with the one API, its mark and the policy of its operations', () => {
+      component.generalForm.patchValue({ name: 'Weather data', version: '1.0', baseTemplate: 'api' });
+      component.prodChars = [{ name: 'ignored' } as any];
+      component.onApiChange(api);
+      component.showFinish();
+
+      const spec = component.productSpecToCreate as any;
+      expect(spec.isBundle).toBeFalse();
+      expect(spec.resourceSpecification).toEqual([]);
+      expect(spec.serviceSpecification).toEqual([{ id: api.id, href: api.id, name: 'Weather' }]);
+      const names = spec.productSpecCharacteristic.map((c: any) => c.name);
+      expect(names).toContain('apiAccess');
+      expect(names).not.toContain('ignored');
     });
   });
 });

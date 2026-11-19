@@ -17,6 +17,9 @@ const segments = {
   apis: 'apis',
   blueprints: 'blueprints',
   productSpecs: 'productSpecs',
+  datasetSpecs: 'datasetSpecs',
+  apiSpecs: 'apiSpecs',
+  blueprintSpecs: 'blueprintSpecs',
   serviceSpecs: 'serviceSpecs',
   resourceSpecs: 'resourceSpecs',
   usageSpecs: 'usageSpecs',
@@ -49,7 +52,20 @@ export const SellerOfferingsPaths = {
   apis: group(segments.apis),
   blueprints: group(segments.blueprints),
   productSpecs: group(segments.productSpecs),
+  datasetSpecs: group(segments.datasetSpecs),
+  apiSpecs: group(segments.apiSpecs),
+  blueprintSpecs: group(segments.blueprintSpecs),
   serviceSpecs: group(segments.serviceSpecs),
   resourceSpecs: group(segments.resourceSpecs),
   usageSpecs: group(segments.usageSpecs),
 } as const;
+
+/** The paths of the product specifications of a kind (dataset, API, blueprint), or of all of them when it has none. */
+export function productSpecPathsOf(kind?: string | null) {
+  switch (kind) {
+    case 'dataset': return SellerOfferingsPaths.datasetSpecs;
+    case 'api': return SellerOfferingsPaths.apiSpecs;
+    case 'blueprint': return SellerOfferingsPaths.blueprintSpecs;
+    default: return SellerOfferingsPaths.productSpecs;
+  }
+}

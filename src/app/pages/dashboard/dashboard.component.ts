@@ -132,6 +132,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (isSeller) {
       sections.push(
         {
+          // The product specifications, divided like the offers: all of them, and the ones of each kind
+          label: 'WORKSPACE._specs',
+          items: [
+            { label: 'WORKSPACE._all_specs', routerLink: SellerOfferingsPaths.productSpecs.list(), icon: 'layer-group' as IconName, dataCy: 'prdSpecSection' },
+            ...(environment.DATASETS_ENABLED
+              ? [{ label: 'WORKSPACE._datasets', routerLink: SellerOfferingsPaths.datasetSpecs.list(), icon: 'database' as IconName, dataCy: 'datasetSpecSection' }]
+              : []),
+            ...(environment.API_ACCESS_ENABLED
+              ? [{ label: 'WORKSPACE._apis', routerLink: SellerOfferingsPaths.apiSpecs.list(), icon: 'code' as IconName, dataCy: 'apiSpecSection' }]
+              : []),
+            ...(environment.BLUEPRINTS_ENABLED
+              ? [{ label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprintSpecs.list(), icon: 'server' as IconName, dataCy: 'blueprintSpecSection' }]
+              : []),
+          ],
+        },
+        {
           label: 'WORKSPACE._product_specs',
           defaultCollapsed: true,
           items: [
@@ -143,7 +159,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
                 dataCy: 'catalogSection',
               }]
               : []),
-            { label: 'WORKSPACE._product_spec', routerLink: SellerOfferingsPaths.productSpecs.list(), icon: 'layer-group' as IconName, dataCy: 'prdSpecSection' },
             { label: 'WORKSPACE._service_spec', routerLink: SellerOfferingsPaths.serviceSpecs.list(), icon: 'plug-circle-plus' as IconName, dataCy: 'servSpecSection' },
             { label: 'WORKSPACE._resource_spec', routerLink: SellerOfferingsPaths.resourceSpecs.list(), icon: 'server' as IconName, dataCy: 'resSpecSection' },
             { label: 'USAGE_SPECS._usage_spec', routerLink: SellerOfferingsPaths.usageSpecs.list(), icon: 'chart-line' as IconName, dataCy: 'usageSpecSection' },

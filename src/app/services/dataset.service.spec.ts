@@ -73,7 +73,7 @@ describe('DatasetService', () => {
       const body = servSpecs.postServSpec.calls.mostRecent().args[0];
       expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['fileId', 'filename', 'visibility', 'datasetFormat', 'fileUrl']);
       expect(body.specCharacteristic[0].characteristicValueSpecification[0].value).toBe('f-1');
-      expect(body.specCharacteristic[3].characteristicValueSpecification[0].value).toBe('CSV');
+      expect(body.specCharacteristic[3].characteristicValueSpecification[0].value).toBe('text/csv');
       expect(events[events.length - 1].body).toEqual(jasmine.objectContaining({ fileId: 'f-1', checksum: 'sha256:x', size: 12, mimeType: 'text/csv', url: stored.url, format: 'text/csv' }));
     });
 

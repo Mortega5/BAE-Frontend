@@ -24,7 +24,7 @@
         </div>
         <app-dynamic-form class="block" [fields]="generalFormFields" [formGroup]="generalForm" [columns]="2" />
 
-        @if (dspEnable && !datasetMode) {
+        @if (dspEnable && !kindMode) {
         <label
           class="flex items-start gap-3 p-4 rounded-lg border border-line cursor-pointer">
           <input data-cy="prodSpecDspCompatible" type="checkbox" [formControl]="generalForm.controls.dspCompatible"
@@ -182,7 +182,26 @@
     </ng-template>
     }
 
-    @if (BUNDLE_ENABLED && !datasetMode) {
+    @if (apiMode) {
+    <ng-template stepperStep="{{ 'SPEC_STEPS._apis' | translate }}" stepId="apis">
+      <div class="flex flex-col gap-5">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_desc' | translate }}</p>
+        </div>
+        <div class="w-full">
+          <app-paginated-table data-cy="tableApis" [columns]="apiColumns" [fetchPage]="fetchApis" [selectable]="true"
+            [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
+          </app-paginated-table>
+          @if (!selectedApi) {
+          <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' | translate }}</p>
+          }
+        </div>
+      </div>
+    </ng-template>
+    }
+
+    @if (BUNDLE_ENABLED && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._bundle' | translate }}" stepId="bundle">
       <div class="flex flex-col gap-5">
         <div>
@@ -218,7 +237,7 @@
     </ng-template>
     }
 
-    @if (DATA_SPACE_ENABLED && !showDspConfigStep && !datasetMode) {
+    @if (DATA_SPACE_ENABLED && !showDspConfigStep && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._dataspace_configuration' | translate }}" stepId="dataspace">
       <div class="flex flex-col gap-5">
         <div>
@@ -234,7 +253,7 @@
     </ng-template>
     }
 
-    @if (showDspConfigStep && !datasetMode) {
+    @if (showDspConfigStep && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._dsp_config' | translate }}" stepId="dsp_config">
       <div class="m-4 flex flex-col gap-5">
         <div>
@@ -271,7 +290,7 @@
     </ng-template>
     }
 
-    @if (!datasetMode) {
+    @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._resource_specifications' | translate }}" stepId="resource">
       <div class="flex flex-col gap-5">
         <div>
