@@ -7,6 +7,8 @@ import {EventMessageService} from "src/app/services/event-message.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { initFlowbite } from 'flowbite';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
+import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StepChangedEvent } from 'src/app/shared/stepper/stepper.component';
@@ -64,6 +66,11 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     return this.category?.lifecycleStatus === 'Active';
   }
 
+  /** A system category (Dataset, API, Blueprint) belongs to the platform: the proxy refuses to delete, retire, rename or move it, so only
+   * its description can change. */
+  get isSystem(): boolean {
+    return isSystemCategoryId(this.category?.id);
+  }
   /** Deleting a category retires it, so a retired one has nothing left to delete. */
   get isRetired(): boolean {
     return this.category?.lifecycleStatus === 'Retired';
@@ -76,7 +83,8 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
     private api: ApiServiceService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private translate: TranslateService
   ) {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
@@ -132,10 +140,16 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
 
   populateCatInfo(){
     //GENERAL INFORMATION
+    const system = this.isSystem;
     this.generalForm.patchValue({
-      name: this.category.name,
+      // The suffix is only shown: a system category's name is never sent (see buildCategoryToUpdate)
+      name: system ? `${this.category.name} ${this.translate.instant('UPDATE_CATEGORIES._system_suffix')}` : this.category.name,
       description: this.category.description,
     });
+    if (system) {
+      this.generalForm.get('name')?.disable();
+      this.checkDisableParent = true;
+    }
     if(this.category.isRoot==false){
       this.isParent=false;
       this.parentSelectionCheck=true;
@@ -267,6 +281,11 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
   }
 
   private buildCategoryToUpdate(){
+    if (this.isSystem) {
+      // Its name and place are fixed: the proxy answers 403 to a request that carries them
+      this.categoryToUpdate = { description: this.generalForm.value.description ?? '' } as Category_Update;
+      return;
+    }
     if(this.generalForm.value.name!=null){
       this.categoryToUpdate={
         name: this.generalForm.value.name,

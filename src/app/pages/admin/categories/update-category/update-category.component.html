@@ -9,6 +9,8 @@
 
   @if (notFound) {
   <app-not-found-state message="UPDATE_CATEGORIES._not_found" (back)="goBack()" />
+  } @else if (loadingCategory || !category) {
+  <app-loading-spinner containerClass="w-full h-full flex justify-center align-middle py-12" />
   } @else {
   <div class="flex items-center justify-between mb-6 gap-3">
     <div class="flex items-center gap-3 min-w-0">
@@ -20,7 +22,7 @@
     </div>
     @if (!notFound) {
     <div class="flex items-center gap-3 shrink-0">
-      @if (!isRetired) {
+      @if (!isRetired && !isSystem) {
       <app-button type="button" variant="danger" size="sm" [disabled]="saving" (click)="showDeleteConfirm = true">
         {{ 'UPDATE_CATEGORIES._delete' | translate }}
       </app-button>
@@ -45,8 +47,13 @@
           <p class="text-sm text-content-muted mt-2">{{ 'UPDATE_CATEGORIES._general_info' | translate }}</p>
         </div>
 
+        @if (isSystem) {
+        <p data-cy="adminSystemCategoryNotice" class="text-sm text-content-muted">{{ 'UPDATE_CATEGORIES._system_notice' | translate }}</p>
+        }
+
         <app-dynamic-form class="block" [fields]="generalFormFields" [formGroup]="generalForm" />
 
+        @if (!isSystem) {
         <div class="flex flex-col gap-4">
           <div>
             <label class="font-bold text-sm text-content block mb-2">{{ 'UPDATE_CATEGORIES._choose_parent' | translate }}</label>
@@ -114,6 +121,7 @@
           }
           }
         </div>
+        }
 
         <app-confirm-modal [visible]="showDeleteConfirm" [title]="'UPDATE_CATEGORIES._delete_confirm_title'"
           message="UPDATE_CATEGORIES._delete_confirm_message" confirmLabel="UPDATE_CATEGORIES._delete"
@@ -136,7 +144,7 @@
 
         <div>
           <label class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._name' | translate }}</label>
-          <p class="mt-1 text-content text-wrap break-all">{{categoryToUpdate?.name}}</p>
+          <p class="mt-1 text-content text-wrap break-all">{{ isSystem ? category.name + ' ' + ('UPDATE_CATEGORIES._system_suffix' | translate) : categoryToUpdate?.name }}</p>
         </div>
 
         <div>

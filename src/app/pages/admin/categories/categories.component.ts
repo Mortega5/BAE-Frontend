@@ -1,5 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -43,7 +45,7 @@ export class CategoriesComponent implements OnDestroy {
   categoryColumns: TableColumn<CategoryRow>[] = [
     {
       header: 'ADMIN._name',
-      getValue: (cat) => cat.name,
+      getValue: (cat) => isSystemCategoryId(cat.id) ? `${cat.name} ${this.translate.instant('UPDATE_CATEGORIES._system_suffix')}` : cat.name,
       cellClass: (cat) => this.hasLongWord(cat.name, 20) ? 'break-all' : 'break-words',
     },
     {
@@ -81,6 +83,7 @@ export class CategoriesComponent implements OnDestroy {
     private api: ApiServiceService,
     private auth: AuthGuard,
     private eventMessage: EventMessageService,
+    private translate: TranslateService,
   ) {
     this.canManage = canManageCategories(this.auth);
     this.eventMessage.messages$

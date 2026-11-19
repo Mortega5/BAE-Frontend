@@ -2939,6 +2939,8 @@
     "_create_error": "Se produjo un error al crear la categoría."
   },
   "UPDATE_CATEGORIES": {
+    "_system_suffix": "(protegida)",
+    "_system_notice": "Esta es una categoría protegida: no se puede borrar, renombrar ni mover, y solo se puede cambiar su descripción.",
     "_not_found": "No se pudo encontrar esta categoría.",
     "_categories": "Categorías",
     "_add_new_cat": "Añadir nueva categoría",

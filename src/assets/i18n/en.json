@@ -2938,6 +2938,8 @@
     "_create_error": "There was an error while creating the category."
   },
   "UPDATE_CATEGORIES": {
+    "_system_suffix": "(protected)",
+    "_system_notice": "This is a protected category: it cannot be deleted, renamed or moved, and only its description can be changed.",
     "_not_found": "This category could not be found.",
     "_categories": "Categories",
     "_add_new_cat": "Add new category",
