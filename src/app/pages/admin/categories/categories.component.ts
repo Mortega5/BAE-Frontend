@@ -2,7 +2,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
-import { Subject } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -45,7 +45,7 @@ export class CategoriesComponent implements OnDestroy {
   categoryColumns: TableColumn<CategoryRow>[] = [
     {
       header: 'ADMIN._name',
-      getValue: (cat) => isSystemCategoryId(cat.id) ? `${cat.name} ${this.translate.instant('UPDATE_CATEGORIES._system_suffix')}` : cat.name,
+      getValue: (cat) => isSystemCategoryId(cat.id) ? `${cat.name} ${this.systemSuffix}` : cat.name,
       cellClass: (cat) => this.hasLongWord(cat.name, 20) ? 'break-all' : 'break-words',
     },
     {
@@ -72,6 +72,8 @@ export class CategoriesComponent implements OnDestroy {
 
   /** The whole tree, flattened depth-first. Loaded once: the status filter and paging only slice it. */
   private allRows?: Promise<CategoryRow[]>;
+  /** The tag after the name of a protected category. It is read once the translations are loaded: `instant` gives the key before that. */
+  private systemSuffix = '';
 
   /** Organization sessions only get a read-only list: the backend rejects their category writes. */
   canManage: boolean;
@@ -112,6 +114,7 @@ export class CategoriesComponent implements OnDestroy {
    * still shows (with its parent named) under a parent whose own status is filtered out.
    */
   fetchCategories = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<CategoryRow>> => {
+    this.systemSuffix = await firstValueFrom(this.translate.get('UPDATE_CATEGORIES._system_suffix'));
     this.allRows ??= this.loadAllRows();
     let rows: CategoryRow[];
     try {

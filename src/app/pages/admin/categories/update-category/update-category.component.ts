@@ -9,7 +9,7 @@ import { initFlowbite } from 'flowbite';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
-import { Subject } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StepChangedEvent } from 'src/app/shared/stepper/stepper.component';
 import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
@@ -68,6 +68,8 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
 
   /** A system category (Dataset, API, Blueprint) belongs to the platform: the proxy refuses to delete, retire, rename or move it, so only
    * its description can change. */
+  /** The tag after the name of a protected category */
+  systemSuffix = '';
   get isSystem(): boolean {
     return isSystemCategoryId(this.category?.id);
   }
@@ -111,6 +113,8 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     this.loadingCategory = true;
     try {
       this.category = await this.api.getCategoryById(id);
+      // `instant` gives the key before the translations are loaded, so the tag is waited for
+      this.systemSuffix = await firstValueFrom(this.translate.get('UPDATE_CATEGORIES._system_suffix'));
       this.populateCatInfo();
       void this.getCategories();
     } catch (error) {
@@ -143,7 +147,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     const system = this.isSystem;
     this.generalForm.patchValue({
       // The suffix is only shown: a system category's name is never sent (see buildCategoryToUpdate)
-      name: system ? `${this.category.name} ${this.translate.instant('UPDATE_CATEGORIES._system_suffix')}` : this.category.name,
+      name: system ? `${this.category.name} ${this.systemSuffix}` : this.category.name,
       description: this.category.description,
     });
     if (system) {
