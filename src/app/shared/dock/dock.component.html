@@ -1,0 +1,25 @@
+@if (mounted()) {
+<!-- Keeps the page content from ending underneath the fixed panel. -->
+<div aria-hidden="true" class="app-dock-spacer" [style.height.px]="shown() ? panelHeight() : 0"></div>
+
+<section #panel class="app-dock" role="region" [class.app-dock-shown]="shown()"
+  [style.height.px]="height" [style.left]="leftStyle" [style.width]="widthStyle">
+  <div class="flex h-full min-h-0 flex-col px-4" [class.container]="span === 'page'" [class.mx-auto]="span === 'page'">
+    <div class="app-dock-bar flex items-center justify-between gap-4 py-3">
+      <div class="min-w-0 flex-1">
+        <ng-content select="[dockHeader]"></ng-content>
+      </div>
+      <div class="flex shrink-0 items-center gap-1">
+        <ng-content select="[dockActions]"></ng-content>
+        <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" dataCy="closeDock"
+          (click)="closed.emit()">
+          <span class="sr-only">{{ 'DOCK._close' | translate }}</span>
+        </app-button>
+      </div>
+    </div>
+    <div class="app-dock-body min-h-0 flex-1 pt-6 pb-6">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</section>
+}

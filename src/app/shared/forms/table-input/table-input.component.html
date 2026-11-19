@@ -1,4 +1,6 @@
-<div class="overflow-x-auto overflow-y-hidden rounded-lg border table-input-container" [class.opacity-80]="isReadonly"
+<div class="overflow-x-auto rounded-lg border table-input-container" [class.overflow-y-hidden]="!maxHeight"
+  [class.overflow-y-auto]="!!maxHeight" [class.table-input-scrollable]="!!maxHeight" [style.max-height]="maxHeight"
+  [class.opacity-80]="isReadonly"
   [class.cursor-not-allowed]="isReadonly">
   <table class="w-full table-fixed text-sm text-left table-input-text">
     <thead class="text-xs font-semibold uppercase tracking-wider table-input-header">
@@ -38,7 +40,7 @@
         [class.cursor-pointer]="!isReadonly && isRowSelectable(item) && (selectable || clickable)"
         [class.opacity-50]="!isRowSelectable(item)" [class.cursor-not-allowed]="!isRowSelectable(item)" [ngClass]="{
           'table-input-row-hoverable': !isReadonly && isRowSelectable(item) && (selectable || clickable),
-          'table-input-row-selected': isSelected(item)
+          'table-input-row-selected': isSelected(item) || isActive(item)
         }" (click)="onRowClick(item, $event)">
         @if (selectable) {
         <td class="px-4 py-3 w-[20px]">
@@ -99,6 +101,13 @@
           } @else if (col.type === 'link') {
           @if (getLinkHref(col, item); as href) {
           <a [href]="href" target="_blank" rel="noopener noreferrer" class="table-input-link font-medium hover:underline"
+            (click)="$event.stopPropagation()">{{ getCellValue(col, item) | translate }}</a>
+          } @else {
+          {{ getCellValue(col, item) | translate }}
+          }
+          } @else if (col.type === 'router-link') {
+          @if (col.getRouterLink(item); as path) {
+          <a [routerLink]="path" class="table-input-link font-medium hover:underline"
             (click)="$event.stopPropagation()">{{ getCellValue(col, item) | translate }}</a>
           } @else {
           {{ getCellValue(col, item) | translate }}

@@ -2632,7 +2632,36 @@
     "_publish_error": "¡Se produjo un error al publicar la oferta!",
     "_wrong_org_notice": "Esta oferta pertenece a otra organización — volviendo a la lista."
   },
+  "COPY_BUTTON": {
+    "_copy": "Copiar ID",
+    "_copied_notification": "Copiado al portapapeles",
+    "_copied": "Copiado",
+    "_error": "No se pudo copiar al portapapeles"
+  },
+  "DOCK": {
+    "_close": "Cerrar detalle"
+  },
   "OFFERINGS": {
+    "_more_actions": "Más acciones",
+    "_validity_active": "Vigente",
+    "_validity_upcoming": "Empieza el {{date}}",
+    "_validity_expired": "Caducada",
+    "_detail_resources": "Recursos enlazados",
+    "_detail_open_spec": "Abrir especificación",
+    "_detail_service_specs": "Especificaciones de servicio",
+    "_detail_resource_specs": "Especificaciones de recurso",
+    "_detail_bundled": "Ofertas del bundle",
+    "_detail_no_price_plans": "Sin planes de precio.",
+    "_detail_type": "Tipo",
+    "_detail_marketplace": "Ver en el marketplace",
+    "_detail_description": "Descripción",
+    "_detail_no_description": "Esta oferta no tiene descripción.",
+    "_detail_categories": "Categorías",
+    "_detail_version": "Versión",
+    "_detail_validity": "Vigencia",
+    "_detail_spec": "Especificación de producto",
+    "_detail_price_plans": "Planes de precio",
+    "_detail_open": "Abrir oferta",
     "_catalogs": "Catálogos",
     "_softwares": "Software",
     "_offers": "Oferta",

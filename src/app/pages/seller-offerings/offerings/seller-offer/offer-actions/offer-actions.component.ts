@@ -1,0 +1,134 @@
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowUpRightFromSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
+import { offerKindOf, OFFER_KIND_API, OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
+import { NotificationService } from 'src/app/services/notification.service';
+import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
+import { ApiServiceService } from 'src/app/services/product-service.service';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
+import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
+import { environment } from 'src/environments/environment';
+
+/** What can be done to the offer open in the dock of the offers list: publish it (a draft), see it in the marketplace (once
+ * published) and delete it, the last two behind an overflow menu so that deleting is not one stray click away. Meant for the actions slot of the dock header, so it is always in view. */
+@Component({
+  selector: 'app-offer-actions',
+  standalone: true,
+  imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+  templateUrl: './offer-actions.component.html',
+})
+export class OfferActionsComponent implements OnChanges {
+  @Input() offer: any;
+  /** The offer was published or deleted from here: the list has to reload and the dock to close. */
+  @Output() changed = new EventEmitter<'published' | 'deleted'>();
+
+  acting = false;
+  showPublishConfirm = false;
+  showDeleteConfirm = false;
+  menuOpen = false;
+  /** With launch validation on, what the proxy says about publishing this draft; the button waits for `allowed`. */
+  launchCheck: 'idle' | 'checking' | 'allowed' | 'blocked' = 'idle';
+  protected readonly faTrash = faTrash;
+  protected readonly faMarketplace = faArrowUpRightFromSquare;
+
+  constructor(
+    private api: ApiServiceService,
+    private lifecycle: OfferLifecycleService,
+    private notifications: NotificationService,
+    private host: ElementRef<HTMLElement>,
+  ) { }
+
+  get isDraft(): boolean {
+    return this.offer?.lifecycleStatus === 'Active';
+  }
+
+  get isPublished(): boolean {
+    return this.offer?.lifecycleStatus === 'Launched';
+  }
+
+  get canPublish(): boolean {
+    return !this.acting && (!environment.LAUNCH_VALIDATION_ENABLED || this.launchCheck === 'allowed');
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['offer']) return;
+    this.menuOpen = false;
+    this.showPublishConfirm = false;
+    this.showDeleteConfirm = false;
+    this.checkLaunch();
+  }
+
+  private async checkLaunch(): Promise<void> {
+    const id = this.offer?.id;
+    if (!environment.LAUNCH_VALIDATION_ENABLED || !id || !this.isDraft) {
+      this.launchCheck = 'idle';
+      return;
+    }
+    this.launchCheck = 'checking';
+    const allowed = await this.lifecycle.canBeLaunched(id);
+    // The open offer may have changed while the proxy was answering
+    if (this.offer?.id === id) this.launchCheck = allowed ? 'allowed' : 'blocked';
+  }
+
+  toggleMenu(event: Event) {
+    event.stopPropagation();
+    this.menuOpen = !this.menuOpen;
+  }
+
+  askDelete() {
+    this.menuOpen = false;
+    this.showDeleteConfirm = true;
+  }
+
+  /** A click anywhere else closes the menu. */
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: Event) {
+    if (this.menuOpen && !this.host.nativeElement.contains(event.target as Node)) this.menuOpen = false;
+  }
+
+  async onPublishResolved(confirmed: boolean) {
+    this.showPublishConfirm = false;
+    if (!confirmed || !this.offer) return;
+    this.acting = true;
+    try {
+      // A dataset or an API publishes what it sells too, which needs its product specification
+      const kind = offerKindOf(this.offer);
+      const specId = this.offer.productSpecification?.id;
+      const spec = (kind === OFFER_KIND_DATASET || kind === OFFER_KIND_API) && specId
+        ? await this.api.getProductSpecification(specId) : undefined;
+      await this.lifecycle.publish(this.offer, spec);
+      this.notifications.showSuccess('UPDATE_OFFER._publish_success');
+      this.changed.emit('published');
+    } catch (error: any) {
+      console.error('There was an error while publishing the offer!', error);
+      this.notifications.showError('UPDATE_OFFER._publish_error', { details: this.errorDetail(error) });
+    } finally {
+      this.acting = false;
+    }
+  }
+
+  async onDeleteResolved(confirmed: boolean) {
+    this.showDeleteConfirm = false;
+    if (!confirmed || !this.offer) return;
+    this.acting = true;
+    try {
+      await this.lifecycle.delete(this.offer.id);
+      this.notifications.showSuccess('UPDATE_OFFER._delete_success');
+      this.changed.emit('deleted');
+    } catch (error: any) {
+      console.error('There was an error while deleting the offer!', error);
+      this.notifications.showError('UPDATE_OFFER._delete_error', { details: this.errorDetail(error) });
+    } finally {
+      this.acting = false;
+    }
+  }
+
+  /** The raw backend detail the toast offers under "view details". */
+  private errorDetail(error: any): string | undefined {
+    return error?.error?.error || error?.error?.message || error?.message || undefined;
+  }
+}

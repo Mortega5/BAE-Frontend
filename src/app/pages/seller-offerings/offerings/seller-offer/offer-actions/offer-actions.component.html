@@ -1,0 +1,47 @@
+@if (offer) {
+<div class="flex items-center gap-1">
+  @if (isDraft) {
+  <!-- The title sits on the wrapper: a disabled button shows none. -->
+  <span [attr.title]="launchCheck === 'blocked' ? ('UPDATE_OFFER._publish_blocked' | translate) : null">
+    <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishOfferAction"
+      [disabled]="!canPublish" (click)="showPublishConfirm = true">
+      {{ 'UPDATE_OFFER._publish' | translate }}
+    </app-button>
+  </span>
+  }
+
+  @if (isDraft || isPublished) {
+  <div class="relative">
+    <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="offerActionsMenu"
+      [disabled]="acting" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
+      [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
+    @if (menuOpen) {
+    <app-dropdown-panel class="absolute right-0 top-full z-50 mt-2 w-44" role="menu">
+      @if (isPublished) {
+      <a role="menuitem" data-cy="viewInMarketplaceAction" [routerLink]="['/search', offer.id]" target="_blank" rel="noopener" (click)="menuOpen = false"
+        class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
+        <fa-icon [icon]="faMarketplace" aria-hidden="true"></fa-icon>
+        <span>{{ 'OFFERINGS._detail_marketplace' | translate }}</span>
+      </a>
+      <div role="separator" class="my-1 border-t border-line"></div>
+      }
+      <button type="button" role="menuitem" data-cy="deleteOfferAction"
+        class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
+        <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+        <span>{{ 'UPDATE_OFFER._delete' | translate }}</span>
+      </button>
+    </app-dropdown-panel>
+    }
+  </div>
+  }
+</div>
+
+<app-confirm-modal [visible]="showDeleteConfirm" [title]="'UPDATE_OFFER._delete_confirm_title'"
+  message="UPDATE_OFFER._delete_confirm_message" confirmLabel="UPDATE_OFFER._delete" cancelLabel="CONFIRM_MODAL._cancel"
+  confirmVariant="danger" (resolved)="onDeleteResolved($event)" (closed)="showDeleteConfirm = false" />
+
+<app-confirm-modal [visible]="showPublishConfirm" [title]="'UPDATE_OFFER._publish_confirm_title'"
+  message="UPDATE_OFFER._publish_confirm_message" confirmLabel="UPDATE_OFFER._publish"
+  cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="primary" (resolved)="onPublishResolved($event)"
+  (closed)="showPublishConfirm = false" />
+}

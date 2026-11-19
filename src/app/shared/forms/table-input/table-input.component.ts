@@ -4,6 +4,7 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown } from '@fortawesome/pro-solid-svg-icons';
+import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { TableColumn, TableColumnAction, TableSort } from 'src/app/models/table-column.model';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
@@ -13,7 +14,7 @@ const DEFAULT_DATE_FORMAT = 'EEEE, dd/MM/yy, HH:mm';
 @Component({
   selector: 'app-table-input',
   standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent, BadgeComponent],
+  imports: [CommonModule, TranslateModule, FaIconComponent, BadgeComponent, RouterLink],
   templateUrl: './table-input.component.html',
   styleUrl: './table-input.component.css',
   providers: [
@@ -35,6 +36,10 @@ export class TableInputComponent implements ControlValueAccessor {
   /** When provided, rows for which this returns false are disabled (no toggle, no row click). */
   @Input() isSelectable?: (item: any) => boolean;
   @Input() sort?: TableSort;
+  /** Row to highlight as the one being inspected (e.g. open in a detail panel). Matched by identity or `id`. */
+  @Input() activeItem?: any;
+  /** CSS max-height of the table: past it the rows scroll inside it, under a header that stays put. Unset, the table is as tall as its rows. */
+  @Input() maxHeight?: string | null;
   /** Shown inside the selection column's header cell, e.g. by app-paginated-table to
    * surface how many rows are selected across pages. Hidden entirely when falsy/0. */
   @Input() selectedCount = 0;
@@ -82,6 +87,12 @@ export class TableInputComponent implements ControlValueAccessor {
 
   isSelected(item: any): boolean {
     return this.selected.some(s => s === item || (s?.id != null && s.id === item?.id));
+  }
+
+  /** The row whose detail is open elsewhere on the page (highlighted like a selection, without a checkbox). */
+  isActive(item: any): boolean {
+    const active = this.activeItem;
+    return !!active && (active === item || (active.id != null && active.id === item?.id));
   }
 
   isRowSelectable(item: any): boolean {

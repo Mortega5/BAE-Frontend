@@ -30,6 +30,10 @@ export class FilteredPaginatedTableComponent<T = any> implements OnInit {
   @Input() selected: any;
   @Input() isSelectable?: (item: T) => boolean;
   @Input() defaultSort?: TableSort;
+  /** Row highlighted as the one open in a detail panel. */
+  @Input() activeItem?: any;
+  /** CSS max-height of the table; its rows scroll inside past it. */
+  @Input() maxHeight?: string | null;
   /** Translation key shown when a page comes back empty (forwarded to app-paginated-table). */
   @Input() emptyMessage?: string;
   @Output() selectedChange = new EventEmitter<any>();

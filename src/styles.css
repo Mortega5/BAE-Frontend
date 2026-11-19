@@ -259,6 +259,11 @@ body {
   --card-selected-border: rgb(var(--theme-primary-100));
   --card-hover-border: rgb(var(--theme-primary-100));
 
+  /* app-dock — bottom detail panel; surface follows the card, the shadow throws upward. */
+  --dock-bg: var(--card-bg);
+  --dock-border: var(--card-border);
+  --dock-shadow: 0 -8px 24px rgb(0 0 0 / 10%);
+
   /* app-dropdown-panel — the floating menu/popover surface reuses --card-bg/--card-border
      (it's visually just a small elevated card); this is its only extra token, for the
      hover state on its items. */
@@ -432,6 +437,7 @@ body.theme-bae {
   --card-selected-bg: rgb(var(--theme-primary-100) / 20%);
   --card-selected-border: rgb(var(--theme-primary-50));
   --card-hover-border: rgb(var(--theme-primary-50));
+  --dock-shadow: 0 -8px 24px rgb(0 0 0 / 40%);
 
   --dropdown-item-hover-bg: rgb(55 65 81);
   /* gray-700 */

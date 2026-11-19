@@ -1,0 +1,105 @@
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject, signal } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { ButtonComponent } from '../button/button.component';
+
+/** Slide-out duration, kept in sync with the transition in the scss. */
+const SLIDE_MS = 250;
+
+/** Panel docked to the bottom of the viewport. Generic shell: the consumer puts whatever goes inside
+ * (an item detail, a log, a form...). By default it is as wide as the area the component is placed in
+ * (the page content, not the side nav, like the AWS console's bottom panel); `span="page"` makes it
+ * the full width of the page instead (the "selected item" bar of
+ * marketplace listings). It slides up when `isOpen` turns true and stays pinned
+ * to the bottom while the page scrolls. Unlike app-drawer it has no backdrop, so
+ * the list above stays usable: the consumer just swaps the content when another
+ * row is picked.
+ *
+ * Content slots: `[dockHeader]` (title area, left of the buttons) and the default
+ * slot (scrollable body). While open it renders an in-flow spacer as tall as the
+ * panel so the last rows of the page are never hidden behind it. */
+@Component({
+  selector: 'app-dock',
+  standalone: true,
+  imports: [TranslateModule, ButtonComponent],
+  templateUrl: './dock.component.html',
+  styleUrl: './dock.component.scss',
+})
+export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
+  @Input() isOpen = false;
+  /** `content`: the width of the area where the component is placed. `page`: the whole viewport width. */
+  @Input() span: 'content' | 'page' = 'content';
+  /** Panel height in px. Fixed, so every detail opens at the same height whatever its content; content that does not fit scrolls inside the body. */
+  @Input() height = 420;
+  /** Emits when the user asks to close it (close button or Escape). */
+  @Output() closed = new EventEmitter<void>();
+
+  protected readonly mounted = signal(false);
+  protected readonly shown = signal(false);
+  /** Height of the panel, which fits its content; the spacer in the page copies it. */
+  protected readonly panelHeight = signal(0);
+
+  /** Horizontal extent of the area the dock lives in (the page content, not the whole viewport). */
+  protected readonly left = signal(0);
+  protected readonly width = signal(0);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private resizeObserver?: ResizeObserver;
+  private panelObserver?: ResizeObserver;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['isOpen']) return;
+    clearTimeout(this.timer);
+    if (this.isOpen) {
+      this.mounted.set(true);
+      // Next frame, so the panel is first painted off-screen and then slides in.
+      this.timer = setTimeout(() => this.shown.set(true), 20);
+    } else {
+      this.shown.set(false);
+      this.timer = setTimeout(() => { this.mounted.set(false); }, SLIDE_MS);
+    }
+  }
+
+  @ViewChild('panel') protected set panelRef(panel: ElementRef<HTMLElement> | undefined) {
+    this.panelObserver?.disconnect();
+    if (panel && typeof ResizeObserver !== 'undefined') {
+      this.panelObserver = new ResizeObserver(() => this.panelHeight.set(panel.nativeElement.offsetHeight));
+      this.panelObserver.observe(panel.nativeElement);
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.measure();
+    // The host spans the page content, so its box follows the side nav opening/collapsing.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.measure());
+      this.resizeObserver.observe(this.host.nativeElement);
+    }
+  }
+
+  @HostListener('window:resize')
+  protected measure(): void {
+    const rect = this.host.nativeElement.getBoundingClientRect();
+    this.left.set(rect.left);
+    this.width.set(rect.width);
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+    this.panelObserver?.disconnect();
+    clearTimeout(this.timer);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.isOpen) this.closed.emit();
+  }
+
+  protected get leftStyle(): string {
+    return this.span === 'page' ? '0' : `${this.left()}px`;
+  }
+
+  protected get widthStyle(): string {
+    return this.span === 'page' ? '100%' : `${this.width()}px`;
+  }
+}

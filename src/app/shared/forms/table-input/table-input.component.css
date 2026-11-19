@@ -75,3 +75,11 @@
 .table-input-empty-text {
   color: var(--table-empty-text);
 }
+
+/* With a max height the rows scroll inside the table, so its header has to stay in view (and opaque). */
+.table-input-scrollable .table-input-header th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--table-header-bg);
+}

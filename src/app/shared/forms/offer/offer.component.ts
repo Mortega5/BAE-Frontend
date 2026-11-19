@@ -8,8 +8,6 @@ import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DA
 import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
-import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
-import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -26,6 +24,7 @@ import { Dataset, DATASET_FORMAT_FIELD, datasetSourceFieldWithExisting, DatasetS
 import { DATASET_SOLD_VISIBILITY_FIELD } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-visibility';
 import { DATASET_FILE_FIELD, DatasetFileFormatComponent, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
+import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
 import { productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -567,9 +566,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     private notificationService: NotificationService,
     private datasetService: DatasetService,
     private prodSpecService: ProductSpecServiceService,
-    private resSpecService: ResourceSpecServiceService,
-    private servSpecService: ServiceSpecServiceService,
     private apiAccess: ApiService,
+    private offerLifecycle: OfferLifecycleService,
     private translate: TranslateService) {
 
     this.productOfferForm = this.fb.group({
@@ -1857,24 +1855,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * file, a service specification for an address) and the product specification that points at it. Resolves false, after
    * telling the seller, when one fails. */
   private async publishSoldSpecs(prodSpec: any): Promise<boolean> {
-    if (!prodSpec) return true;
-    const launched = { lifecycleStatus: 'Launched' };
     try {
-      // Only what is not launched yet: the proxy makes the resource of a dataset file already launched and refuses to change its status
-      await Promise.all([
-        ...(prodSpec.resourceSpecification ?? []).map(async (ref: any) => {
-          const spec = await this.resSpecService.getResSpecById(ref.id);
-          if (spec?.lifecycleStatus !== 'Launched') await lastValueFrom(this.resSpecService.updateResSpec(launched, ref.id));
-        }),
-        ...(prodSpec.serviceSpecification ?? []).map(async (ref: any) => {
-          const spec = await this.servSpecService.getServSpecById(ref.id);
-          if (spec?.lifecycleStatus !== 'Launched') await lastValueFrom(this.servSpecService.updateServSpec(launched, ref.id));
-        }),
-      ]);
-      if (prodSpec.lifecycleStatus !== 'Launched') {
-        await lastValueFrom(this.prodSpecService.updateProdSpec(launched, prodSpec.id));
-        prodSpec.lifecycleStatus = 'Launched';
-      }
+      await this.offerLifecycle.publishSoldSpecs(prodSpec);
       return true;
     } catch (error: any) {
       console.error('There was an error while publishing the dataset!', error);

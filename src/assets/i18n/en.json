@@ -2631,7 +2631,36 @@
     "_publish_error": "There was an error while publishing the offer!",
     "_wrong_org_notice": "This offer belongs to a different organization — returning to the list."
   },
+  "COPY_BUTTON": {
+    "_copy": "Copy ID",
+    "_copied_notification": "Copied to the clipboard",
+    "_copied": "Copied",
+    "_error": "Could not copy to the clipboard"
+  },
+  "DOCK": {
+    "_close": "Close details"
+  },
   "OFFERINGS": {
+    "_more_actions": "More actions",
+    "_validity_active": "In force",
+    "_validity_upcoming": "Starts on {{date}}",
+    "_validity_expired": "Expired",
+    "_detail_resources": "Linked resources",
+    "_detail_open_spec": "Open specification",
+    "_detail_service_specs": "Service specifications",
+    "_detail_resource_specs": "Resource specifications",
+    "_detail_bundled": "Bundled offers",
+    "_detail_no_price_plans": "No price plans.",
+    "_detail_type": "Type",
+    "_detail_marketplace": "View in marketplace",
+    "_detail_description": "Description",
+    "_detail_no_description": "This offer has no description.",
+    "_detail_categories": "Categories",
+    "_detail_version": "Version",
+    "_detail_validity": "Validity",
+    "_detail_spec": "Product specification",
+    "_detail_price_plans": "Price plans",
+    "_detail_open": "Open offer",
     "_catalogs": "Catalogues",
     "_softwares": "Software",
     "_offers": "Offer",

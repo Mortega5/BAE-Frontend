@@ -44,7 +44,7 @@ import {
   faUsers,
   faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
-import { faAnglesLeft, faAnglesRight, faArrowDown, faArrowRight, faBars, faBullhorn, faCartShopping, faCheck, faCommentDots, faCopy, faChevronDown, faChevronLeft, faChevronRight, faDisplayChartUp, faDownload, faEdit, faLayerGroup, faPaperPlane, faPersonArrowDownToLine, faPersonArrowUpFromLine, faPlus, faRocketLaunch, faRotate, faSave, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
+import { faAnglesLeft, faAnglesRight, faArrowDown, faArrowRight, faBars, faBullhorn, faCartShopping, faCheck, faCommentDots, faCopy, faChevronDown, faChevronLeft, faChevronRight, faChevronUp, faDisplayChartUp, faDownload, faEdit, faEllipsisVertical, faLayerGroup, faPaperPlane, faPersonArrowDownToLine, faPersonArrowUpFromLine, faPlus, faRocketLaunch, faRotate, faSave, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
 
 export interface PopularIcon {
   name: string;
@@ -142,6 +142,7 @@ const BUTTON_ICONS: Partial<Record<IconName, IconDefinition>> = {
   [faPlus.iconName]: faPlus,
   [faTrash.iconName]: faTrash,
   [faEdit.iconName]: faEdit,
+  [faEllipsisVertical.iconName]: faEllipsisVertical,
   [faLayerGroup.iconName]: faLayerGroup,
   [faBars.iconName]: faBars,
   [faBox.iconName]: faBox,
@@ -154,6 +155,7 @@ const BUTTON_ICONS: Partial<Record<IconName, IconDefinition>> = {
   [faChevronDown.iconName]: faChevronDown,
   [faChevronLeft.iconName]: faChevronLeft,
   [faChevronRight.iconName]: faChevronRight,
+  [faChevronUp.iconName]: faChevronUp,
   [faAnglesLeft.iconName]: faAnglesLeft,
   [faAnglesRight.iconName]: faAnglesRight,
   [faDownload.iconName]: faDownload,

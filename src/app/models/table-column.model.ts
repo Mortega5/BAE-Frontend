@@ -87,10 +87,18 @@ export interface LinkTableColumn<T = any> extends BaseTableColumn<T> {
   getHref: (item: T) => string | null | undefined;
 }
 
+/** Text that navigates inside the app (Angular router) when `getRouterLink` returns a path, and
+ * renders as plain text otherwise. Clicking it does not trigger the row click / selection. */
+export interface RouterLinkTableColumn<T = any> extends BaseTableColumn<T> {
+  type: 'router-link';
+  getValue: (item: T) => string | null | undefined;
+  getRouterLink: (item: T) => string | null | undefined;
+}
+
 export interface ImageTableColumn<T = any> extends BaseTableColumn<T> {
   type: 'image';
   getValue: (item: T) => string | null | undefined;
   alt?: string;
 }
 
-export type TableColumn<T = any> = TextTableColumn<T> | BadgeTableColumn<T> | StatusBadgeTableColumn<T> | IconButtonTableColumn<T> | DateTableColumn<T> | ActionsTableColumn<T> | IconTableColumn<T> | LinkTableColumn<T> | ImageTableColumn<T>;
+export type TableColumn<T = any> = TextTableColumn<T> | BadgeTableColumn<T> | StatusBadgeTableColumn<T> | IconButtonTableColumn<T> | DateTableColumn<T> | ActionsTableColumn<T> | IconTableColumn<T> | LinkTableColumn<T> | RouterLinkTableColumn<T> | ImageTableColumn<T>;

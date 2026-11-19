@@ -1,0 +1,156 @@
+@if (offer) {
+<div class="grid gap-8 md:grid-cols-3">
+  <div class="md:col-span-2 flex flex-col gap-5">
+    <section>
+      <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">
+        {{ 'OFFERINGS._detail_description' | translate }}
+      </h4>
+      @if (offer.description) {
+      <p class="whitespace-pre-line text-sm text-content-secondary">{{ offer.description }}</p>
+      } @else {
+      <p class="text-sm italic text-content-muted">{{ 'OFFERINGS._detail_no_description' | translate }}</p>
+      }
+    </section>
+
+    <section>
+      <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">
+        {{ 'OFFERINGS._detail_resources' | translate }}
+      </h4>
+      <dl class="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 text-sm">
+        <dt class="text-content-muted">{{ 'OFFERINGS._detail_spec' | translate }}</dt>
+        <dd>
+          @if (specPath) {
+          <span class="inline-flex items-center gap-1.5">
+          <app-copy-button [value]="offer.productSpecification.id"></app-copy-button>
+          <a [routerLink]="specPath" class="font-medium text-primary-100 hover:underline dark:text-primary-50">
+            {{ spec?.name ?? ('OFFERINGS._detail_open_spec' | translate) }}
+          </a>
+          </span>
+          } @else { - }
+        </dd>
+
+        @if (spec?.serviceSpecification?.length) {
+        <dt class="text-content-muted">{{ 'OFFERINGS._detail_service_specs' | translate }}</dt>
+        <dd class="flex flex-wrap gap-x-3 gap-y-1">
+          @for (s of spec.serviceSpecification; track $index) {
+          <span class="inline-flex items-center gap-1.5">
+          <app-copy-button [value]="s.id"></app-copy-button>
+          <a [routerLink]="serviceSpecPath(s.id)"
+            class="font-medium text-primary-100 hover:underline dark:text-primary-50">{{ s.name ?? s.id }}</a>
+          </span>
+          }
+        </dd>
+        }
+
+        @if (spec?.resourceSpecification?.length) {
+        <dt class="text-content-muted">{{ 'OFFERINGS._detail_resource_specs' | translate }}</dt>
+        <dd class="flex flex-wrap gap-x-3 gap-y-1">
+          @for (r of spec.resourceSpecification; track $index) {
+          <span class="inline-flex items-center gap-1.5">
+          <app-copy-button [value]="r.id"></app-copy-button>
+          <a [routerLink]="resourceSpecPath(r.id)"
+            class="font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+          </span>
+          }
+        </dd>
+        }
+
+        @if (offer.bundledProductOffering?.length) {
+        <dt class="text-content-muted">{{ 'OFFERINGS._detail_bundled' | translate }}</dt>
+        <dd class="flex flex-wrap gap-x-3 gap-y-1">
+          @for (b of offer.bundledProductOffering; track $index) {
+          <span class="inline-flex items-center gap-1.5">
+          <app-copy-button [value]="b.id"></app-copy-button>
+          <a [routerLink]="editPath(b.id)"
+            class="font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
+          </span>
+          }
+        </dd>
+        }
+
+        @if (offer.category?.length) {
+        <dt class="text-content-muted">{{ 'OFFERINGS._detail_categories' | translate }}</dt>
+        <dd class="flex flex-wrap gap-2">
+          @for (cat of offer.category; track $index) {
+          <a [routerLink]="['/search']" [queryParams]="{ category: cat.id }" class="no-underline">
+            <bae-badge variant="plain" [label]="cat.name"></bae-badge>
+          </a>
+          }
+        </dd>
+        }
+      </dl>
+    </section>
+
+    <section>
+      <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">
+        {{ 'OFFERINGS._detail_price_plans' | translate }}
+      </h4>
+      @if (loading) {
+      <app-loading-spinner containerClass="flex items-center gap-2 py-2" label="" />
+      } @else if (prices.length) {
+      <ul class="flex flex-col gap-1 text-sm">
+        @for (plan of prices; track $index) {
+        <li class="flex gap-3">
+          <span class="font-medium text-content">{{ plan.name }}</span>
+          <span class="text-content-secondary">{{ priceLabel(plan) }}</span>
+        </li>
+        }
+      </ul>
+      } @else {
+      <p class="text-sm italic text-content-muted">{{ 'OFFERINGS._detail_no_price_plans' | translate }}</p>
+      }
+    </section>
+  </div>
+
+  <aside class="flex flex-col gap-5">
+    <dl class="grid content-start grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      @if (kindLabelKey) {
+      <dt class="text-content-muted">{{ 'OFFERINGS._detail_type' | translate }}</dt>
+      <dd class="text-content">{{ kindLabelKey | translate }}</dd>
+      }
+
+      <dt class="text-content-muted">{{ 'OFFERINGS._detail_version' | translate }}</dt>
+      <dd class="text-content">{{ offer.version ?? '-' }}</dd>
+
+      <dt class="text-content-muted">{{ 'OFFERINGS._last_update' | translate }}</dt>
+      <dd class="text-content">{{ offer.lastUpdate ? (offer.lastUpdate | date: 'dd/MM/yy, HH:mm') : '-' }}</dd>
+
+      <dt class="text-content-muted">{{ 'OFFERINGS._detail_validity' | translate }}</dt>
+      <dd class="flex flex-col items-start gap-1 text-content">
+        @if (offer.validFor?.startDateTime) {
+        <span>
+          {{ offer.validFor.startDateTime | date: 'dd/MM/yy' }}
+          @if (offer.validFor.endDateTime) { – {{ offer.validFor.endDateTime | date: 'dd/MM/yy' }} }
+        </span>
+        } @else { - }
+        @if (validity; as v) {
+        <bae-badge variant="status" [status]="v.status" [label]="v.label | translate: v.params"></bae-badge>
+        }
+      </dd>
+
+      @for (term of offer.productOfferingTerm; track $index) {
+      <dt class="text-content-muted">{{ term.name }}</dt>
+      <dd class="text-content">{{ term.description || '-' }}</dd>
+      }
+
+      <dt class="text-content-muted">ID</dt>
+      <dd class="flex min-w-0 items-center gap-1.5 text-xs text-content-secondary">
+        <app-copy-button [value]="offer.id"></app-copy-button>
+        <span class="truncate" [attr.title]="offer.id">{{ offer.id }}</span>
+      </dd>
+    </dl>
+
+    <div class="flex flex-wrap gap-2">
+      <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [routerLink]="editPath(offer.id)">
+        {{ 'OFFERINGS._detail_open' | translate }}
+      </app-button>
+      @if (isCustomizable) {
+      <app-button variant="neutral" size="sm" prefixIcon="plus" (click)="createCustom.emit(offer)">
+        {{ 'OFFERINGS._create_custom_offer' | translate }}
+      </app-button>
+      }
+    </div>
+  </aside>
+</div>
+
+}

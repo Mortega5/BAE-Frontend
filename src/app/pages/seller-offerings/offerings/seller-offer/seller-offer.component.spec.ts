@@ -8,7 +8,6 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
-import { PriceServiceService } from 'src/app/services/price-service.service';
 
 import { SellerOfferComponent } from './seller-offer.component';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
@@ -20,14 +19,12 @@ describe('SellerOfferComponent', () => {
   let apiSpy: jasmine.SpyObj<ApiServiceService>;
   let localStorageSpy: jasmine.SpyObj<LocalStorageService>;
   let routerSpy: jasmine.SpyObj<Router>;
-  let priceServiceSpy: jasmine.SpyObj<PriceServiceService>;
   let eventMessageSpy: jasmine.SpyObj<EventMessageService>;
 
   beforeEach(async () => {
     messages$ = new Subject<any>();
     apiSpy = jasmine.createSpyObj<ApiServiceService>('ApiServiceService', ['getProductOfferByOwnerPaged']);
     localStorageSpy = jasmine.createSpyObj<LocalStorageService>('LocalStorageService', ['getObject']);
-    priceServiceSpy = jasmine.createSpyObj<PriceServiceService>('PriceServiceService', ['isCustomOffering']);
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
     eventMessageSpy = jasmine.createSpyObj<EventMessageService>(
       'EventMessageService',
@@ -35,7 +32,6 @@ describe('SellerOfferComponent', () => {
       { messages$: messages$.asObservable() }
     );
 
-    priceServiceSpy.isCustomOffering.and.resolveTo(false);
     localStorageSpy.getObject.and.returnValue({
       id: 'user-1',
       logged_as: 'user-1',
@@ -53,7 +49,6 @@ describe('SellerOfferComponent', () => {
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
-        { provide: PriceServiceService, useValue: priceServiceSpy },
       ]
     })
     .overrideComponent(SellerOfferComponent, {
@@ -125,14 +120,13 @@ describe('SellerOfferComponent', () => {
     expect(refreshSpy).toHaveBeenCalledWith(true);
   });
 
-  it('fetchOffers should request paginated items and build customMap', async () => {
+  it('fetchOffers should request paginated items without fetching price plans', async () => {
     component.partyId = 'party-user';
     const offers = [{ id: 'off-1' }, { id: 'off-2' }];
     apiSpy.getProductOfferByOwnerPaged.and.resolveTo({
       items: offers,
       total: 2,
     } as any);
-    priceServiceSpy.isCustomOffering.and.callFake(async (offer: any) => offer.id === 'off-1');
 
     const params = { limit: 10, offset: 0 };
     const result = await component.fetchOffers(params);
@@ -145,9 +139,6 @@ describe('SellerOfferComponent', () => {
       component.isBundle
     );
     expect(result.items).toBe(offers);
-    expect(priceServiceSpy.isCustomOffering).toHaveBeenCalledTimes(2);
-    expect(component.customMap['off-1']).toBeTrue();
-    expect(component.customMap['off-2']).toBeFalse();
   });
 
   it('onTypeChange should set isBundle and refresh the table', () => {

@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faCirclePlus } from "@fortawesome/pro-solid-svg-icons";
 import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -10,7 +9,6 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
-import { PriceServiceService } from 'src/app/services/price-service.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
@@ -32,7 +30,6 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
   filter: Record<string, string> | undefined = undefined;
   isBundle: any = undefined;
   partyId: any;
-  customMap: Record<string, boolean> = {};
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
   private destroy$ = new Subject<void>();
 
@@ -43,7 +40,6 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
 
   constructor(
     private api: ApiServiceService,
-    private priceService: PriceServiceService,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
     private router: Router,
@@ -53,8 +49,10 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
     this.offerColumns = [
       {
         header: 'OFFERINGS._name',
+        type: 'router-link',
         sortKey: 'name',
         getValue: (item: any) => item.name ?? '-',
+        getRouterLink: (item: any) => SellerOfferingsPaths.offers.edit(item.id),
         cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
       {
@@ -72,15 +70,6 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
         width: 'w-[200px]',
         sortKey: 'lastUpdate',
         hideOnMobile: true,
-      },
-      {
-        header: 'OFFERINGS._actions',
-        type: 'icon-button',
-        icon: faCirclePlus,
-        width: '  w-[100px]',
-        tooltip: 'OFFERINGS._create_custom_offer',
-        showIf: (item: any) => !!this.customMap[item.id],
-        onClick: (item: any) => this.goToCreateCustom(item),
       },
     ];
 
@@ -102,7 +91,30 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /** While the dock is open the table scrolls inside a height that leaves room for it: the 420px of the dock plus what sits above
+   * and below the rows (site header, card title, tabs, pagination), and never less than a few rows. */
+  readonly tableMaxHeight = 'max(240px, calc(100vh - 780px))';
+
+  /** Offer whose detail is open in the bottom dock. */
+  selectedOffer?: any;
+
+  /** Clicking the open row again closes the dock. */
+  onRowClick(offer: any) {
+    this.selectedOffer = this.selectedOffer?.id === offer.id ? undefined : offer;
+  }
+
+  /** The open offer was published or deleted from the dock: it leaves this tab, so close it and reload. */
+  onOfferChanged() {
+    this.closeDetail();
+    this.paginatedTable?.refresh();
+  }
+
+  closeDetail() {
+    this.selectedOffer = undefined;
+  }
+
   onTabChange(tabId: string) {
+    this.closeDetail();
     this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
   }
@@ -127,6 +139,14 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
     } else if (id === 'blueprint') {
       this.router.navigate([SellerOfferingsPaths.blueprints.new()]);
     }
+  }
+
+  statusLabel(offer: any): string {
+    return lifecycleStatusLabel(offer?.lifecycleStatus ?? '');
+  }
+
+  statusVariant(offer: any) {
+    return lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
   }
 
   goToUpdate(offerId: any) {
@@ -168,14 +188,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
 
   fetchOffers = async (params: PageRequest): Promise<PageResult<any>> => {
     const status = this.tabState.statuses;
-    const result = await this.api.getProductOfferByOwnerPaged(params, this.filter, status, this.partyId, this.isBundle);
-
-    this.customMap = {};
-    for (const offer of result.items) {
-      this.customMap[offer.id] = await this.priceService.isCustomOffering(offer);
-    }
-
-    return result;
+    return this.api.getProductOfferByOwnerPaged(params, this.filter, status, this.partyId, this.isBundle);
   }
 
   onTypeChange(event: any) {
