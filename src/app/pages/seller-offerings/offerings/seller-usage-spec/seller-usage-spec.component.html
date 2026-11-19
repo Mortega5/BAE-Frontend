@@ -10,8 +10,10 @@
   </div>
 
   <app-lifecycle-tabs dataCyPrefix="usageSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
-    <app-filtered-paginated-table data-cy="usageSpecTable" [columns]="usageSpecColumns" [fetchPage]="fetchUsageSpecs" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-      [defaultSort]="defaultSort">
+    <app-filtered-paginated-table data-cy="usageSpecTable" [columns]="usageSpecColumns" [fetchPage]="fetchUsageSpecs" [clickable]="true" (rowClick)="dock.toggle($event)"
+      [activeItem]="dock.selected" [maxHeight]="dock.tableMaxHeight" [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>
+
+<app-usage-spec-dock [spec]="dock.selected" (closed)="dock.close()" (changed)="onSpecChanged()"></app-usage-spec-dock>

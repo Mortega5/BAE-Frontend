@@ -17,13 +17,14 @@ describe('productSpecKind', () => {
 });
 
 describe('productSpecTypeLabel', () => {
-  it('names the kind of a dataset or an API product', () => {
+  it('names the kind of a dataset, an API or a blueprint product', () => {
     expect(productSpecTypeLabel({ productSpecCharacteristic: [{ name: 'dataset', valueType: 'dataset' }] })).toBe('WORKSPACE._type_dataset');
     expect(productSpecTypeLabel({ productSpecCharacteristic: [{ name: 'apiAccess' }] })).toBe('WORKSPACE._type_api');
+    expect(productSpecTypeLabel({ '@type': 'BlueprintProductSpecification' })).toBe('WORKSPACE._type_blueprint');
   });
 
-  it('keeps the @type otherwise', () => {
-    expect(productSpecTypeLabel({ '@type': 'BlueprintProductSpecification' })).toBe('BlueprintProductSpecification');
+  it('keeps the @type of any other product', () => {
+    expect(productSpecTypeLabel({ '@type': 'SomethingElseSpecification' })).toBe('SomethingElseSpecification');
   });
 
   it('falls back to ProductSpecification', () => {

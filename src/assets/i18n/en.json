@@ -2668,6 +2668,9 @@
     "_more": "+{{count}} more",
     "_less": "Show less"
   },
+  "RES_SPEC_DETAIL": {
+    "_category": "Category"
+  },
   "DOCK": {
     "_close": "Close details"
   },

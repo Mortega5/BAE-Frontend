@@ -13,10 +13,10 @@ import { DatasetDetailComponent } from './dataset-detail.component';
   host: { class: 'contents' },
   imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent],
   template: `
-    @if (spec) {
+    @if (spec || specId) {
       @switch (resolvedKind) {
-        @case ('dataset') { <app-dataset-detail [spec]="spec" /> }
-        @case ('api') { <app-api-detail [spec]="spec" /> }
+        @case ('dataset') { <app-dataset-detail [spec]="spec" [specId]="specId" /> }
+        @case ('api') { <app-api-detail [spec]="spec" [specId]="specId" /> }
         @case ('blueprint') { <app-blueprint-detail [spec]="spec" /> }
       }
     }
@@ -28,6 +28,8 @@ export class OfferKindDetailComponent {
   /** The kind, for whoever knows it without an offer (a product specification). Wins over the offer's. */
   @Input() kind?: OfferKind | null;
   @Input() spec: any;
+  /** The id of the dataset or API itself, when what is shown is its own specification instead of the product that sells it. */
+  @Input() specId?: string;
 
   protected get resolvedKind(): OfferKind | null {
     return this.kind ?? offerKindOf(this.offer);

@@ -14,6 +14,7 @@ import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/share
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { serviceSpecTypeLabel } from './service-spec-type';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
@@ -35,6 +36,8 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
+  /** The specification open in the bottom dock. */
+  readonly dock = new DockSelectionState();
 
   constructor(
     private servSpecService: ServiceSpecServiceService,
@@ -48,7 +51,9 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
     this.servSpecColumns = [
       {
         header: 'OFFERINGS._name',
+        type: 'router-link',
         getValue: (item: any) => item.name ?? '-',
+        getRouterLink: (item: any) => SellerOfferingsPaths.serviceSpecs.edit(item.id),
         width: 'min-w-[120px]',
         sortKey: 'name',
         cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
@@ -81,6 +86,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
+          this.dock.close();
           this.initServices();
         }
       })
@@ -96,8 +102,15 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(tabId: string) {
+    this.dock.close();
     this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
+  }
+
+  /** The open specification was published or deleted from the dock: it leaves this tab, so close it and reload. */
+  onSpecChanged() {
+    this.dock.close();
+    this.paginatedTable?.refresh();
   }
 
   goToCreate() {

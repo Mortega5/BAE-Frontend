@@ -12,9 +12,9 @@ export function productSpecKind(prodSpec: any): OfferKind | null {
   return null;
 }
 
-/** What the Type column shows: the kind (Dataset or API) or, for any other product, the TMF `@type` as the spec has it. */
+/** What the Type column shows: the kind (Dataset, API or Blueprint) or, for any other product, the TMF `@type` as the spec has it. */
 export function productSpecTypeLabel(prodSpec: any): string {
-  const kind = productSpecKind(prodSpec);
+  const kind = productSpecKindOf(prodSpec);
   return kind ? offerKindLabelKey(kind) : prodSpec?.['@type'] ?? 'ProductSpecification';
 }
 

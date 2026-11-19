@@ -1,9 +1,8 @@
 @if (spec) {
 <div class="grid gap-8 md:grid-cols-3">
   <div class="md:col-span-2">
-    <app-tabs variant="underline" [activeTab]="tab" (activeTabChange)="tab = $event">
-      <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
-        <div class="flex flex-col gap-5 pt-5">
+    <ng-template #general>
+        <div class="flex flex-col gap-5">
         <section class="flex gap-4">
           @if (image; as img) {
           <img [src]="img.url" [alt]="spec.name" class="h-20 w-20 shrink-0 rounded-lg object-cover" />
@@ -82,6 +81,14 @@
 
         </div>
       </ng-template>
+
+    @if (showTabs) {
+    <app-tabs variant="underline" [activeTab]="tab" (activeTabChange)="tab = $event">
+      <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
+        <div class="pt-5">
+          <ng-container [ngTemplateOutlet]="general"></ng-container>
+        </div>
+      </ng-template>
       <ng-template appTab="PROD_SPEC_DETAIL._characteristics" tabId="characteristics"
         [tabHidden]="!characteristics.length" [tabCount]="characteristics.length">
         <div class="pt-5">
@@ -114,6 +121,9 @@
             </div>
       </ng-template>
     </app-tabs>
+    } @else {
+      <ng-container [ngTemplateOutlet]="general"></ng-container>
+    }
   </div>
 
   <aside class="flex flex-col gap-5">

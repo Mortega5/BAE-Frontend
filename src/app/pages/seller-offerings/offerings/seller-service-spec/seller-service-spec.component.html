@@ -12,7 +12,10 @@
   </div>
   <app-lifecycle-tabs dataCyPrefix="servSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
     <app-filtered-paginated-table data-cy="servSpecTable" [columns]="servSpecColumns" [fetchPage]="fetchServSpecs"
-      [clickable]="true" (rowClick)="goToUpdate($event.id)" [defaultSort]="defaultSort">
+      [clickable]="true" (rowClick)="dock.toggle($event)"
+      [activeItem]="dock.selected" [maxHeight]="dock.tableMaxHeight" [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>
+
+<app-service-spec-dock [spec]="dock.selected" (closed)="dock.close()" (changed)="onSpecChanged()"></app-service-spec-dock>

@@ -59,7 +59,10 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
   `,
 })
 export class DatasetDetailComponent implements OnChanges {
+  /** The product specification that sells the dataset. */
   @Input() spec: any;
+  /** The id of the dataset itself, for whoever shows the dataset's own specification (which has no product to follow). */
+  @Input() specId?: string;
   dataset?: Dataset;
   loading = false;
   failed = false;
@@ -84,7 +87,7 @@ export class DatasetDetailComponent implements OnChanges {
     this.dataset = undefined;
     this.failed = false;
     this.loading = false;
-    const ids = datasetReferenceIds(this.spec);
+    const ids = this.specId ? [this.specId] : datasetReferenceIds(this.spec);
     if (!ids.length) return;
     this.loading = true;
     // The product may reference specifications that are not datasets next to it (404): the first that answers is the one

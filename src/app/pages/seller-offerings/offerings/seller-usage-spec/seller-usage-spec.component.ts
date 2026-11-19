@@ -17,13 +17,15 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabsComponent } from 'src/app/shared/lifecycle-tabs/lifecycle-tabs.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { UsageSpecDockComponent } from './spec-dock/usage-spec-dock.component';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
   selector: 'seller-usage-spec',
   standalone: true,
   imports: [TranslateModule, FontAwesomeModule, CommonModule,
-    ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent
+    ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecDockComponent
   ],
   templateUrl: './seller-usage-spec.component.html',
   styleUrl: './seller-usage-spec.component.css'
@@ -40,7 +42,9 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   usageSpecColumns: TableColumn<any>[] = [
     {
       header: 'USAGE_SPECS._name',
+      type: 'router-link',
       getValue: (usage: any) => usage.name,
+      getRouterLink: (usage: any) => SellerOfferingsPaths.usageSpecs.edit(usage.id),
       sortKey: 'name',
       cellClass: (usage: any) => this.hasLongWord(usage.name, 20) ? 'break-all' : 'break-words',
     },
@@ -61,6 +65,8 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
+  /** The specification open in the bottom dock. */
+  readonly dock = new DockSelectionState();
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
 
@@ -77,6 +83,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
+          this.dock.close();
           this.initUsageSpecs();
         }
       })
@@ -123,8 +130,15 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(tabId: string) {
+    this.dock.close();
     this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
+  }
+
+  /** The open specification was published or deleted from the dock: it leaves this tab, so close it and reload. */
+  onSpecChanged() {
+    this.dock.close();
+    this.paginatedTable?.refresh();
   }
 
   goToCreate() {

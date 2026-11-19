@@ -74,7 +74,10 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
   `,
 })
 export class ApiDetailComponent implements OnChanges {
+  /** The product specification that sells the API. */
   @Input() spec: any;
+  /** The id of the API itself (its service specification), for whoever shows that specification (which has no product to follow). */
+  @Input() specId?: string;
   definition?: ApiDefinition;
   loading = false;
   failed = false;
@@ -94,7 +97,7 @@ export class ApiDetailComponent implements OnChanges {
     this.definition = undefined;
     this.failed = false;
     this.loading = false;
-    const id = apiIdOf(this.spec) ?? this.spec?.serviceSpecification?.[0]?.id;
+    const id = this.specId ?? apiIdOf(this.spec) ?? this.spec?.serviceSpecification?.[0]?.id;
     if (!id) return;
     this.loading = true;
     try {

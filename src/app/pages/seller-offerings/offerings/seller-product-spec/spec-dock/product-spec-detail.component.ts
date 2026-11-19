@@ -38,6 +38,11 @@ export class ProductSpecDetailComponent implements OnChanges {
   /** The tab open; kept when another specification is picked, and the strip falls back to General if it has no such tab. */
   tab = 'general';
 
+  /** The strip of tabs only when there is something besides General to switch to. */
+  get showTabs(): boolean {
+    return this.characteristics.length > 0 || this.otherAttachments.length > 0;
+  }
+
   get kind(): OfferKind | null {
     return productSpecKindOf(this.spec);
   }
