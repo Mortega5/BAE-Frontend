@@ -4,7 +4,7 @@ import { metadataChanged } from 'src/app/shared/forms/spec-metadata/spec-metadat
 import { SpecMetadataComponent } from 'src/app/shared/forms/spec-metadata/spec-metadata.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
-import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind } from 'src/app/models/offer-kind.model';
+import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, withKindCategory } from 'src/app/models/offer-kind.model';
 import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
@@ -788,7 +788,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.loadingCategories = true;
     try {
       const roots = await this.api.getDefaultCategories();
-      const list = Array.isArray(roots) ? roots : [];
+      // The system categories (Dataset, API, Blueprint) are the offer's by what it sells: the seller does not pick them
+      const list = (Array.isArray(roots) ? roots : []).filter((category: any) => !isSystemCategoryId(category?.id));
 
       if (searchCategoriesConfig.primaryCategoriesMode === 'catalogFirstLevel') {
         this.availableRootCategories = list;
@@ -1657,6 +1658,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
         id: cat.id,
         href: cat.id
       }));
+    // The offer of a dataset, an API or a blueprint carries the system category of its kind besides the ones the seller picked
+    const offerCategories = withKindCategory(categories, this.offerKind);
 
     const prices = formValue.pricePlans.map((plan: any) => ({
       id: plan.id,
@@ -1679,7 +1682,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
         pricingLogicAlgorithm: [{ name: 'external billing', plaSpecId: formValue.procurementMode.plaSpecId }]
       } : {}),
 
-      category: categories,
+      category: offerCategories,
       productOfferingPrice: prices,
       validFor: {
         startDateTime: new Date().toISOString()
@@ -1913,7 +1916,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       version: this.offer.version,
       ...(this.offerKind ? { offerKind: this.offerKind } : {}),
       // Only the references: the TM Forum answers the whole category, and its extra fields are refused when sent back
-      category: (this.offer.category ?? []).map((cat: any) => ({ id: cat.id, href: cat.href ?? cat.id })),
+      // The one of its kind is added to the offers that were made before it existed
+      category: withKindCategory((this.offer.category ?? []).map((cat: any) => ({ id: cat.id, href: cat.href ?? cat.id })), this.offerKind),
       productOfferingPrice: this.offer.productOfferingPrice?.map((price: any) => {
         return { // WORKARROUND ISSUE WITH THE PRICE PLAN TO BE INCLUDED IN THE REF
           id: price.id,
@@ -1948,10 +1952,10 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
         case 'category':
           // Actualizar categorías
-          basePayload.category = change.currentValue.map((cat: any) => ({
+          basePayload.category = withKindCategory(change.currentValue.map((cat: any) => ({
             id: cat.id,
             href: cat.id
-          }));
+          })), this.offerKind);
           break;
 
         case 'license':
