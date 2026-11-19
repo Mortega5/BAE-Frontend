@@ -181,6 +181,8 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
   }
 
   fetchProdSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+    // Another page, order or filter: the row that was open may no longer be in sight
+    this.dock.close();
     const status = this.tabState.statuses;
     const filter = this.kind ? { ...this.filter, ...productSpecKindFilter(this.kind) } : this.filter;
     return this.prodSpecService.getProdSpecByUserPaged(params, filter, status, this.partyId, this.isBundle);

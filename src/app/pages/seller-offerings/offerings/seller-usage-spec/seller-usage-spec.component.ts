@@ -125,6 +125,8 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   }
 
   fetchUsageSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+    // Another page, order or filter: the row that was open may no longer be in sight
+    this.dock.close();
     const status = this.tabState.statuses;
     return this.usageService.getUsageSpecByUserPaged(params, this.filter, status, this.partyId);
   }

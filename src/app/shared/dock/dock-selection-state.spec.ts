@@ -4,11 +4,11 @@ describe('DockSelectionState', () => {
   it('opens an offer, closes it when the same one is picked again and switches when another is', () => {
     const state = new DockSelectionState();
     expect(state.selected).toBeUndefined();
-    expect(state.tableMaxHeight).toBeNull();
+    expect(state.tableReserve).toBeNull();
 
     state.toggle({ id: 'a' });
     expect(state.selected.id).toBe('a');
-    expect(state.tableMaxHeight).toContain('calc(100vh');
+    expect(state.tableReserve).toBeGreaterThan(420);
 
     state.toggle({ id: 'b' });
     expect(state.selected.id).toBe('b');

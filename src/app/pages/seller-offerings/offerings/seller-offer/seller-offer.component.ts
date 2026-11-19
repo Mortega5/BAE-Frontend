@@ -162,6 +162,8 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
   }
 
   fetchOffers = async (params: PageRequest): Promise<PageResult<any>> => {
+    // Another page, order or filter: the row that was open may no longer be in sight
+    this.dock.close();
     const status = this.tabState.statuses;
     return this.api.getProductOfferByOwnerPaged(params, this.filter, status, this.partyId, this.isBundle);
   }

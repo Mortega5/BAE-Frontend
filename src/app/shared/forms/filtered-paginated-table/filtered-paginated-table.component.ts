@@ -34,6 +34,8 @@ export class FilteredPaginatedTableComponent<T = any> implements OnInit {
   @Input() activeItem?: any;
   /** CSS max-height of the table; its rows scroll inside past it. */
   @Input() maxHeight?: string | null;
+  /** Pixels of the window to leave free under the table, which scrolls inside the rest. */
+  @Input() reserveBelow?: number | null;
   /** Translation key shown when a page comes back empty (forwarded to app-paginated-table). */
   @Input() emptyMessage?: string;
   @Output() selectedChange = new EventEmitter<any>();

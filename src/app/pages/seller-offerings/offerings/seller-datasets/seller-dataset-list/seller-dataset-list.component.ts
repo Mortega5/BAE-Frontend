@@ -83,6 +83,8 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   /** The datasets are the offers that carry the system category of the kind: the TM Forum filters and pages them. While the id of that
    * category is not known (the proxy sends it with /config) there is nothing to list, never every offer. */
   fetchDatasets = (params: PageRequest): Promise<PageResult<any>> => {
+    // Another page, order or filter: the row that was open may no longer be in sight
+    this.dock.close();
     const filter = kindCategoryFilter(OFFER_KIND_DATASET);
     return filter
       ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)

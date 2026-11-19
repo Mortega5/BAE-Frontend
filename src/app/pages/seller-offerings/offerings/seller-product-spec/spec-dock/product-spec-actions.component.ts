@@ -98,6 +98,12 @@ export class ProductSpecActionsComponent implements OnChanges {
     this.showDeleteConfirm = true;
   }
 
+  /** Escape closes the menu (the dock leaves it that Escape). */
+  @HostListener('document:keydown.escape')
+  protected onEscape() {
+    this.menuOpen = false;
+  }
+
   /** A click anywhere else closes the menu. */
   @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: Event) {

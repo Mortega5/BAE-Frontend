@@ -8,6 +8,8 @@
 
 .app-dock {
   position: fixed;
+  /* It takes the focus when it opens, for the keyboard and the screen readers, and a ring around the whole panel says nothing */
+  outline: none;
   bottom: 0;
   z-index: 40;
   background-color: var(--dock-bg);

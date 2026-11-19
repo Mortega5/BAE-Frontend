@@ -1,5 +1,5 @@
-<div class="overflow-x-auto rounded-lg border table-input-container" [class.overflow-y-hidden]="!maxHeight"
-  [class.overflow-y-auto]="!!maxHeight" [class.table-input-scrollable]="!!maxHeight" [style.max-height]="maxHeight"
+<div #container class="overflow-x-auto rounded-lg border table-input-container" [class.overflow-y-hidden]="!effectiveMaxHeight"
+  [class.overflow-y-auto]="!!effectiveMaxHeight" [class.table-input-scrollable]="!!effectiveMaxHeight" [style.max-height]="effectiveMaxHeight"
   [class.opacity-80]="isReadonly"
   [class.cursor-not-allowed]="isReadonly">
   <table class="w-full table-fixed text-sm text-left table-input-text">

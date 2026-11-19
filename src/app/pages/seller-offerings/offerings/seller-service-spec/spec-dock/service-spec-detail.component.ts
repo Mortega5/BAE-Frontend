@@ -9,6 +9,7 @@ import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
+import { valuesText } from 'src/app/shared/dock/characteristic-values';
 import { OfferKindDetailComponent } from '../../seller-offer/offer-kind-detail/offer-kind-detail.component';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { isReservedServiceCharacteristic, serviceSpecKind, serviceSpecTypeLabel } from '../service-spec-type';
@@ -53,10 +54,7 @@ export class ServiceSpecDetailComponent implements OnChanges {
       .filter((c: any) => !isReservedServiceCharacteristic(c))
       .map((c: any) => ({
         name: c.name,
-        values: (c.characteristicValueSpecification ?? [])
-          .map((v: any) => [v.value, v.unitOfMeasure].filter((x: any) => x != null && x !== '').join(' '))
-          .filter(Boolean)
-          .join(', '),
+        values: valuesText(c.characteristicValueSpecification),
       }));
   }
 

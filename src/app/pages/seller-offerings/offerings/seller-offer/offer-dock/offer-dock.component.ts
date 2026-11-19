@@ -18,9 +18,9 @@ import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (offer; as o) {
           <h3 class="truncate text-lg font-bold text-content">{{ o.name }}</h3>
-          <bae-badge variant="status" [status]="statusVariant(o)" [label]="statusLabel(o) | translate"></bae-badge>
+          <bae-badge class="shrink-0" variant="status" [status]="statusVariant(o)" [label]="statusLabel(o) | translate"></bae-badge>
           @if (o.isBundle) {
-            <bae-badge variant="plain" [label]="'OFFERINGS._bundle' | translate"></bae-badge>
+            <bae-badge class="shrink-0" variant="plain" [label]="'OFFERINGS._bundle' | translate"></bae-badge>
           }
         }
       </div>

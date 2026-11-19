@@ -1,14 +1,17 @@
-/** Which row of a list is open in its dock, and the height the table keeps while one is: every list that opens one (offers,
+import { DOCK_DEFAULT_HEIGHT } from './dock.component';
+
+/** What a table keeps free under it, besides the dock, for its own pagination controls and the gap to the dock. */
+const BELOW_TABLE_PX = 80;
+
+/** Which row of a list is open in its dock, and the room the table leaves for it: every list that opens one (offers,
  * specifications...) shares it so they behave the same. */
 export class DockSelectionState {
   selected?: any;
 
-  /** While the dock is open the table scrolls inside a height that leaves room for it: the 420px of the dock plus what sits above
-   * and below the rows (site header, card title, tabs, pagination), and never less than a few rows. */
-  private static readonly OPEN_TABLE_MAX_HEIGHT = 'max(240px, calc(100vh - 780px))';
-
-  get tableMaxHeight(): string | null {
-    return this.selected ? DockSelectionState.OPEN_TABLE_MAX_HEIGHT : null;
+  /** While the dock is open, the pixels of the window the table leaves free under itself (the dock and its own pagination), so that it
+   * scrolls inside the height that is left instead of going behind the dock. None while it is closed. Give it to the table's `reserveBelow`. */
+  get tableReserve(): number | null {
+    return this.selected ? DOCK_DEFAULT_HEIGHT + BELOW_TABLE_PX : null;
   }
 
   /** Clicking the open row again closes the dock. */

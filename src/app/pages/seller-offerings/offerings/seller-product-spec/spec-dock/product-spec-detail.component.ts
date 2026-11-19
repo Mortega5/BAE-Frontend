@@ -10,6 +10,7 @@ import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
+import { valuesText } from 'src/app/shared/dock/characteristic-values';
 import { OfferKindDetailComponent } from '../../seller-offer/offer-kind-detail/offer-kind-detail.component';
 import { isSoldKindCharacteristic, productSpecKindOf, productSpecTypeLabel } from '../product-spec-type';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
@@ -70,10 +71,7 @@ export class ProductSpecDetailComponent implements OnChanges {
       .filter((c: any) => !isSoldKindCharacteristic(c))
       .map((c: any) => ({
         name: c.name,
-        values: (c.productSpecCharacteristicValue ?? [])
-          .map((v: any) => [v.value, v.unitOfMeasure].filter((x: any) => x != null && x !== '').join(' '))
-          .filter(Boolean)
-          .join(', '),
+        values: valuesText(c.productSpecCharacteristicValue),
       }));
   }
 

@@ -9,6 +9,7 @@ import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
+import { valuesText } from 'src/app/shared/dock/characteristic-values';
 import { OfferKindDetailComponent } from '../../seller-offer/offer-kind-detail/offer-kind-detail.component';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { resourceSpecKind, resourceSpecTypeLabel } from '../resource-spec-type';
@@ -56,10 +57,7 @@ export class ResourceSpecDetailComponent implements OnChanges {
       .filter((c: any) => !RESERVED.includes(c?.name))
       .map((c: any) => ({
         name: c.name,
-        values: (c.resourceSpecCharacteristicValue ?? [])
-          .map((v: any) => [v.value, v.unitOfMeasure].filter((x: any) => x != null && x !== '').join(' '))
-          .filter(Boolean)
-          .join(', '),
+        values: valuesText(c.resourceSpecCharacteristicValue),
       }));
   }
 

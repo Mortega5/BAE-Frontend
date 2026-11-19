@@ -30,6 +30,8 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   @Input() activeItem?: any;
   /** CSS max-height of the table body area, so it scrolls inside instead of growing (forwarded to app-table-input). */
   @Input() maxHeight?: string | null;
+  /** Pixels of the window to leave free under the table, which scrolls inside the rest (forwarded to app-table-input). */
+  @Input() reserveBelow?: number | null;
   /** Translation key shown when a page comes back empty (forwarded to app-table-input). */
   @Input() emptyMessage?: string;
   @Output() selectedChange = new EventEmitter<any>();

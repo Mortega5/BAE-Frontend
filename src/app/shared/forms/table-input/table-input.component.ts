@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, EventEmitter, forwardRef, Input, Output } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -10,6 +10,9 @@ import { TableColumn, TableColumnAction, TableSort } from 'src/app/models/table-
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 
 const DEFAULT_DATE_FORMAT = 'EEEE, dd/MM/yy, HH:mm';
+
+/** The least a table that fits itself above something keeps, so a few rows are always in sight. */
+const MIN_FIT_HEIGHT_PX = 240;
 
 @Component({
   selector: 'app-table-input',
@@ -26,7 +29,7 @@ const DEFAULT_DATE_FORMAT = 'EEEE, dd/MM/yy, HH:mm';
     DatePipe,
   ],
 })
-export class TableInputComponent implements ControlValueAccessor {
+export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit {
   @Input() columns: TableColumn[] = [];
   @Input() items: any[] = [];
   @Input() multiple: boolean = false;
@@ -40,6 +43,38 @@ export class TableInputComponent implements ControlValueAccessor {
   @Input() activeItem?: any;
   /** CSS max-height of the table: past it the rows scroll inside it, under a header that stays put. Unset, the table is as tall as its rows. */
   @Input() maxHeight?: string | null;
+  /** Pixels of the window to leave free under the table (a docked panel, the pagination): the table takes the height that is left from where it
+   * starts and scrolls inside it, never less than a few rows. Ignored when `maxHeight` is given. */
+  @Input() reserveBelow?: number | null;
+
+  @ViewChild('container', { static: true }) private container!: ElementRef<HTMLElement>;
+  /** The height `reserveBelow` leaves, measured from where the table starts. */
+  private fittedPx: number | null = null;
+
+  /** The max height in effect: the one given, or the one that fits above what `reserveBelow` keeps free. */
+  get effectiveMaxHeight(): string | null {
+    return this.maxHeight || (this.fittedPx != null ? `${this.fittedPx}px` : null);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // The table is laid out by the time this runs, but where it starts can still move as the page settles
+    if (changes['reserveBelow']) setTimeout(() => this.fit());
+  }
+
+  ngAfterViewInit(): void {
+    this.fit();
+  }
+
+  @HostListener('window:resize')
+  protected fit(): void {
+    if (!this.reserveBelow) {
+      this.fittedPx = null;
+      return;
+    }
+    // From where the table starts in the page (not in the window, which depends on how far it is scrolled) to the bottom of the window
+    const top = this.container.nativeElement.getBoundingClientRect().top + window.scrollY;
+    this.fittedPx = Math.max(MIN_FIT_HEIGHT_PX, Math.floor(window.innerHeight - top - this.reserveBelow));
+  }
   /** Shown inside the selection column's header cell, e.g. by app-paginated-table to
    * surface how many rows are selected across pages. Hidden entirely when falsy/0. */
   @Input() selectedCount = 0;

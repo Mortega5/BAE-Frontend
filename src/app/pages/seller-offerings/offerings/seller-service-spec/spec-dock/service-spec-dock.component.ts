@@ -21,7 +21,7 @@ import { ServiceSpecDetailComponent } from './service-spec-detail.component';
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (spec; as s) {
           <h3 class="truncate text-lg font-bold text-content">{{ s.name }}</h3>
-          <bae-badge variant="status" [status]="statusVariant(s)" [label]="statusLabel(s) | translate"></bae-badge>
+          <bae-badge class="shrink-0" variant="status" [status]="statusVariant(s)" [label]="statusLabel(s) | translate"></bae-badge>
         }
       </div>
 

@@ -150,6 +150,8 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   }
 
   fetchServSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+    // Another page, order or filter: the row that was open may no longer be in sight
+    this.dock.close();
     const status = this.tabState.statuses;
     return this.servSpecService.getServiceSpecByUserPaged(params, this.filter, status, this.partyId);
   }
