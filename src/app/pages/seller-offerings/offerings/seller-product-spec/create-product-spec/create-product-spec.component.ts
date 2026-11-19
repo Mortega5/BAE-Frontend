@@ -65,7 +65,7 @@ type BundledProductSpecification = components["schemas"]["BundledProductSpecific
 type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
 type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'dataspace' | 'resource' | 'service' |
-  'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis';
+  'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
 
 const BASE_TEMPLATE_OPTIONS = [
   { value: '', label: 'None' },
@@ -1028,8 +1028,8 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     this.finishChars = [];
     console.log('--- set product data')
     console.log(this.prodChars)
-    // A dataset product has no configurable characteristics: only compliance ones and the datasets one.
-    const editedChars = this.kindMode ? [] : this.prodChars;
+    // A dataset or API product has no configuration options: its characteristics are the metadata the seller added, and its mark and policy are added below.
+    const editedChars = this.prodChars;
     for (let i = 0; i < editedChars.length; i++) {
       const index = this.finishChars.findIndex(item => item.name === editedChars[i].name);
       if (index == -1) {

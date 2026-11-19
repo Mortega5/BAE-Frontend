@@ -734,11 +734,25 @@ describe('UpdateProductSpecComponent', () => {
       expect(JSON.parse(component.datasetPolicyForm.value.policy!)['odrl:uid']).toBe('urn:policy:dataset:rs-1:file-1');
     });
 
-    it('does not send what the proxy refuses to change', () => {
+    it('edits the metadata apart from its mark and policy, and writes all of them', () => {
+      component.currentStepId = 'metadata';
+      expect(component.kindMode).toBeTrue();
+      expect(component.apiMode).toBeFalse();
+      expect(component.getFilteredCharacteristicsForCurrentStep()).toEqual([]);
+
+      component.onCharacteristicsChange([{ name: 'license', description: '', configurable: false, valueType: 'string', values: [{ isDefault: true, value: 'CC-BY' } as any] }]);
+      component.showFinish();
+
+      const names = (component.productSpecToUpdate as any).productSpecCharacteristic.map((c: any) => c.name);
+      expect(names).toEqual(['dataset', 'authorizationPolicy', 'license']);
+    });
+
+    it('does not send what it sells again, and keeps its characteristics', () => {
       component.showFinish();
 
       const body = component.productSpecToUpdate as any;
-      ['productSpecCharacteristic', 'resourceSpecification', 'bundledProductSpecification', 'isBundle', 'serviceSpecification', 'productSpecificationRelationship']
+      expect('productSpecCharacteristic' in body).toBeTrue();
+      ['resourceSpecification', 'bundledProductSpecification', 'isBundle', 'serviceSpecification', 'productSpecificationRelationship']
         .forEach(field => expect(field in body).withContext(field).toBeFalse());
       expect(body.name).toBe('Product');
       expect(body.attachment).toEqual([]);

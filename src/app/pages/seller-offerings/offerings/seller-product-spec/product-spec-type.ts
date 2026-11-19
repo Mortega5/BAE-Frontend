@@ -28,3 +28,8 @@ export function productSpecKindFilter(kind: OfferKind): Record<string, string> {
   if (kind === OFFER_KIND_DATASET) return { 'productSpecCharacteristic.name': DATASET_PRODUCT_MARKER };
   return { '@type': BLUEPRINT_SPEC_TYPE };
 }
+
+/** The characteristics that make a product spec the one of a dataset or an API: its mark and the policy that grants it. The portal writes them,
+ * so the seller does not edit them; the metadata is every other one. */
+export const SOLD_KIND_VALUE_TYPES: readonly string[] = ['dataset', 'api', 'authorizationPolicy'];
+export const isSoldKindCharacteristic = (characteristic: any): boolean => SOLD_KIND_VALUE_TYPES.includes(characteristic?.valueType);

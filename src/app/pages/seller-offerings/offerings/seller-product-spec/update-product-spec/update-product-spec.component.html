@@ -189,7 +189,33 @@
     </ng-template>
     }
 
-    @if (BUNDLE_ENABLED && !datasetMode) {
+    @if (apiMode) {
+    <ng-template stepperStep="{{ 'SPEC_STEPS._apis' | translate }}" stepId="apis">
+      <div class="flex flex-col gap-5">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_update_desc' | translate }}</p>
+        </div>
+        <app-table-input data-cy="tableApis" [columns]="apiColumns" [items]="selectedServiceSpecs" [selectable]="false" />
+      </div>
+    </ng-template>
+    }
+
+    @if (kindMode) {
+    <ng-template stepperStep="{{ 'METADATA._step' | translate }}" stepId="metadata">
+      <div class="flex flex-col gap-5" data-cy="specMetadata">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'METADATA._step_title' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'METADATA._step_subtitle' | translate }}</p>
+        </div>
+        <app-characteristics-editor [characteristics]="characteristicItems"
+          [supportedTypes]="['string', 'number', 'range', 'object']" [metadata]="true"
+          (characteristicsChange)="onCharacteristicsChange($event)" />
+      </div>
+    </ng-template>
+    }
+
+    @if (BUNDLE_ENABLED && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._bundle' | translate }}" stepId="bundle">
       <div class="flex flex-col gap-5">
         <div>
@@ -224,7 +250,7 @@
       </div>
     </ng-template>
     }
-    @if (DATA_SPACE_ENABLED && !prod?.externalId && !datasetMode) {
+    @if (DATA_SPACE_ENABLED && !prod?.externalId && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._dataspace_configuration' | translate }}" stepId="dataspace">
       <div class="flex flex-col gap-5">
         <div>
@@ -239,7 +265,7 @@
       </div>
     </ng-template>
     }
-    @if (!datasetMode) {
+    @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._resource_specifications' | translate }}" stepId="resource">
       <div class="flex flex-col gap-5">
         <div>
@@ -263,7 +289,7 @@
       </div>
     </ng-template>
     }
-    @if (!datasetMode) {
+    @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._configuration_options' | translate }}" stepId="characteristics">
       <div class="flex flex-col gap-5">
         <div>
@@ -276,7 +302,7 @@
       </div>
     </ng-template>
     }
-    @if (!datasetMode) {
+    @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._service_specifications' | translate }}" stepId="service">
       <div class="flex flex-col gap-5">
         <div>
@@ -301,7 +327,7 @@
     </ng-template>
     }
 
-    @if (showDspConfigStep && !datasetMode) {
+    @if (showDspConfigStep && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._dsp_config' | translate }}" stepId="dsp_config">
       <div class="m-4 flex flex-col gap-5">
         <div>
@@ -338,7 +364,7 @@
     </ng-template>
     }
 
-    @if(!templateName && !datasetMode) {
+    @if(!templateName && !kindMode) {
 
     <ng-template stepperStep="{{ 'SPEC_STEPS._relationships' | translate }}" stepId="relationships">
       <div class="m-4 flex flex-col gap-5">
@@ -508,7 +534,7 @@
       </div>
     </ng-template>
 
-    @if (!datasetMode) {
+    @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._compliance_profile' | translate }}" stepId="compliance">
       <div class="flex flex-col gap-5">
         <div>

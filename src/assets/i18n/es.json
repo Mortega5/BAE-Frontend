@@ -1536,6 +1536,7 @@
     "_wrong_org_notice": "Este catálogo pertenece a otra organización — volviendo a la lista."
   },
   "CREATE_PROD_SPEC": {
+    "_apis_update_desc": "La API que vende este producto. No se puede cambiar desde aquí.",
     "_apis_step": "API",
     "_apis_desc": "Selecciona la API que vende este producto. Los compradores acceden a ella, con las políticas de sus operaciones, al comprarlo.",
     "_apis_empty": "Todavía no tienes APIs. Crea una en las especificaciones de servicio para continuar.",

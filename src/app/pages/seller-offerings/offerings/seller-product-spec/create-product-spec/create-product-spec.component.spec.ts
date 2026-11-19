@@ -587,8 +587,8 @@ describe('CreateProductSpecComponent', () => {
       expect(options.map((o: any) => o.value)).not.toContain('dataset');
     });
 
-    it('builds a product spec with the one dataset, its mark and the policy that grants its path for a private one', () => {
-      component.prodChars = [{ name: 'authorizationPolicy' } as any];
+    it('builds a product spec with the one dataset, its metadata, its mark and the policy that grants its path for a private one', () => {
+      component.prodChars = [{ name: 'license' } as any];
       component.bundleChecked = true;
       component.showFinish();
 
@@ -599,8 +599,8 @@ describe('CreateProductSpecComponent', () => {
         { id: 'urn:ngsi-ld:service-specification:1', href: 'urn:ngsi-ld:service-specification:1' },
       ]);
       expect(spec.resourceSpecification).toEqual([]);
-      expect(spec.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['dataset', 'authorizationPolicy']);
-      const [granted] = spec.productSpecCharacteristic[1].productSpecCharacteristicValue[0].value;
+      expect(spec.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['license', 'dataset', 'authorizationPolicy']);
+      const [granted] = spec.productSpecCharacteristic[2].productSpecCharacteristicValue[0].value;
       expect(granted['odrl:uid']).toBe('urn:policy:dataset:1:f-1');
       expect(granted['odrl:permission']['odrl:target']['odrl:refinement']['odrl:rightOperand']).toBe('/private/f-1');
     });
@@ -760,9 +760,9 @@ describe('CreateProductSpecComponent', () => {
       expect(component.canAdvance).toBeTrue();
     });
 
-    it('builds a product spec with the one API, its mark and the policy of its operations', () => {
+    it('builds a product spec with the one API, its metadata, its mark and the policy of its operations', () => {
       component.generalForm.patchValue({ name: 'Weather data', version: '1.0', baseTemplate: 'api' });
-      component.prodChars = [{ name: 'ignored' } as any];
+      component.prodChars = [{ name: 'license' } as any];
       component.onApiChange(api);
       component.showFinish();
 
@@ -771,8 +771,7 @@ describe('CreateProductSpecComponent', () => {
       expect(spec.resourceSpecification).toEqual([]);
       expect(spec.serviceSpecification).toEqual([{ id: api.id, href: api.id, name: 'Weather' }]);
       const names = spec.productSpecCharacteristic.map((c: any) => c.name);
-      expect(names).toContain('apiAccess');
-      expect(names).not.toContain('ignored');
+      expect(names).toEqual(['license', 'apiAccess', 'authorizationPolicy']);
     });
   });
 });

@@ -201,6 +201,20 @@
     </ng-template>
     }
 
+    @if (kindMode) {
+    <ng-template stepperStep="{{ 'METADATA._step' | translate }}" stepId="metadata">
+      <div class="flex flex-col gap-5" data-cy="specMetadata">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'METADATA._step_title' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'METADATA._step_subtitle' | translate }}</p>
+        </div>
+        <app-characteristics-editor [characteristics]="characteristicItems"
+          [supportedTypes]="['string', 'number', 'range', 'object']" [metadata]="true"
+          (characteristicsChange)="onCharacteristicsChange($event)" />
+      </div>
+    </ng-template>
+    }
+
     @if (BUNDLE_ENABLED && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._bundle' | translate }}" stepId="bundle">
       <div class="flex flex-col gap-5">

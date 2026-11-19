@@ -16,6 +16,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import { isSoldKindCharacteristic } from '../product-spec-type';
 import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { Dataset, datasetReferenceIds, DatasetReplacement, DatasetService, datasetPolicyUid } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -51,7 +52,7 @@ type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecific
 type ServiceSpecificationRef = components["schemas"]["ServiceSpecificationRef"];
 type ResourceSpecificationRef = components["schemas"]["ResourceSpecificationRef"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
-type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'dataspace' | 'resource' | 'service' | 'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets';
+type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'dataspace' | 'resource' | 'service' | 'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
 
 const DSP_CHARS: string[] = ['endpointUrl', 'upstreamAddress', 'targetSpecification', 'serviceConfiguration', 'credentialsConfig', 'authorizationPolicy', 'transferPath', 'transferType'];
 
@@ -216,6 +217,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { header: 'CREATE_PROD_SPEC._last_update', getValue: (item: any) => this.datePipe.transform(item.lastUpdate, 'EEEE, dd/MM/yy, HH:mm') ?? '-', width: 'w-[200px]', sortKey: 'lastUpdate' },
   ];
 
+  /** The API the product sells, shown and not edited. */
+  apiColumns: TableColumn[] = [
+    { header: 'CREATE_PROD_SPEC._name', getValue: (item: any) => item.name ?? item.id ?? '-' },
+  ];
+
   //RESOURCE INFO:
   defaultResSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
   selectedResourceSpecs: any[] = [];
@@ -323,6 +329,16 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   get templateName(): string {
     const value = this.generalForm.get('baseTemplate')?.value || '';
     return value === 'dataset' ? '' : value;
+  }
+
+  /** A product selling an API: marked by a characteristic of value type `api`. Like a dataset one, what it sells is not edited here. */
+  get apiMode(): boolean {
+    return (this.prod?.productSpecCharacteristic ?? []).some((char: any) => char.valueType === 'api');
+  }
+
+  /** A product that sells a dataset or an API: what it sells is shown, and its characteristics are the metadata the seller adds. */
+  get kindMode(): boolean {
+    return this.datasetMode || this.apiMode;
   }
 
   //DATASETS (a product selling datasets):
@@ -713,7 +729,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   onStepChanged(event: StepChangedEvent): void {
     this.currentStepId = event.stepId as ProductSpecFormStep;
-    if (this.currentStepId === 'characteristics' || this.currentStepId === 'dataspace') { this.characteristicItems = this.buildCharacteristicItems(); }
+    if (this.currentStepId === 'characteristics' || this.currentStepId === 'dataspace' || this.currentStepId === 'metadata') { this.characteristicItems = this.buildCharacteristicItems(); }
     if (this.currentStepId === 'relationships') { this.getProdSpecsRel(false); }
     if (this.currentStepId === 'compliance') { this.syncComplianceForm(); }
     if (event.isLastStep) { this.showFinish(); }
@@ -1124,6 +1140,10 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   getFilteredCharacteristicsForCurrentStep(): ProductSpecificationCharacteristic[] {
     const nonCompliance = this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:'));
+    // The metadata of a dataset or an API product: the characteristics that are not its mark or its policy
+    if (this.currentStepId === 'metadata') {
+      return nonCompliance.filter((char: any) => !isSoldKindCharacteristic(char));
+    }
     if (this.isDataspaceConfigurationStep()) {
       return nonCompliance.filter((char: any) => this.isDataSpaceCharacteristicType(char.valueType));
     }
@@ -1451,10 +1471,10 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         serviceSpecification: this.selectedServiceSpecs.map((res: any) => ({ id: res.id, href: res.href }))
       }
     }
-    if (this.datasetMode && this.productSpecToUpdate) {
-      // The proxy answers 403 to a PATCH that contains any of these, even unchanged
+    if (this.kindMode && this.productSpecToUpdate) {
+      // What the product sells is not edited here, so it is not sent again; its characteristics are, with the metadata
       const locked = this.productSpecToUpdate as any;
-      ['productSpecCharacteristic', 'resourceSpecification', 'bundledProductSpecification', 'isBundle',
+      ['resourceSpecification', 'bundledProductSpecification', 'isBundle',
         'serviceSpecification', 'productSpecificationRelationship'].forEach(field => delete locked[field]);
     }
     if (this.blueprintConfig) {
