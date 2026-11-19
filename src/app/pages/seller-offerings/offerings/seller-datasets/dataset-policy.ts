@@ -1,6 +1,6 @@
-import { datasetPolicyUid } from 'src/app/services/dataset.service';
+import { Dataset, datasetPolicyUid } from 'src/app/services/dataset.service';
 
-/** What the seller starts from: the proxy adds the path of the file to the target, and the uid and the buyer are set elsewhere. */
+/** What the seller starts from: the path of the file is added to the target, and the uid and the buyer are set elsewhere. */
 export const DATASET_POLICY_TEMPLATE = JSON.stringify({
   '@context': { odrl: 'http://www.w3.org/ns/odrl/2/' },
   '@type': 'odrl:Policy',
@@ -16,7 +16,7 @@ export interface DatasetPolicyCheck {
   error?: string;
 }
 
-/** Client-side copy of the proxy's rules for a custom policy, to save a round trip (the proxy checks again). */
+/** The rules for a custom policy: it is the seller's, so it must be something that can be restricted to the dataset. */
 export function checkDatasetPolicy(text: string | null | undefined): DatasetPolicyCheck {
   if (!text?.trim()) return { error: 'DATASETS._policy_error_empty' };
 
@@ -38,15 +38,81 @@ export function checkDatasetPolicy(text: string | null | undefined): DatasetPoli
   return { policy };
 }
 
-/** The `authorizationPolicy` characteristic of a product selling a custom dataset; the uid is forced, whatever the seller wrote. */
-export function buildDatasetPolicyCharacteristic(datasetId: string, policy: Record<string, any>) {
+const POLICY_VALUE_TYPE = 'authorizationPolicy';
+const DATASET_VALUE_TYPE = 'dataset';
+/** Where the files of the file service are read from; the proxy checks the policies that name them (see its fileGuards). */
+const FILE_PATH_PREFIX = '/private/';
+/** What tells in the uid of its policy a dataset served by the seller, which has no file id. */
+const EXTERNAL_KEY = 'url';
+
+/** The path an access policy grants for a dataset: the path of its file, or the path of the address the seller serves it from. */
+export function datasetPolicyPath(dataset: Dataset): string {
+  if (dataset.fileId) return `${FILE_PATH_PREFIX}${dataset.fileId}`;
+  try {
+    return new URL(dataset.url ?? '').pathname;
+  } catch {
+    return dataset.url ?? '';
+  }
+}
+
+const pathConstraint = (path: string) => ({
+  '@type': 'odrl:Constraint',
+  'odrl:leftOperand': 'http:path',
+  'odrl:operator': { '@id': 'odrl:eq' },
+  'odrl:rightOperand': path,
+});
+
+/** The policy that grants reading one path, without its odrl:uid. There is no assignee (contract-management adds the buyer) and no assigner. */
+export function expectedDatasetPolicy(path: string): Record<string, any> {
   return {
-    name: 'authorizationPolicy',
-    valueType: 'authorizationPolicy',
-    configurable: false,
-    productSpecCharacteristicValue: [{
-      isDefault: true,
-      value: [{ ...policy, 'odrl:uid': datasetPolicyUid(datasetId) }] as any,
-    }],
+    '@context': { odrl: 'http://www.w3.org/ns/odrl/2/' },
+    '@type': 'odrl:Policy',
+    'odrl:permission': {
+      'odrl:target': { '@type': 'odrl:AssetCollection', 'odrl:source': 'urn:asset', 'odrl:refinement': pathConstraint(path) },
+      'odrl:action': { '@id': 'odrl:read' },
+    },
   };
+}
+
+/** The refinement of a target restricted to one more constraint: and-ed with what it has, never replacing it. */
+function refinedWith(refinement: unknown, constraint: Record<string, any>): Record<string, any> {
+  if (refinement === undefined) return constraint;
+  if (isObject(refinement) && Array.isArray(refinement['odrl:and'])) return { ...refinement, 'odrl:and': [...refinement['odrl:and'], constraint] };
+  return { '@type': 'odrl:LogicalConstraint', 'odrl:and': [refinement, constraint] };
+}
+
+/** A custom policy restricted to the path of one dataset: the constraint is added to the refinement of the permission's target,
+ * creating the target if it has none, so the policy can never reach another file. */
+export function restrictDatasetPolicy(policy: Record<string, any>, path: string): Record<string, any> {
+  const permission = policy['odrl:permission'];
+  const target = permission['odrl:target'];
+  const refinement = refinedWith(target?.['odrl:refinement'], pathConstraint(path));
+  const restricted = target
+    ? { ...target, 'odrl:refinement': refinement }
+    : { '@type': 'odrl:AssetCollection', 'odrl:source': 'urn:asset', 'odrl:refinement': refinement };
+  return { ...policy, 'odrl:permission': { ...permission, 'odrl:target': restricted } };
+}
+
+/** The characteristics that make a product the one of a dataset: its mark and the access policy that grants reading it. A dataset made
+ * private gets the policy of its path; a custom one gets the seller's own, restricted to that path. Either way the uid is forced. */
+export function buildDatasetProductCharacteristics(dataset: Dataset, customPolicy?: Record<string, any>): any[] {
+  const path = datasetPolicyPath(dataset);
+  const uid = `${datasetPolicyUid(dataset.id)}:${dataset.fileId || EXTERNAL_KEY}`;
+  const policy = customPolicy ? restrictDatasetPolicy(customPolicy, path) : expectedDatasetPolicy(path);
+  return [
+    {
+      name: DATASET_VALUE_TYPE,
+      description: 'The product specification sells datasets',
+      valueType: DATASET_VALUE_TYPE,
+      configurable: false,
+      productSpecCharacteristicValue: [{ isDefault: true, value: true }],
+    },
+    {
+      name: POLICY_VALUE_TYPE,
+      description: 'Access granted to the buyer',
+      valueType: POLICY_VALUE_TYPE,
+      configurable: false,
+      productSpecCharacteristicValue: [{ isDefault: true, value: [{ ...policy, 'odrl:uid': uid }] as any }],
+    },
+  ];
 }

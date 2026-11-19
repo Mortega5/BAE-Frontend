@@ -76,6 +76,14 @@ export class ProductSpecServiceService {
     return { items, total };
   }
 
+  /** The product specifications of the seller that reference the service (a dataset is one), whatever their state. */
+  async getProdSpecsSelling(serviceSpecId: string, partyId: string): Promise<any[]> {
+    const url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}`;
+    const params = { 'serviceSpecification.id': serviceSpecId, 'relatedParty.id': partyId, fields: 'lifecycleStatus' };
+    const response = await lastValueFrom(this.http.get<any[]>(url, { params }));
+    return Array.isArray(response) ? response : [];
+  }
+
   getResSpecById(id: any) {
     let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
 

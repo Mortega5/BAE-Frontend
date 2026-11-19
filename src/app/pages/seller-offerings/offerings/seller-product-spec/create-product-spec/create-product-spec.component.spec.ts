@@ -64,7 +64,7 @@ describe('CreateProductSpecComponent', () => {
         { provide: ServiceSpecServiceService, useValue: servSpecServiceSpy },
         { provide: ResourceSpecServiceService, useValue: resSpecServiceSpy },
         { provide: PaginationService, useValue: paginationServiceSpy },
-        { provide: DatasetService, useValue: jasmine.createSpyObj<DatasetService>('DatasetService', ['list']) }
+        { provide: DatasetService, useValue: jasmine.createSpyObj<DatasetService>('DatasetService', ['listAll']) }
       ]
     })
       .overrideComponent(CreateProductSpecComponent, {
@@ -538,9 +538,9 @@ describe('CreateProductSpecComponent', () => {
 
   describe('dataset mode', () => {
     const datasets = [
-      { id: 'urn:ngsi-ld:resource-specification:1', name: 'DS 1', visibility: 'private' },
-      { id: 'urn:ngsi-ld:resource-specification:2', name: 'DS 2', visibility: 'custom' },
-      { id: 'urn:ngsi-ld:resource-specification:3', name: 'DS 3', visibility: 'public' },
+      { id: 'urn:ngsi-ld:service-specification:1', name: 'DS 1', visibility: 'private', fileId: 'f-1' },
+      { id: 'urn:ngsi-ld:service-specification:2', name: 'DS 2', visibility: 'custom', url: 'https://dsp.example.org/data/a' },
+      { id: 'urn:ngsi-ld:service-specification:3', name: 'DS 3', visibility: 'public', fileId: 'f-3' },
     ] as any[];
     let notificationSpy: jasmine.SpyObj<NotificationService>;
     let originalFlag: boolean;
@@ -587,7 +587,7 @@ describe('CreateProductSpecComponent', () => {
       expect(options.map((o: any) => o.value)).not.toContain('dataset');
     });
 
-    it('builds a product spec with the one dataset, no datasets characteristic and no policy for a private one', () => {
+    it('builds a product spec with the one dataset, its mark and the policy that grants its path for a private one', () => {
       component.prodChars = [{ name: 'authorizationPolicy' } as any];
       component.bundleChecked = true;
       component.showFinish();
@@ -595,23 +595,27 @@ describe('CreateProductSpecComponent', () => {
       const spec = component.productSpecToCreate as any;
       expect(spec['@type']).toBeUndefined();
       expect(spec.isBundle).toBeFalse();
-      expect(spec.resourceSpecification).toEqual([
-        { id: 'urn:ngsi-ld:resource-specification:1', href: 'urn:ngsi-ld:resource-specification:1' },
+      expect(spec.serviceSpecification).toEqual([
+        { id: 'urn:ngsi-ld:service-specification:1', href: 'urn:ngsi-ld:service-specification:1' },
       ]);
-      expect(spec.serviceSpecification).toEqual([]);
-      expect(spec.productSpecCharacteristic).toEqual([]);
+      expect(spec.resourceSpecification).toEqual([]);
+      expect(spec.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['dataset', 'authorizationPolicy']);
+      const [granted] = spec.productSpecCharacteristic[1].productSpecCharacteristicValue[0].value;
+      expect(granted['odrl:uid']).toBe('urn:policy:dataset:1:f-1');
+      expect(granted['odrl:permission']['odrl:target']['odrl:refinement']['odrl:rightOperand']).toBe('/private/f-1');
     });
 
-    it('sends the seller policy of a custom dataset with its uid forced', () => {
+    it('sends the seller policy of a custom dataset restricted to it, with its uid forced', () => {
       component.onDatasetChange(datasets[1]);
       component.policyForm.patchValue({ policy: JSON.stringify({ 'odrl:uid': 'mine', 'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } } }) });
       component.showFinish();
 
       const chars = (component.productSpecToCreate as any).productSpecCharacteristic;
-      expect(chars.map((c: any) => c.name)).toEqual(['authorizationPolicy']);
-      expect(chars[0].productSpecCharacteristicValue[0].value).toEqual([
-        { 'odrl:uid': 'urn:policy:dataset:2', 'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } } },
-      ]);
+      expect(chars.map((c: any) => c.name)).toEqual(['dataset', 'authorizationPolicy']);
+      const [granted] = chars[1].productSpecCharacteristicValue[0].value;
+      expect(granted['odrl:uid']).toBe('urn:policy:dataset:2:url');
+      expect(granted['odrl:permission']['odrl:action']).toEqual({ '@id': 'odrl:read' });
+      expect(granted['odrl:permission']['odrl:target']['odrl:refinement']['odrl:rightOperand']).toBe('/data/a');
     });
 
     it('creates the product spec in a single request and never touches resource specs', async () => {
@@ -623,8 +627,8 @@ describe('CreateProductSpecComponent', () => {
       const body = prodSpecServiceSpy.postProdSpec.calls.mostRecent().args[0] as any;
       expect(body.lifecycleStatus).toBe('Launched');
       expect(body.authorizationPolicy).toBeUndefined();
-      expect(body.resourceSpecification.map((r: any) => r.id)).toEqual([datasets[0].id]);
-      expect(JSON.stringify(body)).not.toContain('authorizationPolicy');
+      expect(body.serviceSpecification.map((r: any) => r.id)).toEqual([datasets[0].id]);
+      expect(JSON.stringify(body)).toContain('authorizationPolicy');
       expect(resSpecServiceSpy.postResSpec).not.toHaveBeenCalled();
       expect(resSpecServiceSpy.updateResSpec).not.toHaveBeenCalled();
     });

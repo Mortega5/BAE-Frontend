@@ -46,7 +46,7 @@ export function showStoredDataset(form: FormGroup, dataset?: Dataset): void {
   if (isExternalDataset(dataset)) {
     form.get('url')!.setValue(dataset.url);
   } else {
-    form.get('file')!.setValue({ name: datasetFileName(dataset), url: datasetFileUrl(dataset.id), attachmentType: dataset.mimeType ?? '' });
+    form.get('file')!.setValue({ name: datasetFileName(dataset), url: datasetFileUrl(dataset.fileId), attachmentType: dataset.mimeType ?? '' });
   }
 }
 

@@ -15,7 +15,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
-import { Dataset, DatasetService } from 'src/app/services/dataset.service';
+import { Dataset, datasetReference, DatasetService } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
@@ -47,7 +47,7 @@ import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { buildDatasetColumns, datasetVisibility, pageOfDatasets } from '../../seller-datasets/dataset-table';
-import { buildDatasetPolicyCharacteristic, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from '../../seller-datasets/dataset-policy';
+import { buildDatasetProductCharacteristics, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from '../../seller-datasets/dataset-policy';
 import { DatasetUploadFormComponent } from '../../seller-datasets/dataset-upload-form/dataset-upload-form.component';
 import { ResourceSpecFormComponent } from '../../seller-resource-spec/resource-spec-form/resource-spec-form.component';
 import { ServiceSpecFormComponent } from '../../seller-service-spec/service-spec-form/service-spec-form.component';
@@ -1072,18 +1072,21 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
             "@referredType": ''
           }
         ],
-        resourceSpecification: this.datasetMode
-          ? (this.selectedDataset ? [{ id: this.selectedDataset.id, href: this.selectedDataset.id }] : [])
-          : this.selectedResourceSpecs.map(res => ({ id: res.id, href: res.href })),
-        serviceSpecification: this.datasetMode ? [] : this.selectedServiceSpecs.map(res => ({ id: res.id, href: res.href }))
+        ...(this.datasetMode && this.selectedDataset
+          ? datasetReference(this.selectedDataset)
+          : {
+            resourceSpecification: this.datasetMode ? [] : this.selectedResourceSpecs.map(res => ({ id: res.id, href: res.href })),
+            serviceSpecification: this.datasetMode ? [] : this.selectedServiceSpecs.map(res => ({ id: res.id, href: res.href })),
+          })
       }
       if (this.datasetMode) {
-        // The proxy marks the product itself, and writes the policy of a private dataset; only a custom one carries the seller's
+        // The product is marked as a dataset one and carries the policy that grants the dataset: the portal's for a private dataset,
+        // the seller's, restricted to the dataset, for a custom one
         const policy = this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;
-        if (policy) {
+        if (this.selectedDataset) {
           this.productSpecToCreate.productSpecCharacteristic = [
             ...this.finishChars,
-            buildDatasetPolicyCharacteristic(this.selectedDataset!.id, policy),
+            ...buildDatasetProductCharacteristics(this.selectedDataset, policy),
           ];
         }
       } else if (this.blueprintConfig) {

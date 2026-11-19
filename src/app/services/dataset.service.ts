@@ -1,8 +1,12 @@
-import { HttpClient, HttpErrorResponse, HttpEvent, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { lastValueFrom, map, Observable } from 'rxjs';
+import { catchError, concatMap, defer, from, lastValueFrom, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { FormField, OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages } from 'src/app/models/pagination.model';
+import { FileService, fileContentUrl, StoredFile } from 'src/app/services/file.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
+import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { environment } from 'src/environments/environment';
 
 /** How a dataset is made: a file the marketplace keeps (only when it has a file service), or the address where the seller serves it.
@@ -131,10 +135,10 @@ export function datasetPolicyUid(datasetId: string): string {
   return `urn:policy:dataset:${datasetId.slice(datasetId.lastIndexOf(':') + 1)}`;
 }
 
-/** Where the owner reads the file of a dataset, whatever its visibility: through the proxy, which checks the dataset is theirs.
+/** Where the owner reads the file of a dataset, whatever its visibility: through the proxy, which checks the file is theirs.
  * It answers ranges, so a part of it can be asked for. */
-export function datasetFileUrl(id: string): string {
-  return `${environment.BASE_URL}/dataset/${encodeURIComponent(id)}/file`;
+export function datasetFileUrl(fileId: string): string {
+  return fileContentUrl(fileId);
 }
 
 export function datasetSize(dataset: Dataset): string {
@@ -161,72 +165,195 @@ export interface DatasetError {
   message?: string;
 }
 
+const FILENAME_CHARACTERISTIC = 'filename';
+const FILE_URL_CHARACTERISTIC = 'fileUrl';
+const VISIBILITY_CHARACTERISTIC = 'visibility';
+const DEFAULT_VERSION = '1.0';
+const METADATA_CONCURRENCY = 5;
+const INACTIVE_PRODUCT_STATES = ['retired', 'obsolete'];
+
+const serviceCharacteristic = (name: string, value: string) => ({
+  name,
+  valueType: 'string',
+  configurable: false,
+  characteristicValueSpecification: [{ isDefault: true, value }],
+});
+
+const characteristicValue = (spec: any, name: string): string | undefined => {
+  const found = (spec?.specCharacteristic ?? []).find((characteristic: any) => characteristic?.name === name);
+  const value = found?.characteristicValueSpecification?.[0]?.value;
+  return typeof value === 'string' ? value : undefined;
+};
+
+/** The error the portal answers itself, in the shape of the ones the APIs answer, so one handler maps both. */
+const datasetError = (status: number, message?: string) => new HttpErrorResponse({ status, error: message ? { error: message } : undefined });
+
+/** Where the path of an address is, which the access policy of a dataset served by the seller is restricted to. */
+const pathnameOf = (url: string): string => {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+};
+
+/** The datasets are service specifications the portal writes: a dataset made from a file points at the file the proxy keeps, and one
+ * made from an address has it. The proxy only keeps the files behind their owner (see FileService); which datasets exist, who can read them
+ * and the product that sells them are the portal's, like with any other service. */
 @Injectable({
   providedIn: 'root'
 })
 export class DatasetService {
+  constructor(
+    private files: FileService,
+    private servSpecs: ServiceSpecServiceService,
+    private prodSpecs: ProductSpecServiceService,
+    private localStorage: LocalStorageService,
+  ) { }
 
-  private readonly API = `${environment.BASE_URL}/dataset`;
-
-  constructor(private http: HttpClient) { }
-
-  list(offset = 0, limit = 20): Observable<Dataset[]> {
-    return this.http.get<Dataset[]>(`${this.API}?offset=${offset}&limit=${limit}`);
+  /** The organization the seller is acting as. */
+  private partyId(): string {
+    const info = this.localStorage.getValidLoginInfo();
+    if (!info) return '';
+    if (info.logged_as === info.id) return info.partyId;
+    return info.organizations?.find((organization: { id: any }) => organization.id === info.logged_as)?.partyId ?? '';
   }
 
-  /** Every dataset of the organization: the endpoint has no total, so pages are read until one comes back short. */
-  listAll(): Promise<Dataset[]> {
-    return fetchAllPages<Dataset>(async ({ limit, offset }) => {
-      const items = await lastValueFrom(this.list(offset, limit));
-      return { items, total: items.length < limit ? offset + items.length : offset + items.length + 1 };
-    });
+  /** The dataset a service specification is, completed with what the file service knows of its file; without it (the file service
+   * cannot be reached) the dataset is flagged as incomplete. */
+  private toDataset(spec: any, stored?: StoredFile | null): Dataset {
+    const view: any = {
+      id: spec.id,
+      name: spec.name,
+      description: spec.description,
+      version: spec.version,
+      lifecycleStatus: spec.lifecycleStatus,
+      visibility: (characteristicValue(spec, VISIBILITY_CHARACTERISTIC) as DatasetVisibility | undefined) ?? 'private',
+    };
+    const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
+    if (!fileId) {
+      // Served by the seller: there is no file, so nothing to ask the file service and nothing missing
+      return { ...view, url: characteristicValue(spec, DATASET_URL_CHARACTERISTIC) };
+    }
+    const withFile = { ...view, fileId, filename: characteristicValue(spec, FILENAME_CHARACTERISTIC) };
+    if (!stored) return { ...withFile, incomplete: true };
+    return { ...withFile, url: stored.url, checksum: stored.checksum, size: stored.size, mimeType: stored.mimeType, originalName: stored.originalName };
   }
 
+  private async withMetadata(specs: any[]): Promise<Dataset[]> {
+    const datasets: Dataset[] = [];
+    for (let i = 0; i < specs.length; i += METADATA_CONCURRENCY) {
+      datasets.push(...await Promise.all(specs.slice(i, i + METADATA_CONCURRENCY).map(async spec => {
+        const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
+        if (!fileId) return this.toDataset(spec);
+        return this.toDataset(spec, await lastValueFrom(this.files.get(fileId)).catch(() => null));
+      })));
+    }
+    return datasets;
+  }
+
+  /** The active datasets of the organization. They are asked by what makes a service specification a dataset, a file or an address, so
+   * the pages of each are read until one comes back short. */
+  async listAll(): Promise<Dataset[]> {
+    const partyId = this.partyId();
+    const ofKind = (characteristic: string) => fetchAllPages<any>(params =>
+      this.servSpecs.getServiceSpecByUserPaged(params, { 'specCharacteristic.name': characteristic }, ['Launched'], partyId));
+    const [files, addresses] = await Promise.all([ofKind(DATASET_FILE_CHARACTERISTIC), ofKind(DATASET_URL_CHARACTERISTIC)]);
+    return this.withMetadata([...files, ...addresses].filter(spec => isDatasetServiceSpec(spec)));
+  }
+
+  /** The dataset, when it is an active one of the organization; anything else answers as if it did not exist. */
   get(id: string): Observable<Dataset> {
-    return this.http.get<Dataset>(`${this.API}/${encodeURIComponent(id)}`);
+    return defer(() => from(this.getOwnedSpec(id).then(spec => this.withMetadata([spec]).then(([dataset]) => dataset))));
+  }
+
+  private async getOwnedSpec(id: string): Promise<any> {
+    // A dataset is a service specification; the ones the product references that are another kind cannot be one
+    if (!id.includes(':service-specification:')) throw datasetError(404);
+    const spec = await this.servSpecs.getServSpecById(id);
+    const owned = (spec?.relatedParty ?? []).some((party: any) => party?.id === this.partyId());
+    if (!isDatasetServiceSpec(spec) || !owned || String(spec.lifecycleStatus ?? '').toLowerCase() !== 'launched') throw datasetError(404);
+    return spec;
   }
 
   /**
-   * Text fields go before the file: the proxy rejects the request otherwise (FormData keeps insertion order).
+   * A file is uploaded first and then its specification is made; if that fails the file is removed again, as it would be unreachable.
    * Emits HttpEvents so the caller can show upload progress; the last one is the HttpResponse<Dataset>.
    * A dataset that is not uploaded goes with its `url` and no file.
    */
   create(data: DatasetCreate, file?: File): Observable<HttpEvent<Dataset>> {
-    const form = new FormData();
-    form.append('name', data.name);
-    if (data.description) {
-      form.append('description', data.description);
+    const visibility = data.visibility ?? 'private';
+    if (!file) {
+      return this.servSpecs.postServSpec(this.newSpec(data, [
+        serviceCharacteristic(DATASET_URL_CHARACTERISTIC, data.url ?? ''),
+        serviceCharacteristic(VISIBILITY_CHARACTERISTIC, visibility),
+      ])).pipe(map(spec => new HttpResponse<Dataset>({ body: this.toDataset(spec), status: 201 })));
     }
-    if (data.version) {
-      form.append('version', data.version);
-    }
-    if (data.visibility) {
-      form.append('visibility', data.visibility);
-    }
-    if (data.url) {
-      form.append('url', data.url);
-    }
-    if (file) {
-      form.append('file', file);
-    }
-
-    return this.http.post<Dataset>(this.API, form, { reportProgress: true, observe: 'events' });
+    // A custom dataset is a private file whose policy is written by the seller
+    return this.files.upload(file, visibility === 'public' ? 'public' : 'private').pipe(
+      concatMap((event): Observable<HttpEvent<Dataset>> => {
+        if (event.type !== HttpEventType.Response) return of(event as HttpEvent<any>);
+        const stored = event.body as StoredFile;
+        return this.servSpecs.postServSpec(this.newSpec(data, [
+          serviceCharacteristic(DATASET_FILE_CHARACTERISTIC, stored.fileId),
+          serviceCharacteristic(FILENAME_CHARACTERISTIC, stored.originalName ?? ''),
+          serviceCharacteristic(VISIBILITY_CHARACTERISTIC, visibility),
+          ...(stored.url ? [serviceCharacteristic(FILE_URL_CHARACTERISTIC, stored.url)] : []),
+        ])).pipe(
+          map(spec => new HttpResponse<Dataset>({ body: this.toDataset(spec, stored), status: 201 })),
+          catchError(error => this.files.remove(stored.fileId).pipe(
+            catchError(() => of(undefined)),
+            switchMap(() => throwError(() => error)),
+          )),
+        );
+      }),
+    );
   }
 
-  /** Only the file goes in the body: any other field is a 400. The version is changed through the resource API. */
+  private newSpec(data: DatasetCreate, specCharacteristic: any[]): any {
+    return {
+      name: data.name,
+      description: data.description ?? '',
+      version: data.version || DEFAULT_VERSION,
+      lifecycleStatus: 'Launched',
+      isBundle: false,
+      specCharacteristic,
+      relatedParty: [{ id: this.partyId(), role: environment.SELLER_ROLE, '@referredType': '' }],
+    };
+  }
+
+  /** Only the file goes: the id, the address and so the policies that name it stay. */
   replaceFile(id: string, file: File): Observable<HttpEvent<Dataset>> {
-    const form = new FormData();
-    form.append('file', file);
-
-    return this.http.put<Dataset>(`${this.API}/${encodeURIComponent(id)}/file`, form, {
-      reportProgress: true,
-      observe: 'events'
-    });
+    return defer(() => from(this.getOwnedSpec(id))).pipe(
+      switchMap(spec => {
+        const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
+        if (!fileId) return throwError(() => datasetError(422, 'The dataset has no file: change its url instead'));
+        return this.files.replace(fileId, file).pipe(
+          map((event): HttpEvent<Dataset> => event.type === HttpEventType.Response
+            ? new HttpResponse<Dataset>({ body: this.toDataset(spec, event.body as StoredFile) })
+            : event as HttpEvent<any>),
+        );
+      }),
+    );
   }
 
-  /** Only the address goes in the body: it is the one thing of a dataset that is not uploaded that can change. */
+  /** Only the address changes: it is the one thing of a dataset that is not uploaded that can. While a product that is not retired sells it
+   * the path of the address cannot change, because the policy of the product names it and a product cannot change its policy. */
   updateUrl(id: string, url: string): Observable<Dataset> {
-    return this.http.patch<Dataset>(`${this.API}/${encodeURIComponent(id)}`, { url });
+    return defer(() => from((async () => {
+      const spec = await this.getOwnedSpec(id);
+      if (characteristicValue(spec, DATASET_FILE_CHARACTERISTIC)) throw datasetError(422, 'Only a dataset made from a url can change its url: replace its file instead');
+      const stored = characteristicValue(spec, DATASET_URL_CHARACTERISTIC) ?? '';
+      if (pathnameOf(url) !== pathnameOf(stored)) {
+        const selling = await this.productsSelling(id);
+        if (selling.length > 0) {
+          throw datasetError(409, `The path of the url cannot change while product specifications that are not retired sell the dataset: ${selling.map(product => product.id).join(', ')}`);
+        }
+      }
+      const specCharacteristic = (spec.specCharacteristic ?? []).map((characteristic: any) =>
+        characteristic?.name === DATASET_URL_CHARACTERISTIC ? serviceCharacteristic(DATASET_URL_CHARACTERISTIC, url) : characteristic);
+      return this.toDataset(await lastValueFrom(this.servSpecs.updateServSpec({ specCharacteristic }, id)));
+    })()));
   }
 
   /** The new file or the new address, in the shape of an upload so that one handler shows the progress of both. */
@@ -237,8 +364,28 @@ export class DatasetService {
     return this.updateUrl(id, replacement.url!).pipe(map(body => new HttpResponse<Dataset>({ body })));
   }
 
+  /** The product specifications of the organization that sell the dataset and are not retired or obsolete. */
+  private async productsSelling(datasetId: string): Promise<any[]> {
+    const products = await this.prodSpecs.getProdSpecsSelling(datasetId, this.partyId());
+    return products.filter(product => !INACTIVE_PRODUCT_STATES.includes(String(product.lifecycleStatus ?? '').toLowerCase()));
+  }
+
+  /** Removes the file and retires the specification, unless a product still sells it. */
   remove(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.API}/${encodeURIComponent(id)}`);
+    return defer(() => from((async () => {
+      const spec = await this.getOwnedSpec(id);
+      const selling = await this.productsSelling(id);
+      if (selling.length > 0) {
+        throw datasetError(409, `The dataset is sold by product specifications that are not retired: ${selling.map(product => product.id).join(', ')}`);
+      }
+      const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
+      if (fileId) await lastValueFrom(this.files.remove(fileId));
+      try {
+        await lastValueFrom(this.servSpecs.updateServSpec({ lifecycleStatus: 'Retired' }, id));
+      } catch {
+        throw datasetError(502, 'The file was deleted but the dataset could not be retired; repeat the request');
+      }
+    })()));
   }
 
   /** Maps a failed dataset request to a translation key (plus the server message when it is meant to be shown). */

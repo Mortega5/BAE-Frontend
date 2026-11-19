@@ -29,7 +29,7 @@ import { productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
-import { buildDatasetPolicyCharacteristic, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
+import { buildDatasetProductCharacteristics, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
@@ -1456,8 +1456,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       step = 'product';
       if (!this.createdSpec) {
         const dataset = this.createdDataset!;
-        // The proxy marks the product itself, and writes the policy of a private dataset; the one of a custom
-        // dataset carries the seller's policy, which names the dataset
+        // The product is marked as a dataset one and carries the policy that grants the dataset: the portal's for a private dataset,
+        // the seller's, restricted to the dataset, for a custom one
         const policy = this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;
         this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec({
           name: `${name} product spec`,
@@ -1468,7 +1468,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
           lifecycleStatus,
           isBundle: false,
           bundledProductSpecification: [],
-          productSpecCharacteristic: policy ? [buildDatasetPolicyCharacteristic(dataset.id, policy)] : [],
+          productSpecCharacteristic: buildDatasetProductCharacteristics(dataset, policy),
           productSpecificationRelationship: [],
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],

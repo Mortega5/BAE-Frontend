@@ -1,93 +1,226 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
+import { lastValueFrom, of, throwError, toArray } from 'rxjs';
 import { Dataset, datasetFileUrl, datasetFormat, datasetPolicyUid, datasetSize, DatasetService } from './dataset.service';
+import { FileService, StoredFile } from './file.service';
+import { LocalStorageService } from './local-storage.service';
+import { ProductSpecServiceService } from './product-spec-service.service';
+import { ServiceSpecServiceService } from './service-spec-service.service';
 import { environment } from 'src/environments/environment';
 
-/** FormData keeps insertion order; the proxy needs the text fields before the file. */
-function fieldOrder(form: FormData): string[] {
-  const names: string[] = [];
-  form.forEach((_value, name) => names.push(name));
-  return names;
-}
+const char = (name: string, value: string) => ({ name, characteristicValueSpecification: [{ value }] });
+const PARTY = 'org-1';
 
 describe('DatasetService', () => {
   let service: DatasetService;
-  let httpMock: HttpTestingController;
-  const api = `${environment.BASE_URL}/dataset`;
+  let files: jasmine.SpyObj<FileService>;
+  let servSpecs: jasmine.SpyObj<ServiceSpecServiceService>;
+  let prodSpecs: jasmine.SpyObj<ProductSpecServiceService>;
+  const stored: StoredFile = { fileId: 'f-1', url: 'https://files.example.org/private/f-1', checksum: 'sha256:x', size: 12, mimeType: 'text/csv', originalName: 'a.csv', visibility: 'private' };
+  const fileSpec = (overrides: any = {}) => ({
+    id: 'urn:ngsi-ld:service-specification:1', name: 'DS', version: '1.0', lifecycleStatus: 'Launched', relatedParty: [{ id: PARTY, role: 'Seller' }],
+    specCharacteristic: [char('fileId', 'f-1'), char('filename', 'a.csv'), char('visibility', 'private')], ...overrides,
+  });
+  const urlSpec = (url = 'https://dsp.example.org/data/a', overrides: any = {}) => ({
+    id: 'urn:ngsi-ld:service-specification:2', name: 'URL', version: '1.0', lifecycleStatus: 'Launched', relatedParty: [{ id: PARTY, role: 'Seller' }],
+    specCharacteristic: [char('datasetUrl', url), char('visibility', 'custom')], ...overrides,
+  });
+  const upload = (...events: any[]) => files.upload.and.returnValue(of(...events));
+  const last = async (source: any) => ((await lastValueFrom(source.pipe(toArray()))) as any[]).pop();
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    files = jasmine.createSpyObj<FileService>('FileService', ['upload', 'get', 'replace', 'remove']);
+    servSpecs = jasmine.createSpyObj<ServiceSpecServiceService>('ServiceSpecServiceService', ['getServiceSpecByUserPaged', 'getServSpecById', 'postServSpec', 'updateServSpec']);
+    prodSpecs = jasmine.createSpyObj<ProductSpecServiceService>('ProductSpecServiceService', ['getProdSpecsSelling']);
+    prodSpecs.getProdSpecsSelling.and.resolveTo([]);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: FileService, useValue: files },
+        { provide: ServiceSpecServiceService, useValue: servSpecs },
+        { provide: ProductSpecServiceService, useValue: prodSpecs },
+        { provide: LocalStorageService, useValue: { getValidLoginInfo: () => ({ id: 'u', logged_as: 'u', partyId: PARTY }) } },
+      ],
+    });
     service = TestBed.inject(DatasetService);
-    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => httpMock.verify());
+  describe('create', () => {
+    it('makes a dataset from an address as a service specification the seller owns, launched', async () => {
+      servSpecs.postServSpec.and.callFake((body: any) => of({ id: 'urn:ngsi-ld:service-specification:2', ...body }));
 
-  it('lists with offset and limit', () => {
-    service.list(10, 5).subscribe();
-    const req = httpMock.expectOne(`${api}?offset=10&limit=5`);
-    expect(req.request.method).toBe('GET');
-    req.flush([]);
+      const event = await last(service.create({ name: 'URL', description: 'd', visibility: 'custom', url: 'https://dsp.example.org/data/a' }));
+
+      const body = servSpecs.postServSpec.calls.mostRecent().args[0];
+      expect(body).toEqual(jasmine.objectContaining({ name: 'URL', description: 'd', version: '1.0', lifecycleStatus: 'Launched', isBundle: false }));
+      expect(body.relatedParty).toEqual([{ id: PARTY, role: environment.SELLER_ROLE, '@referredType': '' }]);
+      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility']);
+      expect(files.upload).not.toHaveBeenCalled();
+      expect(event instanceof HttpResponse).toBeTrue();
+      expect(event.body).toEqual(jasmine.objectContaining({ id: 'urn:ngsi-ld:service-specification:2', url: 'https://dsp.example.org/data/a', visibility: 'custom' }));
+    });
+
+    it('uploads a file first, as private, and then makes its service specification with the file it points at', async () => {
+      const progress = { type: HttpEventType.UploadProgress, loaded: 5, total: 10 };
+      upload(progress, new HttpResponse<StoredFile>({ body: stored }));
+      servSpecs.postServSpec.and.callFake((body: any) => of({ id: 'urn:ngsi-ld:service-specification:1', ...body }));
+      const file = new File(['a,b'], 'a.csv');
+
+      const events = (await lastValueFrom(service.create({ name: 'DS', visibility: 'private' }, file).pipe(toArray()))) as any[];
+
+      expect(files.upload).toHaveBeenCalledWith(file, 'private');
+      expect(events[0]).toBe(progress as any);
+      const body = servSpecs.postServSpec.calls.mostRecent().args[0];
+      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['fileId', 'filename', 'visibility', 'fileUrl']);
+      expect(body.specCharacteristic[0].characteristicValueSpecification[0].value).toBe('f-1');
+      expect(events[events.length - 1].body).toEqual(jasmine.objectContaining({ fileId: 'f-1', checksum: 'sha256:x', size: 12, mimeType: 'text/csv', url: stored.url }));
+    });
+
+    it('stores a custom file as private and a public one as public', async () => {
+      upload(new HttpResponse<StoredFile>({ body: stored }));
+      servSpecs.postServSpec.and.callFake((body: any) => of({ id: 'x', ...body }));
+      await last(service.create({ name: 'DS', visibility: 'custom' }, new File(['a'], 'a.csv')));
+      expect(files.upload.calls.mostRecent().args[1]).toBe('private');
+      await last(service.create({ name: 'DS', visibility: 'public' }, new File(['a'], 'a.csv')));
+      expect(files.upload.calls.mostRecent().args[1]).toBe('public');
+    });
+
+    it('removes the file again when its specification cannot be made, and fails with that error', async () => {
+      upload(new HttpResponse<StoredFile>({ body: stored }));
+      const failure = new HttpErrorResponse({ status: 500 });
+      servSpecs.postServSpec.and.returnValue(throwError(() => failure));
+      files.remove.and.returnValue(of(undefined));
+
+      await expectAsync(last(service.create({ name: 'DS' }, new File(['a'], 'a.csv')))).toBeRejectedWith(failure);
+
+      expect(files.remove).toHaveBeenCalledWith('f-1');
+    });
   });
 
-  it('gets one dataset by encoded id', () => {
-    service.get('urn:ngsi-ld:document:1').subscribe();
-    const req = httpMock.expectOne(`${api}/urn%3Angsi-ld%3Adocument%3A1`);
-    expect(req.request.method).toBe('GET');
-    req.flush({});
+  describe('listAll', () => {
+    it('asks for the datasets by their file and by their address, launched and of the organization, and completes the files', async () => {
+      servSpecs.getServiceSpecByUserPaged.and.callFake(async (_params: any, filter: any) =>
+        ({ items: filter['specCharacteristic.name'] === 'fileId' ? [fileSpec()] : [urlSpec()], total: 1 }));
+      files.get.and.returnValue(of(stored));
+
+      const datasets = await service.listAll();
+
+      const calls = servSpecs.getServiceSpecByUserPaged.calls.allArgs();
+      expect(calls.map(c => c[1])).toEqual([{ 'specCharacteristic.name': 'fileId' }, { 'specCharacteristic.name': 'datasetUrl' }]);
+      expect(calls.every(c => c[2]!.join() === 'Launched' && c[3] === PARTY)).toBeTrue();
+      expect(datasets.map(d => d.id)).toEqual(['urn:ngsi-ld:service-specification:1', 'urn:ngsi-ld:service-specification:2']);
+      expect(datasets[0]).toEqual(jasmine.objectContaining({ fileId: 'f-1', filename: 'a.csv', checksum: 'sha256:x', visibility: 'private' }));
+      expect(datasets[1]).toEqual(jasmine.objectContaining({ url: 'https://dsp.example.org/data/a', visibility: 'custom' }));
+      expect(datasets[1].incomplete).toBeUndefined();
+      expect(files.get).toHaveBeenCalledTimes(1);
+    });
+
+    it('flags a dataset as incomplete when the file service cannot be reached', async () => {
+      servSpecs.getServiceSpecByUserPaged.and.callFake(async (_params: any, filter: any) =>
+        ({ items: filter['specCharacteristic.name'] === 'fileId' ? [fileSpec()] : [], total: 1 }));
+      files.get.and.returnValue(throwError(() => new HttpErrorResponse({ status: 502 })));
+
+      const [dataset] = await service.listAll();
+
+      expect(dataset).toEqual(jasmine.objectContaining({ fileId: 'f-1', filename: 'a.csv', incomplete: true }));
+      expect(dataset.checksum).toBeUndefined();
+    });
   });
 
-  it('creates with the text fields before the file and progress reporting', () => {
-    const file = new File(['a,b'], 'data.csv', { type: 'text/csv' });
-    service.create({ name: 'N', description: 'D', version: '2.0', visibility: 'custom' }, file).subscribe();
+  describe('get', () => {
+    it('answers 404 for what is not a dataset of the organization, without asking for a resource specification', async () => {
+      await expectAsync(lastValueFrom(service.get('urn:ngsi-ld:resource-specification:1'))).toBeRejected();
+      expect(servSpecs.getServSpecById).not.toHaveBeenCalled();
 
-    const req = httpMock.expectOne(api);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.reportProgress).toBeTrue();
-    const form = req.request.body as FormData;
-    expect(fieldOrder(form)).toEqual(['name', 'description', 'version', 'visibility', 'file']);
-    expect(form.get('name')).toBe('N');
-    expect(form.get('visibility')).toBe('custom');
-    expect(form.has('characteristics')).toBeFalse();
-    expect((form.get('file') as File).name).toBe('data.csv');
-    req.flush({});
+      for (const spec of [fileSpec({ specCharacteristic: [] }), fileSpec({ relatedParty: [{ id: 'other' }] }), fileSpec({ lifecycleStatus: 'Retired' })]) {
+        servSpecs.getServSpecById.and.resolveTo(spec);
+        await expectAsync(lastValueFrom(service.get(spec.id))).toBeRejectedWith(jasmine.objectContaining({ status: 404 }));
+      }
+    });
   });
 
-  it('omits empty optional fields on create', () => {
-    const file = new File(['{}'], 'd.json', { type: 'application/json' });
-    service.create({ name: 'N' }, file).subscribe();
+  describe('updateUrl', () => {
+    it('refuses a dataset that has a file: its file is replaced instead', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      await expectAsync(lastValueFrom(service.updateUrl(fileSpec().id, 'https://x.org/a'))).toBeRejectedWith(jasmine.objectContaining({ status: 422 }));
+    });
 
-    const req = httpMock.expectOne(api);
-    expect(fieldOrder(req.request.body)).toEqual(['name', 'file']);
-    req.flush({});
+    it('refuses to change the path while a product that is not retired sells it', async () => {
+      servSpecs.getServSpecById.and.resolveTo(urlSpec());
+      prodSpecs.getProdSpecsSelling.and.resolveTo([{ id: 'p-1', lifecycleStatus: 'Launched' }, { id: 'p-2', lifecycleStatus: 'Retired' }]);
+
+      await expectAsync(lastValueFrom(service.updateUrl(urlSpec().id, 'https://dsp.example.org/other'))).toBeRejectedWith(jasmine.objectContaining({ status: 409 }));
+      expect(servSpecs.updateServSpec).not.toHaveBeenCalled();
+    });
+
+    it('changes only the address, and may change the host while the path stays', async () => {
+      servSpecs.getServSpecById.and.resolveTo(urlSpec());
+      prodSpecs.getProdSpecsSelling.and.resolveTo([{ id: 'p-1', lifecycleStatus: 'Launched' }]);
+      servSpecs.updateServSpec.and.callFake((body: any) => of({ ...urlSpec(), ...body }) as any);
+
+      const dataset = await lastValueFrom(service.updateUrl(urlSpec().id, 'https://other.example.org/data/a'));
+
+      const [body, id] = servSpecs.updateServSpec.calls.mostRecent().args;
+      expect(Object.keys(body)).toEqual(['specCharacteristic']);
+      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility']);
+      expect(id).toBe(urlSpec().id);
+      expect(dataset.url).toBe('https://other.example.org/data/a');
+      expect(prodSpecs.getProdSpecsSelling).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('replaceFile', () => {
+    it('replaces the content of the file the dataset points at, keeping its id', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      files.replace.and.returnValue(of(new HttpResponse<StoredFile>({ body: { ...stored, checksum: 'sha256:new' } })));
+      const file = new File(['x'], 'b.csv');
+
+      const event = await last(service.replaceFile(fileSpec().id, file));
+
+      expect(files.replace).toHaveBeenCalledWith('f-1', file);
+      expect(event.body).toEqual(jasmine.objectContaining({ id: fileSpec().id, fileId: 'f-1', checksum: 'sha256:new' }));
+    });
+  });
+
+  describe('remove', () => {
+    it('refuses while a product that is not retired sells the dataset, and removes nothing', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      prodSpecs.getProdSpecsSelling.and.resolveTo([{ id: 'p-1', lifecycleStatus: 'Active' }]);
+
+      await expectAsync(lastValueFrom(service.remove(fileSpec().id), { defaultValue: undefined })).toBeRejectedWith(jasmine.objectContaining({ status: 409 }));
+
+      expect(files.remove).not.toHaveBeenCalled();
+      expect(servSpecs.updateServSpec).not.toHaveBeenCalled();
+    });
+
+    it('removes the file and retires the specification', async () => {
+      servSpecs.getServSpecById.and.resolveTo(fileSpec());
+      files.remove.and.returnValue(of(undefined));
+      servSpecs.updateServSpec.and.returnValue(of({}) as any);
+
+      await lastValueFrom(service.remove(fileSpec().id), { defaultValue: undefined });
+
+      expect(files.remove).toHaveBeenCalledWith('f-1');
+      expect(servSpecs.updateServSpec).toHaveBeenCalledWith({ lifecycleStatus: 'Retired' }, fileSpec().id);
+    });
+
+    it('only retires a dataset made from an address', async () => {
+      servSpecs.getServSpecById.and.resolveTo(urlSpec());
+      servSpecs.updateServSpec.and.returnValue(of({}) as any);
+
+      await lastValueFrom(service.remove(urlSpec().id), { defaultValue: undefined });
+
+      expect(files.remove).not.toHaveBeenCalled();
+      expect(servSpecs.updateServSpec).toHaveBeenCalledWith({ lifecycleStatus: 'Retired' }, urlSpec().id);
+    });
   });
 
   it('names the policy of a dataset after the last segment of its id', () => {
-    expect(datasetPolicyUid('urn:ngsi-ld:resource-specification:1')).toBe('urn:policy:dataset:1');
-    expect(datasetPolicyUid('rs-1')).toBe('urn:policy:dataset:rs-1');
+    expect(datasetPolicyUid('urn:ngsi-ld:service-specification:1')).toBe('urn:policy:dataset:1');
+    expect(datasetPolicyUid('ss-1')).toBe('urn:policy:dataset:ss-1');
   });
 
-  it('replaces the file sending only the file', () => {
-    const file = new File(['x'], 'd.csv', { type: 'text/csv' });
-    service.replaceFile('id1', file).subscribe();
-
-    const req = httpMock.expectOne(`${api}/id1/file`);
-    expect(req.request.method).toBe('PUT');
-    expect(req.request.reportProgress).toBeTrue();
-    expect(fieldOrder(req.request.body)).toEqual(['file']);
-    req.flush({});
-  });
-
-  it('removes a dataset', () => {
-    service.remove('id1').subscribe();
-    const req = httpMock.expectOne(`${api}/id1`);
-    expect(req.request.method).toBe('DELETE');
-    req.flush(null, { status: 204, statusText: 'No Content' });
-  });
-
-  it('reads the file of a dataset through the proxy, by its encoded id', () => {
-    expect(datasetFileUrl('urn:ngsi-ld:resource-specification:1')).toBe(`${api}/urn%3Angsi-ld%3Aresource-specification%3A1/file`);
+  it('reads the file of a dataset through the proxy, by the encoded id of the file', () => {
+    expect(datasetFileUrl('7c1e/2f')).toBe(`${environment.BASE_URL}/file/7c1e%2F2f/content`);
   });
 
   describe('toError', () => {
@@ -129,29 +262,6 @@ describe('DatasetService', () => {
       expect(datasetFormat({ ...base, originalName: 'x.json', incomplete: true })).toBe('JSON');
       expect(datasetFormat({ ...base, filename: 'noext', incomplete: true })).toBe('-');
       expect(datasetSize({ ...base, incomplete: true })).toBe('-');
-    });
-  });
-
-  describe('listAll', () => {
-    const page = (count: number) => Array.from({ length: count }, (_, i) => ({ id: `d${i}` }));
-    const tick = () => new Promise<void>(resolve => setTimeout(resolve));
-
-    it('reads pages until one comes back short', async () => {
-      const all = service.listAll();
-      await tick();
-      httpMock.expectOne(`${api}?offset=0&limit=200`).flush(page(200));
-      await tick();
-      httpMock.expectOne(`${api}?offset=200&limit=200`).flush(page(3));
-
-      expect((await all).length).toBe(203);
-    });
-
-    it('stops after the first page when it is short', async () => {
-      const all = service.listAll();
-      await tick();
-      httpMock.expectOne(`${api}?offset=0&limit=200`).flush(page(2));
-
-      expect((await all).length).toBe(2);
     });
   });
 });
