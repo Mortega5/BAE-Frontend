@@ -1438,6 +1438,8 @@
     "_cancel": "Cancelar"
   },
   "CREATE_CATALOG": {
+    "_name_placeholder": "Introduce el nombre del catálogo",
+    "_reserved_name": "Este nombre está reservado para una categoría de sistema. Elige otro.",
     "_back": "Atrás",
     "_create": "Crear catálogo",
     "_status": "Estado",
@@ -1498,6 +1500,8 @@
     "_update_error": "No se ha podido actualizar el recurso software."
   },
   "UPDATE_CATALOG": {
+    "_name_placeholder": "Introduce el nombre del catálogo",
+    "_reserved_name": "Este nombre está reservado para una categoría de sistema. Elige otro.",
     "_not_found": "No se pudo encontrar este catálogo.",
     "_back": "Atrás",
     "_create": "Actualizar catálogo",

@@ -13,7 +13,7 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
-import { noWhitespaceValidator } from 'src/app/validators/validators';
+import { noWhitespaceValidator, reservedCatalogNameValidator } from 'src/app/validators/validators';
 
 import { components } from 'src/app/models/product-catalog';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
@@ -44,12 +44,12 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   }
 
   generalFormFields: FormField[] = [
-    { type: 'string', name: 'name', label: 'UPDATE_CATALOG._name', required: true, maxLength: 100, dataCy: 'catalogName' },
+    { type: 'string', name: 'name', label: 'UPDATE_CATALOG._name', placeholder: 'UPDATE_CATALOG._name_placeholder', required: true, maxLength: 100, errorMessages: { reservedName: 'UPDATE_CATALOG._reserved_name' }, dataCy: 'catalogName' },
     { type: 'markdownTextarea', name: 'description', label: 'UPDATE_CATALOG._description', dataCy: 'catalogDsc' },
   ];
 
   generalForm = new FormGroup({
-    name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
+    name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator, reservedCatalogNameValidator]),
     lifecycleStatus: new FormControl('Active'),
     description: new FormControl('', Validators.maxLength(100000)),
   });

@@ -10,7 +10,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { noWhitespaceValidator } from 'src/app/validators/validators';
+import { noWhitespaceValidator, reservedCatalogNameValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
@@ -49,12 +49,12 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   loading = false;
 
   generalFormFields: FormField[] = [
-    { type: 'string', name: 'name', label: 'CREATE_CATALOG._name', required: true, maxLength: 100, dataCy: 'catalogName' },
+    { type: 'string', name: 'name', label: 'CREATE_CATALOG._name', placeholder: 'CREATE_CATALOG._name_placeholder', required: true, maxLength: 100, errorMessages: { reservedName: 'CREATE_CATALOG._reserved_name' }, dataCy: 'catalogName' },
     { type: 'markdownTextarea', name: 'description', label: 'CREATE_CATALOG._description', dataCy: 'catalogDsc' },
   ];
 
   generalForm = new FormGroup({
-    name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
+    name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator, reservedCatalogNameValidator]),
     description: new FormControl('', Validators.maxLength(100000)),
   });
 

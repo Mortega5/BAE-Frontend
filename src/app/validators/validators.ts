@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { environment } from 'src/environments/environment';
 import * as yaml from 'js-yaml';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
 
@@ -37,6 +38,13 @@ export function uniqueValueValidatorFactory(getExistingValues: () => string[]): 
   };
 }
 
+
+/** Flags `reservedName` when the value is one of the names the proxy keeps for the system categories (case and surrounding whitespace do
+ * not matter), since the category of a catalog is named after it and the proxy answers 409 to a catalog with one of them. */
+export function reservedCatalogNameValidator(control: AbstractControl): ValidationErrors | null {
+  const value = (control.value ?? '').toString().trim().toLowerCase();
+  return value && environment.RESERVED_CATALOG_NAMES.includes(value) ? { reservedName: true } : null;
+}
 
 export function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
   const isWhitespace = (control.value || '').trim().length === 0;

@@ -33,6 +33,7 @@ export class AppInitService {
           environment.REGISTRATION_FORM_URL = config.domeRegistrationForm;
           environment.DFT_CATALOG_ID = config.defaultId;
           environment.SYSTEM_CATEGORIES = config.systemCategories ?? {};
+          environment.RESERVED_CATALOG_NAMES = config.reservedCatalogNames ?? [];
           environment.SELLER_ROLE = config.roles?.seller;
           environment.BUYER_ROLE = config.roles?.customer;
           environment.ADMIN_ROLE = config.roles?.admin;

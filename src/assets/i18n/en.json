@@ -1438,6 +1438,8 @@
     "_cancel": "Cancel"
   },
   "CREATE_CATALOG": {
+    "_name_placeholder": "Enter the catalogue name",
+    "_reserved_name": "This name is reserved for a system category. Choose another one.",
     "_back": "Back",
     "_create": "Create catalogue",
     "_status": "Status",
@@ -1497,6 +1499,8 @@
     "_update_error": "Unable to update the software resource."
   },
   "UPDATE_CATALOG": {
+    "_name_placeholder": "Enter the catalogue name",
+    "_reserved_name": "This name is reserved for a system category. Choose another one.",
     "_not_found": "This catalog could not be found.",
     "_back": "Back",
     "_create": "Update catalogue",

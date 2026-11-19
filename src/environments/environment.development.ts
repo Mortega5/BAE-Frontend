@@ -76,6 +76,8 @@ export const environment = {
   DFT_CATALOG_ID: '',
   // Ids of the system categories by kind of offer (dataset, api, blueprint), sent by the proxy with /config
   SYSTEM_CATEGORIES: {} as Record<string, string>,
+  // Names a catalog cannot have (the ones of the system categories, lower case), sent by the proxy with /config
+  RESERVED_CATALOG_NAMES: [] as string[],
   MAX_FILE_SIZE: 3145728,
   providerThemeName: 'default',
   // Role names the quote-management service writes in a quote's relatedParty. Fixed by that
