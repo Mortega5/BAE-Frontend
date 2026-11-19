@@ -9,7 +9,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
-import { OFFER_KIND_API } from 'src/app/models/offer-kind.model';
+import { kindCategoryFilter, OFFER_KIND_API } from 'src/app/models/offer-kind.model';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
@@ -76,9 +76,14 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** The APIs are the offers marked `offerKind=api`: the TM Forum filters and pages them. */
-  fetchApis = (params: PageRequest): Promise<PageResult<any>> =>
-    this.api.getProductOfferByOwnerPaged(params, { offerKind: OFFER_KIND_API }, this.tabState.statuses, this.partyId, false);
+  /** The APIs are the offers that carry the system category of the kind: the TM Forum filters and pages them. While the id of that
+   * category is not known (the proxy sends it with /config) there is nothing to list, never every offer. */
+  fetchApis = (params: PageRequest): Promise<PageResult<any>> => {
+    const filter = kindCategoryFilter(OFFER_KIND_API);
+    return filter
+      ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)
+      : Promise.resolve({ items: [], total: 0 });
+  };
 
   onTabChange(tabId: string): void {
     this.tabState.select(tabId);

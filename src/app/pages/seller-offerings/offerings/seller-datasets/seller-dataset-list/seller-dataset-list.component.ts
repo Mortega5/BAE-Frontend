@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
-import { OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
+import { kindCategoryFilter, OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -14,7 +14,7 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
-/** The datasets the seller sells: the offers marked as datasets. Creating one opens the offer form in dataset mode. */
+/** The datasets the seller sells: the offers that carry the system category of datasets. Creating one opens the offer form in dataset mode. */
 @Component({
   selector: 'seller-dataset-list',
   templateUrl: './seller-dataset-list.component.html',
@@ -73,9 +73,14 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** The datasets are the offers marked `offerKind=dataset`: the TM Forum filters and pages them. */
-  fetchDatasets = (params: PageRequest): Promise<PageResult<any>> =>
-    this.api.getProductOfferByOwnerPaged(params, { offerKind: OFFER_KIND_DATASET }, this.tabState.statuses, this.partyId, false);
+  /** The datasets are the offers that carry the system category of the kind: the TM Forum filters and pages them. While the id of that
+   * category is not known (the proxy sends it with /config) there is nothing to list, never every offer. */
+  fetchDatasets = (params: PageRequest): Promise<PageResult<any>> => {
+    const filter = kindCategoryFilter(OFFER_KIND_DATASET);
+    return filter
+      ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)
+      : Promise.resolve({ items: [], total: 0 });
+  };
 
   onTabChange(tabId: string): void {
     this.tabState.select(tabId);

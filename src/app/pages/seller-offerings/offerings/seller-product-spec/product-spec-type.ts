@@ -4,7 +4,7 @@ import { DATASET_PRODUCT_MARKER } from '../seller-datasets/dataset-policy';
 
 /** What a product spec sells when it is a dataset or an API, told by the mark the proxy writes in a dataset product and
  * the one the portal writes in an API product; null for any other product. It is the same kind an offer of the product
- * carries in offerKind. */
+ * carries as its system category. */
 export function productSpecKind(prodSpec: any): OfferKind | null {
   const characteristics: any[] = prodSpec?.productSpecCharacteristic ?? [];
   if (characteristics.some(char => char?.name === API_PRODUCT_MARKER)) return OFFER_KIND_API;

@@ -9,13 +9,13 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
-import { OFFER_KIND_BLUEPRINT } from 'src/app/models/offer-kind.model';
+import { kindCategoryFilter, OFFER_KIND_BLUEPRINT } from 'src/app/models/offer-kind.model';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 
-/** The blueprints the seller sells: the offers marked `offerKind=blueprint`. Creating one opens the offer form in
+/** The blueprints the seller sells: the offers that carry the system category of blueprints. Creating one opens the offer form in
  * blueprint mode, which makes the blueprint product and the offer together. */
 @Component({
   selector: 'seller-blueprint-list',
@@ -75,9 +75,14 @@ export class SellerBlueprintListComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** The blueprints are the offers marked `offerKind=blueprint`: the TM Forum filters and pages them. */
-  fetchBlueprints = (params: PageRequest): Promise<PageResult<any>> =>
-    this.api.getProductOfferByOwnerPaged(params, { offerKind: OFFER_KIND_BLUEPRINT }, this.tabState.statuses, this.partyId, false);
+  /** The blueprints are the offers that carry the system category of the kind: the TM Forum filters and pages them. While the id of that
+   * category is not known (the proxy sends it with /config) there is nothing to list, never every offer. */
+  fetchBlueprints = (params: PageRequest): Promise<PageResult<any>> => {
+    const filter = kindCategoryFilter(OFFER_KIND_BLUEPRINT);
+    return filter
+      ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)
+      : Promise.resolve({ items: [], total: 0 });
+  };
 
   onTabChange(tabId: string): void {
     this.tabState.select(tabId);

@@ -81,7 +81,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
       : aux.organizations?.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
   }
 
-  /** The latest offers the user touched, each told apart as a product, a dataset or an API from its offerKind. */
+  /** The latest offers the user touched, each told apart as a product, a dataset or an API from its system category. */
   fetchLatestProducts = async (params: PageRequest): Promise<PageResult<any>> => {
     params.orderBy = 'lastUpdate';
     params.orderDirection = 'desc';

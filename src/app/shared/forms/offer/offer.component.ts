@@ -4,7 +4,7 @@ import { metadataChanged } from 'src/app/shared/forms/spec-metadata/spec-metadat
 import { SpecMetadataComponent } from 'src/app/shared/forms/spec-metadata/spec-metadata.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
-import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, withKindCategory } from 'src/app/models/offer-kind.model';
+import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf, withKindCategory } from 'src/app/models/offer-kind.model';
 import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
@@ -216,7 +216,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   /** The offer sells a blueprint: the one being made, or the one being edited. */
   get isBlueprint(): boolean {
-    return this.blueprintOffer || this.offer?.offerKind === OFFER_KIND_BLUEPRINT;
+    return this.blueprintOffer || offerKindOf(this.offer) === OFFER_KIND_BLUEPRINT;
   }
 
   get blueprintValid(): boolean {
@@ -336,11 +336,10 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }];
   /** The proxy's message when it refuses the policy (422), shown next to the editor */
   policyServerError = '';
-  /** What the offer sells when it is a dataset or an API (creating one, or editing the one a product sells), or null for
-   * any other offer. It is sent with the offer so that the datasets and the APIs can be listed with a filter. The mark an
-   * offer already has is kept; the ones made before it existed get it when they are saved. */
+  /** What the offer sells when it is a dataset, an API or a blueprint (creating one, or editing the one a product sells), or null for
+   * any other offer. The offer carries the system category of its kind, which is what the lists filter by. */
   get offerKind(): OfferKind | null {
-    const stored = this.offer?.offerKind;
+    const stored = offerKindOf(this.offer);
     if (stored === OFFER_KIND_DATASET || stored === OFFER_KIND_API || stored === OFFER_KIND_BLUEPRINT) return stored;
     if (this.dataset || this.datasetProduct) return OFFER_KIND_DATASET;
     if (this.apiOffer || this.apiProduct) return OFFER_KIND_API;
@@ -1677,7 +1676,6 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       bundledProductOffering: this.offersBundle,
       place: [],
       version: generalInfo.version,
-      ...(this.offerKind ? { offerKind: this.offerKind } : {}),
       ...(formValue.procurementMode.extBillingEnabled && formValue.procurementMode.plaSpecId ? {
         pricingLogicAlgorithm: [{ name: 'external billing', plaSpecId: formValue.procurementMode.plaSpecId }]
       } : {}),
@@ -1854,7 +1852,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.loading = true;
     if ((this.datasetProduct || this.apiProduct) && !(await this.publishSoldSpecs(this.selectedProdSpec))) return;
     // The mark goes with it, so that the offers made before it existed get it when they are published
-    this.api.updateProductOffering({ lifecycleStatus: 'Launched', ...(this.offerKind ? { offerKind: this.offerKind } : {}) }, this.offer.id).subscribe({
+    this.api.updateProductOffering({ lifecycleStatus: 'Launched' }, this.offer.id).subscribe({
       next: () => {
         this.loading = false;
         this.offer.lifecycleStatus = 'Launched';
@@ -1914,9 +1912,8 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       description: this.offer.description,
       lifecycleStatus: this.offer.lifecycleStatus,
       version: this.offer.version,
-      ...(this.offerKind ? { offerKind: this.offerKind } : {}),
       // Only the references: the TM Forum answers the whole category, and its extra fields are refused when sent back
-      // The one of its kind is added to the offers that were made before it existed
+      // The offer of a kind always carries the system category of its kind
       category: withKindCategory((this.offer.category ?? []).map((cat: any) => ({ id: cat.id, href: cat.href ?? cat.id })), this.offerKind),
       productOfferingPrice: this.offer.productOfferingPrice?.map((price: any) => {
         return { // WORKARROUND ISSUE WITH THE PRICE PLAN TO BE INCLUDED IN THE REF

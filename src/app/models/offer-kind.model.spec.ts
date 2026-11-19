@@ -1,13 +1,41 @@
 import { environment } from 'src/environments/environment';
-import { isSystemCategoryId, offerKindLabelKey, productKindOf, systemCategoryIdOf, withKindCategory } from './offer-kind.model';
+import { isSystemCategoryId, kindCategoryFilter, offerKindLabelKey, productKindOf, systemCategoryIdOf, withKindCategory } from './offer-kind.model';
 
 describe('offer kind', () => {
-  it('tells a dataset and an API offer from their offerKind, and any other as a product', () => {
-    expect(productKindOf({ offerKind: 'dataset' })).toBe('dataset');
-    expect(productKindOf({ offerKind: 'api' })).toBe('api');
-    expect(productKindOf({})).toBe('product');
-    expect(productKindOf({ offerKind: 'something else' })).toBe('product');
-    expect(productKindOf(null)).toBe('product');
+  describe('told by the system category', () => {
+    const SYSTEM = { dataset: 'urn:category:ds', api: 'urn:category:api', blueprint: 'urn:category:bp' };
+    let original: Record<string, string>;
+
+    beforeEach(() => {
+      original = environment.SYSTEM_CATEGORIES;
+      environment.SYSTEM_CATEGORIES = SYSTEM;
+    });
+
+    afterEach(() => { environment.SYSTEM_CATEGORIES = original; });
+
+    it('tells a dataset, an API and a blueprint offer from the category they carry, and any other as a product', () => {
+      expect(productKindOf({ category: [{ id: 'urn:category:free' }, { id: SYSTEM.dataset }] })).toBe('dataset');
+      expect(productKindOf({ category: [{ id: SYSTEM.api }] })).toBe('api');
+      expect(productKindOf({ category: [{ id: SYSTEM.blueprint }] })).toBe('blueprint');
+      expect(productKindOf({ category: [{ id: 'urn:category:free' }] })).toBe('product');
+      expect(productKindOf({})).toBe('product');
+      expect(productKindOf(null)).toBe('product');
+    });
+
+    it('does not take the offerKind of an offer into account any more', () => {
+      expect(productKindOf({ offerKind: 'dataset' })).toBe('product');
+    });
+
+    it('is a product while the ids of the system categories are not known', () => {
+      environment.SYSTEM_CATEGORIES = {};
+      expect(productKindOf({ category: [{ id: SYSTEM.dataset }] })).toBe('product');
+    });
+
+    it('filters the offers of a kind by its category, and by nothing while it is not known', () => {
+      expect(kindCategoryFilter('api')).toEqual({ 'category.id': SYSTEM.api });
+      environment.SYSTEM_CATEGORIES = {};
+      expect(kindCategoryFilter('api')).toBeNull();
+    });
   });
 
   it('names a kind with the key the workspace uses', () => {

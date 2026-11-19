@@ -720,7 +720,7 @@ describe('OfferComponent', () => {
       expect(component.offerKind).toBe('api');
     });
 
-    it('should send the mark of a dataset or an API offer when its draft is published', async () => {
+    it('should publish the draft of a dataset offer with just its new status', async () => {
       component.offer = { id: 'offer-1', lifecycleStatus: 'Active' };
       component.datasetProduct = true;
       const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
@@ -729,7 +729,7 @@ describe('OfferComponent', () => {
       component.onPublishResolved(true);
       await new Promise(resolve => setTimeout(resolve));
 
-      expect(updateSpy).toHaveBeenCalledWith({ lifecycleStatus: 'Launched', offerKind: 'dataset' }, 'offer-1');
+      expect(updateSpy).toHaveBeenCalledWith({ lifecycleStatus: 'Launched' }, 'offer-1');
     });
 
     it('should publish an ordinary offer without any mark', async () => {
@@ -742,28 +742,43 @@ describe('OfferComponent', () => {
       expect(updateSpy).toHaveBeenCalledWith({ lifecycleStatus: 'Launched' }, 'offer-1');
     });
 
-    it('should mark the offer it updates with what it sells', () => {
-      fillMinimalForm();
-      component.formType = 'update';
-      component.datasetProduct = true;
-      component.offer = { id: 'offer-1' };
-      const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+    describe('system category of its kind', () => {
+      const SYSTEM = { dataset: 'urn:category:ds', api: 'urn:category:api', blueprint: 'urn:category:bp' };
+      let originalCategories: Record<string, string>;
 
-      component.saveOfferInfo();
+      beforeEach(() => {
+        originalCategories = environment.SYSTEM_CATEGORIES;
+        environment.SYSTEM_CATEGORIES = SYSTEM;
+      });
 
-      expect(updateSpy.calls.mostRecent().args[0].offerKind).toBe('dataset');
-    });
+      afterEach(() => { environment.SYSTEM_CATEGORIES = originalCategories; });
 
-    it('should keep the mark the offer it updates already has', () => {
-      fillMinimalForm();
-      component.formType = 'update';
-      component.datasetProduct = true;
-      component.offer = { id: 'offer-1', offerKind: 'api' };
-      const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+      it('should give the offer it updates the category of what it sells, and no mark', () => {
+        fillMinimalForm();
+        component.formType = 'update';
+        component.datasetProduct = true;
+        component.offer = { id: 'offer-1' };
+        const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
 
-      component.saveOfferInfo();
+        component.saveOfferInfo();
 
-      expect(updateSpy.calls.mostRecent().args[0].offerKind).toBe('api');
+        const body = updateSpy.calls.mostRecent().args[0];
+        expect(body.category.map((category: any) => category.id)).toEqual(['cat-1', SYSTEM.dataset]);
+        expect(body.offerKind).toBeUndefined();
+      });
+
+      it('should keep the category of its kind the offer it updates already has', () => {
+        fillMinimalForm();
+        component.formType = 'update';
+        component.datasetProduct = true;
+        component.offer = { id: 'offer-1', category: [{ id: SYSTEM.api }] };
+        const updateSpy = spyOn(api, 'updateProductOffering').and.returnValue(of({ id: 'offer-1' }));
+
+        component.saveOfferInfo();
+
+        expect(component.offerKind).toBe('api');
+        expect(updateSpy.calls.mostRecent().args[0].category.map((category: any) => category.id)).toEqual(['cat-1', SYSTEM.api]);
+      });
     });
 
     it('should update the offer in update mode', () => {

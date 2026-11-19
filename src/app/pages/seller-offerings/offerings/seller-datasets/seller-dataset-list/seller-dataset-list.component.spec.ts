@@ -1,3 +1,4 @@
+import { environment } from 'src/environments/environment';
 import { convertToParamMap, ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { SellerDatasetListComponent } from './seller-dataset-list.component';
@@ -18,18 +19,31 @@ describe('SellerDatasetListComponent', () => {
     component.ngOnInit();
   });
 
-  it('asks for the offers marked as datasets, of the published tab, and returns the page the server answers', async () => {
+  afterEach(() => { environment.SYSTEM_CATEGORIES = {}; });
+
+  it('asks for the offers that carry the category of datasets, of the published tab, and returns the page the server answers', async () => {
+    environment.SYSTEM_CATEGORIES = { dataset: 'urn:category:ds' };
     const page = { items: [{ id: 'offer-1' }], total: 25 };
     api.getProductOfferByOwnerPaged.and.resolveTo(page);
     const params = { offset: 10, limit: 10 } as any;
 
     const result = await component.fetchDatasets(params);
 
-    expect(api.getProductOfferByOwnerPaged).toHaveBeenCalledWith(params, { offerKind: 'dataset' }, ['Launched'], 'party-1', false);
+    expect(api.getProductOfferByOwnerPaged).toHaveBeenCalledWith(params, { 'category.id': 'urn:category:ds' }, ['Launched'], 'party-1', false);
     expect(result).toBe(page);
   });
 
+  it('lists nothing, never every offer, while the id of the category of datasets is not known', async () => {
+    environment.SYSTEM_CATEGORIES = {};
+
+    const result = await component.fetchDatasets({ offset: 0, limit: 10 } as any);
+
+    expect(result).toEqual({ items: [], total: 0 });
+    expect(api.getProductOfferByOwnerPaged).not.toHaveBeenCalled();
+  });
+
   it('asks for the statuses of the tab: Deleted includes the legacy Obsolete', async () => {
+    environment.SYSTEM_CATEGORIES = { dataset: 'urn:category:ds' };
     component.tabState.active = 'Retired';
 
     await component.fetchDatasets({ offset: 0, limit: 10 } as any);

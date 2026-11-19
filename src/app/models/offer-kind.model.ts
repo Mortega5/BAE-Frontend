@@ -1,8 +1,8 @@
 import { environment } from 'src/environments/environment';
 
-/** What an offer sells when it is a dataset or an API. It travels with the offer (`offerKind`, an extension of the
- * offering schema the proxy sets as its `@schemaLocation`), so that the datasets or the APIs of a seller can be listed
- * with a plain filter instead of looking at the product of every offer. Any other offer does not carry it. */
+/** What an offer sells when it is a dataset, an API or a blueprint. It travels with the offer as the system category of its kind (the proxy
+ * makes sure they exist and sends their ids with /config), so that the offers of a kind can be listed with a plain filter instead of
+ * looking at the product of every offer. Any other offer does not carry one. */
 export type OfferKind = 'dataset' | 'api' | 'blueprint';
 
 export const OFFER_KIND_DATASET: OfferKind = 'dataset';
@@ -14,11 +14,24 @@ export function offerKindLabelKey(kind: OfferKind): string {
   return `WORKSPACE._type_${kind}`;
 }
 
-/** What an offer is for a list that tells them apart: its offerKind, or a plain product when it has none. */
+/** The kind of an offer, told by the system category it carries; null for any other offer, or while the ids of the system categories are not known. */
+export function offerKindOf(offer: any): OfferKind | null {
+  const ids: string[] = (offer?.category ?? []).map((category: any) => category?.id);
+  const kinds: OfferKind[] = [OFFER_KIND_DATASET, OFFER_KIND_API, OFFER_KIND_BLUEPRINT];
+  return kinds.find(kind => !!systemCategoryIdOf(kind) && ids.includes(systemCategoryIdOf(kind) as string)) ?? null;
+}
+
+/** What an offer is for a list that tells them apart: its kind, or a plain product when it has none. */
 export type ProductKind = OfferKind | 'product';
 
 export function productKindOf(offer: any): ProductKind {
-  return offer?.offerKind === OFFER_KIND_DATASET || offer?.offerKind === OFFER_KIND_API || offer?.offerKind === OFFER_KIND_BLUEPRINT ? offer.offerKind : 'product';
+  return offerKindOf(offer) ?? 'product';
+}
+
+/** The filter that makes the TM Forum answer only the offers of a kind, or null while the id of its system category is not known. */
+export function kindCategoryFilter(kind: OfferKind): Record<string, string> | null {
+  const id = systemCategoryIdOf(kind);
+  return id ? { 'category.id': id } : null;
 }
 
 /** The id of the system category of a kind of offer, which the proxy makes sure exists and sends with /config; null while it is not known. */
