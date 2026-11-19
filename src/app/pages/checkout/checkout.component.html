@@ -157,7 +157,7 @@
         }
       </div>
       @if (items.length > 0) {
-      <div appCardFooter>
+      <div appCardFooter class="flex justify-end gap-3">
         <app-button data-cy="checkout" (click)="orderProduct()" [disabled]="!this.validBillAddr" class="w-full">
           {{ 'SHOPPING_CART._checkout' | translate }}
         </app-button>

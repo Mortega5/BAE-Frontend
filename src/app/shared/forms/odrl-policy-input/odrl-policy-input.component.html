@@ -46,7 +46,7 @@
         [policy]="editorPolicy" (policy-changed)="onPolicyChanged($event)"></odrl-policy-editor>
     </div>
 
-    <div appCardFooter>
+    <div appCardFooter class="flex justify-end gap-3">
       <app-button type="button" variant="ghost" [dataCy]="dataCy ? dataCy + '-cancel-editor' : undefined"
         (click)="cancelEditor()">
         {{ 'FORMS.ODRL_POLICY._cancel' | translate }}

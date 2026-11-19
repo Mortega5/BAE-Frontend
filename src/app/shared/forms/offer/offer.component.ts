@@ -1,5 +1,7 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { ApiDefinitionFieldsComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-definition-fields/api-definition-fields.component';
+import { metadataChanged } from 'src/app/shared/forms/spec-metadata/spec-metadata';
+import { SpecMetadataComponent } from 'src/app/shared/forms/spec-metadata/spec-metadata.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
 import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind } from 'src/app/models/offer-kind.model';
@@ -96,6 +98,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DatasetUploadProgressComponent,
     DatasetFilePanelComponent,
     DatasetFileFormatComponent,
+    SpecMetadataComponent,
     AttachmentUploadComponent,
     ProductDetailsFormComponent,
     PaginatedTableComponent,
@@ -127,6 +130,20 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   apiProduct = false;
   /** The API as stored when the offer was loaded: what an edit is compared with, and the id of its service. */
   private storedApi?: { id: string; definition: ApiDefinition };
+  /** What describes the dataset or the API the offer sells, optional: the characteristics of its specification that the kind itself does not keep. */
+  metadata: any[] = [];
+  private loadedMetadata: any[] = [];
+
+  /** The dataset or the API has other metadata than the one it was loaded with. */
+  get metadataEdited(): boolean {
+    return metadataChanged(this.metadata, this.loadedMetadata);
+  }
+  get hasMetadataStep(): boolean {
+    return this.apiOffer || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource);
+  }
+  onMetadataChange(metadata: any[]): void {
+    this.metadata = metadata;
+  }
   /** The API and product made so far, kept so that saving again after a later request fails does not duplicate them. */
   private createdApi: any = null;
 
@@ -219,7 +236,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   get apiChanged(): boolean {
     if (!this.storedApi) return false;
     const { definition } = this.storedApi;
-    return (this.apiForm.value.url ?? '').trim() !== (definition.url ?? '')
+    return this.metadataEdited || (this.apiForm.value.url ?? '').trim() !== (definition.url ?? '')
       || JSON.stringify(this.apiOperations.map(o => ({ ...o, description: o.description ?? '' })))
         !== JSON.stringify(definition.operations.map(o => ({ ...o, description: o.description ?? '' })));
   }
@@ -240,6 +257,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       this.storedApi = { id, definition };
       this.apiForm.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
       this.apiOperations = definition.operations;
+      this.metadata = this.loadedMetadata = definition.metadata ?? [];
     } catch (error: any) {
       this.notificationService.showError('API_ACCESS._load_error', { details: this.extractErrorDetail(error) });
     }
@@ -249,11 +267,12 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
    * Purchases already made keep the policy they were installed with. Resolves false, after telling the seller, when it fails. */
   private async saveApi(): Promise<boolean> {
     const { id, definition } = this.storedApi!;
-    const edited: ApiDefinition = { ...definition, url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations };
+    const edited: ApiDefinition = { ...definition, url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations, metadata: this.metadata };
     try {
       await lastValueFrom(this.apiAccess.update(id, edited));
       await lastValueFrom(this.apiAccess.updateProductPolicy(this.selectedProdSpec.id, id, edited));
       this.storedApi = { id, definition: edited };
+      this.loadedMetadata = this.metadata;
       return true;
     } catch (error: any) {
       console.error('There was an error while saving the API!', error);
@@ -359,7 +378,9 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     // The dataset is a resource (a file) or a service (an address); the product may reference others next to it, which are not datasets (404)
     for (const id of ids) {
       try {
-        this.setStoredDataset(await lastValueFrom(this.datasetService.get(id)));
+        const stored = await lastValueFrom(this.datasetService.get(id));
+        this.setStoredDataset(stored);
+        this.metadata = this.loadedMetadata = stored.metadata ?? [];
         return;
       } catch (error: any) {
         if (error?.status === 404) continue;
@@ -389,6 +410,20 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     } catch (error) {
       this.loading = false;
       this.uploadProgress = null;
+      const { key, message } = DatasetService.toError(error);
+      this.notificationService.showError(key, { details: message });
+      return false;
+    }
+  }
+
+  /** The metadata of the dataset the offer sells goes through the dataset API, which keeps what the dataset is. Resolves false, after telling the seller, when it fails. */
+  private async saveDatasetMetadata(): Promise<boolean> {
+    try {
+      await lastValueFrom(this.datasetService.updateMetadata(this.storedDataset!.id, this.metadata));
+      this.loadedMetadata = this.metadata;
+      return true;
+    } catch (error) {
+      this.loading = false;
       const { key, message } = DatasetService.toError(error);
       this.notificationService.showError(key, { details: message });
       return false;
@@ -1445,7 +1480,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     let step: 'dataset' | 'product' = 'dataset';
     try {
       if (!this.createdDataset) {
-        this.createdDataset = await lastValueFrom(this.datasetService.create({ name: `${name} dataset`, visibility, ...(url ? { url, format: this.datasetUrlForm.value.format } : {}) }, file).pipe(
+        this.createdDataset = await lastValueFrom(this.datasetService.create({ name: `${name} dataset`, visibility, metadata: this.metadata, ...(url ? { url, format: this.datasetUrlForm.value.format } : {}) }, file).pipe(
           tap(event => {
             if (event.type === HttpEventType.UploadProgress && event.total) {
               this.uploadProgress = Math.round((100 * event.loaded) / event.total);
@@ -1509,6 +1544,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       version: general.version,
       url: (this.apiForm.value.url ?? '').trim(),
       operations: this.apiOperations,
+      metadata: this.metadata,
     };
     let step: 'api' | 'product' = 'api';
     try {
@@ -1717,7 +1753,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }
 
   get leaveNeedsConfirmation(): boolean {
-    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || this.soldImageChanged || (this.isUpdate && this.hasChanges));
+    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || (this.datasetProduct && this.metadataEdited) || (!this.isUpdate && this.metadataEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
   }
 
   confirmLeave(): boolean | Promise<boolean> {
@@ -1863,6 +1899,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   async updateOffer() {
     this.loading = true;
     if (this.canReplace && !(await this.replaceDatasetFile())) return;
+    if (this.datasetProduct && this.storedDataset && this.metadataEdited && !(await this.saveDatasetMetadata())) return;
     if (this.apiChanged && !(await this.saveApi())) return;
     if ((this.datasetProduct || this.apiProduct) && this.soldImageChanged && !(await this.saveSoldImage())) return;
     console.log('🔄 Starting offer update process...');

@@ -1,7 +1,9 @@
+import { metadataOf } from 'src/app/shared/forms/spec-metadata/spec-metadata';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import {
   API_CHARACTERISTICS,
+  API_RESERVED_CHARACTERISTICS,
   API_LIST_FILTER,
   API_PRODUCT_MARKER,
   ApiDefinition,
@@ -50,7 +52,7 @@ export function buildApiCharacteristics(definition: ApiDefinition): any[] {
   if (definition.url) {
     result.push(characteristic(API_CHARACTERISTICS.url, 'string', definition.url));
   }
-  return result;
+  return [...result, ...metadataOf(definition.metadata, API_RESERVED_CHARACTERISTICS)];
 }
 
 /** Inverse of `buildApiCharacteristics`. */
@@ -63,6 +65,7 @@ export function readApiDefinition(spec: any): ApiDefinition {
     version: spec?.version ?? '',
     url: typeof url === 'string' ? url : undefined,
     operations: asList<any>(characteristicValue(characteristics, API_CHARACTERISTICS.operations)).map(storedOperation),
+    metadata: metadataOf(characteristics, API_RESERVED_CHARACTERISTICS),
   };
 }
 

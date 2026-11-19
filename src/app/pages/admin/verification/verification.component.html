@@ -5,7 +5,7 @@
   <div appCardContent>
     <app-dynamic-form class="block" [fields]="verificationFormFields" [formGroup]="verificationForm" />
   </div>
-  <div appCardFooter>
+  <div appCardFooter class="flex justify-end gap-3">
     <app-button data-cy="adminAddCredential" type="button" (click)="verifyCredential();" suffixIcon="arrow-right">
       {{ 'ADMIN._add' | translate }}
     </app-button>

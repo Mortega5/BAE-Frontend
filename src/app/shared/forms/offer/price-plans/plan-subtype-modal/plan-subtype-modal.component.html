@@ -12,7 +12,7 @@
   <app-option-cards [options]="options" [selected]="selectedType" (selectedChange)="pick($any($event))"
     [label]="'CREATE_OFFER._add_new_price_plan' | translate" />
 
-  <div appCardFooter>
+  <div appCardFooter class="flex justify-end gap-3">
     <app-button type="button" (click)="cancel()" variant="ghost">
       {{ 'CREATE_OFFER._cancel' | translate }}
     </app-button>

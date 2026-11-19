@@ -124,7 +124,7 @@ export interface QuoteRequestData {
         </div>
 
         <!-- Modal Footer -->
-        <div appCardFooter>
+        <div appCardFooter class="flex justify-end gap-3">
           <!-- Success/Error State: Only show Close button -->
           @if (showSuccessMessage || showErrorMessage) {
             <div class="flex justify-end">

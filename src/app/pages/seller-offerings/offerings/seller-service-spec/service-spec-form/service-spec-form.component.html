@@ -116,6 +116,13 @@
     </ng-template>
     }
 
+    @if (datasetMode || apiMode) {
+    <!-- Metadata: optional, the characteristics of the dataset or the API other than the ones its kind keeps -->
+    <ng-template stepperStep="{{ 'METADATA._step' | translate }}" stepId="metadata">
+      <app-spec-metadata [metadata]="metadata" (metadataChange)="onMetadataChange($event)" />
+    </ng-template>
+    }
+
   </app-stepper>
   }
 </div>

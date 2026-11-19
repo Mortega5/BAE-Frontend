@@ -8,10 +8,10 @@
         <path fill-rule="evenodd" clip-rule="evenodd" d="M3.087 9l.54 9.176A3 3 0 006.62 21h10.757a3 3 0 002.995-2.824L20.913 9H3.087zm6.133 2.845a.75.75 0 011.06 0l1.72 1.72 1.72-1.72a.75.75 0 111.06 1.06l-1.72 1.72 1.72 1.72a.75.75 0 11-1.06 1.06L12 15.685l-1.72 1.72a.75.75 0 11-1.06-1.06l1.72-1.72-1.72-1.72a.75.75 0 010-1.06z"/>
       </svg>
     </div>
-    <p class="text-base font-semibold text-content mb-1">{{ 'CHAR_SPEC._no_chars' | translate }}</p>
+    <p class="text-base font-semibold text-content mb-1">{{ texts.none | translate }}</p>
     @if (!readonly) {
     <app-button type="button" (click)="showForm = true" data-cy="newCharacteristic" prefixIcon="plus" class="mt-4">
-      {{ 'CHAR_SPEC._new_char' | translate }}
+      {{ texts.add | translate }}
     </app-button>
     }
   </div>
@@ -19,7 +19,7 @@
   @if (!readonly) {
   <div class="flex w-full justify-end">
     <app-button type="button" (click)="showForm = true" data-cy="newCharacteristic" prefixIcon="plus">
-      {{ 'CHAR_SPEC._new_char' | translate }}
+      {{ texts.add | translate }}
     </app-button>
   </div>
   }
@@ -32,14 +32,14 @@
 <app-modal [visible]="showForm" width="max-w-2xl" (closed)="cancel()">
   <div appCardHeader class="flex items-center justify-between">
     <h3 class="text-xl font-bold text-content">
-      {{ (editingChar ? 'CHAR_SPEC._edit_char' : 'CHAR_SPEC._new_char') | translate }}
+      {{ (editingChar ? texts.edit : texts.add) | translate }}
     </h3>
     <app-button type="button" (click)="cancel()" variant="ghost" size="sm" prefixIcon="xmark" />
   </div>
 
   <div class="flex flex-col gap-4">
     <app-specification-characteristic-form [supportedTypes]="supportedTypes" [editingKey]="editingChar"
-      [isOpen]="showForm"
+      [isOpen]="showForm" [metadata]="metadata"
       [initialName]="editingChar?.name ?? ''" [initialDescription]="editingChar?.description ?? ''"
       [initialConfigurable]="editingChar?.configurable ?? false" [initialValueType]="editingChar?.valueType ?? 'string'"
       [initialValues]="editingChar?.values ?? []" (formChange)="onFormChange($event)" />
@@ -48,17 +48,17 @@
     <div class="text-sm text-danger">{{ errorMessage }}</div>
     }
 
-    @if (showFreeValueBanner) {
+    @if (showFreeValueBanner && !metadata) {
     <app-alert size="sm">{{ 'CHAR_SPEC._free_value_banner' | translate }}</app-alert>
     }
   </div>
 
-  <div appCardFooter>
+  <div appCardFooter class="flex justify-end gap-3">
     <app-button type="button" (click)="cancel()" variant="ghost" size="sm">
       {{ 'CHAR_SPEC._cancel' | translate }}
     </app-button>
     <app-button type="button" (click)="save()" [disabled]="!canSave">
-      {{ 'CHAR_SPEC._save_char' | translate }}
+      {{ texts.save | translate }}
     </app-button>
   </div>
 </app-modal>

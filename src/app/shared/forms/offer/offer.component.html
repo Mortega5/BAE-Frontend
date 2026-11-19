@@ -235,6 +235,12 @@
     </ng-template>
     }
 
+    @if (hasMetadataStep) {
+    <ng-template stepperStep="METADATA._step" stepId="metadata">
+      <app-spec-metadata [metadata]="metadata" (metadataChange)="onMetadataChange($event)" />
+    </ng-template>
+    }
+
     <ng-template stepperStep="CREATE_OFFER._step_terms" stepId="license">
       <div class="flex flex-col gap-5">
         <div>

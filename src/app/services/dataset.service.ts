@@ -1,3 +1,4 @@
+import { metadataOf, withMetadata as withSpecMetadata } from 'src/app/shared/forms/spec-metadata/spec-metadata';
 import { HttpErrorResponse, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { catchError, concatMap, defer, from, lastValueFrom, map, Observable, of, switchMap, throwError } from 'rxjs';
@@ -120,6 +121,8 @@ export interface Dataset {
   mimeType?: string;
   originalName?: string;
   incomplete?: boolean;
+  /** The characteristics the seller added to describe it */
+  metadata?: any[];
 }
 
 export interface DatasetCreate {
@@ -131,6 +134,8 @@ export interface DatasetCreate {
   format?: string;
   /** Where the data is, for a dataset that is not uploaded: the seller serves it from their own DSP. */
   url?: string;
+  /** The characteristics the seller added to describe it */
+  metadata?: any[];
 }
 
 /** The characteristic that makes a service specification the dataset a seller serves from their own DSP: its address. */
@@ -239,6 +244,10 @@ const FILENAME_CHARACTERISTIC = 'filename';
 const FILE_URL_CHARACTERISTIC = 'fileUrl';
 const VISIBILITY_CHARACTERISTIC = 'visibility';
 export const FORMAT_CHARACTERISTIC = 'datasetFormat';
+/** The characteristics that are the dataset itself: the seller's metadata is every other one. */
+export const DATASET_RESERVED_CHARACTERISTICS: readonly string[] = [
+  DATASET_URL_CHARACTERISTIC, DATASET_FILE_CHARACTERISTIC, FILENAME_CHARACTERISTIC, FILE_URL_CHARACTERISTIC, VISIBILITY_CHARACTERISTIC, FORMAT_CHARACTERISTIC,
+];
 const DEFAULT_VERSION = '1.0';
 const METADATA_CONCURRENCY = 5;
 const INACTIVE_PRODUCT_STATES = ['retired', 'obsolete'];
@@ -316,6 +325,7 @@ export class DatasetService {
       lifecycleStatus: spec.lifecycleStatus,
       visibility: (characteristicValue(spec, VISIBILITY_CHARACTERISTIC) as DatasetVisibility | undefined) ?? 'private',
       format: characteristicValue(spec, FORMAT_CHARACTERISTIC),
+      metadata: metadataOf(spec.specCharacteristic, DATASET_RESERVED_CHARACTERISTICS),
     };
     const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
     if (!fileId) {
@@ -375,6 +385,7 @@ export class DatasetService {
         serviceCharacteristic(DATASET_URL_CHARACTERISTIC, data.url ?? ''),
         serviceCharacteristic(VISIBILITY_CHARACTERISTIC, visibility),
         ...(data.format ? [serviceCharacteristic(FORMAT_CHARACTERISTIC, data.format)] : []),
+        ...metadataOf(data.metadata, DATASET_RESERVED_CHARACTERISTICS),
       ])).pipe(map(spec => new HttpResponse<Dataset>({ body: this.toDataset(spec), status: 201 })));
     }
     // A custom dataset is a private file whose policy is written by the seller
@@ -388,6 +399,7 @@ export class DatasetService {
           serviceCharacteristic(VISIBILITY_CHARACTERISTIC, visibility),
           serviceCharacteristic(FORMAT_CHARACTERISTIC, formatOfFile(stored)),
           ...(stored.url ? [serviceCharacteristic(FILE_URL_CHARACTERISTIC, stored.url)] : []),
+          ...metadataOf(data.metadata, DATASET_RESERVED_CHARACTERISTICS),
         ])).pipe(
           map(spec => new HttpResponse<Dataset>({ body: this.toDataset(spec, stored), status: 201 })),
           catchError(error => this.files.remove(stored.fileId).pipe(
@@ -468,6 +480,14 @@ export class DatasetService {
       return this.replaceFile(id, replacement.file);
     }
     return this.updateExternal(id, { url: replacement.url, format: replacement.format }).pipe(map(body => new HttpResponse<Dataset>({ body })));
+  }
+
+  /** The metadata the seller describes the dataset with replaces the one it had; what the dataset is (its address, file, visibility, format) stays. */
+  updateMetadata(id: string, metadata: any[]): Observable<Dataset> {
+    return defer(() => from(this.getOwnedSpec(id))).pipe(
+      switchMap(spec => this.servSpecs.updateServSpec({ specCharacteristic: withSpecMetadata(spec.specCharacteristic, DATASET_RESERVED_CHARACTERISTICS, metadataOf(metadata, DATASET_RESERVED_CHARACTERISTICS)) }, id)),
+      map(updated => this.toDataset(updated)),
+    );
   }
 
   /** The product specifications of the organization that sell the dataset and are not retired or obsolete. */

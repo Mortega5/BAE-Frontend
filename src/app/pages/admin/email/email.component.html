@@ -8,7 +8,7 @@
     <h3 class="mt-6 mb-4 font-bold text-lg text-content">{{ 'ADMIN._contactUsDestinations' | translate }}</h3>
     <app-dynamic-form class="block" [fields]="contactUsFormFields" [formGroup]="emailForm" />
   </div>
-  <div appCardFooter>
+  <div appCardFooter class="flex justify-end gap-3">
     <app-button data-cy="adminAddCredential" type="button" (click)="addConfig();" suffixIcon="arrow-right">
       {{ 'ADMIN._add' | translate }}
     </app-button>

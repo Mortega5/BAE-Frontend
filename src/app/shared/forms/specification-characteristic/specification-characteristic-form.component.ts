@@ -78,6 +78,8 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
   @Input() initialValueType: CharValueType = 'string';
   @Input() initialValues: CharacteristicValueSpecification[] = [];
   @Input() readonly: boolean = false;
+  /** For the metadata of a dataset or an API: worded as such and with no "configurable" choice. */
+  @Input() metadata: boolean = false;
   @Input() supportedTypes: CharValueType[] = [];
   @Input() maxObjectChars: number = 80
   @Output() formChange = new EventEmitter<CharacteristicFormValue>();
@@ -104,10 +106,10 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
   get headerFields(): FormField[] {
     const ro = this.readonly;
     return [
-      { type: 'string', name: 'name', label: 'CHAR_SPEC._char_name', required: true, maxLength: 100, colSpan: 1, readonly: ro, dataCy: 'charName', placeholder: 'CHAR_SPEC._char_name_placeholder' },
+      { type: 'string', name: 'name', label: 'CHAR_SPEC._char_name', required: true, maxLength: 100, colSpan: 1, readonly: ro, dataCy: 'charName', placeholder: this.metadata ? 'METADATA._name_placeholder' : 'CHAR_SPEC._char_name_placeholder' },
       { type: 'select', name: 'valueType', label: 'CHAR_SPEC._value_type', options: this.valueTypeOptions, readonly: ro, colSpan: 1, dataCy: 'charType' },
       { type: 'textarea', name: 'description', label: 'CHAR_SPEC._description', readonly: ro, colSpan: 2, dataCy: 'charDescription', placeholder: 'CHAR_SPEC._description_placeholder' },
-      { type: 'boolean', name: 'configurable', label: 'CHAR_SPEC._make_optional', readonly: ro, colSpan: 2 },
+      ...(this.metadata ? [] : [{ type: 'boolean', name: 'configurable', label: 'CHAR_SPEC._make_optional', readonly: ro, colSpan: 2 } as FormField]),
     ];
   }
 

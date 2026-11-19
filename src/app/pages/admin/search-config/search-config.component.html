@@ -15,7 +15,7 @@
   }
 
   @if (!loading) {
-  <div appCardFooter>
+  <div appCardFooter class="flex justify-end gap-3">
     <app-button data-cy="adminSaveSearchConfig" type="button" (click)="save()" [disabled]="saving" suffixIcon="arrow-right">
       {{ 'COMMON._save' | translate }}
     </app-button>

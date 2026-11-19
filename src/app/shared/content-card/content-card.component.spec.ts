@@ -17,7 +17,7 @@ class ContentOnlyHostComponent {}
     <app-card>
       <h2 appCardHeader>Title</h2>
       Body content
-      <div appCardFooter><button>Save</button></div>
+      <div appCardFooter class="flex justify-end gap-3"><button>Save</button></div>
     </app-card>
   `,
 })

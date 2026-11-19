@@ -67,7 +67,7 @@
     </div>
   </div>
   }
-  <div appCardFooter>
+  <div appCardFooter class="flex justify-end gap-3">
     <app-button type="button" (click)="closeItemModal()" variant="link">{{ 'CREATE_PROD_SPEC._cancel' | translate }}</app-button>
     <app-button type="button" (click)="saveItemModal()" [disabled]="!itemModal.name.trim()">
       {{ modalTexts[itemModal.type].save | translate }}
