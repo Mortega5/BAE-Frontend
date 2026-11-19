@@ -20,10 +20,15 @@ import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
-import { Dataset, DATASET_SOURCE_FIELD, DatasetSource, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
+import { Dataset, datasetSourceFieldWithExisting, DatasetSource, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
 import { DATASET_SOLD_VISIBILITY_FIELD } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-visibility';
 import { DATASET_FILE_FIELD, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
+import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
+import { productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
+import { PageRequest, PageResult } from 'src/app/models/pagination.model';
+import { TableColumn } from 'src/app/models/table-column.model';
+import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 import { buildDatasetPolicyCharacteristic, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
@@ -92,6 +97,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DatasetFilePanelComponent,
     AttachmentUploadComponent,
     ProductDetailsFormComponent,
+    PaginatedTableComponent,
     ApiDefinitionFieldsComponent,
     BlueprintProductFormComponent,
   ],
@@ -261,8 +267,42 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     DATASET_SOLD_VISIBILITY_FIELD,
   ];
   readonly datasetForm: FormGroup = buildFormGroup(this.datasetFields);
-  readonly datasetSourceFields: FormField[] = [DATASET_SOURCE_FIELD];
+  /** What the dataset is made from, or the dataset of the seller the product reuses: the last card. A file is only offered when
+   * the marketplace has a file service. */
+  readonly datasetSourceFields: FormField[] = [datasetSourceFieldWithExisting(this.filesEnabled)];
   readonly datasetSourceForm: FormGroup = buildFormGroup(this.datasetSourceFields);
+  /** The product of a dataset the offer reuses, when the seller chose one of their own instead of making a dataset and a product.
+   * It comes with its access policy, which a product cannot change once made. */
+  selectedExistingProdSpec: any = null;
+  /** The kind of access policy of each dataset of the seller, by its id: the product of a dataset has the policy its dataset asks for. */
+  private existingDatasetVisibility = new Map<string, DatasetVisibility>();
+  private visibilityOfProdSpec(prodSpec: any): DatasetVisibility | undefined {
+    return datasetReferenceIds(prodSpec).map(id => this.existingDatasetVisibility.get(id)).find(visibility => !!visibility);
+  }
+  readonly existingProdSpecColumns: TableColumn[] = [
+    { header: 'CREATE_PROD_SPEC._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name', cellClass: (item: any) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
+    { header: 'DATASETS._version', getValue: (item: any) => item.version ?? '-', width: 'w-[100px]', hideOnMobile: true },
+    // The widest label is "Política personalizada": a badge of 12px text with it needs about 170px, so the column has some room over it
+    {
+      header: 'DATASETS._policy_type', type: 'status-badge', width: 'w-[190px]',
+      getValue: (item: any) => `DATASETS._visibility_${this.visibilityOfProdSpec(item) ?? 'private'}`,
+      getStatus: (item: any) => datasetVisibilityBadgeVariant(this.visibilityOfProdSpec(item) ?? 'private'),
+    },
+  ];
+  /** The launched products of the seller that sell an active dataset. They cannot be asked for apart, so all of the seller's are loaded
+   * and the datasets are kept and paged here. */
+  fetchExistingProdSpecs = async (params: PageRequest): Promise<PageResult<any>> => {
+    const [specs, datasets] = await Promise.all([
+      fetchAllPages(page => this.prodSpecService.getProdSpecByUserPaged(page, undefined, ['Launched'], this.partyId, undefined)),
+      this.datasetService.listAll(),
+    ]);
+    this.existingDatasetVisibility = new Map(datasets.map(dataset => [dataset.id, datasetVisibility(dataset)]));
+    const sold = specs.filter(spec => productSpecKind(spec) === OFFER_KIND_DATASET && !!this.visibilityOfProdSpec(spec));
+    return { items: sold.slice(params.offset, params.offset + params.limit), total: sold.length };
+  };
+  onExistingProdSpecChange(prodSpec: any): void {
+    this.selectedExistingProdSpec = prodSpec;
+  }
   readonly datasetFileFields: FormField[] = [DATASET_FILE_FIELD];
   readonly datasetFileForm: FormGroup = buildFormGroup(this.datasetFileFields);
   readonly datasetUrlFields: FormField[] = [DATASET_URL_FIELD];
@@ -357,7 +397,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private createdSpec: any = null;
 
   get customDatasetSelected(): boolean {
-    return this.datasetForm.value.visibility === 'custom';
+    return !this.existingSource && this.datasetForm.value.visibility === 'custom';
   }
 
   /** First problem with the policy draft, when the dataset is custom. */
@@ -370,16 +410,23 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
     return !!environment.DATASET_FILES_ENABLED;
   }
 
-  /** What the dataset is made from: the seller's choice when files are possible, otherwise the address where they serve it. */
+  /** What the dataset is made from, or that the product reuses one: the seller's choice (the file only when the marketplace has a
+   * file service, which the options already say). */
   get datasetSource(): DatasetSource {
-    return this.filesEnabled ? this.datasetSourceForm.value.source : 'url';
+    return this.datasetSourceForm.value.source;
   }
-
   get urlSource(): boolean {
     return this.datasetSource === 'url';
   }
-
+  get fileSource(): boolean {
+    return this.datasetSource === 'file';
+  }
+  /** The offer reuses the product of a dataset the seller already has: nothing is made, so there is nothing to ask but which one. */
+  get existingSource(): boolean {
+    return this.datasetSource === 'existing';
+  }
   get datasetValid(): boolean {
+    if (this.existingSource) return !!this.selectedExistingProdSpec;
     return this.datasetForm.valid && (this.urlSource ? this.datasetUrlForm.valid : this.datasetFileForm.valid) && !this.policyError;
   }
 
@@ -1381,11 +1428,17 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
    * points at it, and then the offer. Each is kept once made, so saving again after a later one fails does not
    * duplicate the earlier ones. Resolves false, after telling the seller, when one of the first two fails. */
   private async createDatasetProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
+    if (this.existingSource) {
+      // Nothing is made: the offer is for the product the seller picked, which already has its policy
+      this.createdSpec = this.selectedExistingProdSpec;
+      this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
+      return true;
+    }
     const general = this.productOfferForm.value.generalInfo;
     const name = (general.name ?? '').trim();
     const { visibility } = this.datasetForm.value;
     const url = this.urlSource ? (this.datasetUrlForm.value.url ?? '').trim() : undefined;
-    const file: File | undefined = this.urlSource ? undefined : this.datasetFileForm.value.file.file;
+    const file: File | undefined = this.fileSource ? this.datasetFileForm.value.file.file : undefined;
     let step: 'dataset' | 'product' = 'dataset';
     try {
       if (!this.createdDataset) {
@@ -1402,7 +1455,7 @@ export class OfferComponent implements OnInit, OnDestroy, LeaveConfirmable {
       this.uploadProgress = null;
       step = 'product';
       if (!this.createdSpec) {
-        const dataset = this.createdDataset;
+        const dataset = this.createdDataset!;
         // The proxy marks the product itself, and writes the policy of a private dataset; the one of a custom
         // dataset carries the seller's policy, which names the dataset
         const policy = this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;

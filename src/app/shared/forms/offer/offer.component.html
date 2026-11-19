@@ -58,13 +58,13 @@
         <app-general-info-form [data]="offer" [formType]="formType" [form]="productOfferForm.controls['generalInfo']"
           [catalogSelectionRequired]="catalogSelectionRequired()" [availableCatalogs]="availableCatalogs"
           (catalogCreated)="onCatalogCreated($event)" />
-        @if (dataset || apiOffer || blueprintOffer || datasetProduct || apiProduct) {
+        @if ((dataset || apiOffer || blueprintOffer || datasetProduct || apiProduct) && !existingSource) {
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
           <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
             data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" />
         </div>
-        @if (dataset || apiOffer || datasetProduct || apiProduct) {
+        @if ((dataset || apiOffer || datasetProduct || apiProduct) && !existingSource) {
         <div class="w-full border border-line rounded-lg bg-surface">
           <h3>
             <button type="button" (click)="advancedConfigOpen = !advancedConfigOpen" data-cy="offerAdvancedConfig"
@@ -174,14 +174,22 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._datasets_desc' | translate }}</p>
         </div>
-        @if (filesEnabled) {
         <app-dynamic-form class="block" [fields]="datasetSourceFields" [formGroup]="datasetSourceForm" />
-        }
+        @if (existingSource) {
+        <div @reveal>
+          <app-paginated-table data-cy="tableExistingProdSpecs" [columns]="existingProdSpecColumns" [fetchPage]="fetchExistingProdSpecs"
+            [selectable]="true" [selected]="selectedExistingProdSpec" (selectedChange)="onExistingProdSpecChange($event)"
+            emptyMessage="DATASETS._empty_reuse">
+          </app-paginated-table>
+          <p data-cy="existingProdSpecHint" class="text-sm text-content-muted mt-2">{{ (selectedExistingProdSpec ? 'DATASETS._reuse_policy_hint' : 'DATASETS._reuse_required') | translate }}</p>
+        </div>
+        } @else {
         <app-dynamic-form class="block" [fields]="datasetFields" [formGroup]="datasetForm" />
         @if (urlSource) {
         <app-dynamic-form @reveal class="block" [fields]="datasetUrlFields" [formGroup]="datasetUrlForm" />
         } @else {
         <app-dynamic-form @reveal class="block" [fields]="datasetFileFields" [formGroup]="datasetFileForm" />
+        }
         }
         @if (customDatasetSelected) {
         <div @reveal>

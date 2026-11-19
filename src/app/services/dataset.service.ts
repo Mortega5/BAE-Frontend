@@ -1,21 +1,35 @@
 import { HttpClient, HttpErrorResponse, HttpEvent, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { lastValueFrom, map, Observable } from 'rxjs';
-import { FormField } from 'src/app/models/formFields/form-field.model';
+import { FormField, OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages } from 'src/app/models/pagination.model';
 import { environment } from 'src/environments/environment';
 
-/** How a dataset is made: a file the marketplace keeps (only when it has a file service), or the address where the seller serves it. */
-export type DatasetSource = 'file' | 'url';
+/** How a dataset is made: a file the marketplace keeps (only when it has a file service), or the address where the seller serves it.
+ * A product can also sell one the seller already has, which makes no dataset. */
+export type DatasetSource = 'file' | 'url' | 'existing';
+
+const DATASET_SOURCE_OPTIONS: OptionCardOption[] = [
+  { value: 'file', icon: 'cloud', label: 'DATASETS._source_file', badge: 'DATASETS._source_file_badge', description: 'DATASETS._source_file_hint' },
+  { value: 'url', icon: 'server', label: 'DATASETS._source_url', badge: 'DATASETS._source_url_badge', description: 'DATASETS._source_url_hint' },
+];
 
 /** What a dataset is made from, to choose when the marketplace has a file service: without one it is always an address. */
 export const DATASET_SOURCE_FIELD: FormField = {
   type: 'optionCards', name: 'source', label: 'DATASETS._source', required: true, defaultValue: 'file', dataCy: 'datasetSource',
-  options: [
-    { value: 'file', icon: 'cloud', label: 'DATASETS._source_file', badge: 'DATASETS._source_file_badge', description: 'DATASETS._source_file_hint' },
-    { value: 'url', icon: 'server', label: 'DATASETS._source_url', badge: 'DATASETS._source_url_badge', description: 'DATASETS._source_url_hint' },
-  ],
+  options: DATASET_SOURCE_OPTIONS,
 };
+
+/** The same choice with a last card to reuse a dataset the seller already has, for the forms that sell one. A file is only offered
+ * when the marketplace has a file service; the choice is read when used, which is after /config has loaded. */
+export function datasetSourceFieldWithExisting(filesEnabled: boolean): FormField {
+  const options: OptionCardOption[] = [
+    ...DATASET_SOURCE_OPTIONS.filter(option => filesEnabled || option.value === 'url'),
+    { value: 'existing', icon: 'database', label: 'DATASETS._source_existing', badge: 'DATASETS._source_existing_badge', description: 'DATASETS._source_existing_hint' },
+  ];
+  // All the cards in one row
+  return { ...DATASET_SOURCE_FIELD, defaultValue: filesEnabled ? 'file' : 'url', options, columns: options.length as 2 | 3 } as FormField;
+}
 
 export type DatasetVisibility = 'private' | 'public' | 'custom';
 export const DATASET_VISIBILITIES: DatasetVisibility[] = ['private', 'public', 'custom'];
