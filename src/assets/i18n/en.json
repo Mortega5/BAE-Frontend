@@ -3374,16 +3374,6 @@
     "_close": "Close",
     "_empty_desc": "Write the first message to start the conversation."
   },
-  "METADATA": {
-    "_step": "Metadata",
-    "_step_title": "Metadata",
-    "_step_subtitle": "Additional information that describes it.",
-    "_none": "No metadata added.",
-    "_new": "Add metadata",
-    "_edit": "Edit metadata",
-    "_save": "Save metadata",
-    "_name_placeholder": "Insert the metadata name"
-  },
   "CHAR_SPEC": {
     "_step_title": "Configuration options",
     "_step_subtitle": "Define the configurable parameters for your product. These options will allow you to set different pricing tiers or additional costs based on the specific values selected by the user.",

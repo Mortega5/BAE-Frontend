@@ -3375,16 +3375,6 @@
     "_close": "Cerrar",
     "_empty_desc": "Escribe el primer mensaje para empezar la conversación."
   },
-  "METADATA": {
-    "_step": "Metadatos",
-    "_step_title": "Metadatos",
-    "_step_subtitle": "Información adicional que lo describe.",
-    "_none": "No se ha añadido ningún metadato.",
-    "_new": "Añadir metadato",
-    "_edit": "Editar metadato",
-    "_save": "Guardar metadato",
-    "_name_placeholder": "Introduce el nombre del metadato"
-  },
   "CHAR_SPEC": {
     "_step_title": "Opciones de configuración",
     "_step_subtitle": "Define los parámetros configurables de tu producto. Estas opciones te permitirán establecer diferentes niveles de precio o costes adicionales según los valores concretos que seleccione el usuario.",

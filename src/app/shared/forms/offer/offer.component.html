@@ -236,7 +236,7 @@
     }
 
     @if (hasMetadataStep) {
-    <ng-template stepperStep="METADATA._step" stepId="metadata">
+    <ng-template stepperStep="SPEC_STEPS._configuration_options" stepId="metadata">
       <app-spec-metadata [metadata]="metadata" (metadataChange)="onMetadataChange($event)" />
     </ng-template>
     }

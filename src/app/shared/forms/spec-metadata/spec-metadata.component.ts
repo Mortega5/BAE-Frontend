@@ -12,10 +12,10 @@ import { itemsToMetadata, METADATA_VALUE_TYPES, metadataToItems } from './spec-m
   template: `
     <div class="flex flex-col gap-5" data-cy="specMetadata">
       <div>
-        <h2 class="text-2xl font-bold text-content">{{ 'METADATA._step_title' | translate }}</h2>
-        <p class="text-sm text-content-muted mt-2">{{ 'METADATA._step_subtitle' | translate }}</p>
+        <h2 class="text-2xl font-bold text-content">{{ 'CHAR_SPEC._step_title' | translate }}</h2>
+        <p class="text-sm text-content-muted mt-2">{{ 'CHAR_SPEC._step_subtitle' | translate }}</p>
       </div>
-      <app-characteristics-editor [characteristics]="items" [supportedTypes]="valueTypes" [metadata]="true" (characteristicsChange)="onChange($event)" />
+      <app-characteristics-editor [characteristics]="items" [supportedTypes]="valueTypes" (characteristicsChange)="onChange($event)" />
     </div>
   `,
 })

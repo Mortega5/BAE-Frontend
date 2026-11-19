@@ -27,8 +27,6 @@ export class CharacteristicsEditorComponent {
   @Input() characteristics: CharacteristicItem[] = [];
   @Input() supportedTypes: CharValueType[] = [];
   @Input() readonly: boolean = false;
-  /** The characteristics are the metadata of a dataset or an API, not the configuration options of a product: they are worded so, and none is configurable. */
-  @Input() metadata: boolean = false;
   @Output() characteristicsChange = new EventEmitter<CharacteristicItem[]>();
 
   showForm = false;
@@ -52,13 +50,6 @@ export class CharacteristicsEditorComponent {
     return !!this.currentChar?.configurable && (this.currentChar?.values?.length ?? 0) === 0;
   }
 
-  /** The words of the editor: those of a configuration option, or of a piece of metadata. */
-  get texts() {
-    return this.metadata
-      ? { none: 'METADATA._none', add: 'METADATA._new', edit: 'METADATA._edit', save: 'METADATA._save' }
-      : { none: 'CHAR_SPEC._no_chars', add: 'CHAR_SPEC._new_char', edit: 'CHAR_SPEC._edit_char', save: 'CHAR_SPEC._save_char' };
-  }
-
   get columns(): TableColumn[] {
     const cols: TableColumn[] = [
       {
@@ -74,14 +65,12 @@ export class CharacteristicsEditorComponent {
         header: 'CHAR_SPEC._values', getValue: (c: CharacteristicItem) => this.formatValues(c),
         cellClass: () => 'break-all',
       },
-    ];
-    if (!this.metadata) {
-      cols.push({
+      {
         header: 'CHAR_SPEC._configurable', type: 'status-badge', width: 'w-32',
         getValue: (c: CharacteristicItem) => c.configurable ? '_yes' : '_no',
         getStatus: (c: CharacteristicItem): BadgeStatus => c.configurable ? 'success' : 'danger',
-      });
-    }
+      },
+    ];
     if (!this.readonly) {
       cols.push({
         header: 'CHAR_SPEC._actions', type: 'actions', width: 'w-24',
