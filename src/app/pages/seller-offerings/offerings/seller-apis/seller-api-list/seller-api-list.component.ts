@@ -12,7 +12,7 @@ import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/share
 import { kindCategoryFilter, OFFER_KIND_API } from 'src/app/models/offer-kind.model';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
-import { OfferDockState } from '../../seller-offer/offer-dock/offer-dock-state';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 
@@ -33,7 +33,7 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
   /** The offer open in the bottom dock. */
-  readonly dock = new OfferDockState();
+  readonly dock = new DockSelectionState();
 
   readonly columns: TableColumn<any>[] = [
     {

@@ -17,6 +17,7 @@ import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-s
 import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
 import { environment } from 'src/environments/environment';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type';
 
 @Component({
@@ -46,6 +47,8 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
+  /** The specification open in the bottom dock. */
+  readonly dock = new DockSelectionState();
 
   constructor(
     private prodSpecService: ProductSpecServiceService,
@@ -70,7 +73,9 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
     this.prodSpecColumns = [
       {
         header: 'OFFERINGS._name',
+        type: 'router-link',
         getValue: (item: any) => item.name ?? '-',
+        getRouterLink: (item: any) => productSpecPathsOf(this.kind).edit(item.id),
         sortKey: 'name',
         cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
@@ -104,6 +109,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
+          this.dock.close();
           this.initProdSpecs();
         }
       })
@@ -119,8 +125,15 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(tabId: string) {
+    this.dock.close();
     this.tabState.select(tabId);
     this.paginatedTable?.refresh(true);
+  }
+
+  /** The open specification was published or deleted from the dock: it leaves this tab, so close it and reload. */
+  onSpecChanged() {
+    this.dock.close();
+    this.paginatedTable?.refresh();
   }
 
   goToCreate() {

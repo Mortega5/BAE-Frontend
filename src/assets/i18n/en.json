@@ -2654,6 +2654,20 @@
     "_load_error": "Could not read the details.",
     "_none": "No details available."
   },
+  "PROD_SPEC_DETAIL": {
+    "_tab_general": "General",
+    "_no_description": "This specification has no description.",
+    "_brand": "Brand",
+    "_product_number": "Product number",
+    "_bundled": "Bundled specifications",
+    "_relationships": "Related specifications",
+    "_characteristics": "Options",
+    "_attachments": "Attachments"
+  },
+  "SHOW_MORE": {
+    "_more": "+{{count}} more",
+    "_less": "Show less"
+  },
   "DOCK": {
     "_close": "Close details"
   },

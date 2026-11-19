@@ -20,9 +20,9 @@
         <dt class="text-content-muted">{{ 'OFFERINGS._detail_spec' | translate }}</dt>
         <dd>
           @if (specPath) {
-          <span class="inline-flex items-center gap-1.5">
+          <span class="inline-flex min-w-0 items-center gap-1.5">
           <app-copy-button [value]="offer.productSpecification.id"></app-copy-button>
-          <a [routerLink]="specPath" class="font-medium text-primary-100 hover:underline dark:text-primary-50">
+          <a [routerLink]="specPath" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">
             {{ spec?.name ?? ('OFFERINGS._detail_open_spec' | translate) }}
           </a>
           </span>
@@ -32,50 +32,54 @@
         @if (spec?.serviceSpecification?.length) {
         <dt class="text-content-muted">{{ 'OFFERINGS._detail_service_specs' | translate }}</dt>
         <dd class="flex flex-wrap gap-x-3 gap-y-1">
-          @for (s of spec.serviceSpecification; track $index) {
-          <span class="inline-flex items-center gap-1.5">
+          @for (s of vis.visible('service', spec.serviceSpecification, 5); track $index) {
+          <span class="inline-flex min-w-0 items-center gap-1.5">
           <app-copy-button [value]="s.id"></app-copy-button>
           <a [routerLink]="serviceSpecPath(s.id)"
-            class="font-medium text-primary-100 hover:underline dark:text-primary-50">{{ s.name ?? s.id }}</a>
+            class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ s.name ?? s.id }}</a>
           </span>
           }
+          <app-show-more [hidden]="vis.hidden('service', spec.serviceSpecification, 5)" [expanded]="vis.isOpen('service')" (toggled)="vis.toggle('service')"></app-show-more>
         </dd>
         }
 
         @if (spec?.resourceSpecification?.length) {
         <dt class="text-content-muted">{{ 'OFFERINGS._detail_resource_specs' | translate }}</dt>
         <dd class="flex flex-wrap gap-x-3 gap-y-1">
-          @for (r of spec.resourceSpecification; track $index) {
-          <span class="inline-flex items-center gap-1.5">
+          @for (r of vis.visible('resource', spec.resourceSpecification, 5); track $index) {
+          <span class="inline-flex min-w-0 items-center gap-1.5">
           <app-copy-button [value]="r.id"></app-copy-button>
           <a [routerLink]="resourceSpecPath(r.id)"
-            class="font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+            class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
           </span>
           }
+          <app-show-more [hidden]="vis.hidden('resource', spec.resourceSpecification, 5)" [expanded]="vis.isOpen('resource')" (toggled)="vis.toggle('resource')"></app-show-more>
         </dd>
         }
 
         @if (offer.bundledProductOffering?.length) {
         <dt class="text-content-muted">{{ 'OFFERINGS._detail_bundled' | translate }}</dt>
         <dd class="flex flex-wrap gap-x-3 gap-y-1">
-          @for (b of offer.bundledProductOffering; track $index) {
-          <span class="inline-flex items-center gap-1.5">
+          @for (b of vis.visible('bundled', offer.bundledProductOffering, 5); track $index) {
+          <span class="inline-flex min-w-0 items-center gap-1.5">
           <app-copy-button [value]="b.id"></app-copy-button>
           <a [routerLink]="editPath(b.id)"
-            class="font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
+            class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
           </span>
           }
+          <app-show-more [hidden]="vis.hidden('bundled', offer.bundledProductOffering, 5)" [expanded]="vis.isOpen('bundled')" (toggled)="vis.toggle('bundled')"></app-show-more>
         </dd>
         }
 
         @if (offer.category?.length) {
         <dt class="text-content-muted">{{ 'OFFERINGS._detail_categories' | translate }}</dt>
         <dd class="flex flex-wrap gap-2">
-          @for (cat of offer.category; track $index) {
+          @for (cat of vis.visible('categories', offer.category, 8); track $index) {
           <a [routerLink]="['/search']" [queryParams]="{ category: cat.id }" class="no-underline">
             <bae-badge variant="plain" [label]="cat.name"></bae-badge>
           </a>
           }
+          <app-show-more [hidden]="vis.hidden('categories', offer.category, 8)" [expanded]="vis.isOpen('categories')" (toggled)="vis.toggle('categories')"></app-show-more>
         </dd>
         }
       </dl>
@@ -91,13 +95,14 @@
       <app-loading-spinner containerClass="flex items-center gap-2 py-2" label="" />
       } @else if (prices.length) {
       <ul class="flex flex-col gap-1 text-sm">
-        @for (plan of prices; track $index) {
-        <li class="flex gap-3">
-          <span class="font-medium text-content">{{ plan.name }}</span>
-          <span class="text-content-secondary">{{ priceLabel(plan) }}</span>
+        @for (plan of vis.visible('plans', prices, 5); track $index) {
+        <li class="flex min-w-0 gap-3">
+          <span class="min-w-0 truncate font-medium text-content" [attr.title]="plan.name">{{ plan.name }}</span>
+          <span class="shrink-0 whitespace-nowrap text-content-secondary">{{ priceLabel(plan) }}</span>
         </li>
         }
       </ul>
+      <app-show-more [hidden]="vis.hidden('plans', prices, 5)" [expanded]="vis.isOpen('plans')" (toggled)="vis.toggle('plans')"></app-show-more>
       } @else {
       <p class="text-sm italic text-content-muted">{{ 'OFFERINGS._detail_no_price_plans' | translate }}</p>
       }
@@ -105,7 +110,7 @@
   </div>
 
   <aside class="flex flex-col gap-5">
-    <dl class="grid content-start grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+    <dl class="grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
       @if (kindLabelKey) {
       <dt class="text-content-muted">{{ 'OFFERINGS._detail_type' | translate }}</dt>
       <dd class="text-content">{{ kindLabelKey | translate }}</dd>
@@ -130,10 +135,13 @@
         }
       </dd>
 
-      @for (term of offer.productOfferingTerm; track $index) {
-      <dt class="text-content-muted">{{ term.name }}</dt>
-      <dd class="text-content">{{ term.description || '-' }}</dd>
+      @for (term of vis.visible('terms', offer.productOfferingTerm, 5); track $index) {
+      <dt class="max-w-[9rem] break-words text-content-muted">{{ term.name }}</dt>
+      <dd class="break-words text-content">{{ term.description || '-' }}</dd>
       }
+      <div class="col-span-2">
+        <app-show-more [hidden]="vis.hidden('terms', offer.productOfferingTerm, 5)" [expanded]="vis.isOpen('terms')" (toggled)="vis.toggle('terms')"></app-show-more>
+      </div>
 
       <dt class="text-content-muted">ID</dt>
       <dd class="flex min-w-0 items-center gap-1.5 text-xs text-content-secondary">

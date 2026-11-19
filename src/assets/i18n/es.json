@@ -2655,6 +2655,20 @@
     "_load_error": "No se pudieron leer los detalles.",
     "_none": "No hay detalles disponibles."
   },
+  "PROD_SPEC_DETAIL": {
+    "_tab_general": "General",
+    "_no_description": "Esta especificación no tiene descripción.",
+    "_brand": "Marca",
+    "_product_number": "Número de producto",
+    "_bundled": "Especificaciones del bundle",
+    "_relationships": "Especificaciones relacionadas",
+    "_characteristics": "Opciones",
+    "_attachments": "Adjuntos"
+  },
+  "SHOW_MORE": {
+    "_more": "+{{count}} más",
+    "_less": "Ver menos"
+  },
   "DOCK": {
     "_close": "Cerrar detalle"
   },

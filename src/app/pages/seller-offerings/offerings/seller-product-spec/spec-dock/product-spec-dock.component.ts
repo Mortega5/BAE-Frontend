@@ -1,0 +1,43 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { OfferKind } from 'src/app/models/offer-kind.model';
+import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { DockComponent } from 'src/app/shared/dock/dock.component';
+import { ProductSpecActionsComponent } from './product-spec-actions.component';
+import { ProductSpecDetailComponent } from './product-spec-detail.component';
+
+/** The dock of a list of product specifications: the one open in it with its actions and its detail, whatever the kind. The list owns
+ * which one is open (see DockSelectionState). */
+@Component({
+  selector: 'app-product-spec-dock',
+  standalone: true,
+  imports: [TranslateModule, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
+  template: `
+    <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
+      <div dockHeader class="flex min-w-0 items-center gap-3">
+        @if (spec; as s) {
+          <h3 class="truncate text-lg font-bold text-content">{{ s.name }}</h3>
+          <bae-badge variant="status" [status]="statusVariant(s)" [label]="statusLabel(s) | translate"></bae-badge>
+        }
+      </div>
+
+      <div dockActions>
+        <app-product-spec-actions [spec]="spec" (changed)="changed.emit()"></app-product-spec-actions>
+      </div>
+
+      <app-product-spec-detail [spec]="spec" [sectionKind]="sectionKind"></app-product-spec-detail>
+    </app-dock>
+  `,
+})
+export class ProductSpecDockComponent {
+  /** The specification to show; the dock is closed without one. */
+  @Input() spec?: any;
+  /** The kind of the section of the list (dataset, API, blueprint), or none in the list of all of them. */
+  @Input() sectionKind: OfferKind | null = null;
+  @Output() closed = new EventEmitter<void>();
+  /** The specification was published or deleted from the dock: the list has to reload. */
+  @Output() changed = new EventEmitter<void>();
+
+  statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
+  statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
+}

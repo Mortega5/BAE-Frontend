@@ -4,15 +4,17 @@ import { ApiDetailComponent } from './api-detail.component';
 import { BlueprintDetailComponent } from './blueprint-detail.component';
 import { DatasetDetailComponent } from './dataset-detail.component';
 
-/** What the detail of an offer shows about the thing it sells when that is a dataset, an API or a blueprint, which the offer itself does
- * not say: it is read from its product specification (`spec`, already loaded by the detail). Nothing for any other offer. */
+/** What the detail of an offer (or of a product specification) shows about the dataset, API or blueprint it sells, which the offer
+ * itself does not say: it is read from the product specification (`spec`, already loaded by the detail). Nothing for any other kind. */
 @Component({
   selector: 'app-offer-kind-detail',
   standalone: true,
+  // Empty for most items: with no box of its own it does not take a slot (and its gap) in the column it is placed in
+  host: { class: 'contents' },
   imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent],
   template: `
     @if (spec) {
-      @switch (kind) {
+      @switch (resolvedKind) {
         @case ('dataset') { <app-dataset-detail [spec]="spec" /> }
         @case ('api') { <app-api-detail [spec]="spec" /> }
         @case ('blueprint') { <app-blueprint-detail [spec]="spec" /> }
@@ -21,10 +23,13 @@ import { DatasetDetailComponent } from './dataset-detail.component';
   `,
 })
 export class OfferKindDetailComponent {
+  /** The offer, whose system category tells the kind. */
   @Input() offer: any;
+  /** The kind, for whoever knows it without an offer (a product specification). Wins over the offer's. */
+  @Input() kind?: OfferKind | null;
   @Input() spec: any;
 
-  protected get kind(): OfferKind | null {
-    return offerKindOf(this.offer);
+  protected get resolvedKind(): OfferKind | null {
+    return this.kind ?? offerKindOf(this.offer);
   }
 }

@@ -19,8 +19,10 @@
     }
   </div>
   <app-lifecycle-tabs dataCyPrefix="prodSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
-    <app-filtered-paginated-table data-cy="prodSpecTable" [columns]="prodSpecColumns" [fetchPage]="fetchProdSpecs" [clickable]="true" (rowClick)="goToUpdate($event.id)"
-      [defaultSort]="defaultSort">
+    <app-filtered-paginated-table data-cy="prodSpecTable" [columns]="prodSpecColumns" [fetchPage]="fetchProdSpecs" [clickable]="true" (rowClick)="dock.toggle($event)"
+      [activeItem]="dock.selected" [maxHeight]="dock.tableMaxHeight" [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>
+
+<app-product-spec-dock [spec]="dock.selected" [sectionKind]="kind" (closed)="dock.close()" (changed)="onSpecChanged()"></app-product-spec-dock>

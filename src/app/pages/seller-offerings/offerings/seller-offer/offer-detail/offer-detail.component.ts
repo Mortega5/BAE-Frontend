@@ -7,6 +7,8 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
+import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
+import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { OfferKindDetailComponent } from '../offer-kind-detail/offer-kind-detail.component';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
@@ -17,7 +19,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
   selector: 'app-offer-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent],
   templateUrl: './offer-detail.component.html',
 })
 export class OfferDetailComponent {
@@ -25,6 +27,8 @@ export class OfferDetailComponent {
   @Output() createCustom = new EventEmitter<any>();
 
   offer: any;
+  /** Which long lists are open past their first items. */
+  readonly vis = new ExpandableList();
   spec: any;
   prices: any[] = [];
   loading = false;
@@ -33,6 +37,7 @@ export class OfferDetailComponent {
 
   @Input() set value(offer: any) {
     this.offer = offer;
+    this.vis.reset();
     this.load(offer);
   }
 

@@ -8,7 +8,7 @@ import { OfferActionsComponent } from '../offer-actions/offer-actions.component'
 import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
 
 /** The dock of a list of offers: the offer open in it with its actions and its detail, whatever the kind of offer (a dataset,
- * an API or a blueprint show what they sell inside the detail). The list owns which offer is open (see OfferDockState). */
+ * an API or a blueprint show what they sell inside the detail). The list owns which offer is open (see DockSelectionState). */
 @Component({
   selector: 'app-offer-dock',
   standalone: true,

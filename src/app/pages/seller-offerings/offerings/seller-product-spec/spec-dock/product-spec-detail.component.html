@@ -1,0 +1,154 @@
+@if (spec) {
+<div class="grid gap-8 md:grid-cols-3">
+  <div class="md:col-span-2">
+    <app-tabs variant="underline" [activeTab]="tab" (activeTabChange)="tab = $event">
+      <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
+        <div class="flex flex-col gap-5 pt-5">
+        <section class="flex gap-4">
+          @if (image; as img) {
+          <img [src]="img.url" [alt]="spec.name" class="h-20 w-20 shrink-0 rounded-lg object-cover" />
+          }
+          <div class="min-w-0">
+            <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">
+              {{ 'OFFERINGS._detail_description' | translate }}
+            </h4>
+            @if (spec.description) {
+            <p class="line-clamp-4 whitespace-pre-line break-words text-sm text-content-secondary" [attr.title]="spec.description">{{ spec.description }}</p>
+            } @else {
+            <p class="text-sm italic text-content-muted">{{ 'PROD_SPEC_DETAIL._no_description' | translate }}</p>
+            }
+          </div>
+        </section>
+
+        @if (spec.bundledProductSpecification?.length || (showServiceAndResourceSpecs && (spec.serviceSpecification?.length || spec.resourceSpecification?.length)) || (showRelationships && spec.productSpecificationRelationship?.length)) {
+        <section>
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">
+            {{ 'OFFERINGS._detail_resources' | translate }}
+          </h4>
+          <dl class="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 text-sm">
+            @if (spec.bundledProductSpecification?.length) {
+            <dt class="text-content-muted">{{ 'PROD_SPEC_DETAIL._bundled' | translate }}</dt>
+            <dd class="flex flex-wrap gap-x-4 gap-y-1">
+              @for (b of vis.visible('bundled', spec.bundledProductSpecification, 5); track $index) {
+              <span class="inline-flex min-w-0 items-center gap-1.5">
+                <app-copy-button [value]="b.id"></app-copy-button>
+                <a [routerLink]="specPath(b.id)" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
+              </span>
+              }
+          <app-show-more [hidden]="vis.hidden('bundled', spec.bundledProductSpecification, 5)" [expanded]="vis.isOpen('bundled')" (toggled)="vis.toggle('bundled')"></app-show-more>
+            </dd>
+            }
+            @if (showRelationships && spec.productSpecificationRelationship?.length) {
+            <dt class="text-content-muted">{{ 'PROD_SPEC_DETAIL._relationships' | translate }}</dt>
+            <dd class="flex flex-wrap gap-x-4 gap-y-1">
+              @for (r of vis.visible('relationships', spec.productSpecificationRelationship, 5); track $index) {
+              <span class="inline-flex min-w-0 items-center gap-1.5">
+                <app-copy-button [value]="r.id"></app-copy-button>
+                <a [routerLink]="specPath(r.id)" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+              </span>
+              }
+          <app-show-more [hidden]="vis.hidden('relationships', spec.productSpecificationRelationship, 5)" [expanded]="vis.isOpen('relationships')" (toggled)="vis.toggle('relationships')"></app-show-more>
+            </dd>
+            }
+            @if (showServiceAndResourceSpecs && spec.serviceSpecification?.length) {
+            <dt class="text-content-muted">{{ 'OFFERINGS._detail_service_specs' | translate }}</dt>
+            <dd class="flex flex-wrap gap-x-4 gap-y-1">
+              @for (s of vis.visible('service', spec.serviceSpecification, 5); track $index) {
+              <span class="inline-flex min-w-0 items-center gap-1.5">
+                <app-copy-button [value]="s.id"></app-copy-button>
+                <a [routerLink]="serviceSpecPath(s.id)" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ s.name ?? s.id }}</a>
+              </span>
+              }
+          <app-show-more [hidden]="vis.hidden('service', spec.serviceSpecification, 5)" [expanded]="vis.isOpen('service')" (toggled)="vis.toggle('service')"></app-show-more>
+            </dd>
+            }
+            @if (showServiceAndResourceSpecs && spec.resourceSpecification?.length) {
+            <dt class="text-content-muted">{{ 'OFFERINGS._detail_resource_specs' | translate }}</dt>
+            <dd class="flex flex-wrap gap-x-4 gap-y-1">
+              @for (r of vis.visible('resource', spec.resourceSpecification, 5); track $index) {
+              <span class="inline-flex min-w-0 items-center gap-1.5">
+                <app-copy-button [value]="r.id"></app-copy-button>
+                <a [routerLink]="resourceSpecPath(r.id)" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+              </span>
+              }
+          <app-show-more [hidden]="vis.hidden('resource', spec.resourceSpecification, 5)" [expanded]="vis.isOpen('resource')" (toggled)="vis.toggle('resource')"></app-show-more>
+            </dd>
+            }
+          </dl>
+        </section>
+        }
+
+        <app-offer-kind-detail [kind]="kind" [spec]="spec"></app-offer-kind-detail>
+
+        </div>
+      </ng-template>
+      <ng-template appTab="PROD_SPEC_DETAIL._characteristics" tabId="characteristics"
+        [tabHidden]="!characteristics.length" [tabCount]="characteristics.length">
+        <div class="pt-5">
+        <section>
+          <dl class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+            @for (c of vis.visible('characteristics', characteristics, 8); track $index) {
+            <dt class="break-words text-content-muted">{{ c.name }}</dt>
+            <dd class="line-clamp-2 break-words text-content" [attr.title]="c.values">{{ c.values || '-' }}</dd>
+            }
+          </dl>
+          <div class="mt-2">
+            <app-show-more [hidden]="vis.hidden('characteristics', characteristics, 8)" [expanded]="vis.isOpen('characteristics')" (toggled)="vis.toggle('characteristics')"></app-show-more>
+          </div>
+        </section>
+            </div>
+      </ng-template>
+      <ng-template appTab="PROD_SPEC_DETAIL._attachments" tabId="attachments"
+        [tabHidden]="!otherAttachments.length" [tabCount]="otherAttachments.length">
+        <div class="pt-5">
+        <section>
+          <ul class="flex flex-col gap-1 text-sm">
+            @for (a of vis.visible('attachments', otherAttachments, 5); track $index) {
+            <li>
+              <a [href]="a.url" target="_blank" rel="noopener" class="break-all font-medium text-primary-100 hover:underline dark:text-primary-50">{{ a.name || a.url }}</a>
+            </li>
+            }
+          </ul>
+          <app-show-more [hidden]="vis.hidden('attachments', otherAttachments, 5)" [expanded]="vis.isOpen('attachments')" (toggled)="vis.toggle('attachments')"></app-show-more>
+        </section>
+            </div>
+      </ng-template>
+    </app-tabs>
+  </div>
+
+  <aside class="flex flex-col gap-5">
+    <dl class="grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+      <dt class="text-content-muted">{{ 'OFFERINGS._detail_type' | translate }}</dt>
+      <dd class="text-content">{{ typeLabel | translate }}</dd>
+
+      <dt class="text-content-muted">{{ 'OFFERINGS._detail_version' | translate }}</dt>
+      <dd class="text-content">{{ spec.version ?? '-' }}</dd>
+
+      @if (spec.brand) {
+      <dt class="text-content-muted">{{ 'PROD_SPEC_DETAIL._brand' | translate }}</dt>
+      <dd class="break-words text-content">{{ spec.brand }}</dd>
+      }
+
+      @if (spec.productNumber) {
+      <dt class="text-content-muted">{{ 'PROD_SPEC_DETAIL._product_number' | translate }}</dt>
+      <dd class="break-words text-content">{{ spec.productNumber }}</dd>
+      }
+
+      <dt class="text-content-muted">{{ 'OFFERINGS._last_update' | translate }}</dt>
+      <dd class="text-content">{{ spec.lastUpdate ? (spec.lastUpdate | date: 'dd/MM/yy, HH:mm') : '-' }}</dd>
+
+      <dt class="text-content-muted">ID</dt>
+      <dd class="flex min-w-0 items-center gap-1.5 text-xs text-content-secondary">
+        <app-copy-button [value]="spec.id"></app-copy-button>
+        <span class="truncate" [attr.title]="spec.id">{{ spec.id }}</span>
+      </dd>
+    </dl>
+
+    <div class="flex flex-wrap gap-2">
+      <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [routerLink]="editPath">
+        {{ 'OFFERINGS._detail_open' | translate }}
+      </app-button>
+    </div>
+  </aside>
+</div>
+}

@@ -4,13 +4,15 @@ import { ApiDefinition } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
+import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
+import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 
 /** The API an offer sells: where it is served and the access it grants (action and path of each operation). One request, to the API service. */
 @Component({
   selector: 'app-api-detail',
   standalone: true,
-  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
+  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent],
   template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>
@@ -33,7 +35,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
                 </tr>
               </thead>
               <tbody>
-                @for (op of d.operations; track op.id) {
+                @for (op of vis.visible('operations', d.operations, 8); track op.id) {
                   <tr class="border-t border-line">
                     <td class="whitespace-nowrap px-3 py-2 align-middle">
                       <bae-badge variant="plain" [label]="'API_ACCESS._action_' + op.action | translate"></bae-badge>
@@ -54,6 +56,9 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
                 }
               </tbody>
             </table>
+          </div>
+          <div class="mt-2">
+            <app-show-more [hidden]="vis.hidden('operations', d.operations, 8)" [expanded]="vis.isOpen('operations')" (toggled)="vis.toggle('operations')"></app-show-more>
           </div>
         } @else {
           <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._no_operations' | translate }}</p>
@@ -77,7 +82,10 @@ export class ApiDetailComponent implements OnChanges {
 
   constructor(private apis: ApiService) { }
 
+  readonly vis = new ExpandableList();
+
   ngOnChanges(): void {
+    this.vis.reset();
     this.load();
   }
 

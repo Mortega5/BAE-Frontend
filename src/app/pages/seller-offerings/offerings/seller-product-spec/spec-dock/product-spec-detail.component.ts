@@ -1,0 +1,87 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input, OnChanges } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { OfferKind } from 'src/app/models/offer-kind.model';
+import { TabDirective } from 'src/app/shared/tabs/tab.directive';
+import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { BadgeComponent } from 'src/app/shared/badge/badge.component';
+import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
+import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
+import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
+import { OfferKindDetailComponent } from '../../seller-offer/offer-kind-detail/offer-kind-detail.component';
+import { isSoldKindCharacteristic, productSpecKindOf, productSpecTypeLabel } from '../product-spec-type';
+import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
+
+/** The detail of a product specification shown in the bottom dock of its list: what it carries (the list already has all of it, so it
+ * makes no request of its own) plus jumps to the specifications it is made of. A dataset, an API or a blueprint also show what they
+ * sell, the same way their offers do. */
+@Component({
+  selector: 'app-product-spec-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+  templateUrl: './product-spec-detail.component.html',
+})
+export class ProductSpecDetailComponent implements OnChanges {
+  @Input() spec: any;
+  /** The kind of the section of the list, which decides where the edit page lives. */
+  @Input() sectionKind: OfferKind | null = null;
+
+  /** Which long lists are open past their first items. */
+  readonly vis = new ExpandableList();
+
+  ngOnChanges(): void {
+    this.vis.reset();
+  }
+
+  /** The tab open; kept when another specification is picked, and the strip falls back to General if it has no such tab. */
+  tab = 'general';
+
+  get kind(): OfferKind | null {
+    return productSpecKindOf(this.spec);
+  }
+
+  get typeLabel(): string {
+    return productSpecTypeLabel(this.spec);
+  }
+
+  get editPath(): string {
+    return productSpecPathsOf(this.sectionKind).edit(this.spec.id);
+  }
+
+  /** What a dataset, an API or a blueprint sells is shown by its own section, so the links to it would only repeat it. */
+  get showServiceAndResourceSpecs(): boolean {
+    return this.kind !== 'dataset' && this.kind !== 'api';
+  }
+
+  get showRelationships(): boolean {
+    return this.kind !== 'blueprint';
+  }
+
+  /** The characteristics the seller made, not the ones the portal writes to mark a dataset or an API. */
+  get characteristics(): { name: string; values: string }[] {
+    return (this.spec?.productSpecCharacteristic ?? [])
+      .filter((c: any) => !isSoldKindCharacteristic(c))
+      .map((c: any) => ({
+        name: c.name,
+        values: (c.productSpecCharacteristicValue ?? [])
+          .map((v: any) => [v.value, v.unitOfMeasure].filter((x: any) => x != null && x !== '').join(' '))
+          .filter(Boolean)
+          .join(', '),
+      }));
+  }
+
+  /** The image of the product, kept as the 'Profile Picture' attachment the rest of the app reads, and the other attachments. */
+  get image(): any {
+    return (this.spec?.attachment ?? []).find((a: any) => a?.name === 'Profile Picture' && a?.url);
+  }
+
+  get otherAttachments(): any[] {
+    return (this.spec?.attachment ?? []).filter((a: any) => a?.name !== 'Profile Picture' && a?.url);
+  }
+
+  specPath = (id: string) => productSpecPathsOf(null).edit(id);
+  serviceSpecPath = (id: string) => SellerOfferingsPaths.serviceSpecs.edit(id);
+  resourceSpecPath = (id: string) => SellerOfferingsPaths.resourceSpecs.edit(id);
+}

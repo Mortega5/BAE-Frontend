@@ -38,8 +38,7 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   /** Height of the panel, which fits its content; the spacer in the page copies it. */
   protected readonly panelHeight = signal(0);
 
-  /** Horizontal extent of the area the dock lives in (the page content, not the whole viewport). */
-  protected readonly left = signal(0);
+  /** Width of the area the dock lives in (the page content, not the whole viewport). */
   protected readonly width = signal(0);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -70,7 +69,7 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.measure();
-    // The host spans the page content, so its box follows the side nav opening/collapsing.
+    // The host spans the page content, so its width follows the side nav opening/collapsing.
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.measure());
       this.resizeObserver.observe(this.host.nativeElement);
@@ -80,7 +79,6 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   @HostListener('window:resize')
   protected measure(): void {
     const rect = this.host.nativeElement.getBoundingClientRect();
-    this.left.set(rect.left);
     this.width.set(rect.width);
   }
 
@@ -95,8 +93,10 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
     if (this.isOpen) this.closed.emit();
   }
 
+  /** In its own area the panel has no `left`: a fixed element without one stays where it would be in the flow, at the left edge of its host,
+   * which follows the content when the page scrollbar comes and goes (measuring that edge would go stale, as no size changes). */
   protected get leftStyle(): string {
-    return this.span === 'page' ? '0' : `${this.left()}px`;
+    return this.span === 'page' ? '0' : 'auto';
   }
 
   protected get widthStyle(): string {

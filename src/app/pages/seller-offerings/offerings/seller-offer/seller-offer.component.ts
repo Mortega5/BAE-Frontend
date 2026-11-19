@@ -11,7 +11,7 @@ import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
-import { OfferDockState } from './offer-dock/offer-dock-state';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { environment } from 'src/environments/environment';
 import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
@@ -93,7 +93,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  readonly dock = new OfferDockState();
+  readonly dock = new DockSelectionState();
 
   /** The open offer was published or deleted from the dock: it leaves this tab, so close it and reload. */
   onOfferChanged() {
