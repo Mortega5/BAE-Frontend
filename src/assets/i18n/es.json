@@ -2842,7 +2842,7 @@
     "_analyticsJsonSaveError": "Se ha producido un error al guardar el JSON proporcionado.",
     "_defaultCatalog": "Catálogo predeterminado",
     "_defaultCatalogId": "ID del catálogo predeterminado",
-    "_noDefaultCatalogConfigured": "Actualmente no hay ningún catálogo predeterminado configurado.",
+    "_noDefaultCatalogConfigured": "El catálogo predeterminado todavía no está disponible: el proxy lo crea al arrancar.",
     "_saveDefaultCatalog": "Guardar catálogo predeterminado",
     "_load_json": "Cargar JSON",
     "_save_json": "Guardar JSON",

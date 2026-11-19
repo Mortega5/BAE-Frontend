@@ -697,12 +697,6 @@ export class ApiServiceService {
     return this.http.post<any>(url, catalog);
   }
 
-  createDefaultCatalog(catalog: any) {
-    let url = `${ApiServiceService.BASE_URL}/admin/defaultcatalog/create`;
-
-    return this.http.post<any>(url, catalog);
-  }
-
   updateCatalog(catalog: any, id: any) {
     let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
 
@@ -719,12 +713,6 @@ export class ApiServiceService {
     let url = `${ApiServiceService.BASE_URL}/admin/catalog/catalog/${id}`;
 
     return this.http.patch<any>(url, catalog);
-  }
-
-  setDefaultCatalog(catalogId: string) {
-    let url = `${ApiServiceService.BASE_URL}/admin/defaultcatalog`;
-
-    return this.http.post<any>(url, { catalogId });
   }
 
   getServiceSpec(id: any) {

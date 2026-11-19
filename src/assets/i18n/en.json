@@ -2841,7 +2841,7 @@
     "_analyticsJsonSaveError": "There was an error while saving provided JSON.",
     "_defaultCatalog": "Default catalog",
     "_defaultCatalogId": "Default catalog ID",
-    "_noDefaultCatalogConfigured": "No default catalog is currently configured.",
+    "_noDefaultCatalogConfigured": "The default catalog is not available yet: the proxy creates it when it starts.",
     "_saveDefaultCatalog": "Save default catalog",
     "_load_json": "Load JSON",
     "_save_json": "Save JSON",

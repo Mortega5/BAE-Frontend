@@ -14,13 +14,13 @@
   <div appCardContent>
     <app-loading-spinner containerClass="w-full h-full flex justify-center align-middle py-6" />
   </div>
-  } @else {
+  } @else if (defaultCatalogId) {
   <div appCardContent>
     <app-dynamic-form class="block" [fields]="defaultCatalogFormFields" [formGroup]="defaultCatalogForm" />
   </div>
   }
 
-  @if(!loadingDefaultCatalog){
+  @if(!loadingDefaultCatalog && defaultCatalogId){
   <div appCardFooter class="flex justify-end gap-3">
     <app-button data-cy="adminSaveDefaultCatalog" type="button" (click)="saveDefaultCatalog()" [disabled]="defaultCatalogForm.invalid || loading" suffixIcon="arrow-right">
       {{ 'ADMIN._saveDefaultCatalog' | translate }}

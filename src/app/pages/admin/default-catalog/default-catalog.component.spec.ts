@@ -18,12 +18,7 @@ describe('DefaultCatalogComponent', () => {
     originalDefaultCatalogId = environment.DFT_CATALOG_ID;
     environment.DFT_CATALOG_ID = '';
 
-    api = jasmine.createSpyObj<ApiServiceService>('ApiServiceService', [
-      'getCatalog',
-      'updateAdminCatalog',
-      'createDefaultCatalog',
-      'setDefaultCatalog'
-    ]);
+    api = jasmine.createSpyObj<ApiServiceService>('ApiServiceService', ['getCatalog', 'updateAdminCatalog']);
 
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
@@ -43,42 +38,26 @@ describe('DefaultCatalogComponent', () => {
     environment.DFT_CATALOG_ID = originalDefaultCatalogId;
   });
 
-  it('should create a missing default catalog in one request', async () => {
-    api.createDefaultCatalog.and.returnValue(of({ id: 'catalog-1' }));
-    component.defaultCatalogForm.setValue({
-      name: ' Default Catalog ',
-      description: 'Main marketplace catalog'
-    });
+  it('does not create one or change which one it is: with none yet it only says so and saves nothing', async () => {
+    component.defaultCatalogForm.setValue({ name: 'Default Catalog', description: 'Main marketplace catalog' });
 
     await component.saveDefaultCatalog();
 
-    expect(api.createDefaultCatalog).toHaveBeenCalledOnceWith({
-      name: 'Default Catalog',
-      description: 'Main marketplace catalog'
-    });
     expect(api.updateAdminCatalog).not.toHaveBeenCalled();
-    expect(api.setDefaultCatalog).not.toHaveBeenCalled();
-    expect(component.defaultCatalogId).toBe('catalog-1');
-    expect(environment.DFT_CATALOG_ID).toBe('catalog-1');
+    expect(component.defaultCatalogId).toBe('');
   });
 
-  it('should keep updating an existing default catalog through the update flow', async () => {
+  it('updates the name and the description of the existing one, and nothing else (not its status)', async () => {
     component.defaultCatalogId = 'catalog-1';
     api.updateAdminCatalog.and.returnValue(of({}));
-    api.setDefaultCatalog.and.returnValue(of({}));
-    component.defaultCatalogForm.setValue({
-      name: 'Default Catalog',
-      description: 'Updated description'
-    });
+    component.defaultCatalogForm.setValue({ name: ' Default Catalog ', description: 'Updated description' });
 
     await component.saveDefaultCatalog();
 
     expect(api.updateAdminCatalog).toHaveBeenCalledOnceWith({
       name: 'Default Catalog',
-      description: 'Updated description',
-      lifecycleStatus: 'Active'
+      description: 'Updated description'
     }, 'catalog-1');
-    expect(api.setDefaultCatalog).toHaveBeenCalledOnceWith('catalog-1');
-    expect(api.createDefaultCatalog).not.toHaveBeenCalled();
+    expect(component.defaultCatalogId).toBe('catalog-1');
   });
 });

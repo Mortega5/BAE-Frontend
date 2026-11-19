@@ -58,8 +58,10 @@ export class DefaultCatalogComponent implements OnInit {
     }
   }
 
+  /** The default catalog is the platform's: the proxy makes sure there is one when it starts and its id never changes, so only its name and
+   * description are edited. */
   async saveDefaultCatalog() {
-    if (this.defaultCatalogForm.invalid || this.loading) {
+    if (!this.defaultCatalogId || this.defaultCatalogForm.invalid || this.loading) {
       this.defaultCatalogForm.markAllAsTouched();
       return;
     }
@@ -67,31 +69,10 @@ export class DefaultCatalogComponent implements OnInit {
     this.loading = true;
 
     try {
-      const payload: any = {
+      await firstValueFrom(this.api.updateAdminCatalog({
         name: this.defaultCatalogForm.value.name?.trim(),
-        description: this.defaultCatalogForm.value.description ?? '',
-        lifecycleStatus: 'Active'
-      };
-
-      let catalogId = this.defaultCatalogId;
-
-      if (catalogId) {
-        await firstValueFrom(this.api.updateAdminCatalog(payload, catalogId));
-        await firstValueFrom(this.api.setDefaultCatalog(catalogId));
-      } else {
-        const createdCatalog = await firstValueFrom(this.api.createDefaultCatalog({
-          name: payload.name,
-          description: payload.description
-        }));
-        catalogId = createdCatalog?.id ?? '';
-      }
-
-      if (!catalogId) {
-        throw new Error('Catalog ID not returned by backend');
-      }
-
-      this.defaultCatalogId = catalogId;
-      environment.DFT_CATALOG_ID = catalogId;
+        description: this.defaultCatalogForm.value.description ?? ''
+      }, this.defaultCatalogId));
 
       this.notificationService.showSuccess('ADMIN._defaultCatalogSaveSuccess');
     } catch (error) {
