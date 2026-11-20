@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -29,7 +29,7 @@ const MIN_FIT_HEIGHT_PX = 240;
     DatePipe,
   ],
 })
-export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit {
+export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit, OnDestroy {
   @Input() columns: TableColumn[] = [];
   @Input() items: any[] = [];
   @Input() multiple: boolean = false;
@@ -61,8 +61,21 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
     if (changes['reserveBelow']) setTimeout(() => this.fit());
   }
 
+  private headerObserver?: ResizeObserver;
+
   ngAfterViewInit(): void {
     this.fit();
+    // The scrollbar of a scrolling table starts under the header, so the stylesheet needs to know how tall that is
+    const head = this.container.nativeElement.querySelector('thead');
+    if (head && typeof ResizeObserver !== 'undefined') {
+      this.headerObserver = new ResizeObserver(() =>
+        this.container.nativeElement.style.setProperty('--table-header-height', `${head.offsetHeight}px`));
+      this.headerObserver.observe(head);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.headerObserver?.disconnect();
   }
 
   @HostListener('window:resize')

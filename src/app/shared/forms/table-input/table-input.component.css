@@ -83,3 +83,37 @@
   z-index: 1;
   background-color: var(--table-header-bg);
 }
+
+/* Where the rows scroll inside the table, the scrollbar starts under the sticky header instead of running
+   alongside it. Needs the ::-webkit-scrollbar pieces (the standard scrollbar-color can't leave a gap), so
+   it is limited to the engines that have them; the rest keep the full-height thin bar from styles.css. */
+@supports selector(::-webkit-scrollbar) {
+  .table-input-scrollable {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .table-input-scrollable::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .table-input-scrollable::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .table-input-scrollable::-webkit-scrollbar-track-piece:vertical {
+    margin-top: var(--table-header-height, 0px);
+  }
+
+  .table-input-scrollable::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  .table-input-scrollable::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
