@@ -1,14 +1,17 @@
 import { CommonModule, formatDate } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { MarkdownModule } from 'ngx-markdown';
 import { TranslateModule } from '@ngx-translate/core';
-import { offerKindLabelKey, offerKindOf } from 'src/app/models/offer-kind.model';
+import { OFFER_KIND_API, offerKindLabelKey, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
+import { TabDirective } from 'src/app/shared/tabs/tab.directive';
+import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { OfferKindDetailComponent } from '../offer-kind-detail/offer-kind-detail.component';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
@@ -19,7 +22,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
   selector: 'app-offer-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
   templateUrl: './offer-detail.component.html',
 })
 export class OfferDetailComponent {
@@ -30,6 +33,8 @@ export class OfferDetailComponent {
   /** Which long lists are open past their first items. */
   readonly vis = new ExpandableList();
   spec: any;
+  /** The open tab of the detail; each offer starts on the general one. */
+  activeTab = 'general';
   prices: any[] = [];
   loading = false;
   /** Discards the answer of a request made for an offer that is no longer the open one. */
@@ -38,6 +43,7 @@ export class OfferDetailComponent {
   @Input() set value(offer: any) {
     this.offer = offer;
     this.vis.reset();
+    this.activeTab = 'general';
     this.load(offer);
   }
 
@@ -46,6 +52,21 @@ export class OfferDetailComponent {
   get kindLabelKey(): string | null {
     const kind = offerKindOf(this.offer);
     return kind ? offerKindLabelKey(kind) : null;
+  }
+
+  /** An API offer shows what it sells (where it is served, its operations) in a tab of its own. */
+  get isApi(): boolean {
+    return offerKindOf(this.offer) === OFFER_KIND_API;
+  }
+
+  /** The offer's license, a term named `License` whose description is markdown. */
+  get license(): any {
+    return (this.offer?.productOfferingTerm ?? []).find((term: any) => term.name === 'License' && term.description);
+  }
+
+  /** The terms other than the license, which has its own tab. */
+  get otherTerms(): any[] {
+    return (this.offer?.productOfferingTerm ?? []).filter((term: any) => term.name !== 'License');
   }
 
   /** Whether the offer is in force today, told from `validFor` alone (it does not touch the lifecycle status). Null without a validity. */
@@ -75,10 +96,9 @@ export class OfferDetailComponent {
     return id ? productSpecPathsOf(offerKindOf(this.offer)).edit(id) : null;
   }
 
-  /** A price plan as one line: "9.99 EUR · recurring". */
-  priceLabel(plan: any): string {
-    const amount = plan?.price?.value != null ? `${plan.price.value} ${plan.price.unit ?? ''}`.trim() : '';
-    return [amount, plan?.priceType].filter(Boolean).join(' · ');
+  /** The amount of a price plan: "9.99 EUR", empty when it has none. */
+  amountLabel(plan: any): string {
+    return plan?.price?.value != null ? `${plan.price.value} ${plan.price.unit ?? ''}`.trim() : '-';
   }
 
   private async load(offer: any) {

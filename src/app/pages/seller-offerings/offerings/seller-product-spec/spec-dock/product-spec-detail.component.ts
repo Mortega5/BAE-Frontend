@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faFile } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
@@ -21,7 +23,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
   selector: 'app-product-spec-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
   templateUrl: './product-spec-detail.component.html',
 })
 export class ProductSpecDetailComponent implements OnChanges {
@@ -31,6 +33,7 @@ export class ProductSpecDetailComponent implements OnChanges {
 
   /** Which long lists are open past their first items. */
   readonly vis = new ExpandableList();
+  protected readonly faFile = faFile;
 
   ngOnChanges(): void {
     this.vis.reset();

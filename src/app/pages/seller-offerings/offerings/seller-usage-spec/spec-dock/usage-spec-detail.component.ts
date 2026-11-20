@@ -44,12 +44,18 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
           </ng-template>
           <ng-template appTab="USAGE_SPECS._metrics" tabId="metrics" [tabHidden]="!metrics.length" [tabCount]="metrics.length">
             <div class="pt-5">
-              <dl class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                @for (m of vis.visible('metrics', metrics, 8); track $index) {
-                <dt class="break-words font-medium text-content">{{ m.name }}</dt>
-                <dd class="line-clamp-2 break-words text-content-secondary" [attr.title]="m.description">{{ m.description || '-' }}</dd>
-                }
-              </dl>
+              <table class="w-full table-fixed text-sm">
+                <tbody class="divide-y divide-line">
+                  @for (m of vis.visible('metrics', metrics, 8); track $index) {
+                  <tr>
+                    <td class="w-1/3 break-words py-2 pr-3 align-top font-medium text-content" [attr.title]="m.name">{{ m.name }}</td>
+                    <td class="break-words py-2 align-top text-content-secondary">
+                      <span class="line-clamp-2" [attr.title]="m.description">{{ m.description || '-' }}</span>
+                    </td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
               <div class="mt-2">
                 <app-show-more [hidden]="vis.hidden('metrics', metrics, 8)" [expanded]="vis.isOpen('metrics')" (toggled)="vis.toggle('metrics')"></app-show-more>
               </div>

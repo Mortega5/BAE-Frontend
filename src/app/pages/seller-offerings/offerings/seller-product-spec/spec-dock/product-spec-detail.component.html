@@ -93,12 +93,18 @@
         [tabHidden]="!characteristics.length" [tabCount]="characteristics.length">
         <div class="pt-5">
         <section>
-          <dl class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
-            @for (c of vis.visible('characteristics', characteristics, 8); track $index) {
-            <dt class="break-words text-content-muted">{{ c.name }}</dt>
-            <dd class="line-clamp-2 break-words text-content" [attr.title]="c.values">{{ c.values || '-' }}</dd>
-            }
-          </dl>
+          <table class="w-full table-fixed text-sm">
+            <tbody class="divide-y divide-line">
+              @for (c of vis.visible('characteristics', characteristics, 8); track $index) {
+              <tr>
+                <td class="w-1/3 break-words py-2 pr-3 align-top font-medium text-content" [attr.title]="c.name">{{ c.name }}</td>
+                <td class="break-words py-2 align-top text-content-secondary">
+                  <span class="line-clamp-2" [attr.title]="c.values">{{ c.values || '-' }}</span>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
           <div class="mt-2">
             <app-show-more [hidden]="vis.hidden('characteristics', characteristics, 8)" [expanded]="vis.isOpen('characteristics')" (toggled)="vis.toggle('characteristics')"></app-show-more>
           </div>
@@ -109,10 +115,14 @@
         [tabHidden]="!otherAttachments.length" [tabCount]="otherAttachments.length">
         <div class="pt-5">
         <section>
-          <ul class="flex flex-col gap-1 text-sm">
+          <ul class="flex flex-wrap gap-2 text-sm">
             @for (a of vis.visible('attachments', otherAttachments, 5); track $index) {
-            <li>
-              <a [href]="a.url" target="_blank" rel="noopener" class="break-all font-medium text-primary-100 hover:underline dark:text-primary-50">{{ a.name || a.url }}</a>
+            <li class="min-w-0 max-w-full">
+              <a [href]="a.url" target="_blank" rel="noopener" [attr.title]="a.name || a.url"
+                class="inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-1.5 font-medium text-primary-100 no-underline hover:underline dark:text-primary-50">
+                <fa-icon [icon]="faFile" class="shrink-0 text-content-muted"></fa-icon>
+                <span class="truncate">{{ a.name || a.url }}</span>
+              </a>
             </li>
             }
           </ul>
