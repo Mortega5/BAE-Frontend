@@ -24,6 +24,20 @@
   </app-lifecycle-tabs>
 </app-card>
 
+<!-- The categories of the offer a seller picks: the first one in a label and how many more there are, the whole list on hover -->
+<ng-template #categories let-offer>
+  @if (categoryNames(offer).length > 0) {
+  <div class="flex min-w-0 items-center gap-1" [attr.title]="categoryNames(offer).join(', ')">
+    <bae-badge variant="plain" [label]="shortName(categoryNames(offer)[0])"></bae-badge>
+    @if (categoryNames(offer).length > 1) {
+    <bae-badge class="shrink-0" variant="plain" [label]="'+' + (categoryNames(offer).length - 1)"></bae-badge>
+    }
+  </div>
+  } @else {
+  -
+  }
+</ng-template>
+
 <!-- The cell of the column of actions of each row: the menu with what the dock offers, which does not open the dock -->
 <ng-template #rowMenu let-offer>
   <app-offer-actions [offer]="offer" [compact]="true" (changed)="onOfferChanged()"></app-offer-actions>

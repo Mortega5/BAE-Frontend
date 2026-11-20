@@ -172,6 +172,11 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
     return column.sortKey === this.sort?.key && this.sort?.direction === 'asc';
   }
 
+  /** A `template` column that is a column of actions (the default), not one more column of data. */
+  isActionsTemplate(col: TableColumn): boolean {
+    return col.type === 'template' && !col.dataColumn;
+  }
+
   /** The template a `template` column draws its cells with. */
   templateOf(col: TableColumn): TemplateRef<any> | null {
     return col.type === 'template' ? col.getTemplate() ?? null : null;

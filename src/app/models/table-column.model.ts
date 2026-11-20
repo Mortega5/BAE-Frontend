@@ -103,10 +103,12 @@ export interface ImageTableColumn<T = any> extends BaseTableColumn<T> {
 }
 
 /** A cell the caller draws with its own template (a row menu, say), given the row as `let-row`. It is a getter because the template
- * of a view does not exist yet when the columns are built. The header is only read by screen readers. Clicks in the cell do not select
- * the row. */
+ * of a view does not exist yet when the columns are built. By default it is a column of actions: its header is only read by screen
+ * readers, it is narrow, and clicks in the cell do not select the row. With `dataColumn` it is one more column of data: with its header
+ * in sight, the usual padding, and the cell selects the row. */
 export interface TemplateTableColumn<T = any> extends BaseTableColumn<T> {
   type: 'template';
+  dataColumn?: boolean;
   getTemplate: () => TemplateRef<{ $implicit: T }> | undefined;
 }
 

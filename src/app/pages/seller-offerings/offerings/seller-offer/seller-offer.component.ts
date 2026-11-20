@@ -5,6 +5,7 @@ import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
+import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -25,6 +26,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 })
 export class SellerOfferComponent implements OnInit, OnDestroy {
 
+  @ViewChild('categories', { static: true }) private categoriesCell?: TemplateRef<{ $implicit: any }>;
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
@@ -56,6 +58,14 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
         getValue: (item: any) => item.name ?? '-',
         getRouterLink: (item: any) => SellerOfferingsPaths.offers.edit(item.id),
         cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
+      },
+      {
+        header: 'OFFERINGS._detail_categories',
+        type: 'template',
+        dataColumn: true,
+        width: 'w-[220px]',
+        getTemplate: () => this.categoriesCell,
+        hideOnMobile: true,
       },
       {
         header: 'OFFERINGS._status',
@@ -184,6 +194,18 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
       this.isBundle = undefined;
     }
     this.paginatedTable?.refresh(true);
+  }
+
+  /** The names of the categories of the offer a seller picks, without the system ones (Dataset, API...), which every offer of that kind carries. */
+  categoryNames(offer: any): string[] {
+    return (offer?.category ?? [])
+      .filter((category: any) => !isSystemCategoryId(category?.id) && category?.name)
+      .map((category: any) => category.name);
+  }
+
+  /** A name that fits its label: the cell has a fixed width, and a long one would make the row grow. */
+  shortName(name: string): string {
+    return name.length > 18 ? `${name.slice(0, 17)}…` : name;
   }
 
   hasLongWord(str: string | undefined, threshold = 20) {
