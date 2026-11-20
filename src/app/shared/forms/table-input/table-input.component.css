@@ -91,6 +91,11 @@
   .table-input-scrollable {
     scrollbar-width: auto;
     scrollbar-color: auto;
+    /* The strip the scrollbar takes beside the header keeps the header's color, so the header runs to the edge
+       (the scroller's own background does not move with its content). */
+    background-image: linear-gradient(var(--table-header-bg), var(--table-header-bg));
+    background-repeat: no-repeat;
+    background-size: 100% var(--table-header-height, 0px);
   }
 
   .table-input-scrollable::-webkit-scrollbar {
