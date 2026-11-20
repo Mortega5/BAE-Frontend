@@ -16,7 +16,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
-import { isSoldKindCharacteristic } from '../product-spec-type';
+import { isSoldKindCharacteristic, productSpecKindOf } from '../product-spec-type';
 import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { Dataset, datasetReferenceIds, DatasetReplacement, DatasetService, datasetPolicyUid } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -334,6 +334,12 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   /** A product selling an API: marked by a characteristic of value type `api`. Like a dataset one, what it sells is not edited here. */
   get apiMode(): boolean {
     return (this.prod?.productSpecCharacteristic ?? []).some((char: any) => char.valueType === 'api');
+  }
+
+  /** The text of the title and the button: what is edited, a dataset spec, an API spec or a blueprint spec, or a plain product spec. */
+  get specTitleKey(): string {
+    const kind = productSpecKindOf(this.prod) ?? this.route.snapshot.data?.['kind'];
+    return kind ? `UPDATE_PROD_SPEC._update_spec_${kind}` : 'UPDATE_PROD_SPEC._update_spec';
   }
 
   /** A product that sells a dataset or an API: what it sells is shown, and its characteristics are the metadata the seller adds. */

@@ -434,6 +434,15 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.route?.snapshot?.data?.['kind'] ?? null;
   }
 
+  /** The text of the title and the button: what is made, a dataset spec, an API spec or a blueprint spec, or a plain product spec.
+   * It follows the template chosen, which a section of a kind has already locked. */
+  get specTitleKey(): string {
+    const kind = this.templateName === DATASET_TEMPLATE ? 'dataset'
+      : this.templateName === API_TEMPLATE ? 'api'
+      : this.templateName === BLUEPRINT_TEMPLATE ? 'blueprint' : this.sectionKind;
+    return kind ? `CREATE_PROD_SPEC._create_spec_${kind}` : 'CREATE_PROD_SPEC._create_spec';
+  }
+
   /** The template a section of a kind opens the form with: it is the one the spec is made from, so there is nothing to choose. */
   get lockedTemplate(): string {
     switch (this.sectionKind) {

@@ -1540,6 +1540,10 @@
     "_wrong_org_notice": "Este catálogo pertenece a otra organización — volviendo a la lista."
   },
   "CREATE_PROD_SPEC": {
+    "_create_spec": "Crear especificación de producto",
+    "_create_spec_dataset": "Crear especificación de dataset",
+    "_create_spec_api": "Crear especificación de API",
+    "_create_spec_blueprint": "Crear especificación de blueprint",
     "_apis_update_desc": "La API que vende este producto. No se puede cambiar desde aquí.",
     "_apis_step": "API",
     "_apis_desc": "Selecciona la API que vende este producto. Los compradores acceden a ella, con las políticas de sus operaciones, al comprarlo.",
@@ -1801,6 +1805,10 @@
     "_no_config_template": "No se requiere configuración para la plantilla seleccionada."
   },
   "UPDATE_PROD_SPEC": {
+    "_update_spec": "Actualizar especificación de producto",
+    "_update_spec_dataset": "Actualizar especificación de dataset",
+    "_update_spec_api": "Actualizar especificación de API",
+    "_update_spec_blueprint": "Actualizar especificación de blueprint",
     "_datasets_readonly": "El dataset de un producto no se puede cambiar una vez creado. Crea un producto nuevo para vender otro dataset.",
     "_not_found": "No se pudo encontrar esta especificación de producto.",
     "_back": "Atrás",
@@ -2190,6 +2198,9 @@
     "_wrong_org_notice": "Esta especificación de servicio pertenece a otra organización — volviendo a la lista."
   },
   "CREATE_OFFER": {
+    "_create_dataset": "Crear dataset",
+    "_create_api": "Crear API",
+    "_create_blueprint": "Crear blueprint",
     "_advanced_config": "Información avanzada",
     "_advanced_config_desc": "Opcional. Adjunta documentos y describe cómo funciona el producto, para que los compradores sepan más antes de adquirirlo.",
     "_back_to_edit": "Volver a editar",
@@ -2518,6 +2529,9 @@
     "_preview_placeholder_description": "Añade una descripción general del producto en el paso 1 para verla aquí."
   },
   "UPDATE_OFFER": {
+    "_update_dataset": "Actualizar dataset",
+    "_update_api": "Actualizar API",
+    "_update_blueprint": "Actualizar blueprint",
     "_publish_blocked": "Todavía no cumple los requisitos para publicarse (por ejemplo, una imagen de producto, una organización con país o una credencial de cumplimiento válida).",
     "_confirm_update": "Confirmar y actualizar",
     "_not_found": "No se pudo encontrar esta oferta.",

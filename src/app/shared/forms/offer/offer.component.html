@@ -2,9 +2,9 @@
   <div class="flex items-center gap-3 min-w-0">
     <h1 class="text-3xl font-extrabold text-content truncate">
       @if(formType === 'update'){
-      {{ (isBlueprint ? 'BLUEPRINT_OFFER._update' : 'UPDATE_OFFER._update') | translate }}
+      {{ (offerKind ? updateKindKey : 'UPDATE_OFFER._update') | translate }}
       } @else {
-      {{ (isBlueprint ? 'BLUEPRINT_OFFER._create' : 'CREATE_OFFER._create') | translate }}
+      {{ createKindKey | translate }}
       }
     </h1>
     @if (formType === 'update' && offer?.lifecycleStatus) {
@@ -48,7 +48,7 @@
 <form [formGroup]="productOfferForm">
 
   <app-stepper [allUnlocked]="isUpdate" [canAdvance]="canAdvance" [loading]="loading"
-    [submitLabel]="isUpdate ? 'UPDATE_OFFER._finish_update' : 'CREATE_OFFER._create'" [submitAlwaysVisible]="isUpdate"
+    [submitLabel]="isUpdate ? (offerKind ? updateKindKey : 'UPDATE_OFFER._finish_update') : createKindKey" [submitAlwaysVisible]="isUpdate"
     [submitDisabled]="!canSubmit || loading" (stepChanged)="onStepChanged($event)" (submitted)="submitForm()">
 
     <ng-template stepperStep="CREATE_OFFER._step_general_info" stepId="general">

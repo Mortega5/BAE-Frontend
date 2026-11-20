@@ -8,10 +8,10 @@
   </div>
   <!-- End Breadcrumb -->
 
-  <h1 class="text-3xl font-extrabold text-content mb-6">{{ 'CREATE_PROD_SPEC._new' | translate }}</h1>
+  <h1 class="text-3xl font-extrabold text-content mb-6">{{ specTitleKey | translate }}</h1>
   }
 
-  <app-stepper [canAdvance]="canAdvance" submitLabel="CREATE_PROD_SPEC._create_prod" [submitDisabled]="loading"
+  <app-stepper [canAdvance]="canAdvance" [submitLabel]="specTitleKey" [submitDisabled]="loading"
     (stepChanged)="onStepChanged($event)" (submitted)="onSubmitProduct()">
 
     <ng-template stepperStep="{{ 'SPEC_STEPS._general_info' | translate }}" stepId="general">

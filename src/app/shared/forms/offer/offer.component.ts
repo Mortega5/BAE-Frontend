@@ -346,6 +346,15 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return null;
   }
 
+  /** The texts of the title and the button of the form: what is made or edited, a dataset, an API or a blueprint, or a plain offer. */
+  get createKindKey(): string {
+    return this.offerKind ? `CREATE_OFFER._create_${this.offerKind}` : 'CREATE_OFFER._create';
+  }
+
+  get updateKindKey(): string {
+    return `UPDATE_OFFER._update_${this.offerKind}`;
+  }
+
   /** Upload progress of the dataset file while saving, or null when nothing is being uploaded */
   uploadProgress: number | null = null;
   //UPDATE of an offer that sells a dataset: its file is shown and can be replaced

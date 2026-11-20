@@ -1539,6 +1539,10 @@
     "_wrong_org_notice": "This catalog belongs to a different organization — returning to the list."
   },
   "CREATE_PROD_SPEC": {
+    "_create_spec": "Create product spec",
+    "_create_spec_dataset": "Create dataset spec",
+    "_create_spec_api": "Create API spec",
+    "_create_spec_blueprint": "Create blueprint spec",
     "_apis_update_desc": "The API this product sells. It cannot be changed here.",
     "_apis_step": "API",
     "_apis_desc": "Select the API this product sells. Buyers get access to it, under the policies of its operations, once they buy it.",
@@ -1800,6 +1804,10 @@
     "_dsp_endpoint_description": "Description"
   },
   "UPDATE_PROD_SPEC": {
+    "_update_spec": "Update product spec",
+    "_update_spec_dataset": "Update dataset spec",
+    "_update_spec_api": "Update API spec",
+    "_update_spec_blueprint": "Update blueprint spec",
     "_datasets_readonly": "The dataset of a product cannot be changed once it is created. Create a new product to sell a different dataset.",
     "_not_found": "This product specification could not be found.",
     "_back": "Back",
@@ -2189,6 +2197,9 @@
     "_wrong_org_notice": "This service spec belongs to a different organization — returning to the list."
   },
   "CREATE_OFFER": {
+    "_create_dataset": "Create dataset",
+    "_create_api": "Create API",
+    "_create_blueprint": "Create blueprint",
     "_advanced_config": "Advanced information",
     "_advanced_config_desc": "Optional. Attach documents and describe how the product works, so buyers know more before they get it.",
     "_back_to_edit": "Back to edit",
@@ -2517,6 +2528,9 @@
     "_preview_placeholder_description": "Add a product overview in step 1 to see it here."
   },
   "UPDATE_OFFER": {
+    "_update_dataset": "Update dataset",
+    "_update_api": "Update API",
+    "_update_blueprint": "Update blueprint",
     "_publish_blocked": "It does not meet the requirements to be published yet (for example, a product image, an organization with a country or a valid compliance credential).",
     "_confirm_update": "Confirm & update",
     "_not_found": "This offer could not be found.",
