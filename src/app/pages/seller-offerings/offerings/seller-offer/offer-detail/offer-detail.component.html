@@ -25,7 +25,7 @@
               @if (specPath) {
               <span class="inline-flex min-w-0 items-center gap-1.5">
               <app-copy-button [value]="offer.productSpecification.id"></app-copy-button>
-              <a [routerLink]="specPath" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">
+              <a [routerLink]="specPath" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">
                 {{ spec?.name ?? ('OFFERINGS._detail_open_spec' | translate) }}
               </a>
               </span>
@@ -38,7 +38,7 @@
               @for (s of vis.visible('service', spec.serviceSpecification, 5); track $index) {
               <span class="inline-flex min-w-0 items-center gap-1.5">
               <app-copy-button [value]="s.id"></app-copy-button>
-              <a [routerLink]="serviceSpecPath(s.id)"
+              <a [routerLink]="serviceSpecPath(s.id)" target="_blank" rel="noopener"
                 class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ s.name ?? s.id }}</a>
               </span>
               }
@@ -52,7 +52,7 @@
               @for (r of vis.visible('resource', spec.resourceSpecification, 5); track $index) {
               <span class="inline-flex min-w-0 items-center gap-1.5">
               <app-copy-button [value]="r.id"></app-copy-button>
-              <a [routerLink]="resourceSpecPath(r.id)"
+              <a [routerLink]="resourceSpecPath(r.id)" target="_blank" rel="noopener"
                 class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
               </span>
               }
@@ -66,7 +66,7 @@
               @for (b of vis.visible('bundled', offer.bundledProductOffering, 5); track $index) {
               <span class="inline-flex min-w-0 items-center gap-1.5">
               <app-copy-button [value]="b.id"></app-copy-button>
-              <a [routerLink]="editPath(b.id)"
+              <a [routerLink]="editPath(b.id)" target="_blank" rel="noopener"
                 class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
               </span>
               }
@@ -78,7 +78,7 @@
             <dt class="text-content-muted">{{ 'OFFERINGS._detail_categories' | translate }}</dt>
             <dd class="flex flex-wrap gap-2">
               @for (cat of vis.visible('categories', offer.category, 8); track $index) {
-              <a [routerLink]="['/search']" [queryParams]="{ category: cat.id }" class="no-underline">
+              <a [routerLink]="['/search']" [queryParams]="{ category: cat.id }" target="_blank" rel="noopener" class="no-underline">
                 <bae-badge variant="plain" [label]="cat.name"></bae-badge>
               </a>
               }

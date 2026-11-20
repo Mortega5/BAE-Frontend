@@ -26,7 +26,7 @@
                 @for (r of vis.visible('relationships', spec.serviceSpecRelationship, 5); track $index) {
                 <span class="inline-flex min-w-0 items-center gap-1.5">
                   <app-copy-button [value]="r.id"></app-copy-button>
-                  <a [routerLink]="serviceSpecPath(r.id)" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+                  <a [routerLink]="serviceSpecPath(r.id)" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
                 </span>
                 }
                 <app-show-more [hidden]="vis.hidden('relationships', spec.serviceSpecRelationship, 5)" [expanded]="vis.isOpen('relationships')" (toggled)="vis.toggle('relationships')"></app-show-more>
@@ -38,7 +38,7 @@
                 @for (r of vis.visible('resources', spec.resourceSpecification, 5); track $index) {
                 <span class="inline-flex min-w-0 items-center gap-1.5">
                   <app-copy-button [value]="r.id"></app-copy-button>
-                  <a [routerLink]="resourceSpecPath(r.id)" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+                  <a [routerLink]="resourceSpecPath(r.id)" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
                 </span>
                 }
                 <app-show-more [hidden]="vis.hidden('resources', spec.resourceSpecification, 5)" [expanded]="vis.isOpen('resources')" (toggled)="vis.toggle('resources')"></app-show-more>
