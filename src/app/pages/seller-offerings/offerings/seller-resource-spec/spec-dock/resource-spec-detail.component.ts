@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,7 +23,7 @@ const RESERVED = ['fileUrl', 'fileId', 'filename', 'visibility', 'datasetFormat'
 @Component({
   selector: 'app-resource-spec-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
   templateUrl: './resource-spec-detail.component.html',
 })
 export class ResourceSpecDetailComponent implements OnChanges {

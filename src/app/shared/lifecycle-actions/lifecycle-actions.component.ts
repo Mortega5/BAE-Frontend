@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faPenToSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
@@ -14,9 +15,9 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
 @Component({
   selector: 'app-lifecycle-actions',
   standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
   template: `
-    @if (canPublish || canDelete) {
+    @if (canPublish || canDelete || editPath) {
       <div class="flex items-center gap-1">
         @if (canPublish) {
           <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishAction"
@@ -25,18 +26,30 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
           </app-button>
         }
 
-        @if (canDelete) {
+        @if (canDelete || editPath) {
           <div class="relative">
             <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="actionsMenu"
               [disabled]="busy" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
               <app-dropdown-panel class="absolute right-0 top-full z-50 mt-2 w-44" role="menu">
+              @if (editPath) {
+                <a role="menuitem" data-cy="editAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
+                  class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
+                  <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
+                  <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
+                </a>
+              }
+              @if (editPath && canDelete) {
+                <div role="separator" class="my-1 border-t border-line"></div>
+              }
+              @if (canDelete) {
                 <button type="button" role="menuitem" data-cy="deleteAction"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
                   <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
                   <span>{{ textKey + '._delete' | translate }}</span>
                 </button>
+              }
               </app-dropdown-panel>
             }
           </div>
@@ -60,6 +73,8 @@ export class LifecycleActionsComponent implements OnChanges {
   @Input({ required: true }) textKey = '';
   /** The item shown; the menu and the confirmations close when it changes. */
   @Input() itemId?: string;
+  /** The route of the edit page of the item: the menu gets an Edit entry that opens it in a new tab. */
+  @Input() editPath?: string;
   @Input() canPublish = false;
   @Input() canDelete = false;
   /** An action is under way. */
@@ -79,6 +94,7 @@ export class LifecycleActionsComponent implements OnChanges {
   showDeleteConfirm = false;
   menuOpen = false;
   protected readonly faTrash = faTrash;
+  protected readonly faEdit = faPenToSquare;
 
   constructor(private host: ElementRef<HTMLElement>) { }
 

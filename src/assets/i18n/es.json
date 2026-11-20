@@ -2672,6 +2672,9 @@
   "RES_SPEC_DETAIL": {
     "_category": "Categoría"
   },
+  "NEW_TAB_LINK": {
+    "_tooltip": "Se abre en otra pestaña para editar"
+  },
   "DOCK": {
     "_close": "Cerrar detalle",
     "_resize": "Cambiar el tamaño del detalle",

@@ -3,6 +3,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
+import { productSpecPathsOf } from '../../../seller-offerings.paths';
 import { ProductSpecActionsComponent } from './product-spec-actions.component';
 import { ProductSpecDetailComponent } from './product-spec-detail.component';
 
@@ -22,7 +23,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
       </div>
 
       <div dockActions>
-        <app-product-spec-actions [spec]="spec" (changed)="changed.emit()"></app-product-spec-actions>
+        <app-product-spec-actions [spec]="spec" [editPath]="spec ? editPath(spec.id) : ''" (changed)="changed.emit()"></app-product-spec-actions>
       </div>
 
       <app-product-spec-detail [spec]="spec" [sectionKind]="sectionKind"></app-product-spec-detail>
@@ -38,6 +39,7 @@ export class ProductSpecDockComponent {
   /** The specification was published or deleted from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
 
+  editPath = (id: string) => productSpecPathsOf(this.sectionKind).edit(id);
   statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
   statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
 }

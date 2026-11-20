@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowUpRightFromSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faArrowUpRightFromSquare, faPenToSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { offerKindOf, OFFER_KIND_API, OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -11,6 +11,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
+import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { environment } from 'src/environments/environment';
 
 /** What can be done to the offer open in the dock of the offers list: publish it (a draft), see it in the marketplace (once
@@ -33,6 +34,7 @@ export class OfferActionsComponent implements OnChanges {
   /** With launch validation on, what the proxy says about publishing this draft; the button waits for `allowed`. */
   launchCheck: 'idle' | 'checking' | 'allowed' | 'blocked' = 'idle';
   protected readonly faTrash = faTrash;
+  protected readonly faEdit = faPenToSquare;
   protected readonly faMarketplace = faArrowUpRightFromSquare;
 
   constructor(
@@ -41,6 +43,10 @@ export class OfferActionsComponent implements OnChanges {
     private notifications: NotificationService,
     private host: ElementRef<HTMLElement>,
   ) { }
+
+  get editPath(): string {
+    return SellerOfferingsPaths.offers.edit(this.offer.id);
+  }
 
   get isDraft(): boolean {
     return this.offer?.lifecycleStatus === 'Active';

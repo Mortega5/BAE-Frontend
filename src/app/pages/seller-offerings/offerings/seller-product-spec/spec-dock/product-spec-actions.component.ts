@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faPenToSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -15,7 +16,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 @Component({
   selector: 'app-product-spec-actions',
   standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+  imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
   template: `
     @if (spec) {
       <div class="flex items-center gap-1">
@@ -33,6 +34,12 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
               <app-dropdown-panel class="absolute right-0 top-full z-50 mt-2 w-44" role="menu">
+                <a role="menuitem" data-cy="editSpecAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
+                  class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
+                  <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
+                  <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
+                </a>
+                <div role="separator" class="my-1 border-t border-line"></div>
                 <button type="button" role="menuitem" data-cy="deleteSpecAction"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
                   <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
@@ -58,6 +65,8 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 })
 export class ProductSpecActionsComponent implements OnChanges {
   @Input() spec: any;
+  /** The route of the edit page of the specification, which the menu opens in a new tab. */
+  @Input() editPath = '';
   /** The specification was published or deleted from here: the list has to reload and the dock to close. */
   @Output() changed = new EventEmitter<'published' | 'deleted'>();
 
@@ -66,6 +75,7 @@ export class ProductSpecActionsComponent implements OnChanges {
   showDeleteConfirm = false;
   menuOpen = false;
   protected readonly faTrash = faTrash;
+  protected readonly faEdit = faPenToSquare;
 
   constructor(
     private specs: ProductSpecServiceService,

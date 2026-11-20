@@ -1,4 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
+import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
@@ -22,7 +23,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
   selector: 'app-offer-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
+  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
   templateUrl: './offer-detail.component.html',
 })
 export class OfferDetailComponent {

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
+import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -15,7 +15,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 @Component({
   selector: 'app-usage-spec-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
+  imports: [NewTabLinkDirective, CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
   template: `
     @if (spec) {
     <div class="grid gap-8 md:grid-cols-3">
@@ -85,7 +85,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
         </dl>
 
         <div class="flex flex-wrap gap-2">
-          <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [routerLink]="editPath">
+          <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [appNewTabLink]="editPath">
             {{ 'OFFERINGS._detail_open' | translate }}
           </app-button>
         </div>

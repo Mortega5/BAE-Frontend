@@ -5,6 +5,7 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { UsageServiceService } from 'src/app/services/usage-service.service';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { LifecycleActionsComponent } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
 import { UsageSpecDetailComponent } from './usage-spec-detail.component';
@@ -28,7 +29,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
       </div>
 
       <div dockActions>
-        <app-lifecycle-actions textKey="USAGE_SPECS" [itemId]="spec?.id" [busy]="acting"
+        <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="USAGE_SPECS" [itemId]="spec?.id" [busy]="acting"
           [canPublish]="isDraft" [canDelete]="isDraft || isPublished"
           [deleteMessage]="deleteMessage" [deleteDisabled]="deleteCheck !== 'ok'"
           (publish)="publish()" (deleteOpened)="checkDeletable()" (delete)="remove()"></app-lifecycle-actions>
@@ -65,6 +66,7 @@ export class UsageSpecDockComponent {
     return this.spec?.lifecycleStatus === 'Launched';
   }
 
+  editPath = (id: string) => SellerOfferingsPaths.usageSpecs.edit(id);
   statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus || 'Active');
   statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus || 'Active');
 

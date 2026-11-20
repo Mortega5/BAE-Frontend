@@ -4,6 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ResourceSpecServiceService, ResourceSpecType } from 'src/app/services/resource-spec-service.service';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { LifecycleActionsComponent } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
 import { ResourceSpecDetailComponent } from './resource-spec-detail.component';
@@ -24,7 +25,7 @@ import { ResourceSpecDetailComponent } from './resource-spec-detail.component';
       </div>
 
       <div dockActions>
-        <app-lifecycle-actions textKey="UPDATE_RES_SPEC" [itemId]="spec?.id" [busy]="acting"
+        <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="UPDATE_RES_SPEC" [itemId]="spec?.id" [busy]="acting"
           [canPublish]="spec?.lifecycleStatus === 'Active'"
           [canDelete]="spec?.lifecycleStatus === 'Active' || spec?.lifecycleStatus === 'Launched'"
           (publish)="publish()" (delete)="remove()"></app-lifecycle-actions>
@@ -48,6 +49,7 @@ export class ResourceSpecDockComponent {
     private notifications: NotificationService,
   ) { }
 
+  editPath = (id: string) => SellerOfferingsPaths.resourceSpecs.edit(id);
   statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
   statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
 

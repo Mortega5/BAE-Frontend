@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -23,7 +24,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
   selector: 'app-product-spec-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
+  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
   templateUrl: './product-spec-detail.component.html',
 })
 export class ProductSpecDetailComponent implements OnChanges {

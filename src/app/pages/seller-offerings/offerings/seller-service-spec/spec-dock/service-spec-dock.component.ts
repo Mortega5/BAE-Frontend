@@ -5,6 +5,7 @@ import { DatasetService } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { LifecycleActionsComponent } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
 import { serviceSpecKind } from '../service-spec-type';
@@ -26,7 +27,7 @@ import { ServiceSpecDetailComponent } from './service-spec-detail.component';
       </div>
 
       <div dockActions>
-        <app-lifecycle-actions textKey="UPDATE_SERV_SPEC" [itemId]="spec?.id" [busy]="acting"
+        <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="UPDATE_SERV_SPEC" [itemId]="spec?.id" [busy]="acting"
           [canPublish]="spec?.lifecycleStatus === 'Active'"
           [canDelete]="spec?.lifecycleStatus === 'Active' || spec?.lifecycleStatus === 'Launched'"
           (publish)="publish()" (delete)="remove()"></app-lifecycle-actions>
@@ -51,6 +52,7 @@ export class ServiceSpecDockComponent {
     private notifications: NotificationService,
   ) { }
 
+  editPath = (id: string) => SellerOfferingsPaths.serviceSpecs.edit(id);
   statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
   statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
 
