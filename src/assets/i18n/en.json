@@ -2197,6 +2197,7 @@
     "_wrong_org_notice": "This service spec belongs to a different organization — returning to the list."
   },
   "CREATE_OFFER": {
+    "_characteristics_removed_in_use": "Some price plans use characteristics that no longer exist: {{names}}. Restore them in the configuration options, or remove the price plans that use them.",
     "_create_dataset": "Create dataset",
     "_create_api": "Create API",
     "_create_blueprint": "Create blueprint",

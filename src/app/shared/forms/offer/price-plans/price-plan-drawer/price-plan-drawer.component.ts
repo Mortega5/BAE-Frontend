@@ -20,7 +20,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import {
   PricePlanCharacteristicsDrawerComponent
 } from "../price-plan-characteristics-drawer/price-plan-characteristics-drawer.component";
-import { applyCharacteristicConstraints, CharacteristicConstraintValueUse } from "../../../../price-plan-constraint.utils";
+import { applyCharacteristicConstraints, CharacteristicConstraintValueUse, isChoosableCharacteristic } from "../../../../price-plan-constraint.utils";
 import { formatSelectedProfileValue, sameProfileValue } from '../profile-value.util';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -345,8 +345,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** What "choose options" offers and the hint counts: the characteristics that can be chosen, not the ones that make the product a dataset or an API. */
+  get choosableCharacteristics(): any[] {
+    return (this.prodSpec?.productSpecCharacteristic || []).filter(isChoosableCharacteristic);
+  }
+
   get allowedPricePlanCharacteristicCount(): number {
-    return this.prodSpecCharacteristics.length;
+    return applyCharacteristicConstraints(this.choosableCharacteristics, this.getCurrentForbiddenCharacteristics()).length;
   }
 
   hasPricePlanConstraints(): boolean {

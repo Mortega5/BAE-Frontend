@@ -274,7 +274,12 @@
     }
 
     <ng-template stepperStep="CREATE_OFFER._step_price_plans" stepId="price">
-      <app-price-plans-form [form]="productOfferForm" [prodSpec]="productOfferForm.get('prodSpec')?.value"
+      @if (removedCharacteristicsInUse.length > 0) {
+      <app-alert variant="warning" class="mb-4">
+        {{ 'CREATE_OFFER._characteristics_removed_in_use' | translate: { names: removedCharacteristicsInUse.join(', ') } }}
+      </app-alert>
+      }
+      <app-price-plans-form [form]="productOfferForm" [prodSpec]="pricePlansProdSpec"
         [custom]="false" (formChange)="handleSubformChange($event)">
       </app-price-plans-form>
     </ng-template>

@@ -46,3 +46,23 @@ export function itemsToMetadata(items: CharacteristicItem[]): any[] {
 
 /** True when the metadata is not the one that was loaded, in the form it is compared. */
 export const metadataChanged = (current: any[], loaded: any[]): boolean => JSON.stringify(current) !== JSON.stringify(loaded);
+
+/** The metadata as characteristics of a product specification, with the same ids and values, so that a price plan can be made on them. The
+ * product of a dataset or an API carries them next to the ones that make it that kind: the specification of the dataset or the API keeps them too. */
+export function metadataToSpecCharacteristics(metadata: any[] | undefined): any[] {
+  return (metadata ?? []).map(c => ({
+    id: c.id,
+    name: c.name,
+    description: c.description ?? '',
+    configurable: c.configurable ?? false,
+    valueType: c.valueType,
+    productSpecCharacteristicValue: c.characteristicValueSpecification ?? [],
+  }));
+}
+
+/** The characteristics of a product specification that are neither the ones of its kind (`isReserved`) nor one of the metadata given: what
+ * the seller added to the product itself, which has to be kept when the metadata is written in it again. */
+export function otherCharacteristics(characteristics: any[] | undefined, isReserved: (c: any) => boolean, ...metadataLists: any[][]): any[] {
+  const metadataIds = new Set(metadataLists.flat().map(c => c?.id).filter(id => !!id));
+  return (characteristics ?? []).filter(c => !isReserved(c) && !metadataIds.has(c?.id));
+}

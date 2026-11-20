@@ -1,3 +1,4 @@
+import { metadataToSpecCharacteristics } from 'src/app/shared/forms/spec-metadata/spec-metadata';
 import { metadataOf } from 'src/app/shared/forms/spec-metadata/spec-metadata';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
@@ -121,6 +122,7 @@ export function buildApiProductCharacteristics(serviceSpecId: string, definition
       productSpecCharacteristicValue: [{ isDefault: true, value: serviceSpecId }],
     },
     buildApiPolicyCharacteristic(serviceSpecId, definition.url ?? '', definition.operations),
+    ...metadataToSpecCharacteristics(definition.metadata),
   ];
 }
 
@@ -183,9 +185,10 @@ export class ApiService {
     return this.productSpecs.postProdSpec(buildApiProductSpec(service, definition, partyId, lifecycleStatus, attachment, description));
   }
 
-  /** Writes the policy of the product again after the API changed, so it grants what the API has now. Purchases already made keep
-   * the policy they were installed with. */
-  updateProductPolicy(productSpecId: string, serviceSpecId: string, definition: ApiDefinition) {
-    return this.productSpecs.updateProdSpec({ productSpecCharacteristic: buildApiProductCharacteristics(serviceSpecId, definition) }, productSpecId);
+  /** Writes the policy of the product again after the API changed, so it grants what the API has now, with the metadata of the API as
+   * characteristics (see `metadataToSpecCharacteristics`) and `others`, what the seller added to the product itself. Purchases already
+   * made keep the policy they were installed with. */
+  updateProductPolicy(productSpecId: string, serviceSpecId: string, definition: ApiDefinition, others: any[] = []) {
+    return this.productSpecs.updateProdSpec({ productSpecCharacteristic: [...buildApiProductCharacteristics(serviceSpecId, definition), ...others] }, productSpecId);
   }
 }

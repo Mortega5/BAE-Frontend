@@ -28,6 +28,12 @@ export function hasConstraintValues(constraint: CharacteristicConstraintValueUse
     constraint.productSpecCharacteristicValue.length > 0;
 }
 
+/** The characteristics a seller can choose from when restricting a price plan: the ones with an id and a name. The ones that make a product a
+ * dataset or an API (its mark and its policy) have none, so they are not offered, and must not be counted either. */
+export function isChoosableCharacteristic(characteristic: any): boolean {
+  return !!(characteristic?.id && characteristic?.name);
+}
+
 export function applyCharacteristicConstraints(
   characteristics: any[],
   constraintValueUses: CharacteristicConstraintValueUse[]

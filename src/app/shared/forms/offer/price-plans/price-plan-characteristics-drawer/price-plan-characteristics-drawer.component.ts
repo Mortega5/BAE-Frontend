@@ -9,6 +9,7 @@ import {
   characteristicValuesOverlap,
   CharacteristicConstraintValueUse,
   hasConstraintValues,
+  isChoosableCharacteristic,
   isRangeCharacteristicValue
 } from '../../../../price-plan-constraint.utils';
 
@@ -48,7 +49,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
 
   ngOnInit(): void {
     this.selection = (this.characteristics || [])
-      .filter((characteristic: any) => characteristic?.id && characteristic?.name)
+      .filter(isChoosableCharacteristic)
       .map((characteristic: any) => {
         const matchingConstraints = (this.forbiddenCharacteristics || []).filter((constraint) =>
           constraint.name === characteristic.name

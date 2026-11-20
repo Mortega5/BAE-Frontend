@@ -1,6 +1,7 @@
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { ApiDefinitionFieldsComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-definition-fields/api-definition-fields.component';
-import { metadataChanged } from 'src/app/shared/forms/spec-metadata/spec-metadata';
+import { metadataChanged, metadataToSpecCharacteristics, otherCharacteristics } from 'src/app/shared/forms/spec-metadata/spec-metadata';
 import { SpecMetadataComponent } from 'src/app/shared/forms/spec-metadata/spec-metadata.component';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
@@ -26,7 +27,7 @@ import { DATASET_FILE_FIELD, DatasetFileFormatComponent, DATASET_REPLACE_FIELDS,
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
-import { productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
+import { isSoldKindCharacteristic, productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
@@ -76,6 +77,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
   selector: 'app-offer-form',
   standalone: true,
   imports: [
+    AlertComponent,
     GeneralInfoComponent,
     TranslateModule,
     ProdSpecComponent,
@@ -142,6 +144,39 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
   onMetadataChange(metadata: any[]): void {
     this.metadata = metadata;
+    this.trackRemovedCharacteristics();
+  }
+
+  /** The metadata the product carries as characteristics, which the price plans can be made on: the product of a dataset or an API that is
+   * not made yet has none, and one that is made has them as of its last save. So the plans see the product with the metadata as they are now.
+   * Kept while neither the product nor the metadata change, since an input that is a new object at every check never settles. */
+  get pricePlansProdSpec(): any {
+    const spec = this.productOfferForm.get('prodSpec')?.value;
+    if (!this.hasMetadataStep) return spec;
+    if (this.pricePlansSpecCache?.spec !== spec || this.pricePlansSpecCache?.metadata !== this.metadata) {
+      const others = otherCharacteristics(spec?.productSpecCharacteristic, () => false, this.loadedMetadata, this.metadata);
+      this.pricePlansSpecCache = { spec, metadata: this.metadata, value: { ...spec, productSpecCharacteristic: [...others, ...metadataToSpecCharacteristics(this.metadata)] } };
+    }
+    return this.pricePlansSpecCache.value;
+  }
+  private pricePlansSpecCache?: { spec: any; metadata: any[]; value: any };
+
+  /** The names, by id, of every characteristic the metadata has had in this form, and the ids the seller removed after having made price plans. */
+  private readonly metadataNames = new Map<string, string>();
+  private removedCharacteristicIds = new Set<string>();
+
+  private trackRemovedCharacteristics(): void {
+    [...this.loadedMetadata, ...this.metadata].forEach(c => c?.id && this.metadataNames.set(c.id, c.name));
+    const current = new Set(this.metadata.map(c => c.id));
+    this.removedCharacteristicIds = new Set([...this.metadataNames.keys()].filter(id => !current.has(id)));
+  }
+
+  /** The names of the characteristics that price plans are made on and the metadata does not have any more: the offer would be saved with
+   * plans on characteristics that do not exist. */
+  get removedCharacteristicsInUse(): string[] {
+    if (this.removedCharacteristicIds.size === 0) return [];
+    const plans = JSON.stringify(this.productOfferForm.get('pricePlans')?.value ?? []);
+    return [...this.removedCharacteristicIds].filter(id => plans.includes(id)).map(id => this.metadataNames.get(id) ?? id);
   }
   /** The API and product made so far, kept so that saving again after a later request fails does not duplicate them. */
   private createdApi: any = null;
@@ -269,7 +304,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const edited: ApiDefinition = { ...definition, url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations, metadata: this.metadata };
     try {
       await lastValueFrom(this.apiAccess.update(id, edited));
-      await lastValueFrom(this.apiAccess.updateProductPolicy(this.selectedProdSpec.id, id, edited));
+      const others = otherCharacteristics(this.selectedProdSpec.productSpecCharacteristic, isSoldKindCharacteristic, this.loadedMetadata, this.metadata);
+      await lastValueFrom(this.apiAccess.updateProductPolicy(this.selectedProdSpec.id, id, edited, others));
+      this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: [...(this.selectedProdSpec.productSpecCharacteristic ?? []).filter(isSoldKindCharacteristic), ...others, ...metadataToSpecCharacteristics(this.metadata)] };
       this.storedApi = { id, definition: edited };
       this.loadedMetadata = this.metadata;
       return true;
@@ -427,6 +464,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async saveDatasetMetadata(): Promise<boolean> {
     try {
       await lastValueFrom(this.datasetService.updateMetadata(this.storedDataset!.id, this.metadata));
+      // The product carries the metadata too, as characteristics, so that price plans can be made on them
+      const others = otherCharacteristics(this.selectedProdSpec?.productSpecCharacteristic, isSoldKindCharacteristic, this.loadedMetadata, this.metadata);
+      const characteristics = [...(this.selectedProdSpec?.productSpecCharacteristic ?? []).filter(isSoldKindCharacteristic), ...others, ...metadataToSpecCharacteristics(this.metadata)];
+      await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id));
+      this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: characteristics };
       this.loadedMetadata = this.metadata;
       return true;
     } catch (error) {
@@ -665,7 +707,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get canSubmit(): boolean {
-    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid);
+    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && this.removedCharacteristicsInUse.length === 0;
   }
 
   validateCurrentStep(): boolean {
@@ -1549,7 +1591,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           lifecycleStatus,
           isBundle: false,
           bundledProductSpecification: [],
-          productSpecCharacteristic: buildDatasetProductCharacteristics(dataset, policy),
+          productSpecCharacteristic: [...buildDatasetProductCharacteristics(dataset, policy), ...metadataToSpecCharacteristics(this.metadata)],
           productSpecificationRelationship: [],
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],

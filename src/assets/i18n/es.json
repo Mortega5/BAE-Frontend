@@ -2198,6 +2198,7 @@
     "_wrong_org_notice": "Esta especificación de servicio pertenece a otra organización — volviendo a la lista."
   },
   "CREATE_OFFER": {
+    "_characteristics_removed_in_use": "Algunos planes de precios usan características que ya no existen: {{names}}. Restáuralas en las opciones de configuración, o elimina los planes de precios que las usan.",
     "_create_dataset": "Crear dataset",
     "_create_api": "Crear API",
     "_create_blueprint": "Crear blueprint",
