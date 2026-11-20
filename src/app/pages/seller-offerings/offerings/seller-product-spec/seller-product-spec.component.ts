@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -26,6 +26,8 @@ import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type
   styleUrl: './seller-product-spec.component.css'
 })
 export class SellerProductSpecComponent implements OnInit, OnDestroy {
+
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
 
   /** The kind of product specification of the section (dataset, API, blueprint), or none for all of them. */
   readonly kind: OfferKind | null;
@@ -103,6 +105,12 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
         getValue: (item: any) => item.lastUpdate,
         width: 'w-[200px]',
       },
+      {
+        header: 'OFFERINGS._more_actions',
+        type: 'template',
+        width: 'w-[56px]',
+        getTemplate: () => this.rowMenu,
+      },
     ];
 
     this.eventMessage.messages$
@@ -123,6 +131,8 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
+  editPath = (id: string) => productSpecPathsOf(this.kind).edit(id);
 
   onTabChange(tabId: string) {
     this.dock.close();

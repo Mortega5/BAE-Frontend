@@ -1,3 +1,4 @@
+import { TemplateRef } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { BadgeStatus } from 'src/app/shared/badge/badge.component';
 
@@ -101,4 +102,12 @@ export interface ImageTableColumn<T = any> extends BaseTableColumn<T> {
   alt?: string;
 }
 
-export type TableColumn<T = any> = TextTableColumn<T> | BadgeTableColumn<T> | StatusBadgeTableColumn<T> | IconButtonTableColumn<T> | DateTableColumn<T> | ActionsTableColumn<T> | IconTableColumn<T> | LinkTableColumn<T> | RouterLinkTableColumn<T> | ImageTableColumn<T>;
+/** A cell the caller draws with its own template (a row menu, say), given the row as `let-row`. It is a getter because the template
+ * of a view does not exist yet when the columns are built. The header is only read by screen readers. Clicks in the cell do not select
+ * the row. */
+export interface TemplateTableColumn<T = any> extends BaseTableColumn<T> {
+  type: 'template';
+  getTemplate: () => TemplateRef<{ $implicit: T }> | undefined;
+}
+
+export type TableColumn<T = any> = TemplateTableColumn<T> | TextTableColumn<T> | BadgeTableColumn<T> | StatusBadgeTableColumn<T> | IconButtonTableColumn<T> | DateTableColumn<T> | ActionsTableColumn<T> | IconTableColumn<T> | LinkTableColumn<T> | RouterLinkTableColumn<T> | ImageTableColumn<T>;

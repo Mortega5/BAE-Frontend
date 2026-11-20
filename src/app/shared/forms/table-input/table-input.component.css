@@ -122,3 +122,9 @@
     background: transparent;
   }
 }
+
+/* A button in a cell the caller draws (a row menu) lights up more than the row it is in, which has its own hover. The button reads this token. */
+.table-input-cell-template {
+  --button-ghost-bg-hover: var(--table-cell-button-hover-bg);
+  --button-ghost-text-hover: var(--table-text, inherit);
+}

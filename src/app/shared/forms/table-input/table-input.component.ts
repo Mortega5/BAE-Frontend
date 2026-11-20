@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -172,7 +172,13 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
     return column.sortKey === this.sort?.key && this.sort?.direction === 'asc';
   }
 
+  /** The template a `template` column draws its cells with. */
+  templateOf(col: TableColumn): TemplateRef<any> | null {
+    return col.type === 'template' ? col.getTemplate() ?? null : null;
+  }
+
   onRowClick(item: any, event?: Event): void {
+    if ((event?.target as HTMLElement | null)?.closest?.('[data-row-ignore]')) return;
     if (this.isReadonly || !this.isRowSelectable(item)) return;
     this.toggle(item);
     if (this.clickable) {

@@ -59,6 +59,7 @@ import { ServiceSpecDockComponent } from './pages/seller-offerings/offerings/sel
 import { ResourceSpecDockComponent } from './pages/seller-offerings/offerings/seller-resource-spec/spec-dock/resource-spec-dock.component';
 import { ProductSpecDockComponent } from './pages/seller-offerings/offerings/seller-product-spec/spec-dock/product-spec-dock.component';
 import { OfferDockComponent } from './pages/seller-offerings/offerings/seller-offer/offer-dock/offer-dock.component';
+import { ProductSpecActionsComponent } from './pages/seller-offerings/offerings/seller-product-spec/spec-dock/product-spec-actions.component';
 import { OfferActionsComponent } from './pages/seller-offerings/offerings/seller-offer/offer-actions/offer-actions.component';
 import { OfferDetailComponent } from './pages/seller-offerings/offerings/seller-offer/offer-detail/offer-detail.component';
 import { BlueprintProductFormComponent } from './pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
@@ -281,6 +282,7 @@ registerLocaleData(localeEs);
     BadgeComponent,
     OfferDetailComponent,
     OfferActionsComponent,
+    ProductSpecActionsComponent,
     OfferDockComponent,
     ProductSpecDockComponent,
     ResourceSpecDockComponent,

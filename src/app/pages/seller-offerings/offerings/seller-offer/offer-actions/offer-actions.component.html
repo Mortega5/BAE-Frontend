@@ -1,6 +1,6 @@
 @if (offer) {
 <div class="flex items-center gap-1">
-  @if (isDraft) {
+  @if (isDraft && !compact) {
   <!-- The title sits on the wrapper: a disabled button shows none. -->
   <span [attr.title]="launchCheck === 'blocked' ? ('UPDATE_OFFER._publish_blocked' | translate) : null">
     <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishOfferAction"
@@ -10,13 +10,25 @@
   </span>
   }
 
-  @if (isDraft || isPublished) {
+  @if (compact || isDraft || isPublished) {
   <div class="relative">
     <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="offerActionsMenu"
       [disabled]="acting" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
       [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
     @if (menuOpen) {
-    <app-dropdown-panel class="absolute right-0 top-full z-50 mt-2 w-44" role="menu">
+    <!-- In a table the menu is fixed to the window, since the table scrolls and would cut off an absolute one -->
+    <app-dropdown-panel class="z-[56] w-44" [class.absolute]="!compact" [class.right-0]="!compact" [class.top-full]="!compact" [class.mt-2]="!compact"
+      [class.fixed]="compact" [style.top.px]="compact ? menuTop : null" [style.bottom.px]="compact ? menuBottom : null"
+      [style.right.px]="compact ? menuRight : null" role="menu">
+      @if (compact && isDraft) {
+      <!-- The title sits on the wrapper: a disabled button shows none. -->
+      <button type="button" role="menuitem" data-cy="publishOfferMenuAction" [disabled]="!canPublish" (click)="menuOpen = false; showPublishConfirm = true"
+        [attr.title]="launchCheck === 'blocked' ? ('UPDATE_OFFER._publish_blocked' | translate) : null"
+        class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content disabled:opacity-50">
+        <fa-icon [icon]="faPublish" aria-hidden="true"></fa-icon>
+        <span>{{ 'UPDATE_OFFER._publish' | translate }}</span>
+      </button>
+      }
       <a role="menuitem" data-cy="editOfferAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
         class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
         <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
@@ -29,12 +41,14 @@
         <span>{{ 'OFFERINGS._detail_marketplace' | translate }}</span>
       </a>
       }
+      @if (isDraft || isPublished) {
       <div role="separator" class="my-1 border-t border-line"></div>
       <button type="button" role="menuitem" data-cy="deleteOfferAction"
         class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
         <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
         <span>{{ 'UPDATE_OFFER._delete' | translate }}</span>
       </button>
+      }
     </app-dropdown-panel>
     }
   </div>

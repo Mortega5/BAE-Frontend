@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -13,9 +13,9 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
-import { environment } from 'src/environments/environment';
-import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
+import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
@@ -25,6 +25,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 })
 export class SellerOfferComponent implements OnInit, OnDestroy {
 
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
   searchField = new FormControl();
@@ -71,6 +72,12 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
         width: 'w-[200px]',
         sortKey: 'lastUpdate',
         hideOnMobile: true,
+      },
+      {
+        header: 'OFFERINGS._more_actions',
+        type: 'template',
+        width: 'w-[52px]',
+        getTemplate: () => this.rowMenu,
       },
     ];
 

@@ -125,6 +125,9 @@ body {
   --table-header-hover-bg: rgb(var(--theme-primary-50) / 30%);
   --table-row-border-color: rgb(var(--theme-primary-50) / 40%);
   --table-row-hover-bg: rgb(var(--theme-secondary-50));
+  /* The menu button of a row, on the row's own hover: stronger than the row so it is seen where the cursor is. */
+  --table-cell-button-hover-bg: rgb(209 213 219);
+  /* gray-300 */
   --table-row-selected-bg: rgb(var(--theme-secondary-50));
   --table-empty-text: var(--theme-default-text);
   /* Solid filled action buttons — primary color by default, lightened on hover. */
@@ -385,6 +388,8 @@ body.theme-bae {
   --table-row-border-color: rgb(30 41 59 / 80%);
   /* slate-800/80 */
   --table-row-hover-bg: rgb(30 41 59 / 40%);
+  --table-cell-button-hover-bg: rgb(55 65 81);
+  /* gray-700 */
   /* slate-800/40 */
   --table-row-selected-bg: rgb(var(--theme-primary-100) / 20%);
   --table-empty-text: var(--theme-default-text);

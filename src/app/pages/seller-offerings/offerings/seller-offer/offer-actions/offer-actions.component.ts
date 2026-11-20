@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowUpRightFromSquare, faPenToSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faArrowUpRightFromSquare, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { offerKindOf, OFFER_KIND_API, OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
+import { placeFixedMenu } from 'src/app/shared/dropdown-panel/fixed-menu-placement';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
@@ -22,8 +23,11 @@ import { environment } from 'src/environments/environment';
   imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
   templateUrl: './offer-actions.component.html',
 })
-export class OfferActionsComponent implements OnChanges {
+export class OfferActionsComponent implements OnChanges, OnDestroy {
   @Input() offer: any;
+  /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the
+   * window. The launch check is made when the menu is opened, not for every row. */
+  @Input() compact = false;
   /** The offer was published or deleted from here: the list has to reload and the dock to close. */
   @Output() changed = new EventEmitter<'published' | 'deleted'>();
 
@@ -35,6 +39,11 @@ export class OfferActionsComponent implements OnChanges {
   launchCheck: 'idle' | 'checking' | 'allowed' | 'blocked' = 'idle';
   protected readonly faTrash = faTrash;
   protected readonly faEdit = faPenToSquare;
+  protected readonly faPublish = faRocketLaunch;
+  /** Where the fixed menu goes (compact): under the dots, or above them when there is no room below. */
+  protected menuTop: number | null = null;
+  protected menuBottom: number | null = null;
+  protected menuRight = 0;
   protected readonly faMarketplace = faArrowUpRightFromSquare;
 
   constructor(
@@ -65,7 +74,7 @@ export class OfferActionsComponent implements OnChanges {
     this.menuOpen = false;
     this.showPublishConfirm = false;
     this.showDeleteConfirm = false;
-    this.checkLaunch();
+    if (!this.compact) this.checkLaunch();
   }
 
   private async checkLaunch(): Promise<void> {
@@ -81,13 +90,32 @@ export class OfferActionsComponent implements OnChanges {
   }
 
   toggleMenu(event: Event) {
-    event.stopPropagation();
+    // In a table the click has to reach the other menus, which close when it does
+    if (!this.compact) event.stopPropagation();
     this.menuOpen = !this.menuOpen;
+    if (this.menuOpen && this.compact) {
+      const place = placeFixedMenu(event.currentTarget as HTMLElement);
+      this.menuTop = place.top;
+      this.menuBottom = place.bottom;
+      this.menuRight = place.right;
+      this.checkLaunch();
+      document.addEventListener('scroll', this.closeOnScroll, true);
+    }
   }
+
+  /** A fixed menu would stay behind when the table scrolls under it. */
+  private readonly closeOnScroll = (): void => {
+    this.menuOpen = false;
+    document.removeEventListener('scroll', this.closeOnScroll, true);
+  };
 
   askDelete() {
     this.menuOpen = false;
     this.showDeleteConfirm = true;
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('scroll', this.closeOnScroll, true);
   }
 
   /** Escape closes the menu (the dock leaves it that Escape). */

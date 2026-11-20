@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPenToSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
+import { placeFixedMenu } from 'src/app/shared/dropdown-panel/fixed-menu-placement';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 
 /** What can be done to the product specification open in the dock of its list: publish it (a draft) and delete it, behind an overflow
@@ -20,31 +21,43 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
   template: `
     @if (spec) {
       <div class="flex items-center gap-1">
-        @if (isDraft) {
+        @if (isDraft && !compact) {
           <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishSpecAction"
             [disabled]="acting" (click)="showPublishConfirm = true">
             {{ 'UPDATE_PROD_SPEC._publish' | translate }}
           </app-button>
         }
 
-        @if (isDraft || isPublished) {
+        @if (compact || isDraft || isPublished) {
           <div class="relative">
             <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="specActionsMenu"
               [disabled]="acting" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
-              <app-dropdown-panel class="absolute right-0 top-full z-50 mt-2 w-44" role="menu">
+              <!-- In a table the menu is fixed to the window, since the table scrolls and would cut off an absolute one -->
+              <app-dropdown-panel class="z-[56] w-44" [class.absolute]="!compact" [class.right-0]="!compact" [class.top-full]="!compact"
+                [class.mt-2]="!compact" [class.fixed]="compact" [style.top.px]="compact ? menuTop : null"
+                [style.bottom.px]="compact ? menuBottom : null" [style.right.px]="compact ? menuRight : null" role="menu">
+                @if (compact && isDraft) {
+                  <button type="button" role="menuitem" data-cy="publishSpecMenuAction" (click)="menuOpen = false; showPublishConfirm = true"
+                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
+                    <fa-icon [icon]="faPublish" aria-hidden="true"></fa-icon>
+                    <span>{{ 'UPDATE_PROD_SPEC._publish' | translate }}</span>
+                  </button>
+                }
                 <a role="menuitem" data-cy="editSpecAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
                   <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
                   <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
                 </a>
-                <div role="separator" class="my-1 border-t border-line"></div>
-                <button type="button" role="menuitem" data-cy="deleteSpecAction"
-                  class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
-                  <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
-                  <span>{{ 'UPDATE_PROD_SPEC._delete' | translate }}</span>
-                </button>
+                @if (isDraft || isPublished) {
+                  <div role="separator" class="my-1 border-t border-line"></div>
+                  <button type="button" role="menuitem" data-cy="deleteSpecAction"
+                    class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
+                    <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+                    <span>{{ 'UPDATE_PROD_SPEC._delete' | translate }}</span>
+                  </button>
+                }
               </app-dropdown-panel>
             }
           </div>
@@ -63,10 +76,12 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
     }
   `,
 })
-export class ProductSpecActionsComponent implements OnChanges {
+export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   @Input() spec: any;
   /** The route of the edit page of the specification, which the menu opens in a new tab. */
   @Input() editPath = '';
+  /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the window. */
+  @Input() compact = false;
   /** The specification was published or deleted from here: the list has to reload and the dock to close. */
   @Output() changed = new EventEmitter<'published' | 'deleted'>();
 
@@ -76,6 +91,10 @@ export class ProductSpecActionsComponent implements OnChanges {
   menuOpen = false;
   protected readonly faTrash = faTrash;
   protected readonly faEdit = faPenToSquare;
+  protected readonly faPublish = faRocketLaunch;
+  protected menuTop: number | null = null;
+  protected menuBottom: number | null = null;
+  protected menuRight = 0;
 
   constructor(
     private specs: ProductSpecServiceService,
@@ -99,8 +118,26 @@ export class ProductSpecActionsComponent implements OnChanges {
   }
 
   toggleMenu(event: Event) {
-    event.stopPropagation();
+    // In a table the click has to reach the other menus, which close when it does
+    if (!this.compact) event.stopPropagation();
     this.menuOpen = !this.menuOpen;
+    if (this.menuOpen && this.compact) {
+      const place = placeFixedMenu(event.currentTarget as HTMLElement);
+      this.menuTop = place.top;
+      this.menuBottom = place.bottom;
+      this.menuRight = place.right;
+      document.addEventListener('scroll', this.closeOnScroll, true);
+    }
+  }
+
+  /** A fixed menu would stay behind when the table scrolls under it. */
+  private readonly closeOnScroll = (): void => {
+    this.menuOpen = false;
+    document.removeEventListener('scroll', this.closeOnScroll, true);
+  };
+
+  ngOnDestroy(): void {
+    document.removeEventListener('scroll', this.closeOnScroll, true);
   }
 
   askDelete() {
