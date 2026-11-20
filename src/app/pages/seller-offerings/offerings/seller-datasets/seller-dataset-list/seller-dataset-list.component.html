@@ -13,7 +13,7 @@
   <app-lifecycle-tabs dataCyPrefix="dataset" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
     <app-filtered-paginated-table data-cy="datasetTable" [columns]="columns" [fetchPage]="fetchDatasets"
       [clickable]="true" (rowClick)="dock.toggle($event)" [activeItem]="dock.selected"
-      [reserveBelow]="dock.tableReserve" [defaultSort]="defaultSort">
+      [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>

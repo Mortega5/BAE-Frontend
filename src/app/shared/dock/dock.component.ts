@@ -8,6 +8,39 @@ const SLIDE_MS = 250;
 /** The height of a dock unless the consumer gives another: the lists also use it to leave room for it under their table. */
 export const DOCK_DEFAULT_HEIGHT = 420;
 
+/** The smallest a dock can be dragged to. */
+export const DOCK_MIN_HEIGHT = 200;
+
+/** The tallest it can get: the same cap as the css, so the panel never takes the whole window. */
+const DOCK_MAX_VIEWPORT_RATIO = 0.75;
+
+const HEIGHT_STORAGE_KEY = 'dock-height';
+
+/** One height for every dock: whatever the user picked in one list is what the next one opens with. */
+export const dockHeight = signal(readStoredHeight());
+
+function readStoredHeight(): number {
+  try {
+    const stored = Number(localStorage.getItem(HEIGHT_STORAGE_KEY));
+    return stored > 0 ? stored : DOCK_DEFAULT_HEIGHT;
+  } catch {
+    return DOCK_DEFAULT_HEIGHT;
+  }
+}
+
+export function maxDockHeight(): number {
+  return Math.max(DOCK_MIN_HEIGHT, Math.floor(window.innerHeight * DOCK_MAX_VIEWPORT_RATIO));
+}
+
+/** The height a dock really has: the one asked for, kept between the minimum and what fits in the window. */
+export function effectiveDockHeight(): number {
+  return Math.min(maxDockHeight(), Math.max(DOCK_MIN_HEIGHT, dockHeight()));
+}
+
+function storeHeight(): void {
+  try { localStorage.setItem(HEIGHT_STORAGE_KEY, String(dockHeight())); } catch { /* it just is not remembered */ }
+}
+
 let nextId = 0;
 
 /** Panel docked to the bottom of the viewport. Generic shell: the consumer puts whatever goes inside
@@ -15,13 +48,12 @@ let nextId = 0;
  * (the page content, not the side nav, like the AWS console's bottom panel); `span="page"` makes it
  * the full width of the page instead (the "selected item" bar of
  * marketplace listings). It slides up when `isOpen` turns true and stays pinned
- * to the bottom while the page scrolls. Unlike app-drawer it has no backdrop, so
+ * to the bottom while the page scrolls, over the page: it takes no room, so what is under it keeps its size. Unlike app-drawer it has no backdrop, so
  * the list above stays usable: the consumer just swaps the content when another
  * row is picked.
  *
  * Content slots: `[dockHeader]` (title area, left of the buttons) and the default
- * slot (scrollable body). While open it renders an in-flow spacer as tall as the
- * panel so the last rows of the page are never hidden behind it. */
+ * slot (scrollable body). */
 @Component({
   selector: 'app-dock',
   standalone: true,
@@ -33,22 +65,23 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() isOpen = false;
   /** `content`: the width of the area where the component is placed. `page`: the whole viewport width. */
   @Input() span: 'content' | 'page' = 'content';
-  /** Panel height in px. Fixed, so every detail opens at the same height whatever its content; content that does not fit scrolls inside the body. */
-  @Input() height = DOCK_DEFAULT_HEIGHT;
+  /** Where the user left the height (the drag handle and the arrow change it). Fixed, so every detail opens at the same height whatever its content; content that does not fit scrolls inside the body. */
+  protected get height(): number { return effectiveDockHeight(); }
+  protected get isLarge(): boolean { return this.height >= maxDockHeight() - 4; }
+  protected readonly minHeight = DOCK_MIN_HEIGHT;
+  protected get maxHeight(): number { return maxDockHeight(); }
   /** Emits when the user asks to close it (close button or Escape). */
   @Output() closed = new EventEmitter<void>();
 
   protected readonly mounted = signal(false);
   protected readonly shown = signal(false);
-  /** Height of the panel, which fits its content; the spacer in the page copies it. */
-  protected readonly panelHeight = signal(0);
-
+  /** True while the handle is being dragged: the panel then follows the pointer with no easing. */
+  protected readonly resizing = signal(false);
   /** Width of the area the dock lives in (the page content, not the whole viewport). */
   protected readonly width = signal(0);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private resizeObserver?: ResizeObserver;
-  private panelObserver?: ResizeObserver;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private panelEl?: HTMLElement;
   /** What had the focus when the dock opened, to give it back when it closes. */
@@ -77,12 +110,7 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   }
 
   @ViewChild('panel') protected set panelRef(panel: ElementRef<HTMLElement> | undefined) {
-    this.panelObserver?.disconnect();
     this.panelEl = panel?.nativeElement;
-    if (panel && typeof ResizeObserver !== 'undefined') {
-      this.panelObserver = new ResizeObserver(() => this.panelHeight.set(panel.nativeElement.offsetHeight));
-      this.panelObserver.observe(panel.nativeElement);
-    }
   }
 
   /** Back to what had it before the dock opened, unless the user has moved on to something else since. */
@@ -104,6 +132,38 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
     }
   }
 
+  /** The arrow: from the usual height to the tallest, and back. */
+  protected toggleSize(): void {
+    dockHeight.set(this.isLarge ? DOCK_DEFAULT_HEIGHT : maxDockHeight());
+    storeHeight();
+  }
+
+  protected startResize(event: PointerEvent): void {
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture(event.pointerId);
+    this.resizing.set(true);
+    const move = (e: PointerEvent) => dockHeight.set(Math.min(maxDockHeight(), Math.max(DOCK_MIN_HEIGHT, Math.round(window.innerHeight - e.clientY))));
+    const end = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+      this.resizing.set(false);
+      storeHeight();
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+
+  protected resizeWithKeys(event: KeyboardEvent): void {
+    const step = event.key === 'ArrowUp' ? 24 : event.key === 'ArrowDown' ? -24 : 0;
+    if (!step) return;
+    event.preventDefault();
+    dockHeight.set(Math.min(maxDockHeight(), Math.max(DOCK_MIN_HEIGHT, this.height + step)));
+    storeHeight();
+  }
+
   @HostListener('window:resize')
   protected measure(): void {
     const rect = this.host.nativeElement.getBoundingClientRect();
@@ -113,7 +173,6 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     document.removeEventListener('keydown', this.onKeydown, true);
     this.resizeObserver?.disconnect();
-    this.panelObserver?.disconnect();
     clearTimeout(this.timer);
   }
 

@@ -2672,7 +2672,10 @@
     "_category": "Category"
   },
   "DOCK": {
-    "_close": "Close details"
+    "_close": "Close details",
+    "_resize": "Resize the details",
+    "_smaller": "Make the details smaller",
+    "_larger": "Make the details larger"
   },
   "OFFERINGS": {
     "_more_actions": "More actions",

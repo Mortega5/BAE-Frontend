@@ -2673,7 +2673,10 @@
     "_category": "Categoría"
   },
   "DOCK": {
-    "_close": "Cerrar detalle"
+    "_close": "Cerrar detalle",
+    "_resize": "Cambiar el tamaño del detalle",
+    "_smaller": "Hacer más pequeño el detalle",
+    "_larger": "Hacer más grande el detalle"
   },
   "OFFERINGS": {
     "_more_actions": "Más acciones",

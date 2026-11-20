@@ -263,6 +263,8 @@ body {
   --dock-bg: var(--card-bg);
   --dock-border: var(--card-border);
   --dock-shadow: 0 -8px 24px rgb(0 0 0 / 10%);
+  --dock-handle: var(--dock-border);
+  --dock-handle-active: color-mix(in srgb, var(--dock-border), currentColor 45%);
 
   /* app-dropdown-panel — the floating menu/popover surface reuses --card-bg/--card-border
      (it's visually just a small elevated card); this is its only extra token, for the

@@ -1,9 +1,9 @@
 @if (mounted()) {
-<!-- Keeps the page content from ending underneath the fixed panel. -->
-<div aria-hidden="true" class="app-dock-spacer" [style.height.px]="shown() ? panelHeight() : 0"></div>
-
-<section #panel class="app-dock" role="region" tabindex="-1" [attr.aria-labelledby]="titleId" [class.app-dock-shown]="shown()" [class.app-dock-page]="span === 'page'"
+<section #panel class="app-dock" role="region" tabindex="-1" [attr.aria-labelledby]="titleId" [class.app-dock-shown]="shown()" [class.app-dock-page]="span === 'page'" [class.app-dock-resizing]="resizing()"
   [style.height.px]="height" [style.left]="leftStyle" [style.width]="widthStyle">
+  <div class="app-dock-handle" role="separator" aria-orientation="horizontal" tabindex="0" [attr.aria-label]="'DOCK._resize' | translate"
+    [attr.aria-valuemin]="minHeight" [attr.aria-valuemax]="maxHeight" [attr.aria-valuenow]="height" data-cy="dockResizeHandle"
+    (pointerdown)="startResize($event)" (keydown)="resizeWithKeys($event)" (dblclick)="toggleSize()"></div>
   <div class="flex h-full min-h-0 flex-col px-4" [class.container]="span === 'page'" [class.mx-auto]="span === 'page'">
     <div class="app-dock-bar flex items-center justify-between gap-4 py-3">
       <div class="min-w-0 flex-1" [id]="titleId">
@@ -11,6 +11,10 @@
       </div>
       <div class="flex shrink-0 items-center gap-1">
         <ng-content select="[dockActions]"></ng-content>
+        <app-button type="button" variant="ghost" size="sm" [prefixIcon]="isLarge ? 'chevron-down' : 'chevron-up'" dataCy="toggleDockSize"
+          (click)="toggleSize()">
+          <span class="sr-only">{{ (isLarge ? 'DOCK._smaller' : 'DOCK._larger') | translate }}</span>
+        </app-button>
         <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" dataCy="closeDock"
           (click)="closed.emit()">
           <span class="sr-only">{{ 'DOCK._close' | translate }}</span>

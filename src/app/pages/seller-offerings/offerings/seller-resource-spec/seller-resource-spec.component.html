@@ -12,7 +12,7 @@
   </div>
   <app-lifecycle-tabs dataCyPrefix="resSpec" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
     <app-filtered-paginated-table data-cy="resSpecTable" [columns]="resSpecColumns" [fetchPage]="fetchResSpecs" [clickable]="true" (rowClick)="dock.toggle($event)"
-      [activeItem]="dock.selected" [reserveBelow]="dock.tableReserve" [defaultSort]="defaultSort">
+      [activeItem]="dock.selected" [defaultSort]="defaultSort">
     </app-filtered-paginated-table>
   </app-lifecycle-tabs>
 </app-card>
