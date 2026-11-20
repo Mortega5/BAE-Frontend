@@ -502,6 +502,15 @@ export class ApiServiceService {
     return { items, total };
   }
 
+  /** Every catalog regardless of lifecycle status, a page at a time — for knowing which categories belong to a seller's catalog (Admin > Categories). */
+  async getAllCatalogsPaged(params: PageRequest): Promise<PageResult<any>> {
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog`;
+    const response = await lastValueFrom(this.http.get<any[]>(url, { params: { limit: params.limit, offset: params.offset }, observe: 'response' }));
+    const items = response.body ?? [];
+    const total = Number(response.headers.get('X-Total-Count') ?? items.length);
+    return { items, total };
+  }
+
   getCategories(status: any[]) {
     let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category?limit=${ApiServiceService.CATEGORY_LIMIT}`;
     let lifeStatus = ''

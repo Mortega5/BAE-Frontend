@@ -7,6 +7,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
+import { environment } from 'src/environments/environment';
 import { components } from "src/app/models/product-catalog";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages, PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -135,8 +136,36 @@ export class CategoriesComponent implements OnDestroy {
     };
   }
 
+  /** The ids of the categories that are a seller's catalog's own: the proxy makes one per catalog, named after it, and it is not part of the
+   * categories of the marketplace. The default catalog is not a seller's. */
+  private async catalogCategoryIds(): Promise<Set<string>> {
+    const catalogs = await fetchAllPages(params => this.api.getAllCatalogsPaged(params));
+    return new Set(
+      catalogs
+        .filter((catalog: any) => catalog.id !== environment.DFT_CATALOG_ID)
+        .flatMap((catalog: any) => (catalog.category ?? []).map((category: any) => category.id)),
+    );
+  }
+
+  /** The categories of the marketplace: the ones of the system (Dataset, API, Blueprint) and the ones the administrator makes, whether or not
+   * the default catalog has them. What a seller's catalog has as its own stays out, and so does what hangs from it. */
   private async loadAllRows(): Promise<CategoryRow[]> {
-    const categories: Category[] = await fetchAllPages(params => this.api.getCategoriesPaged(params));
+    const [all, owned]: [Category[], Set<string>] = await Promise.all([
+      fetchAllPages(params => this.api.getCategoriesPaged(params)),
+      this.catalogCategoryIds(),
+    ]);
+    const excluded = new Set<string>(owned);
+    // What hangs from an excluded category goes with it
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const cat of all) {
+        if (cat.id && !excluded.has(cat.id) && cat.parentId && excluded.has(cat.parentId)) {
+          excluded.add(cat.id);
+          grew = true;
+        }
+      }
+    }
+    const categories = all.filter(cat => !excluded.has(cat.id ?? ''));
     const byId = new Map(categories.map(cat => [cat.id, cat]));
     const childrenOf = new Map<string, Category[]>();
     const roots: Category[] = [];
