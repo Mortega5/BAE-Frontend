@@ -3507,8 +3507,6 @@
     "_free_value_banner": "No predefined values — customers will be able to enter this value themselves when ordering an offering built on this specification."
   },
   "BLUEPRINT_OFFER": {
-    "_create": "Create blueprint",
-    "_update": "Update blueprint",
     "_list_title": "Blueprints",
     "_list_subtitle": "The blueprints you sell. Each one is an offer whose product deploys a set of components following an orchestration plan.",
     "_add": "Add blueprint",
