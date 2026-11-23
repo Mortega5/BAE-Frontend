@@ -17,7 +17,7 @@ export const datasetVisibilityBadgeVariant = (visibility: DatasetVisibility): Ba
 export function buildDatasetColumns(): TableColumn[] {
   return [
     { header: 'DATASETS._name', getValue: (item: Dataset) => item.name ?? '-', cellClass: (item: Dataset) => hasLongWord(item.name) ? 'break-all' : 'break-words' },
-    { header: 'DATASETS._format', getValue: (item: Dataset) => datasetFormat(item), width: 'w-[100px]', hideOnMobile: true, type: 'badge' },
+    { header: 'DATASETS._format', getValue: (item: Dataset) => datasetFormat(item), width: 'w-[150px]', hideOnMobile: true, type: 'badge', truncate: true },
     { header: 'DATASETS._size', getValue: (item: Dataset) => datasetSize(item), width: 'w-[110px]', hideOnMobile: true },
     {
       header: 'DATASETS._visibility', type: 'status-badge', width: 'w-[130px]', hideOnMobile: true,

@@ -61,7 +61,7 @@
         <td class="py-4"
           [ngClass]="[isActionsTemplate(col) ? 'px-2' : 'px-6', col.type !== 'badge' && col.type !== 'status-badge' && col.type !== 'icon-button' && col.type !== 'actions' && col.type !== 'image' ? getCellClass(col, item) : '', col.hideOnMobile ? 'hidden sm:table-cell' : '']">
           @if (col.type === 'badge') {
-          <bae-badge variant="plain" [label]="getCellValue(col, item) | translate"></bae-badge>
+          <bae-badge variant="plain" [truncate]="!!col.truncate" [label]="getCellValue(col, item) | translate"></bae-badge>
           } @else if (col.type === 'status-badge') {
           <bae-badge variant="status" [status]="getStatusValue(col, item)"
             [label]="getCellValue(col, item) | translate"></bae-badge>

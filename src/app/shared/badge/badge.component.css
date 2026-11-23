@@ -114,6 +114,16 @@
   color: var(--badge-plain-text);
 }
 
+/* Cut at the width of its cell, instead of wrapping over several lines */
+.bae-badge-plain.bae-badge-truncate {
+  display: block;
+  width: fit-content;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
 .bae-badge-plain[data-status="success"] {
   background-color: var(--status-badge-success-bg);
   border-color: var(--status-badge-success-border);

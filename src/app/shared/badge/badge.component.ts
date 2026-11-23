@@ -171,6 +171,8 @@ export class BadgeComponent {
    * through it and make it hard to read. */
   @Input() solid = false;
   @Input() label = '';
+  /** A 'plain' label wider than its space is cut with an ellipsis, with the whole of it as the tooltip, instead of wrapping. */
+  @Input() truncate = false;
     protected readonly faAddressCard = faAddressCard;
   protected readonly faCloud = faCloud;
 }

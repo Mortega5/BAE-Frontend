@@ -13,6 +13,8 @@ interface BaseTableColumn<T = any> {
   hideOnMobile?: boolean;
   /** Server-side sort key for this column (e.g. the field name expected by the API). Omit to make the column unsortable. */
   sortKey?: string;
+  /** For a badge column: a label wider than the column is cut with an ellipsis, with the whole of it as the tooltip, instead of wrapping over several lines. */
+  truncate?: boolean;
 }
 
 export interface TableSort {
