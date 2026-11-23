@@ -76,6 +76,16 @@ describe('api product', () => {
     expect(spec.productSpecCharacteristic[1].productSpecCharacteristicValue[0].value.length).toBe(2);
   });
 
+  it('carries the metadata and the configuration options of the seller after the marker and the policy, and the API keeps none of them', () => {
+    const seats = { id: 'urn:seats', name: 'Seats', configurable: true, valueType: 'number', productSpecCharacteristicValue: [{ value: 1 }] };
+    const license = { id: 'urn:license', name: 'License', configurable: false, valueType: 'string', productSpecCharacteristicValue: [{ value: 'MIT' }] };
+
+    const spec = buildApiProductSpec(service, definition, 'party-1', 'Active', [], undefined, [license, seats]);
+
+    expect(spec.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['apiAccess', 'authorizationPolicy', 'License', 'Seats']);
+    expect(buildApiCharacteristics(definition).map((c: any) => c.name)).toEqual(['apiOperations', 'apiUrl']);
+  });
+
   it('is recognised by its marker, which holds the id of the API', () => {
     const spec = buildApiProductSpec(service, definition, 'party-1');
 

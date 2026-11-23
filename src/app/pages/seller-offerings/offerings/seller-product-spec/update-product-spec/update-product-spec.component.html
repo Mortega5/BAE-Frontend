@@ -201,19 +201,6 @@
     </ng-template>
     }
 
-    @if (kindMode) {
-    <ng-template stepperStep="{{ 'SPEC_STEPS._configuration_options' | translate }}" stepId="metadata">
-      <div class="flex flex-col gap-5" data-cy="specMetadata">
-        <div>
-          <h2 class="text-2xl font-bold text-content">{{ 'CHAR_SPEC._step_title' | translate }}</h2>
-          <p class="text-sm text-content-muted mt-2">{{ 'CHAR_SPEC._step_subtitle' | translate }}</p>
-        </div>
-        <app-characteristics-editor [characteristics]="characteristicItems"
-          [supportedTypes]="['string', 'number', 'range', 'object']"
-          (characteristicsChange)="onCharacteristicsChange($event)" />
-      </div>
-    </ng-template>
-    }
 
     @if (BUNDLE_ENABLED && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._bundle' | translate }}" stepId="bundle">
@@ -250,21 +237,6 @@
       </div>
     </ng-template>
     }
-    @if (DATA_SPACE_ENABLED && !prod?.externalId && !kindMode) {
-    <ng-template stepperStep="{{ 'SPEC_STEPS._dataspace_configuration' | translate }}" stepId="dataspace">
-      <div class="flex flex-col gap-5">
-        <div>
-          <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._dataspace_configuration' |
-            translate }}</h2>
-          <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._dataspace_configuration_desc' |
-            translate }}</p>
-        </div>
-        <app-characteristics-editor [characteristics]="characteristicItems"
-          [supportedTypes]="['credentialsConfiguration', 'authorizationPolicy']"
-          (characteristicsChange)="onCharacteristicsChange($event)" />
-      </div>
-    </ng-template>
-    }
     @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._resource_specifications' | translate }}" stepId="resource">
       <div class="flex flex-col gap-5">
@@ -289,19 +261,39 @@
       </div>
     </ng-template>
     }
-    @if (!kindMode) {
+    <ng-template stepperStep="{{ 'SPEC_STEPS._metadata' | translate }}" stepId="metadata">
+      <div class="flex flex-col gap-5" data-cy="specMetadata">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'CHAR_SPEC._metadata_step_title' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'CHAR_SPEC._metadata_step_subtitle' | translate }}</p>
+        </div>
+        <app-characteristics-editor [characteristics]="characteristicItems" role="metadata" [otherNames]="otherCharacteristicNames"
+          [supportedTypes]="kindMode ? ['string', 'number', 'range', 'object'] : ['string', 'number', 'range', 'boolean', 'object']"
+          (characteristicsChange)="onCharacteristicsChange($event)" />
+      </div>
+    </ng-template>
     <ng-template stepperStep="{{ 'SPEC_STEPS._configuration_options' | translate }}" stepId="characteristics">
-      <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-5" data-cy="specConfigurationOptions">
         <div>
           <h2 class="text-2xl font-bold text-content">{{ 'CHAR_SPEC._step_title' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CHAR_SPEC._step_subtitle' | translate }}</p>
         </div>
-        <app-characteristics-editor [characteristics]="characteristicItems"
-          [supportedTypes]="['string', 'number', 'range', 'boolean', 'object']"
+        <app-characteristics-editor [characteristics]="characteristicItems" role="options" [otherNames]="otherCharacteristicNames"
+          [supportedTypes]="kindMode ? ['string', 'number', 'range', 'object'] : ['string', 'number', 'range', 'boolean', 'object']"
           (characteristicsChange)="onCharacteristicsChange($event)" />
+        @if (DATA_SPACE_ENABLED && !prod?.externalId && !kindMode) {
+        <div class="flex flex-col gap-4 pt-4 border-t border-line" data-cy="dataspaceConfiguration">
+          <div>
+            <h3 class="text-xl font-bold text-content">{{ 'CREATE_PROD_SPEC._dataspace_configuration' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._dataspace_configuration_desc' | translate }}</p>
+          </div>
+          <app-characteristics-editor [characteristics]="dataspaceItems" [otherNames]="dataspaceOtherNames"
+            [supportedTypes]="['credentialsConfiguration', 'authorizationPolicy']"
+            (characteristicsChange)="onDataspaceCharacteristicsChange($event)" />
+        </div>
+        }
       </div>
     </ng-template>
-    }
     @if (!kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._service_specifications' | translate }}" stepId="service">
       <div class="flex flex-col gap-5">

@@ -35,6 +35,11 @@ export function productSpecKindFilter(kind: OfferKind): Record<string, string> {
 }
 
 /** The characteristics that make a product spec the one of a dataset or an API: its mark and the policy that grants it. The portal writes them,
- * so the seller does not edit them; the metadata is every other one. */
+ * so the seller does not edit them. */
 export const SOLD_KIND_VALUE_TYPES: readonly string[] = ['dataset', 'api', 'authorizationPolicy'];
 export const isSoldKindCharacteristic = (characteristic: any): boolean => SOLD_KIND_VALUE_TYPES.includes(characteristic?.valueType);
+
+/** The characteristics of a product specification that a seller edits as its metadata and configuration options: not the ones the portal writes
+ * (see above), nor the compliance certificates and the data space configuration, which have their own steps. */
+export const isSellerCharacteristic = (characteristic: any): boolean =>
+  !isSoldKindCharacteristic(characteristic) && !characteristic?.name?.startsWith('Compliance:') && characteristic?.valueType !== 'credentialsConfiguration';

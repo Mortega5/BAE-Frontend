@@ -75,6 +75,8 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
   @Input() initialName: string = '';
   @Input() initialDescription: string = '';
   @Input() initialConfigurable: boolean = false;
+  /** When set, the characteristic is configurable or not by where it is edited, so the form does not ask and always writes this. */
+  @Input() lockedConfigurable?: boolean;
   @Input() initialValueType: CharValueType = 'string';
   @Input() initialValues: CharacteristicValueSpecification[] = [];
   @Input() readonly: boolean = false;
@@ -103,12 +105,15 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
 
   get headerFields(): FormField[] {
     const ro = this.readonly;
-    return [
-      { type: 'string', name: 'name', label: 'CHAR_SPEC._char_name', required: true, maxLength: 100, colSpan: 1, readonly: ro, dataCy: 'charName', placeholder: 'CHAR_SPEC._char_name_placeholder' },
+    const fields: FormField[] = [
+      { type: 'string', name: 'name', label: 'CHAR_SPEC._char_name', required: true, maxLength: 100, colSpan: 1, readonly: ro, dataCy: 'charName', placeholder: this.lockedConfigurable === false ? 'CHAR_SPEC._metadata_name_placeholder' : 'CHAR_SPEC._char_name_placeholder' },
       { type: 'select', name: 'valueType', label: 'CHAR_SPEC._value_type', options: this.valueTypeOptions, readonly: ro, colSpan: 1, dataCy: 'charType' },
       { type: 'textarea', name: 'description', label: 'CHAR_SPEC._description', readonly: ro, colSpan: 2, dataCy: 'charDescription', placeholder: 'CHAR_SPEC._description_placeholder' },
-      { type: 'boolean', name: 'configurable', label: 'CHAR_SPEC._make_optional', readonly: ro, colSpan: 2 },
     ];
+    if (this.lockedConfigurable === undefined) {
+      fields.push({ type: 'boolean', name: 'configurable', label: 'CHAR_SPEC._make_optional', readonly: ro, colSpan: 2 });
+    }
+    return fields;
   }
 
   get valueType(): CharValueType {
@@ -239,7 +244,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
     this.headerForm.patchValue({
       name: this.initialName,
       description: this.initialDescription,
-      configurable: this.initialConfigurable,
+      configurable: this.lockedConfigurable ?? this.initialConfigurable,
       valueType: defaultValueType,
     }, { emitEvent: false });
     this.setValueForm(this.buildValueForm());

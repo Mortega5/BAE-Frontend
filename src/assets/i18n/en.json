@@ -3471,6 +3471,14 @@
   "CHAR_SPEC": {
     "_step_title": "Configuration options",
     "_step_subtitle": "Define the configurable parameters for your product. These options will allow you to set different pricing tiers or additional costs based on the specific values selected by the user.",
+    "_metadata_step_title": "Metadata",
+    "_metadata_step_subtitle": "Describe your product with fixed characteristics. Buyers see them but cannot change them, and they are not used in price plans.",
+    "_no_metadata": "No metadata included.",
+    "_new_metadata": "Create new metadata",
+    "_edit_metadata": "Edit metadata",
+    "_save_metadata": "Save metadata",
+    "_metadata_name_placeholder": "Insert metadata name",
+    "_duplicate_name": "A characteristic with this name already exists in this product.",
     "_char_name": "Name",
     "_char_name_placeholder": "Insert configuration option name",
     "_configurable": "Configurable",
@@ -3571,6 +3579,7 @@
     "_err_url_reserved": "This path is reserved: the address cannot start with /private/"
   },
   "SPEC_STEPS": {
+    "_metadata": "Metadata",
     "_dataset_file": "File",
     "_datasets": "Dataset",
     "_apis": "API",

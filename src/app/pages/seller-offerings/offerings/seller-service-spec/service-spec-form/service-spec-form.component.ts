@@ -9,7 +9,7 @@ import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offe
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
-import { Dataset, DATASET_FORMAT_FIELD, DATASET_RESERVED_CHARACTERISTICS, DATASET_SOURCE_FIELD, DatasetService, DatasetSource, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
+import { Dataset, DATASET_FORMAT_FIELD, DATASET_SOURCE_FIELD, DatasetService, DatasetSource, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { buildApiCharacteristics, isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { ApiDefinitionFieldsComponent } from '../../seller-apis/api-definition-fields/api-definition-fields.component';
@@ -29,8 +29,6 @@ import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-mod
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { NotFoundStateComponent } from 'src/app/shared/not-found-state/not-found-state.component';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
-import { metadataChanged, metadataOf } from 'src/app/shared/forms/spec-metadata/spec-metadata';
-import { SpecMetadataComponent } from 'src/app/shared/forms/spec-metadata/spec-metadata.component';
 import { CharacteristicItem, CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
@@ -85,7 +83,6 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
     StepperStepDirective,
     DynamicFormComponent,
     CharacteristicsEditorComponent,
-    SpecMetadataComponent,
     DatasetFilePanelComponent,
     DatasetFileFormatComponent,
     DatasetUploadProgressComponent,
@@ -224,9 +221,6 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     description: new FormControl('', Validators.maxLength(100000)),
   });
 
-  /** What describes a dataset or an API, optional: the characteristics of its specification that the kind itself does not keep. */
-  metadata: any[] = [];
-  private loadedMetadata: any[] = [];
 
   prodChars: ServiceSpecificationCharacteristic[] = [];
   characteristicItems: CharacteristicItem[] = [];
@@ -328,11 +322,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       this.apiForm.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
       this.apiOperations = definition.operations;
       this.loadedApiSnapshot = this.apiSnapshot;
-      this.metadata = definition.metadata ?? [];
-    } else if (this.datasetMode) {
-      this.metadata = metadataOf(this.serv.specCharacteristic, DATASET_RESERVED_CHARACTERISTICS);
     }
-    this.loadedMetadata = this.metadata;
     this.prodChars = this.serv.specCharacteristic;
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
@@ -367,10 +357,10 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   hasUnsavedChanges(): boolean {
     if (this.apiMode) {
-      return this.generalForm.dirty || this.metadataEdited || (this.isUpdate ? this.apiSnapshot !== this.loadedApiSnapshot : this.apiForm.dirty);
+      return this.generalForm.dirty || (this.isUpdate ? this.apiSnapshot !== this.loadedApiSnapshot : this.apiForm.dirty);
     }
     if (this.datasetMode) {
-      return this.generalForm.dirty || this.metadataEdited || this.upload.uploading || (this.isUpdate ? !!this.replacement : this.datasetForm.dirty || this.datasetUrlForm.dirty || !!this.datasetFileForm.value.file);
+      return this.generalForm.dirty || this.upload.uploading || (this.isUpdate ? !!this.replacement : this.datasetForm.dirty || this.datasetUrlForm.dirty || !!this.datasetFileForm.value.file);
     }
     if (this.isUpdate) {
       return this.generalForm.dirty || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
@@ -414,15 +404,6 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     }));
   }
 
-  /** The dataset or the API has other metadata than the one it was loaded (or created) with. */
-  get metadataEdited(): boolean {
-    return metadataChanged(this.metadata, this.loadedMetadata);
-  }
-
-  onMetadataChange(metadata: any[]): void {
-    this.metadata = metadata;
-  }
-
   private setServiceData(): void {
     if (!this.generalForm.value.name) return;
     this.serviceData = {
@@ -430,7 +411,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       description: this.generalForm.value.description ?? '',
       lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
       // An API keeps its address and operations in the characteristics of its specification, and has a version to start with
-      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations, metadata: this.metadata }) : this.prodChars,
+      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations }) : this.prodChars,
       ...(this.apiMode && !this.isUpdate && { version: '1.0' }),
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
@@ -475,7 +456,6 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       name: (this.generalForm.value.name ?? '').trim(),
       description: this.generalForm.value.description ?? '',
       visibility,
-      metadata: this.metadata,
       ...(this.urlSource ? { url: (this.datasetUrlForm.value.url ?? '').trim(), format: this.datasetUrlForm.value.format } : {}),
     };
     this.upload.start(this.datasetService.create(data, file), dataset => {
@@ -504,25 +484,11 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     });
   }
 
-  /** The metadata goes through the dataset API, which keeps what the dataset is and reads it again after the file was replaced. */
-  private async saveDatasetMetadata(): Promise<void> {
-    if (this.metadataEdited) {
-      await lastValueFrom(this.datasetService.updateMetadata(this.serv.id, this.metadata));
-      this.loadedMetadata = this.metadata;
-    }
-  }
-
   private patchDataset(): void {
     this.loading = true;
     const body = { name: (this.generalForm.value.name ?? '').trim(), description: this.generalForm.value.description ?? '' };
     this.servSpecService.updateServSpec(body as ServiceSpecification_Update, this.serv.id).subscribe({
-      next: async () => {
-        try {
-          await this.saveDatasetMetadata();
-        } catch (error) {
-          this.handleDatasetError(error);
-          return;
-        }
+      next: () => {
         this.loading = false;
         this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
         this.leaveAllowed = true;

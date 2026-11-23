@@ -56,6 +56,19 @@ describe('OfferComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('characteristics of the product of a kind', () => {
+    it('edits the characteristics of the product apart from the mark, the policy and the certificates', () => {
+      const seats = { id: 's', name: 'Seats', configurable: true, valueType: 'number' };
+      const cert = { id: 'c', name: 'Compliance:ISO', valueType: 'string' };
+      const mark = { id: 'm', name: 'dataset', valueType: 'dataset', configurable: false };
+      const edited = (component as any).editableCharacteristics({ productSpecCharacteristic: [mark, seats, cert] });
+      expect(edited).toEqual([seats]);
+
+      component.characteristics = [{ ...seats, name: 'Users' }];
+      expect((component as any).productCharacteristics({ productSpecCharacteristic: [mark, seats, cert] }).map((c: any) => c.name)).toEqual(['dataset', 'Compliance:ISO', 'Users']);
+    });
+  });
+
   describe('isFormValid', () => {
     it('should become true once general info, procurement mode and EDC contract fields are all valid', async () => {
       (component.productOfferForm.get('generalInfo') as FormGroup).addControl(

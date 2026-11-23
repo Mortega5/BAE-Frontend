@@ -3472,6 +3472,14 @@
   "CHAR_SPEC": {
     "_step_title": "Opciones de configuración",
     "_step_subtitle": "Define los parámetros configurables de tu producto. Estas opciones te permitirán establecer diferentes niveles de precio o costes adicionales según los valores concretos que seleccione el usuario.",
+    "_metadata_step_title": "Metadatos",
+    "_metadata_step_subtitle": "Describe tu producto con características fijas. Los compradores las ven pero no pueden cambiarlas, y no se usan en los planes de precio.",
+    "_no_metadata": "No se han añadido metadatos.",
+    "_new_metadata": "Crear nuevo metadato",
+    "_edit_metadata": "Editar metadato",
+    "_save_metadata": "Guardar metadato",
+    "_metadata_name_placeholder": "Introduce el nombre del metadato",
+    "_duplicate_name": "Ya existe una característica con este nombre en este producto.",
     "_char_name": "Nombre",
     "_char_name_placeholder": "Introduce el nombre de la opción de configuración",
     "_configurable": "Configurable",
@@ -3572,6 +3580,7 @@
     "_err_url_reserved": "Esta ruta está reservada: la dirección no puede empezar por /private/"
   },
   "SPEC_STEPS": {
+    "_metadata": "Metadatos",
     "_dataset_file": "Archivo",
     "_datasets": "Dataset",
     "_apis": "API",

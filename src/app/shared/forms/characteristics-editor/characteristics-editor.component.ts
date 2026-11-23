@@ -9,6 +9,7 @@ import { ButtonComponent } from '../../button/button.component';
 import { ModalComponent } from '../../modal/modal.component';
 import { TruncateValuePipe } from '../../pipes/truncate-value.pipe';
 import { CharValueType } from '../characteristic-value-spec/characteristic-value-spec-form.component';
+import { CharacteristicRole, configurableOf } from '../spec-characteristics/spec-characteristics';
 import { CharacteristicFormValue, SpecificationCharacteristicFormComponent } from '../specification-characteristic/specification-characteristic-form.component';
 import { TableInputComponent } from '../table-input/table-input.component';
 
@@ -27,6 +28,11 @@ export class CharacteristicsEditorComponent {
   @Input() characteristics: CharacteristicItem[] = [];
   @Input() supportedTypes: CharValueType[] = [];
   @Input() readonly: boolean = false;
+  /** Which of the two lists of a product specification this edits. Set, it decides if what is written is configurable, so the seller is not asked
+   * and the column is not shown; left out, the seller says it for each characteristic. */
+  @Input() role?: CharacteristicRole;
+  /** The names the list next to this one already has: a name is one for the whole specification. */
+  @Input() otherNames: string[] = [];
   @Output() characteristicsChange = new EventEmitter<CharacteristicItem[]>();
 
   showForm = false;
@@ -37,6 +43,22 @@ export class CharacteristicsEditorComponent {
 
 
   private readonly truncateValuePipe = new TruncateValuePipe();
+
+  /** The text of the editor for what it edits: metadata has its own words, and anything else is a configuration option. */
+  text(what: 'none' | 'new' | 'edit' | 'save'): string {
+    const metadata = this.role === 'metadata';
+    switch (what) {
+      case 'none': return metadata ? 'CHAR_SPEC._no_metadata' : 'CHAR_SPEC._no_chars';
+      case 'new': return metadata ? 'CHAR_SPEC._new_metadata' : 'CHAR_SPEC._new_char';
+      case 'edit': return metadata ? 'CHAR_SPEC._edit_metadata' : 'CHAR_SPEC._edit_char';
+      case 'save': return metadata ? 'CHAR_SPEC._save_metadata' : 'CHAR_SPEC._save_char';
+    }
+  }
+
+  /** What the role fixes for the flag, or nothing when the seller chooses it. */
+  get lockedConfigurable(): boolean | undefined {
+    return this.role ? configurableOf(this.role) : undefined;
+  }
 
   get canSave(): boolean {
     return !!this.currentChar?.name?.trim() &&
@@ -65,12 +87,14 @@ export class CharacteristicsEditorComponent {
         header: 'CHAR_SPEC._values', getValue: (c: CharacteristicItem) => this.formatValues(c),
         cellClass: () => 'break-all',
       },
-      {
+    ];
+    if (!this.role) {
+      cols.push({
         header: 'CHAR_SPEC._configurable', type: 'status-badge', width: 'w-32',
         getValue: (c: CharacteristicItem) => c.configurable ? '_yes' : '_no',
         getStatus: (c: CharacteristicItem): BadgeStatus => c.configurable ? 'success' : 'danger',
-      },
-    ];
+      });
+    }
     if (!this.readonly) {
       cols.push({
         header: 'CHAR_SPEC._actions', type: 'actions', width: 'w-24',
@@ -96,9 +120,10 @@ export class CharacteristicsEditorComponent {
 
   save(): void {
     if (!this.currentChar?.name) return;
-    const duplicate = this.characteristics.find(c => c.name === this.currentChar!.name && c !== this.editingChar);
+    const duplicate = this.characteristics.find(c => c.name === this.currentChar!.name && c !== this.editingChar)
+      || this.otherNames.includes(this.currentChar.name);
     if (duplicate) {
-      this.errorMessage = 'Cannot save duplicated name in configuration options';
+      this.errorMessage = 'CHAR_SPEC._duplicate_name';
       this.showError = true;
       setTimeout(() => { this.showError = false; }, 3000);
       return;
@@ -110,7 +135,7 @@ export class CharacteristicsEditorComponent {
       id: this.editingChar?.id ?? `urn:ngsi-ld:characteristic:${uuidv4()}`,
       name: this.currentChar.name,
       description: this.currentChar.description ?? '',
-      configurable: this.currentChar.configurable,
+      configurable: this.lockedConfigurable ?? this.currentChar.configurable,
       valueType: this.currentChar.valueType,
       values: this.currentChar.values,
       schemaLocation: this.currentChar.schemaLocation,

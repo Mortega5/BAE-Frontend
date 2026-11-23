@@ -34,6 +34,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem, CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
+import { CharacteristicRole, configurableOf, hasCharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { MarkdownTextareaComponent } from 'src/app/shared/forms/markdown-textarea/markdown-textarea.component';
@@ -64,7 +65,7 @@ type ProductSpecification_Create = components["schemas"]["ProductSpecification_C
 type BundledProductSpecification = components["schemas"]["BundledProductSpecification"];
 type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
-type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'dataspace' | 'resource' | 'service' |
+type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'resource' | 'service' |
   'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
 
 const BASE_TEMPLATE_OPTIONS = [
@@ -222,6 +223,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   //CHARS INFO
   prodChars: ProductSpecificationCharacteristic[] = [];
   characteristicItems: CharacteristicItem[] = [];
+  /** The names of the characteristics the current step does not edit: a name is one for the whole product specification. */
+  otherCharacteristicNames: string[] = [];
+  /** The characteristics of the data space configuration, in their own table of the configuration options step, and the names the rest has. */
+  dataspaceItems: CharacteristicItem[] = [];
+  dataspaceOtherNames: string[] = [];
   finishChars: ProductSpecificationCharacteristic[] = [];
 
   //BUNDLE INFO:
@@ -691,7 +697,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (this.currentStepId === 'compliance') { this.syncComplianceForm(); }
     switch (this.currentStepId) {
       case 'characteristics':
-      case 'dataspace':
+      case 'metadata':
         this.characteristicItems = this.buildCharacteristicItems();
         break;
       case 'relationships':
@@ -888,36 +894,50 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.dataSpaceCharacteristicTypes.includes(type);
   }
 
-  isDataspaceConfigurationStep(): boolean {
-    return this.currentStepId === 'dataspace';
-  }
-
   getFilteredCharacteristicsForCurrentStep(): ProductSpecificationCharacteristic[] {
     const nonCompliance = this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:'));
-    if (this.isDataspaceConfigurationStep()) {
-      return nonCompliance.filter((char: any) => this.isDataSpaceCharacteristicType(char.valueType));
-    }
-    return nonCompliance.filter((char: any) => !this.isDataSpaceCharacteristicType(char.valueType));
+    const plain = nonCompliance.filter((char: any) => !this.isDataSpaceCharacteristicType(char.valueType));
+    const role = this.currentCharacteristicRole;
+    return role ? plain.filter((char: any) => hasCharacteristicRole(char, role)) : plain;
   }
 
-  private buildCharacteristicItems(): CharacteristicItem[] {
-    return this.getFilteredCharacteristicsForCurrentStep().map(c => ({
+  /** Which list the current step edits: the metadata of the product, or the options its buyer configures. */
+  get currentCharacteristicRole(): CharacteristicRole | undefined {
+    return this.currentStepId === 'metadata' ? 'metadata' : this.currentStepId === 'characteristics' ? 'options' : undefined;
+  }
+
+  /** The characteristics of the data space configuration, which have their own table in the configuration options step. */
+  getDataspaceCharacteristics(): ProductSpecificationCharacteristic[] {
+    return this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:') && this.isDataSpaceCharacteristicType(char.valueType));
+  }
+
+  private toItems(characteristics: ProductSpecificationCharacteristic[], role?: CharacteristicRole): CharacteristicItem[] {
+    return characteristics.map(c => ({
       id: c.id,
       name: c.name ?? '',
       description: c.description ?? '',
-      configurable: c.configurable ?? false,
+      configurable: role ? configurableOf(role) : c.configurable ?? false,
       valueType: c.valueType as CharValueType,
       values: (c.productSpecCharacteristicValue ?? []) as CharacteristicValueSpecification[],
       schemaLocation: c['@schemaLocation'],
     }));
   }
 
-  onCharacteristicsChange(items: CharacteristicItem[]): void {
-    const previousEditable = this.getFilteredCharacteristicsForCurrentStep();
-    const untouched = this.prodChars.filter(c => !previousEditable.includes(c));
+  private buildCharacteristicItems(): CharacteristicItem[] {
+    const editable = this.getFilteredCharacteristicsForCurrentStep();
+    const dataspace = this.getDataspaceCharacteristics();
+    this.otherCharacteristicNames = this.prodChars.filter(c => !editable.includes(c)).map(c => c.name ?? '');
+    this.dataspaceItems = this.toItems(dataspace);
+    this.dataspaceOtherNames = this.prodChars.filter(c => !dataspace.includes(c)).map(c => c.name ?? '');
+    return this.toItems(editable, this.currentCharacteristicRole);
+  }
+
+  /** Replaces the characteristics `previous` with what the editor says they are now. */
+  private replaceCharacteristics(previous: ProductSpecificationCharacteristic[], items: CharacteristicItem[]): void {
+    const untouched = this.prodChars.filter(c => !previous.includes(c));
 
     // If a main characteristic was removed, also drop its "- enabled" companion, if any.
-    const removedEnabledCompanions = previousEditable
+    const removedEnabledCompanions = previous
       .filter(c => !c.name?.endsWith('- enabled') && !items.some(item => item.name === c.name))
       .map(c => c.name + ' - enabled');
 
@@ -931,8 +951,17 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       ...(item.schemaLocation ? { '@schemaLocation': item.schemaLocation } : {}),
     }));
 
-    this.characteristicItems = items;
     this.prodChars = [...untouched, ...updatedEditable].filter(c => !removedEnabledCompanions.includes(c.name ?? ''));
+  }
+
+  onCharacteristicsChange(items: CharacteristicItem[]): void {
+    this.replaceCharacteristics(this.getFilteredCharacteristicsForCurrentStep(), items);
+    this.characteristicItems = items;
+  }
+
+  onDataspaceCharacteristicsChange(items: CharacteristicItem[]): void {
+    this.replaceCharacteristics(this.getDataspaceCharacteristics(), items);
+    this.dataspaceItems = items;
   }
 
   /** For every selected SoftwareSpecification, fetches its softwareSupportPackage and checks
@@ -1037,7 +1066,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     this.finishChars = [];
     console.log('--- set product data')
     console.log(this.prodChars)
-    // A dataset or API product has no configuration options: its characteristics are the metadata the seller added, and its mark and policy are added below.
+    // A dataset or API product's mark and policy are added below, next to the characteristics the seller edited.
     const editedChars = this.prodChars;
     for (let i = 0; i < editedChars.length; i++) {
       const index = this.finishChars.findIndex(item => item.name === editedChars[i].name);

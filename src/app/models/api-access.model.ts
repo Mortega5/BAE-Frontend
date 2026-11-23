@@ -17,7 +17,7 @@ export const API_CHARACTERISTICS = {
 /** Query of the ServiceSpecifications that are APIs. A ServiceSpecification has no category in TMF633, so what marks a
  * service as an API is its `apiOperations` characteristic, and the TM Forum can filter on its name (it answers 500 to
  * `atValueType` on service specs, and `valueType` or `id` match nothing). */
-/** The characteristics that are the API itself: the seller's metadata is every other one. */
+/** The characteristics that are the API itself. What describes it (its metadata) is kept in the product specification that sells it. */
 export const API_RESERVED_CHARACTERISTICS: readonly string[] = Object.values(API_CHARACTERISTICS);
 
 export const API_LIST_FILTER = { 'specCharacteristic.name': API_CHARACTERISTICS.operations };
@@ -48,6 +48,4 @@ export interface ApiDefinition {
   /** Where the seller's data space connector serves the API; buyers read it too */
   url?: string;
   operations: ApiOperation[];
-  /** The characteristics the seller added to describe it; the ones above are kept apart from them */
-  metadata?: any[];
 }

@@ -1,10 +1,7 @@
-import { metadataToSpecCharacteristics } from 'src/app/shared/forms/spec-metadata/spec-metadata';
-import { metadataOf } from 'src/app/shared/forms/spec-metadata/spec-metadata';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import {
   API_CHARACTERISTICS,
-  API_RESERVED_CHARACTERISTICS,
   API_LIST_FILTER,
   API_PRODUCT_MARKER,
   ApiDefinition,
@@ -53,21 +50,19 @@ export function buildApiCharacteristics(definition: ApiDefinition): any[] {
   if (definition.url) {
     result.push(characteristic(API_CHARACTERISTICS.url, 'string', definition.url));
   }
-  return [...result, ...metadataOf(definition.metadata, API_RESERVED_CHARACTERISTICS)];
+  return result;
 }
 
 /** Inverse of `buildApiCharacteristics`. */
 export function readApiDefinition(spec: any): ApiDefinition {
   const characteristics = spec?.specCharacteristic;
   const url = single(characteristicValue(characteristics, API_CHARACTERISTICS.url));
-  const metadata = metadataOf(characteristics, API_RESERVED_CHARACTERISTICS);
   return {
     name: spec?.name ?? '',
     description: spec?.description,
     version: spec?.version ?? '',
     url: typeof url === 'string' ? url : undefined,
     operations: asList<any>(characteristicValue(characteristics, API_CHARACTERISTICS.operations)).map(storedOperation),
-    ...(metadata.length ? { metadata } : {}),
   };
 }
 
@@ -110,9 +105,10 @@ export function apiIdOf(productSpec: any): string | undefined {
   return typeof id === 'string' ? id : undefined;
 }
 
-/** What marks the product as the one of an API, and the policy that grants every operation of it. The policy is the
- * portal's: contract-management installs it as it is, so it is rebuilt each time the API changes. */
-export function buildApiProductCharacteristics(serviceSpecId: string, definition: ApiDefinition): any[] {
+/** What marks the product as the one of an API, and the policy that grants every operation of it, followed by the `characteristics` the seller
+ * describes it with (its metadata and its configuration options), which only the product keeps. The policy is the portal's:
+ * contract-management installs it as it is, so it is rebuilt each time the API changes. */
+export function buildApiProductCharacteristics(serviceSpecId: string, definition: ApiDefinition, characteristics: any[] = []): any[] {
   return [
     {
       name: API_PRODUCT_MARKER,
@@ -122,7 +118,7 @@ export function buildApiProductCharacteristics(serviceSpecId: string, definition
       productSpecCharacteristicValue: [{ isDefault: true, value: serviceSpecId }],
     },
     buildApiPolicyCharacteristic(serviceSpecId, definition.url ?? '', definition.operations),
-    ...metadataToSpecCharacteristics(definition.metadata),
+    ...characteristics,
   ];
 }
 
@@ -134,6 +130,7 @@ export function buildApiProductSpec(
   lifecycleStatus: 'Active' | 'Launched' = 'Active',
   attachment: any[] = [],
   description: string = definition.description ?? '',
+  characteristics: any[] = [],
 ): any {
   return {
     name: `${definition.name} product spec`,
@@ -146,7 +143,7 @@ export function buildApiProductSpec(
     bundledProductSpecification: [],
     productSpecificationRelationship: [],
     attachment,
-    productSpecCharacteristic: buildApiProductCharacteristics(service.id, definition),
+    productSpecCharacteristic: buildApiProductCharacteristics(service.id, definition, characteristics),
     relatedParty: [{ id: partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
     resourceSpecification: [],
     serviceSpecification: [{ id: service.id, href: service.href ?? service.id, name: service.name ?? definition.name }],
@@ -181,13 +178,12 @@ export class ApiService {
   }
 
   /** The product that goes with a new API. It is its own request, so the API may exist without it if this one fails. */
-  createProduct(service: { id: string; href?: string; name?: string }, definition: ApiDefinition, partyId: string, lifecycleStatus: 'Active' | 'Launched' = 'Active', attachment: any[] = [], description?: string) {
-    return this.productSpecs.postProdSpec(buildApiProductSpec(service, definition, partyId, lifecycleStatus, attachment, description));
+  createProduct(service: { id: string; href?: string; name?: string }, definition: ApiDefinition, partyId: string, lifecycleStatus: 'Active' | 'Launched' = 'Active', attachment: any[] = [], description?: string, characteristics: any[] = []) {
+    return this.productSpecs.postProdSpec(buildApiProductSpec(service, definition, partyId, lifecycleStatus, attachment, description, characteristics));
   }
 
-  /** Writes the policy of the product again after the API changed, so it grants what the API has now, with the metadata of the API as
-   * characteristics (see `metadataToSpecCharacteristics`) and `others`, what the seller added to the product itself. Purchases already
-   * made keep the policy they were installed with. */
+  /** Writes the policy of the product again after the API changed, so it grants what the API has now, followed by `others`: the
+   * characteristics of the product, which only the product keeps. Purchases already made keep the policy they were installed with. */
   updateProductPolicy(productSpecId: string, serviceSpecId: string, definition: ApiDefinition, others: any[] = []) {
     return this.productSpecs.updateProdSpec({ productSpecCharacteristic: [...buildApiProductCharacteristics(serviceSpecId, definition), ...others] }, productSpecId);
   }

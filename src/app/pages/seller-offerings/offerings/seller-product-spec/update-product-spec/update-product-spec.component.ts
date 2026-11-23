@@ -31,6 +31,7 @@ import { extractComplianceLevelFromVcToken } from 'src/app/shared/compliance-cre
 import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
+import { CharacteristicRole, configurableOf, hasCharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
@@ -52,7 +53,7 @@ type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecific
 type ServiceSpecificationRef = components["schemas"]["ServiceSpecificationRef"];
 type ResourceSpecificationRef = components["schemas"]["ResourceSpecificationRef"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
-type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'dataspace' | 'resource' | 'service' | 'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
+type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'resource' | 'service' | 'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
 
 const DSP_CHARS: string[] = ['endpointUrl', 'upstreamAddress', 'targetSpecification', 'serviceConfiguration', 'credentialsConfig', 'authorizationPolicy', 'transferPath', 'transferType'];
 
@@ -178,6 +179,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   //CHARS INFO
   prodChars: ProductSpecificationCharacteristic[] = [];
   characteristicItems: CharacteristicItem[] = [];
+  /** The names of the characteristics the current step does not edit: a name is one for the whole product specification. */
+  otherCharacteristicNames: string[] = [];
+  /** The characteristics of the data space configuration, in their own table of the configuration options step, and the names the rest has. */
+  dataspaceItems: CharacteristicItem[] = [];
+  dataspaceOtherNames: string[] = [];
   finishChars: ProductSpecificationCharacteristic[] = [];
 
   //BUNDLE INFO:
@@ -735,7 +741,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   onStepChanged(event: StepChangedEvent): void {
     this.currentStepId = event.stepId as ProductSpecFormStep;
-    if (this.currentStepId === 'characteristics' || this.currentStepId === 'dataspace' || this.currentStepId === 'metadata') { this.characteristicItems = this.buildCharacteristicItems(); }
+    if (this.currentStepId === 'characteristics' || this.currentStepId === 'metadata') { this.characteristicItems = this.buildCharacteristicItems(); }
     if (this.currentStepId === 'relationships') { this.getProdSpecsRel(false); }
     if (this.currentStepId === 'compliance') { this.syncComplianceForm(); }
     if (event.isLastStep) { this.showFinish(); }
@@ -1136,44 +1142,55 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.dataSpaceCharacteristicTypes.includes(type);
   }
 
-  isDataspaceConfigurationStep(): boolean {
-    return this.currentStepId === 'dataspace';
-  }
-
   isDefaultCharacteristicsStep(): boolean {
     return this.currentStepId === 'characteristics';
   }
 
   getFilteredCharacteristicsForCurrentStep(): ProductSpecificationCharacteristic[] {
     const nonCompliance = this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:'));
-    // The metadata of a dataset or an API product: the characteristics that are not its mark or its policy
-    if (this.currentStepId === 'metadata') {
-      return nonCompliance.filter((char: any) => !isSoldKindCharacteristic(char));
-    }
-    if (this.isDataspaceConfigurationStep()) {
-      return nonCompliance.filter((char: any) => this.isDataSpaceCharacteristicType(char.valueType));
-    }
-    return nonCompliance.filter((char: any) => !this.isDataSpaceCharacteristicType(char.valueType));
+    // The mark and the policy of a dataset or an API product are not the seller's to edit in either list
+    const plain = nonCompliance.filter((char: any) => !this.isDataSpaceCharacteristicType(char.valueType) && !isSoldKindCharacteristic(char));
+    const role = this.currentCharacteristicRole;
+    return role ? plain.filter((char: any) => hasCharacteristicRole(char, role)) : plain;
   }
 
-  private buildCharacteristicItems(): CharacteristicItem[] {
-    return this.getFilteredCharacteristicsForCurrentStep().map(c => ({
+  /** Which list the current step edits: the metadata of the product, or the options its buyer configures. */
+  get currentCharacteristicRole(): CharacteristicRole | undefined {
+    return this.currentStepId === 'metadata' ? 'metadata' : this.currentStepId === 'characteristics' ? 'options' : undefined;
+  }
+
+  /** The characteristics of the data space configuration, which have their own table in the configuration options step. */
+  getDataspaceCharacteristics(): ProductSpecificationCharacteristic[] {
+    return this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:') && this.isDataSpaceCharacteristicType(char.valueType));
+  }
+
+  private toItems(characteristics: ProductSpecificationCharacteristic[], role?: CharacteristicRole): CharacteristicItem[] {
+    return characteristics.map(c => ({
       id: c.id,
       name: c.name ?? '',
       description: c.description ?? '',
-      configurable: c.configurable ?? false,
+      configurable: role ? configurableOf(role) : c.configurable ?? false,
       valueType: c.valueType as CharValueType,
       values: (c.productSpecCharacteristicValue ?? []) as CharacteristicValueSpecification[],
       schemaLocation: c['@schemaLocation'],
     }));
   }
 
-  onCharacteristicsChange(items: CharacteristicItem[]): void {
-    const previousEditable = this.getFilteredCharacteristicsForCurrentStep();
-    const untouched = this.prodChars.filter(c => !previousEditable.includes(c));
+  private buildCharacteristicItems(): CharacteristicItem[] {
+    const editable = this.getFilteredCharacteristicsForCurrentStep();
+    const dataspace = this.getDataspaceCharacteristics();
+    this.otherCharacteristicNames = this.prodChars.filter(c => !editable.includes(c)).map(c => c.name ?? '');
+    this.dataspaceItems = this.toItems(dataspace);
+    this.dataspaceOtherNames = this.prodChars.filter(c => !dataspace.includes(c)).map(c => c.name ?? '');
+    return this.toItems(editable, this.currentCharacteristicRole);
+  }
+
+  /** Replaces the characteristics `previous` with what the editor says they are now. */
+  private replaceCharacteristics(previous: ProductSpecificationCharacteristic[], items: CharacteristicItem[]): void {
+    const untouched = this.prodChars.filter(c => !previous.includes(c));
 
     // If a main characteristic was removed, also drop its "- enabled" companion, if any.
-    const removedEnabledCompanions = previousEditable
+    const removedEnabledCompanions = previous
       .filter(c => !c.name?.endsWith('- enabled') && !items.some(item => item.name === c.name))
       .map(c => c.name + ' - enabled');
 
@@ -1187,8 +1204,17 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       ...(item.schemaLocation ? { '@schemaLocation': item.schemaLocation } : {}),
     }));
 
-    this.characteristicItems = items;
     this.prodChars = [...untouched, ...updatedEditable].filter(c => !removedEnabledCompanions.includes(c.name ?? ''));
+  }
+
+  onCharacteristicsChange(items: CharacteristicItem[]): void {
+    this.replaceCharacteristics(this.getFilteredCharacteristicsForCurrentStep(), items);
+    this.characteristicItems = items;
+  }
+
+  onDataspaceCharacteristicsChange(items: CharacteristicItem[]): void {
+    this.replaceCharacteristics(this.getDataspaceCharacteristics(), items);
+    this.dataspaceItems = items;
   }
 
   /** For every selected SoftwareSpecification, fetches its softwareSupportPackage and checks

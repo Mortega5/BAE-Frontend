@@ -236,7 +236,7 @@ describe('CreateProductSpecComponent', () => {
     });
 
     it('should default to true on other steps', () => {
-      component.currentStepId = 'dataspace';
+      component.currentStepId = 'characteristics';
       expect(component.canAdvance).toBeTrue();
     });
   });
@@ -372,13 +372,6 @@ describe('CreateProductSpecComponent', () => {
     expect(component.isDataSpaceCharacteristicType(undefined)).toBeFalse();
   });
 
-  it('isDataspaceConfigurationStep should reflect currentStepId', () => {
-    component.currentStepId = 'dataspace';
-    expect(component.isDataspaceConfigurationStep()).toBeTrue();
-    component.currentStepId = 'general';
-    expect(component.isDataspaceConfigurationStep()).toBeFalse();
-  });
-
   it('getFilteredCharacteristicsForCurrentStep should split default and dataspace characteristics', () => {
     component.prodChars = [
       { id: '1', name: 'Latency', valueType: 'string' },
@@ -390,8 +383,55 @@ describe('CreateProductSpecComponent', () => {
     component.currentStepId = 'characteristics';
     expect(component.getFilteredCharacteristicsForCurrentStep().map(char => char.name)).toEqual(['Latency', 'DCP endpoint']);
 
-    component.currentStepId = 'dataspace';
-    expect(component.getFilteredCharacteristicsForCurrentStep().map(char => char.name)).toEqual(['Policy']);
+    expect(component.getDataspaceCharacteristics().map(char => char.name)).toEqual(['Policy']);
+  });
+
+  it('edits the data space configuration in its own table of the options step, without touching the options', () => {
+    component.prodChars = [
+      { id: 's', name: 'Seats', configurable: true, valueType: 'number', productSpecCharacteristicValue: [] } as any,
+      { id: 'p', name: 'Policy', configurable: false, valueType: 'authorizationPolicy', productSpecCharacteristicValue: [] } as any,
+    ];
+    component.onStepChanged({ stepId: 'characteristics' } as any);
+    expect(component.characteristicItems.map(i => i.name)).toEqual(['Seats']);
+    expect(component.dataspaceItems.map(i => i.name)).toEqual(['Policy']);
+    expect(component.dataspaceOtherNames).toEqual(['Seats']);
+
+    component.onDataspaceCharacteristicsChange([]);
+    expect(component.prodChars.map(c => c.name)).toEqual(['Seats']);
+    expect(component.dataspaceItems).toEqual([]);
+
+    component.onCharacteristicsChange([]);
+    expect(component.prodChars).toEqual([]);
+  });
+
+  it('edits the metadata and the configuration options in their own steps, one list underneath', () => {
+    component.prodChars = [
+      { id: 'm', name: 'License', configurable: false, valueType: 'string', productSpecCharacteristicValue: [] } as any,
+      { id: 'o', name: 'Seats', configurable: true, valueType: 'number', productSpecCharacteristicValue: [] } as any,
+      { id: 'u', name: 'Unsaid', valueType: 'string', productSpecCharacteristicValue: [] } as any,
+    ];
+
+    component.currentStepId = 'metadata';
+    expect(component.currentCharacteristicRole).toBe('metadata');
+    expect(component.getFilteredCharacteristicsForCurrentStep().map(c => c.name)).toEqual(['License']);
+
+    // a characteristic that says nothing about it is a configuration option
+    component.currentStepId = 'characteristics';
+    expect(component.currentCharacteristicRole).toBe('options');
+    expect(component.getFilteredCharacteristicsForCurrentStep().map(c => c.name)).toEqual(['Seats', 'Unsaid']);
+  });
+
+  it('keeps the other list when one of them is edited, and gives the names it has', () => {
+    component.prodChars = [
+      { id: 'm', name: 'License', configurable: false, valueType: 'string', productSpecCharacteristicValue: [] } as any,
+      { id: 'o', name: 'Seats', configurable: true, valueType: 'number', productSpecCharacteristicValue: [] } as any,
+    ];
+    component.onStepChanged({ stepId: 'metadata' } as any);
+    expect(component.characteristicItems.map(i => [i.name, i.configurable])).toEqual([['License', false]]);
+    expect(component.otherCharacteristicNames).toEqual(['Seats']);
+
+    component.onCharacteristicsChange([]);
+    expect(component.prodChars.map(c => c.name)).toEqual(['Seats']);
   });
 
   it('onCharacteristicsChange should map generic items emitted by app-characteristics-editor back into prodChars', () => {

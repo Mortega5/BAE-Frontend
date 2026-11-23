@@ -238,9 +238,12 @@
     </ng-template>
     }
 
-    @if (hasMetadataStep) {
-    <ng-template stepperStep="SPEC_STEPS._configuration_options" stepId="metadata">
-      <app-spec-metadata [metadata]="metadata" (metadataChange)="onMetadataChange($event)" />
+    @if (hasCharacteristicsStep) {
+    <ng-template stepperStep="SPEC_STEPS._metadata" stepId="metadata">
+      <app-spec-characteristics role="metadata" [characteristics]="characteristics" (characteristicsChange)="onCharacteristicsChange($event)" />
+    </ng-template>
+    <ng-template stepperStep="SPEC_STEPS._configuration_options" stepId="options">
+      <app-spec-characteristics role="options" [characteristics]="characteristics" (characteristicsChange)="onCharacteristicsChange($event)" />
     </ng-template>
     }
 
