@@ -11,7 +11,6 @@ import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
@@ -66,14 +65,6 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
         width: 'w-[220px]',
         getTemplate: () => this.categoriesCell,
         hideOnMobile: true,
-      },
-      {
-        header: 'OFFERINGS._status',
-        getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
-        type: 'status-badge',
-        width: 'w-[140px]',
-        sortKey: 'lifecycleStatus',
-        getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
       },
       {
         header: 'OFFERINGS._last_update',

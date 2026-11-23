@@ -8,7 +8,6 @@ import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { kindCategoryFilter, OFFER_KIND_API } from 'src/app/models/offer-kind.model';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
@@ -43,10 +42,6 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
       cellClass: (item: any) => this.hasLongWord(item.name) ? 'break-all' : 'break-words',
     },
     { header: 'API_ACCESS._version', getValue: (item: any) => item.version ?? '-', hideOnMobile: true, width: 'w-[120px]' },
-    {
-      header: 'OFFERINGS._status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), type: 'status-badge',
-      width: 'w-[140px]', sortKey: 'lifecycleStatus', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
-    },
     { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, sortKey: 'lastUpdate', getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
     {
       header: 'OFFERINGS._more_actions',
