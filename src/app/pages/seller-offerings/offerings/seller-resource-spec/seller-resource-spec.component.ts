@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -24,6 +24,7 @@ import { resourceSpecTypeLabel } from './resource-spec-type';
 })
 export class SellerResourceSpecComponent implements OnInit, OnDestroy {
 
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
   searchField = new FormControl();
@@ -80,6 +81,12 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy {
         sortKey: 'lastUpdate',
         getValue: (item: any) => item.lastUpdate,
         width: 'w-[200px]',
+      },
+      {
+        header: 'OFFERINGS._more_actions',
+        type: 'template',
+        width: 'w-[56px]',
+        getTemplate: () => this.rowMenu,
       },
     ];
 

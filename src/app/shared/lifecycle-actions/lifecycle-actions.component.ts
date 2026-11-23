@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPenToSquare, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
+import { placeFixedMenu } from '../dropdown-panel/fixed-menu-placement';
 import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
 
 /** The publish and delete actions of an item open in a dock, for the actions slot of its header: a Publish button and, behind an overflow
@@ -19,20 +20,30 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
   template: `
     @if (canPublish || canDelete || editPath) {
       <div class="flex items-center gap-1">
-        @if (canPublish) {
+        @if (canPublish && !compact) {
           <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishAction"
             [disabled]="busy" (click)="showPublishConfirm = true">
             {{ textKey + '._publish' | translate }}
           </app-button>
         }
 
-        @if (canDelete || editPath) {
+        @if (canDelete || editPath || (compact && canPublish)) {
           <div class="relative">
             <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="actionsMenu"
               [disabled]="busy" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
-              <app-dropdown-panel class="absolute right-0 top-full z-50 mt-2 w-44" role="menu">
+              <!-- In a table the menu is fixed to the window, since the table scrolls and would cut off an absolute one -->
+              <app-dropdown-panel class="z-[56] w-44" [class.absolute]="!compact" [class.right-0]="!compact" [class.top-full]="!compact"
+                [class.mt-2]="!compact" [class.fixed]="compact" [style.top.px]="compact ? menuTop : null"
+                [style.bottom.px]="compact ? menuBottom : null" [style.right.px]="compact ? menuRight : null" role="menu">
+              @if (compact && canPublish) {
+                <button type="button" role="menuitem" data-cy="publishMenuAction" [disabled]="busy" (click)="menuOpen = false; showPublishConfirm = true"
+                  class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content disabled:opacity-50">
+                  <fa-icon [icon]="faPublish" aria-hidden="true"></fa-icon>
+                  <span>{{ textKey + '._publish' | translate }}</span>
+                </button>
+              }
               @if (editPath) {
                 <a role="menuitem" data-cy="editAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
@@ -40,7 +51,7 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
                   <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
                 </a>
               }
-              @if (editPath && canDelete) {
+              @if ((editPath || (compact && canPublish)) && canDelete) {
                 <div role="separator" class="my-1 border-t border-line"></div>
               }
               @if (canDelete) {
@@ -68,7 +79,7 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
     }
   `,
 })
-export class LifecycleActionsComponent implements OnChanges {
+export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   /** The namespace of the texts (the one of the edit page of the item). */
   @Input({ required: true }) textKey = '';
   /** The item shown; the menu and the confirmations close when it changes. */
@@ -76,6 +87,8 @@ export class LifecycleActionsComponent implements OnChanges {
   /** The route of the edit page of the item: the menu gets an Edit entry that opens it in a new tab. */
   @Input() editPath?: string;
   @Input() canPublish = false;
+  /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the window. */
+  @Input() compact = false;
   @Input() canDelete = false;
   /** An action is under way. */
   @Input() busy = false;
@@ -95,6 +108,10 @@ export class LifecycleActionsComponent implements OnChanges {
   menuOpen = false;
   protected readonly faTrash = faTrash;
   protected readonly faEdit = faPenToSquare;
+  protected readonly faPublish = faRocketLaunch;
+  protected menuTop: number | null = null;
+  protected menuBottom: number | null = null;
+  protected menuRight = 0;
 
   constructor(private host: ElementRef<HTMLElement>) { }
 
@@ -107,8 +124,26 @@ export class LifecycleActionsComponent implements OnChanges {
   }
 
   toggleMenu(event: Event) {
-    event.stopPropagation();
+    // In a table the click has to reach the other menus, which close when it does
+    if (!this.compact) event.stopPropagation();
     this.menuOpen = !this.menuOpen;
+    if (this.menuOpen && this.compact) {
+      const place = placeFixedMenu(event.currentTarget as HTMLElement);
+      this.menuTop = place.top;
+      this.menuBottom = place.bottom;
+      this.menuRight = place.right;
+      document.addEventListener('scroll', this.closeOnScroll, true);
+    }
+  }
+
+  /** A fixed menu would stay behind when the table scrolls under it. */
+  private readonly closeOnScroll = (): void => {
+    this.menuOpen = false;
+    document.removeEventListener('scroll', this.closeOnScroll, true);
+  };
+
+  ngOnDestroy(): void {
+    document.removeEventListener('scroll', this.closeOnScroll, true);
   }
 
   askDelete() {

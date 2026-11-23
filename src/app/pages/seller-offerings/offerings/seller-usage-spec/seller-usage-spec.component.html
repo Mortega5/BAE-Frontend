@@ -16,4 +16,9 @@
   </app-lifecycle-tabs>
 </app-card>
 
+<!-- The cell of the column of actions of each row: the menu with what the dock offers, which does not open the dock -->
+<ng-template #rowMenu let-spec>
+  <app-usage-spec-actions [spec]="spec" [compact]="true" (changed)="onSpecChanged()"></app-usage-spec-actions>
+</ng-template>
+
 <app-usage-spec-dock [spec]="dock.selected" (closed)="dock.close()" (changed)="onSpecChanged()"></app-usage-spec-dock>

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -17,6 +17,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabsComponent } from 'src/app/shared/lifecycle-tabs/lifecycle-tabs.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { UsageSpecActionsComponent } from './spec-dock/usage-spec-actions.component';
 import { UsageSpecDockComponent } from './spec-dock/usage-spec-dock.component';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
@@ -25,13 +26,14 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
   selector: 'seller-usage-spec',
   standalone: true,
   imports: [TranslateModule, FontAwesomeModule, CommonModule,
-    ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecDockComponent
+    ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent
   ],
   templateUrl: './seller-usage-spec.component.html',
   styleUrl: './seller-usage-spec.component.css'
 })
 export class SellerUsageSpecComponent implements OnInit, OnDestroy {
 
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
   searchField = new FormControl();
@@ -60,6 +62,12 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
       width: 'w-[150px]',
       sortKey: 'lifecycleStatus',
       getStatus: (usage: any) => lifecycleStatusBadgeVariant(usage.lifecycleStatus ?? ''),
+    },
+    {
+      header: 'OFFERINGS._more_actions',
+      type: 'template',
+      width: 'w-[56px]',
+      getTemplate: () => this.rowMenu,
     },
   ];
 

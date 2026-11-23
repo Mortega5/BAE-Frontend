@@ -56,6 +56,8 @@ import { UpdateCatalogComponent } from './pages/seller-offerings/offerings/selle
 import { OfferPageComponent } from './pages/seller-offerings/offerings/seller-offer/offer-page/offer-page.component';
 import { SellerOfferComponent } from './pages/seller-offerings/offerings/seller-offer/seller-offer.component';
 import { ServiceSpecDockComponent } from './pages/seller-offerings/offerings/seller-service-spec/spec-dock/service-spec-dock.component';
+import { ResourceSpecActionsComponent } from './pages/seller-offerings/offerings/seller-resource-spec/spec-dock/resource-spec-actions.component';
+import { ServiceSpecActionsComponent } from './pages/seller-offerings/offerings/seller-service-spec/spec-dock/service-spec-actions.component';
 import { ResourceSpecDockComponent } from './pages/seller-offerings/offerings/seller-resource-spec/spec-dock/resource-spec-dock.component';
 import { ProductSpecDockComponent } from './pages/seller-offerings/offerings/seller-product-spec/spec-dock/product-spec-dock.component';
 import { OfferDockComponent } from './pages/seller-offerings/offerings/seller-offer/offer-dock/offer-dock.component';
@@ -285,6 +287,8 @@ registerLocaleData(localeEs);
     ProductSpecActionsComponent,
     OfferDockComponent,
     ProductSpecDockComponent,
+    ResourceSpecActionsComponent,
+    ServiceSpecActionsComponent,
     ResourceSpecDockComponent,
     ServiceSpecDockComponent,
     ContentCardComponent,

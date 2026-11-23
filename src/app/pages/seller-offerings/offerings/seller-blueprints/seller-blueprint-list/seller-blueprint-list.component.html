@@ -18,4 +18,9 @@
   </app-lifecycle-tabs>
 </app-card>
 
+<!-- The cell of the column of actions of each row: the menu with what the dock offers, which does not open the dock -->
+<ng-template #rowMenu let-offer>
+  <app-offer-actions [offer]="offer" [compact]="true" (changed)="onOfferChanged()"></app-offer-actions>
+</ng-template>
+
 <app-offer-dock [offer]="dock.selected" [partyId]="partyId" (closed)="dock.close()" (changed)="onOfferChanged()"></app-offer-dock>

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -25,6 +25,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
   styleUrl: './seller-api-list.component.css',
 })
 export class SellerApiListComponent implements OnInit, OnDestroy {
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
   partyId: any;
   private destroy$ = new Subject<void>();
@@ -47,6 +48,12 @@ export class SellerApiListComponent implements OnInit, OnDestroy {
       width: 'w-[140px]', sortKey: 'lifecycleStatus', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
     },
     { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, sortKey: 'lastUpdate', getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
+    {
+      header: 'OFFERINGS._more_actions',
+      type: 'template',
+      width: 'w-[56px]',
+      getTemplate: () => this.rowMenu,
+    },
   ];
 
   constructor(
