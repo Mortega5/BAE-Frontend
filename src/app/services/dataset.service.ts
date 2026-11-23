@@ -24,12 +24,13 @@ export const DATASET_SOURCE_FIELD: FormField = {
   options: DATASET_SOURCE_OPTIONS,
 };
 
-/** The same choice with a last card to reuse a dataset the seller already has, for the forms that sell one. A file is only offered
+/** The same choice with a last card to reuse a dataset the seller already has, for the forms that sell one (`existingHint` says what reusing
+ * it does there). A file is only offered
  * when the marketplace has a file service; the choice is read when used, which is after /config has loaded. */
-export function datasetSourceFieldWithExisting(filesEnabled: boolean): FormField {
+export function datasetSourceFieldWithExisting(filesEnabled: boolean, existingHint = 'DATASETS._source_existing_hint'): FormField {
   const options: OptionCardOption[] = [
     ...DATASET_SOURCE_OPTIONS.filter(option => filesEnabled || option.value === 'url'),
-    { value: 'existing', icon: 'database', label: 'DATASETS._source_existing', badge: 'DATASETS._source_existing_badge', description: 'DATASETS._source_existing_hint' },
+    { value: 'existing', icon: 'database', label: 'DATASETS._source_existing', badge: 'DATASETS._source_existing_badge', description: existingHint },
   ];
   // All the cards in one row
   return { ...DATASET_SOURCE_FIELD, defaultValue: filesEnabled ? 'file' : 'url', options, columns: options.length as 2 | 3 } as FormField;

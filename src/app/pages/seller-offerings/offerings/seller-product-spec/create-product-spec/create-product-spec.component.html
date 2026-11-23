@@ -11,6 +11,10 @@
   <h1 class="text-3xl font-extrabold text-content mb-6">{{ specTitleKey | translate }}</h1>
   }
 
+  @if (uploadProgress !== null) {
+  <app-dataset-upload-progress class="block mb-4" [progress]="uploadProgress" />
+  }
+
   <app-stepper [canAdvance]="canAdvance" [submitLabel]="specTitleKey" [submitDisabled]="loading"
     (stepChanged)="onStepChanged($event)" (submitted)="onSubmitProduct()">
 
@@ -151,33 +155,43 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._datasets_desc' | translate }}</p>
         </div>
-        <div class="w-full">
-          <div data-cy="datasetsPublicHint" role="note" class="p-4 mb-3 text-sm rounded-lg border"
-            [ngClass]="publicDatasetSkipped ? 'text-warning bg-warning-soft border-warning-border' : 'text-primary-100 dark:text-primary-50 bg-info-soft border-info-border'">
+        <app-dynamic-form class="block" [fields]="datasetSourceFields" [formGroup]="datasetSourceForm" />
+        @if (existingSource) {
+        <div @reveal class="w-full">
+          <div data-cy="datasetsPublicHint" role="note" class="p-4 mb-3 text-sm rounded-lg border text-primary-100 dark:text-primary-50 bg-info-soft border-info-border">
             {{ 'DATASETS._public_not_offered' | translate }}
           </div>
-          <div class="flex justify-end mb-2">
-            <app-button data-cy="uploadDatasetFromProduct" type="button" size="sm" prefixIcon="plus"
-              (click)="showUploadDatasetModal = true">
-              {{ 'DATASETS._upload_new' | translate }}
-            </app-button>
-          </div>
-          <app-paginated-table #datasetsTable data-cy="tableDatasets" [columns]="datasetColumns"
+          <app-paginated-table data-cy="tableDatasets" [columns]="datasetColumns"
             [fetchPage]="fetchDatasets" [selectable]="true" [selected]="selectedDataset"
-            (selectedChange)="onDatasetChange($event)" emptyMessage="DATASETS._empty">
+            (selectedChange)="onDatasetChange($event)" emptyMessage="DATASETS._empty_reuse_dataset">
           </app-paginated-table>
           @if (!selectedDataset) {
           <p data-cy="datasetRequired" class="text-sm text-content-muted mt-2">{{ 'DATASETS._dataset_required' | translate }}</p>
           }
-          @if (customDatasetSelected) {
-          <div @reveal class="mt-5">
-            <app-dynamic-form [fields]="policyFields" [formGroup]="policyForm" />
-            @if (policyError || policyServerError) {
-            <p data-cy="datasetPolicyError" class="text-sm text-danger mt-1">{{ policyError ? (policyError | translate) : policyServerError }}</p>
-            }
-          </div>
+        </div>
+        } @else {
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <app-dynamic-form class="block" [fields]="datasetFields" [formGroup]="datasetForm" />
+          @if (urlSource) {
+          <app-dynamic-form @reveal class="block" [fields]="datasetUrlFormatFields" [formGroup]="datasetUrlForm" />
+          } @else {
+          <app-dataset-file-format class="block" [form]="datasetFileForm" />
           }
         </div>
+        @if (urlSource) {
+        <app-dynamic-form @reveal class="block" [fields]="datasetUrlFields" [formGroup]="datasetUrlForm" />
+        } @else {
+        <app-dynamic-form @reveal class="block" [fields]="datasetFileFields" [formGroup]="datasetFileForm" />
+        }
+        }
+        @if (customDatasetSelected) {
+        <div @reveal>
+          <app-dynamic-form [fields]="policyFields" [formGroup]="policyForm" />
+          @if (policyError || policyServerError) {
+          <p data-cy="datasetPolicyError" class="text-sm text-danger mt-1">{{ policyError ? (policyError | translate) : policyServerError }}</p>
+          }
+        </div>
+        }
       </div>
     </ng-template>
     }
@@ -189,7 +203,9 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_desc' | translate }}</p>
         </div>
-        <div class="w-full">
+        <app-dynamic-form class="block" [fields]="apiSourceFields" [formGroup]="apiSourceForm" />
+        @if (apiExisting) {
+        <div @reveal class="w-full">
           <app-paginated-table data-cy="tableApis" [columns]="apiColumns" [fetchPage]="fetchApis" [selectable]="true"
             [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
           </app-paginated-table>
@@ -197,6 +213,12 @@
           <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' | translate }}</p>
           }
         </div>
+        } @else {
+        <div @reveal>
+          <app-api-definition-fields [form]="apiForm" [operations]="apiOperations"
+            (operationsChange)="onApiOperationsChange($event)" />
+        </div>
+        }
       </div>
     </ng-template>
     }
@@ -579,18 +601,6 @@
   @if (showCreateServiceSpecModal) {
   <app-service-spec-form [embedded]="true" (created)="onServiceSpecCreated($event)"
     (cancelled)="closeCreateServiceSpecModal()" />
-  }
-</app-modal>
-
-<app-modal data-cy="uploadDatasetModal" [visible]="showUploadDatasetModal" width="max-w-3xl"
-  (closed)="showUploadDatasetModal = false">
-  <div appCardHeader class="flex items-center justify-between">
-    <h3 class="text-xl font-bold text-content">{{ 'DATASETS._upload_new' | translate }}</h3>
-    <app-button type="button" (click)="showUploadDatasetModal = false" variant="ghost" size="sm" prefixIcon="xmark" />
-  </div>
-
-  @if (showUploadDatasetModal) {
-  <app-dataset-upload-form (created)="onDatasetCreated($event)" (cancelled)="showUploadDatasetModal = false" />
   }
 </app-modal>
 

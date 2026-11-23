@@ -56,6 +56,65 @@ describe('OfferComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('API offer that reuses the product of an API', () => {
+    const product = { id: 'urn:ngsi-ld:product-specification:9', name: 'Weather API product spec', version: '1.0', lifecycleStatus: 'Launched' } as any;
+
+    beforeEach(() => {
+      component.apiOffer = true;
+      component.partyId = 'org-1';
+    });
+
+    it('makes a new API unless the seller picks a product, and needs the one picked to go on', () => {
+      expect(component.apiExisting).toBeFalse();
+
+      component.apiSourceForm.patchValue({ source: 'existing' });
+      expect(component.apiExisting).toBeTrue();
+      expect(component.apiValid).toBeFalse();
+      component.onExistingApiProdSpecChange(product);
+      expect(component.apiValid).toBeTrue();
+    });
+
+    it('does not have the choice when the offer is not for a new API', () => {
+      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiOffer = false;
+      expect(component.apiExisting).toBeFalse();
+    });
+
+    it('has no metadata or configuration options steps, nor image, because no product is made', () => {
+      expect(component.hasCharacteristicsStep).toBeTrue();
+      component.apiSourceForm.patchValue({ source: 'existing' });
+      expect(component.hasCharacteristicsStep).toBeFalse();
+      expect(component.reusesProduct).toBeTrue();
+    });
+
+    it('makes neither an API nor a product: the offer is for the product picked', async () => {
+      const apiAccess = (component as any).apiAccess;
+      const createApi = spyOn(apiAccess, 'create');
+      const createProduct = spyOn(apiAccess, 'createProduct');
+      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.onExistingApiProdSpecChange(product);
+
+      const made = await (component as any).createApiProduct('Active');
+
+      expect(made).toBeTrue();
+      expect(createApi).not.toHaveBeenCalled();
+      expect(createProduct).not.toHaveBeenCalled();
+      expect(component.productOfferForm.get('prodSpec')?.value).toEqual(jasmine.objectContaining({ id: product.id, href: product.id }));
+    });
+
+    it('offers only the launched products of the seller that sell an API', async () => {
+      const prodSpecService = (component as any).prodSpecService;
+      const apiProduct = { id: 'a', name: 'API product', lifecycleStatus: 'Launched', productSpecCharacteristic: [{ name: 'apiAccess', valueType: 'api', productSpecCharacteristicValue: [{ value: 'urn:s' }] }] };
+      const plain = { id: 'b', name: 'Plain product', lifecycleStatus: 'Launched', productSpecCharacteristic: [] };
+      spyOn(prodSpecService, 'getProdSpecByUserPaged').and.returnValue(Promise.resolve({ items: [apiProduct, plain], total: 2 }));
+
+      const page = await component.fetchExistingApiProdSpecs({ offset: 0, limit: 10 } as any);
+
+      expect(page.items.map((item: any) => item.id)).toEqual(['a']);
+      expect(page.total).toBe(1);
+    });
+  });
+
   describe('characteristics of the product of a kind', () => {
     it('edits the characteristics of the product apart from the mark, the policy and the certificates', () => {
       const seats = { id: 's', name: 'Seats', configurable: true, valueType: 'number' };

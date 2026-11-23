@@ -1,5 +1,5 @@
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { FormField } from 'src/app/models/formFields/form-field.model';
+import { FormField, OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { apiUrlError } from './api-validation';
 
 /** Turns one of the pure checks into a form validator whose error key is the check's own. */
@@ -23,4 +23,16 @@ export const API_CONNECTION_FIELDS: FormField[] = [
 /** The controls of `API_CONNECTION_FIELDS`, with their validators. */
 export function apiConnectionForm(): FormGroup {
   return new FormGroup({ url: new FormControl('', [Validators.required, validatorOf(apiUrlError)]) });
+}
+
+/** How the API a product sells is had: a new one, made with the product, or one the seller already has. `existingHint` says what reusing it
+ * does where the field is used: a product specification points at the API, an offer sells a product of one. */
+export type ApiSource = 'new' | 'existing';
+
+export function apiSourceField(existingHint = 'API_ACCESS._source_existing_hint'): FormField {
+  const options: OptionCardOption[] = [
+    { value: 'new', icon: 'server', label: 'API_ACCESS._source_new', badge: 'API_ACCESS._source_new_badge', description: 'API_ACCESS._source_new_hint' },
+    { value: 'existing', icon: 'database', label: 'API_ACCESS._source_existing', badge: 'API_ACCESS._source_existing_badge', description: existingHint },
+  ];
+  return { type: 'optionCards', name: 'source', label: 'API_ACCESS._source', required: true, defaultValue: 'new', dataCy: 'apiSource', options, columns: 2 } as FormField;
 }

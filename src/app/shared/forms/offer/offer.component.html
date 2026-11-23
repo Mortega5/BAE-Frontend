@@ -61,13 +61,13 @@
         <app-general-info-form [data]="offer" [formType]="formType" [form]="productOfferForm.controls['generalInfo']"
           [catalogSelectionRequired]="catalogSelectionRequired()" [availableCatalogs]="availableCatalogs"
           (catalogCreated)="onCatalogCreated($event)" />
-        @if ((dataset || apiOffer || blueprintOffer || datasetProduct || apiProduct) && !existingSource) {
+        @if ((dataset || apiOffer || blueprintOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
           <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
             data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" />
         </div>
-        @if ((dataset || apiOffer || datasetProduct || apiProduct) && !existingSource) {
+        @if ((dataset || apiOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div class="w-full border border-line rounded-lg bg-surface">
           <h3>
             <button type="button" (click)="advancedConfigOpen = !advancedConfigOpen" data-cy="offerAdvancedConfig"
@@ -156,8 +156,23 @@
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'API_ACCESS._step_desc' | translate }}</p>
         </div>
-        <app-api-definition-fields [form]="apiForm" [operations]="apiOperations"
-          (operationsChange)="onApiOperationsChange($event)" />
+        @if (apiOffer) {
+        <app-dynamic-form class="block" [fields]="apiSourceFields" [formGroup]="apiSourceForm" />
+        }
+        @if (apiExisting) {
+        <div @reveal>
+          <app-paginated-table data-cy="tableExistingApiProdSpecs" [columns]="existingApiProdSpecColumns" [fetchPage]="fetchExistingApiProdSpecs"
+            [selectable]="true" [selected]="selectedExistingApiProdSpec" (selectedChange)="onExistingApiProdSpecChange($event)"
+            emptyMessage="API_ACCESS._empty_reuse">
+          </app-paginated-table>
+          <p data-cy="existingApiProdSpecHint" class="text-sm text-content-muted mt-2">{{ (selectedExistingApiProdSpec ? 'API_ACCESS._reuse_policy_hint' : 'API_ACCESS._reuse_required') | translate }}</p>
+        </div>
+        } @else {
+        <div @reveal>
+          <app-api-definition-fields [form]="apiForm" [operations]="apiOperations"
+            (operationsChange)="onApiOperationsChange($event)" />
+        </div>
+        }
       </div>
     </ng-template>
     } @else if (blueprintOffer) {

@@ -3524,6 +3524,17 @@
     "_step_desc": "The components the blueprint deploys, in which order, and with which values."
   },
   "API_ACCESS": {
+    "_source_existing_hint_product": "Sell the product of an API you already have, with the access policy it was made with.",
+    "_empty_reuse": "You have no API products to reuse yet.",
+    "_reuse_required": "Select the product of the API this offer sells.",
+    "_reuse_policy_hint": "The offer uses the product as it is, with the access policy it already has.",
+    "_source": "API provision method",
+    "_source_new": "Create an API",
+    "_source_new_badge": "New",
+    "_source_new_hint": "Give the endpoint and the operations of a new API.",
+    "_source_existing": "Reuse an API",
+    "_source_existing_badge": "Already yours",
+    "_source_existing_hint": "Pick an API you already have; no new API is made.",
     "_section": "APIs",
     "_list_title": "APIs",
     "_list_subtitle": "The APIs you sell access to. Each one is an offer whose product gives access to an API served from your address.",
@@ -3599,6 +3610,8 @@
     "_configuration": "Configuration"
   },
   "DATASETS": {
+    "_empty_reuse_dataset": "You have no datasets to reuse yet.",
+    "_source_existing_hint_dataset": "Pick a dataset you already have; no new dataset is made.",
     "_section": "Datasets",
     "_section_label": "PRODUCTS",
     "_list_title": "Datasets",

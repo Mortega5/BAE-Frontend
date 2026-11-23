@@ -6,7 +6,7 @@ import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characte
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
 import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
-import { apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
+import { apiSourceField, apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
 import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
@@ -126,6 +126,35 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   //API MODE: where the API is served from and which operations it has. Its name and the one of its product come from the offer's.
   readonly apiForm: FormGroup = apiConnectionForm();
+  /** A new API, made with the product, or the product of one the seller already has: the last card. Only an offer being made has the choice. */
+  readonly apiSourceFields: FormField[] = [apiSourceField('API_ACCESS._source_existing_hint_product')];
+  readonly apiSourceForm: FormGroup = buildFormGroup(this.apiSourceFields);
+  /** The product of an API the offer reuses, when the seller chose one of their own instead of making an API and a product.
+   * It comes with its access policy, which a product cannot change once made. */
+  selectedExistingApiProdSpec: any = null;
+  readonly existingApiProdSpecColumns: TableColumn[] = [
+    { header: 'CREATE_PROD_SPEC._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name', cellClass: (item: any) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
+    { header: 'API_ACCESS._version', getValue: (item: any) => item.version ?? '-', width: 'w-[120px]', hideOnMobile: true },
+  ];
+  /** The launched products of the seller that sell an API. They cannot be asked for apart, so all of the seller's are loaded and the
+   * APIs are kept and paged here. */
+  fetchExistingApiProdSpecs = async (params: PageRequest): Promise<PageResult<any>> => {
+    const specs = await fetchAllPages(page => this.prodSpecService.getProdSpecByUserPaged(page, undefined, ['Launched'], this.partyId, undefined));
+    const sold = specs.filter(spec => productSpecKind(spec) === OFFER_KIND_API);
+    return { items: sold.slice(params.offset, params.offset + params.limit), total: sold.length };
+  };
+  onExistingApiProdSpecChange(prodSpec: any): void {
+    this.selectedExistingApiProdSpec = prodSpec;
+  }
+  /** The offer is for a product the seller already has, of a dataset or of an API: nothing is made for it. */
+  get reusesProduct(): boolean {
+    return this.existingSource || this.apiExisting;
+  }
+
+  /** The offer sells the product of an API the seller already has, instead of one made with it. */
+  get apiExisting(): boolean {
+    return this.apiOffer && this.apiSourceForm.value.source === 'existing';
+  }
   apiOperations: ApiOperation[] = [];
   /** The product of the offer sells an API, so the product step is replaced by the API's definition (update). */
   apiProduct = false;
@@ -152,7 +181,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return characteristicsChanged(this.characteristics, this.loadedCharacteristics);
   }
   get hasCharacteristicsStep(): boolean {
-    return this.apiOffer || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource);
+    return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource);
   }
   onCharacteristicsChange(characteristics: any[]): void {
     this.characteristics = characteristics;
@@ -274,6 +303,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get apiValid(): boolean {
+    if (this.apiExisting) return !!this.selectedExistingApiProdSpec;
     return this.apiForm.valid && this.apiOperations.length > 0 && !hasErrors(operationErrors(this.apiOperations));
   }
 
@@ -1634,6 +1664,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * and carries its access policy, and then the offer. Each is kept once made, so saving again after a later one fails
    * does not duplicate the earlier ones. Resolves false, after telling the seller, when one of the first two fails. */
   private async createApiProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
+    if (this.apiExisting) {
+      // Nothing is made: the offer is for the product the seller picked, which already has its policy
+      this.createdSpec = this.selectedExistingApiProdSpec;
+      this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
+      return true;
+    }
     const general = this.productOfferForm.value.generalInfo;
     const name = (general.name ?? '').trim();
     const definition: ApiDefinition = {

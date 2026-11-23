@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { HttpResponse } from '@angular/common/http';
 import { DatasetService } from 'src/app/services/dataset.service';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -64,7 +65,7 @@ describe('CreateProductSpecComponent', () => {
         { provide: ServiceSpecServiceService, useValue: servSpecServiceSpy },
         { provide: ResourceSpecServiceService, useValue: resSpecServiceSpy },
         { provide: PaginationService, useValue: paginationServiceSpy },
-        { provide: DatasetService, useValue: jasmine.createSpyObj<DatasetService>('DatasetService', ['listAll']) }
+        { provide: DatasetService, useValue: jasmine.createSpyObj<DatasetService>('DatasetService', ['listAll', 'create']) }
       ]
     })
       .overrideComponent(CreateProductSpecComponent, {
@@ -595,6 +596,7 @@ describe('CreateProductSpecComponent', () => {
       component.ngOnInit();
       component.partyId = 'org-1';
       component.generalForm.patchValue({ name: 'Madrid data', version: '1.0', baseTemplate: 'dataset' });
+      component.datasetSourceForm.patchValue({ source: 'existing' });
       component.onDatasetChange(datasets[0]);
       prodSpecServiceSpy.postProdSpec.and.returnValue(of({ id: 'prod-1' } as any));
       component.embedded = true;
@@ -728,15 +730,77 @@ describe('CreateProductSpecComponent', () => {
       expect(page.items.map(d => d.id)).toEqual([datasets[0].id, datasets[1].id]);
     });
 
-    it('selects a freshly uploaded dataset, except a public one', () => {
-      component.showUploadDatasetModal = true;
-      component.onDatasetCreated(datasets[1]);
-      expect(component.showUploadDatasetModal).toBeFalse();
-      expect(component.selectedDataset).toBe(datasets[1]);
+    describe('a new dataset', () => {
+      let datasetService: jasmine.SpyObj<DatasetService>;
+      const created = { id: 'urn:ngsi-ld:service-specification:9', name: 'Madrid data dataset', visibility: 'private', url: 'https://dsp.example.org/data' } as any;
 
-      component.onDatasetCreated(datasets[2]);
-      expect(component.selectedDataset).toBe(datasets[1]);
-      expect(component.publicDatasetSkipped).toBeTrue();
+      beforeEach(() => {
+        datasetService = TestBed.inject(DatasetService) as jasmine.SpyObj<DatasetService>;
+        datasetService.create.and.returnValue(of(new HttpResponse({ body: created, status: 201 })));
+        component.onDatasetChange(null);
+        component.datasetSourceForm.patchValue({ source: 'url' });
+        component.datasetUrlForm.patchValue({ url: 'https://dsp.example.org/data', format: 'text/csv' });
+        component.datasetForm.patchValue({ visibility: 'private' });
+      });
+
+      it('offers a file, an endpoint or one the seller has, and needs what each asks for to leave the step', () => {
+        const source = component.datasetSourceFields[0] as any;
+        expect(source.options.map((o: any) => o.value)).toContain('existing');
+        expect(source.options.map((o: any) => o.value)).toContain('url');
+
+        component.currentStepId = 'datasets';
+        expect(component.canAdvance).toBeTrue();
+        component.datasetUrlForm.patchValue({ url: '' });
+        expect(component.canAdvance).toBeFalse();
+
+        component.datasetSourceForm.patchValue({ source: 'existing' });
+        expect(component.canAdvance).toBeFalse();
+        component.onDatasetChange(datasets[0]);
+        expect(component.canAdvance).toBeTrue();
+      });
+
+      it('is made first, named after the product, and the product sells it', async () => {
+        component.showFinish();
+        component.publish();
+        await flush();
+
+        const [data] = datasetService.create.calls.mostRecent().args;
+        expect(data).toEqual({ name: 'Madrid data dataset', visibility: 'private', url: 'https://dsp.example.org/data', format: 'text/csv' });
+        const body = prodSpecServiceSpy.postProdSpec.calls.mostRecent().args[0] as any;
+        expect(body.serviceSpecification.map((r: any) => r.id)).toEqual([created.id]);
+        expect(body.productSpecCharacteristic.map((c: any) => c.name)).toContain('authorizationPolicy');
+      });
+
+      it('is not made twice when saving the product again after it failed', async () => {
+        prodSpecServiceSpy.postProdSpec.and.returnValue(throwError(() => ({ error: { error: 'nope' } })));
+        component.showFinish();
+        component.publish();
+        await flush();
+        component.publish();
+        await flush();
+
+        expect(datasetService.create).toHaveBeenCalledTimes(1);
+        expect(prodSpecServiceSpy.postProdSpec).toHaveBeenCalledTimes(2);
+      });
+
+      it('does not make the product when the dataset fails', async () => {
+        datasetService.create.and.returnValue(throwError(() => ({ status: 500 })));
+        component.showFinish();
+        component.publish();
+        await flush();
+
+        expect(prodSpecServiceSpy.postProdSpec).not.toHaveBeenCalled();
+        expect(notificationSpy.showError).toHaveBeenCalled();
+        expect(component.loading).toBeFalse();
+      });
+
+      it('asks for the policy of a custom one', () => {
+        component.datasetForm.patchValue({ visibility: 'custom' });
+        expect(component.customDatasetSelected).toBeTrue();
+        component.policyForm.patchValue({ policy: '{' });
+        component.currentStepId = 'datasets';
+        expect(component.canAdvance).toBeFalse();
+      });
     });
 
     it('shows the proxy message next to the policy editor on a 422', async () => {
@@ -794,6 +858,7 @@ describe('CreateProductSpecComponent', () => {
 
     it('needs an API to go past its step', () => {
       component.generalForm.patchValue({ baseTemplate: 'api' });
+      component.apiSourceForm.patchValue({ source: 'existing' });
       component.currentStepId = 'apis' as any;
       expect(component.canAdvance).toBeFalse();
       component.onApiChange(api);
@@ -802,6 +867,7 @@ describe('CreateProductSpecComponent', () => {
 
     it('builds a product spec with the one API, its metadata, its mark and the policy of its operations', () => {
       component.generalForm.patchValue({ name: 'Weather data', version: '1.0', baseTemplate: 'api' });
+      component.apiSourceForm.patchValue({ source: 'existing' });
       component.prodChars = [{ name: 'license' } as any];
       component.onApiChange(api);
       component.showFinish();
@@ -812,6 +878,45 @@ describe('CreateProductSpecComponent', () => {
       expect(spec.serviceSpecification).toEqual([{ id: api.id, href: api.id, name: 'Weather' }]);
       const names = spec.productSpecCharacteristic.map((c: any) => c.name);
       expect(names).toEqual(['license', 'apiAccess', 'authorizationPolicy']);
+    });
+
+    describe('a new API', () => {
+      const created = { ...api, id: 'urn:ngsi-ld:service-specification:77', name: 'Weather data API' };
+      let createSpy: jasmine.Spy;
+
+      beforeEach(() => {
+        component.embedded = true;
+        component.generalForm.patchValue({ name: 'Weather data', version: '2.0', baseTemplate: 'api' });
+        createSpy = spyOn((component as any).apiService, 'create').and.returnValue(of(created));
+        prodSpecServiceSpy.postProdSpec.and.returnValue(of({ id: 'prod-1' } as any));
+        component.apiForm.patchValue({ url: 'https://api.example.org/v1' });
+        component.onApiOperationsChange([{ id: 'list', action: 'read', path: '/items' } as any]);
+      });
+
+      it('is a new API by default, and needs its endpoint and an operation to go past its step', () => {
+        expect(component.apiExisting).toBeFalse();
+        component.currentStepId = 'apis' as any;
+        expect(component.canAdvance).toBeTrue();
+        component.apiForm.patchValue({ url: '' });
+        expect(component.canAdvance).toBeFalse();
+        component.apiForm.patchValue({ url: 'https://api.example.org/v1' });
+        component.onApiOperationsChange([]);
+        expect(component.canAdvance).toBeFalse();
+      });
+
+      it('is made first, named after the product, and the product sells it with the policy of its operations', async () => {
+        component.showFinish();
+        component.saveDraft();
+        await new Promise(resolve => setTimeout(resolve));
+
+        const [definition, , status] = createSpy.calls.mostRecent().args;
+        expect(definition.name).toBe('Weather data API');
+        expect(definition.url).toBe('https://api.example.org/v1');
+        expect(status).toBe('Active');
+        const body = prodSpecServiceSpy.postProdSpec.calls.mostRecent().args[0] as any;
+        expect(body.serviceSpecification).toEqual([{ id: created.id, href: created.id, name: 'Weather data API' }]);
+        expect(body.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['apiAccess', 'authorizationPolicy']);
+      });
     });
   });
 });
