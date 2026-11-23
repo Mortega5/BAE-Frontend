@@ -141,7 +141,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       <div><dt class="text-content-muted">{{ 'DATASETS._checksum' | translate }}</dt><dd class="text-content break-all">{{ dataset?.checksum || '-' }}</dd></div>
       }
     </dl>
-    <p class="text-sm text-content-muted">{{ ('DATASETS._visibility_' + visibility + '_hint') | translate }} {{ 'DATASETS._visibility_fixed_hint' | translate }}</p>
+    <p class="text-sm text-content-muted">{{ 'DATASETS._visibility_fixed_hint' | translate }}</p>
     @if (dataset?.incomplete) {
     <p class="text-sm text-content-muted">{{ 'DATASETS._incomplete_hint' | translate }}</p>
     }
