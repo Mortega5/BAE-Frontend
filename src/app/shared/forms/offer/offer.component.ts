@@ -21,9 +21,10 @@ import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
-import { Dataset, DATASET_FORMAT_FIELD, datasetSourceFieldWithExisting, DatasetSource, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
-import { DATASET_SOLD_VISIBILITY_FIELD } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-visibility';
-import { DATASET_FILE_FIELD, DatasetFileFormatComponent, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
+import { Dataset, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
+import { DatasetSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.component';
+import { DatasetSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.model';
+import { DATASET_REPLACE_FIELDS, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
@@ -31,7 +32,7 @@ import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind } fro
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
-import { buildDatasetProductCharacteristics, checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
+import { buildDatasetProductCharacteristics } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
@@ -98,7 +99,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DynamicFormComponent,
     DatasetUploadProgressComponent,
     DatasetFilePanelComponent,
-    DatasetFileFormatComponent,
+    DatasetSourceComponent,
     SpecCharacteristicsComponent,
     AttachmentUploadComponent,
     ProductDetailsFormComponent,
@@ -364,15 +365,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
-  //DATASET MODE: what the seller says about the dataset. Its name and the one of its product come from the offer's, with a suffix.
-  readonly datasetFields: FormField[] = [
-    DATASET_SOLD_VISIBILITY_FIELD,
-  ];
-  readonly datasetForm: FormGroup = buildFormGroup(this.datasetFields);
-  /** What the dataset is made from, or the dataset of the seller the product reuses: the last card. A file is only offered when
-   * the marketplace has a file service. */
-  readonly datasetSourceFields: FormField[] = [datasetSourceFieldWithExisting(this.filesEnabled)];
-  readonly datasetSourceForm: FormGroup = buildFormGroup(this.datasetSourceFields);
+  //DATASET MODE: how the dataset is had and what a new one is made from. Its name and the one of its product come from the offer's, with a suffix.
+  readonly datasetSource = new DatasetSourceModel('DATASETS._source_existing_hint');
   /** The product of a dataset the offer reuses, when the seller chose one of their own instead of making a dataset and a product.
    * It comes with its access policy, which a product cannot change once made. */
   selectedExistingProdSpec: any = null;
@@ -405,19 +399,6 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   onExistingProdSpecChange(prodSpec: any): void {
     this.selectedExistingProdSpec = prodSpec;
   }
-  readonly datasetFileFields: FormField[] = [DATASET_FILE_FIELD];
-  readonly datasetFileForm: FormGroup = buildFormGroup(this.datasetFileFields);
-  /** The address and its format are two fields of one form: the format is shown beside the visibility, the address under them. */
-  readonly datasetUrlFields: FormField[] = [DATASET_URL_FIELD];
-  readonly datasetUrlFormatFields: FormField[] = [DATASET_FORMAT_FIELD];
-  readonly datasetUrlForm: FormGroup = buildFormGroup([...this.datasetUrlFields, ...this.datasetUrlFormatFields]);
-  /** The seller's access policy for a custom dataset */
-  readonly policyForm = new FormGroup({ policy: new FormControl(DATASET_POLICY_TEMPLATE) });
-  readonly policyFields: FormField[] = [{
-    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', hint: 'DATASETS._policy_hint', rows: 12, dataCy: 'datasetPolicy',
-  }];
-  /** The proxy's message when it refuses the policy (422), shown next to the editor */
-  policyServerError = '';
   /** What the offer sells when it is a dataset, an API or a blueprint (creating one, or editing the one a product sells), or null for
    * any other offer. The offer carries the system category of its kind, which is what the lists filter by. */
   get offerKind(): OfferKind | null {
@@ -527,37 +508,21 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private createdSpec: any = null;
 
   get customDatasetSelected(): boolean {
-    return !this.existingSource && this.datasetForm.value.visibility === 'custom';
+    return this.datasetSource.newIsCustom;
   }
 
   /** First problem with the policy draft, when the dataset is custom. */
   get policyError(): string | undefined {
-    return this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).error : undefined;
+    return this.datasetSource.policyError(this.customDatasetSelected);
   }
 
-  /** Whether the seller chooses how the dataset is made: it can be a file only when the marketplace has a file service. */
-  get filesEnabled(): boolean {
-    return !!environment.DATASET_FILES_ENABLED;
-  }
-
-  /** What the dataset is made from, or that the product reuses one: the seller's choice (the file only when the marketplace has a
-   * file service, which the options already say). */
-  get datasetSource(): DatasetSource {
-    return this.datasetSourceForm.value.source;
-  }
-  get urlSource(): boolean {
-    return this.datasetSource === 'url';
-  }
-  get fileSource(): boolean {
-    return this.datasetSource === 'file';
-  }
   /** The offer reuses the product of a dataset the seller already has: nothing is made, so there is nothing to ask but which one. */
   get existingSource(): boolean {
-    return this.datasetSource === 'existing';
+    return this.datasetSource.existing;
   }
   get datasetValid(): boolean {
     if (this.existingSource) return !!this.selectedExistingProdSpec;
-    return this.datasetForm.valid && (this.urlSource ? this.datasetUrlForm.valid : this.datasetFileForm.valid) && !this.policyError;
+    return this.datasetSource.newValid && !this.policyError;
   }
 
   productOfferForm: FormGroup;
@@ -1602,21 +1567,10 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
     const general = this.productOfferForm.value.generalInfo;
     const name = (general.name ?? '').trim();
-    const { visibility } = this.datasetForm.value;
-    const url = this.urlSource ? (this.datasetUrlForm.value.url ?? '').trim() : undefined;
-    const file: File | undefined = this.fileSource ? this.datasetFileForm.value.file.file : undefined;
     let step: 'dataset' | 'product' = 'dataset';
     try {
       if (!this.createdDataset) {
-        this.createdDataset = await lastValueFrom(this.datasetService.create({ name: `${name} dataset`, visibility, ...(url ? { url, format: this.datasetUrlForm.value.format } : {}) }, file).pipe(
-          tap(event => {
-            if (event.type === HttpEventType.UploadProgress && event.total) {
-              this.uploadProgress = Math.round((100 * event.loaded) / event.total);
-            }
-          }),
-          filter((event): event is HttpResponse<Dataset> => event.type === HttpEventType.Response),
-          map(event => event.body as Dataset),
-        ));
+        this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => this.uploadProgress = progress);
       }
       this.uploadProgress = null;
       step = 'product';
@@ -1624,7 +1578,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         const dataset = this.createdDataset!;
         // The product is marked as a dataset one and carries the policy that grants the dataset: the portal's for a private dataset,
         // the seller's, restricted to the dataset, for a custom one
-        const policy = this.customDatasetSelected ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;
+        const policy = this.datasetSource.policy(this.customDatasetSelected);
         this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec({
           name: `${name} product spec`,
           description: this.soldDescription(general.description || ''),
@@ -1653,7 +1607,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         this.notificationService.showError(key, { details: message });
       } else {
         const details = error?.error?.error || error?.error?.message || error?.message;
-        if (error?.status === 422 && this.customDatasetSelected) this.policyServerError = details;
+        if (error?.status === 422 && this.customDatasetSelected) this.datasetSource.policyServerError = details;
         this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details });
       }
       return false;

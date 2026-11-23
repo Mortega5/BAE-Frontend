@@ -596,7 +596,7 @@ describe('CreateProductSpecComponent', () => {
       component.ngOnInit();
       component.partyId = 'org-1';
       component.generalForm.patchValue({ name: 'Madrid data', version: '1.0', baseTemplate: 'dataset' });
-      component.datasetSourceForm.patchValue({ source: 'existing' });
+      component.datasetSource.sourceForm.patchValue({ source: 'existing' });
       component.onDatasetChange(datasets[0]);
       prodSpecServiceSpy.postProdSpec.and.returnValue(of({ id: 'prod-1' } as any));
       component.embedded = true;
@@ -649,7 +649,7 @@ describe('CreateProductSpecComponent', () => {
 
     it('sends the seller policy of a custom dataset restricted to it, with its uid forced', () => {
       component.onDatasetChange(datasets[1]);
-      component.policyForm.patchValue({ policy: JSON.stringify({ 'odrl:uid': 'mine', 'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } } }) });
+      component.datasetSource.policyForm.patchValue({ policy: JSON.stringify({ 'odrl:uid': 'mine', 'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } } }) });
       component.showFinish();
 
       const chars = (component.productSpecToCreate as any).productSpecCharacteristic;
@@ -706,20 +706,20 @@ describe('CreateProductSpecComponent', () => {
       component.onDatasetChange(datasets[1]);
       expect(component.canAdvance).toBeTrue();
 
-      component.policyForm.patchValue({ policy: '{' });
+      component.datasetSource.policyForm.patchValue({ policy: '{' });
       expect(component.policyError).toBe('DATASETS._policy_error_invalid_json');
       expect(component.canAdvance).toBeFalse();
     });
 
     it('keeps the policy draft for the same dataset and drops it when the selection changes', () => {
       component.onDatasetChange(datasets[1]);
-      component.policyForm.patchValue({ policy: 'draft' });
+      component.datasetSource.policyForm.patchValue({ policy: 'draft' });
       component.onDatasetChange({ ...datasets[1] });
-      expect(component.policyForm.value.policy).toBe('draft');
+      expect(component.datasetSource.policyForm.value.policy).toBe('draft');
 
       component.onDatasetChange(datasets[0]);
       component.onDatasetChange(datasets[1]);
-      expect(component.policyForm.value.policy).not.toBe('draft');
+      expect(component.datasetSource.policyForm.value.policy).not.toBe('draft');
     });
 
     it('does not offer public datasets', async () => {
@@ -738,22 +738,22 @@ describe('CreateProductSpecComponent', () => {
         datasetService = TestBed.inject(DatasetService) as jasmine.SpyObj<DatasetService>;
         datasetService.create.and.returnValue(of(new HttpResponse({ body: created, status: 201 })));
         component.onDatasetChange(null);
-        component.datasetSourceForm.patchValue({ source: 'url' });
-        component.datasetUrlForm.patchValue({ url: 'https://dsp.example.org/data', format: 'text/csv' });
-        component.datasetForm.patchValue({ visibility: 'private' });
+        component.datasetSource.sourceForm.patchValue({ source: 'url' });
+        component.datasetSource.urlForm.patchValue({ url: 'https://dsp.example.org/data', format: 'text/csv' });
+        component.datasetSource.form.patchValue({ visibility: 'private' });
       });
 
       it('offers a file, an endpoint or one the seller has, and needs what each asks for to leave the step', () => {
-        const source = component.datasetSourceFields[0] as any;
+        const source = component.datasetSource.sourceFields[0] as any;
         expect(source.options.map((o: any) => o.value)).toContain('existing');
         expect(source.options.map((o: any) => o.value)).toContain('url');
 
         component.currentStepId = 'datasets';
         expect(component.canAdvance).toBeTrue();
-        component.datasetUrlForm.patchValue({ url: '' });
+        component.datasetSource.urlForm.patchValue({ url: '' });
         expect(component.canAdvance).toBeFalse();
 
-        component.datasetSourceForm.patchValue({ source: 'existing' });
+        component.datasetSource.sourceForm.patchValue({ source: 'existing' });
         expect(component.canAdvance).toBeFalse();
         component.onDatasetChange(datasets[0]);
         expect(component.canAdvance).toBeTrue();
@@ -795,9 +795,9 @@ describe('CreateProductSpecComponent', () => {
       });
 
       it('asks for the policy of a custom one', () => {
-        component.datasetForm.patchValue({ visibility: 'custom' });
+        component.datasetSource.form.patchValue({ visibility: 'custom' });
         expect(component.customDatasetSelected).toBeTrue();
-        component.policyForm.patchValue({ policy: '{' });
+        component.datasetSource.policyForm.patchValue({ policy: '{' });
         component.currentStepId = 'datasets';
         expect(component.canAdvance).toBeFalse();
       });
@@ -810,7 +810,7 @@ describe('CreateProductSpecComponent', () => {
       component.publish();
       await flush();
 
-      expect(component.policyServerError).toBe('bad policy');
+      expect(component.datasetSource.policyServerError).toBe('bad policy');
     });
   });
 

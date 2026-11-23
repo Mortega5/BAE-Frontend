@@ -155,9 +155,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._datasets_desc' | translate }}</p>
         </div>
-        <app-dynamic-form class="block" [fields]="datasetSourceFields" [formGroup]="datasetSourceForm" />
-        @if (existingSource) {
-        <div @reveal class="w-full">
+        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected">
           <div data-cy="datasetsPublicHint" role="note" class="p-4 mb-3 text-sm rounded-lg border text-primary-100 dark:text-primary-50 bg-info-soft border-info-border">
             {{ 'DATASETS._public_not_offered' | translate }}
           </div>
@@ -168,30 +166,7 @@
           @if (!selectedDataset) {
           <p data-cy="datasetRequired" class="text-sm text-content-muted mt-2">{{ 'DATASETS._dataset_required' | translate }}</p>
           }
-        </div>
-        } @else {
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <app-dynamic-form class="block" [fields]="datasetFields" [formGroup]="datasetForm" />
-          @if (urlSource) {
-          <app-dynamic-form @reveal class="block" [fields]="datasetUrlFormatFields" [formGroup]="datasetUrlForm" />
-          } @else {
-          <app-dataset-file-format class="block" [form]="datasetFileForm" />
-          }
-        </div>
-        @if (urlSource) {
-        <app-dynamic-form @reveal class="block" [fields]="datasetUrlFields" [formGroup]="datasetUrlForm" />
-        } @else {
-        <app-dynamic-form @reveal class="block" [fields]="datasetFileFields" [formGroup]="datasetFileForm" />
-        }
-        }
-        @if (customDatasetSelected) {
-        <div @reveal>
-          <app-dynamic-form [fields]="policyFields" [formGroup]="policyForm" />
-          @if (policyError || policyServerError) {
-          <p data-cy="datasetPolicyError" class="text-sm text-danger mt-1">{{ policyError ? (policyError | translate) : policyServerError }}</p>
-          }
-        </div>
-        }
+        </app-dataset-source>
       </div>
     </ng-template>
     }
