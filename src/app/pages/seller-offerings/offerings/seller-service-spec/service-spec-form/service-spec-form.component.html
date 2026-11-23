@@ -98,8 +98,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'API_ACCESS._step_desc' | translate }}</p>
         </div>
-        <app-api-definition-fields [form]="apiForm" [operations]="apiOperations"
-          (operationsChange)="onApiOperationsChange($event)" />
+        <app-api-source [model]="apiSource" [choice]="false" />
       </div>
     </ng-template>
     } @else {

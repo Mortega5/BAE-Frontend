@@ -1,13 +1,12 @@
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { ApiDefinitionFieldsComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-definition-fields/api-definition-fields.component';
 import { characteristicsChanged } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characteristics/spec-characteristics.component';
-import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
+import { ApiDefinition } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
 import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
-import { apiSourceField, apiConnectionForm } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-fields';
-import { hasErrors, operationErrors } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-validation';
+import { ApiSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
+import { ApiSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.model';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -100,11 +99,11 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DatasetUploadProgressComponent,
     DatasetFilePanelComponent,
     DatasetSourceComponent,
+    ApiSourceComponent,
     SpecCharacteristicsComponent,
     AttachmentUploadComponent,
     ProductDetailsFormComponent,
     PaginatedTableComponent,
-    ApiDefinitionFieldsComponent,
     BlueprintProductFormComponent,
   ],
   templateUrl: './offer.component.html',
@@ -126,10 +125,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   @Output() submitPreviewRequested = new EventEmitter<any>();
 
   //API MODE: where the API is served from and which operations it has. Its name and the one of its product come from the offer's.
-  readonly apiForm: FormGroup = apiConnectionForm();
   /** A new API, made with the product, or the product of one the seller already has: the last card. Only an offer being made has the choice. */
-  readonly apiSourceFields: FormField[] = [apiSourceField('API_ACCESS._source_existing_hint_product')];
-  readonly apiSourceForm: FormGroup = buildFormGroup(this.apiSourceFields);
+  readonly apiSource = new ApiSourceModel('API_ACCESS._source_existing_hint_product');
   /** The product of an API the offer reuses, when the seller chose one of their own instead of making an API and a product.
    * It comes with its access policy, which a product cannot change once made. */
   selectedExistingApiProdSpec: any = null;
@@ -154,9 +151,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** The offer sells the product of an API the seller already has, instead of one made with it. */
   get apiExisting(): boolean {
-    return this.apiOffer && this.apiSourceForm.value.source === 'existing';
+    return this.apiOffer && this.apiSource.existing;
   }
-  apiOperations: ApiOperation[] = [];
   /** The product of the offer sells an API, so the product step is replaced by the API's definition (update). */
   apiProduct = false;
   /** The API as stored when the offer was loaded: what an edit is compared with, and the id of its service. */
@@ -305,26 +301,21 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   get apiValid(): boolean {
     if (this.apiExisting) return !!this.selectedExistingApiProdSpec;
-    return this.apiForm.valid && this.apiOperations.length > 0 && !hasErrors(operationErrors(this.apiOperations));
+    return this.apiSource.newValid;
   }
 
   /** What the seller changed in the stored API itself: its address or its operations. */
   get apiDefinitionChanged(): boolean {
     if (!this.storedApi) return false;
     const { definition } = this.storedApi;
-    return (this.apiForm.value.url ?? '').trim() !== (definition.url ?? '')
-      || JSON.stringify(this.apiOperations.map(o => ({ ...o, description: o.description ?? '' })))
+    return (this.apiSource.form.value.url ?? '').trim() !== (definition.url ?? '')
+      || JSON.stringify(this.apiSource.operations.map(o => ({ ...o, description: o.description ?? '' })))
         !== JSON.stringify(definition.operations.map(o => ({ ...o, description: o.description ?? '' })));
   }
 
   /** What the seller changed in the API or in the characteristics of its product. */
   get apiChanged(): boolean {
     return !!this.storedApi && (this.apiDefinitionChanged || this.characteristicsEdited);
-  }
-
-  onApiOperationsChange(operations: ApiOperation[]): void {
-    this.apiOperations = operations;
-    this.apiForm.markAsDirty();
   }
 
   /** The API a product sells, when it sells one: the product of an API carries the `apiAccess` marker with its id. */
@@ -337,8 +328,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     try {
       const definition = readApiDefinition(await this.apiAccess.get(id));
       this.storedApi = { id, definition };
-      this.apiForm.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
-      this.apiOperations = definition.operations;
+      this.apiSource.form.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
+      this.apiSource.operations = definition.operations;
     } catch (error: any) {
       this.notificationService.showError('API_ACCESS._load_error', { details: this.extractErrorDetail(error) });
     }
@@ -348,7 +339,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * its characteristics too. Purchases already made keep the policy they were installed with. Resolves false, after telling the seller, when it fails. */
   private async saveApi(): Promise<boolean> {
     const { id, definition } = this.storedApi!;
-    const edited: ApiDefinition = { ...definition, url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations };
+    const edited: ApiDefinition = { ...definition, url: (this.apiSource.form.value.url ?? '').trim(), operations: this.apiSource.operations };
     try {
       if (this.apiDefinitionChanged) await lastValueFrom(this.apiAccess.update(id, edited));
       const characteristics = this.productCharacteristics(this.selectedProdSpec).filter(c => !isSoldKindCharacteristic(c));
@@ -1626,13 +1617,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
     const general = this.productOfferForm.value.generalInfo;
     const name = (general.name ?? '').trim();
-    const definition: ApiDefinition = {
-      name: `${name} API`,
-      description: general.description || '',
-      version: general.version,
-      url: (this.apiForm.value.url ?? '').trim(),
-      operations: this.apiOperations,
-    };
+    const definition = this.apiSource.definition({ name: `${name} API`, description: general.description || '', version: general.version });
     let step: 'api' | 'product' = 'api';
     try {
       if (!this.createdApi) {

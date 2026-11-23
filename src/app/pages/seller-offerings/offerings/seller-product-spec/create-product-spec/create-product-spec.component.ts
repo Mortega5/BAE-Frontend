@@ -53,11 +53,9 @@ import { buildDatasetProductCharacteristics } from '../../seller-datasets/datase
 import { DatasetSourceComponent } from '../../seller-datasets/dataset-source/dataset-source.component';
 import { DatasetSourceModel } from '../../seller-datasets/dataset-source/dataset-source.model';
 import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
-import { ApiDefinitionFieldsComponent } from '../../seller-apis/api-definition-fields/api-definition-fields.component';
-import { apiSourceField, apiConnectionForm, ApiSource } from '../../seller-apis/api-fields';
+import { ApiSourceComponent } from '../../seller-apis/api-source/api-source.component';
+import { ApiSourceModel } from '../../seller-apis/api-source/api-source.model';
 import { buildApiColumns } from '../../seller-apis/api-table';
-import { hasErrors, operationErrors } from '../../seller-apis/api-validation';
-import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ResourceSpecFormComponent } from '../../seller-resource-spec/resource-spec-form/resource-spec-form.component';
 import { API_TEMPLATE, ServiceSpecFormComponent } from '../../seller-service-spec/service-spec-form/service-spec-form.component';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from '../blueprint-product-form/blueprint-product-form.component';
@@ -113,8 +111,8 @@ export const DATASET_TEMPLATE = 'dataset';
     ResourceSpecFormComponent,
     ServiceSpecFormComponent,
     DatasetSourceComponent,
+    ApiSourceComponent,
     DatasetUploadProgressComponent,
-    ApiDefinitionFieldsComponent,
   ],
   templateUrl: './create-product-spec.component.html',
   styleUrl: './create-product-spec.component.css',
@@ -284,11 +282,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   //APIS (API mode): a product sells exactly one API; its policy is the one its operations give.
   selectedApi: any | null = null;
   /** A new API, made with the product, or one the seller already has: the last card. */
-  readonly apiSourceFields: FormField[] = [apiSourceField()];
-  readonly apiSourceForm: FormGroup = buildFormGroup(this.apiSourceFields);
-  /** The endpoint and the operations of a new API. */
-  readonly apiForm: FormGroup = apiConnectionForm();
-  apiOperations: ApiOperation[] = [];
+  readonly apiSource = new ApiSourceModel();
   readonly apiColumns: TableColumn[] = buildApiColumns();
   readonly datasetColumns = buildDatasetColumns();
   @ViewChild('resourceSpecsTable') private resourceSpecsTable?: PaginatedTableComponent;
@@ -421,7 +415,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       return this.datasetValid;
     }
     if (this.currentStepId === 'apis') {
-      return this.apiExisting ? !!this.selectedApi : this.apiValid;
+      return this.apiSource.existing ? !!this.selectedApi : this.apiSource.newValid;
     }
 
     if (this.currentStepId === 'orchestrationPlan') {
@@ -438,19 +432,6 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   /** What the datasets step needs to be left: the dataset picked, or what a new one is made from. */
   get datasetValid(): boolean {
     return (this.existingSource ? !!this.selectedDataset : this.datasetSource.newValid) && !this.policyError;
-  }
-
-  get apiExisting(): boolean {
-    return (this.apiSourceForm.value.source as ApiSource) === 'existing';
-  }
-
-  get apiValid(): boolean {
-    return this.apiForm.valid && this.apiOperations.length > 0 && !hasErrors(operationErrors(this.apiOperations));
-  }
-
-  onApiOperationsChange(operations: ApiOperation[]): void {
-    this.apiOperations = operations;
-    this.apiForm.markAsDirty();
   }
 
   /** The dataset the product sells has the policy of the seller: the one picked, or the one a new dataset is made with. */
@@ -1181,7 +1162,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       if (this.datasetMode) {
         if (this.existingSource && this.selectedDataset) this.applyDataset(this.selectedDataset);
       } else if (this.apiMode) {
-        if (this.apiExisting && this.selectedApi) this.applyApi(this.selectedApi);
+        if (this.apiSource.existing && this.selectedApi) this.applyApi(this.selectedApi);
       } else if (this.blueprintConfig) {
         this.productSpecToCreate['@type'] = 'BlueprintProductSpecification';
         this.productSpecToCreate['@schemaLocation'] = environment.BLUEPRINT_SCHEMA;
@@ -1315,15 +1296,9 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
           this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => this.uploadProgress = progress);
         }
         this.applyDataset(this.createdDataset);
-      } else if (this.apiMode && !this.apiExisting) {
+      } else if (this.apiMode && !this.apiSource.existing) {
         if (!this.createdApi) {
-          const definition: ApiDefinition = {
-            name: `${name} API`,
-            description: this.generalForm.value.description ?? '',
-            version: this.generalForm.value.version ?? '1.0',
-            url: (this.apiForm.value.url ?? '').trim(),
-            operations: this.apiOperations,
-          };
+          const definition = this.apiSource.definition({ name: `${name} API`, description: this.generalForm.value.description ?? '', version: this.generalForm.value.version ?? '1.0' });
           this.createdApi = await lastValueFrom(this.apiService.create(definition, this.partyId, lifecycleStatus));
         }
         this.applyApi(this.createdApi);
@@ -1349,7 +1324,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (!this.productSpecToCreate) return;
     this.productSpecToCreate.lifecycleStatus = lifecycleStatus;
     this.loading = true;
-    const makesWhatItSells = (this.datasetMode && !this.existingSource) || (this.apiMode && !this.apiExisting);
+    const makesWhatItSells = (this.datasetMode && !this.existingSource) || (this.apiMode && !this.apiSource.existing);
     if (makesWhatItSells && !(await this.createSoldSource(lifecycleStatus))) return;
     this.prodSpecService.postProdSpec(this.productSpecToCreate).subscribe({
       next: data => {

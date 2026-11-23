@@ -858,7 +858,7 @@ describe('CreateProductSpecComponent', () => {
 
     it('needs an API to go past its step', () => {
       component.generalForm.patchValue({ baseTemplate: 'api' });
-      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiSource.sourceForm.patchValue({ source: 'existing' });
       component.currentStepId = 'apis' as any;
       expect(component.canAdvance).toBeFalse();
       component.onApiChange(api);
@@ -867,7 +867,7 @@ describe('CreateProductSpecComponent', () => {
 
     it('builds a product spec with the one API, its metadata, its mark and the policy of its operations', () => {
       component.generalForm.patchValue({ name: 'Weather data', version: '1.0', baseTemplate: 'api' });
-      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiSource.sourceForm.patchValue({ source: 'existing' });
       component.prodChars = [{ name: 'license' } as any];
       component.onApiChange(api);
       component.showFinish();
@@ -889,18 +889,18 @@ describe('CreateProductSpecComponent', () => {
         component.generalForm.patchValue({ name: 'Weather data', version: '2.0', baseTemplate: 'api' });
         createSpy = spyOn((component as any).apiService, 'create').and.returnValue(of(created));
         prodSpecServiceSpy.postProdSpec.and.returnValue(of({ id: 'prod-1' } as any));
-        component.apiForm.patchValue({ url: 'https://api.example.org/v1' });
-        component.onApiOperationsChange([{ id: 'list', action: 'read', path: '/items' } as any]);
+        component.apiSource.form.patchValue({ url: 'https://api.example.org/v1' });
+        component.apiSource.setOperations([{ id: 'list', action: 'read', path: '/items' } as any]);
       });
 
       it('is a new API by default, and needs its endpoint and an operation to go past its step', () => {
-        expect(component.apiExisting).toBeFalse();
+        expect(component.apiSource.existing).toBeFalse();
         component.currentStepId = 'apis' as any;
         expect(component.canAdvance).toBeTrue();
-        component.apiForm.patchValue({ url: '' });
+        component.apiSource.form.patchValue({ url: '' });
         expect(component.canAdvance).toBeFalse();
-        component.apiForm.patchValue({ url: 'https://api.example.org/v1' });
-        component.onApiOperationsChange([]);
+        component.apiSource.form.patchValue({ url: 'https://api.example.org/v1' });
+        component.apiSource.setOperations([]);
         expect(component.canAdvance).toBeFalse();
       });
 

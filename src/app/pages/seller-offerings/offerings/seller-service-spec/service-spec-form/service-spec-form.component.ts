@@ -10,11 +10,9 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { Dataset, DATASET_FORMAT_FIELD, DATASET_SOURCE_FIELD, DatasetService, DatasetSource, DatasetVisibility, isDatasetServiceSpec } from 'src/app/services/dataset.service';
-import { ApiOperation } from 'src/app/models/api-access.model';
 import { buildApiCharacteristics, isApiSpec, readApiDefinition } from 'src/app/services/api.service';
-import { ApiDefinitionFieldsComponent } from '../../seller-apis/api-definition-fields/api-definition-fields.component';
-import { apiConnectionForm } from '../../seller-apis/api-fields';
-import { hasErrors, operationErrors } from '../../seller-apis/api-validation';
+import { ApiSourceComponent } from '../../seller-apis/api-source/api-source.component';
+import { ApiSourceModel } from '../../seller-apis/api-source/api-source.model';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { DATASET_FILE_FIELD, DatasetFileFormatComponent, DATASET_REPLACE_FIELDS, DATASET_URL_FIELD, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
@@ -86,7 +84,7 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
     DatasetFilePanelComponent,
     DatasetFileFormatComponent,
     DatasetUploadProgressComponent,
-    ApiDefinitionFieldsComponent,
+    ApiSourceComponent,
     ConfirmModalComponent,
     UnsavedChangesModalComponent,
   ],
@@ -152,21 +150,11 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   }
 
   //API mode: where the API is served from and its operations (the name and description are the general step's).
-  readonly apiForm: FormGroup = apiConnectionForm();
-  apiOperations: ApiOperation[] = [];
+  readonly apiSource = new ApiSourceModel();
   private loadedApiSnapshot = '';
 
-  get apiValid(): boolean {
-    return this.apiForm.valid && this.apiOperations.length > 0 && !hasErrors(operationErrors(this.apiOperations));
-  }
-
-  onApiOperationsChange(operations: ApiOperation[]): void {
-    this.apiOperations = operations;
-    this.apiForm.markAsDirty();
-  }
-
   private get apiSnapshot(): string {
-    return JSON.stringify([(this.apiForm.value.url ?? '').trim(), this.apiOperations]);
+    return JSON.stringify([(this.apiSource.form.value.url ?? '').trim(), this.apiSource.operations]);
   }
 
   //DATASET mode:
@@ -288,13 +276,13 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   get canAdvance(): boolean {
     if (this.currentStepId === 'general') return this.generalForm?.valid ?? false;
     if (this.currentStepId === 'dataset' && !this.isUpdate) return this.datasetValid;
-    if (this.currentStepId === 'api') return this.apiValid;
+    if (this.currentStepId === 'api') return this.apiSource.newValid;
     return true;
   }
 
   /** What is needed to save: on create a dataset asks for its visibility and where its data is, which are in a step of their own. */
   get submittable(): boolean {
-    return this.generalForm.valid && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiValid);
+    return this.generalForm.valid && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiSource.newValid);
   }
 
   private initPartyInfo(): void {
@@ -319,8 +307,8 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.generalForm.patchValue({ baseTemplate: this.datasetMode ? DATASET_TEMPLATE : this.apiMode ? API_TEMPLATE : SERVICE_TEMPLATE });
     if (this.apiMode) {
       const definition = readApiDefinition(this.serv);
-      this.apiForm.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
-      this.apiOperations = definition.operations;
+      this.apiSource.form.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
+      this.apiSource.operations = definition.operations;
       this.loadedApiSnapshot = this.apiSnapshot;
     }
     this.prodChars = this.serv.specCharacteristic;
@@ -357,7 +345,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   hasUnsavedChanges(): boolean {
     if (this.apiMode) {
-      return this.generalForm.dirty || (this.isUpdate ? this.apiSnapshot !== this.loadedApiSnapshot : this.apiForm.dirty);
+      return this.generalForm.dirty || (this.isUpdate ? this.apiSnapshot !== this.loadedApiSnapshot : this.apiSource.form.dirty);
     }
     if (this.datasetMode) {
       return this.generalForm.dirty || this.upload.uploading || (this.isUpdate ? !!this.replacement : this.datasetForm.dirty || this.datasetUrlForm.dirty || !!this.datasetFileForm.value.file);
@@ -411,7 +399,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       description: this.generalForm.value.description ?? '',
       lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
       // An API keeps its address and operations in the characteristics of its specification, and has a version to start with
-      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', url: (this.apiForm.value.url ?? '').trim(), operations: this.apiOperations }) : this.prodChars,
+      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', url: (this.apiSource.form.value.url ?? '').trim(), operations: this.apiSource.operations }) : this.prodChars,
       ...(this.apiMode && !this.isUpdate && { version: '1.0' }),
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],

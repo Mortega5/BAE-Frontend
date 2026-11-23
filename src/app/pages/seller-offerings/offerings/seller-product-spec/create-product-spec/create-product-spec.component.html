@@ -178,22 +178,14 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_desc' | translate }}</p>
         </div>
-        <app-dynamic-form class="block" [fields]="apiSourceFields" [formGroup]="apiSourceForm" />
-        @if (apiExisting) {
-        <div @reveal class="w-full">
+        <app-api-source [model]="apiSource">
           <app-paginated-table data-cy="tableApis" [columns]="apiColumns" [fetchPage]="fetchApis" [selectable]="true"
             [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
           </app-paginated-table>
           @if (!selectedApi) {
           <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' | translate }}</p>
           }
-        </div>
-        } @else {
-        <div @reveal>
-          <app-api-definition-fields [form]="apiForm" [operations]="apiOperations"
-            (operationsChange)="onApiOperationsChange($event)" />
-        </div>
-        }
+        </app-api-source>
       </div>
     </ng-template>
     }

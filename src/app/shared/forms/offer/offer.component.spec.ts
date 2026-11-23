@@ -67,7 +67,7 @@ describe('OfferComponent', () => {
     it('makes a new API unless the seller picks a product, and needs the one picked to go on', () => {
       expect(component.apiExisting).toBeFalse();
 
-      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiSource.sourceForm.patchValue({ source: 'existing' });
       expect(component.apiExisting).toBeTrue();
       expect(component.apiValid).toBeFalse();
       component.onExistingApiProdSpecChange(product);
@@ -75,14 +75,14 @@ describe('OfferComponent', () => {
     });
 
     it('does not have the choice when the offer is not for a new API', () => {
-      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiSource.sourceForm.patchValue({ source: 'existing' });
       component.apiOffer = false;
       expect(component.apiExisting).toBeFalse();
     });
 
     it('has no metadata or configuration options steps, nor image, because no product is made', () => {
       expect(component.hasCharacteristicsStep).toBeTrue();
-      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiSource.sourceForm.patchValue({ source: 'existing' });
       expect(component.hasCharacteristicsStep).toBeFalse();
       expect(component.reusesProduct).toBeTrue();
     });
@@ -91,7 +91,7 @@ describe('OfferComponent', () => {
       const apiAccess = (component as any).apiAccess;
       const createApi = spyOn(apiAccess, 'create');
       const createProduct = spyOn(apiAccess, 'createProduct');
-      component.apiSourceForm.patchValue({ source: 'existing' });
+      component.apiSource.sourceForm.patchValue({ source: 'existing' });
       component.onExistingApiProdSpecChange(product);
 
       const made = await (component as any).createApiProduct('Active');
