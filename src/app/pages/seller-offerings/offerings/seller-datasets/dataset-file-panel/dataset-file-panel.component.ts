@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { startWith, Subscription } from 'rxjs';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -71,32 +71,44 @@ export function datasetReplacement(form: FormGroup, dataset?: Dataset): DatasetR
 export const datasetFileName = (dataset?: Dataset): string => dataset?.originalName || dataset?.filename || '-';
 
 /** The format of a picked file, as it is detected from it: always shown, disabled, because the file service reads it when the file is uploaded.
- * Until there is a file (or when its format is not known) it says so instead of a format. It follows the `file` control of the form. */
+ * Until there is a file (or when its format is not known) it says so instead of a format. It follows the `file` control of the form. While the
+ * control holds the stored file of the dataset, not a picked one, it shows the format the dataset has (`stored`). */
 @Component({
   selector: 'app-dataset-file-format',
   standalone: true,
   imports: [DynamicFormComponent],
   template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`,
 })
-export class DatasetFileFormatComponent implements OnInit, OnDestroy {
+export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) form!: FormGroup;
+  /** The media type of the stored file, shown while the form holds it. */
+  @Input() stored = '';
 
   fields: FormField[] = [];
   readonly shown = new FormGroup({ format: new FormControl('') });
-  private lastFile: File | undefined | null = null;
+  /** What the form held when the format was last shown: the picked file, the stored one, or nothing. */
+  private last: unknown = undefined;
   private subscription?: Subscription;
 
   ngOnInit(): void {
     const file = this.form.get('file')!;
-    this.subscription = file.valueChanges.pipe(startWith(file.value)).subscribe(value => this.follow(value?.file));
+    this.subscription = file.valueChanges.pipe(startWith(file.value)).subscribe(value => this.follow(value));
+  }
+
+  /** The dataset arrives after the panel is shown: its format is shown once it is known. */
+  ngOnChanges(): void {
+    if (this.subscription) this.follow(this.form.get('file')!.value, true);
   }
 
   ngOnDestroy(): void { this.subscription?.unsubscribe(); }
 
-  private follow(file?: File): void {
-    if (file === this.lastFile) return;
-    this.lastFile = file;
-    const media = file ? fileMediaType(file) : '';
+  private follow(value: { file?: File } | null | undefined, force = false): void {
+    const file = value?.file;
+    // A file with no File in it is the stored one
+    const held = file ?? (value ? 'stored' : null);
+    if (!force && held === this.last) return;
+    this.last = held;
+    const media = file ? fileMediaType(file) : value ? this.stored : '';
     this.fields = [this.fieldFor(media)];
     this.shown.get('format')!.setValue(media);
   }
@@ -138,7 +150,7 @@ export class DatasetFileFormatComponent implements OnInit, OnDestroy {
       <p class="text-sm text-content-muted">{{ (external ? 'DATASETS._change_url_hint' : 'DATASETS._replace_hint') | translate }}</p>
       <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" />
       @if (!external) {
-      <app-dataset-file-format [form]="form" />
+      <app-dataset-file-format [form]="form" [stored]="storedFormat" />
       }
     </div>
   `,
@@ -157,5 +169,7 @@ export class DatasetFilePanelComponent {
   get visibility(): DatasetVisibility { return this.dataset ? datasetVisibility(this.dataset) : 'private'; }
   get fileName(): string { return datasetFileName(this.dataset); }
   get format(): string { return this.dataset ? datasetFormat(this.dataset) : '-'; }
+  /** The media type the stored file has, for the format shown next to the file. */
+  get storedFormat(): string { return this.dataset ? datasetMediaType(this.dataset.format ?? this.dataset.mimeType ?? '') : ''; }
   get size(): string { return this.dataset ? datasetSize(this.dataset) : '-'; }
 }
