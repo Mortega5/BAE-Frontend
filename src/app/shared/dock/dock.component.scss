@@ -2,6 +2,14 @@
   display: block;
 }
 
+.app-dock-spacer {
+  transition: height 250ms ease;
+
+  &.app-dock-spacer-instant {
+    transition: none;
+  }
+}
+
 .app-dock {
   position: fixed;
   /* It takes the focus when it opens, for the keyboard and the screen readers, and a ring around the whole panel says nothing */
@@ -35,7 +43,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-dock {
+  .app-dock,
+  .app-dock-spacer {
     transition: none;
   }
 }

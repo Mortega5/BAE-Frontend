@@ -48,12 +48,13 @@ let nextId = 0;
  * (the page content, not the side nav, like the AWS console's bottom panel); `span="page"` makes it
  * the full width of the page instead (the "selected item" bar of
  * marketplace listings). It slides up when `isOpen` turns true and stays pinned
- * to the bottom while the page scrolls, over the page: it takes no room, so what is under it keeps its size. Unlike app-drawer it has no backdrop, so
+ * to the bottom while the page scrolls, over the page: nothing under it is resized (see `reserveSpace`). Unlike app-drawer it has no backdrop, so
  * the list above stays usable: the consumer just swaps the content when another
  * row is picked.
  *
  * Content slots: `[dockHeader]` (title area, left of the buttons) and the default
- * slot (scrollable body). */
+ * slot (scrollable body). While open it renders an in-flow spacer as tall as the
+ * panel, unless `reserveSpace` is off, so the last rows of the page can be scrolled above it. */
 @Component({
   selector: 'app-dock',
   standalone: true,
@@ -65,6 +66,9 @@ export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() isOpen = false;
   /** `content`: the width of the area where the component is placed. `page`: the whole viewport width. */
   @Input() span: 'content' | 'page' = 'content';
+  /** Leaves room at the end of the page as tall as the panel, so that the last rows can be scrolled above it. Without it the panel floats over
+   * the end of the page. Either way nothing is resized. */
+  @Input() reserveSpace = true;
   /** Where the user left the height (the drag handle and the arrow change it). Fixed, so every detail opens at the same height whatever its content; content that does not fit scrolls inside the body. */
   protected get height(): number { return effectiveDockHeight(); }
   protected get isLarge(): boolean { return this.height >= maxDockHeight() - 4; }

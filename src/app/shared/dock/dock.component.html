@@ -1,4 +1,8 @@
 @if (mounted()) {
+@if (reserveSpace) {
+<!-- Room at the end of the page as tall as the panel, so that its last rows can be scrolled above it. It does not resize anything: the table above keeps its size -->
+<div aria-hidden="true" class="app-dock-spacer" [class.app-dock-spacer-instant]="resizing()" [style.height.px]="shown() ? height : 0"></div>
+}
 <section #panel class="app-dock" role="region" tabindex="-1" [attr.aria-labelledby]="titleId" [class.app-dock-shown]="shown()" [class.app-dock-page]="span === 'page'" [class.app-dock-resizing]="resizing()"
   [style.height.px]="height" [style.left]="leftStyle" [style.width]="widthStyle">
   <div class="app-dock-handle" role="separator" aria-orientation="horizontal" tabindex="0" [attr.aria-label]="'DOCK._resize' | translate"
