@@ -1,0 +1,13 @@
+/* The colors are tokens in styles.css, so a theme can change them. */
+.app-tooltip {
+  max-width: 18rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  box-shadow: var(--tooltip-shadow);
+  pointer-events: none;
+}

@@ -266,6 +266,10 @@ body {
   --dock-bg: var(--card-bg);
   --dock-border: var(--card-border);
   --dock-shadow: 0 -8px 24px rgb(0 0 0 / 10%);
+  /* app-tooltip — the small dark bubble that says what a button does */
+  --tooltip-bg: rgb(17 24 39);
+  --tooltip-text: rgb(255 255 255);
+  --tooltip-shadow: 0 4px 12px rgb(0 0 0 / 20%);
   --dock-handle: var(--dock-border);
   --dock-handle-active: color-mix(in srgb, var(--dock-border), currentColor 45%);
 
@@ -445,6 +449,9 @@ body.theme-bae {
   --card-selected-border: rgb(var(--theme-primary-50));
   --card-hover-border: rgb(var(--theme-primary-50));
   --dock-shadow: 0 -8px 24px rgb(0 0 0 / 40%);
+  --tooltip-bg: rgb(229 231 235);
+  --tooltip-text: rgb(17 24 39);
+  --tooltip-shadow: 0 4px 12px rgb(0 0 0 / 40%);
 
   --dropdown-item-hover-bg: rgb(55 65 81);
   /* gray-700 */
