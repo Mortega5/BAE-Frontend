@@ -1,0 +1,62 @@
+import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { TableColumn } from 'src/app/models/table-column.model';
+import { TableInputComponent } from './table-input.component';
+
+@Component({
+  standalone: true,
+  imports: [TableInputComponent],
+  template: `
+    <ng-template #cell let-row><button type="button" class="in-cell">{{ row.name }}</button></ng-template>
+    <app-table-input [columns]="columns" [items]="items" [selectable]="false" [clickable]="true" (rowClick)="clicked.push($event)"></app-table-input>
+  `,
+})
+class HostComponent {
+  @ViewChild('cell', { static: true }) cell?: TemplateRef<{ $implicit: any }>;
+  items = [{ name: 'first' }];
+  clicked: any[] = [];
+  actions = true;
+  columns: TableColumn[] = [
+    { header: 'Name', getValue: (item: any) => item.name },
+    { header: 'More actions', type: 'template', getTemplate: () => this.cell },
+    { header: 'Detail', type: 'template', dataColumn: true, getTemplate: () => this.cell },
+  ];
+}
+
+describe('TableInputComponent template columns', () => {
+  let fixture: ComponentFixture<HostComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [HostComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+  });
+
+  const cells = () => fixture.debugElement.queryAll(By.css('tbody td'));
+
+  it('draws the cell with the template the column gives, with the row', () => {
+    expect(cells()[1].nativeElement.textContent).toContain('first');
+    expect(cells()[2].nativeElement.textContent).toContain('first');
+  });
+
+  it('keeps the header of a column of actions for the screen readers only', () => {
+    const headers = fixture.debugElement.queryAll(By.css('thead th'));
+    expect(headers[1].query(By.css('.sr-only'))?.nativeElement.textContent).toContain('More actions');
+    expect(headers[2].query(By.css('.sr-only'))).toBeNull();
+    expect(headers[2].nativeElement.textContent).toContain('Detail');
+  });
+
+  it('does not select the row for a click in a column of actions', () => {
+    cells()[1].query(By.css('.in-cell')).nativeElement.click();
+    expect(fixture.componentInstance.clicked).toEqual([]);
+  });
+
+  it('selects the row for a click in a column of data, or anywhere else in the row', () => {
+    cells()[2].query(By.css('.in-cell')).nativeElement.click();
+    cells()[0].nativeElement.click();
+    expect(fixture.componentInstance.clicked.length).toBe(2);
+  });
+});

@@ -1,6 +1,7 @@
 import {
   applyCharacteristicConstraints,
-  characteristicValuesOverlap
+  characteristicValuesOverlap,
+  isChoosableCharacteristic
 } from './price-plan-constraint.utils';
 
 describe('price plan constraint utilities', () => {
@@ -62,5 +63,12 @@ describe('price plan constraint utilities', () => {
       { valueFrom: 4, valueTo: 20 },
       { valueFrom: 1, valueTo: 4 }
     )).toBeTrue();
+  });
+
+  it('offers the characteristics with an id and a name, and not the ones that make a product a dataset or an API', () => {
+    expect(isChoosableCharacteristic({ id: 'urn:1', name: 'Plan tier' })).toBeTrue();
+    expect(isChoosableCharacteristic({ name: 'Access policy' })).toBeFalse();
+    expect(isChoosableCharacteristic({ id: 'urn:2' })).toBeFalse();
+    expect(isChoosableCharacteristic(undefined)).toBeFalse();
   });
 });

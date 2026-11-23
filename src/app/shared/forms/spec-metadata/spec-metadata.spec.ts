@@ -1,4 +1,4 @@
-import { itemsToMetadata, metadataChanged, metadataOf, metadataToItems, reservedOf, withMetadata } from './spec-metadata';
+import { itemsToMetadata, metadataChanged, metadataOf, metadataToItems, metadataToSpecCharacteristics, otherCharacteristics, reservedOf, withMetadata } from './spec-metadata';
 
 describe('spec metadata', () => {
   const reserved = ['datasetUrl', 'visibility'];
@@ -23,5 +23,29 @@ describe('spec metadata', () => {
   it('tells a change apart', () => {
     expect(metadataChanged([char('a')], [char('a')])).toBeFalse();
     expect(metadataChanged([char('a')], [])).toBeTrue();
+  });
+
+  it('writes the metadata as the characteristics of a product specification, with the same ids and values', () => {
+    const [mirrored] = metadataToSpecCharacteristics([{ ...char('license', 'MIT'), description: 'How it is licensed', configurable: true }]);
+    expect(mirrored).toEqual({
+      id: 'license',
+      name: 'license',
+      description: 'How it is licensed',
+      configurable: true,
+      valueType: 'string',
+      productSpecCharacteristicValue: [{ value: 'MIT' }],
+    });
+    expect(metadataToSpecCharacteristics(undefined)).toEqual([]);
+  });
+
+  it('is not configurable unless the metadata says so', () => {
+    expect(metadataToSpecCharacteristics([char('license')])[0].configurable).toBeFalse();
+  });
+
+  it('keeps what was added to the product apart from its kind and the metadata', () => {
+    const isReserved = (c: any) => c.name === 'marker';
+    const product = [char('marker'), char('license'), char('own')];
+    const others = otherCharacteristics(product, isReserved, [char('license')], [char('frequency')]);
+    expect(others.map(c => c.name)).toEqual(['own']);
   });
 });

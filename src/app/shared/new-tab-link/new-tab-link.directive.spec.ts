@@ -1,0 +1,39 @@
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { NewTabLinkDirective } from './new-tab-link.directive';
+
+@Component({
+  standalone: true,
+  imports: [NewTabLinkDirective],
+  template: `<button type="button" [appNewTabLink]="path">Edit</button>`,
+})
+class HostComponent {
+  path: string | string[] = '/dashboard/offerings/offers/urn:1';
+}
+
+describe('NewTabLinkDirective', () => {
+  let fixture: ComponentFixture<HostComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [HostComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+  });
+
+  it('opens the route in a new tab without handing it the opener', () => {
+    const open = spyOn(window, 'open');
+    fixture.debugElement.query(By.css('button')).nativeElement.click();
+    expect(open).toHaveBeenCalledWith(jasmine.stringMatching('/dashboard/offerings/offers/urn:1$'), '_blank', 'noopener');
+  });
+
+  it('takes the segments of the route too', () => {
+    fixture.componentInstance.path = ['/dashboard', 'offerings'];
+    fixture.detectChanges();
+    const open = spyOn(window, 'open');
+    fixture.debugElement.query(By.css('button')).nativeElement.click();
+    expect(open).toHaveBeenCalledWith(jasmine.stringMatching('/dashboard/offerings$'), '_blank', 'noopener');
+  });
+});
