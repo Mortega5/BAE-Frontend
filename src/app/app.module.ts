@@ -145,6 +145,7 @@ import { SoftwareCharacteristicsComponent } from './pages/seller-offerings/offer
 import { PackageDeploymentComponent } from './shared/forms/package-deployment/package-deployment';
 import { SpecificationCharacteristicFormComponent } from './shared/forms/specification-characteristic/specification-characteristic-form.component';
 import { CharacteristicsEditorComponent } from './shared/forms/characteristics-editor/characteristics-editor.component';
+import { CharacteristicsStepComponent } from './pages/seller-offerings/offerings/seller-product-spec/characteristics-step/characteristics-step.component';
 import { UpdateSoftwareComponent } from './pages/seller-offerings/offerings/seller-software/update-software/update-software.component';
 import { StatusFieldComponent } from './shared/status-field/status-field.component';
 import { StepperStepDirective } from './shared/stepper/stepper-step.directive';
@@ -281,6 +282,7 @@ registerLocaleData(localeEs);
     PackageDeploymentComponent,
     SpecificationCharacteristicFormComponent,
     CharacteristicsEditorComponent,
+    CharacteristicsStepComponent,
     BadgeComponent,
     OfferDetailComponent,
     OfferActionsComponent,

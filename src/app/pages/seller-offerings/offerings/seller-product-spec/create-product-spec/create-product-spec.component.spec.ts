@@ -362,17 +362,6 @@ describe('CreateProductSpecComponent', () => {
     expect(detectSpy).toHaveBeenCalled();
   });
 
-  it('isJsonCharacteristicType and isDataSpaceCharacteristicType should classify types correctly', () => {
-    expect(component.isJsonCharacteristicType('credentialsConfiguration')).toBeTrue();
-    expect(component.isJsonCharacteristicType('string')).toBeFalse();
-    expect(component.isJsonCharacteristicType(undefined)).toBeFalse();
-
-    expect(component.isDataSpaceCharacteristicType('authorizationPolicy')).toBeTrue();
-    expect(component.isDataSpaceCharacteristicType('endpointUrl')).toBeFalse();
-    expect(component.isDataSpaceCharacteristicType('number')).toBeFalse();
-    expect(component.isDataSpaceCharacteristicType(undefined)).toBeFalse();
-  });
-
   it('getFilteredCharacteristicsForCurrentStep should split default and dataspace characteristics', () => {
     component.prodChars = [
       { id: '1', name: 'Latency', valueType: 'string' },

@@ -33,8 +33,10 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
-import { CharacteristicItem, CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
+import { CharacteristicItem } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
 import { CharacteristicRole, configurableOf, hasCharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
+import { CharacteristicsStepComponent } from '../characteristics-step/characteristics-step.component';
+import { characteristicRoleOfStep, characteristicsToItems, dataspaceCharacteristics, editableCharacteristics, replaceCharacteristics } from '../product-spec-characteristics';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { MarkdownTextareaComponent } from 'src/app/shared/forms/markdown-textarea/markdown-textarea.component';
@@ -100,7 +102,7 @@ export const DATASET_TEMPLATE = 'dataset';
     BadgeComponent,
     PaginatedTableComponent,
     TableInputComponent,
-    CharacteristicsEditorComponent,
+    CharacteristicsStepComponent,
     StepperComponent,
     StepperStepDirective,
     ContentCardComponent,
@@ -344,15 +346,6 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   loading: boolean = false;
 
   blueprintConfig: BlueprintProductFormValue;
-
-  readonly dataSpaceCharacteristicTypes: string[] = [
-    'credentialsConfiguration',
-    'authorizationPolicy'
-  ];
-  readonly dataSpaceJsonCharacteristicTypes: string[] = [
-    'credentialsConfiguration',
-    'authorizationPolicy'
-  ];
 
   private destroy$ = new Subject<void>();
   /** The compliance step's two uploads, as app-dynamic-form attachment fields. Filled from the
@@ -890,87 +883,36 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     this.cdr.detectChanges();
   }
 
-  isJsonCharacteristicType(type: string | undefined): boolean {
-    if (!type) {
-      return false;
-    }
-    return this.dataSpaceJsonCharacteristicTypes.includes(type);
-  }
-
-  isDataSpaceCharacteristicType(type: string | undefined): boolean {
-    if (!type) {
-      return false;
-    }
-    return this.dataSpaceCharacteristicTypes.includes(type);
-  }
-
   getFilteredCharacteristicsForCurrentStep(): ProductSpecificationCharacteristic[] {
-    const nonCompliance = this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:'));
-    const plain = nonCompliance.filter((char: any) => !this.isDataSpaceCharacteristicType(char.valueType));
-    const role = this.currentCharacteristicRole;
-    return role ? plain.filter((char: any) => hasCharacteristicRole(char, role)) : plain;
+    return editableCharacteristics(this.prodChars, this.currentCharacteristicRole);
   }
 
   /** Which list the current step edits: the metadata of the product, or the options its buyer configures. */
   get currentCharacteristicRole(): CharacteristicRole | undefined {
-    return this.currentStepId === 'metadata' ? 'metadata' : this.currentStepId === 'characteristics' ? 'options' : undefined;
+    return characteristicRoleOfStep(this.currentStepId);
   }
 
   /** The characteristics of the data space configuration, which have their own table in the configuration options step. */
   getDataspaceCharacteristics(): ProductSpecificationCharacteristic[] {
-    return this.prodChars.filter((char: any) => !char.name?.startsWith('Compliance:') && this.isDataSpaceCharacteristicType(char.valueType));
-  }
-
-  private toItems(characteristics: ProductSpecificationCharacteristic[], role?: CharacteristicRole): CharacteristicItem[] {
-    return characteristics.map(c => ({
-      id: c.id,
-      name: c.name ?? '',
-      description: c.description ?? '',
-      configurable: role ? configurableOf(role) : c.configurable ?? false,
-      valueType: c.valueType as CharValueType,
-      values: (c.productSpecCharacteristicValue ?? []) as CharacteristicValueSpecification[],
-      schemaLocation: c['@schemaLocation'],
-    }));
+    return dataspaceCharacteristics(this.prodChars);
   }
 
   private buildCharacteristicItems(): CharacteristicItem[] {
     const editable = this.getFilteredCharacteristicsForCurrentStep();
     const dataspace = this.getDataspaceCharacteristics();
     this.otherCharacteristicNames = this.prodChars.filter(c => !editable.includes(c)).map(c => c.name ?? '');
-    this.dataspaceItems = this.toItems(dataspace);
+    this.dataspaceItems = characteristicsToItems(dataspace);
     this.dataspaceOtherNames = this.prodChars.filter(c => !dataspace.includes(c)).map(c => c.name ?? '');
-    return this.toItems(editable, this.currentCharacteristicRole);
-  }
-
-  /** Replaces the characteristics `previous` with what the editor says they are now. */
-  private replaceCharacteristics(previous: ProductSpecificationCharacteristic[], items: CharacteristicItem[]): void {
-    const untouched = this.prodChars.filter(c => !previous.includes(c));
-
-    // If a main characteristic was removed, also drop its "- enabled" companion, if any.
-    const removedEnabledCompanions = previous
-      .filter(c => !c.name?.endsWith('- enabled') && !items.some(item => item.name === c.name))
-      .map(c => c.name + ' - enabled');
-
-    const updatedEditable: ProductSpecificationCharacteristic[] = items.map(item => ({
-      id: item.id,
-      name: item.name,
-      description: item.description,
-      configurable: item.configurable,
-      valueType: item.valueType,
-      productSpecCharacteristicValue: item.values as any[],
-      ...(item.schemaLocation ? { '@schemaLocation': item.schemaLocation } : {}),
-    }));
-
-    this.prodChars = [...untouched, ...updatedEditable].filter(c => !removedEnabledCompanions.includes(c.name ?? ''));
+    return characteristicsToItems(editable, this.currentCharacteristicRole);
   }
 
   onCharacteristicsChange(items: CharacteristicItem[]): void {
-    this.replaceCharacteristics(this.getFilteredCharacteristicsForCurrentStep(), items);
+    this.prodChars = replaceCharacteristics(this.prodChars, this.getFilteredCharacteristicsForCurrentStep(), items);
     this.characteristicItems = items;
   }
 
   onDataspaceCharacteristicsChange(items: CharacteristicItem[]): void {
-    this.replaceCharacteristics(this.getDataspaceCharacteristics(), items);
+    this.prodChars = replaceCharacteristics(this.prodChars, this.getDataspaceCharacteristics(), items);
     this.dataspaceItems = items;
   }
 
