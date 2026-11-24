@@ -10,3 +10,8 @@ export function resourceSpecTypeLabel(resSpec: any): string {
   const kind = resourceSpecKind(resSpec);
   return kind ? offerKindLabelKey(kind) : resSpec?.['@type'] ?? 'ResourceSpecification';
 }
+
+/** A resource spec that is a software: its TMF `@type`, or the id the proxy gives them. */
+export function isSoftwareResourceSpec(resSpec: any): boolean {
+  return resSpec?.['@type'] === 'SoftwareSpecification' || (typeof resSpec?.id === 'string' && resSpec.id.startsWith('urn:ngsi-ld:software-'));
+}

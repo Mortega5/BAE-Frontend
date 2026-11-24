@@ -1,4 +1,4 @@
-import { productSpecKind, productSpecTypeLabel } from './product-spec-type';
+import { isSoftwareProductSpec, productSpecKind, productSpecTypeLabel } from './product-spec-type';
 
 describe('productSpecKind', () => {
   it('is dataset for a product carrying the dataset mark', () => {
@@ -30,5 +30,25 @@ describe('productSpecTypeLabel', () => {
   it('falls back to ProductSpecification', () => {
     expect(productSpecTypeLabel({ productSpecCharacteristic: [{ name: 'Color', valueType: 'string' }] })).toBe('ProductSpecification');
     expect(productSpecTypeLabel({})).toBe('ProductSpecification');
+  });
+});
+
+describe('software product spec', () => {
+  const software = { resourceSpecification: [{ id: 'urn:ngsi-ld:resource-catalog:1' }, { id: 'urn:ngsi-ld:software-7' }] };
+
+  it('is told by one of its resource specifications being a software', () => {
+    expect(isSoftwareProductSpec(software)).toBeTrue();
+    expect(isSoftwareProductSpec({ resourceSpecification: [{ id: 'urn:ngsi-ld:resource-catalog:1' }] })).toBeFalse();
+    expect(isSoftwareProductSpec({})).toBeFalse();
+    expect(isSoftwareProductSpec(null)).toBeFalse();
+  });
+
+  it('is labelled Software, but is not a kind of its own', () => {
+    expect(productSpecTypeLabel(software)).toBe('WORKSPACE._type_software');
+    expect(productSpecKind(software)).toBeNull();
+  });
+
+  it('keeps the label of its kind when it has one', () => {
+    expect(productSpecTypeLabel({ ...software, productSpecCharacteristic: [{ name: 'dataset', valueType: 'dataset' }] })).toBe('WORKSPACE._type_dataset');
   });
 });

@@ -19,7 +19,7 @@ import { DatasetDetailComponent } from './dataset-detail.component';
         @case ('dataset') { <app-dataset-detail [spec]="spec" [specId]="specId" /> }
         @case ('api') { <app-api-detail [spec]="spec" [specId]="specId" /> }
         @case ('blueprint') { <app-blueprint-detail [spec]="spec" /> }
-        @case ('software') { <app-software-detail [spec]="spec" /> }
+        @case ('software') { <app-software-detail [spec]="spec" [specId]="specId" [full]="full" /> }
       }
     }
   `,
@@ -32,6 +32,8 @@ export class OfferKindDetailComponent {
   @Input() spec: any;
   /** The id of the dataset or API itself, when what is shown is its own specification instead of the product that sells it. */
   @Input() specId?: string;
+  /** For a software, everything about it (its tab) instead of the basics of its deployment. */
+  @Input() full = false;
 
   protected get resolvedKind(): OfferKind | null {
     return this.kind ?? offerKindOf(this.offer);

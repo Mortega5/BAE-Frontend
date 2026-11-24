@@ -77,7 +77,7 @@
         </section>
         }
 
-        <app-offer-kind-detail [kind]="kind" [spec]="spec"></app-offer-kind-detail>
+        <app-offer-kind-detail [kind]="detailKind" [spec]="spec"></app-offer-kind-detail>
 
         </div>
       </ng-template>
@@ -87,6 +87,11 @@
       <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
         <div class="pt-5">
           <ng-container [ngTemplateOutlet]="general"></ng-container>
+        </div>
+      </ng-template>
+      <ng-template appTab="OFFER_KIND_DETAIL._software" tabId="software" [tabHidden]="!isSoftware">
+        <div class="pt-5">
+          <app-offer-kind-detail [kind]="detailKind" [spec]="spec" [full]="true"></app-offer-kind-detail>
         </div>
       </ng-template>
       <ng-template appTab="PROD_SPEC_DETAIL._characteristics" tabId="characteristics"

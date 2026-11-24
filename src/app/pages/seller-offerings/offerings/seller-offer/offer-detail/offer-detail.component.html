@@ -97,6 +97,9 @@
       <ng-template appTab="OFFER_KIND_DETAIL._api" tabId="api" [tabHidden]="!isApi">
         <app-offer-kind-detail [offer]="offer" [spec]="spec"></app-offer-kind-detail>
       </ng-template>
+      <ng-template appTab="OFFER_KIND_DETAIL._software" tabId="software" [tabHidden]="!isSoftware">
+        <app-offer-kind-detail [offer]="offer" [spec]="spec" [full]="true"></app-offer-kind-detail>
+      </ng-template>
       <ng-template appTab="OFFERINGS._detail_license" tabId="license" [tabHidden]="!license">
         <markdown class="block break-words text-sm text-content-secondary" [data]="license?.description"></markdown>
       </ng-template>

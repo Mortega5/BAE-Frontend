@@ -15,7 +15,7 @@ import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 import { valuesText } from 'src/app/shared/dock/characteristic-values';
 import { OfferKindDetailComponent } from '../../seller-offer/offer-kind-detail/offer-kind-detail.component';
-import { isSoldKindCharacteristic, productSpecKindOf, productSpecTypeLabel } from '../product-spec-type';
+import { isSoftwareProductSpec, isSoldKindCharacteristic, productSpecKindOf, productSpecTypeLabel } from '../product-spec-type';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 /** The detail of a product specification shown in the bottom dock of its list: what it carries (the list already has all of it, so it
@@ -45,11 +45,21 @@ export class ProductSpecDetailComponent implements OnChanges {
 
   /** The strip of tabs only when there is something besides General to switch to. */
   get showTabs(): boolean {
-    return this.characteristics.length > 0 || this.otherAttachments.length > 0;
+    return this.characteristics.length > 0 || this.otherAttachments.length > 0 || this.isSoftware;
   }
 
   get kind(): OfferKind | null {
     return productSpecKindOf(this.spec);
+  }
+
+  /** The kind the detail of what the spec sells is shown for: its own, or software for a product that includes one. */
+  get detailKind(): OfferKind | null {
+    return this.kind ?? (isSoftwareProductSpec(this.spec) ? 'software' : null);
+  }
+
+  /** A product that includes a software shows how it is deployed and its configuration in a tab of its own. */
+  get isSoftware(): boolean {
+    return this.detailKind === 'software';
   }
 
   get typeLabel(): string {

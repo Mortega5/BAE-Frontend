@@ -4,7 +4,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
 import { TranslateModule } from '@ngx-translate/core';
-import { OFFER_KIND_API, offerKindLabelKey, offerKindOf } from 'src/app/models/offer-kind.model';
+import { OFFER_KIND_API, OFFER_KIND_SOFTWARE, offerKindLabelKey, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -58,6 +58,11 @@ export class OfferDetailComponent {
   /** An API offer shows what it sells (where it is served, its operations) in a tab of its own. */
   get isApi(): boolean {
     return offerKindOf(this.offer) === OFFER_KIND_API;
+  }
+
+  /** A software offer shows how it is deployed and its configuration in a tab of its own. */
+  get isSoftware(): boolean {
+    return offerKindOf(this.offer) === OFFER_KIND_SOFTWARE;
   }
 
   /** The offer's license, a term named `License` whose description is markdown. */

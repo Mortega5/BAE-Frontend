@@ -1,5 +1,5 @@
 import { API_PRODUCT_MARKER } from 'src/app/models/api-access.model';
-import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindLabelKey } from 'src/app/models/offer-kind.model';
+import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OFFER_KIND_SOFTWARE, OfferKind, offerKindLabelKey } from 'src/app/models/offer-kind.model';
 import { DATASET_PRODUCT_MARKER } from '../seller-datasets/dataset-policy';
 
 /** What a product spec sells when it is a dataset or an API, told by the mark the proxy writes in a dataset product and
@@ -12,10 +12,26 @@ export function productSpecKind(prodSpec: any): OfferKind | null {
   return null;
 }
 
-/** What the Type column shows: the kind (Dataset, API or Blueprint) or, for any other product, the TMF `@type` as the spec has it. */
+/** The id prefix of the resource specifications of a software, which is what tells them from any other resource. */
+export const SOFTWARE_RESOURCE_SPEC_PREFIX = 'urn:ngsi-ld:software-';
+
+/** The reference to the software specification of a product spec, or undefined when it has none. */
+export function softwareResourceRefOf(prodSpec: any): { id: string; name?: string } | undefined {
+  return (prodSpec?.resourceSpecification ?? []).find((ref: any) => typeof ref?.id === 'string' && ref.id.startsWith(SOFTWARE_RESOURCE_SPEC_PREFIX));
+}
+
+/** A product spec that includes a software: one of its resource specifications is a software specification. It has no mark of its own, so
+ * this only labels it (it is not a kind: it cannot be filtered by the server, and any product that includes a software tells so). */
+export function isSoftwareProductSpec(prodSpec: any): boolean {
+  return !!softwareResourceRefOf(prodSpec);
+}
+
+/** What the Type column shows: the kind (Dataset, API or Blueprint), Software for a product that includes one or, for any other product,
+ * the TMF `@type` as the spec has it. */
 export function productSpecTypeLabel(prodSpec: any): string {
   const kind = productSpecKindOf(prodSpec);
-  return kind ? offerKindLabelKey(kind) : prodSpec?.['@type'] ?? 'ProductSpecification';
+  if (kind) return offerKindLabelKey(kind);
+  return isSoftwareProductSpec(prodSpec) ? offerKindLabelKey(OFFER_KIND_SOFTWARE) : prodSpec?.['@type'] ?? 'ProductSpecification';
 }
 
 /** The `@type` of the product specs of a blueprint. */
