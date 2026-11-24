@@ -19,7 +19,7 @@ const DEPLOYMENT_TYPE_OPTIONS: SelectOption[] = [
 
 const TOP_FIELDS: FormField[] = [
   { type: 'select', name: 'type', label: 'PACKAGE_DEPLOYMENT._type', required: true, options: DEPLOYMENT_TYPE_OPTIONS, defaultValue: 'helm', colSpan: 1 },
-  { type: 'string', name: 'version', label: 'PACKAGE_DEPLOYMENT._schema_version', required: true, colSpan: 1 },
+  { type: 'string', name: 'version', label: 'PACKAGE_DEPLOYMENT._schema_version', placeholder: 'PACKAGE_DEPLOYMENT._ph_schema_version', required: true, colSpan: 1 },
 ];
 
 /** The provider has two value channels and they sit at opposite ends of the merge: `values` is applied
@@ -27,9 +27,9 @@ const TOP_FIELDS: FormField[] = [
  * writing it in both means the default can never take effect. Release identity is deliberately absent:
  * it is chosen per deployment, not per artifact. */
 const HELM_FIELDS: FormField[] = [
-  { type: 'string', name: 'repository', label: 'PACKAGE_DEPLOYMENT._repository_url', required: true },
-  { type: 'string', name: 'chart', label: 'PACKAGE_DEPLOYMENT._chart_name', required: true, colSpan: 2 },
-  { type: 'string', name: 'version', label: 'PACKAGE_DEPLOYMENT._chart_version', required: true, colSpan: 2 },
+  { type: 'string', name: 'repository', label: 'PACKAGE_DEPLOYMENT._repository_url', placeholder: 'PACKAGE_DEPLOYMENT._ph_repository_url', required: true },
+  { type: 'string', name: 'chart', label: 'PACKAGE_DEPLOYMENT._chart_name', placeholder: 'PACKAGE_DEPLOYMENT._ph_chart_name', required: true, colSpan: 2 },
+  { type: 'string', name: 'version', label: 'PACKAGE_DEPLOYMENT._chart_version', placeholder: 'PACKAGE_DEPLOYMENT._ph_chart_version', required: true, colSpan: 2 },
   {
     type: 'code', language: 'yaml', name: 'values',
     label: 'PACKAGE_DEPLOYMENT._default_helm_values',
@@ -45,10 +45,10 @@ const HELM_FIELDS: FormField[] = [
 ];
 
 const DOCKER_FIELDS: FormField[] = [
-  { type: 'string', name: 'image', label: 'PACKAGE_DEPLOYMENT._docker_image', required: true, colSpan: 3 },
-  { type: 'string', name: 'tag', label: 'PACKAGE_DEPLOYMENT._image_tag', defaultValue: 'latest', colSpan: 1 },
-  { type: 'code', language: 'yaml', name: 'composeFile', label: 'PACKAGE_DEPLOYMENT._compose_file', validators: [yamlValidator] },
-  { type: 'textarea', name: 'envFile', label: 'PACKAGE_DEPLOYMENT._env_file' },
+  { type: 'string', name: 'image', label: 'PACKAGE_DEPLOYMENT._docker_image', placeholder: 'PACKAGE_DEPLOYMENT._ph_docker_image', required: true, colSpan: 3 },
+  { type: 'string', name: 'tag', label: 'PACKAGE_DEPLOYMENT._image_tag', placeholder: 'PACKAGE_DEPLOYMENT._ph_image_tag', defaultValue: 'latest', colSpan: 1 },
+  { type: 'code', language: 'yaml', name: 'composeFile', label: 'PACKAGE_DEPLOYMENT._compose_file', placeholder: 'PACKAGE_DEPLOYMENT._ph_compose_file', validators: [yamlValidator] },
+  { type: 'textarea', name: 'envFile', label: 'PACKAGE_DEPLOYMENT._env_file', placeholder: 'PACKAGE_DEPLOYMENT._ph_env_file' },
 ];
 
 @Component({

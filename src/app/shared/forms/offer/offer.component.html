@@ -61,7 +61,7 @@
         <app-general-info-form [data]="offer" [formType]="formType" [form]="productOfferForm.controls['generalInfo']"
           [catalogSelectionRequired]="catalogSelectionRequired()" [availableCatalogs]="availableCatalogs"
           (catalogCreated)="onCatalogCreated($event)" />
-        @if ((dataset || apiOffer || blueprintOffer || datasetProduct || apiProduct) && !reusesProduct) {
+        @if ((dataset || apiOffer || blueprintOffer || softwareOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
           <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
@@ -173,6 +173,16 @@
           <p class="text-sm text-content-muted mt-2">{{ 'BLUEPRINT_OFFER._step_desc' | translate }}</p>
         </div>
         <app-blueprint-product-form (formChange)="onBlueprintConfigChange($event)" [blueprintConfig]="blueprintConfig" />
+      </div>
+    </ng-template>
+    } @else if (softwareOffer) {
+    <ng-template stepperStep="SOFTWARE_OFFER._step" stepId="software">
+      <div class="flex flex-col gap-5">
+        <div>
+          <h2 class="text-2xl font-bold text-content">{{ 'SOFTWARE_OFFER._step' | translate }}</h2>
+          <p class="text-sm text-content-muted mt-2">{{ 'SOFTWARE_OFFER._step_desc' | translate }}</p>
+        </div>
+        <app-software-package-config [deploymentInitialValue]="softwareDeploymentValue" [configForm]="softwareConfiguration" (formsReady)="onSoftwareFormsReady($event)" />
       </div>
     </ng-template>
     } @else if (dataset) {

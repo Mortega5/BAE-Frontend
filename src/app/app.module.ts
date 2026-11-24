@@ -66,6 +66,7 @@ import { OfferActionsComponent } from './pages/seller-offerings/offerings/seller
 import { OfferDetailComponent } from './pages/seller-offerings/offerings/seller-offer/offer-detail/offer-detail.component';
 import { BlueprintProductFormComponent } from './pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
 import { SellerApiListComponent } from './pages/seller-offerings/offerings/seller-apis/seller-api-list/seller-api-list.component';
+import { SellerSoftwareOfferListComponent } from './pages/seller-offerings/offerings/seller-software-offers/seller-software-offer-list/seller-software-offer-list.component';
 import { SellerBlueprintListComponent } from './pages/seller-offerings/offerings/seller-blueprints/seller-blueprint-list/seller-blueprint-list.component';
 import { SellerDatasetListComponent } from './pages/seller-offerings/offerings/seller-datasets/seller-dataset-list/seller-dataset-list.component';
 import { SellerProductSpecComponent } from './pages/seller-offerings/offerings/seller-product-spec/seller-product-spec.component';
@@ -186,6 +187,7 @@ registerLocaleData(localeEs);
     SellerDatasetListComponent,
     SellerApiListComponent,
     SellerBlueprintListComponent,
+    SellerSoftwareOfferListComponent,
     SellerServiceSpecComponent,
     SellerResourceSpecComponent,
     SellerOfferComponent,

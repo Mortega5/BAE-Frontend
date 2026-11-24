@@ -115,6 +115,75 @@ describe('OfferComponent', () => {
     });
   });
 
+  describe('software offer', () => {
+    const DEPLOYMENT = { type: 'helm', version: '1.0', properties: { repository: 'https://charts.example', chart: 'nginx', version: '1.2.3' } };
+    let resSpecService: any;
+    let prodSpecService: any;
+
+    beforeEach(() => {
+      component.softwareOffer = true;
+      component.partyId = 'org-1';
+      (component.productOfferForm.get('generalInfo') as FormGroup).patchValue({ name: 'Web server', description: 'A web server', version: '2.0' });
+      component.onSoftwareFormsReady({
+        deployment: new FormGroup({ type: new FormControl('helm'), version: new FormControl('1.0'), properties: new FormControl(DEPLOYMENT.properties) }),
+        configuration: component.softwareConfiguration,
+      });
+      component.softwareConfiguration.patchValue({ numUsersMax: 5 });
+      resSpecService = (component as any).resSpecService;
+      prodSpecService = (component as any).prodSpecService;
+    });
+
+    it('is the software kind and needs a valid deployment to go on', () => {
+      expect(component.offerKind).toBe('software');
+      expect(component.softwareValid).toBeTrue();
+      component.softwareDeployment!.setErrors({ invalid: true });
+      expect(component.softwareValid).toBeFalse();
+      component.currentStepId = 'software';
+      expect(component.validateCurrentStep()).toBeFalse();
+    });
+
+    it('makes the resource specification, then the product that points at it', async () => {
+      const calls: string[] = [];
+      const postRes = spyOn(resSpecService, 'postResSpec').and.callFake(() => { calls.push('resource'); return of({ id: 'urn:ngsi-ld:software-1', href: 'href-1' }); });
+      const postProd = spyOn(prodSpecService, 'postProdSpec').and.callFake(() => { calls.push('product'); return of({ id: 'prod-1' }); });
+
+      const made = await (component as any).createSoftwareProduct('Launched');
+
+      expect(made).toBeTrue();
+      expect(calls).toEqual(['resource', 'product']);
+      const [resource, type] = postRes.calls.mostRecent().args as any[];
+      expect(type).toBe('SoftwareSpecification');
+      expect(resource['@type']).toBe('SoftwareSpecification');
+      expect(resource.lifecycleStatus).toBe('Launched');
+      expect(resource.numUsersMax).toBe(5);
+      expect(resource.resourceCharacteristic.map((c: any) => c.name)).toEqual(['deploymentDefinition', 'artifactType']);
+      expect(resource.resourceCharacteristic[1].value).toBe('HelmChart');
+      expect((postProd.calls.mostRecent().args[0] as any).resourceSpecification).toEqual([{ id: 'urn:ngsi-ld:software-1', href: 'href-1' }]);
+      expect(component.productOfferForm.get('prodSpec')?.value).toEqual(jasmine.objectContaining({ id: 'prod-1' }));
+    });
+
+    it('keeps what was made, so saving again after the product fails does not make another resource', async () => {
+      const postRes = spyOn(resSpecService, 'postResSpec').and.returnValue(of({ id: 'urn:ngsi-ld:software-1' }));
+      const postProd = spyOn(prodSpecService, 'postProdSpec').and.returnValues(throwError(() => new Error('nope')), of({ id: 'prod-1' }));
+      spyOn(console, 'error');
+
+      expect(await (component as any).createSoftwareProduct('Active')).toBeFalse();
+      expect(await (component as any).createSoftwareProduct('Active')).toBeTrue();
+
+      expect(postRes).toHaveBeenCalledTimes(1);
+      expect(postProd).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not make the product when the resource fails', async () => {
+      spyOn(resSpecService, 'postResSpec').and.returnValue(throwError(() => new Error('nope')));
+      const postProd = spyOn(prodSpecService, 'postProdSpec');
+      spyOn(console, 'error');
+
+      expect(await (component as any).createSoftwareProduct('Active')).toBeFalse();
+      expect(postProd).not.toHaveBeenCalled();
+    });
+  });
+
   describe('characteristics of the product of a kind', () => {
     it('edits the characteristics of the product apart from the mark, the policy and the certificates', () => {
       const seats = { id: 's', name: 'Seats', configurable: true, valueType: 'number' };

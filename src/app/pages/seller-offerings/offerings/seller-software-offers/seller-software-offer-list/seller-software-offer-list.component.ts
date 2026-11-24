@@ -1,0 +1,121 @@
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { LoginInfo } from 'src/app/models/interfaces';
+import { PageRequest, PageResult } from 'src/app/models/pagination.model';
+import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import { EventMessageService } from 'src/app/services/event-message.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ApiServiceService } from 'src/app/services/product-service.service';
+import { kindCategoryFilter, OFFER_KIND_SOFTWARE } from 'src/app/models/offer-kind.model';
+import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
+import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
+
+
+/** The software the seller sells: the offers that carry the system category of software. Creating one opens the offer form in
+ * software mode, which makes the software product and the offer together. */
+@Component({
+  selector: 'seller-software-offer-list',
+  templateUrl: './seller-software-offer-list.component.html',
+  styleUrl: './seller-software-offer-list.component.css',
+})
+export class SellerSoftwareOfferListComponent implements OnInit, OnDestroy {
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  partyId: any;
+  private destroy$ = new Subject<void>();
+
+  readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
+  /** The Published / Draft / Deleted tab, kept in the URL. */
+  readonly tabState: LifecycleTabState;
+  /** The offer open in the bottom dock. */
+  readonly dock = new DockSelectionState();
+
+  readonly columns: TableColumn<any>[] = [
+    {
+      header: 'OFFERINGS._name', type: 'router-link', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
+      getRouterLink: (item: any) => SellerOfferingsPaths.software.edit(item.id),
+      cellClass: (item: any) => this.hasLongWord(item.name) ? 'break-all' : 'break-words',
+    },
+    { header: 'SOFTWARE_OFFER._version', getValue: (item: any) => item.version ?? '-', hideOnMobile: true, width: 'w-[120px]' },
+    { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, sortKey: 'lastUpdate', getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
+    {
+      header: 'OFFERINGS._more_actions',
+      type: 'template',
+      width: 'w-[56px]',
+      getTemplate: () => this.rowMenu,
+    },
+  ];
+
+  constructor(
+    private api: ApiServiceService,
+    private localStorage: LocalStorageService,
+    private eventMessage: EventMessageService,
+    private router: Router,
+    private route: ActivatedRoute,
+  ) {
+    this.tabState = new LifecycleTabState(this.router, this.route);
+    this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
+      if (ev.type === 'ChangedSession') {
+        this.dock.close();
+        this.initPartyInfo();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.initPartyInfo();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private initPartyInfo(): void {
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
+    if (aux.logged_as == aux.id) {
+      this.partyId = aux.partyId;
+    } else {
+      this.partyId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+    }
+  }
+
+  /** The software are the offers that carry the system category of the kind: the TM Forum filters and pages them. While the id of that
+   * category is not known (the proxy sends it with /config) there is nothing to list, never every offer. */
+  fetchSoftware = (params: PageRequest): Promise<PageResult<any>> => {
+    // Another page, order or filter: the row that was open may no longer be in sight
+    this.dock.close();
+    const filter = kindCategoryFilter(OFFER_KIND_SOFTWARE);
+    return filter
+      ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)
+      : Promise.resolve({ items: [], total: 0 });
+  };
+
+  onTabChange(tabId: string): void {
+    this.dock.close();
+    this.tabState.select(tabId);
+    this.paginatedTable?.refresh(true);
+  }
+
+  /** The open offer was published or deleted from the dock: it leaves this tab, so close it and reload. */
+  onOfferChanged(): void {
+    this.dock.close();
+    this.paginatedTable?.refresh();
+  }
+
+  goToCreate(): void {
+    this.router.navigate([SellerOfferingsPaths.software.new()]);
+  }
+
+  goToUpdate(id: string): void {
+    this.router.navigate([SellerOfferingsPaths.software.edit(id)]);
+  }
+
+  private hasLongWord(text: string | undefined, threshold = 20): boolean {
+    return !!text && text.split(/\s+/).some(word => word.length > threshold);
+  }
+}

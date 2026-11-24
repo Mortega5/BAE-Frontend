@@ -3,7 +3,7 @@ import { isSystemCategoryId, kindCategoryFilter, offerKindLabelKey, productKindO
 
 describe('offer kind', () => {
   describe('told by the system category', () => {
-    const SYSTEM = { dataset: 'urn:category:ds', api: 'urn:category:api', blueprint: 'urn:category:bp' };
+    const SYSTEM = { dataset: 'urn:category:ds', api: 'urn:category:api', blueprint: 'urn:category:bp', software: 'urn:category:sw' };
     let original: Record<string, string>;
 
     beforeEach(() => {
@@ -17,6 +17,7 @@ describe('offer kind', () => {
       expect(productKindOf({ category: [{ id: 'urn:category:free' }, { id: SYSTEM.dataset }] })).toBe('dataset');
       expect(productKindOf({ category: [{ id: SYSTEM.api }] })).toBe('api');
       expect(productKindOf({ category: [{ id: SYSTEM.blueprint }] })).toBe('blueprint');
+      expect(productKindOf({ category: [{ id: SYSTEM.software }] })).toBe('software');
       expect(productKindOf({ category: [{ id: 'urn:category:free' }] })).toBe('product');
       expect(productKindOf({})).toBe('product');
       expect(productKindOf(null)).toBe('product');
@@ -49,7 +50,7 @@ describe('offer kind categories', () => {
 
   beforeEach(() => {
     original = environment.SYSTEM_CATEGORIES;
-    environment.SYSTEM_CATEGORIES = { dataset: 'urn:category:ds', api: 'urn:category:api', blueprint: 'urn:category:bp' };
+    environment.SYSTEM_CATEGORIES = { dataset: 'urn:category:ds', api: 'urn:category:api', blueprint: 'urn:category:bp', software: 'urn:category:sw' };
   });
 
   afterEach(() => { environment.SYSTEM_CATEGORIES = original; });

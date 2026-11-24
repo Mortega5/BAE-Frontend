@@ -4,7 +4,7 @@ import { characteristicsChanged } from 'src/app/shared/forms/spec-characteristic
 import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characteristics/spec-characteristics.component';
 import { ApiDefinition } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
-import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
+import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OFFER_KIND_SOFTWARE, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
 import { ApiSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
 import { ApiSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.model';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
@@ -25,6 +25,9 @@ import { DatasetSourceComponent } from 'src/app/pages/seller-offerings/offerings
 import { DatasetSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.model';
 import { DATASET_REPLACE_FIELDS, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
+import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
+import { buildSoftwareConfigForm, SoftwarePackageConfigComponent } from '../software-package-config/software-package-config.component';
+import { softwareResourceExtras } from '../software-package-config/software-resource-payload';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
 import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
@@ -105,6 +108,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     ProductDetailsFormComponent,
     PaginatedTableComponent,
     BlueprintProductFormComponent,
+    SoftwarePackageConfigComponent,
   ],
   templateUrl: './offer.component.html',
   styleUrl: './offer.component.css'
@@ -120,6 +124,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   @Input() apiOffer = false;
   /** Selling a blueprint: its product, with the orchestration plan the seller defines here, is made right before the offer itself. */
   @Input() blueprintOffer = false;
+  /** Selling a software: its resource specification (with the package deployment the seller defines here) and its product are made, in that
+   * order, right before the offer itself. */
+  @Input() softwareOffer = false;
   @Output() previewRequested = new EventEmitter<any>();
   /** Submitting first shows the preview; the host calls publish()/saveDraft()/confirmUpdate() once it's confirmed there. */
   @Output() submitPreviewRequested = new EventEmitter<any>();
@@ -217,6 +224,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
   /** The API and product made so far, kept so that saving again after a later request fails does not duplicate them. */
   private createdApi: any = null;
+  /** The resource specification of the software made so far, kept for the same reason. */
+  private createdResSpec: any = null;
 
   /** Optional image of the product a dataset or an API is sold as, kept as the 'Profile Picture' attachment the rest of the app reads. */
   soldImage: any = null;
@@ -288,6 +297,28 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The offer sells a blueprint: the one being made, or the one being edited. */
   get isBlueprint(): boolean {
     return this.blueprintOffer || offerKindOf(this.offer) === OFFER_KIND_BLUEPRINT;
+  }
+
+  //SOFTWARE MODE: the package deployment (and the optional configuration) of the resource specification the offer sells.
+  softwareDeployment: FormGroup | null = null;
+  /** The optional configuration of the package: the form is kept here so that what was typed survives leaving the step. */
+  readonly softwareConfiguration: FormGroup = buildSoftwareConfigForm();
+  /** The deployment as it was last typed, to start the step from it when it is opened again (the step is destroyed when left). */
+  softwareDeploymentValue?: any;
+  private softwareFormsSub?: Subscription;
+
+  get softwareValid(): boolean {
+    return !!this.softwareDeployment?.valid;
+  }
+
+  onSoftwareFormsReady(forms: { deployment: FormGroup; configuration: FormGroup }): void {
+    this.softwareDeployment = forms.deployment;
+    this.softwareFormsSub?.unsubscribe();
+    this.softwareFormsSub = forms.deployment.valueChanges.subscribe(() => {
+      this.softwareDeploymentValue = structuredClone(forms.deployment.getRawValue());
+      this.productOfferForm.markAsDirty();
+    });
+    if (this.softwareDeploymentValue) forms.deployment.patchValue(this.softwareDeploymentValue, { emitEvent: false });
   }
 
   get blueprintValid(): boolean {
@@ -394,10 +425,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * any other offer. The offer carries the system category of its kind, which is what the lists filter by. */
   get offerKind(): OfferKind | null {
     const stored = offerKindOf(this.offer);
-    if (stored === OFFER_KIND_DATASET || stored === OFFER_KIND_API || stored === OFFER_KIND_BLUEPRINT) return stored;
+    if (stored === OFFER_KIND_DATASET || stored === OFFER_KIND_API || stored === OFFER_KIND_BLUEPRINT || stored === OFFER_KIND_SOFTWARE) return stored;
     if (this.dataset || this.datasetProduct) return OFFER_KIND_DATASET;
     if (this.apiOffer || this.apiProduct) return OFFER_KIND_API;
     if (this.blueprintOffer) return OFFER_KIND_BLUEPRINT;
+    if (this.softwareOffer) return OFFER_KIND_SOFTWARE;
     return null;
   }
 
@@ -616,6 +648,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     private notificationService: NotificationService,
     private datasetService: DatasetService,
     private prodSpecService: ProductSpecServiceService,
+    private resSpecService: ResourceSpecServiceService,
     private apiAccess: ApiService,
     private offerLifecycle: OfferLifecycleService,
     private translate: TranslateService) {
@@ -674,6 +707,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   ngOnDestroy() {
+    this.softwareFormsSub?.unsubscribe();
     if (this.formSubscription) {
       this.formSubscription.unsubscribe();
     }
@@ -706,7 +740,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get canSubmit(): boolean {
-    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && this.removedCharacteristicsInUse.length === 0;
+    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!this.softwareOffer || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
   }
 
   validateCurrentStep(): boolean {
@@ -721,6 +755,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         return this.apiValid;
       case 'blueprint':
         return this.blueprintValid;
+      case 'software':
+        return this.softwareValid;
       case 'category':
         return this.hasRootCategory;
       case 'license':
@@ -757,7 +793,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   async ngOnInit() {
-    if (this.apiOffer || this.blueprintOffer) {
+    if (this.apiOffer || this.blueprintOffer || this.softwareOffer) {
       // The product does not exist yet: it is made when the offer is saved
       this.productOfferForm.get('prodSpec')?.clearValidators();
       this.productOfferForm.get('prodSpec')?.updateValueAndValidity();
@@ -1676,11 +1712,59 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
+  /** A software is sold in three requests: the resource specification that carries its package deployment, the product specification
+   * that points at it, and then the offer. Each is kept once made, so saving again after a later one fails does not duplicate the
+   * earlier ones. Resolves false, after telling the seller, when one of the first two fails. */
+  private async createSoftwareProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
+    const general = this.productOfferForm.value.generalInfo;
+    const name = (general.name ?? '').trim();
+    let step: 'resource' | 'product' = 'resource';
+    try {
+      if (!this.createdResSpec) {
+        this.createdResSpec = await lastValueFrom(this.resSpecService.postResSpec({
+          name: `${name} software`,
+          description: general.description || '',
+          lifecycleStatus,
+          resourceSpecCharacteristic: [],
+          relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
+          ...softwareResourceExtras(this.softwareDeployment!.value, this.softwareConfiguration.value),
+        } as any, 'SoftwareSpecification'));
+      }
+      step = 'product';
+      if (!this.createdSpec) {
+        this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec({
+          name: `${name} product spec`,
+          description: general.description || '',
+          version: general.version,
+          brand: '',
+          productNumber: '',
+          lifecycleStatus,
+          isBundle: false,
+          bundledProductSpecification: [],
+          productSpecCharacteristic: [],
+          productSpecificationRelationship: [],
+          attachment: this.soldImageAttachments,
+          relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
+          resourceSpecification: [{ id: this.createdResSpec.id, href: this.createdResSpec.href ?? this.createdResSpec.id }],
+          serviceSpecification: [],
+        } as any));
+      }
+      this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while making the software product!', error);
+      this.loading = false;
+      this.notificationService.showError(step === 'resource' ? 'CREATE_RES_SPEC._create_error' : 'CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
+      return false;
+    }
+  }
+
   async createOffer(lifecycleStatus: 'Active' | 'Launched' = 'Active') {
     this.loading = true;
     if (this.dataset && !(await this.createDatasetProduct(lifecycleStatus))) return;
     if (this.apiOffer && !(await this.createApiProduct(lifecycleStatus))) return;
     if (this.blueprintOffer && !(await this.createBlueprintProduct(lifecycleStatus))) return;
+    if (this.softwareOffer && !(await this.createSoftwareProduct(lifecycleStatus))) return;
     if (this.dataset && lifecycleStatus === 'Launched' && !(await this.publishSoldSpecs(this.createdSpec))) return;
     const plans = this.productOfferForm.value.pricePlans;
 
@@ -1844,7 +1928,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const inDatasets = this.dataset || (environment.DATASETS_ENABLED && this.route.snapshot.data['dataset'] === true);
     const inApis = this.apiOffer || (environment.API_ACCESS_ENABLED && this.route.snapshot.data['api'] === true);
     const inBlueprints = this.blueprintOffer || (environment.BLUEPRINTS_ENABLED && this.route.snapshot.data['blueprint'] === true);
-    this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : inBlueprints ? SellerOfferingsPaths.blueprints.list() : SellerOfferingsPaths.offers.list()],
+    const inSoftware = this.softwareOffer || (environment.SOFTWARE_ENABLED && this.route.snapshot.data['software'] === true);
+    this.router.navigate([inDatasets ? SellerOfferingsPaths.datasets.list() : inApis ? SellerOfferingsPaths.apis.list() : inBlueprints ? SellerOfferingsPaths.blueprints.list() : inSoftware ? SellerOfferingsPaths.software.list() : SellerOfferingsPaths.offers.list()],
       { queryParams: lifecycleTabParams(status) });
   }
 
@@ -2233,7 +2318,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** What the offer sells is made when it is saved (a dataset or an API), so there is nothing real to preview while creating it. */
   get previewable(): boolean {
-    return !this.dataset && !this.apiOffer && !this.blueprintOffer;
+    return !this.dataset && !this.apiOffer && !this.blueprintOffer && !this.softwareOffer;
   }
 
   emitPreview(): void {

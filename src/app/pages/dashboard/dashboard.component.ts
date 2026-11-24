@@ -124,6 +124,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
             ...(environment.BLUEPRINTS_ENABLED
               ? [{ label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprints.list(), icon: 'server' as IconName, dataCy: 'blueprintSection' }]
               : []),
+            ...(environment.SOFTWARE_ENABLED
+              ? [{ label: 'WORKSPACE._software', routerLink: SellerOfferingsPaths.software.list(), icon: 'laptop-code' as IconName, dataCy: 'softwareSection' }]
+              : []),
           ],
         },
       );

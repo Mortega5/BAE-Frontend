@@ -1,0 +1,26 @@
+<app-card>
+  <div appCardHeader class="flex w-full flex-cols items-center md:flex-row justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-content">{{ 'SOFTWARE_OFFER._list_title' | translate }}</h2>
+      <p class="text-sm text-content-muted mt-1">{{ 'SOFTWARE_OFFER._list_subtitle' | translate }}</p>
+    </div>
+
+    <app-button dataCy="createSoftware" (click)="goToCreate()" prefixIcon="plus">
+      <span class="hidden lg:inline">{{ 'SOFTWARE_OFFER._add' | translate }}</span>
+      <span class="inline lg:hidden">{{ 'SOFTWARE_OFFER._add_short' | translate }}</span>
+    </app-button>
+  </div>
+  <app-lifecycle-tabs dataCyPrefix="software" [activeTab]="tabState.active" (activeTabChange)="onTabChange($event)">
+    <app-filtered-paginated-table data-cy="softwareTable" [columns]="columns" [fetchPage]="fetchSoftware"
+      [clickable]="true" (rowClick)="dock.toggle($event)" [activeItem]="dock.selected"
+      [defaultSort]="defaultSort">
+    </app-filtered-paginated-table>
+  </app-lifecycle-tabs>
+</app-card>
+
+<!-- The cell of the column of actions of each row: the menu with what the dock offers, which does not open the dock -->
+<ng-template #rowMenu let-offer>
+  <app-offer-actions [offer]="offer" [compact]="true" (changed)="onOfferChanged()"></app-offer-actions>
+</ng-template>
+
+<app-offer-dock [offer]="dock.selected" [partyId]="partyId" (closed)="dock.close()" (changed)="onOfferChanged()"></app-offer-dock>

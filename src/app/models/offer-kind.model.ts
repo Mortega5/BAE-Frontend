@@ -1,13 +1,14 @@
 import { environment } from 'src/environments/environment';
 
-/** What an offer sells when it is a dataset, an API or a blueprint. It travels with the offer as the system category of its kind (the proxy
+/** What an offer sells when it is a dataset, an API, a blueprint or a software. It travels with the offer as the system category of its kind (the proxy
  * makes sure they exist and sends their ids with /config), so that the offers of a kind can be listed with a plain filter instead of
  * looking at the product of every offer. Any other offer does not carry one. */
-export type OfferKind = 'dataset' | 'api' | 'blueprint';
+export type OfferKind = 'dataset' | 'api' | 'blueprint' | 'software';
 
 export const OFFER_KIND_DATASET: OfferKind = 'dataset';
 export const OFFER_KIND_API: OfferKind = 'api';
 export const OFFER_KIND_BLUEPRINT: OfferKind = 'blueprint';
+export const OFFER_KIND_SOFTWARE: OfferKind = 'software';
 
 /** The i18n key of the name of a kind (Dataset, API), the one the workspace overview already uses. */
 export function offerKindLabelKey(kind: OfferKind): string {
@@ -17,7 +18,7 @@ export function offerKindLabelKey(kind: OfferKind): string {
 /** The kind of an offer, told by the system category it carries; null for any other offer, or while the ids of the system categories are not known. */
 export function offerKindOf(offer: any): OfferKind | null {
   const ids: string[] = (offer?.category ?? []).map((category: any) => category?.id);
-  const kinds: OfferKind[] = [OFFER_KIND_DATASET, OFFER_KIND_API, OFFER_KIND_BLUEPRINT];
+  const kinds: OfferKind[] = [OFFER_KIND_DATASET, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_SOFTWARE];
   return kinds.find(kind => !!systemCategoryIdOf(kind) && ids.includes(systemCategoryIdOf(kind) as string)) ?? null;
 }
 
@@ -39,7 +40,7 @@ export function systemCategoryIdOf(kind: OfferKind | null): string | null {
   return (kind && environment.SYSTEM_CATEGORIES?.[kind]) || null;
 }
 
-/** True for the category of a kind of offer (Dataset, API, Blueprint): the offer carries it by what it is, so nobody picks it. */
+/** True for the category of a kind of offer (Dataset, API, Blueprint, Software): the offer carries it by what it is, so nobody picks it. */
 export function isSystemCategoryId(id: string | undefined | null): boolean {
   return !!id && Object.values(environment.SYSTEM_CATEGORIES ?? {}).includes(id);
 }

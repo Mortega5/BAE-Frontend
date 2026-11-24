@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiDetailComponent } from './api-detail.component';
 import { BlueprintDetailComponent } from './blueprint-detail.component';
+import { SoftwareDetailComponent } from './software-detail.component';
 import { DatasetDetailComponent } from './dataset-detail.component';
 
 /** What the detail of an offer (or of a product specification) shows about the dataset, API or blueprint it sells, which the offer
@@ -11,13 +12,14 @@ import { DatasetDetailComponent } from './dataset-detail.component';
   standalone: true,
   // Empty for most items: with no box of its own it does not take a slot (and its gap) in the column it is placed in
   host: { class: 'contents' },
-  imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent],
+  imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent, SoftwareDetailComponent],
   template: `
     @if (spec || specId) {
       @switch (resolvedKind) {
         @case ('dataset') { <app-dataset-detail [spec]="spec" [specId]="specId" /> }
         @case ('api') { <app-api-detail [spec]="spec" [specId]="specId" /> }
         @case ('blueprint') { <app-blueprint-detail [spec]="spec" /> }
+        @case ('software') { <app-software-detail [spec]="spec" /> }
       }
     }
   `,

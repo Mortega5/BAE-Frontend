@@ -113,6 +113,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     const edit = offer.kind === 'dataset' && environment.DATASETS_ENABLED ? SellerOfferingsPaths.datasets.edit
       : offer.kind === 'api' && environment.API_ACCESS_ENABLED ? SellerOfferingsPaths.apis.edit
         : offer.kind === 'blueprint' && environment.BLUEPRINTS_ENABLED ? SellerOfferingsPaths.blueprints.edit
+        : offer.kind === 'software' && environment.SOFTWARE_ENABLED ? SellerOfferingsPaths.software.edit
         : SellerOfferingsPaths.offers.edit;
     this.router.navigate([edit(offer.id)]);
   }
@@ -131,6 +132,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     if (environment.BLUEPRINTS_ENABLED) {
       shortcuts.push({ label: 'WORKSPACE._create_blueprint', description: 'WORKSPACE._create_blueprint_desc', icon: 'server', dataCy: 'createBlueprint', path: SellerOfferingsPaths.blueprints.new() });
     }
+    if (environment.SOFTWARE_ENABLED) shortcuts.push({ label: 'WORKSPACE._create_software', description: 'WORKSPACE._create_software_desc', icon: 'laptop-code', dataCy: 'createSoftware', path: SellerOfferingsPaths.software.new() });
     return shortcuts;
   }
 }

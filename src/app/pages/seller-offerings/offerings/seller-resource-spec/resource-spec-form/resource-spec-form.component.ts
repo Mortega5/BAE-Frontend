@@ -23,12 +23,13 @@ import { NotFoundStateComponent } from 'src/app/shared/not-found-state/not-found
 import { CharacteristicItem, CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
-import { PackageDeploymentComponent } from 'src/app/shared/forms/package-deployment/package-deployment';
+import { SoftwarePackageConfigComponent } from 'src/app/shared/forms/software-package-config/software-package-config.component';
+import { artifactTypeOf, deploymentCharacteristics, softwareResourceExtras } from 'src/app/shared/forms/software-package-config/software-resource-payload';
 import { StepperComponent, StepChangedEvent } from 'src/app/shared/stepper/stepper.component';
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
-import { buildResourceConfigUpdate, buildResourceConfiguration } from '../../../../../models/formFields/software-resource-fields';
+import { SOFTWARE_CONFIG_FIELDS } from '../../../../../models/formFields/software-resource-fields';
 import { SoftwareCharacteristic, SoftwareDeploymentDefinition, SoftwareSpecification } from '../../../../../models/software.model';
 import { CharValueType } from '../../../../../shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
@@ -73,7 +74,7 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
     StepperStepDirective,
     DynamicFormComponent,
     CharacteristicsEditorComponent,
-    PackageDeploymentComponent,
+    SoftwarePackageConfigComponent,
     ConfirmModalComponent,
     UnsavedChangesModalComponent,
     LoadingSpinnerComponent,
@@ -126,10 +127,8 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     return this.generalForm.valid;
   }
 
-  templateConfigFields: FormField[] = [];
-  templateConfigColumnCount = 1;
-  templateConfigForm: FormGroup = new FormGroup({});
-  advancedConfigOpen = false;
+  /** The optional configuration of a software, shown inside the package deployment step. It is kept here so that it survives leaving the step. */
+  templateConfigForm: FormGroup = buildFormGroup(SOFTWARE_CONFIG_FIELDS);
 
   deploymentForm: FormGroup | null = null;
   deploymentInitialValue?: SoftwareDeploymentDefinition;
@@ -205,15 +204,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       } finally {
         this.loadingRes = false;
       }
-    } else {
-      this.generalForm.get('baseTemplate')!.valueChanges
-        .pipe(takeUntil(this.destroy$))
-        .subscribe((value: string | null) => {
-          const configs = buildResourceConfiguration({ partyId: this.partyId, resSpecService: this.resSpecService });
-          const config = value ? configs[value as ResourceSpecType] : undefined;
-          this.templateConfigFields = config ? [...config.fields] : [];
-          this.templateConfigForm = buildFormGroup(this.templateConfigFields);
-        });
     }
 
   }
@@ -256,12 +246,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
 
-    const configs = type ? buildResourceConfigUpdate({ partyId: this.partyId, resSpecService: this.resSpecService }) : undefined;
-    const templateConfig = configs && type ? configs[type] : undefined;
-    this.templateConfigFields = templateConfig ? templateConfig.fields : [];
-    this.templateConfigColumnCount = templateConfig ? templateConfig.columnCount : 1;
-    this.templateConfigForm = buildFormGroup(this.templateConfigFields);
-    this.templateConfigForm.patchValue(this.res);
+    if (type === 'SoftwareSpecification') this.templateConfigForm.patchValue(this.res);
 
     if (type === 'SoftwareSpecification') {
       const packageId = (this.res as SoftwareSpecification).softwareSupportPackage?.id;
@@ -308,7 +293,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   get canSaveDraft(): boolean {
     return !this.loading && this.generalValid
       && (!this.requiresPackageDeployment || !!this.deploymentForm?.valid)
-      && (this.templateConfigFields.length === 0 || this.templateConfigForm.valid);
+;
   }
 
   /** Back to the list, on the tab of the status of what was made or changed, when it is known. */
@@ -352,15 +337,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     if (form.pristine && this.deploymentInitialValue && !this.isUpdate) form.markAsDirty();
   }
 
-  private getArtifactType(deployment: SoftwareDeploymentDefinition): string {
-    switch (deployment.type) {
-      case 'helm':
-        return 'HelmChart';
-      case 'docker':
-        return deployment.properties?.composeFile ? 'DockerCompose' : 'DockerImage';
-    }
-  }
-
   /**
    * Drops the release identity from a stored deploymentDefinition. Packages published before the
    * identity moved to the InstalledSoftware still carry `releaseName` and `namespace` under
@@ -396,12 +372,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       // The package describes WHAT is deployed, never WHERE or under WHICH NAME: the release identity
       // (deploymentName, namespace) is chosen per deployment and lives on the InstalledSoftware.
       deployValue = this.deploymentForm.value;
-      chars.push({
-        name: 'deploymentDefinition',
-        valueType: 'deployment',
-        value: deployValue,
-        '@schemaLocation': environment.DEPLOYMENT_SCHEMA_LOCATION,
-      });
+      chars.push(deploymentCharacteristics(deployValue!)[0]);
     } else if (this.originalDeploymentChar) {
       // The deployment step renders lazily, so editing a spec without opening it leaves no form to
       // read. Resend what was stored — migrated, or the save fails on a field the user never saw.
@@ -414,7 +385,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       chars.push({
         name: 'artifactType',
         valueType: 'string',
-        value: this.getArtifactType(deployValue),
+        value: artifactTypeOf(deployValue),
       });
     }
 
@@ -424,7 +395,8 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private prepareData(): void {
     if (!this.generalForm.value.name) return;
 
-    const deploymentChars = this.buildDeploymentCharacteristics();
+    // Creating a software takes its package and configuration from the shared payload below; updating resends what is stored when it was not opened
+    const deploymentChars = this.isUpdate ? this.buildDeploymentCharacteristics() : [];
 
     this.resourceData = Object.assign({}, {
       name: this.generalForm.value.name,
@@ -435,7 +407,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
       }),
-    }, this.templateConfigForm.value);
+    }, this.isUpdate && this.requiresPackageDeployment ? this.templateConfigForm.value : {});
 
     const type = this.isUpdate
       ? this.res?.['@type']
@@ -448,12 +420,9 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     if (type) (this.resourceData as any)['@type'] = type;
     if (baseType) (this.resourceData as any)['@baseType'] = baseType;
 
-    // Add targetResourceSchema if create and SoftwareSpecification
-    if (type === 'SoftwareSpecification' && !this.isUpdate) {
-      (this.resourceData as ResourceSpecification_Create).targetResourceSchema = {
-        '@type': 'InstalledSoftware',
-        '@schemaLocation': ''
-      };
+    // A new software: its package, its configuration and the installed software schema, as the offer form makes them
+    if (type === 'SoftwareSpecification' && !this.isUpdate && this.deploymentForm) {
+      Object.assign(this.resourceData as object, softwareResourceExtras(this.deploymentForm.value, this.templateConfigForm.value));
     }
   }
 
@@ -574,7 +543,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     if (this.currentStepId === 'packageDeployment') {
       return !this.requiresPackageDeployment || (this.deploymentForm?.valid ?? false);
     }
-    if (this.currentStepId === 'configuration') return this.templateConfigFields.length === 0 || this.templateConfigForm.valid;
     return true;
   }
 

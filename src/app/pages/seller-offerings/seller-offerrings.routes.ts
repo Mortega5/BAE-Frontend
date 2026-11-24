@@ -7,6 +7,7 @@ import { CreateCustomOfferComponent } from './offerings/seller-offer/create-cust
 import { OfferPageComponent } from './offerings/seller-offer/offer-page/offer-page.component';
 import { SellerOfferComponent } from './offerings/seller-offer/seller-offer.component';
 import { SellerDatasetListComponent } from './offerings/seller-datasets/seller-dataset-list/seller-dataset-list.component';
+import { SellerSoftwareOfferListComponent } from './offerings/seller-software-offers/seller-software-offer-list/seller-software-offer-list.component';
 import { SellerBlueprintListComponent } from './offerings/seller-blueprints/seller-blueprint-list/seller-blueprint-list.component';
 import { SellerApiListComponent } from './offerings/seller-apis/seller-api-list/seller-api-list.component';
 import { CreateProductSpecComponent } from './offerings/seller-product-spec/create-product-spec/create-product-spec.component';
@@ -90,6 +91,15 @@ export const sellerOfferingsRoutes: Routes = [
       { path: '', component: SellerBlueprintListComponent },
       { path: segments.new, component: OfferPageComponent, data: { blueprint: true }, canDeactivate: [unsavedChangesGuard] },
       { path: segments.id, component: OfferPageComponent, data: { blueprint: true }, canDeactivate: [unsavedChangesGuard] },
+    ],
+  },
+  // A software is sold from the offer form too: it makes the software resource spec (its package deployment) and its product with the offer.
+  {
+    path: segments.software,
+    children: [
+      { path: '', component: SellerSoftwareOfferListComponent },
+      { path: segments.new, component: OfferPageComponent, data: { software: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: OfferPageComponent, data: { software: true }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   {
