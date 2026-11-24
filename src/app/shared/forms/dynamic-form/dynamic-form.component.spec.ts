@@ -260,4 +260,63 @@ describe('DynamicFormComponent', () => {
     expect(labels.length).toBe(1);
     expect(labels[0].parentElement.querySelector('app-button')).not.toBeNull();
   });
+
+  describe('password reveal', () => {
+    const render = (fields: FormField[]) => {
+      component.fields = fields;
+      component.formGroup = buildForm(fields);
+      fixture.detectChanges();
+    };
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const eye = () => fixture.nativeElement.querySelector('[data-cy="secretReveal"]') as HTMLButtonElement | null;
+
+    it('puts an eye at the end of a password field by default', () => {
+      render([{ name: 'secret', label: 'Secret', type: 'string', inputType: 'password', dataCy: 'secret' }]);
+
+      expect(input().type).toBe('password');
+      expect(eye()).not.toBeNull();
+      expect(input().classList).toContain('pr-11');
+    });
+
+    it('shows the value in the clear and hides it again', () => {
+      render([{ name: 'secret', label: 'Secret', type: 'string', inputType: 'password', dataCy: 'secret' }]);
+
+      eye()!.click();
+      fixture.detectChanges();
+      expect(input().type).toBe('text');
+      expect(eye()!.getAttribute('aria-pressed')).toBe('true');
+
+      eye()!.click();
+      fixture.detectChanges();
+      expect(input().type).toBe('password');
+      expect(eye()!.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('keeps the eye off when the field says so', () => {
+      render([{ name: 'secret', label: 'Secret', type: 'string', inputType: 'password', revealToggle: false, dataCy: 'secret' }]);
+
+      expect(eye()).toBeNull();
+      expect(input().type).toBe('password');
+      expect(input().classList).not.toContain('pr-11');
+    });
+
+    it('does not put it on a field that is not a password', () => {
+      render([{ name: 'name', label: 'Name', type: 'string', dataCy: 'secret' }]);
+
+      expect(eye()).toBeNull();
+    });
+
+    it('reveals each password field on its own', () => {
+      render([
+        { name: 'a', label: 'A', type: 'string', inputType: 'password', dataCy: 'a' },
+        { name: 'b', label: 'B', type: 'string', inputType: 'password', dataCy: 'b' },
+      ]);
+      const inputs = () => Array.from(fixture.nativeElement.querySelectorAll('input')) as HTMLInputElement[];
+
+      (fixture.nativeElement.querySelector('[data-cy="aReveal"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(inputs().map(i => i.type)).toEqual(['text', 'password']);
+    });
+  });
 });

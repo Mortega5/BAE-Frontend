@@ -4,6 +4,7 @@ import { Component, Input } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
 import { AttachmentFormField, BubbleSelectFormField, CodeFormField, FormField, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
 import { environment } from 'src/environments/environment';
 import { AttachmentUploadComponent } from '../attachment-upload/attachment-upload.component';
@@ -40,6 +41,30 @@ export class DynamicFormComponent {
   @Input() fields: FormField[] = [];
   @Input() formGroup!: FormGroup;
   @Input() columns: number = 1;
+
+  readonly faEye = faEye;
+  readonly faEyeSlash = faEyeSlash;
+  /** The password fields shown in the clear right now (by name). It lasts as long as the form does: nothing is kept anywhere. */
+  private readonly revealed = new Set<string>();
+
+  /** A password field gets the eye, unless the field says no. */
+  canReveal(field: FormField): boolean {
+    return field.type === 'string' && field.inputType === 'password' && field.revealToggle !== false;
+  }
+
+  isRevealed(field: FormField): boolean {
+    return this.revealed.has(field.name);
+  }
+
+  toggleReveal(field: FormField): void {
+    if (!this.revealed.delete(field.name)) this.revealed.add(field.name);
+  }
+
+  /** The type of the input of a text field: a password shown in the clear is a plain text. */
+  inputTypeOf(field: FormField): string {
+    const type = (field as { inputType?: string }).inputType ?? 'text';
+    return type === 'password' && this.isRevealed(field) ? 'text' : type;
+  }
 
   gridColsClass(): string {
     return GRID_COLS_CLASSES[Math.min(Math.max(this.columns, 1), 6)];

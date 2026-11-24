@@ -36,6 +36,11 @@ export interface StringFormField extends TextBaseFormField {
   type: 'string';
   /** Defaults to 'text'; use 'password' to mask sensitive values like SMTP credentials. */
   inputType?: 'text' | 'password';
+  /** The `autocomplete` of the input. A password that is not the user's own (SMTP credentials) uses 'new-password', so the browser does not fill
+   * it in with the one it has saved for the site. */
+  autocomplete?: string;
+  /** A password field has an eye at its end that shows what was typed in the clear and hides it again. Defaults to true; false takes it off. */
+  revealToggle?: boolean;
 }
 
 export interface NumberFormField extends BaseFormField {

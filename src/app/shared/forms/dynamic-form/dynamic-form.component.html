@@ -14,12 +14,24 @@
     }
 
     @if (field.type === 'string') {
-    <input [id]="field.name" [formControlName]="field.name" [type]="$any(field).inputType ?? 'text'"
-      [placeholder]="($any(field).placeholder ?? '') | translate" [maxLength]="$any(field).maxLength ?? 524288"
-      [attr.readonly]="field.readonly || null" [class.pointer-events-none]="field.readonly"
-      [class.opacity-60]="field.readonly" [class.cursor-not-allowed]="field.readonly"
-      [attr.data-cy]="field.dataCy ?? field.name"
-      class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
+    <div class="relative">
+      <input [id]="field.name" [formControlName]="field.name" [type]="inputTypeOf(field)"
+        [attr.autocomplete]="$any(field).autocomplete ?? null" [placeholder]="($any(field).placeholder ?? '') | translate" [maxLength]="$any(field).maxLength ?? 524288"
+        [attr.readonly]="field.readonly || null" [class.pointer-events-none]="field.readonly"
+        [class.opacity-60]="field.readonly" [class.cursor-not-allowed]="field.readonly"
+        [class.pr-11]="canReveal(field)"
+        [attr.data-cy]="field.dataCy ?? field.name"
+        class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
+      @if (canReveal(field)) {
+      <button type="button" (click)="toggleReveal(field)" [attr.aria-pressed]="isRevealed(field)"
+        [attr.aria-label]="(isRevealed(field) ? 'FORMS._hide_value' : 'FORMS._show_value') | translate"
+        [attr.title]="(isRevealed(field) ? 'FORMS._hide_value' : 'FORMS._show_value') | translate"
+        [attr.data-cy]="(field.dataCy ?? field.name) + 'Reveal'"
+        class="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-content-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-100">
+        <fa-icon [icon]="isRevealed(field) ? faEyeSlash : faEye"></fa-icon>
+      </button>
+      }
+    </div>
     }
 
     @if (field.type === 'number') {

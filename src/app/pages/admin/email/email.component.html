@@ -5,12 +5,19 @@
   <div appCardContent>
     <app-dynamic-form class="block" [fields]="emailFormFields" [formGroup]="emailForm" />
 
-    <h3 class="mt-6 mb-4 font-bold text-lg text-content">{{ 'ADMIN._contactUsDestinations' | translate }}</h3>
+    <div class="mt-6 flex justify-end">
+      <app-button data-cy="adminTestEmail" type="button" [disabled]="busy" (click)="testConfig()" prefixIcon="rotate">
+        {{ (testing ? 'ADMIN._emailTesting' : 'ADMIN._emailTest') | translate }}
+      </app-button>
+    </div>
+
+    <h3 class="mt-2 mb-1 font-bold text-lg text-content">{{ 'ADMIN._contactUsDestinations' | translate }}</h3>
+    <p class="mb-4 text-sm text-content-muted">{{ 'ADMIN._contactUsDestinationsOptional' | translate }}</p>
     <app-dynamic-form class="block" [fields]="contactUsFormFields" [formGroup]="emailForm" />
   </div>
   <div appCardFooter class="flex justify-end gap-3">
-    <app-button data-cy="adminAddCredential" type="button" (click)="addConfig();" suffixIcon="arrow-right">
-      {{ 'ADMIN._add' | translate }}
+    <app-button data-cy="adminAddCredential" type="button" [disabled]="busy" (click)="addConfig()" suffixIcon="arrow-right">
+      {{ (saving ? 'ADMIN._emailSaving' : 'ADMIN._emailSave') | translate }}
     </app-button>
   </div>
 </app-card>
