@@ -25,6 +25,9 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
   /** 'pill' (default): tabs on a muted track, the active one raised with a shadow. 'underline': the classic
    * strip with a line under the active tab. */
   @Input() variant: 'pill' | 'underline' = 'pill';
+  /** Tighter tabs (less padding on each and a smaller gap to what is under them), for panels such as the docks. The gap is the tabs' own:
+   * whoever uses them adds no spacing of their own. */
+  @Input() dense = false;
 
   @ContentChildren(TabDirective) tabs!: QueryList<TabDirective>;
   @ViewChild('strip') private strip?: ElementRef<HTMLElement>;

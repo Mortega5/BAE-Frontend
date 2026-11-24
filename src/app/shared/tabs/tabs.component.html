@@ -1,4 +1,4 @@
-<div [ngClass]="isPill ? 'mb-3' : 'border-b border-line mb-2'">
+<div [ngClass]="isPill ? 'mb-3' : (dense ? 'border-b border-line mb-4' : 'border-b border-line mb-2')">
   <ul #strip role="tablist" class="relative flex flex-wrap text-sm font-medium text-center"
     [ngClass]="isPill ? 'tabs-track gap-1 p-1 rounded-lg' : '-mb-px'">
     @for (tab of visibleTabs; track tab.tabId) {
@@ -7,7 +7,7 @@
         (click)="select(tab)" [class.w-full]="fullWidth"
         class="inline-flex items-center justify-center"
         [ngClass]="[
-          isPill ? 'relative z-10 px-4 py-2.5 rounded-md' : 'p-4 border-b-2 border-transparent rounded-t-lg',
+          isPill ? 'relative z-10 px-4 py-2.5 rounded-md' : (dense ? 'px-4 py-2.5 border-b-2 border-transparent rounded-t-lg' : 'p-4 border-b-2 border-transparent rounded-t-lg'),
           tab === currentTab
             ? (isPill ? 'font-semibold text-primary-100 dark:text-primary-50' : 'text-primary-100 dark:text-primary-50')
             : (isPill ? 'text-content-muted hover:text-content-secondary' : 'text-content-muted hover:text-content-secondary hover:border-line-input')

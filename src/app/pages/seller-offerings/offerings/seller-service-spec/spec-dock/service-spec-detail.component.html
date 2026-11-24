@@ -53,15 +53,12 @@
       </ng-template>
 
     @if (showTabs) {
-    <app-tabs variant="underline" [activeTab]="tab" (activeTabChange)="tab = $event">
+    <app-tabs variant="underline" [dense]="true" [activeTab]="tab" (activeTabChange)="tab = $event">
       <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
-        <div class="pt-5">
           <ng-container [ngTemplateOutlet]="general"></ng-container>
-        </div>
       </ng-template>
       <ng-template appTab="PROD_SPEC_DETAIL._characteristics" tabId="options"
         [tabHidden]="!options.length" [tabCount]="options.length">
-        <div class="pt-5">
           <dl class="grid grid-cols-[minmax(0,12rem)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
             @for (c of vis.visible('options', options, 8); track $index) {
             <dt class="break-words text-content-muted">{{ c.name }}</dt>
@@ -71,7 +68,6 @@
           <div class="mt-2">
             <app-show-more [hidden]="vis.hidden('options', options, 8)" [expanded]="vis.isOpen('options')" (toggled)="vis.toggle('options')"></app-show-more>
           </div>
-        </div>
       </ng-template>
     </app-tabs>
     } @else {

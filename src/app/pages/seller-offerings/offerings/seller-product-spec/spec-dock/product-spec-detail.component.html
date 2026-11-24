@@ -83,20 +83,15 @@
       </ng-template>
 
     @if (showTabs) {
-    <app-tabs variant="underline" [activeTab]="tab" (activeTabChange)="tab = $event">
+    <app-tabs variant="underline" [dense]="true" [activeTab]="tab" (activeTabChange)="tab = $event">
       <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
-        <div class="pt-5">
           <ng-container [ngTemplateOutlet]="general"></ng-container>
-        </div>
       </ng-template>
       <ng-template appTab="OFFER_KIND_DETAIL._software" tabId="software" [tabHidden]="!isSoftware">
-        <div class="pt-5">
           <app-offer-kind-detail [kind]="detailKind" [spec]="spec" [full]="true"></app-offer-kind-detail>
-        </div>
       </ng-template>
       <ng-template appTab="PROD_SPEC_DETAIL._characteristics" tabId="characteristics"
         [tabHidden]="!characteristics.length" [tabCount]="characteristics.length">
-        <div class="pt-5">
         <section>
           <table class="w-full table-fixed text-sm">
             <tbody class="divide-y divide-line">
@@ -114,11 +109,9 @@
             <app-show-more [hidden]="vis.hidden('characteristics', characteristics, 8)" [expanded]="vis.isOpen('characteristics')" (toggled)="vis.toggle('characteristics')"></app-show-more>
           </div>
         </section>
-            </div>
       </ng-template>
       <ng-template appTab="PROD_SPEC_DETAIL._attachments" tabId="attachments"
         [tabHidden]="!otherAttachments.length" [tabCount]="otherAttachments.length">
-        <div class="pt-5">
         <section>
           <ul class="flex flex-wrap gap-2 text-sm">
             @for (a of vis.visible('attachments', otherAttachments, 5); track $index) {
@@ -133,7 +126,6 @@
           </ul>
           <app-show-more [hidden]="vis.hidden('attachments', otherAttachments, 5)" [expanded]="vis.isOpen('attachments')" (toggled)="vis.toggle('attachments')"></app-show-more>
         </section>
-            </div>
       </ng-template>
     </app-tabs>
     } @else {
