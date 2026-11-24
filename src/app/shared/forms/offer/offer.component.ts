@@ -27,10 +27,10 @@ import { DATASET_REPLACE_FIELDS, DatasetFilePanelComponent, datasetReplacement, 
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { buildSoftwareConfigForm, SoftwarePackageConfigComponent } from '../software-package-config/software-package-config.component';
-import { softwareResourceExtras } from '../software-package-config/software-resource-payload';
+import { deploymentCharacteristics, softwareResourceExtras } from '../software-package-config/software-resource-payload';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
-import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
+import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind, softwareResourceRefOf } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
@@ -307,8 +307,59 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   softwareDeploymentValue?: any;
   private softwareFormsSub?: Subscription;
 
+  /** The offer sells a software that is already stored (update): its package deployment and configuration are loaded into the step. */
+  softwareProduct = false;
+  /** The resource specification of the software as stored: what an edit is saved onto. */
+  private storedSoftware?: { id: string };
+
   get softwareValid(): boolean {
-    return !!this.softwareDeployment?.valid;
+    // Editing: the step renders lazily, so without opening it there is no form and what is stored is left as it is
+    if (!this.softwareDeployment) return this.softwareProduct;
+    return this.softwareDeployment.valid;
+  }
+
+  /** What the seller changed in the package deployment or in the configuration of the stored software. */
+  get softwareChanged(): boolean {
+    return this.softwareProduct && !!this.storedSoftware && (!!this.softwareDeployment?.dirty || this.softwareConfiguration.dirty);
+  }
+
+  /** The software a product sells, when it sells one: its resource specification and the package deployment it carries. */
+  private async loadStoredSoftware(prodSpec: any): Promise<void> {
+    const ref = softwareResourceRefOf(prodSpec);
+    if (!ref) return;
+    try {
+      const resource = await this.resSpecService.getResSpecById(ref.id, 'SoftwareSpecification');
+      this.softwareConfiguration.patchValue(resource);
+      this.softwareConfiguration.markAsPristine();
+      const packageId = resource?.softwareSupportPackage?.id;
+      if (packageId) {
+        const pkg = await lastValueFrom(this.resSpecService.getSoftwareSupportPackage(packageId));
+        const stored = ((pkg.resourceCharacteristic ?? []) as any[]).find(char => char.valueType?.toLowerCase() === 'deployment');
+        // The broker may round-trip the value as a one-element array
+        this.softwareDeploymentValue = Array.isArray(stored?.value) ? stored.value[0] : stored?.value;
+      }
+      this.storedSoftware = { id: ref.id };
+      this.softwareProduct = true;
+    } catch (error: any) {
+      this.notificationService.showError('CREATE_RES_SPEC._load_error', { details: this.extractErrorDetail(error) });
+    }
+  }
+
+  /** Saves the package deployment and the configuration onto the resource specification of the software. Resolves false, after telling the seller, when it fails. */
+  private async saveSoftware(): Promise<boolean> {
+    try {
+      const payload: Record<string, any> = { '@type': 'SoftwareSpecification', '@baseType': 'ResourceSpecification', ...this.softwareConfiguration.value };
+      if (this.softwareDeployment) payload['resourceCharacteristic'] = deploymentCharacteristics(this.softwareDeployment.value);
+      await lastValueFrom(this.resSpecService.updateResSpec(payload, this.storedSoftware!.id, 'SoftwareSpecification'));
+      this.softwareDeployment?.markAsPristine();
+      this.softwareConfiguration.markAsPristine();
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while updating the software!', error);
+      this.loading = false;
+      this.notificationService.showError('CREATE_RES_SPEC._update_error', { details: this.extractErrorDetail(error) });
+      return false;
+    }
   }
 
   onSoftwareFormsReady(forms: { deployment: FormGroup; configuration: FormGroup }): void {
@@ -740,7 +791,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get canSubmit(): boolean {
-    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!this.softwareOffer || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
+    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!(this.softwareOffer || this.softwareProduct) || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
   }
 
   validateCurrentStep(): boolean {
@@ -1044,6 +1095,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       })
       await this.loadStoredDataset(this.selectedProdSpec);
       await this.loadStoredApi(this.selectedProdSpec);
+      await this.loadStoredSoftware(this.selectedProdSpec);
       if (this.datasetProduct || this.apiProduct) this.loadSoldImage(this.selectedProdSpec);
       this.productOfferForm.patchValue({
         prodSpec: this.selectedProdSpec || null // Cargar si existe, o dejar en null
@@ -1910,7 +1962,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get leaveNeedsConfirmation(): boolean {
-    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || (this.datasetProduct && this.characteristicsEdited) || (!this.isUpdate && this.characteristicsEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
+    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || this.softwareChanged || (this.datasetProduct && this.characteristicsEdited) || (!this.isUpdate && this.characteristicsEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
   }
 
   confirmLeave(): boolean | Promise<boolean> {
@@ -2043,6 +2095,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     if (this.canReplace && !(await this.replaceDatasetFile())) return;
     if (this.datasetProduct && this.storedDataset && this.characteristicsEdited && !(await this.saveProductCharacteristics())) return;
     if (this.apiChanged && !(await this.saveApi())) return;
+    if (this.softwareChanged && !(await this.saveSoftware())) return;
     if ((this.datasetProduct || this.apiProduct) && this.soldImageChanged && !(await this.saveSoldImage())) return;
     console.log('🔄 Starting offer update process...');
     console.log('📝 Current form changes:', this.formChanges);

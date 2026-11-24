@@ -175,7 +175,7 @@
         <app-blueprint-product-form (formChange)="onBlueprintConfigChange($event)" [blueprintConfig]="blueprintConfig" />
       </div>
     </ng-template>
-    } @else if (softwareOffer) {
+    } @else if (softwareOffer || softwareProduct) {
     <ng-template stepperStep="SOFTWARE_OFFER._step" stepId="software">
       <div class="flex flex-col gap-5">
         <div>

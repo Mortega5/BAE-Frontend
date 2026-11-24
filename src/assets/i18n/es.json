@@ -1974,6 +1974,7 @@
     "_validate_success": "Especificación de recurso validada correctamente",
     "_create_error": "Se ha producido un error al crear el recurso.",
     "_update_error": "Se ha producido un error al actualizar el recurso.",
+    "_load_error": "Se ha producido un error al cargar el software de esta oferta.",
     "_validate_error": "Se ha producido un error al validar el recurso.",
     "_base_template": "Plantilla",
     "_configurable": "Configurable"

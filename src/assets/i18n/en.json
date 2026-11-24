@@ -1973,6 +1973,7 @@
     "_validate_success": "Resource specification successfully validated",
     "_create_error": "There was an error while creating the resource!",
     "_update_error": "There was an error while updating the resource!",
+    "_load_error": "There was an error while loading the software of this offer!",
     "_validate_error": "There was an error while validating the resource!",
     "_base_template": "Template",
     "_configurable": "Configurable"
