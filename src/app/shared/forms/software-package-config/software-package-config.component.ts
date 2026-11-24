@@ -5,6 +5,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SOFTWARE_CONFIG_COLUMNS, SOFTWARE_CONFIG_FIELDS } from 'src/app/models/formFields/software-resource-fields';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
+import { SchemaFormGroup } from '../../json-schema/schema-form-group';
 import { PackageDeploymentComponent } from '../package-deployment/package-deployment';
 
 /** What the resource specification of a software asks for, in one step: its package deployment (required) and, in a closed
@@ -53,13 +54,13 @@ export class SoftwarePackageConfigComponent {
   /** The form of the configuration, kept by the host so that it survives leaving the step. */
   @Input() configForm: FormGroup = buildSoftwareConfigForm();
   /** Both forms, once the deployment one exists. */
-  @Output() formsReady = new EventEmitter<{ deployment: FormGroup; configuration: FormGroup }>();
+  @Output() formsReady = new EventEmitter<{ deployment: SchemaFormGroup; configuration: FormGroup }>();
 
   readonly configFields: FormField[] = SOFTWARE_CONFIG_FIELDS;
   readonly configColumns = SOFTWARE_CONFIG_COLUMNS;
   advancedConfigOpen = false;
 
-  onDeploymentFormReady(deployment: FormGroup): void {
+  onDeploymentFormReady(deployment: SchemaFormGroup): void {
     this.formsReady.emit({ deployment, configuration: this.configForm });
   }
 }
