@@ -471,9 +471,14 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return environment.API_ACCESS_ENABLED && this.templateName === API_TEMPLATE;
   }
 
-  /** A product that sells a dataset or an API: what it sells is picked, so it has no resources, services, configuration or bundle of its own. */
+  /** A blueprint product: its orchestration plan and the products it depends on replace the resources and services. */
+  get blueprintMode(): boolean {
+    return environment.BLUEPRINTS_ENABLED && this.templateName === BLUEPRINT_TEMPLATE;
+  }
+
+  /** A product of a kind (dataset, API or blueprint): what it sells is picked, so it has no resources, services, configuration or bundle of its own. */
   get kindMode(): boolean {
-    return this.datasetMode || this.apiMode;
+    return this.datasetMode || this.apiMode || this.blueprintMode;
   }
 
   get templateName(): string {
@@ -1087,7 +1092,8 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         isBundle: !this.kindMode && this.bundleChecked,
         bundledProductSpecification: this.kindMode ? [] : this.prodSpecsBundle,
         productSpecCharacteristic: this.finishChars,
-        productSpecificationRelationship: this.kindMode ? [] : rels,
+        // A blueprint keeps its relationships: they are the products it orchestrates
+        productSpecificationRelationship: this.kindMode && !this.blueprintMode ? [] : rels,
         attachment: this.buildAttachments(),
         relatedParty: [
           {

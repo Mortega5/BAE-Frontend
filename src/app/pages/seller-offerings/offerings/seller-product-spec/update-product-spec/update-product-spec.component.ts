@@ -341,9 +341,14 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return kind ? `UPDATE_PROD_SPEC._update_spec_${kind}` : 'UPDATE_PROD_SPEC._update_spec';
   }
 
-  /** A product that sells a dataset or an API: what it sells is shown, and its characteristics are the metadata the seller adds. */
+  /** A blueprint product: its orchestration plan and the products it depends on replace the resources and services. */
+  get blueprintMode(): boolean {
+    return this.templateName === 'BlueprintProductSpecification';
+  }
+
+  /** A product of a kind (dataset, API or blueprint): what it sells is shown, and its characteristics are the metadata the seller adds. */
   get kindMode(): boolean {
-    return this.datasetMode || this.apiMode;
+    return this.datasetMode || this.apiMode || this.blueprintMode;
   }
 
   //DATASETS (a product selling datasets):
@@ -1443,8 +1448,8 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (this.kindMode && this.productSpecToUpdate) {
       // What the product sells is not edited here, so it is not sent again; its characteristics are, with the metadata
       const locked = this.productSpecToUpdate as any;
-      ['resourceSpecification', 'bundledProductSpecification', 'isBundle',
-        'serviceSpecification', 'productSpecificationRelationship'].forEach(field => delete locked[field]);
+      ['resourceSpecification', 'bundledProductSpecification', 'isBundle', 'serviceSpecification',
+        ...(this.blueprintMode ? [] : ['productSpecificationRelationship'])].forEach(field => delete locked[field]);
     }
     if (this.blueprintConfig) {
       this.productSpecToUpdate!['@schemaLocation'] = environment.BLUEPRINT_SCHEMA;
