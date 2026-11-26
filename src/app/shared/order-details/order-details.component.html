@@ -37,16 +37,14 @@
           <div>
             <p class="text-xs text-content-muted">{{ 'PRODUCT_ORDERS._billing_address' | translate }}</p>
             <p class="text-sm font-medium text-content">
-              {{orderToShow.billingAccount.contact[0].contactMedium[1].characteristic.city}},
-              {{orderToShow.billingAccount.contact[0].contactMedium[1].characteristic.street1}},
-              {{orderToShow.billingAccount.contact[0].contactMedium[1].characteristic.country}}
-              ({{orderToShow.billingAccount.name}})
+              {{ billingAddress }}
+              @if (orderToShow?.billingAccount?.name) { ({{ orderToShow.billingAccount.name }}) }
             </p>
           </div>
           <div>
             <p class="text-xs text-content-muted">{{ 'PRODUCT_ORDERS._email' | translate }}</p>
             <p class="text-sm font-medium text-content">
-              {{orderToShow.billingAccount.contact[0].contactMedium[0].characteristic.emailAddress}}
+              {{ billingEmail }}
             </p>
           </div>
         </div>

@@ -544,6 +544,22 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  /** Contact mediums are looked up by type: the backend does not guarantee their order, nor that every type exists. */
+  private billingMedium(type: string): any {
+    const mediums = (this.orderToShow?.billingAccount?.contact ?? []).flatMap((c: any) => c?.contactMedium ?? []);
+    const ofType = mediums.filter((m: any) => m?.mediumType === type);
+    return (ofType.find((m: any) => m.preferred) ?? ofType[0])?.characteristic;
+  }
+
+  get billingAddress(): string {
+    const a = this.billingMedium('PostalAddress');
+    return [a?.city, a?.street1, a?.country].filter(Boolean).join(', ');
+  }
+
+  get billingEmail(): string {
+    return this.billingMedium('Email')?.emailAddress ?? '';
+  }
+
   goToCustomerDeatils() {
     const customer = this.orderToShow.relatedParty.find(
       (party: any) => party.role?.toLowerCase() === this.buyerRole.toLowerCase()
