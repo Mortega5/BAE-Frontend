@@ -123,17 +123,17 @@ export class EmailComponent implements OnInit {
     return [
       {
         type: 'string', name: 'smtpServer', label: 'ADMIN._smtpServer', placeholder: 'ADMIN._ph_smtpServer', required: true, maxLength: 100,
-        errorMessages: { invalidHostname: 'ADMIN._smtpServerInvalid' }, dataCy: 'adminSmtpServer'
+        errorMessages: { invalidHostname: 'ADMIN._smtpServerInvalid' }, help: 'ADMIN._smtpServerHelp', dataCy: 'adminSmtpServer'
       },
       {
         type: 'string', name: 'smtpPort', label: 'ADMIN._smtpPort', placeholder: 'ADMIN._ph_smtpPort', required: true, maxLength: 5,
-        errorMessages: { invalidPort: 'ADMIN._smtpPortInvalid' }, dataCy: 'adminSmtpPort'
+        errorMessages: { invalidPort: 'ADMIN._smtpPortInvalid' }, help: 'ADMIN._smtpPortHelp', dataCy: 'adminSmtpPort'
       },
       {
         type: 'string', name: 'email', label: 'ADMIN._sourceEmail', placeholder: 'ADMIN._ph_sourceEmail', required: true, maxLength: 100,
-        errorMessages: { invalidEmail: 'ADMIN._emailAddressInvalid' }, dataCy: 'adminSourceEmail'
+        errorMessages: { invalidEmail: 'ADMIN._emailAddressInvalid' }, help: 'ADMIN._sourceEmailHelp', dataCy: 'adminSourceEmail'
       },
-      { type: 'string', name: 'emailUser', label: 'ADMIN._emailUser', placeholder: 'ADMIN._ph_emailUser', required: true, maxLength: 100, dataCy: 'adminEmailUser' },
+      { type: 'string', name: 'emailUser', label: 'ADMIN._emailUser', placeholder: 'ADMIN._ph_emailUser', required: true, maxLength: 100, help: 'ADMIN._emailUserHelp', dataCy: 'adminEmailUser' },
       {
         type: 'string', name: 'emailPassword', label: 'ADMIN._emailPass', inputType: 'password', autocomplete: 'new-password',
         required: !hasPassword, maxLength: 100, dataCy: 'adminEmailPass',

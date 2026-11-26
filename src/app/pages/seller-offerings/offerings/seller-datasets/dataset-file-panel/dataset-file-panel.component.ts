@@ -25,7 +25,7 @@ export const DATASET_FILE_FIELD: FormField = datasetFileField('datasetFile');
 
 /** The address of the dataset, for one the seller serves from their own DSP. */
 export const DATASET_URL_FIELD: FormField = {
-  type: 'string', name: 'url', label: 'DATASETS._url', required: true, maxLength: 2000, hint: 'DATASETS._url_hint',
+  type: 'string', name: 'url', label: 'DATASETS._url', required: true, maxLength: 2000, help: 'DATASETS._url_hint',
   placeholder: 'DATASETS._url_placeholder', dataCy: 'datasetUrl', validators: [httpUrlValidator], errorMessages: { url: 'DATASETS._url_invalid' },
 };
 

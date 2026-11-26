@@ -5,7 +5,8 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
-import { AttachmentFormField, BubbleSelectFormField, CodeFormField, FormField, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
+import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
+import { AttachmentFormField, HelpTooltip, BubbleSelectFormField, CodeFormField, FormField, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
 import { environment } from 'src/environments/environment';
 import { AttachmentUploadComponent } from '../attachment-upload/attachment-upload.component';
 import { MarkdownTextareaComponent } from '../markdown-textarea/markdown-textarea.component';
@@ -35,7 +36,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
   selector: 'app-dynamic-form',
   templateUrl: './dynamic-form.component.html',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent],
 })
 export class DynamicFormComponent {
   @Input() fields: FormField[] = [];
@@ -50,6 +51,11 @@ export class DynamicFormComponent {
   /** A password field gets the eye, unless the field says no. */
   canReveal(field: FormField): boolean {
     return field.type === 'string' && field.inputType === 'password' && field.revealToggle !== false;
+  }
+
+  /** The help of a field as an object, whichever way it was written; null when it has none. */
+  helpOf(field: FormField): HelpTooltip | null {
+    return typeof field.help === 'string' ? { text: field.help } : field.help ?? null;
   }
 
   isRevealed(field: FormField): boolean {

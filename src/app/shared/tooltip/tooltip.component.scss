@@ -11,3 +11,28 @@
   box-shadow: var(--tooltip-shadow);
   pointer-events: none;
 }
+
+/* The card form, given a heading: the surface of the app, with a title bar. */
+.app-tooltip--card {
+  width: 16rem;
+  max-width: 16rem;
+  padding: 0;
+  font-weight: 400;
+  line-height: 1.4;
+  background-color: var(--tooltip-card-bg);
+  color: var(--tooltip-card-text);
+  border: 1px solid var(--tooltip-card-border);
+}
+
+.app-tooltip__heading {
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: var(--tooltip-card-heading);
+  background-color: var(--tooltip-card-heading-bg);
+  border-bottom: 1px solid var(--tooltip-card-border);
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.app-tooltip__body {
+  padding: 0.5rem 0.75rem;
+}

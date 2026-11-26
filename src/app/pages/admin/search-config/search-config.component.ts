@@ -23,10 +23,10 @@ export class SearchConfigComponent implements OnInit {
   saving = false;
 
   readonly fields: FormField[] = [
-    { type: 'string', name: 'searchUrl', label: 'ADMIN.SEARCH_CONFIG._search_url', dataCy: 'adminSearchUrl' },
+    { type: 'string', name: 'searchUrl', label: 'ADMIN.SEARCH_CONFIG._search_url', help: 'ADMIN.SEARCH_CONFIG._search_url_help', dataCy: 'adminSearchUrl' },
     {
       type: 'boolean', name: 'useQueryKeyword', label: 'ADMIN.SEARCH_CONFIG._use_query_keyword',
-      hint: 'ADMIN.SEARCH_CONFIG._use_query_keyword_hint', dataCy: 'adminSearchUseQueryKeyword'
+      help: 'ADMIN.SEARCH_CONFIG._use_query_keyword_hint', dataCy: 'adminSearchUseQueryKeyword'
     },
   ];
   readonly form = buildFormGroup(this.fields);

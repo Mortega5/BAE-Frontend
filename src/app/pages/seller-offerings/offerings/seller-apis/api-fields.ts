@@ -14,7 +14,7 @@ export function validatorOf(check: (value: string | undefined) => string | null)
 export const API_CONNECTION_FIELDS: FormField[] = [
   {
     type: 'string', name: 'url', label: 'API_ACCESS._url', required: true, colSpan: 2, dataCy: 'apiUrl',
-    placeholder: 'API_ACCESS._url_placeholder', hint: 'API_ACCESS._url_hint',
+    placeholder: 'API_ACCESS._url_placeholder', help: 'API_ACCESS._url_hint',
     validators: [validatorOf(apiUrlError)],
     errorMessages: { url_invalid: 'API_ACCESS._err_url_invalid', url_reserved: 'API_ACCESS._err_url_reserved' },
   },

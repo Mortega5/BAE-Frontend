@@ -8,11 +8,20 @@ let nextId = 0;
 @Component({
   selector: 'app-tooltip-bubble',
   standalone: true,
-  template: `<div class="app-tooltip" role="tooltip" [id]="id">{{ text }}</div>`,
+  template: `
+    @if (heading) {
+      <div class="app-tooltip app-tooltip--card" role="tooltip" [id]="id">
+        <div class="app-tooltip__heading">{{ heading }}</div>
+        <div class="app-tooltip__body">{{ text }}</div>
+      </div>
+    } @else {
+      <div class="app-tooltip" role="tooltip" [id]="id">{{ text }}</div>
+    }`,
   styleUrl: './tooltip.component.scss',
 })
 export class TooltipBubbleComponent {
   text = '';
+  heading = '';
   id = '';
 }
 
@@ -22,6 +31,8 @@ export class TooltipBubbleComponent {
 export class TooltipDirective implements OnDestroy {
   /** What it says. Nothing is shown while it is empty. */
   @Input('appTooltip') text = '';
+  /** A title for it. With one the tooltip is a card (title bar and body) instead of the small dark bubble: for explanations of more than a line. */
+  @Input('appTooltipHeading') heading = '';
 
   private readonly overlay = inject(Overlay);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -41,6 +52,7 @@ export class TooltipDirective implements OnDestroy {
     });
     const bubble = this.ref.attach(new ComponentPortal(TooltipBubbleComponent));
     bubble.instance.text = this.text;
+    bubble.instance.heading = this.heading;
     bubble.instance.id = this.id;
     bubble.changeDetectorRef.detectChanges();
     this.host.nativeElement.setAttribute('aria-describedby', this.id);

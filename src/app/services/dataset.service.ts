@@ -92,7 +92,7 @@ export function datasetFormatLabel(format: string): string {
 
 /** Which format a dataset made from an address has: the seller's choice. */
 export const DATASET_FORMAT_FIELD: FormField = {
-  type: 'select', name: 'format', label: 'DATASETS._format', required: true, hint: 'DATASETS._format_hint', dataCy: 'datasetFormat',
+  type: 'select', name: 'format', label: 'DATASETS._format', required: true, help: 'DATASETS._format_hint', dataCy: 'datasetFormat',
   options: [{ value: '', label: 'DATASETS._format_placeholder' }, ...DATASET_FORMATS.map(format => ({ value: format.value, label: format.label }))],
   defaultValue: '', colSpan: 1
 } as FormField;

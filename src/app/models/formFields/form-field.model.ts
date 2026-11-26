@@ -5,6 +5,16 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 
+/** What the "?" of a field says. */
+export interface HelpTooltip {
+  /** Translation key of the explanation. */
+  text: string;
+  /** Translation key of the title bar of the card. The label of the field when absent. */
+  title?: string;
+  /** Interpolation values for `text`, for an explanation that mentions a value only known at runtime. */
+  params?: Record<string, unknown>;
+}
+
 interface BaseFormField {
   name: string;
   label: string;
@@ -19,6 +29,9 @@ interface BaseFormField {
   hint?: string;
   /** Interpolation values for `hint`, for a hint that mentions a value only known at runtime. */
   hintParams?: Record<string, unknown>;
+  /** A longer explanation. When set, a small "?" icon sits right of the label and shows it as a tooltip card on hover/focus.
+   * A string is the translation key of the text; an object adds a title of its own and interpolation values. */
+  help?: string | HelpTooltip;
   /** Extra validators merged with the ones `buildFormGroup` derives automatically (e.g. required, code-language checks). */
   validators?: ValidatorFn[];
   /** Maps a validator error key (e.g. 'email', 'maxlength', or a custom key set via `setErrors`)

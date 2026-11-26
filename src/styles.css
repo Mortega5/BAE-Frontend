@@ -270,6 +270,12 @@ body {
   --tooltip-bg: rgb(17 24 39);
   --tooltip-text: rgb(255 255 255);
   --tooltip-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+  /* the card form of the tooltip (it has a heading): the card surface of the active theme */
+  --tooltip-card-bg: var(--card-bg);
+  --tooltip-card-border: var(--card-border);
+  --tooltip-card-text: var(--theme-text-muted);
+  --tooltip-card-heading: var(--theme-default-text);
+  --tooltip-card-heading-bg: var(--theme-surface-muted);
   --dock-handle: var(--dock-border);
   --dock-handle-active: color-mix(in srgb, var(--dock-border), currentColor 45%);
 

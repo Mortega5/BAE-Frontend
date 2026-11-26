@@ -18,7 +18,7 @@ const DEPLOYMENT_TYPE_OPTIONS: SelectOption[] = [
 ];
 
 const TOP_FIELDS: FormField[] = [
-  { type: 'select', name: 'type', label: 'PACKAGE_DEPLOYMENT._type', required: true, options: DEPLOYMENT_TYPE_OPTIONS, defaultValue: 'helm', colSpan: 1 },
+  { type: 'select', name: 'type', label: 'PACKAGE_DEPLOYMENT._type', help: { text: 'PACKAGE_DEPLOYMENT._type_help', title: 'PACKAGE_DEPLOYMENT._type_help_title' }, required: true, options: DEPLOYMENT_TYPE_OPTIONS, defaultValue: 'helm', colSpan: 1 },
   { type: 'string', name: 'version', label: 'PACKAGE_DEPLOYMENT._schema_version', placeholder: 'PACKAGE_DEPLOYMENT._ph_schema_version', required: true, colSpan: 1 },
 ];
 
@@ -33,13 +33,13 @@ const HELM_FIELDS: FormField[] = [
   {
     type: 'code', language: 'yaml', name: 'values',
     label: 'PACKAGE_DEPLOYMENT._default_helm_values',
-    hint: 'PACKAGE_DEPLOYMENT._default_helm_values_hint',
+    help: 'PACKAGE_DEPLOYMENT._default_helm_values_hint',
     placeholder: 'replicaCount: 1', validators: [yamlValidator],
   },
   {
     type: 'code', language: 'yaml', name: 'enforcedValues',
     label: 'PACKAGE_DEPLOYMENT._enforced_helm_values',
-    hint: 'PACKAGE_DEPLOYMENT._enforced_helm_values_hint',
+    help: 'PACKAGE_DEPLOYMENT._enforced_helm_values_hint',
     placeholder: 'image:\n  tag: 1.16.0', validators: [yamlValidator],
   },
 ];

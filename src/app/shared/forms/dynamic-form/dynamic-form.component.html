@@ -10,6 +10,10 @@
         {{ field.label | translate }}
         @if (field.required) { <span class="text-danger">*</span> }
       </span>
+      @if (helpOf(field); as help) {
+      <app-help-icon [heading]="(help.title ?? field.label) | translate" [text]="help.text | translate: help.params"
+        [dataCy]="(field.dataCy ?? field.name) + 'Help'" />
+      }
     </label>
     }
 
