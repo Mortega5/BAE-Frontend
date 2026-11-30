@@ -165,6 +165,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
             { label: 'WORKSPACE._service_spec', routerLink: SellerOfferingsPaths.serviceSpecs.list(), icon: 'plug-circle-plus' as IconName, dataCy: 'servSpecSection' },
             { label: 'WORKSPACE._resource_spec', routerLink: SellerOfferingsPaths.resourceSpecs.list(), icon: 'server' as IconName, dataCy: 'resSpecSection' },
             { label: 'USAGE_SPECS._usage_spec', routerLink: SellerOfferingsPaths.usageSpecs.list(), icon: 'chart-line' as IconName, dataCy: 'usageSpecSection' },
+            ...(environment.CREDENTIAL_TEMPLATES_ENABLED
+              ? [{ label: 'WORKSPACE._credential_configs', routerLink: SellerOfferingsPaths.credentialConfigs.list(), icon: 'certificate' as IconName, dataCy: 'credentialConfigSection' }]
+              : []),
           ],
         },
       );

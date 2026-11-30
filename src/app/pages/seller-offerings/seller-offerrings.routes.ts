@@ -1,5 +1,9 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { unsavedChangesGuard } from 'src/app/guard/unsaved-changes.guard';
+import { environment } from 'src/environments/environment';
+import { CredentialConfigFormComponent } from './offerings/seller-credential-configs/credential-config-form/credential-config-form.component';
+import { SellerCredentialConfigsComponent } from './offerings/seller-credential-configs/seller-credential-configs.component';
 import { CreateCatalogComponent } from './offerings/seller-catalogs/create-catalog/create-catalog.component';
 import { SellerCatalogsComponent } from './offerings/seller-catalogs/seller-catalogs.component';
 import { UpdateCatalogComponent } from './offerings/seller-catalogs/update-catalog/update-catalog.component';
@@ -23,6 +27,10 @@ import { UpdateUsageSpecComponent } from './offerings/seller-usage-spec/update-u
 import { SellerOfferingsPaths } from './seller-offerings.paths';
 
 const { segments } = SellerOfferingsPaths;
+
+/** The templates of credential configuration exist only while the feature is on; without it the page is not there. */
+const credentialTemplatesEnabled: CanActivateFn = () =>
+  environment.CREDENTIAL_TEMPLATES_ENABLED || inject(Router).createUrlTree(['/']);
 
 /** The product specifications of a kind: the same list, form and edit as all of them, with the kind in `data` (the list is filtered by it and
  * the form is opened with its template, not changeable). */
@@ -135,6 +143,15 @@ export const sellerOfferingsRoutes: Routes = [
       { path: '', component: SellerUsageSpecComponent },
       { path: segments.new, component: CreateUsageSpecComponent, canDeactivate: [unsavedChangesGuard] },
       { path: segments.id, component: UpdateUsageSpecComponent, canDeactivate: [unsavedChangesGuard] },
+    ],
+  },
+  {
+    path: segments.credentialConfigs,
+    canActivate: [credentialTemplatesEnabled],
+    children: [
+      { path: '', component: SellerCredentialConfigsComponent },
+      { path: segments.new, component: CredentialConfigFormComponent, data: { mode: 'create' }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: CredentialConfigFormComponent, data: { mode: 'update' }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
 ];

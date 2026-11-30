@@ -1,0 +1,81 @@
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
+import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
+import { FormField } from 'src/app/models/formFields/form-field.model';
+import { CredentialConfigService } from 'src/app/services/credential-config.service';
+import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
+import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
+
+/**
+ * Fills the JSON of a credential configuration from one of the templates of the organisation.
+ *
+ * It COPIES: the JSON of the template is written into the field as text, and nothing remembers which template it was.
+ * Changing or removing the template afterwards does not touch what was copied, and the other way round.
+ */
+@Component({
+  selector: 'app-credential-config-picker',
+  standalone: true,
+  imports: [TranslateModule, DynamicFormComponent, ConfirmModalComponent],
+  templateUrl: './credential-config-picker.component.html',
+})
+export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
+  /** The form of the value of the characteristic: its `value` control holds the JSON text. */
+  @Input({ required: true }) target!: FormGroup;
+
+  templates: CredentialConfigTemplate[] = [];
+  fields: FormField[] = [];
+  readonly pickForm = new FormGroup({ template: new FormControl('') });
+  /** The template chosen while the field already has something: it is only copied once the user agrees to replace it. */
+  pending?: CredentialConfigTemplate;
+
+  private subscription?: Subscription;
+
+  constructor(private service: CredentialConfigService) {}
+
+  async ngOnInit(): Promise<void> {
+    this.subscription = this.pickForm.controls.template.valueChanges.subscribe((id) => this.onPick(id));
+    try {
+      this.templates = await this.service.listAll();
+    } catch {
+      // Without the list there is nothing to offer; the field still works by hand
+      this.templates = [];
+    }
+    this.fields = [{
+      type: 'select', name: 'template', label: 'CREDENTIAL_CONFIGS._picker_label', searchable: true, showSearch: false,
+      placeholder: 'CREDENTIAL_CONFIGS._picker_placeholder', dataCy: 'credentialConfigPicker',
+      options: this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: template.description })),
+    }];
+  }
+
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+  }
+
+  onReplaceResolved(confirmed: boolean): void {
+    const template = this.pending;
+    this.pending = undefined;
+    if (confirmed && template) this.copy(template);
+    this.pickForm.reset({ template: '' }, { emitEvent: false });
+  }
+
+  private onPick(id: string | null): void {
+    const template = this.templates.find((candidate) => candidate.id === id);
+    if (!template) return;
+    const current = this.target.get('value')?.value;
+    if (typeof current === 'string' && current.trim() !== '') {
+      this.pending = template;
+      return;
+    }
+    this.copy(template);
+    this.pickForm.reset({ template: '' }, { emitEvent: false });
+  }
+
+  /** The copy: the JSON is written as text, so the field holds a value of its own. */
+  private copy(template: CredentialConfigTemplate): void {
+    const value = this.target.get('value');
+    value?.setValue(JSON.stringify(template.config, null, 2));
+    value?.markAsDirty();
+  }
+}

@@ -121,6 +121,7 @@ export const environment = {
   DATASET_ACCEPT: '.csv,.json,text/csv,application/json',
   // Selling an API: the seller's own contract management enforces its policies, nothing else is needed
   API_ACCESS_ENABLED: false,
+  CREDENTIAL_TEMPLATES_ENABLED: false,
   BLUEPRINTS_ENABLED: true,
   SOFTWARE_ENABLED: true,
   DSP_CONTRACT_DEFINITION_SCHEMA: 'https://raw.githubusercontent.com/wistefan/edc-dsc/refs/heads/init/schemas/contract-definition.json',

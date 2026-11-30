@@ -1,6 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import { environment } from 'src/environments/environment';
+import { CredentialConfigPickerComponent } from '../credential-config-picker/credential-config-picker.component';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 
 export type CharValueType = 'string' | 'number' | 'range' | 'boolean' | 'object' | 'credentialsConfiguration' | 'authorizationPolicy';
@@ -12,7 +14,7 @@ export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfigur
   selector: 'app-characteristic-value-spec-form',
   templateUrl: './characteristic-value-spec-form.component.html',
   standalone: true,
-  imports: [DynamicFormComponent],
+  imports: [DynamicFormComponent, CredentialConfigPickerComponent],
 })
 export class CharacteristicValueSpecFormComponent {
   @Input() valueType!: CharValueType;
@@ -23,6 +25,11 @@ export class CharacteristicValueSpecFormComponent {
    * Purely cosmetic (the "*" marker): the actual required-ness lives on `form`'s own
    * validators, set by the caller. */
   @Input() configurable: boolean = false;
+
+  /** A credential configuration can be filled from a template of the organisation (a copy), while the feature is on. */
+  get showTemplatePicker(): boolean {
+    return environment.CREDENTIAL_TEMPLATES_ENABLED && !this.readonly && this.valueType === 'credentialsConfiguration';
+  }
 
   get fields(): FormField[] {
     const ro = this.readonly;

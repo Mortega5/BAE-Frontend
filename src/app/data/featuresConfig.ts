@@ -11,6 +11,7 @@ export type FeatureFlagKey =
   | 'tenderDevButtonsOpenCloseEnabled'
   | 'datasetsEnabled'
   | 'apiAccessEnabled'
+  | 'credentialTemplatesEnabled'
   | 'blueprintsEnabled'
   | 'softwareEnabled';
 
@@ -78,6 +79,11 @@ export const FEATURE_FLAG_DEFINITIONS: FeatureFlagDefinition[] = [
     descriptionKey: 'ADMIN.FEATURES._api_access_description'
   },
   {
+    key: 'credentialTemplatesEnabled',
+    labelKey: 'ADMIN.FEATURES._credential_templates_label',
+    descriptionKey: 'ADMIN.FEATURES._credential_templates_description'
+  },
+  {
     key: 'blueprintsEnabled',
     labelKey: 'ADMIN.FEATURES._blueprints_label',
     descriptionKey: 'ADMIN.FEATURES._blueprints_description'
@@ -107,6 +113,7 @@ export function readFeaturesConfig(config: any): FeaturesConfig {
   result.datasetsEnabled = readBoolean(source, 'datasetsEnabled');
   result.datasetFilesEnabled = readBoolean(source, 'datasetFilesEnabled');
   result.apiAccessEnabled = readBoolean(source, 'apiAccessEnabled');
+  result.credentialTemplatesEnabled = readBoolean(source, 'credentialTemplatesEnabled');
   result.blueprintsEnabled = readBoolean(source, 'blueprintsEnabled');
   result.softwareEnabled = readBoolean(source, 'softwareEnabled');
   result.purchaseEnabled = readBoolean(source, 'purchaseEnabled');
@@ -138,6 +145,7 @@ export function applyRuntimeFeaturesConfig(config: any): void {
   environment.DATASETS_ENABLED = features.datasetsEnabled ?? environment.DATASETS_ENABLED;
   environment.DATASET_FILES_ENABLED = features.datasetFilesEnabled ?? environment.DATASET_FILES_ENABLED;
   environment.API_ACCESS_ENABLED = features.apiAccessEnabled ?? environment.API_ACCESS_ENABLED;
+  environment.CREDENTIAL_TEMPLATES_ENABLED = features.credentialTemplatesEnabled ?? environment.CREDENTIAL_TEMPLATES_ENABLED;
   environment.BLUEPRINTS_ENABLED = features.blueprintsEnabled ?? environment.BLUEPRINTS_ENABLED;
   environment.SOFTWARE_ENABLED = features.softwareEnabled ?? environment.SOFTWARE_ENABLED;
   environment.PURCHASE_ENABLED = features.purchaseEnabled ?? true;

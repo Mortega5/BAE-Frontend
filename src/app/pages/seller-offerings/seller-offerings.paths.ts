@@ -24,6 +24,7 @@ const segments = {
   serviceSpecs: 'serviceSpecs',
   resourceSpecs: 'resourceSpecs',
   usageSpecs: 'usageSpecs',
+  credentialConfigs: 'credentialConfigs',
   new: 'new',
   custom: 'custom',
   id: ':id',
@@ -60,6 +61,7 @@ export const SellerOfferingsPaths = {
   serviceSpecs: group(segments.serviceSpecs),
   resourceSpecs: group(segments.resourceSpecs),
   usageSpecs: group(segments.usageSpecs),
+  credentialConfigs: group(segments.credentialConfigs),
 } as const;
 
 /** The paths of the product specifications of a kind (dataset, API, blueprint), or of all of them when it has none. */
