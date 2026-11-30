@@ -136,6 +136,11 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
 
   private readonly truncateValuePipe = new TruncateValuePipe();
 
+  /** Metadata is fixed (not configurable) by where it is edited: its values are all kept, so none of them is picked as the default. */
+  get isMetadata(): boolean {
+    return this.lockedConfigurable === false;
+  }
+
   get defaultValue(): CharacteristicValueSpecification | null {
     return this.savedValues.find(v => v.isDefault) ?? null;
   }
