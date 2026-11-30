@@ -18,10 +18,16 @@
     </span>
     }
     }
-    <input type="text"
+    <input #textInput type="text"
       class="flex-1 min-w-[6rem] bg-transparent border-0 outline-none focus:ring-0 text-sm text-content rounded-lg p-2.5"
+      [style.flex]="selectedSubtitle ? '0 0 auto' : null" [style.min-width]="selectedSubtitle ? '0' : null"
+      [style.width]="selectedSubtitle ? 'calc(' + displayValue.length + 'ch + 1.25rem)' : null"
       [class.cursor-pointer]="!typeable" [class.caret-transparent]="!typeable" [value]="displayValue" (input)="onQueryChange($event)" (focus)="onFocus()"
       (click)="onInputClick()" [placeholder]="placeholder | translate" [readonly]="isReadonly || !typeable" />
+    @if (selectedSubtitle) {
+    <span data-cy="selectedSubtitle" class="flex-1 min-w-0 truncate text-xs text-content-muted cursor-pointer"
+      [title]="selectedSubtitle | translate" (click)="textInput.focus(); onInputClick()">{{ selectedSubtitle | translate }}</span>
+    }
     @if (!multiple && typeable && selectedOptions.length > 0) {
     <button type="button" class="mr-2.5 text-content-muted hover:text-content-secondary"
       (click)="clearSelection($event)">

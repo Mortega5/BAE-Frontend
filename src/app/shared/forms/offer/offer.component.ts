@@ -386,6 +386,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return !(this.apiOffer || this.apiProduct) || this.apiExisting || this.apiSource.form.valid;
   }
 
+  /** The offer has no price plan, so it is free. */
+  get freeOffer(): boolean {
+    return !(this.productOfferForm.get('pricePlans')?.value?.length);
+  }
+
   get apiValid(): boolean {
     if (this.apiExisting) return !!this.selectedExistingApiProdSpec;
     return this.apiSource.newValid;

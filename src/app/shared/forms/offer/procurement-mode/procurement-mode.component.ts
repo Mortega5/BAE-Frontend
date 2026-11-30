@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
@@ -37,10 +37,12 @@ interface ProcurementMode {
   templateUrl: './procurement-mode.component.html',
   styleUrl: './procurement-mode.component.css'
 })
-export class ProcurementModeComponent implements ControlValueAccessor, AfterViewInit, OnInit, OnDestroy {
+export class ProcurementModeComponent implements ControlValueAccessor, AfterViewInit, OnInit, OnChanges, OnDestroy {
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
+  /** The offer has no price plan, so there is nothing to charge. */
+  @Input() free = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
   procurementModes = [{
@@ -212,9 +214,21 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
     this.loadPaymentInfo();
   }
 
-  get selectedProcurementNameKey(): string {
-    return this.procurementModes.find(mode => mode.id === this.procurementMode)?.labelKey
-      || this.procurementModes[0].labelKey!;
+  /** An offer that was paid and no longer is cannot keep an automatic payment. The first value is not a change: a stored offer's plans load later. */
+  ngOnChanges(changes: SimpleChanges): void {
+    const free = changes['free'];
+    if (!free || free.firstChange || !free.currentValue || this.procurementMode !== 'payment-automatic') return;
+    this.formGroup.patchValue({ mode: 'manual' });
+  }
+
+  /** A free offer has nothing to charge, so a payment cannot be automatic and that mode is not offered; one that already has it keeps showing it. */
+  get visibleProcurementModes() {
+    return this.procurementModes.filter(mode => !(mode.id === 'payment-automatic' && this.free && this.procurementMode !== mode.id));
+  }
+
+  /** The mode the id of which is chosen; the first when none is. */
+  get selectedProcurementMode() {
+    return this.procurementModes.find(mode => mode.id === this.procurementMode) ?? this.procurementModes[0];
   }
 
   private upsertControl(name: string, value: any, validators: any[] = []): void {

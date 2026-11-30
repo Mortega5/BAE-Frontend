@@ -288,7 +288,7 @@
             }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_OFFER._step5_subtitle' | translate }}</p>
         </div>
-        <app-procurement-mode [data]="offer" [form]="productOfferForm.controls['procurementMode']" [formType]="formType"
+        <app-procurement-mode [data]="offer" [free]="freeOffer" [form]="productOfferForm.controls['procurementMode']" [formType]="formType"
           (formChange)="handleSubformChange($event)">
         </app-procurement-mode>
       </div>

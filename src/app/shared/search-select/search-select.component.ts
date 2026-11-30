@@ -100,6 +100,12 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
     return this.labelOf(this.selectedOptions[0]);
   }
 
+  /** The subtitle of the single selection, shown beside its label while the list is closed (what the options say, so the choice is not just a name). */
+  get selectedSubtitle(): string {
+    if (this.multiple || (this.isOpen && this.typeable)) return '';
+    return this.selectedOptions[0]?.subtitle ?? '';
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
