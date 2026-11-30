@@ -29,6 +29,8 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
   readonly pickForm = new FormGroup({ template: new FormControl('') });
   /** The template chosen while the field already has something: it is only copied once the user agrees to replace it. */
   pending?: CredentialConfigTemplate;
+  /** The template that the select shows: the last one copied. It is only what was copied from, not a link: nothing keeps it beyond this. */
+  private applied = '';
 
   private subscription?: Subscription;
 
@@ -43,7 +45,7 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
       this.templates = [];
     }
     this.fields = [{
-      type: 'select', name: 'template', label: 'CREDENTIAL_CONFIGS._picker_label', searchable: true, showSearch: false,
+      type: 'select', name: 'template', label: 'CREDENTIAL_CONFIGS._picker_label', searchable: true, showSearch: true,
       placeholder: 'CREDENTIAL_CONFIGS._picker_placeholder', dataCy: 'credentialConfigPicker',
       options: this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: template.description })),
     }];
@@ -57,7 +59,8 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
     const template = this.pending;
     this.pending = undefined;
     if (confirmed && template) this.copy(template);
-    this.pickForm.reset({ template: '' }, { emitEvent: false });
+    // The select shows the chosen one, and goes back to the previous one when the user does not agree to replace
+    this.pickForm.reset({ template: this.applied }, { emitEvent: false });
   }
 
   private onPick(id: string | null): void {
@@ -69,7 +72,6 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
       return;
     }
     this.copy(template);
-    this.pickForm.reset({ template: '' }, { emitEvent: false });
   }
 
   /** The copy: the JSON is written as text, so the field holds a value of its own. */
@@ -77,5 +79,6 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
     const value = this.target.get('value');
     value?.setValue(JSON.stringify(template.config, null, 2));
     value?.markAsDirty();
+    this.applied = template.id;
   }
 }

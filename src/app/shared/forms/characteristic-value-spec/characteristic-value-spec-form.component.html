@@ -1,9 +1,30 @@
+@if (valueType === 'credentialsConfiguration') {
 @if (showTemplatePicker) {
 <app-credential-config-picker class="mb-3 block" [target]="form" />
 }
-@if (valueType === 'credentialsConfiguration') {
-<!-- Its fields, or its JSON: both edit the same control, which keeps the configuration as text -->
-<app-credential-config-fields [control]="form.controls['value']" [readonly]="readonly" />
+<!-- Advanced: the configuration, as fields or as JSON. The template picker above edits the same control, which keeps the configuration as text -->
+<div class="w-full rounded-lg border border-line bg-surface" data-cy="credentialsAdvanced">
+  <h3>
+    <button type="button" (click)="advancedOpen = !advancedOpen" data-cy="credentialsAdvancedToggle"
+      class="flex w-full items-center justify-between gap-3 p-4 font-medium text-content-muted"
+      [attr.aria-expanded]="advancedOpen" aria-controls="credentials-advanced-body">
+      <span class="text-primary-100 dark:text-primary-50">{{ 'CREDENTIAL_CONFIGS._advanced_title' | translate }}</span>
+      <svg class="h-4 w-4 text-primary-100 dark:text-primary-50 transition-transform duration-500 ease-out"
+        [style.transform]="advancedOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
+      </svg>
+    </button>
+  </h3>
+  <div id="credentials-advanced-body" class="grid transition-[grid-template-rows] duration-300 ease-out"
+    [style.grid-template-rows]="advancedOpen ? '1fr' : '0fr'">
+    <div class="overflow-hidden">
+      <div class="flex flex-col gap-3 p-4 pt-0">
+        <app-credential-config-fields [control]="form.controls['value']" [readonly]="readonly" />
+      </div>
+    </div>
+  </div>
+</div>
 } @else {
 <app-dynamic-form [fields]="fields" [formGroup]="form" [columns]="3" />
 }

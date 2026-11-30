@@ -39,7 +39,7 @@ describe('CredentialConfigPickerComponent', () => {
     expect(target.get('value')?.value).toBe(JSON.stringify(operator.config, null, 2));
     expect(target.get('value')?.dirty).toBeTrue();
     expect(component.pending).toBeUndefined();
-    expect(component.pickForm.controls.template.value).toBe('');
+    expect(component.pickForm.controls.template.value).toBe('op');
   });
 
   it('copies text, not a reference: changing the template afterwards does not change the field', async () => {
@@ -82,6 +82,7 @@ describe('CredentialConfigPickerComponent', () => {
     await create(() => Promise.resolve([{ ...operator, description: 'For operators' }]));
 
     const field: any = component.fields[0];
+    expect(field.showSearch).toBeTrue();
     expect(field.options).toEqual([{ value: 'op', label: 'Template op', subtitle: 'For operators' }]);
   });
 

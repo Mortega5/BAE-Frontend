@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { environment } from 'src/environments/environment';
 import { CredentialConfigFieldsComponent } from '../credential-config-fields/credential-config-fields.component';
@@ -15,9 +16,9 @@ export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfigur
   selector: 'app-characteristic-value-spec-form',
   templateUrl: './characteristic-value-spec-form.component.html',
   standalone: true,
-  imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent],
+  imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslateModule],
 })
-export class CharacteristicValueSpecFormComponent {
+export class CharacteristicValueSpecFormComponent implements OnInit {
   @Input() valueType!: CharValueType;
   @Input() form!: FormGroup;
   @Input() readonly: boolean = false;
@@ -26,6 +27,14 @@ export class CharacteristicValueSpecFormComponent {
    * Purely cosmetic (the "*" marker): the actual required-ness lives on `form`'s own
    * validators, set by the caller. */
   @Input() configurable: boolean = false;
+
+  /** The advanced section of a credentials configuration: closed, unless the characteristic already has a configuration to show. */
+  advancedOpen = false;
+
+  ngOnInit(): void {
+    const value = this.form?.get('value')?.value;
+    this.advancedOpen = typeof value === 'string' && value.trim() !== '';
+  }
 
   /** A credential configuration can be filled from a template of the organisation (a copy), while the feature is on. */
   get showTemplatePicker(): boolean {
