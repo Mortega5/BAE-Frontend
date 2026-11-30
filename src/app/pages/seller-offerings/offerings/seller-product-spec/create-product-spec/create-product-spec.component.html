@@ -26,7 +26,11 @@
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._general_info_desc' | translate
             }}</p>
         </div>
-        <app-dynamic-form class="block" [fields]="generalFormFields" [formGroup]="generalForm" [columns]="2" />
+        <app-dynamic-form class="block" [fields]="generalFieldsBeforeDescription" [formGroup]="generalForm" [columns]="2" />
+        @if (apiMode && !apiSource.existing) {
+        <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+        }
+        <app-dynamic-form class="block" [fields]="descriptionFields" [formGroup]="generalForm" [columns]="2" />
 
         @if (dspEnable && !kindMode) {
         <label

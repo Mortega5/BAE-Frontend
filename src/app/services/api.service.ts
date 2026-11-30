@@ -50,6 +50,9 @@ export function buildApiCharacteristics(definition: ApiDefinition): any[] {
   if (definition.url) {
     result.push(characteristic(API_CHARACTERISTICS.url, 'string', definition.url));
   }
+  if (definition.openApiUrl) {
+    result.push(characteristic(API_CHARACTERISTICS.openApiUrl, 'string', definition.openApiUrl));
+  }
   return result;
 }
 
@@ -57,11 +60,13 @@ export function buildApiCharacteristics(definition: ApiDefinition): any[] {
 export function readApiDefinition(spec: any): ApiDefinition {
   const characteristics = spec?.specCharacteristic;
   const url = single(characteristicValue(characteristics, API_CHARACTERISTICS.url));
+  const openApiUrl = single(characteristicValue(characteristics, API_CHARACTERISTICS.openApiUrl));
   return {
     name: spec?.name ?? '',
     description: spec?.description,
     version: spec?.version ?? '',
     url: typeof url === 'string' ? url : undefined,
+    openApiUrl: typeof openApiUrl === 'string' ? openApiUrl : undefined,
     operations: asList<any>(characteristicValue(characteristics, API_CHARACTERISTICS.operations)).map(storedOperation),
   };
 }

@@ -133,6 +133,31 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     return this.generalFieldsCache;
   }
 
+  /** The general fields that come before the description, which is the last of them: the ones of an API go between. */
+  get generalFieldsBeforeDescription(): FormField[] {
+    return this.splitGeneralFields().before;
+  }
+
+  get descriptionFields(): FormField[] {
+    return this.splitGeneralFields().description;
+  }
+
+  private splitSource: FormField[] | null = null;
+  private splitCache = { before: [] as FormField[], description: [] as FormField[] };
+
+  /** Kept while the general fields are the same array, so the forms that show them are not handed new ones on every check. */
+  private splitGeneralFields(): { before: FormField[]; description: FormField[] } {
+    const source = this.generalFormFields;
+    if (this.splitSource !== source) {
+      this.splitSource = source;
+      this.splitCache = {
+        before: source.filter(field => field.name !== 'description'),
+        description: source.filter(field => field.name === 'description'),
+      };
+    }
+    return this.splitCache;
+  }
+
   private generalFieldsKey = '';
   private generalFieldsCache: FormField[] = [];
 
@@ -154,7 +179,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   private loadedApiSnapshot = '';
 
   private get apiSnapshot(): string {
-    return JSON.stringify([(this.apiSource.form.value.url ?? '').trim(), this.apiSource.operations]);
+    return JSON.stringify([this.apiSource.connection(), this.apiSource.operations]);
   }
 
   //DATASET mode:
@@ -274,7 +299,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   }
 
   get canAdvance(): boolean {
-    if (this.currentStepId === 'general') return this.generalForm?.valid ?? false;
+    if (this.currentStepId === 'general') return (this.generalForm?.valid ?? false) && (!this.apiMode || this.apiSource.form.valid);
     if (this.currentStepId === 'dataset' && !this.isUpdate) return this.datasetValid;
     if (this.currentStepId === 'api') return this.apiSource.newValid;
     return true;
@@ -282,7 +307,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   /** What is needed to save: on create a dataset asks for its visibility and where its data is, which are in a step of their own. */
   get submittable(): boolean {
-    return this.generalForm.valid && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiSource.newValid);
+    return this.generalForm.valid && (!this.apiMode || this.apiSource.form.valid) && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiSource.newValid);
   }
 
   private initPartyInfo(): void {
@@ -307,7 +332,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.generalForm.patchValue({ baseTemplate: this.datasetMode ? DATASET_TEMPLATE : this.apiMode ? API_TEMPLATE : SERVICE_TEMPLATE });
     if (this.apiMode) {
       const definition = readApiDefinition(this.serv);
-      this.apiSource.form.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
+      this.apiSource.patchConnection(definition);
       this.apiSource.operations = definition.operations;
       this.loadedApiSnapshot = this.apiSnapshot;
     }
@@ -399,7 +424,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       description: this.generalForm.value.description ?? '',
       lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
       // An API keeps its address and operations in the characteristics of its specification, and has a version to start with
-      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', url: (this.apiSource.form.value.url ?? '').trim(), operations: this.apiSource.operations }) : this.prodChars,
+      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', ...this.apiSource.connection(), operations: this.apiSource.operations }) : this.prodChars,
       ...(this.apiMode && !this.isUpdate && { version: '1.0' }),
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],

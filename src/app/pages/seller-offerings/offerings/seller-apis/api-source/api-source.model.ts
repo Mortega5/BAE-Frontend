@@ -2,7 +2,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
-import { apiConnectionForm, apiSourceField } from '../api-fields';
+import { API_GENERAL_FIELDS, apiConnectionForm, apiSourceField } from '../api-fields';
 import { hasErrors, operationErrors } from '../api-validation';
 
 /** What a form that sells an API asks for it: how the API is had (a new one, or one the seller already has) and, for a new one, its endpoint and
@@ -11,8 +11,9 @@ import { hasErrors, operationErrors } from '../api-validation';
 export class ApiSourceModel {
   readonly sourceFields: FormField[];
   readonly sourceForm: FormGroup;
-  /** Where a new API is served from. */
+  /** Where a new API is served from and its OpenAPI document: asked in the general information of the form. */
   readonly form: FormGroup = apiConnectionForm();
+  readonly generalFields: FormField[] = API_GENERAL_FIELDS;
   operations: ApiOperation[] = [];
 
   /** `existingHint` says what reusing an API does in the form that uses this. */
@@ -38,6 +39,17 @@ export class ApiSourceModel {
 
   /** The API the seller described, with the name, the description and the version of what is sold. */
   definition(about: { name: string; description?: string; version: string }): ApiDefinition {
-    return { ...about, url: (this.form.value.url ?? '').trim(), operations: this.operations };
+    return { ...about, ...this.connection(), operations: this.operations };
+  }
+
+  /** The address of the API and of its OpenAPI document, as typed (the latter only when given). */
+  connection(): { url: string; openApiUrl?: string } {
+    const openApiUrl = (this.form.value.openApiUrl ?? '').trim();
+    return { url: (this.form.value.url ?? '').trim(), ...(openApiUrl && { openApiUrl }) };
+  }
+
+  /** Puts a stored API's addresses in the form. */
+  patchConnection(definition: ApiDefinition): void {
+    this.form.patchValue({ url: definition.url ?? '', openApiUrl: definition.openApiUrl ?? '' }, { emitEvent: false });
   }
 }

@@ -1,29 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiOperation } from 'src/app/models/api-access.model';
-import { apiConnectionForm } from '../api-fields';
 import { ApiDefinitionFieldsComponent } from './api-definition-fields.component';
 
 describe('ApiDefinitionFieldsComponent', () => {
   let fixture: ComponentFixture<ApiDefinitionFieldsComponent>;
   let component: ApiDefinitionFieldsComponent;
-  const form = apiConnectionForm();
   const operations: ApiOperation[] = [{ id: 'list', action: 'read', path: '/items' }];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [ApiDefinitionFieldsComponent, TranslateModule.forRoot()] }).compileComponents();
     fixture = TestBed.createComponent(ApiDefinitionFieldsComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('form', form);
     fixture.componentRef.setInput('operations', operations);
     fixture.detectChanges();
   });
 
-  it('asks for the address first, and then the operations', () => {
-    expect(component.fields.map(f => f.name)).toEqual(['url']);
+  it('asks for the operations only: the address is in the general information', () => {
     const root = fixture.nativeElement.querySelector('[data-cy="apiDefinitionFields"]') as HTMLElement;
-    expect(root.children[0].tagName.toLowerCase()).toBe('app-dynamic-form');
-    expect(root.children[1].querySelector('app-api-operations-editor')).not.toBeNull();
+    expect(root.querySelector('app-dynamic-form')).toBeNull();
+    expect(root.querySelector('app-api-operations-editor')).not.toBeNull();
   });
 
   it('shows the operations it is given', () => {

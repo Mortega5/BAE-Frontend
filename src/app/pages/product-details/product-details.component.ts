@@ -1180,9 +1180,9 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   }
 
   /** What the product sells that is read at an address (a dataset or an API), with the label to show. */
-  get soldAddress(): { label: string; url: string; format?: string } | null {
+  get soldAddress(): { label: string; url: string; format?: string; openApiUrl?: string } | null {
     const access = soldAccessOf(this.serviceSpecs, this.resourceSpecs);
-    return access ? { label: access.kind === 'api' ? 'PRODUCT_DETAILS._api_address' : 'PRODUCT_DETAILS._dataset_address', url: access.url, format: access.format ? datasetFormatLabel(access.format) : undefined } : null;
+    return access ? { label: access.kind === 'api' ? 'PRODUCT_DETAILS._api_address' : 'PRODUCT_DETAILS._dataset_address', url: access.url, format: access.format ? datasetFormatLabel(access.format) : undefined, openApiUrl: access.openApiUrl } : null;
   }
 
   async copyDatasetAddress(url: string): Promise<void> {

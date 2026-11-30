@@ -51,7 +51,11 @@
           <p class="text-sm text-content-muted mt-2">{{ i18nPrefix + '._general_info_desc' | translate }}
           </p>
         </div>
-        <app-dynamic-form class="block" [fields]="generalFormFields" [formGroup]="generalForm" />
+        <app-dynamic-form class="block" [fields]="generalFieldsBeforeDescription" [formGroup]="generalForm" />
+        @if (apiMode) {
+        <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+        }
+        <app-dynamic-form class="block" [fields]="descriptionFields" [formGroup]="generalForm" />
       </div>
     </ng-template>
 

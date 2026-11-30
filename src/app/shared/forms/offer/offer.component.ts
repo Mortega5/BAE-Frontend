@@ -381,6 +381,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     this.productOfferForm.markAsDirty();
   }
 
+  /** An API made with the offer, or edited by it, is asked for its address (and optionally its OpenAPI document) in the general information. */
+  get apiConnectionValid(): boolean {
+    return !(this.apiOffer || this.apiProduct) || this.apiExisting || this.apiSource.form.valid;
+  }
+
   get apiValid(): boolean {
     if (this.apiExisting) return !!this.selectedExistingApiProdSpec;
     return this.apiSource.newValid;
@@ -390,7 +395,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   get apiDefinitionChanged(): boolean {
     if (!this.storedApi) return false;
     const { definition } = this.storedApi;
-    return (this.apiSource.form.value.url ?? '').trim() !== (definition.url ?? '')
+    return this.apiSource.connection().url !== (definition.url ?? '')
+      || (this.apiSource.connection().openApiUrl ?? '') !== (definition.openApiUrl ?? '')
       || JSON.stringify(this.apiSource.operations.map(o => ({ ...o, description: o.description ?? '' })))
         !== JSON.stringify(definition.operations.map(o => ({ ...o, description: o.description ?? '' })));
   }
@@ -410,7 +416,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     try {
       const definition = readApiDefinition(await this.apiAccess.get(id));
       this.storedApi = { id, definition };
-      this.apiSource.form.patchValue({ url: definition.url ?? '' }, { emitEvent: false });
+      this.apiSource.patchConnection(definition);
       this.apiSource.operations = definition.operations;
     } catch (error: any) {
       this.notificationService.showError('API_ACCESS._load_error', { details: this.extractErrorDetail(error) });
@@ -421,7 +427,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * its characteristics too. Purchases already made keep the policy they were installed with. Resolves false, after telling the seller, when it fails. */
   private async saveApi(): Promise<boolean> {
     const { id, definition } = this.storedApi!;
-    const edited: ApiDefinition = { ...definition, url: (this.apiSource.form.value.url ?? '').trim(), operations: this.apiSource.operations };
+    const edited: ApiDefinition = { ...definition, ...this.apiSource.connection(), operations: this.apiSource.operations };
     try {
       if (this.apiDefinitionChanged) await lastValueFrom(this.apiAccess.update(id, edited));
       const characteristics = this.productCharacteristics(this.selectedProdSpec).filter(c => !isSoldKindCharacteristic(c));
@@ -797,7 +803,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   validateCurrentStep(): boolean {
     switch (this.currentStepId) {
       case 'general':
-        return this.productOfferForm.get('generalInfo')?.valid || false;
+        return (this.productOfferForm.get('generalInfo')?.valid || false) && this.apiConnectionValid;
       case 'productSpec':
         return !!this.productOfferForm.get('prodSpec')?.value;
       case 'dataset':

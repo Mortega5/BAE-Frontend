@@ -75,6 +75,18 @@ export function hasErrors(errors: object[]): boolean {
 
 export type ApiUrlError = 'url_required' | 'url_invalid' | 'url_reserved';
 
+/** The optional address of the OpenAPI document: empty, or an absolute `http` or `https` URL. */
+export function openApiUrlError(value: string | undefined): 'url_invalid' | null {
+  const text = (value ?? '').trim();
+  if (!text) return null;
+  try {
+    const url = new URL(text);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname ? null : 'url_invalid';
+  } catch {
+    return 'url_invalid';
+  }
+}
+
 /** Where the seller's data space connector serves the API: an absolute `http` or `https` URL whose path is not under
  * `/private/`, the prefix of the file service: the proxy refuses a policy that could reach it. */
 export function apiUrlError(value: string | undefined): ApiUrlError | null {

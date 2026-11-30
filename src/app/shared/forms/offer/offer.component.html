@@ -60,7 +60,11 @@
         </div>
         <app-general-info-form [data]="offer" [formType]="formType" [form]="productOfferForm.controls['generalInfo']"
           [catalogSelectionRequired]="catalogSelectionRequired()" [availableCatalogs]="availableCatalogs"
-          (catalogCreated)="onCatalogCreated($event)" />
+          (catalogCreated)="onCatalogCreated($event)">
+          @if ((apiOffer || apiProduct) && !apiExisting) {
+          <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+          }
+        </app-general-info-form>
         @if ((dataset || apiOffer || blueprintOffer || softwareOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>

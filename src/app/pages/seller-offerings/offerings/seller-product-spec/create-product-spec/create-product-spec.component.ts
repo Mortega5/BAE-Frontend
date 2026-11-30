@@ -383,6 +383,31 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'markdownTextarea', name: 'description', label: 'CREATE_PROD_SPEC._product_description', placeholder: 'CREATE_PROD_SPEC._product_description_placeholder' },
   ];
 
+  /** The general fields that come before the description, which is the last of them: the ones of an API go between. */
+  get generalFieldsBeforeDescription(): FormField[] {
+    return this.splitGeneralFields().before;
+  }
+
+  get descriptionFields(): FormField[] {
+    return this.splitGeneralFields().description;
+  }
+
+  private splitSource: FormField[] | null = null;
+  private splitCache = { before: [] as FormField[], description: [] as FormField[] };
+
+  /** Kept while the general fields are the same array, so the forms that show them are not handed new ones on every check. */
+  private splitGeneralFields(): { before: FormField[]; description: FormField[] } {
+    const source = this.generalFormFields;
+    if (this.splitSource !== source) {
+      this.splitSource = source;
+      this.splitCache = {
+        before: source.filter(field => field.name !== 'description'),
+        description: source.filter(field => field.name === 'description'),
+      };
+    }
+    return this.splitCache;
+  }
+
   dspFormFields: FormField[] = [
     { type: 'string', name: 'upstreamAddress', label: 'CREATE_PROD_SPEC._dsp_upstream_address', required: true, colSpan: 1 },
     { type: 'string', name: 'transferPath', label: 'CREATE_PROD_SPEC._dsp_transfer_path', required: false, colSpan: 1 },
@@ -393,8 +418,13 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true }
 
   ]
+  /** A new API is asked for its address (and optionally its OpenAPI document) in the general information. */
+  get apiConnectionValid(): boolean {
+    return !this.apiMode || this.apiSource.existing || this.apiSource.form.valid;
+  }
+
   get canAdvance(): boolean {
-    if (this.currentStepId === 'general') return this.generalForm?.valid ?? false;
+    if (this.currentStepId === 'general') return (this.generalForm?.valid ?? false) && this.apiConnectionValid;
     if (this.currentStepId === 'bundle') {
       return !(this.bundleChecked && this.prodSpecsBundle.length < 2);
     }

@@ -4,7 +4,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 import { ApiDefinitionFieldsComponent } from '../api-definition-fields/api-definition-fields.component';
 import { ApiSourceModel } from './api-source.model';
 
-/** The step of a form that sells an API: how it is had and, for a new one, its endpoint and its operations. What reusing an API shows (the API or
+/** The step of a form that sells an API: how it is had and, for a new one, its operations. What reusing an API shows (the API or
  * the product picked) is given by the form, as the content of this one. Without a `choice` the API is always a new one. */
 @Component({
   selector: 'app-api-source',
@@ -22,7 +22,7 @@ import { ApiSourceModel } from './api-source.model';
     </div>
     } @else {
     <div @reveal>
-      <app-api-definition-fields [form]="model.form" [operations]="model.operations" (operationsChange)="model.setOperations($event)" />
+      <app-api-definition-fields [operations]="model.operations" (operationsChange)="model.setOperations($event)" />
     </div>
     }
   `,

@@ -12,6 +12,8 @@ export interface SoldAccess {
   operations: ApiOperation[];
   /** The format of the data, when the seller said it (only a dataset has one) */
   format?: string;
+  /** The OpenAPI document of an API, when the seller gave one */
+  openApiUrl?: string;
 }
 
 /** The characteristic of a dataset that is a file that keeps where the file is read from (the proxy writes it). */
@@ -53,7 +55,7 @@ export function soldAccessOf(serviceSpecs: any[], resourceSpecs: any[]): SoldAcc
   for (const service of serviceSpecs ?? []) {
     if (!isApiSpec(service)) continue;
     const api = readApiDefinition(service);
-    if (api.url) return { kind: 'api', url: api.url, operations: api.operations };
+    if (api.url) return { kind: 'api', url: api.url, operations: api.operations, ...(api.openApiUrl ? { openApiUrl: api.openApiUrl } : {}) };
   }
   for (const resource of resourceSpecs ?? []) {
     const url = fileUrlOf(resource);

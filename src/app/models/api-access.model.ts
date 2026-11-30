@@ -11,6 +11,7 @@ export const API_ACTIONS: ApiAction[] = ['read', 'modify', 'delete', 'use', 'cus
 /** Names of the ServiceSpecification characteristics that make an API. */
 export const API_CHARACTERISTICS = {
   url: 'apiUrl',
+  openApiUrl: 'openApiUrl',
   operations: 'apiOperations',
 } as const;
 
@@ -47,5 +48,7 @@ export interface ApiDefinition {
   version: string;
   /** Where the seller's data space connector serves the API; buyers read it too */
   url?: string;
+  /** Optional address of the OpenAPI document that describes the API */
+  openApiUrl?: string;
   operations: ApiOperation[];
 }
