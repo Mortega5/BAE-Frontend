@@ -457,9 +457,9 @@
               @for (operation of api.operations; track operation.id) {
               <li class="flex items-baseline gap-2 text-[15px]">
                 <span class="shrink-0 rounded pd-chip px-1.5 py-0.5 text-xs uppercase text-primary-100 dark:text-primary-50">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
-                <span class="font-mono text-[14px] break-all pd-strong-text">{{ operation.path }}</span>
+                <span class="shrink-0 max-w-[60%] font-mono text-[14px] break-all pd-strong-text">{{ operation.path }}</span>
                 @if (operation.description) {
-                <span class="pd-body-text">{{ operation.description }}</span>
+                <span class="min-w-0 flex-1 truncate pd-body-text" [title]="operation.description">{{ operation.description }}</span>
                 }
               </li>
               }
