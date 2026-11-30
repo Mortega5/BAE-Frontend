@@ -36,3 +36,22 @@
 .app-tooltip__body {
   padding: 0.5rem 0.75rem;
 }
+
+/* An entry of a list: a round bullet, and the text beside it that stays in its own column when it takes several lines. The bullet takes the
+   color of the text. */
+.app-tooltip__item {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.app-tooltip__bullet {
+  flex: none;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  /* Level with the middle of the first line */
+  margin-top: 0.4375rem;
+  border-radius: 9999px;
+  background-color: currentColor;
+  opacity: 0.7;
+}

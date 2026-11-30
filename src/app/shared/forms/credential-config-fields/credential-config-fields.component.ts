@@ -4,6 +4,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { CredentialCheckModalComponent } from 'src/app/shared/credential-validator/credential-check-modal.component';
+import { pathSyntaxError } from 'src/app/shared/credential-validator/credential-validator';
 import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
@@ -22,6 +24,9 @@ interface ClaimRow {
   open: boolean;
   /** The keys of the claim that the form does not know, written back as they came. */
   rest: Record<string, unknown>;
+  /** The path that was last checked and what it said, so that it is not compiled again at every change detection. */
+  checkedPath?: string;
+  pathError?: string;
   subscription?: Subscription;
 }
 
@@ -51,7 +56,7 @@ const VIEW_OPTIONS: SegmentedToggleOption[] = [
 @Component({
   selector: 'app-credential-config-fields',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, SegmentedToggleComponent],
+  imports: [TranslateModule, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
   templateUrl: './credential-config-fields.component.html',
 })
 export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestroy {
@@ -89,6 +94,9 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
 
   /** How many keys the fields do not know and keep as they are, to say so. */
   keptFields = 0;
+  /** Whether the modal that checks a credential against this configuration is open, and the configuration it checks it by. */
+  checking = false;
+  checkConfig: unknown;
   /** What the control last had from here, so that what it has already is not read again as something new. */
   private lastText: string | null = null;
   /** What the configuration has that the fields do not show. */
@@ -161,6 +169,17 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     this.control.updateValueAndValidity({ emitEvent: false });
   }
 
+  /** Opens the check with the configuration as it is now (what is typed while it is open is not followed: the modal covers the form). */
+  openCheck(): void {
+    try {
+      this.checkConfig = JSON.parse(this.textOf(this.control));
+    } catch {
+      // Not JSON yet: the modal says that the configuration is not ready
+      this.checkConfig = undefined;
+    }
+    this.checking = true;
+  }
+
   addClaim(): void {
     this.rows = [...this.rows, this.buildRow(emptyClaim(), true)];
     this.onFormEdit();
@@ -184,6 +203,19 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
 
   hasProblems(row: ClaimRow): boolean {
     return row.group.invalid && row.group.touched;
+  }
+
+  /**
+   * What is wrong with the syntax of the path of a claim, as a warning and not an error: it does not stop the configuration from being
+   * saved, because the verifier may read a path that the library of the browser does not (see `pathSyntaxError`).
+   */
+  pathWarning(row: ClaimRow): string | undefined {
+    const path = (row.group.get('path')?.value ?? '') as string;
+    if (row.checkedPath !== path) {
+      row.checkedPath = path;
+      row.pathError = pathSyntaxError(path);
+    }
+    return row.pathError;
   }
 
   private textOf(control: AbstractControl): string {
@@ -271,6 +303,8 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     const path: FormField = {
       type: 'string', name: 'path', label: 'CREDENTIAL_CONFIGS._claim_path', colSpan: 2,
       placeholder: '$.roles[*].names[*]', hint: 'CREDENTIAL_CONFIGS._claim_path_hint', dataCy: 'credentialClaimPath',
+      // The "?" beside the label: how a path is written, with the cases that are needed most
+      help: { text: 'CREDENTIAL_CONFIGS._path_help', title: 'CREDENTIAL_CONFIGS._path_help_title' },
     };
     const valueType: FormField = {
       type: 'select', name: 'valueType', label: 'CREDENTIAL_CONFIGS._claim_value_type', required: true, colSpan: 1,

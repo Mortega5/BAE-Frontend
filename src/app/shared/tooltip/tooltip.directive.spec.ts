@@ -13,6 +13,61 @@ class HostComponent {
   text = 'Opens in a new tab';
 }
 
+@Component({
+  standalone: true,
+  imports: [TooltipDirective],
+  template: `<button type="button" [appTooltip]="text" appTooltipHeading="Help">?</button>`,
+})
+class CardHostComponent {
+  text = 'Intro line\n- First entry\n- Second entry, which is long enough to take more than one line when the card is narrow\nClosing line';
+}
+
+describe('TooltipDirective, as a card with a heading', () => {
+  let fixture: ComponentFixture<CardHostComponent>;
+  let body: HTMLElement;
+
+  beforeEach(() => {
+    fixture = TestBed.configureTestingModule({ imports: [CardHostComponent] }).createComponent(CardHostComponent);
+    fixture.detectChanges();
+    const container = TestBed.inject(OverlayContainer).getContainerElement();
+    fixture.debugElement.query(By.css('button')).nativeElement.dispatchEvent(new Event('mouseenter'));
+    body = container.querySelector('.app-tooltip__body') as HTMLElement;
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('draws each line of its text on its own', () => {
+    expect(Array.from(body.children).map((line) => line.textContent?.trim())).toEqual([
+      'Intro line',
+      'First entry',
+      'Second entry, which is long enough to take more than one line when the card is narrow',
+      'Closing line',
+    ]);
+  });
+
+  it('draws the lines that start with "- " as entries of a list, with a round bullet and without the "- ", and the others as plain lines', () => {
+    const items = body.querySelectorAll('.app-tooltip__item');
+
+    expect(items.length).toBe(2);
+    expect(body.textContent).not.toContain('- ');
+    for (const item of Array.from(items)) {
+      const bullet = item.querySelector('.app-tooltip__bullet') as HTMLElement;
+      expect(bullet).not.toBeNull();
+      expect(bullet.getAttribute('aria-hidden')).toBe('true');
+      expect(getComputedStyle(bullet).borderRadius).toBe('9999px');
+    }
+    expect(body.children[0].classList.contains('app-tooltip__item')).toBeFalse();
+    expect(body.children[3].classList.contains('app-tooltip__item')).toBeFalse();
+  });
+
+  it('keeps the text of an entry in a column of its own, beside the bullet, so that a long entry does not run under it', () => {
+    const item = body.querySelectorAll('.app-tooltip__item')[1] as HTMLElement;
+
+    expect(getComputedStyle(item).display).toBe('flex');
+    expect(getComputedStyle(item.querySelector('.app-tooltip__bullet')!).flexShrink).toBe('0');
+  });
+});
+
 describe('TooltipDirective', () => {
   let fixture: ComponentFixture<HostComponent>;
   let container: HTMLElement;

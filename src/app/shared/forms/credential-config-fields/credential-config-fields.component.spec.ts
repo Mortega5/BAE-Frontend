@@ -117,6 +117,69 @@ describe('CredentialConfigFieldsComponent', () => {
     expect(control.errors).toBeNull();
   });
 
+  it('puts the "?" with the basics of writing a path beside the label of the path of every claim', () => {
+    create(text(OPERATOR));
+    component.addClaim();
+
+    for (const row of component.rows) {
+      const path: any = row.fields.find((field) => field.name === 'path');
+      expect(path.help).toEqual({ text: 'CREDENTIAL_CONFIGS._path_help', title: 'CREDENTIAL_CONFIGS._path_help_title' });
+    }
+  });
+
+  it('warns of a path that cannot be read, without making the configuration invalid: the verifier may read what the browser does not', () => {
+    create(text({ credentialsType: 'T' }));
+    component.addClaim();
+    component.rows[0].group.patchValue({ name: 'roles', allowedText: ['A'], path: '$[' });
+
+    expect(component.pathWarning(component.rows[0])).toContain('unexpected end of query');
+    expect(control.errors).toBeNull();
+    expect(written()['claims'][0].path).toBe('$[');
+  });
+
+  it('does not warn of a path that can be read, nor of an empty one, and stops warning once it is fixed', () => {
+    create(text({ credentialsType: 'T' }));
+    component.addClaim();
+    const row = component.rows[0];
+    row.group.patchValue({ name: 'roles', allowedText: ['A'] });
+    expect(component.pathWarning(row)).toBeUndefined();
+
+    row.group.patchValue({ path: 'roles' });
+    expect(component.pathWarning(row)).toBeDefined();
+
+    row.group.patchValue({ path: '$.roles[*].names[*]' });
+    expect(component.pathWarning(row)).toBeUndefined();
+  });
+
+  it('checks a path again only when it changes, not at every change detection', () => {
+    create(text({ credentialsType: 'T', claims: [{ name: 'a', path: '$[', allowedValues: ['x'] }] }));
+    const row = component.rows[0];
+
+    const first = component.pathWarning(row);
+    row.pathError = 'kept by the cache';
+
+    expect(first).toContain('unexpected end of query');
+    expect(component.pathWarning(row)).toBe('kept by the cache');
+  });
+
+  it('draws the warning in the row, and in its summary when it is folded', () => {
+    create(text({ credentialsType: 'T', claims: [{ name: 'a', path: 'roles', allowedValues: ['x'] }] }));
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('[data-cy="credentialClaimPathWarning"]')?.textContent).toContain('CREDENTIAL_CONFIGS._path_warning');
+    expect(host.querySelector('[data-cy="credentialClaimPathWarningBadge"]')).not.toBeNull();
+  });
+
+  it('draws no warning for a path that can be read', () => {
+    create(text(OPERATOR));
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('[data-cy="credentialClaimPathWarning"]')).toBeNull();
+    expect(host.querySelector('[data-cy="credentialClaimPathWarningBadge"]')).toBeNull();
+  });
+
   it('is invalid when the values of a number claim are not numbers', () => {
     create(text({ credentialsType: 'T' }));
     component.addClaim();
@@ -209,6 +272,26 @@ describe('CredentialConfigFieldsComponent', () => {
     expect(control.errors).toEqual({ invalidJson: true });
     component.setView('form');
     expect(component.view).toBe('json');
+  });
+
+  it('opens the check of a credential with the configuration as it is now', () => {
+    create(text(OPERATOR));
+    expect(component.checking).toBeFalse();
+
+    component.openCheck();
+
+    expect(component.checking).toBeTrue();
+    expect(component.checkConfig).toEqual(OPERATOR);
+  });
+
+  it('opens the check with no configuration when what is there is not JSON, and with the latest edit when it was edited', () => {
+    create('');
+    component.openCheck();
+    expect(component.checkConfig).toBeUndefined();
+
+    component.topGroup.patchValue({ credentialsType: 'Edited' });
+    component.openCheck();
+    expect((component.checkConfig as { credentialsType: string }).credentialsType).toBe('Edited');
   });
 
   it('shows only the JSON, with no way to change it, when it is read only', () => {

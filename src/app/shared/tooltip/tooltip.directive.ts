@@ -12,7 +12,15 @@ let nextId = 0;
     @if (heading) {
       <div class="app-tooltip app-tooltip--card" role="tooltip" [id]="id">
         <div class="app-tooltip__heading">{{ heading }}</div>
-        <div class="app-tooltip__body">{{ text }}</div>
+        <div class="app-tooltip__body">
+          @for (line of lines; track $index) {
+            @if (line.item) {
+              <div class="app-tooltip__item"><span class="app-tooltip__bullet" aria-hidden="true"></span><span>{{ line.text }}</span></div>
+            } @else {
+              <div>{{ line.text }}</div>
+            }
+          }
+        </div>
       </div>
     } @else {
       <div class="app-tooltip" role="tooltip" [id]="id">{{ text }}</div>
@@ -23,6 +31,14 @@ export class TooltipBubbleComponent {
   text = '';
   heading = '';
   id = '';
+
+  /**
+   * The text of a card by lines: the ones that start with `- ` are the entries of a list, drawn with a round bullet and with what they
+   * say aligned after it, however many lines it takes; the others are plain lines.
+   */
+  get lines(): { item: boolean; text: string }[] {
+    return this.text.split('\n').map((line) => (line.startsWith('- ') ? { item: true, text: line.slice(2) } : { item: false, text: line }));
+  }
 }
 
 /** A tooltip in the look of the app, for what the native `title` would say: it shows on hover and on keyboard focus, above the element or
