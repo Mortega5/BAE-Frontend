@@ -36,12 +36,16 @@ export type ReadResult = { ok: true; credential: ReadCredential } | { ok: false;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
-/** What is in a JWT that holds a credential: the `vc` of a JWT-VC, or the credential itself when the payload is one. */
-const credentialOf = (document: Record<string, unknown>): Record<string, unknown> => {
-  if (isRecord(document['vc'])) return document['vc'];
-  if (isRecord(document['verifiableCredential'])) return document['verifiableCredential'];
-  return document;
-};
+/** The object of what a token carries as a credential: the object itself, or the first one of a list of them. */
+const firstObject = (value: unknown): Record<string, unknown> | undefined =>
+  isRecord(value) ? value : Array.isArray(value) ? value.find(isRecord) : undefined;
+
+/**
+ * What is in a JWT that holds a credential: the `vc` of a JWT-VC, or the `verifiableCredential` that the access token of the verifier
+ * carries (one credential, or a list of them), or the credential itself when the payload is one.
+ */
+const credentialOf = (document: Record<string, unknown>): Record<string, unknown> =>
+  firstObject(document['vc']) ?? firstObject(document['verifiableCredential']) ?? document;
 
 /**
  * A credential from what the user pasted: the JSON of a verifiable credential or a JWT that holds one (decoded here, not verified).
@@ -87,6 +91,31 @@ export function readCredential(input: string): ReadResult {
   const type = credential['type'];
   const types = typeof type === 'string' ? [type] : Array.isArray(type) ? type.filter((item): item is string => typeof item === 'string') : [];
   return { ok: true, credential: { types, subject } };
+}
+
+export type SessionCredentialFailure = 'noSession' | 'noCredentialInToken';
+
+export type SessionCredentialResult = { ok: true; credential: ReadCredential } | { ok: false; reason: SessionCredentialFailure };
+
+/**
+ * The credential that a user logged in with, from the access token of their session. The verifier puts it in the token as
+ * `verifiableCredential` (a JWT, decoded here and not verified); a session that was not started with a credential (a login with a user and a
+ * password, say) has a token that does not carry one, or that is not a JWT at all, and has none to give. What comes back is what is
+ * needed to judge it (its types and its subject), not the token.
+ */
+export function readSessionCredential(token: string | null | undefined): SessionCredentialResult {
+  if (!token) return { ok: false, reason: 'noSession' };
+  let payload: unknown;
+  try {
+    payload = jwtDecode<Record<string, unknown>>(token);
+  } catch {
+    return { ok: false, reason: 'noCredentialInToken' };
+  }
+  if (!isRecord(payload) || (firstObject(payload['verifiableCredential']) ?? firstObject(payload['vc'])) === undefined) {
+    return { ok: false, reason: 'noCredentialInToken' };
+  }
+  const read = readCredential(token);
+  return read.ok ? { ok: true, credential: read.credential } : { ok: false, reason: 'noCredentialInToken' };
 }
 
 export type ClaimStatus =

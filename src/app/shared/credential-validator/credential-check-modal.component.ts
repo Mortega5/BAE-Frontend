@@ -1,15 +1,18 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import {
-  ClaimResult, ClaimStatus, ReadResult, TypeStatus, ValidationResult, deepEqual, readCredential, validateCredential,
+  ClaimResult, ClaimStatus, ReadResult, SessionCredentialResult, TypeStatus, ValidationResult, deepEqual, readCredential,
+  readSessionCredential, validateCredential,
 } from './credential-validator';
 
 /**
@@ -21,6 +24,12 @@ const CLAIM_BADGE: Record<ClaimStatus, BadgeStatus> = {
 };
 const TYPE_BADGE: Record<TypeStatus, BadgeStatus> = { checked: 'success', base: 'neutral', notCovered: 'danger' };
 
+/** What can be checked: a credential that is pasted, or the one of the session (when there is one). */
+const SOURCE_OPTIONS: SegmentedToggleOption[] = [
+  { value: 'paste', label: 'CREDENTIAL_CHECK._source_paste', dataCy: 'credentialCheckSourcePaste' },
+  { value: 'mine', label: 'CREDENTIAL_CHECK._source_mine', dataCy: 'credentialCheckSourceMine' },
+];
+
 /**
  * Where a credential is pasted to see whether it would pass the credential configuration that is being edited, and why it does not when
  * it does not: the type that does not match, or the claim that fails with what it found and what it allows. It is judged here, in the
@@ -29,7 +38,7 @@ const TYPE_BADGE: Record<TypeStatus, BadgeStatus> = { checked: 'success', base: 
 @Component({
   selector: 'app-credential-check-modal',
   standalone: true,
-  imports: [TranslateModule, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent],
+  imports: [TranslateModule, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent, SegmentedToggleComponent],
   templateUrl: './credential-check-modal.component.html',
 })
 export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestroy {
@@ -46,9 +55,17 @@ export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestr
 
   readonly claimBadge = CLAIM_BADGE;
   readonly typeBadge = TYPE_BADGE;
+  readonly sourceOptions = SOURCE_OPTIONS;
 
   read: ReadResult = { ok: false, reason: 'empty' };
   result?: ValidationResult;
+
+  /** The credential that the user logged in with, if they did with one: what the button "use mine" would check. */
+  session: SessionCredentialResult = { ok: false, reason: 'noSession' };
+  /** Whether what is being checked is the credential of the session. It is never shown, nor put in the text area. */
+  usingSession = false;
+
+  private readonly localStorage = inject(LocalStorageService);
 
   private subscription?: Subscription;
 
@@ -57,7 +74,24 @@ export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestr
     this.evaluate();
   }
 
-  ngOnChanges(): void {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['visible']) {
+      // The credential of the session is looked at when the modal opens (the token is renewed from time to time), and what was used of it
+      // is let go when it closes: nothing of it stays in the page while the modal is not there
+      this.usingSession = false;
+      this.session = this.visible
+        ? readSessionCredential(this.localStorage.getValidLoginInfo()?.token)
+        : { ok: false, reason: 'noSession' };
+    }
+    this.evaluate();
+  }
+
+  /**
+   * Which credential is checked: the one that is pasted, or the one of the session. The credential of the session is not shown: only
+   * what the configuration looks at is. The toggle is always there to go back, and it is not offered when there is none to use.
+   */
+  setSource(source: string): void {
+    this.usingSession = source === 'mine' && this.session.ok;
     this.evaluate();
   }
 
@@ -111,7 +145,10 @@ export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestr
   }
 
   private evaluate(): void {
-    this.read = readCredential(this.form.controls['credential'].value ?? '');
+    const session = this.session;
+    this.read = this.usingSession && session.ok
+      ? { ok: true, credential: session.credential }
+      : readCredential(this.form.controls['credential'].value ?? '');
     this.result = this.read.ok ? validateCredential(this.read.credential, this.config) : undefined;
   }
 }

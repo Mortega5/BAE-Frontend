@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { CredentialCheckModalComponent } from './credential-check-modal.component';
 
 const CONFIG = {
@@ -9,12 +10,39 @@ const CONFIG = {
 const credential = (names: string[], types = ['VerifiableCredential', 'OperatorCredential']) =>
   JSON.stringify({ type: types, credentialSubject: { id: 'did:web:x', roles: [{ target: 'did:web:provider', names }] } });
 
+const base64url = (value: unknown) => btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const jwt = (payload: unknown) => `${base64url({ alg: 'RS256', typ: 'JWT' })}.${base64url(payload)}.the-signature`;
+
+/** The access token that the verifier gives to a user who logs in with a credential: the credential is the verifiableCredential of its payload. */
+const sessionToken = (names: string[]) =>
+  jwt({
+    sub: 'did:web:provider.example',
+    verifiableCredential: {
+      type: ['LegalPersonCredential'],
+      credentialSubject: {
+        email: 'employee@provider.example',
+        cnf: { jwk: { kty: 'EC', x: 'the-x-value' } },
+        roles: [{ names, target: 'did:web:provider.example' }],
+      },
+    },
+  });
+const LEGAL_CONFIG = {
+  credentialsType: 'LegalPersonCredential',
+  claims: [{ name: 'roles', path: '$.roles[?(@.target=="did:web:provider.example")].names[*]', allowedValues: ['OPERATOR'] }],
+};
+
 describe('CredentialCheckModalComponent', () => {
   let fixture: ComponentFixture<CredentialCheckModalComponent>;
   let component: CredentialCheckModalComponent;
 
+  /** The token of the session, which the tests can change between openings of the modal. */
+  let session: { token?: string };
+
   const create = (config: unknown = CONFIG, visible = false) => {
-    TestBed.configureTestingModule({ imports: [CredentialCheckModalComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({
+      imports: [CredentialCheckModalComponent, TranslateModule.forRoot()],
+      providers: [{ provide: LocalStorageService, useValue: { getValidLoginInfo: () => (session.token ? { token: session.token } : null) } }],
+    });
     fixture = TestBed.createComponent(CredentialCheckModalComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('config', config);
@@ -24,6 +52,8 @@ describe('CredentialCheckModalComponent', () => {
   const paste = (text: string) => component.form.controls['credential'].setValue(text);
   /** The modal draws in the overlay of the page, outside the fixture. */
   const drawn = (dataCy: string) => document.querySelector(`[data-cy="${dataCy}"]`);
+
+  beforeEach(() => (session = {}));
 
   afterEach(() => fixture?.destroy());
 
@@ -250,6 +280,133 @@ describe('CredentialCheckModalComponent', () => {
     const values = Array.from(drawn('credentialCheckFound')!.querySelectorAll('[data-cy="credentialCheckValue"]'));
     expect(values.length).toBe(1);
     expect(values.every((value) => value.classList.contains('bg-success-soft'))).toBeTrue();
+  });
+
+  describe('using the credential of the session', () => {
+    const open = (token?: string) => {
+      session.token = token;
+      create(LEGAL_CONFIG, true);
+      fixture.detectChanges();
+    };
+    const choose = (source: 'Paste' | 'Mine') => {
+      (drawn(`credentialCheckSource${source}`) as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+    const pressed = (source: 'Paste' | 'Mine') => drawn(`credentialCheckSource${source}`)?.getAttribute('aria-pressed');
+
+    it('offers the choice, with the pasted credential first, when the session was started with a credential', () => {
+      open(sessionToken(['OPERATOR']));
+
+      expect(component.session.ok).toBeTrue();
+      expect(drawn('credentialCheckSource')).not.toBeNull();
+      expect(pressed('Paste')).toBe('true');
+      expect(pressed('Mine')).toBe('false');
+      expect(drawn('credentialCheckMineUnavailable')).toBeNull();
+      expect(drawn('credentialCheckInput')).not.toBeNull();
+    });
+
+    it('does not offer the choice, and says why, when nobody is logged in: only a credential can be pasted', () => {
+      open(undefined);
+
+      expect(drawn('credentialCheckSource')).toBeNull();
+      expect(drawn('credentialCheckMineUnavailable')?.textContent).toContain('CREDENTIAL_CHECK._mine_unavailable_noSession');
+      expect(drawn('credentialCheckInput')).not.toBeNull();
+    });
+
+    it('does not offer the choice, and says why, when the session was not started with a credential', () => {
+      open(jwt({ sub: 'user-id', preferred_username: 'ana', realm_access: { roles: ['seller'] } }));
+
+      expect(drawn('credentialCheckSource')).toBeNull();
+      expect(drawn('credentialCheckMineUnavailable')?.textContent).toContain('CREDENTIAL_CHECK._mine_unavailable_noCredentialInToken');
+    });
+
+    it('checks it when it is chosen, and says whether it passes and why', () => {
+      open(sessionToken(['seller', 'OPERATOR']));
+
+      choose('Mine');
+
+      expect(component.usingSession).toBeTrue();
+      expect(pressed('Mine')).toBe('true');
+      expect(pressed('Paste')).toBe('false');
+      expect(component.result?.passed).toBeFalse();
+      expect(drawn('credentialCheckFailed')).not.toBeNull();
+      expect(component.showAll(component.result!.claims[0].rejected)).toBe('"seller"');
+    });
+
+    it('does not show it, nor put it in the text area, nor draw anything of it but what the configuration looks at', () => {
+      open(sessionToken(['seller', 'OPERATOR']));
+
+      choose('Mine');
+
+      expect(drawn('credentialCheckInput')).toBeNull();
+      expect(drawn('credentialCheckUsingMine')).not.toBeNull();
+      expect(component.form.controls['credential'].value).toBe('');
+      const drawnText = document.body.textContent ?? '';
+      for (const secret of ['employee@provider.example', 'the-x-value', 'the-signature']) {
+        expect(drawnText).withContext(secret).not.toContain(secret);
+      }
+      // What the claim looks at is shown: it is what the configuration judges
+      expect(drawn('credentialCheckFound')?.textContent).toContain('OPERATOR');
+    });
+
+    it('does not keep the token, only what is needed to judge the credential', () => {
+      open(sessionToken(['OPERATOR']));
+      choose('Mine');
+
+      const kept = JSON.stringify([component.session, component.read, component.result]);
+
+      expect(kept).not.toContain('the-signature');
+      expect(kept).not.toContain('eyJ');
+    });
+
+    it('goes back to pasting with the same toggle, as many times as wanted, and the text pasted is still there', () => {
+      open(sessionToken(['OPERATOR']));
+      paste(credential(['OPERATOR'], ['VerifiableCredential', 'LegalPersonCredential']));
+      choose('Mine');
+      expect(drawn('credentialCheckInput')).toBeNull();
+
+      choose('Paste');
+
+      expect(component.usingSession).toBeFalse();
+      expect(pressed('Paste')).toBe('true');
+      expect(drawn('credentialCheckInput')).not.toBeNull();
+      expect(drawn('credentialCheckUsingMine')).toBeNull();
+      expect(component.form.controls['credential'].value).toContain('LegalPersonCredential');
+      expect(component.read.ok).toBeTrue();
+
+      choose('Mine');
+      expect(component.usingSession).toBeTrue();
+      choose('Paste');
+      expect(component.usingSession).toBeFalse();
+    });
+
+    it('asks nothing of the session when the choice is asked for without one', () => {
+      open(undefined);
+
+      component.setSource('mine');
+
+      expect(component.usingSession).toBeFalse();
+    });
+
+    it('lets go of it when the modal closes, and reads the session again when it opens, since its token is renewed', () => {
+      open(sessionToken(['OPERATOR']));
+      choose('Mine');
+      expect(component.result?.passed).toBeTrue();
+
+      fixture.componentRef.setInput('visible', false);
+      fixture.detectChanges();
+      expect(component.usingSession).toBeFalse();
+      expect(component.session.ok).toBeFalse();
+      expect(component.result).toBeUndefined();
+
+      session.token = sessionToken(['OPERATOR', 'ROOT']);
+      fixture.componentRef.setInput('visible', true);
+      fixture.detectChanges();
+      expect(component.usingSession).toBeFalse();
+      expect(component.session.ok).toBeTrue();
+      choose('Mine');
+      expect(component.result?.passed).toBeFalse();
+    });
   });
 
   it('closes when it is asked to', () => {

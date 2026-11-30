@@ -1,5 +1,5 @@
 import { compile } from 'json-p3';
-import { ReadCredential, isSingularPath, pathSyntaxError, readCredential, validateCredential } from './credential-validator';
+import { ReadCredential, isSingularPath, pathSyntaxError, readCredential, readSessionCredential, validateCredential } from './credential-validator';
 
 const base64url = (value: unknown) =>
   btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -328,6 +328,52 @@ describe('the access token of the verifier', () => {
 
     expect(result.problem).toBe('typeMissing');
     expect(result.types).toEqual([{ type: 'LegalPersonCredential', status: 'notCovered' }]);
+  });
+});
+
+describe('readSessionCredential', () => {
+  it('gives the credential that the session was started with: the types and the subject of the verifiableCredential of the token', () => {
+    const result = readSessionCredential(verifierToken(['seller', 'OPERATOR']));
+
+    expect(result.ok).toBeTrue();
+    if (result.ok) {
+      expect(result.credential.types).toEqual(['LegalPersonCredential']);
+      expect(result.credential.subject['roles']).toEqual([{ names: ['seller', 'OPERATOR'], target: 'did:web:provider.example' }]);
+    }
+  });
+
+  it('gives the same credential as reading the token pasted, since it is the same token', () => {
+    const token = verifierToken(['a', 'b']);
+    const pasted = readCredential(token);
+
+    expect(pasted.ok).toBeTrue();
+    expect(readSessionCredential(token)).toEqual(pasted as never);
+  });
+
+  it('takes the credential from a list of them, as a presentation carries them, and from the vc of a JWT-VC', () => {
+    const vc = { type: ['T'], credentialSubject: { a: 1 } };
+
+    expect(readSessionCredential(jwt({ verifiableCredential: [vc] })).ok).toBeTrue();
+    expect(readSessionCredential(jwt({ vc })).ok).toBeTrue();
+    expect(readSessionCredential(jwt({ verifiableCredential: ['not an object', vc] })).ok).toBeTrue();
+  });
+
+  it('has none when there is no session', () => {
+    for (const token of [undefined, null, '']) {
+      expect(readSessionCredential(token)).toEqual({ ok: false, reason: 'noSession' });
+    }
+  });
+
+  it('has none when the session was not started with a credential: a token with no credential in it, or that is not a JWT', () => {
+    const keycloakLike = jwt({ sub: 'user-id', preferred_username: 'ana', email: 'ana@example.org', realm_access: { roles: ['seller'] } });
+
+    for (const token of [keycloakLike, 'an-opaque-token', 'a.b.c', jwt({}), jwt({ verifiableCredential: 'text' }), jwt({ verifiableCredential: [] })]) {
+      expect(readSessionCredential(token)).withContext(token).toEqual({ ok: false, reason: 'noCredentialInToken' });
+    }
+  });
+
+  it('has none when what the token carries is not a credential that can be read', () => {
+    expect(readSessionCredential(jwt({ verifiableCredential: { hello: 'world' } }))).toEqual({ ok: false, reason: 'noCredentialInToken' });
   });
 });
 
