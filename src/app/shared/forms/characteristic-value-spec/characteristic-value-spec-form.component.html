@@ -1,4 +1,9 @@
 @if (showTemplatePicker) {
 <app-credential-config-picker class="mb-3 block" [target]="form" />
 }
+@if (valueType === 'credentialsConfiguration') {
+<!-- Its fields, or its JSON: both edit the same control, which keeps the configuration as text -->
+<app-credential-config-fields [control]="form.controls['value']" [readonly]="readonly" />
+} @else {
 <app-dynamic-form [fields]="fields" [formGroup]="form" [columns]="3" />
+}

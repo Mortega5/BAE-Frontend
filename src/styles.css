@@ -731,3 +731,23 @@ odrl-policy-editor {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
+
+/* The calendar icon of a date field and the calendar that opens from it are drawn by the browser, from the color scheme of the field,
+   which is the system's unless it is told: in the dark theme the icon came out black on a dark field and the calendar stayed light (and
+   the other way round when the system is dark and the theme is light). They follow the theme of the app. Only the fields that open a
+   picker are told, so that nothing else the browser draws changes. */
+input[type='date'],
+input[type='datetime-local'],
+input[type='time'],
+input[type='month'],
+input[type='week'] {
+  color-scheme: light;
+}
+
+.dark input[type='date'],
+.dark input[type='datetime-local'],
+.dark input[type='time'],
+.dark input[type='month'],
+.dark input[type='week'] {
+  color-scheme: dark;
+}

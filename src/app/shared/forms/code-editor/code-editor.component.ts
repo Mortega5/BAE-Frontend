@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, forwardRef, Input, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CompletionSource } from '@codemirror/autocomplete';
 import { javascript } from '@codemirror/lang-javascript';
@@ -106,6 +106,7 @@ export class CodeEditorComponent implements AfterViewInit, OnDestroy, ControlVal
   @Input() completions?: CompletionSource;
 
   @ViewChild('container') private container!: ElementRef<HTMLElement>;
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   isDisabled = false;
 
@@ -156,6 +157,9 @@ export class CodeEditorComponent implements AfterViewInit, OnDestroy, ControlVal
       });
       this.observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     }
+    // The Format button depends on the editor that has just been made (and on what it holds): without this, an editor that is created
+    // with valid JSON in it changes what its own template showed a moment ago, which Angular reports (NG0100) in development
+    this.changeDetector.detectChanges();
   }
 
   /** Derived from the editor state and cached per document, so it stays in sync with writeValue

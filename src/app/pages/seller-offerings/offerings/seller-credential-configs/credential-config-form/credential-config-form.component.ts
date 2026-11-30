@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
@@ -10,6 +10,8 @@ import { CredentialConfigService } from 'src/app/services/credential-config.serv
 import { NotificationService } from 'src/app/services/notification.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
+import { credentialConfigValidator } from 'src/app/shared/forms/credential-config-fields/credential-config.codec';
+import { CredentialConfigFieldsComponent } from 'src/app/shared/forms/credential-config-fields/credential-config-fields.component';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
@@ -18,28 +20,16 @@ import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.direct
 import { StepperComponent } from 'src/app/shared/stepper/stepper.component';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 
-/** The most a `credentialsType` can have: what the proxy accepts. */
-const MAX_CREDENTIALS_TYPE = 200;
-
 /**
- * The configuration is well-formed JSON, an object (not a list, nor a single value), and says at least what kind of credential it is
- * for (`credentialsType`, a text that is not empty): the proxy refuses anything else, so it is told here, in the field.
- * The code field does not check JSON by itself, so this is what stops a text that does not parse from being sent.
+ * The form: the name and the description, which the dynamic form draws, and the configuration, a control that keeps it as JSON text and
+ * that `app-credential-config-fields` edits, as fields or as the JSON. The proxy asks of it at least a `credentialsType`, which is
+ * told in the field and not when it is sent.
  */
-function jsonObject(control: AbstractControl): ValidationErrors | null {
-  const text = control.value;
-  if (typeof text !== 'string' || text.trim() === '') return null;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    return { invalidJson: true };
-  }
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return { notObject: true };
-  const type = (parsed as Record<string, unknown>)['credentialsType'];
-  if (typeof type !== 'string' || type.trim() === '') return { missingType: true };
-  return type.trim().length > MAX_CREDENTIALS_TYPE ? { typeTooLong: true } : null;
-}
+const buildForm = (fields: FormField[]): FormGroup => {
+  const form = buildFormGroup(fields);
+  form.addControl('config', new FormControl('', [Validators.required, credentialConfigValidator]));
+  return form;
+};
 
 /**
  * Makes or edits a template of credential configuration, as its own page like the other resources (`new` and `:id`, told
@@ -49,8 +39,8 @@ function jsonObject(control: AbstractControl): ValidationErrors | null {
 @Component({
   selector: 'app-credential-config-form',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, ConfirmModalComponent, DynamicFormComponent, LoadingSpinnerComponent,
-    NotFoundStateComponent, StepperComponent, StepperStepDirective, UnsavedChangesModalComponent],
+  imports: [TranslateModule, ButtonComponent, ConfirmModalComponent, CredentialConfigFieldsComponent, DynamicFormComponent,
+    LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, UnsavedChangesModalComponent],
   templateUrl: './credential-config-form.component.html',
 })
 export class CredentialConfigFormComponent implements OnInit, LeaveConfirmable {
@@ -73,21 +63,8 @@ export class CredentialConfigFormComponent implements OnInit, LeaveConfirmable {
       type: 'textarea', name: 'description', label: 'CREDENTIAL_CONFIGS._description', maxLength: 500,
       dataCy: 'credentialConfigDescription'
     },
-    {
-      type: 'code', name: 'config', label: 'CREDENTIAL_CONFIGS._config', language: 'json', required: true,
-      formatOnPaste: true, formatButton: true, minHeight: '260px', lineNumbers: false,
-      placeholder: '{"credentialsType": "…", "claims": []}', hint: 'CREDENTIAL_CONFIGS._config_hint',
-      validators: [jsonObject],
-      errorMessages: {
-        invalidJson: 'CREDENTIAL_CONFIGS._config_invalid_json',
-        notObject: 'CREDENTIAL_CONFIGS._config_not_object',
-        missingType: 'CREDENTIAL_CONFIGS._config_missing_type',
-        typeTooLong: 'CREDENTIAL_CONFIGS._config_type_too_long',
-      },
-      dataCy: 'credentialConfigConfig'
-    },
   ];
-  readonly form = buildFormGroup(this.fields);
+  readonly form = buildForm(this.fields);
 
   constructor(
     private route: ActivatedRoute,

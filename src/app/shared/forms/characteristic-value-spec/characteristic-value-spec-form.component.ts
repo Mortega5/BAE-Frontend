@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { environment } from 'src/environments/environment';
+import { CredentialConfigFieldsComponent } from '../credential-config-fields/credential-config-fields.component';
 import { CredentialConfigPickerComponent } from '../credential-config-picker/credential-config-picker.component';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 
@@ -14,7 +15,7 @@ export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfigur
   selector: 'app-characteristic-value-spec-form',
   templateUrl: './characteristic-value-spec-form.component.html',
   standalone: true,
-  imports: [DynamicFormComponent, CredentialConfigPickerComponent],
+  imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent],
 })
 export class CharacteristicValueSpecFormComponent {
   @Input() valueType!: CharValueType;
