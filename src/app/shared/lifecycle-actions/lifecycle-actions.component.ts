@@ -45,7 +45,7 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
                 </button>
               }
               @if (editPath) {
-                <a role="menuitem" data-cy="editAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
+                <a role="menuitem" data-cy="editAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="closeMenuAfterLink()"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
                   <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
                   <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
@@ -144,6 +144,11 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     document.removeEventListener('scroll', this.closeOnScroll, true);
+  }
+
+  /** The link must still be in the page when the click ends, or the browser does not follow it: the menu closes a tick later. */
+  protected closeMenuAfterLink() {
+    setTimeout(() => (this.menuOpen = false));
   }
 
   askDelete() {
