@@ -160,7 +160,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'API_ACCESS._step_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource" [choice]="apiOffer">
+        <app-api-source [model]="apiSource" [choice]="apiOffer" [credentials]="credentialsEnabled">
           <app-paginated-table data-cy="tableExistingApiProdSpecs" [columns]="existingApiProdSpecColumns" [fetchPage]="fetchExistingApiProdSpecs"
             [selectable]="true" [selected]="selectedExistingApiProdSpec" (selectedChange)="onExistingApiProdSpecChange($event)"
             emptyMessage="API_ACCESS._empty_reuse">

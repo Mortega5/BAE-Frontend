@@ -8,6 +8,7 @@ import {
   ApiOperation,
 } from '../models/api-access.model';
 import { PageRequest, PageResult } from '../models/pagination.model';
+import { CREDENTIALS_SCHEMA_LOCATION } from '../models/product-characteristics';
 import { buildApiPolicyCharacteristic } from './api-policy';
 import { ProductSpecServiceService } from './product-spec-service.service';
 import { ServiceSpecServiceService } from './service-spec-service.service';
@@ -38,6 +39,9 @@ function storedOperation(operation: any): ApiOperation {
   return result;
 }
 
+/** The name of the characteristic that holds the credentials configuration of an API, when the portal makes it. */
+export const API_CREDENTIALS_NAME = 'Credentials configuration';
+
 function characteristic(name: string, valueType: string, value: unknown): any {
   return { id: name, name, valueType, characteristicValueSpecification: [{ isDefault: true, value }] };
 }
@@ -53,6 +57,13 @@ export function buildApiCharacteristics(definition: ApiDefinition): any[] {
   if (definition.openApiUrl) {
     result.push(characteristic(API_CHARACTERISTICS.openApiUrl, 'string', definition.openApiUrl));
   }
+  if (definition.credentialsConfiguration) {
+    result.push({
+      ...characteristic(API_CREDENTIALS_NAME, 'credentialsConfiguration', definition.credentialsConfiguration),
+      configurable: false,
+      '@schemaLocation': CREDENTIALS_SCHEMA_LOCATION,
+    });
+  }
   return result;
 }
 
@@ -61,12 +72,15 @@ export function readApiDefinition(spec: any): ApiDefinition {
   const characteristics = spec?.specCharacteristic;
   const url = single(characteristicValue(characteristics, API_CHARACTERISTICS.url));
   const openApiUrl = single(characteristicValue(characteristics, API_CHARACTERISTICS.openApiUrl));
+  const credentials = (characteristics ?? []).find((c: any) => c?.valueType === 'credentialsConfiguration');
+  const credentialsValue = credentials ? (credentials.characteristicValueSpecification ?? [])[0]?.value : undefined;
   return {
     name: spec?.name ?? '',
     description: spec?.description,
     version: spec?.version ?? '',
     url: typeof url === 'string' ? url : undefined,
     openApiUrl: typeof openApiUrl === 'string' ? openApiUrl : undefined,
+    ...(credentialsValue && typeof credentialsValue === 'object' && !Array.isArray(credentialsValue) && { credentialsConfiguration: credentialsValue as Record<string, unknown> }),
     operations: asList<any>(characteristicValue(characteristics, API_CHARACTERISTICS.operations)).map(storedOperation),
   };
 }
@@ -108,6 +122,32 @@ export function isApiProduct(productSpec: any): boolean {
 export function apiIdOf(productSpec: any): string | undefined {
   const id = single(characteristicValue(productSpec?.productSpecCharacteristic, API_PRODUCT_MARKER));
   return typeof id === 'string' ? id : undefined;
+}
+
+/** The credentials configuration a product has, as the text its editor shows; empty when it has none. */
+export function credentialsConfigurationOf(productSpec: any): string {
+  const characteristic = (productSpec?.productSpecCharacteristic ?? []).find((c: any) => c?.valueType === 'credentialsConfiguration');
+  const values = characteristic?.productSpecCharacteristicValue ?? [];
+  const value = (values.find((v: any) => v?.isDefault) ?? values[0])?.value;
+  if (value === undefined || value === null) return '';
+  return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+}
+
+/** The characteristics with the credentials configuration `text` in place of the one they had (kept as it was apart from its value), or with it
+ * added when they had none, or without it when the text is empty. The text has to be JSON: the form does not let it be saved otherwise. */
+export function withCredentialsConfiguration(characteristics: any[], text: string): any[] {
+  const index = characteristics.findIndex(c => c?.valueType === 'credentialsConfiguration');
+  if (text.trim() === '') return index < 0 ? characteristics : characteristics.filter((_, i) => i !== index);
+  const stored = index < 0 ? {} : characteristics[index];
+  const characteristic = {
+    ...stored,
+    name: stored.name ?? API_CREDENTIALS_NAME,
+    configurable: stored.configurable ?? false,
+    valueType: 'credentialsConfiguration',
+    '@schemaLocation': CREDENTIALS_SCHEMA_LOCATION,
+    productSpecCharacteristicValue: [{ isDefault: true, value: JSON.parse(text) }],
+  };
+  return index < 0 ? [...characteristics, characteristic] : characteristics.map((c, i) => (i === index ? characteristic : c));
 }
 
 /** What marks the product as the one of an API, and the policy that grants every operation of it, followed by the `characteristics` the seller

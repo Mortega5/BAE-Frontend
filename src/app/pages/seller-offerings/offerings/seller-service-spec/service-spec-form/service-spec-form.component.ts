@@ -175,11 +175,13 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   }
 
   //API mode: where the API is served from and its operations (the name and description are the general step's).
-  readonly apiSource = new ApiSourceModel();
+  readonly apiSource = new ApiSourceModel(undefined, environment.DATA_SPACE_ENABLED);
+  /** The API asks for the credentials configuration of its buyers, which is part of the data space configuration. */
+  readonly credentialsEnabled = environment.DATA_SPACE_ENABLED;
   private loadedApiSnapshot = '';
 
   private get apiSnapshot(): string {
-    return JSON.stringify([this.apiSource.connection(), this.apiSource.operations]);
+    return JSON.stringify([this.apiSource.connection(), this.apiSource.operations, this.apiSource.credentialsText]);
   }
 
   //DATASET mode:
@@ -334,6 +336,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       const definition = readApiDefinition(this.serv);
       this.apiSource.patchConnection(definition);
       this.apiSource.operations = definition.operations;
+      this.apiSource.setCredentials(definition.credentialsConfiguration ? JSON.stringify(definition.credentialsConfiguration, null, 2) : '');
       this.loadedApiSnapshot = this.apiSnapshot;
     }
     this.prodChars = this.serv.specCharacteristic;
@@ -424,7 +427,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       description: this.generalForm.value.description ?? '',
       lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
       // An API keeps its address and operations in the characteristics of its specification, and has a version to start with
-      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', ...this.apiSource.connection(), operations: this.apiSource.operations }) : this.prodChars,
+      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', ...this.apiSource.connection(), operations: this.apiSource.operations, ...(this.credentialsEnabled && this.apiSource.credentialsObject && { credentialsConfiguration: this.apiSource.credentialsObject }) }) : this.prodChars,
       ...(this.apiMode && !this.isUpdate && { version: '1.0' }),
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],

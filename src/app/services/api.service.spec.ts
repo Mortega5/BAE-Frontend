@@ -7,8 +7,7 @@ import {
   buildApiServiceSpecPatch,
   isApiProduct,
   isApiSpec,
-  readApiDefinition,
-} from './api.service';
+  readApiDefinition, credentialsConfigurationOf, withCredentialsConfiguration } from './api.service';
 
 const definition: ApiDefinition = {
   name: 'Inventory API',
@@ -92,5 +91,65 @@ describe('api product', () => {
     expect(isApiProduct(spec)).toBeTrue();
     expect(apiIdOf(spec)).toBe(service.id);
     expect(isApiProduct({ productSpecCharacteristic: [{ name: 'dataset' }] })).toBeFalse();
+  });
+});
+
+
+describe('credentials configuration of the product of an API', () => {
+  const config = { credentialsType: 'OperatorCredential', claims: [] };
+  const withConfig = { name: 'Credentials configuration', valueType: 'credentialsConfiguration', productSpecCharacteristicValue: [{ isDefault: true, value: config }] };
+
+  it('reads it as text, and reads nothing when there is none', () => {
+    expect(JSON.parse(credentialsConfigurationOf({ productSpecCharacteristic: [{ name: 'x', valueType: 'string' }, withConfig] }))).toEqual(config);
+    expect(credentialsConfigurationOf({ productSpecCharacteristic: [{ name: 'x', valueType: 'string' }] })).toBe('');
+    expect(credentialsConfigurationOf(undefined)).toBe('');
+  });
+
+  it('adds it with its schema when the product had none, and leaves the other characteristics as they are', () => {
+    const other = { name: 'x', valueType: 'string' };
+    const result = withCredentialsConfiguration([other], JSON.stringify(config));
+
+    expect(result[0]).toBe(other);
+    expect(result[1]).toEqual(jasmine.objectContaining({
+      name: 'Credentials configuration', valueType: 'credentialsConfiguration', configurable: false,
+      productSpecCharacteristicValue: [{ isDefault: true, value: config }],
+    }));
+    expect(result[1]['@schemaLocation']).toContain('credentialConfigCharacteristic.json');
+  });
+
+  it('replaces its value in place and keeps what else the characteristic had', () => {
+    const stored = { ...withConfig, id: 'c1', name: 'My credentials', configurable: true };
+    const result = withCredentialsConfiguration([stored, { name: 'x', valueType: 'string' }], '{"credentialsType":"Other"}');
+
+    expect(result.length).toBe(2);
+    expect(result[0]).toEqual(jasmine.objectContaining({ id: 'c1', name: 'My credentials', configurable: true }));
+    expect(result[0].productSpecCharacteristicValue).toEqual([{ isDefault: true, value: { credentialsType: 'Other' } }]);
+  });
+
+  it('removes it when the text is emptied, and does nothing when there was none', () => {
+    expect(withCredentialsConfiguration([withConfig, { name: 'x' }], '  ')).toEqual([{ name: 'x' }]);
+    const none = [{ name: 'x' }];
+    expect(withCredentialsConfiguration(none, '')).toBe(none);
+  });
+});
+
+describe('credentials configuration kept by the API itself', () => {
+  const credentialsConfiguration = { credentialsType: 'OperatorCredential', claims: [] };
+  const definition = { name: 'A', version: '1', url: 'https://a.example', operations: [{ id: 'list', action: 'read' as const, path: '/items' }], credentialsConfiguration };
+
+  it('writes it as a characteristic of the service specification, and reads it back', () => {
+    const spec = buildApiServiceSpec(definition, 'party-1');
+    const stored = spec.specCharacteristic.find((c: any) => c.valueType === 'credentialsConfiguration');
+
+    expect(stored.characteristicValueSpecification).toEqual([{ isDefault: true, value: credentialsConfiguration }]);
+    expect(stored['@schemaLocation']).toContain('credentialConfigCharacteristic.json');
+    expect(readApiDefinition(spec).credentialsConfiguration).toEqual(credentialsConfiguration);
+  });
+
+  it('writes none when the API has none, so an edit that does not know it does not invent it', () => {
+    const spec = buildApiServiceSpec({ ...definition, credentialsConfiguration: undefined }, 'party-1');
+
+    expect(spec.specCharacteristic.some((c: any) => c.valueType === 'credentialsConfiguration')).toBeFalse();
+    expect('credentialsConfiguration' in readApiDefinition(spec)).toBeFalse();
   });
 });

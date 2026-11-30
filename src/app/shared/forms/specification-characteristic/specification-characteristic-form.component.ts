@@ -5,6 +5,7 @@ import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { CREDENTIALS_SCHEMA_LOCATION } from 'src/app/models/product-characteristics';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { components } from 'src/app/models/product-catalog';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -53,7 +54,7 @@ const SINGLE_VALUE_JSON_TYPES: CharValueType[] = ['credentialsConfiguration', 'a
 const SINGLE_VALUE_TYPES: CharValueType[] = [...SINGLE_VALUE_JSON_TYPES, 'range'];
 
 const SCHEMA_LOCATIONS: Partial<Record<CharValueType, string>> = {
-  credentialsConfiguration: 'https://raw.githubusercontent.com/FIWARE/contract-management/refs/heads/main/schemas/credentials/credentialConfigCharacteristic.json',
+  credentialsConfiguration: CREDENTIALS_SCHEMA_LOCATION,
   authorizationPolicy: 'https://raw.githubusercontent.com/FIWARE/contract-management/refs/heads/policy-support/schemas/odrl/policyCharacteristic.json',
 };
 

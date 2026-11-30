@@ -182,7 +182,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource">
+        <app-api-source [model]="apiSource" [credentials]="DATA_SPACE_ENABLED" [credentialsOnExisting]="true">
           <app-paginated-table data-cy="tableApis" [columns]="apiColumns" [fetchPage]="fetchApis" [selectable]="true"
             [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
           </app-paginated-table>

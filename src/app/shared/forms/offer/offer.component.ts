@@ -3,7 +3,7 @@ import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { characteristicsChanged } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characteristics/spec-characteristics.component';
 import { ApiDefinition } from 'src/app/models/api-access.model';
-import { ApiService, apiIdOf, isApiProduct, readApiDefinition } from 'src/app/services/api.service';
+import { ApiService, apiIdOf, credentialsConfigurationOf, isApiProduct, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
 import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OFFER_KIND_SOFTWARE, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
 import { ApiSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
 import { ApiSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.model';
@@ -133,7 +133,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   //API MODE: where the API is served from and which operations it has. Its name and the one of its product come from the offer's.
   /** A new API, made with the product, or the product of one the seller already has: the last card. Only an offer being made has the choice. */
-  readonly apiSource = new ApiSourceModel('API_ACCESS._source_existing_hint_product');
+  readonly apiSource = new ApiSourceModel('API_ACCESS._source_existing_hint_product', environment.DATA_SPACE_ENABLED);
   /** The product of an API the offer reuses, when the seller chose one of their own instead of making an API and a product.
    * It comes with its access policy, which a product cannot change once made. */
   selectedExistingApiProdSpec: any = null;
@@ -162,6 +162,23 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
   /** The product of the offer sells an API, so the product step is replaced by the API's definition (update). */
   apiProduct = false;
+  /** The offer asks for the credentials configuration of the product of an API, under its operations: it is part of the data space configuration. */
+  readonly credentialsEnabled = environment.DATA_SPACE_ENABLED;
+  /** The credentials configuration of the product as it was loaded, to know whether the seller changed it. */
+  private loadedApiCredentials = '';
+  /** The characteristics of the product of an API with the credentials configuration the seller left in the API step. */
+  private withApiCredentials(characteristics: any[]): any[] {
+    return this.credentialsEnabled ? withCredentialsConfiguration(characteristics, this.apiSource.credentialsText) : characteristics;
+  }
+  /** The text of a credentials configuration in one form, whatever its blanks, so that reading it back is not a change. */
+  private static credentialsKey(text: string): string {
+    try { return JSON.stringify(JSON.parse(text)); } catch { return text.trim(); }
+  }
+  get apiCredentialsChanged(): boolean {
+    return this.credentialsEnabled
+      && OfferComponent.credentialsKey(this.apiSource.credentialsText) !== OfferComponent.credentialsKey(this.loadedApiCredentials);
+  }
+
   /** The API as stored when the offer was loaded: what an edit is compared with, and the id of its service. */
   private storedApi?: { id: string; definition: ApiDefinition };
   /** What describes the product of a dataset or an API, and what its buyer configures: the characteristics of the product the seller edits, in the
@@ -408,7 +425,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** What the seller changed in the API or in the characteristics of its product. */
   get apiChanged(): boolean {
-    return !!this.storedApi && (this.apiDefinitionChanged || this.characteristicsEdited);
+    return !!this.storedApi && (this.apiDefinitionChanged || this.characteristicsEdited || this.apiCredentialsChanged);
   }
 
   /** The API a product sells, when it sells one: the product of an API carries the `apiAccess` marker with its id. */
@@ -423,6 +440,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       this.storedApi = { id, definition };
       this.apiSource.patchConnection(definition);
       this.apiSource.operations = definition.operations;
+      this.apiSource.setCredentials(credentialsConfigurationOf(prodSpec));
+      this.loadedApiCredentials = this.apiSource.credentialsText;
     } catch (error: any) {
       this.notificationService.showError('API_ACCESS._load_error', { details: this.extractErrorDetail(error) });
     }
@@ -435,11 +454,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const edited: ApiDefinition = { ...definition, ...this.apiSource.connection(), operations: this.apiSource.operations };
     try {
       if (this.apiDefinitionChanged) await lastValueFrom(this.apiAccess.update(id, edited));
-      const characteristics = this.productCharacteristics(this.selectedProdSpec).filter(c => !isSoldKindCharacteristic(c));
+      const characteristics = this.withApiCredentials(this.productCharacteristics(this.selectedProdSpec).filter(c => !isSoldKindCharacteristic(c)));
       await lastValueFrom(this.apiAccess.updateProductPolicy(this.selectedProdSpec.id, id, edited, characteristics));
       this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: [...(this.selectedProdSpec.productSpecCharacteristic ?? []).filter(isSoldKindCharacteristic), ...characteristics] };
       this.storedApi = { id, definition: edited };
       this.loadedCharacteristics = this.characteristics;
+      this.loadedApiCredentials = this.apiSource.credentialsText;
       return true;
     } catch (error: any) {
       console.error('There was an error while saving the API!', error);
@@ -1724,7 +1744,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       }
       step = 'product';
       if (!this.createdSpec) {
-        this.createdSpec = await lastValueFrom(this.apiAccess.createProduct(this.createdApi, definition, this.partyId, lifecycleStatus, this.soldImageAttachments, this.soldDescription(definition.description ?? ''), this.characteristics));
+        this.createdSpec = await lastValueFrom(this.apiAccess.createProduct(this.createdApi, definition, this.partyId, lifecycleStatus, this.soldImageAttachments, this.soldDescription(definition.description ?? ''), this.withApiCredentials(this.characteristics)));
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
       return true;

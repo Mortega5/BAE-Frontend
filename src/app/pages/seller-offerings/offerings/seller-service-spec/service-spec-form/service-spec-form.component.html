@@ -102,7 +102,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'API_ACCESS._step_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource" [choice]="false" />
+        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" />
       </div>
     </ng-template>
     } @else {

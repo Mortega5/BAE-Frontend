@@ -1,4 +1,5 @@
-import { FormGroup } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
+import { credentialConfigValidator } from 'src/app/shared/forms/credential-config-fields/credential-config.codec';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
@@ -15,9 +16,19 @@ export class ApiSourceModel {
   readonly form: FormGroup = apiConnectionForm();
   readonly generalFields: FormField[] = API_GENERAL_FIELDS;
   operations: ApiOperation[] = [];
+  /** The credentials configuration of the API's product, as text (JSON): empty when it has none. Its fields judge it, so it is only as valid as they say. */
+  readonly credentialsForm = new FormGroup({ value: new FormControl('', { nonNullable: true }) });
 
-  /** `existingHint` says what reusing an API does in the form that uses this. */
-  constructor(existingHint?: string) {
+  /** `existingHint` says what reusing an API does in the form that uses this. An API has to say which credentials its buyers present, so
+   * `credentialsRequired` makes the credentials configuration mandatory: the forms that ask for it (the ones with the data space on) say so. */
+  constructor(existingHint?: string, readonly credentialsRequired = false) {
+    // What is written has to be a configuration the proxy accepts, whether or not the fields that edit it are on screen (a step that is never opened has none)
+    const credentials = this.credentialsForm.controls.value;
+    credentials.addValidators(credentialConfigValidator);
+    if (credentialsRequired) {
+      credentials.addValidators(control => (String(control.value ?? '').trim() === '' ? { required: true } : null));
+    }
+    credentials.updateValueAndValidity({ emitEvent: false });
     this.sourceFields = [apiSourceField(existingHint)];
     this.sourceForm = buildFormGroup(this.sourceFields);
   }
@@ -27,9 +38,31 @@ export class ApiSourceModel {
     return this.sourceForm.value.source === 'existing';
   }
 
+  /** The credentials configuration as written, without the blanks around it. */
+  get credentialsText(): string {
+    return this.credentialsForm.controls.value.value.trim();
+  }
+
+  /** The credentials configuration as an object, when it is written and is one; the form does not let it be saved otherwise. */
+  get credentialsObject(): Record<string, unknown> | undefined {
+    const text = this.credentialsText;
+    if (!text) return undefined;
+    try {
+      const value = JSON.parse(text);
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  setCredentials(text: string): void {
+    this.credentialsForm.controls.value.setValue(text, { emitEvent: false });
+    this.credentialsForm.markAsPristine();
+  }
+
   /** What a new API needs: its endpoint and at least one operation, all of them right. */
   get newValid(): boolean {
-    return this.form.valid && this.operations.length > 0 && !hasErrors(operationErrors(this.operations));
+    return this.form.valid && this.credentialsForm.valid && this.operations.length > 0 && !hasErrors(operationErrors(this.operations));
   }
 
   setOperations(operations: ApiOperation[]): void {

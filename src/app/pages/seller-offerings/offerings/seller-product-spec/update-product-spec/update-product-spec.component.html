@@ -35,7 +35,7 @@
   <app-not-found-state message="UPDATE_PROD_SPEC._not_found" (back)="goBack()" />
   } @else {
   <app-stepper [canAdvance]="canAdvance" [allUnlocked]="true" [submitLabel]="specTitleKey"
-    [submitDisabled]="loading" (stepChanged)="onStepChanged($event)" (submitted)="updateProduct()"
+    [submitDisabled]="loading || !submittable" (stepChanged)="onStepChanged($event)" (submitted)="updateProduct()"
     [submitAlwaysVisible]="true">
 
     <ng-template stepperStep="{{ 'SPEC_STEPS._general_info' | translate }}" stepId="general">
@@ -47,6 +47,9 @@
             }}</p>
         </div>
         <app-dynamic-form class="block" [fields]="generalFormFields" [formGroup]="generalForm" [columns]="2" />
+        @if (apiMode) {
+        <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+        }
 
         <div class="flex items-start gap-3 p-4 rounded-lg border border-line">
           <input data-cy="prodSpecDspCompatible" type="checkbox" [formControl]="generalForm.controls.dspCompatible"
@@ -196,7 +199,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_update_desc' | translate }}</p>
         </div>
-        <app-table-input data-cy="tableApis" [columns]="apiColumns" [items]="selectedServiceSpecs" [selectable]="false" />
+        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" />
       </div>
     </ng-template>
     }

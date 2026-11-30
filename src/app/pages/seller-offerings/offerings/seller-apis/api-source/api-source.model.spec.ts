@@ -41,4 +41,50 @@ describe('ApiSourceModel', () => {
       name: 'Weather API', description: 'About it', version: '2.0', url: 'https://api.example.org/v1', operations: [operation],
     });
   });
+
+  describe('credentials configuration', () => {
+    const config = '{"credentialsType":"OperatorCredential"}';
+
+    it('is optional by default: an API is valid without it', () => {
+      model.form.patchValue({ url: 'https://api.example.org/v1' });
+      model.setOperations([operation]);
+
+      expect(model.credentialsRequired).toBeFalse();
+      expect(model.newValid).toBeTrue();
+    });
+
+    it('is mandatory when the form asks for it: the API is not valid until it is given', () => {
+      const required = new ApiSourceModel(undefined, true);
+      required.form.patchValue({ url: 'https://api.example.org/v1' });
+      required.setOperations([operation]);
+      expect(required.newValid).toBeFalse();
+
+      required.setCredentials('   ');
+      expect(required.newValid).toBeFalse();
+
+      required.setCredentials(config);
+      expect(required.newValid).toBeTrue();
+      expect(required.credentialsObject).toEqual({ credentialsType: 'OperatorCredential' });
+    });
+
+    it('is not an object when it is not JSON, so nothing invalid is written', () => {
+      model.setCredentials('not json');
+      expect(model.credentialsObject).toBeUndefined();
+      model.setCredentials('[1]');
+      expect(model.credentialsObject).toBeUndefined();
+    });
+
+    it('is not valid when what is written is not a configuration, even if nothing shows the fields', () => {
+      const required = new ApiSourceModel(undefined, true);
+      required.form.patchValue({ url: 'https://api.example.org/v1' });
+      required.setOperations([operation]);
+
+      required.setCredentials('not json');
+      expect(required.newValid).toBeFalse();
+      required.setCredentials('{"claims":[]}');
+      expect(required.newValid).toBeFalse();
+      required.setCredentials(config);
+      expect(required.newValid).toBeTrue();
+    });
+  });
 });

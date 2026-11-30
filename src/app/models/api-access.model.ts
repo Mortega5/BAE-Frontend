@@ -50,5 +50,7 @@ export interface ApiDefinition {
   url?: string;
   /** Optional address of the OpenAPI document that describes the API */
   openApiUrl?: string;
+  /** The credentials configuration the API asks of a buyer (what a `credentialsConfiguration` characteristic holds), when the API has one */
+  credentialsConfiguration?: Record<string, unknown>;
   operations: ApiOperation[];
 }

@@ -15,7 +15,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
-import { ApiService, buildApiProductCharacteristics, readApiDefinition } from 'src/app/services/api.service';
+import { ApiService, buildApiProductCharacteristics, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
 import { Dataset, datasetReference, DatasetService } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
@@ -284,7 +284,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   //APIS (API mode): a product sells exactly one API; its policy is the one its operations give.
   selectedApi: any | null = null;
   /** A new API, made with the product, or one the seller already has: the last card. */
-  readonly apiSource = new ApiSourceModel();
+  readonly apiSource = new ApiSourceModel(undefined, environment.DATA_SPACE_ENABLED);
   readonly apiColumns: TableColumn[] = buildApiColumns();
   readonly datasetColumns = buildDatasetColumns();
   @ViewChild('resourceSpecsTable') private resourceSpecsTable?: PaginatedTableComponent;
@@ -438,7 +438,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       return this.datasetValid;
     }
     if (this.currentStepId === 'apis') {
-      return this.apiSource.existing ? !!this.selectedApi : this.apiSource.newValid;
+      return this.apiSource.existing ? !!this.selectedApi && this.apiSource.credentialsForm.valid : this.apiSource.newValid;
     }
 
     if (this.currentStepId === 'orchestrationPlan') {
@@ -1244,11 +1244,16 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   /** The product sells the API, is marked as the one of it and carries the policy its operations give. */
+  /** The characteristics of the product of an API with the credentials configuration the seller left in the API step, when it asks for one. */
+  private withApiCredentials(characteristics: any[]): any[] {
+    return this.DATA_SPACE_ENABLED ? withCredentialsConfiguration(characteristics, this.apiSource.credentialsText) : characteristics;
+  }
+
   private applyApi(api: any): void {
     Object.assign(this.productSpecToCreate!, {
       resourceSpecification: [],
       serviceSpecification: [{ id: api.id, href: api.href ?? api.id, name: api.name }],
-      productSpecCharacteristic: [...this.finishChars, ...buildApiProductCharacteristics(api.id, readApiDefinition(api))],
+      productSpecCharacteristic: this.withApiCredentials([...this.finishChars, ...buildApiProductCharacteristics(api.id, readApiDefinition(api))]),
     });
   }
 

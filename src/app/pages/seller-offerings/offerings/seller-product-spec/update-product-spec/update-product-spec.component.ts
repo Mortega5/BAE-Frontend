@@ -23,6 +23,9 @@ import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { PaginationService } from 'src/app/services/pagination.service';
+import { ApiService, buildApiProductCharacteristics, credentialsConfigurationOf, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
+import { ApiDefinition } from 'src/app/models/api-access.model';
+import { ApiSourceModel } from '../../seller-apis/api-source/api-source.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
@@ -335,6 +338,54 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return (this.prod?.productSpecCharacteristic ?? []).some((char: any) => char.valueType === 'api');
   }
 
+  //API mode: the API the product sells is edited here: where it is served from, its operations and the credentials its buyers present.
+  readonly apiSource = new ApiSourceModel(undefined, environment.DATA_SPACE_ENABLED);
+  /** The API as it was loaded: what an edit is compared with, and the id of its service specification. */
+  private storedApi?: { id: string; definition: ApiDefinition };
+  private loadedApiSnapshot = '';
+  /** The credentials configuration of the product asks for the data space configuration, like in the forms that make the API. */
+  readonly credentialsEnabled = environment.DATA_SPACE_ENABLED;
+
+  private get apiSnapshot(): string {
+    return JSON.stringify([this.apiSource.connection(), this.apiSource.operations, this.apiSource.credentialsText]);
+  }
+
+  /** What the seller changed in the API itself: its address or its operations. */
+  private get apiDefinitionChanged(): boolean {
+    if (!this.storedApi) return false;
+    const { definition } = this.storedApi;
+    const norm = (operations: ApiDefinition['operations']) => JSON.stringify(operations.map(o => ({ ...o, description: o.description ?? '' })));
+    return this.apiSource.connection().url !== (definition.url ?? '')
+      || (this.apiSource.connection().openApiUrl ?? '') !== (definition.openApiUrl ?? '')
+      || norm(this.apiSource.operations) !== norm(definition.operations);
+  }
+
+  /** The API the product sells and its credentials configuration, read into the form. */
+  private async loadApi(): Promise<void> {
+    const id = this.prod?.serviceSpecification?.[0]?.id;
+    if (!id) return;
+    try {
+      const definition = readApiDefinition(await this.apiAccess.get(id));
+      this.storedApi = { id, definition };
+      this.apiSource.patchConnection(definition);
+      this.apiSource.operations = definition.operations;
+      this.apiSource.setCredentials(credentialsConfigurationOf(this.prod));
+      this.loadedApiSnapshot = this.apiSnapshot;
+    } catch (error: any) {
+      this.notificationService.showError('API_ACCESS._load_error', { details: error?.error?.error || error?.error?.message || error?.message });
+    }
+  }
+
+  /** The characteristics of the product of an API: its mark and the policy, which the portal rewrites from the API as it is now, and the
+   * credentials configuration the seller left, followed by the other characteristics as they are. */
+  private withApiCharacteristics(characteristics: any[]): any[] {
+    if (!this.apiMode || !this.storedApi) return characteristics;
+    const edited: ApiDefinition = { ...this.storedApi.definition, ...this.apiSource.connection(), operations: this.apiSource.operations };
+    const others = characteristics.filter(c => !isSoldKindCharacteristic(c));
+    const withCredentials = this.credentialsEnabled ? withCredentialsConfiguration(others, this.apiSource.credentialsText) : others;
+    return [...buildApiProductCharacteristics(this.storedApi.id, edited), ...withCredentials];
+  }
+
   /** The text of the title and the button: what is edited, a dataset spec, an API spec or a blueprint spec, or a plain product spec. */
   get specTitleKey(): string {
     const kind = productSpecKindOf(this.prod) ?? this.route.snapshot.data?.['kind'];
@@ -447,6 +498,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     private translate: TranslateService,
     private notificationService: NotificationService,
     private datasetService: DatasetService,
+    private apiAccess: ApiService,
   ) {
     for (let i = 0; i < certifications.length; i++) {
       this.availableISOS.push(certifications[i])
@@ -478,6 +530,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     try {
       this.prod = await this.prodSpecService.getResSpecById(id);
       this.populateProductInfo();
+      if (this.apiMode) await this.loadApi();
       if (this.datasetMode) {
         this.generalForm.patchValue({ baseTemplate: 'dataset' });
         await this.loadDatasets();
@@ -726,8 +779,14 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true }
   ];
 
+  /** What is needed to save: the API of an API product, when it was read, has to be right whatever step the seller is on, since all of them are open. */
+  get submittable(): boolean {
+    return !this.apiMode || !this.storedApi || (this.apiSource.form.valid && this.apiSource.newValid);
+  }
+
   get canAdvance(): boolean {
-    if (this.currentStepId === 'general') return this.generalForm?.valid ?? false;
+    if (this.currentStepId === 'general') return (this.generalForm?.valid ?? false) && (!this.apiMode || this.apiSource.form.valid);
+    if (this.currentStepId === 'apis') return !this.apiMode || this.apiSource.newValid;
     if (this.currentStepId === 'bundle') {
       return !(this.bundleChecked && this.prodSpecsBundle.length < 2);
     }
@@ -932,7 +991,8 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   hasUnsavedChanges(): boolean {
-    return this.generalForm.dirty || this.dspConfigForm.dirty || this.canReplace || this.editSignature() !== this.initialEditSignature;
+    return this.generalForm.dirty || this.dspConfigForm.dirty || this.canReplace || this.editSignature() !== this.initialEditSignature
+      || (this.apiMode && !!this.storedApi && this.apiSnapshot !== this.loadedApiSnapshot);
   }
 
   private editSignature(): string {
@@ -1438,7 +1498,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
         //isBundle: this.bundleChecked,
         //bundledProductSpecification: this.prodSpecsBundle,
-        productSpecCharacteristic: this.finishChars,
+        productSpecCharacteristic: this.withApiCharacteristics(this.finishChars),
         productSpecificationRelationship: rels,
         attachment: this.buildAttachments(),
         resourceSpecification: this.selectedResourceSpecs.map((res: any) => ({ id: res.id, href: res.href })),
@@ -1460,9 +1520,15 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   async updateProduct() {
+    if (!this.submittable) {
+      // Saving can also come from leaving the page, which has no button to disable
+      this.notificationService.showError('API_ACCESS._credentials_required');
+      return;
+    }
     this.setProductData();
     this.loading = true;
     if (this.datasetMode && this.canReplace && !(await this.replaceDatasetFile())) return;
+    if (this.apiMode && this.storedApi && this.apiDefinitionChanged && !(await this.saveApi())) return;
     this.prodSpecService.updateProdSpec(this.productSpecToUpdate, this.prod.id).subscribe({
       next: data => {
         this.loading = false;
@@ -1476,6 +1542,22 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: error?.error?.error || error?.error?.message || error?.message });
       }
     });
+  }
+
+  /** The API is saved first and then the product with the policy that grants what the API has now. Resolves false, after telling the seller, when it fails. */
+  private async saveApi(): Promise<boolean> {
+    const { id, definition } = this.storedApi!;
+    const edited: ApiDefinition = { ...definition, ...this.apiSource.connection(), operations: this.apiSource.operations };
+    try {
+      await lastValueFrom(this.apiAccess.update(id, edited));
+      this.storedApi = { id, definition: edited };
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while saving the API!', error);
+      this.loading = false;
+      this.notificationService.showError('API_ACCESS._save_error', { details: error?.error?.error || error?.error?.message || error?.message });
+      return false;
+    }
   }
 
   onDeleteResolved(confirmed: boolean) {

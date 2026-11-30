@@ -1,5 +1,8 @@
 import { API_PRODUCT_MARKER } from './api-access.model';
 
+/** The schema that the contract management reads a `credentialsConfiguration` characteristic by. */
+export const CREDENTIALS_SCHEMA_LOCATION = 'https://raw.githubusercontent.com/FIWARE/contract-management/refs/heads/main/schemas/credentials/credentialConfigCharacteristic.json';
+
 /** One characteristic of a product as the buyer reads it. */
 export interface CharacteristicRow {
   name: string;
