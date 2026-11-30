@@ -3,7 +3,7 @@ import { DatasetVisibility } from 'src/app/services/dataset.service';
 
 /** The visibility picker of a dataset, shared by every form that uploads one. */
 export const DATASET_VISIBILITY_FIELD: FormField = {
-  type: 'select', name: 'visibility', label: 'DATASETS._visibility', required: true, defaultValue: 'private', dataCy: 'datasetVisibility',
+  type: 'select', name: 'visibility', label: 'DATASETS._policy_title', required: true, defaultValue: 'private', dataCy: 'datasetVisibility',
   options: [
     { value: 'private', label: 'DATASETS._visibility_private', subtitle: 'DATASETS._visibility_private_hint' },
     { value: 'public', label: 'DATASETS._visibility_public', subtitle: 'DATASETS._visibility_public_hint' },
