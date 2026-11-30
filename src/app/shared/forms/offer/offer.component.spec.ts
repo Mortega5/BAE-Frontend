@@ -162,6 +162,22 @@ describe('OfferComponent', () => {
       expect(component.productOfferForm.get('prodSpec')?.value).toEqual(jasmine.objectContaining({ id: 'prod-1' }));
     });
 
+    it('has the characteristics step, which the price plans read the options from', () => {
+      expect(component.hasCharacteristicsStep).toBeTrue();
+    });
+
+    it('makes the product with its metadata and its configuration options', async () => {
+      spyOn(resSpecService, 'postResSpec').and.returnValue(of({ id: 'urn:ngsi-ld:software-1' }));
+      const postProd = spyOn(prodSpecService, 'postProdSpec').and.returnValue(of({ id: 'prod-1' }));
+      const metadata = { id: 'm1', name: 'License', configurable: false, valueType: 'string', productSpecCharacteristicValue: [{ isDefault: true, value: 'MIT' }] };
+      const option = { id: 'o1', name: 'Seats', configurable: true, valueType: 'number', productSpecCharacteristicValue: [{ isDefault: true, value: 5 }] };
+      component.onCharacteristicsChange([metadata, option]);
+
+      await (component as any).createSoftwareProduct('Active');
+
+      expect((postProd.calls.mostRecent().args[0] as any).productSpecCharacteristic).toEqual([metadata, option]);
+    });
+
     it('keeps what was made, so saving again after the product fails does not make another resource', async () => {
       const postRes = spyOn(resSpecService, 'postResSpec').and.returnValue(of({ id: 'urn:ngsi-ld:software-1' }));
       const postProd = spyOn(prodSpecService, 'postProdSpec').and.returnValues(throwError(() => new Error('nope')), of({ id: 'prod-1' }));

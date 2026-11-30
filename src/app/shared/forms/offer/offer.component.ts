@@ -209,7 +209,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return characteristicsChanged(this.characteristics, this.loadedCharacteristics);
   }
   get hasCharacteristicsStep(): boolean {
-    return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource);
+    return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource) || this.softwareOffer;
   }
   onCharacteristicsChange(characteristics: any[]): void {
     this.characteristics = characteristics;
@@ -1843,7 +1843,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           lifecycleStatus,
           isBundle: false,
           bundledProductSpecification: [],
-          productSpecCharacteristic: [],
+          productSpecCharacteristic: [...this.characteristics],
           productSpecificationRelationship: [],
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
