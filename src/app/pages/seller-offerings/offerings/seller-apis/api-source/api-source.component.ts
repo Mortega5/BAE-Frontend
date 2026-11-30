@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
+import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ApiDefinitionFieldsComponent } from '../api-definition-fields/api-definition-fields.component';
 import { ApiSourceModel } from './api-source.model';
@@ -11,7 +10,7 @@ import { ApiSourceModel } from './api-source.model';
 @Component({
   selector: 'app-api-source',
   standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, ApiDefinitionFieldsComponent, CharacteristicValueSpecFormComponent],
+  imports: [DynamicFormComponent, ApiDefinitionFieldsComponent, CredentialsConfigSectionComponent],
   animations: [reveal],
   host: { class: 'flex flex-col gap-5' },
   template: `
@@ -29,21 +28,8 @@ import { ApiSourceModel } from './api-source.model';
     }
     @if (credentials && (!model.existing || credentialsOnExisting)) {
     <!-- Under the policies of the operations: the credentials the buyer has to present, kept in the product of the API -->
-    <div @reveal class="flex flex-col gap-3" data-cy="apiCredentialsConfiguration">
-      <div>
-        <h3 class="text-xl font-bold text-content">{{ 'API_ACCESS._credentials_title' | translate }}
-          @if (model.credentialsRequired) {
-          <span class="text-danger" aria-hidden="true" data-cy="apiCredentialsRequiredMark"> *</span>
-          }
-        </h3>
-        <p class="mt-1 text-sm text-content-muted">{{ 'API_ACCESS._credentials_desc' | translate }}</p>
-      </div>
-      @if (model.credentialsRequired && !model.credentialsText) {
-      <p class="text-xs text-danger" role="alert" data-cy="apiCredentialsRequired">{{ 'API_ACCESS._credentials_required' | translate }}</p>
-      }
-      <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="model.credentialsForm" [configurable]="true"
-        [required]="model.credentialsRequired" />
-    </div>
+    <app-credentials-config-section [model]="model.credentials" dataCy="apiCredentialsConfiguration" titleKey="API_ACCESS._credentials_title"
+      descKey="API_ACCESS._credentials_desc" requiredKey="API_ACCESS._credentials_required" />
     }
   `,
 })

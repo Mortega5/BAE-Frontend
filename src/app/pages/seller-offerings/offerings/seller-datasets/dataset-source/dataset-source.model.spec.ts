@@ -68,4 +68,53 @@ describe('DatasetSourceModel', () => {
     expect(create).toHaveBeenCalledWith({ name: 'Madrid dataset', visibility: 'private', url: 'https://dsp.example.org/data', format: 'text/csv' }, undefined);
     expect(progress).toEqual([50, null]);
   });
+
+  describe('credentials configuration', () => {
+    const config = '{"credentialsType":"OperatorCredential"}';
+
+    /** A dataset made from the endpoint or the file the seller chose, with everything else right. */
+    const ready = (source: 'url' | 'file', credentialsEnabled = true) => {
+      const made = new DatasetSourceModel('DATASETS._source_existing_hint', credentialsEnabled);
+      made.sourceForm.patchValue({ source });
+      made.form.patchValue({ visibility: 'private' });
+      made.urlForm.patchValue({ url: 'https://data.example.org/set.csv', format: 'csv' });
+      made.fileForm.patchValue({ file: { file: new File(['x'], 'x.csv') } });
+      return made;
+    };
+
+    it('is mandatory for an endpoint: the dataset is not valid until it is given', () => {
+      const made = ready('url');
+      expect(made.credentials.required).toBeTrue();
+      expect(made.newValid).toBeFalse();
+
+      made.credentials.set(config);
+      expect(made.newValid).toBeTrue();
+    });
+
+    it('is optional for a file, and has to be right when it is given', () => {
+      const made = ready('file');
+      expect(made.credentials.required).toBeFalse();
+      expect(made.newValid).toBeTrue();
+
+      made.credentials.set('not json');
+      expect(made.newValid).toBeFalse();
+      made.credentials.set(config);
+      expect(made.newValid).toBeTrue();
+    });
+
+    it('follows what the seller chooses: it becomes mandatory when the endpoint is chosen', () => {
+      const made = ready('file');
+      expect(made.credentials.required).toBeFalse();
+      made.sourceForm.patchValue({ source: 'url' });
+      expect(made.credentials.required).toBeTrue();
+    });
+
+    it('is not mandatory for a dataset the seller already has, nor when the form does not ask for it', () => {
+      const made = ready('url');
+      made.sourceForm.patchValue({ source: 'existing' });
+      expect(made.credentials.required).toBeFalse();
+      expect(ready('url', false).credentials.required).toBeFalse();
+    });
+  });
 });
+

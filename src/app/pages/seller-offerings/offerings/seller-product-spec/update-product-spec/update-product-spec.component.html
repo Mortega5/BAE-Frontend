@@ -179,6 +179,10 @@
         </div>
         @if (selectedDatasets.length > 0) {
         <app-dataset-file-panel [dataset]="selectedDatasets[0]" [form]="replaceForm" />
+        @if (credentialsEnabled) {
+        <app-credentials-config-section [model]="datasetCredentials" dataCy="datasetCredentialsConfiguration" titleKey="DATASETS._credentials_title"
+          descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
+        }
         } @else {
         <p data-cy="datasetEmpty" class="text-sm text-content-muted">{{ 'DATASETS._empty' | translate }}</p>
         }

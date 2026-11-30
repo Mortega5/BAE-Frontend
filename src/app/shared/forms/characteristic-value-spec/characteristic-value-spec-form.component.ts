@@ -28,14 +28,14 @@ export class CharacteristicValueSpecFormComponent implements OnInit {
    * validators, set by the caller. */
   @Input() configurable: boolean = false;
 
-  /** A credentials configuration that has to be given: its advanced section starts open, so that what is missing is in sight. */
-  @Input() required = false;
-  /** The advanced section of a credentials configuration: closed, unless it is required or the characteristic already has a configuration to show. */
+  /** The advanced section is always closed to begin with, even when there is a configuration to show: the forms that sell something (an API, a dataset) keep it so. */
+  @Input() startClosed = false;
+  /** The advanced section of a credentials configuration: closed, unless the characteristic already has a configuration to show (and `startClosed` is not set). */
   advancedOpen = false;
 
   ngOnInit(): void {
     const value = this.form?.get('value')?.value;
-    this.advancedOpen = this.required || (typeof value === 'string' && value.trim() !== '');
+    this.advancedOpen = !this.startClosed && typeof value === 'string' && value.trim() !== '';
   }
 
   /** A credential configuration can be filled from a template of the organisation (a copy), while the feature is on. */

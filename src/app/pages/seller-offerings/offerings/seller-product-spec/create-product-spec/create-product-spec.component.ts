@@ -275,7 +275,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   /** A product sells exactly one dataset, and never a public one (anyone can read it, so there is nothing to sell). */
   selectedDataset: Dataset | null = null;
   /** How the dataset is had and what a new one is made from; its name comes from the product's, with a suffix. */
-  readonly datasetSource = new DatasetSourceModel('DATASETS._source_existing_hint_dataset');
+  readonly datasetSource = new DatasetSourceModel('DATASETS._source_existing_hint_dataset', environment.DATA_SPACE_ENABLED);
   /** The upload of the file of a new dataset, while it goes. */
   uploadProgress: number | null = null;
   /** The dataset and the API made so far, kept so that saving again after a later request fails does not make them twice. */
@@ -438,7 +438,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       return this.datasetValid;
     }
     if (this.currentStepId === 'apis') {
-      return this.apiSource.existing ? !!this.selectedApi && this.apiSource.credentialsForm.valid : this.apiSource.newValid;
+      return this.apiSource.existing ? !!this.selectedApi && this.apiSource.credentials.valid : this.apiSource.newValid;
     }
 
     if (this.currentStepId === 'orchestrationPlan') {
@@ -454,7 +454,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   /** What the datasets step needs to be left: the dataset picked, or what a new one is made from. */
   get datasetValid(): boolean {
-    return (this.existingSource ? !!this.selectedDataset : this.datasetSource.newValid) && !this.policyError;
+    return (this.existingSource ? !!this.selectedDataset && this.datasetSource.credentials.valid : this.datasetSource.newValid) && !this.policyError;
   }
 
   /** The dataset the product sells has the policy of the seller: the one picked, or the one a new dataset is made with. */
@@ -1239,16 +1239,18 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   private applyDataset(dataset: Dataset): void {
     const policy = this.datasetSource.policy(this.customDatasetSelected);
     Object.assign(this.productSpecToCreate!, datasetReference(dataset), {
-      productSpecCharacteristic: [...this.finishChars, ...buildDatasetProductCharacteristics(dataset, policy)],
+      productSpecCharacteristic: this.DATA_SPACE_ENABLED
+        ? withCredentialsConfiguration([...this.finishChars, ...buildDatasetProductCharacteristics(dataset, policy)], this.datasetSource.credentials.text)
+        : [...this.finishChars, ...buildDatasetProductCharacteristics(dataset, policy)],
     });
   }
 
-  /** The product sells the API, is marked as the one of it and carries the policy its operations give. */
   /** The characteristics of the product of an API with the credentials configuration the seller left in the API step, when it asks for one. */
   private withApiCredentials(characteristics: any[]): any[] {
     return this.DATA_SPACE_ENABLED ? withCredentialsConfiguration(characteristics, this.apiSource.credentialsText) : characteristics;
   }
 
+  /** The product sells the API, is marked as the one of it and carries the policy its operations give. */
   private applyApi(api: any): void {
     Object.assign(this.productSpecToCreate!, {
       resourceSpecification: [],

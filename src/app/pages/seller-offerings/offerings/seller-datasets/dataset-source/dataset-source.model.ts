@@ -3,6 +3,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { filter, lastValueFrom, map, tap } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { Dataset, DATASET_FORMAT_FIELD, DatasetService, DatasetSource, datasetSourceFieldWithExisting } from 'src/app/services/dataset.service';
+import { CredentialsConfigModel } from 'src/app/shared/forms/credentials-config/credentials-config.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { environment } from 'src/environments/environment';
 import { DATASET_FILE_FIELD, DATASET_URL_FIELD } from '../dataset-file-panel/dataset-file-panel.component';
@@ -33,8 +34,13 @@ export class DatasetSourceModel {
   /** The proxy's message when it refuses the policy (422), shown next to the editor */
   policyServerError = '';
 
-  /** `existingHint` says what reusing a dataset does in the form that uses this. */
-  constructor(existingHint: string) {
+  /** The credentials configuration of the dataset's product, under the file or the endpoint: optional, and mandatory when the dataset is served
+   * from an endpoint, which the buyers reach with credentials. A file is the marketplace's own, so it has none to ask for. */
+  readonly credentials = new CredentialsConfigModel(() => this.credentialsEnabled && this.urlSource && !this.existing);
+
+  /** `existingHint` says what reusing a dataset does in the form that uses this. `credentialsEnabled` is whether the form asks for the credentials
+   * configuration (the ones with the data space on do). */
+  constructor(existingHint: string, readonly credentialsEnabled = false) {
     this.sourceFields = [datasetSourceFieldWithExisting(this.filesEnabled, existingHint)];
     this.sourceForm = buildFormGroup(this.sourceFields);
   }
@@ -62,7 +68,7 @@ export class DatasetSourceModel {
   }
   /** What a new dataset needs: its visibility and the endpoint or the file. */
   get newValid(): boolean {
-    return this.form.valid && (this.urlSource ? this.urlForm.valid : this.fileForm.valid);
+    return this.form.valid && (this.urlSource ? this.urlForm.valid : this.fileForm.valid) && this.credentials.valid;
   }
 
   /** First problem with the policy draft, when the dataset sold has the seller's policy (`custom`). */

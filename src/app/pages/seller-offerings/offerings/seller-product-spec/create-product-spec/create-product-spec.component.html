@@ -159,7 +159,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._datasets_desc' | translate }}</p>
         </div>
-        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected">
+        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected" [credentials]="DATA_SPACE_ENABLED" [credentialsOnExisting]="true">
           <div data-cy="datasetsPublicHint" role="note" class="p-4 mb-3 text-sm rounded-lg border text-primary-100 dark:text-primary-50 bg-info-soft border-info-border">
             {{ 'DATASETS._public_not_offered' | translate }}
           </div>

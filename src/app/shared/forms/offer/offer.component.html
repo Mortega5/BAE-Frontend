@@ -196,7 +196,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._datasets_desc' | translate }}</p>
         </div>
-        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected">
+        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected" [credentials]="credentialsEnabled">
           <app-paginated-table data-cy="tableExistingProdSpecs" [columns]="existingProdSpecColumns" [fetchPage]="fetchExistingProdSpecs"
             [selectable]="true" [selected]="selectedExistingProdSpec" (selectedChange)="onExistingProdSpecChange($event)"
             emptyMessage="DATASETS._empty_reuse">
@@ -213,6 +213,10 @@
           <p class="text-sm text-content-muted mt-2">{{ 'DATASETS._file_step_desc_update' | translate }}</p>
         </div>
         <app-dataset-file-panel [dataset]="storedDataset" [form]="replaceForm" />
+        @if (credentialsEnabled) {
+        <app-credentials-config-section [model]="datasetCredentials" dataCy="datasetCredentialsConfiguration" titleKey="DATASETS._credentials_title"
+          descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
+        }
       </div>
     </ng-template>
     } @else {

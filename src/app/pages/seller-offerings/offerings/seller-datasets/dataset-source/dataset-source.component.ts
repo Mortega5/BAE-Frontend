@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { DatasetFileFormatComponent } from '../dataset-file-panel/dataset-file-panel.component';
 import { DatasetSourceModel } from './dataset-source.model';
@@ -10,7 +11,7 @@ import { DatasetSourceModel } from './dataset-source.model';
 @Component({
   selector: 'app-dataset-source',
   standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent],
+  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
   animations: [reveal],
   host: { class: 'flex flex-col gap-5' },
   template: `
@@ -34,6 +35,11 @@ import { DatasetSourceModel } from './dataset-source.model';
     <app-dynamic-form @reveal class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
     }
     }
+    @if (credentials && (!model.existing || credentialsOnExisting)) {
+    <!-- Under the file or the endpoint: the credentials the buyer has to present, kept in the product of the dataset -->
+    <app-credentials-config-section [model]="model.credentials" dataCy="datasetCredentialsConfiguration" titleKey="DATASETS._credentials_title"
+      descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
+    }
     @if (custom) {
     <div @reveal>
       <app-dynamic-form [fields]="model.policyFields" [formGroup]="model.policyForm" />
@@ -48,6 +54,10 @@ export class DatasetSourceComponent {
   @Input({ required: true }) model!: DatasetSourceModel;
   /** The dataset sold has the seller's policy: the one picked, or the one a new dataset is made with. */
   @Input() custom = false;
+  /** Asks for the credentials configuration of the dataset's product, under the file or the endpoint. */
+  @Input() credentials = false;
+  /** It is asked for when the dataset reused is picked too, for the form whose product is always a new one (the offer's reuses the product, which has its own). */
+  @Input() credentialsOnExisting = false;
 
   get policyError(): string | undefined {
     return this.model.policyError(this.custom);

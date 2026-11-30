@@ -18,13 +18,14 @@ import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { isSoldKindCharacteristic, productSpecKindOf } from '../product-spec-type';
 import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
-import { Dataset, datasetReferenceIds, DatasetReplacement, DatasetService, datasetPolicyUid } from 'src/app/services/dataset.service';
+import { Dataset, datasetReferenceIds, DatasetReplacement, DatasetService, datasetPolicyUid, isExternalDataset } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { PaginationService } from 'src/app/services/pagination.service';
 import { ApiService, buildApiProductCharacteristics, credentialsConfigurationOf, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
 import { ApiDefinition } from 'src/app/models/api-access.model';
+import { CredentialsConfigModel } from 'src/app/shared/forms/credentials-config/credentials-config.model';
 import { ApiSourceModel } from '../../seller-apis/api-source/api-source.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
@@ -376,6 +377,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     }
   }
 
+  /** The characteristics of the product of a dataset with the credentials configuration the seller left in the dataset step. */
+  private withDatasetCredentials(characteristics: any[]): any[] {
+    return this.datasetMode && this.credentialsEnabled ? withCredentialsConfiguration(characteristics, this.datasetCredentials.text) : characteristics;
+  }
+
   /** The characteristics of the product of an API: its mark and the policy, which the portal rewrites from the API as it is now, and the
    * credentials configuration the seller left, followed by the other characteristics as they are. */
   private withApiCharacteristics(characteristics: any[]): any[] {
@@ -408,6 +414,9 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return (this.prod?.productSpecCharacteristic ?? []).some((char: any) => char.valueType === 'dataset');
   }
   selectedDatasets: Dataset[] = [];
+  /** The credentials configuration of the product of the dataset, which the seller can change here: optional, and mandatory when the dataset is
+   * served from an endpoint (a file is the marketplace's own). */
+  readonly datasetCredentials = new CredentialsConfigModel(() => this.credentialsEnabled && !!this.selectedDatasets[0] && isExternalDataset(this.selectedDatasets[0]));
   /** The file of the dataset the product sells, and the form to replace it: the new file is sent when the product is saved. */
   readonly replaceForm: FormGroup = buildFormGroup(DATASET_REPLACE_FIELDS);
   /** Upload progress of the new file while saving, or null when nothing is being uploaded */
@@ -534,6 +543,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       if (this.datasetMode) {
         this.generalForm.patchValue({ baseTemplate: 'dataset' });
         await this.loadDatasets();
+        this.datasetCredentials.set(credentialsConfigurationOf(this.prod));
       }
       this.initialEditSignature = this.editSignature();
       initFlowbite();
@@ -781,7 +791,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   /** What is needed to save: the API of an API product, when it was read, has to be right whatever step the seller is on, since all of them are open. */
   get submittable(): boolean {
-    return !this.apiMode || !this.storedApi || (this.apiSource.form.valid && this.apiSource.newValid);
+    return (!this.apiMode || !this.storedApi || (this.apiSource.form.valid && this.apiSource.newValid)) && (!this.datasetMode || this.datasetCredentials.valid);
   }
 
   get canAdvance(): boolean {
@@ -1000,6 +1010,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return JSON.stringify({
       details: this.serializeProductDetails(),
       chars: this.prodChars,
+      datasetCredentials: this.datasetCredentials.text,
       endpoints: this.endpointUrls,
       services: ids(this.selectedServiceSpecs),
       resources: ids(this.selectedResourceSpecs),
@@ -1498,7 +1509,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
         //isBundle: this.bundleChecked,
         //bundledProductSpecification: this.prodSpecsBundle,
-        productSpecCharacteristic: this.withApiCharacteristics(this.finishChars),
+        productSpecCharacteristic: this.withDatasetCredentials(this.withApiCharacteristics(this.finishChars)),
         productSpecificationRelationship: rels,
         attachment: this.buildAttachments(),
         resourceSpecification: this.selectedResourceSpecs.map((res: any) => ({ id: res.id, href: res.href })),

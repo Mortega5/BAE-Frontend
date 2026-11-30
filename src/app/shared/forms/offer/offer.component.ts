@@ -3,6 +3,8 @@ import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { characteristicsChanged } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characteristics/spec-characteristics.component';
 import { ApiDefinition } from 'src/app/models/api-access.model';
+import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
+import { CredentialsConfigModel } from 'src/app/shared/forms/credentials-config/credentials-config.model';
 import { ApiService, apiIdOf, credentialsConfigurationOf, isApiProduct, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
 import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OFFER_KIND_SOFTWARE, OfferKind, offerKindOf, systemCategoryIdOf, withKindCategory } from 'src/app/models/offer-kind.model';
 import { ApiSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
@@ -20,7 +22,7 @@ import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
-import { Dataset, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
+import { Dataset, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
 import { DatasetSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.component';
 import { DatasetSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.model';
 import { DATASET_REPLACE_FIELDS, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
@@ -103,6 +105,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DatasetFilePanelComponent,
     DatasetSourceComponent,
     ApiSourceComponent,
+    CredentialsConfigSectionComponent,
     SpecCharacteristicsComponent,
     AttachmentUploadComponent,
     ProductDetailsFormComponent,
@@ -169,6 +172,10 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The characteristics of the product of an API with the credentials configuration the seller left in the API step. */
   private withApiCredentials(characteristics: any[]): any[] {
     return this.credentialsEnabled ? withCredentialsConfiguration(characteristics, this.apiSource.credentialsText) : characteristics;
+  }
+  /** The characteristics of the product of a dataset with the credentials configuration the seller left in the dataset step, when it asks for one. */
+  private withDatasetCredentials(characteristics: any[], credentials: CredentialsConfigModel = this.datasetSource.credentials): any[] {
+    return this.credentialsEnabled ? withCredentialsConfiguration(characteristics, credentials.text) : characteristics;
   }
   /** The text of a credentials configuration in one form, whatever its blanks, so that reading it back is not a change. */
   private static credentialsKey(text: string): string {
@@ -470,7 +477,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   //DATASET MODE: how the dataset is had and what a new one is made from. Its name and the one of its product come from the offer's, with a suffix.
-  readonly datasetSource = new DatasetSourceModel('DATASETS._source_existing_hint');
+  readonly datasetSource = new DatasetSourceModel('DATASETS._source_existing_hint', environment.DATA_SPACE_ENABLED);
   /** The product of a dataset the offer reuses, when the seller chose one of their own instead of making a dataset and a product.
    * It comes with its access policy, which a product cannot change once made. */
   selectedExistingProdSpec: any = null;
@@ -532,6 +539,15 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The file service's view of the stored dataset (format, size, checksum...). */
   storedDataset?: Dataset;
   readonly replaceForm: FormGroup = buildFormGroup(DATASET_REPLACE_FIELDS);
+  /** The credentials configuration of the product of the dataset the offer sells, which the seller can change here: optional, and mandatory when the
+   * dataset is served from an endpoint (a file is the marketplace's own). */
+  readonly datasetCredentials = new CredentialsConfigModel(() => this.credentialsEnabled && !!this.storedDataset && isExternalDataset(this.storedDataset));
+  private loadedDatasetCredentials = '';
+  /** What the seller changed in the credentials configuration of the product of the dataset. */
+  get datasetCredentialsChanged(): boolean {
+    return this.datasetProduct && this.credentialsEnabled
+      && OfferComponent.credentialsKey(this.datasetCredentials.text) !== OfferComponent.credentialsKey(this.loadedDatasetCredentials);
+  }
 
   /** What the seller changed in the stored dataset: a newly picked file, or another address. */
   get replacement(): DatasetReplacement | null {
@@ -552,6 +568,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     if (!isDataset || ids.length === 0) return;
     this.datasetProduct = true;
     this.characteristics = this.loadedCharacteristics = this.editableCharacteristics(prodSpec);
+    this.datasetCredentials.set(credentialsConfigurationOf(prodSpec));
+    this.loadedDatasetCredentials = this.datasetCredentials.text;
     // The dataset is a resource (a file) or a service (an address); the product may reference others next to it, which are not datasets (404)
     for (const id of ids) {
       try {
@@ -595,10 +613,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The metadata and the configuration options of the product of the dataset the offer sells. Resolves false, after telling the seller, when it fails. */
   private async saveProductCharacteristics(): Promise<boolean> {
     try {
-      const characteristics = this.productCharacteristics(this.selectedProdSpec);
+      const characteristics = this.withDatasetCredentials(this.productCharacteristics(this.selectedProdSpec), this.datasetCredentials);
       await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id));
       this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: characteristics };
       this.loadedCharacteristics = this.characteristics;
+      this.loadedDatasetCredentials = this.datasetCredentials.text;
       return true;
     } catch (error: any) {
       this.loading = false;
@@ -822,7 +841,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get canSubmit(): boolean {
-    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!(this.softwareOffer || this.softwareProduct) || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
+    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!this.datasetProduct || this.datasetCredentials.valid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!(this.softwareOffer || this.softwareProduct) || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
   }
 
   validateCurrentStep(): boolean {
@@ -1698,7 +1717,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           lifecycleStatus,
           isBundle: false,
           bundledProductSpecification: [],
-          productSpecCharacteristic: [...buildDatasetProductCharacteristics(dataset, policy), ...this.characteristics],
+          productSpecCharacteristic: this.withDatasetCredentials([...buildDatasetProductCharacteristics(dataset, policy), ...this.characteristics]),
           productSpecificationRelationship: [],
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
@@ -1993,7 +2012,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get leaveNeedsConfirmation(): boolean {
-    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || this.softwareChanged || (this.datasetProduct && this.characteristicsEdited) || (!this.isUpdate && this.characteristicsEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
+    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || this.softwareChanged || (this.datasetProduct && (this.characteristicsEdited || this.datasetCredentialsChanged)) || (!this.isUpdate && this.characteristicsEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
   }
 
   confirmLeave(): boolean | Promise<boolean> {
@@ -2124,7 +2143,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   async updateOffer() {
     this.loading = true;
     if (this.canReplace && !(await this.replaceDatasetFile())) return;
-    if (this.datasetProduct && this.storedDataset && this.characteristicsEdited && !(await this.saveProductCharacteristics())) return;
+    if (this.datasetProduct && this.storedDataset && (this.characteristicsEdited || this.datasetCredentialsChanged) && !(await this.saveProductCharacteristics())) return;
     if (this.apiChanged && !(await this.saveApi())) return;
     if (this.softwareChanged && !(await this.saveSoftware())) return;
     if ((this.datasetProduct || this.apiProduct) && this.soldImageChanged && !(await this.saveSoldImage())) return;
