@@ -973,6 +973,10 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   onApiChange(api: any | null): void {
     this.selectedApi = api;
+    // The product starts with the credentials the API already has (they travel with it), which the seller can still change. An API that has
+    // none leaves what the seller wrote, and so does clearing the choice.
+    const credentials = api ? readApiDefinition(api).credentialsConfiguration : undefined;
+    if (credentials) this.apiSource.setCredentials(JSON.stringify(credentials, null, 2));
   }
 
   onDatasetChange(dataset: Dataset | null): void {

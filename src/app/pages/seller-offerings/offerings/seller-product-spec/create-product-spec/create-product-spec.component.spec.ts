@@ -854,6 +854,48 @@ describe('CreateProductSpecComponent', () => {
       expect(component.canAdvance).toBeTrue();
     });
 
+    describe('the credentials of the API that is reused', () => {
+      const credentials = { credentialsType: 'OperatorCredential', claims: [{ name: 'roles', path: '$.roles[*]', allowedValues: ['OPERATOR'] }] };
+      const withCredentials = {
+        ...api,
+        specCharacteristic: [
+          ...api.specCharacteristic,
+          { name: 'Credentials', valueType: 'credentialsConfiguration', characteristicValueSpecification: [{ isDefault: true, value: credentials }] },
+        ],
+      };
+
+      beforeEach(() => component.apiSource.sourceForm.patchValue({ source: 'existing' }));
+
+      it('starts the credentials of the product with the ones the API has, which the seller can change', () => {
+        component.onApiChange(withCredentials);
+
+        expect(JSON.parse(component.apiSource.credentialsText)).toEqual(credentials);
+        expect(component.apiSource.credentials.valid).toBeTrue();
+      });
+
+      it('leaves what the seller wrote when the API has none, and when the choice is cleared', () => {
+        component.apiSource.setCredentials('{"credentialsType":"Mine"}');
+
+        component.onApiChange(api);
+        expect(component.apiSource.credentialsText).toBe('{"credentialsType":"Mine"}');
+
+        component.onApiChange(null);
+        expect(component.apiSource.credentialsText).toBe('{"credentialsType":"Mine"}');
+      });
+
+      it('takes the ones of the API picked last', () => {
+        component.onApiChange(withCredentials);
+        const other = { ...withCredentials, id: 'other', specCharacteristic: [
+          ...api.specCharacteristic,
+          { name: 'Credentials', valueType: 'credentialsConfiguration', characteristicValueSpecification: [{ isDefault: true, value: { credentialsType: 'Other' } }] },
+        ] };
+
+        component.onApiChange(other);
+
+        expect(JSON.parse(component.apiSource.credentialsText)).toEqual({ credentialsType: 'Other' });
+      });
+    });
+
     it('builds a product spec with the one API, its metadata, its mark and the policy of its operations', () => {
       component.generalForm.patchValue({ name: 'Weather data', version: '1.0', baseTemplate: 'api' });
       component.apiSource.sourceForm.patchValue({ source: 'existing' });
