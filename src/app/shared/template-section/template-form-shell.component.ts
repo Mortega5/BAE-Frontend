@@ -1,0 +1,111 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, ContentChild, Input, TemplateRef, ViewChild } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
+import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
+import { NotFoundStateComponent } from 'src/app/shared/not-found-state/not-found-state.component';
+import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
+import { StepperComponent } from 'src/app/shared/stepper/stepper.component';
+import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
+
+/** What the shell reads of the page that it shows (a `TemplateFormPage`). */
+export interface TemplateFormView {
+  textKey: string;
+  dataCyPrefix: string;
+  isUpdate: boolean;
+  loading: boolean;
+  notFound: boolean;
+  saving: boolean;
+  canAdvance: boolean;
+  canSave: boolean;
+  leaveNeedsConfirmation: boolean;
+  showDeleteConfirm: boolean;
+  deleteMessage: string;
+  goBack(): void;
+  save(): Promise<void>;
+  onDeleteResolved(confirmed: boolean): Promise<void>;
+}
+
+/**
+ * The view of the page that makes or edits a template of any kind: the way back, the title, the delete button when editing, the loading and
+ * not-found states, a stepper with one step whose content is the `<ng-template #body>` that the kind puts inside this element, and the two modals (unsaved changes,
+ * delete). It does nothing by itself: it shows what `page` says and tells it what the user does.
+ */
+@Component({
+  selector: 'app-template-form-shell',
+  standalone: true,
+  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
+    StepperStepDirective, UnsavedChangesModalComponent],
+  template: `
+    <div class="w-full flex-1 flex flex-col">
+      <!-- Breadcrumb -->
+      <div class="p-4">
+        <app-button (click)="page.goBack()" variant="link" prefixIcon="chevron-left" [dataCy]="page.dataCyPrefix + 'Back'">
+          {{ page.textKey + '._back' | translate }}
+        </app-button>
+      </div>
+      <!-- End Breadcrumb -->
+
+      <div class="flex items-center justify-between mb-6 gap-3">
+        <h1 class="text-3xl font-extrabold text-content truncate">
+          {{ page.textKey + (page.isUpdate ? '._update' : '._create') | translate }}
+        </h1>
+        @if (page.isUpdate && !page.notFound && !page.loading) {
+        <div class="flex items-center gap-3 shrink-0">
+          <app-button type="button" variant="danger" size="sm" [dataCy]="'delete' + capitalized(page.dataCyPrefix)" [disabled]="page.saving"
+            (click)="page.showDeleteConfirm = true">
+            {{ page.textKey + '._delete' | translate }}
+          </app-button>
+        </div>
+        }
+      </div>
+
+      @if (page.loading) {
+      <app-loading-spinner />
+      } @else if (page.notFound) {
+      <app-not-found-state [message]="page.textKey + '._not_found'" (back)="page.goBack()" />
+      } @else {
+      <app-stepper [allUnlocked]="page.isUpdate" [canAdvance]="page.canAdvance"
+        [submitLabel]="page.textKey + (page.isUpdate ? '._update' : '._create')"
+        [submitDisabled]="!page.canSave || page.saving" [submitAlwaysVisible]="page.isUpdate" (submitted)="page.save()">
+
+        <ng-template [stepperStep]="page.textKey + '._step'" stepId="general">
+          <div class="flex flex-col gap-5">
+            <div>
+              <h2 class="text-2xl font-bold text-content">{{ page.textKey + '._step' | translate }}</h2>
+              <p class="text-sm text-content-muted mt-2">{{ page.textKey + '._step_desc' | translate }}</p>
+            </div>
+            <ng-container *ngTemplateOutlet="body ?? null"></ng-container>
+          </div>
+        </ng-template>
+
+      </app-stepper>
+      }
+    </div>
+
+    <app-unsaved-changes-modal [canSaveDraft]="page.canSave" saveMode="update" [blockUnload]="page.leaveNeedsConfirmation" />
+
+    <app-confirm-modal [visible]="page.showDeleteConfirm" [title]="page.textKey + '._delete_confirm_title'"
+      [message]="page.deleteMessage"
+      [confirmLabel]="page.textKey + '._delete'" cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="danger"
+      (resolved)="page.onDeleteResolved($event)" (closed)="page.showDeleteConfirm = false" />
+  `,
+})
+export class TemplateFormShellComponent {
+  @Input({ required: true }) page!: TemplateFormView;
+  /** The content of the step: an `<ng-template #body>` inside this element. A template and not projected content, so that its controls are made
+   * when the step is shown and not before (projected content is made with the page, even while it is loading). */
+  @ContentChild('body') body?: TemplateRef<unknown>;
+  @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;
+
+  /** Asks the user whether to leave with unsaved changes; `saveDraft` saves them first when they choose so. */
+  confirmLeave(saveDraft: () => void): boolean | Promise<boolean> {
+    return this.unsavedChangesModal?.confirm(saveDraft) ?? true;
+  }
+
+  /** `credentialConfig` → `CredentialConfig`, for the `data-cy` of the delete button (`deleteCredentialConfig`). */
+  capitalized(text: string): string {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+}
