@@ -1,0 +1,63 @@
+import { Component, inject } from '@angular/core';
+import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { FormField } from 'src/app/models/formFields/form-field.model';
+import { POLICY_USES, PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
+import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
+import { PolicyTemplateService } from 'src/app/services/policy-template.service';
+import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
+import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
+import { TemplateFormShellComponent } from 'src/app/shared/template-section/template-form-shell.component';
+import { TemplateFormPage, templateFormFields } from 'src/app/shared/template-section/template-form.base';
+import { jsonValidator } from 'src/app/validators/validators';
+
+/** The proxy asks of a policy that it is a JSON object (not a list or a single value); what each use needs of it is checked where it is used. */
+const policyObjectValidator = (control: AbstractControl): ValidationErrors | null => {
+  const text = control.value;
+  if (typeof text !== 'string' || text.trim() === '' || jsonValidator(control)) return null;
+  const parsed = JSON.parse(text);
+  return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? null : { notObject: true };
+};
+
+/**
+ * Makes or edits a predefined ODRL policy, as its own page like the other resources (`new` and `:id`, told apart by the `mode` of the route):
+ * the name and the description, the uses it is meant for and the policy, which the same editor as everywhere writes (raw JSON or the visual one).
+ * Choosing one when a policy is asked for COPIES it. What every such page does is in `TemplateFormPage`.
+ */
+@Component({
+  selector: 'app-policy-template-form',
+  standalone: true,
+  imports: [TranslateModule, DynamicFormComponent, TemplateFormShellComponent],
+  templateUrl: './policy-template-form.component.html',
+})
+export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {
+  protected readonly service = inject(PolicyTemplateService);
+  readonly textKey = 'POLICY_TEMPLATES';
+  readonly dataCyPrefix = 'policyTemplate';
+
+  readonly fields: FormField[] = [
+    ...templateFormFields(this.textKey, this.dataCyPrefix),
+    {
+      type: 'select', name: 'appliesTo', label: 'POLICY_TEMPLATES._applies_to', hint: 'POLICY_TEMPLATES._applies_to_hint', multiple: true, defaultValue: [],
+      emptyLabel: 'POLICY_TEMPLATES._applies_to_all', dataCy: 'policyTemplateAppliesTo',
+      options: POLICY_USES.map((use) => ({ value: use, label: `POLICY_TEMPLATES._use_${use}` })),
+    },
+    {
+      type: 'odrlPolicy', name: 'policy', label: 'POLICY_TEMPLATES._policy', hint: 'POLICY_TEMPLATES._policy_hint', required: true, rows: 10,
+      dataCy: 'policyTemplatePolicy', validators: [policyObjectValidator], errorMessages: { notObject: 'POLICY_TEMPLATES._json_not_object' },
+    },
+  ];
+  readonly form: FormGroup = buildFormGroup(this.fields);
+
+  protected listPath(): string {
+    return SellerOfferingsPaths.policyTemplates.list();
+  }
+
+  protected contentToForm(template: PolicyTemplate): Record<string, unknown> {
+    return { policy: JSON.stringify(template.policy, null, 2), appliesTo: template.appliesTo };
+  }
+
+  protected contentFromForm(value: Record<string, any>): Omit<PolicyTemplateForm, 'name' | 'description'> {
+    return { policy: JSON.parse(value['policy']), appliesTo: value['appliesTo'] ?? [] };
+  }
+}

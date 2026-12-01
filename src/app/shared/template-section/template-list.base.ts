@@ -1,5 +1,6 @@
 import { Directive, TemplateRef, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { TemplateBase } from 'src/app/models/template.model';
@@ -30,6 +31,8 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   abstract editPath: (id: string) => string;
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
+  /** What the list can be filtered by (the filter bar of the table); none by default. What they hold goes to the proxy as the filters of `listPage`. */
+  readonly filters: FormField[] = [];
   /** The template open in the bottom dock. */
   readonly dock = new DockSelectionState();
 
@@ -69,9 +72,9 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   }
 
   /** One page for the table; a failure is told to the user and leaves the list empty. */
-  fetchTemplates = async (params: PageRequest): Promise<PageResult<T>> => {
+  fetchTemplates = async (params: PageRequest, filters: Record<string, unknown> = {}): Promise<PageResult<T>> => {
     try {
-      return await this.service.listPage(params);
+      return await (Object.keys(filters).length > 0 ? this.service.listPage(params, filters) : this.service.listPage(params));
     } catch (error: any) {
       this.notifications.showError(`${this.textKey}._load_error`, { details: this.errorDetail(error) });
       return { items: [], total: 0 };

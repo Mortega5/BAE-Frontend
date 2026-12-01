@@ -12,6 +12,7 @@ export type FeatureFlagKey =
   | 'datasetsEnabled'
   | 'apiAccessEnabled'
   | 'credentialTemplatesEnabled'
+  | 'policyTemplatesEnabled'
   | 'blueprintsEnabled'
   | 'softwareEnabled';
 
@@ -84,6 +85,11 @@ export const FEATURE_FLAG_DEFINITIONS: FeatureFlagDefinition[] = [
     descriptionKey: 'ADMIN.FEATURES._credential_templates_description'
   },
   {
+    key: 'policyTemplatesEnabled',
+    labelKey: 'ADMIN.FEATURES._policy_templates_label',
+    descriptionKey: 'ADMIN.FEATURES._policy_templates_description'
+  },
+  {
     key: 'blueprintsEnabled',
     labelKey: 'ADMIN.FEATURES._blueprints_label',
     descriptionKey: 'ADMIN.FEATURES._blueprints_description'
@@ -114,6 +120,7 @@ export function readFeaturesConfig(config: any): FeaturesConfig {
   result.datasetFilesEnabled = readBoolean(source, 'datasetFilesEnabled');
   result.apiAccessEnabled = readBoolean(source, 'apiAccessEnabled');
   result.credentialTemplatesEnabled = readBoolean(source, 'credentialTemplatesEnabled');
+  result.policyTemplatesEnabled = readBoolean(source, 'policyTemplatesEnabled');
   result.blueprintsEnabled = readBoolean(source, 'blueprintsEnabled');
   result.softwareEnabled = readBoolean(source, 'softwareEnabled');
   result.purchaseEnabled = readBoolean(source, 'purchaseEnabled');
@@ -146,6 +153,7 @@ export function applyRuntimeFeaturesConfig(config: any): void {
   environment.DATASET_FILES_ENABLED = features.datasetFilesEnabled ?? environment.DATASET_FILES_ENABLED;
   environment.API_ACCESS_ENABLED = features.apiAccessEnabled ?? environment.API_ACCESS_ENABLED;
   environment.CREDENTIAL_TEMPLATES_ENABLED = features.credentialTemplatesEnabled ?? environment.CREDENTIAL_TEMPLATES_ENABLED;
+  environment.POLICY_TEMPLATES_ENABLED = features.policyTemplatesEnabled ?? environment.POLICY_TEMPLATES_ENABLED;
   environment.BLUEPRINTS_ENABLED = features.blueprintsEnabled ?? environment.BLUEPRINTS_ENABLED;
   environment.SOFTWARE_ENABLED = features.softwareEnabled ?? environment.SOFTWARE_ENABLED;
   environment.PURCHASE_ENABLED = features.purchaseEnabled ?? true;

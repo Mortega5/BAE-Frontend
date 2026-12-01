@@ -1,0 +1,28 @@
+<app-card>
+  <div appCardHeader class="flex w-full flex-cols items-center md:flex-row justify-between">
+    <div>
+      <h2 class="text-2xl font-bold text-content">{{ 'POLICY_TEMPLATES._title' | translate }}</h2>
+      <p class="text-sm text-content-muted mt-1">{{ 'POLICY_TEMPLATES._subtitle' | translate }}</p>
+    </div>
+    <app-button dataCy="createPolicyTemplate" (click)="goToCreate()" prefixIcon="plus">
+      {{ 'POLICY_TEMPLATES._add' | translate }}
+    </app-button>
+  </div>
+
+  <div appCardContent>
+    <p class="text-sm text-content-muted mb-4">{{ 'POLICY_TEMPLATES._copy_notice' | translate }}</p>
+    <app-filtered-paginated-table data-cy="policyTemplateTable" [columns]="columns" [fetchPage]="fetchTemplates" [filters]="filters" [filterColumns]="1"
+      [clickable]="true" (rowClick)="dock.toggle($event)" [activeItem]="dock.selected" [defaultSort]="defaultSort"
+      emptyMessage="POLICY_TEMPLATES._empty_description">
+    </app-filtered-paginated-table>
+  </div>
+</app-card>
+
+<!-- The cell of the column of actions of each row: the menu with what the dock offers, which does not open the dock -->
+<ng-template #rowMenu let-template>
+  <app-template-actions [template]="template" [service]="service" [textKey]="textKey" [editPath]="editPath" [compact]="true" (changed)="onChanged()"></app-template-actions>
+</ng-template>
+
+<app-template-dock [template]="dock.selected" [service]="service" [textKey]="textKey" [editPath]="editPath" (closed)="dock.close()" (changed)="onChanged()">
+  <app-policy-template-detail [policy]="dock.selected"></app-policy-template-detail>
+</app-template-dock>
