@@ -195,13 +195,23 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
   }
 
   onRowClick(item: any, event?: Event): void {
-    if ((event?.target as HTMLElement | null)?.closest?.('[data-row-ignore]')) return;
+    if (this.isInIgnoredCell(event)) return;
     if (this.isReadonly || !this.isRowSelectable(item)) return;
     this.toggle(item);
     if (this.clickable) {
       event?.stopPropagation();
       this.rowClick.emit(item);
     }
+  }
+
+  /** Whether the click came from inside a cell that the row does not react to (`data-row-ignore`). The path of the event is read, and not the
+   * target's ancestors: a menu in that cell closes when one of its items is chosen, which takes the item out of the page before the click gets here. */
+  private isInIgnoredCell(event?: Event): boolean {
+    const path = event?.composedPath?.() ?? [];
+    return (
+      path.some((node) => (node as HTMLElement).hasAttribute?.('data-row-ignore')) ||
+      !!(event?.target as HTMLElement | null)?.closest?.('[data-row-ignore]')
+    );
   }
 
   onColumnAction(column: TableColumn, item: any, event: Event): void {

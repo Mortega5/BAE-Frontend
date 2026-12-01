@@ -14,6 +14,12 @@ import { basicSetup, EditorView } from 'codemirror';
 import * as yamlParser from 'js-yaml';
 import { CodeLanguage, CodeTheme } from 'src/app/models/formFields/form-field.model';
 
+/** The JSON linter, except that an empty document is not an error: an empty field is the form's to ask for (`required`), not a broken JSON. */
+export function jsonLinter() {
+  const parse = jsonParseLinter();
+  return (view: EditorView): Diagnostic[] => (view.state.doc.toString().trim() ? parse(view) : []);
+}
+
 function yamlParseLinter() {
   return (view: EditorView): Diagnostic[] => {
     const doc = view.state.doc.toString();
@@ -42,7 +48,7 @@ const LANG_EXTENSIONS: Record<CodeLanguage, () => any> = {
 };
 
 const LANG_LINTERS: Partial<Record<CodeLanguage, () => any>> = {
-  json: () => [linter(jsonParseLinter()), lintGutter()],
+  json: () => [linter(jsonLinter()), lintGutter()],
   yaml: () => [linter(yamlParseLinter()), lintGutter()],
 };
 

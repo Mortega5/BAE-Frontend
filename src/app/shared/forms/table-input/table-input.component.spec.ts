@@ -54,6 +54,17 @@ describe('TableInputComponent template columns', () => {
     expect(fixture.componentInstance.clicked).toEqual([]);
   });
 
+  it('does not select the row either when the click takes what was clicked out of the page, as choosing an item of a menu that closes does', () => {
+    const inCell: HTMLElement = cells()[1].query(By.css('.in-cell')).nativeElement;
+    // A listener that runs before the row's: the menu closes and its item leaves the page
+    inCell.addEventListener('click', () => inCell.remove());
+
+    inCell.click();
+
+    expect(inCell.isConnected).toBeFalse();
+    expect(fixture.componentInstance.clicked).toEqual([]);
+  });
+
   it('selects the row for a click in a column of data, or anywhere else in the row', () => {
     cells()[2].query(By.css('.in-cell')).nativeElement.click();
     cells()[0].nativeElement.click();
