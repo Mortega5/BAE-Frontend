@@ -31,6 +31,8 @@ export class MultipleSelectComponent implements ControlValueAccessor {
    * generic "Add..." wording so it reads fine both for filters ("add a filter")
    * and regular multi-select form fields. */
   @Input() placeholder: string = 'FORMS.MULTIPLE_SELECT._add_items';
+  /** i18n key of a text that says what an empty selection means (e.g. "All uses"). It shows only while nothing is selected, unlike the "+" placeholder. */
+  @Input() emptyLabel: string = '';
   @Output() selectedItemsChange = new EventEmitter<any[]>();
 
   isOpen = false;

@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
+import { CodeEditorComponent } from '../code-editor/code-editor.component';
 import { OdrlPolicyInputComponent } from './odrl-policy-input.component';
 
 /** Stubs the bundle load: the real one pulls in React and is not what is under test. */
@@ -20,6 +22,8 @@ describe('OdrlPolicyInputComponent', () => {
   const el = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement | null;
   /** The modal is moved to <body>, so it is not inside the fixture. */
   const inBody = (selector: string) => document.body.querySelector(selector) as HTMLElement | null;
+  const codeEditor = () => fixture.debugElement.query(By.directive(CodeEditorComponent)).componentInstance as CodeEditorComponent;
+  const editorText = () => (el('.cm-content')?.textContent ?? '').replace(/\s/g, '');
   const editorChanged = (policy: unknown) =>
     inBody('odrl-policy-editor')!.dispatchEvent(new CustomEvent('policy-changed', { detail: { policy } }));
 
@@ -41,9 +45,9 @@ describe('OdrlPolicyInputComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create with the textarea shown and no modal', () => {
+  it('should create with the code editor shown and no modal', () => {
     expect(component).toBeTruthy();
-    expect(el('textarea')).not.toBeNull();
+    expect(el('app-code-editor')).not.toBeNull();
     expect(inBody('odrl-policy-editor')).toBeNull();
   });
 
@@ -56,14 +60,43 @@ describe('OdrlPolicyInputComponent', () => {
       expect(row.classList).toContain('justify-between');
     });
 
-    it('points the label at the textarea and marks a required field', () => {
+    it('points the label at the editor group and marks a required field', () => {
       component.required = true;
       fixture.detectChanges();
 
       expect(el('label')!.getAttribute('for')).toBe('policy');
-      expect(el('textarea')!.id).toBe('policy');
+      expect(el('[role="group"]')!.id).toBe('policy');
       expect(el('label')!.textContent).toContain('*');
     });
+  });
+
+  it('shows the placeholder in the code editor while the policy is empty, even when its text arrives after the editor was made', async () => {
+    component.placeholder = 'Write the policy';
+    component.writeValue('');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el('.cm-placeholder')?.textContent).toBe('Write the policy');
+  });
+
+  it('grows up to 24rem by default, and the field can say another height', () => {
+    expect(codeEditor().maxHeight).toBe('24rem');
+
+    component.maxHeight = '10rem';
+    fixture.detectChanges();
+
+    expect(codeEditor().maxHeight).toBe('10rem');
+  });
+
+  it('does not show the placeholder once there is text', async () => {
+    component.placeholder = 'Write the policy';
+    component.writeValue('{"a":1}');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el('.cm-placeholder')).toBeNull();
   });
 
   it('writeValue shows the text, and stringifies an object', () => {
@@ -120,8 +153,8 @@ describe('OdrlPolicyInputComponent', () => {
       // Moved out of the form so no ancestor's overflow/transform can clip it.
       expect(fixture.nativeElement.contains(editor)).toBeFalse();
       expect(document.body.contains(editor)).toBeTrue();
-      // The textarea stays in the form behind the modal.
-      expect(el('textarea')).not.toBeNull();
+      // The code editor stays in the form behind the modal.
+      expect(el('app-code-editor')).not.toBeNull();
     });
 
     it('runs the editor with every PAP capability off', async () => {
@@ -175,7 +208,10 @@ describe('OdrlPolicyInputComponent', () => {
       expect(onChange).toHaveBeenCalledWith(expected);
       expect(component.editorOpen).toBeFalse();
       expect(inBody('odrl-policy-editor')).toBeNull();
-      expect((el('textarea') as HTMLTextAreaElement).value).toBe(expected);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      // What the code editor shows is the new text (its lines are separate elements, so compare without whitespace)
+      expect(editorText()).toBe(expected.replace(/\s/g, ''));
     });
 
     it('discards the draft on Cancel', async () => {
@@ -244,12 +280,12 @@ describe('OdrlPolicyInputComponent', () => {
   });
 
   describe('readonly', () => {
-    it('hides the open button and makes the textarea read-only', () => {
+    it('hides the open button and makes the code editor read-only', () => {
       component.readonly = true;
       fixture.detectChanges();
 
       expect(el('app-button')).toBeNull();
-      expect(el('textarea')!.hasAttribute('readonly')).toBeTrue();
+      expect(codeEditor().readonly).toBeTrue();
     });
 
     it('does not open the editor when disabled by the form', async () => {
@@ -277,12 +313,13 @@ describe('OdrlPolicyInputComponent as a form control', () => {
     await TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] }).compileComponents();
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
-    const textarea = fixture.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const editor = fixture.debugElement.query(By.directive(CodeEditorComponent));
 
-    expect(textarea.value).toBe('{"x":1}');
+    expect((fixture.nativeElement.querySelector('.cm-content') as HTMLElement).textContent!.replace(/\s/g, '')).toBe('{"x":1}');
 
-    textarea.value = '{"y":2}';
-    textarea.dispatchEvent(new Event('input'));
+    editor.triggerEventHandler('ngModelChange', '{"y":2}');
 
     expect(fixture.componentInstance.control.value).toBe('{"y":2}');
     expect(fixture.componentInstance.control.dirty).toBeTrue();

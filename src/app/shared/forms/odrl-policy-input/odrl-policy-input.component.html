@@ -14,11 +14,13 @@
   }
 </div>
 
-<textarea [id]="inputId ?? ''" [value]="value" (input)="onInput($any($event.target).value)" (blur)="onBlur()"
-  [rows]="rows" [placeholder]="placeholder | translate" [attr.readonly]="locked || null"
-  [class.pointer-events-none]="locked" [class.opacity-60]="locked" [class.cursor-not-allowed]="locked"
-  [attr.data-cy]="dataCy ? dataCy + '-raw' : null" spellcheck="false"
-  class="bg-surface-input border border-line-input text-content text-sm font-mono rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 resize-y"></textarea>
+<!-- The policy as JSON in a code editor (the text is what the form holds); the visual editor in the modal edits the same text. -->
+<div [id]="inputId ?? ''" role="group" [attr.aria-label]="label | translate" (focusout)="onBlur()"
+  [attr.data-cy]="dataCy ? dataCy + '-raw' : null">
+  <app-code-editor language="json" [ngModel]="value" (ngModelChange)="onInput($event)" [ngModelOptions]="{ standalone: true }"
+    [readonly]="locked" [minHeight]="minHeight" [maxHeight]="maxHeight" [placeholder]="placeholder | translate"
+    [formatOnPaste]="true" [formatButton]="!locked" />
+</div>
 @if (!validJson) {
 <p class="mt-1 text-sm text-danger">{{ 'FORMS.ODRL_POLICY._invalid_json' | translate }}</p>
 }

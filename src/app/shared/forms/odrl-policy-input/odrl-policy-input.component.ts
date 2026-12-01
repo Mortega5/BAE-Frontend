@@ -1,12 +1,13 @@
 import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ButtonComponent } from '../../button/button.component';
+import { CodeEditorComponent } from '../code-editor/code-editor.component';
 import { ModalComponent } from '../../modal/modal.component';
 
-/** An ODRL policy as raw JSON text, with a button next to the title that opens the visual
+/** An ODRL policy as raw JSON text in a code editor, with a button next to the title that opens the visual
  * `<odrl-policy-editor>` from `@seamware/odrl-policy-editor` in a modal. The form value is always the
  * JSON text and the modal edits a draft that only reaches it on Apply. The editor runs with every
  * PAP capability off, so nothing is loaded, saved or validated against a backend. Its bundle (it
@@ -17,7 +18,7 @@ import { ModalComponent } from '../../modal/modal.component';
 @Component({
   selector: 'app-odrl-policy-input',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, ModalComponent, FaIconComponent],
+  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './odrl-policy-input.component.html',
   providers: [
@@ -31,6 +32,8 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
   /** Id of the textarea, so the label's `for` points at it (not bound as `id`: that is the host's own attribute). */
   @Input() inputId?: string;
   @Input() rows = 8;
+  /** The most the editor grows before it scrolls inside; it starts at `rows` lines. */
+  @Input() maxHeight = '24rem';
   @Input() placeholder = '';
   @Input() readonly = false;
   @Input() dataCy?: string;
@@ -61,6 +64,11 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
     if (this.portalElement && this.portalElement.parentElement !== document.body) {
       document.body.appendChild(this.portalElement);
     }
+  }
+
+  /** The height the editor starts with: a line is about 1.5rem, so `rows` keeps meaning how many lines the field shows. */
+  get minHeight(): string {
+    return `${this.rows * 1.5 + 1}rem`;
   }
 
   get locked(): boolean {

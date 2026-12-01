@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CompletionSource } from '@codemirror/autocomplete';
 import { javascript } from '@codemirror/lang-javascript';
@@ -88,7 +88,7 @@ const INPUT_THEME = EditorView.theme({
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CodeEditorComponent), multi: true },
   ],
 })
-export class CodeEditorComponent implements AfterViewInit, OnDestroy, ControlValueAccessor {
+export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy, ControlValueAccessor {
   @Input() language: CodeLanguage = 'json';
   @Input() minHeight = '120px';
   /** Past this height the editor scrolls inside its box instead of growing with the content. */
@@ -114,6 +114,7 @@ export class CodeEditorComponent implements AfterViewInit, OnDestroy, ControlVal
   private themeCompartment = new Compartment();
   private readonlyCompartment = new Compartment();
   private lineNumbersCompartment = new Compartment();
+  private placeholderCompartment = new Compartment();
   private pendingValue = '';
   private skipNextEmit = false;
   private observer?: MutationObserver;
@@ -122,6 +123,17 @@ export class CodeEditorComponent implements AfterViewInit, OnDestroy, ControlVal
 
   private onChange: (v: string) => void = () => { };
   private onTouched: () => void = () => { };
+
+  /** The placeholder can arrive after the editor is made (a translation that is still loading), so it is applied again when it changes. */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['placeholder'] && this.view) {
+      this.view.dispatch({ effects: this.placeholderCompartment.reconfigure(this.placeholderExtensions()) });
+    }
+  }
+
+  private placeholderExtensions(): any {
+    return this.placeholder ? placeholderExtension(this.placeholder) : [];
+  }
 
   ngAfterViewInit(): void {
     this.view = new EditorView({
@@ -136,7 +148,7 @@ export class CodeEditorComponent implements AfterViewInit, OnDestroy, ControlVal
           this.lineNumbersCompartment.of(this.lineNumbers ? [] : HIDE_LINE_NUMBERS),
           INPUT_THEME,
           EditorView.domEventHandlers({ paste: (event, view) => this.onPaste(event, view) }),
-          this.placeholder ? placeholderExtension(this.placeholder) : [],
+          this.placeholderCompartment.of(this.placeholderExtensions()),
           this.completions ? EditorState.languageData.of(() => [{ autocomplete: this.completions }]) : [],
           EditorView.updateListener.of(update => {
             if (!update.docChanged || this.skipNextEmit) {

@@ -97,6 +97,8 @@ export interface SelectableFormField extends BaseFormField {
   /** Only honored when `searchable`: false hides the typing/search, leaving a plain dropdown (still with option subtitles). */
   showSearch?: boolean;
   placeholder?: string;
+  /** Only honored by the multiple select: a text that says what an empty selection means (e.g. "All uses"), shown only while nothing is selected. */
+  emptyLabel?: string;
   /** Only honored when `searchable` — shows a "Create '<query>'" option when nothing matches. */
   allowCreate?: boolean;
   /** Resolves to the option to select on success; rejecting re-shows the create prompt. */
@@ -265,7 +267,10 @@ export interface CodeFormField extends BaseFormField {
 /** An ODRL policy as JSON text, editable raw or through the visual ODRL policy editor. */
 export interface OdrlPolicyFormField extends BaseFormField {
   type: 'odrlPolicy';
+  /** The lines the editor starts with. */
   rows?: number;
+  /** The most the editor grows before it scrolls inside (a CSS length); 24rem by default. */
+  maxHeight?: string;
   placeholder?: string;
 }
 
