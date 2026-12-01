@@ -1,0 +1,43 @@
+import { FormControl, FormGroup } from '@angular/forms';
+import { TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { environment } from 'src/environments/environment';
+import { CharacteristicValueSpecFormComponent, CharValueType } from './characteristic-value-spec-form.component';
+
+describe('CharacteristicValueSpecFormComponent', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [CharacteristicValueSpecFormComponent, TranslateModule.forRoot()] }));
+
+  const make = (valueType: CharValueType, readonly = false) => {
+    const component = TestBed.createComponent(CharacteristicValueSpecFormComponent).componentInstance;
+    component.valueType = valueType;
+    component.readonly = readonly;
+    component.form = new FormGroup({ value: new FormControl('') });
+    return component;
+  };
+
+  it('writes an authorization policy with the policy field, which offers the predefined policies, all of them', () => {
+    const [field] = make('authorizationPolicy').fields as any[];
+
+    expect(field.type).toBe('odrlPolicy');
+    expect(field.name).toBe('value');
+    expect(field.predefined).toBeTrue();
+  });
+
+  describe('the saved credential configurations', () => {
+    let flag: boolean;
+    beforeEach(() => {
+      flag = environment.CREDENTIAL_TEMPLATES_ENABLED;
+      environment.CREDENTIAL_TEMPLATES_ENABLED = true;
+    });
+    afterEach(() => (environment.CREDENTIAL_TEMPLATES_ENABLED = flag));
+
+    it('are offered for a credentials configuration, with the feature on and where it can be written', () => {
+      expect(make('credentialsConfiguration').showTemplatePicker).toBeTrue();
+      expect(make('credentialsConfiguration', true).showTemplatePicker).toBeFalse();
+      expect(make('object').showTemplatePicker).toBeFalse();
+
+      environment.CREDENTIAL_TEMPLATES_ENABLED = false;
+      expect(make('credentialsConfiguration').showTemplatePicker).toBeFalse();
+    });
+  });
+});

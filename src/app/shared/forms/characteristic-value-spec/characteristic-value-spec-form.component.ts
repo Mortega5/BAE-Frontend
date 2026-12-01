@@ -64,7 +64,7 @@ export class CharacteristicValueSpecFormComponent implements OnInit {
         ];
       case 'authorizationPolicy':
         return [
-          { type: 'odrlPolicy', name: 'value', label: 'CHAR_SPEC._value', required: valueRequired, readonly: ro, colSpan: 3, dataCy: 'charOdrlPolicyValue' }
+          { type: 'odrlPolicy', name: 'value', label: 'CHAR_SPEC._value', required: valueRequired, readonly: ro, colSpan: 3, predefined: true, dataCy: 'charOdrlPolicyValue' }
         ];
       default:
         if (JSON_VALUE_TYPES.includes(this.valueType)) {

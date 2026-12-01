@@ -46,6 +46,8 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 import { StepperComponent } from 'src/app/shared/stepper/stepper.component';
+import { credentialConfigValidator } from 'src/app/shared/forms/credential-config-fields/credential-config.codec';
+import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
@@ -95,6 +97,7 @@ export const DATASET_TEMPLATE = 'dataset';
     FaIconComponent,
     ButtonComponent,
     DynamicFormComponent,
+    CharacteristicValueSpecFormComponent,
     AttachmentUploadComponent,
     MarkdownTextareaComponent,
     DropdownPanelComponent,
@@ -225,7 +228,9 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     transferType: new FormControl('HttpData-PULL', [Validators.required]),
     targetSpecification: new FormControl('', [Validators.required, jsonValidator]),
     serviceConfiguration: new FormControl('', [Validators.required, jsonValidator]),
-    credentialsConfig: new FormControl('', [Validators.required, jsonValidator]),
+    // The credentials configuration is edited by the same component as the characteristic of that type (fields or JSON, and the saved
+    // configurations of the organisation), which works on a control called `value`
+    credentialsConfig: new FormGroup({ value: new FormControl('', [Validators.required, credentialConfigValidator]) }),
     policyConfig: new FormControl('', [Validators.required, jsonValidator]),
   });
 
@@ -414,10 +419,16 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'select', name: 'transferType', label: 'CREATE_PROD_SPEC._dsp_transfer_type', options: this.transferTypes, colSpan: 1 },
     { type: 'code', name: 'targetSpecification', label: 'CREATE_PROD_SPEC._dsp_targetSpecification', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
     { type: 'code', name: 'serviceConfiguration', label: 'CREATE_PROD_SPEC._dsp_serviceConfiguration', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
-    { type: 'code', name: 'credentialsConfig', label: 'CREATE_PROD_SPEC._dsp_credentialsConfig', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
-    { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true }
-
   ]
+
+  /** The policy of the DSP configuration: it can be loaded from the predefined policies, all of them (it is not for one of their uses in particular). */
+  dspPolicyFields: FormField[] = [
+    { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true, predefined: true }
+  ]
+
+  get dspCredentialsForm(): FormGroup {
+    return this.dspConfigForm.controls.credentialsConfig;
+  }
   /** A new API is asked for its address (and optionally its OpenAPI document) in the general information. */
   get apiConnectionValid(): boolean {
     return !this.apiMode || this.apiSource.existing || this.apiSource.form.valid;
@@ -1201,7 +1212,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
           valueType: "credentialsConfig",
           "@schemaLocation": "https://raw.githubusercontent.com/FIWARE/contract-management/refs/heads/main/schemas/credentials/credentialConfigCharacteristic.json",
           productSpecCharacteristicValue: [
-            { value: JSON.parse(dspConfigValue.credentialsConfig!), isDefault: true }
+            { value: JSON.parse(dspConfigValue.credentialsConfig!.value!), isDefault: true }
           ]
         },
         {

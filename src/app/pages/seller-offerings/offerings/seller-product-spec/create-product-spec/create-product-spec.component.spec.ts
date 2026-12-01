@@ -854,6 +854,47 @@ describe('CreateProductSpecComponent', () => {
       expect(component.canAdvance).toBeTrue();
     });
 
+    describe('the DSP configuration', () => {
+      it('asks for the credentials configuration as the characteristic of that type does: a configuration with a credentialsType', () => {
+        const credentials = component.dspCredentialsForm.controls['value'];
+
+        expect(component.dspCredentialsForm).toBe(component.dspConfigForm.controls.credentialsConfig);
+        expect(credentials.valid).toBeFalse();
+
+        credentials.setValue('{"claims":[]}');
+        expect(credentials.valid).toBeFalse();
+
+        credentials.setValue('{"credentialsType":"OperatorCredential"}');
+        expect(credentials.valid).toBeTrue();
+      });
+
+      it('keeps the credentials out of the fields of the form and offers the predefined policies, all of them, for its policy', () => {
+        expect(component.dspFormFields.map(f => f.name)).not.toContain('credentialsConfig');
+        expect(component.dspFormFields.map(f => f.name)).not.toContain('policyConfig');
+        expect(component.dspPolicyFields.map(f => [f.name, (f as any).predefined])).toEqual([['policyConfig', true]]);
+      });
+
+      it('puts the credentials and the policy of the configuration in the characteristics of the product', () => {
+        component.generalForm.patchValue({ name: 'DSP product', version: '1.0', dspCompatible: true });
+        component.endpointUrls = [{ name: 'e', url: 'https://e.example.org', description: 'An endpoint' }] as any;
+        component.dspConfigForm.patchValue({
+          upstreamAddress: 'https://u.example.org',
+          transferType: 'HttpData-PULL',
+          targetSpecification: '{"a":1}',
+          serviceConfiguration: '{"b":2}',
+          policyConfig: '{"odrl:uid":"p"}',
+          credentialsConfig: { value: '{"credentialsType":"OperatorCredential"}' },
+        });
+
+        component.showFinish();
+
+        const chars = (component.productSpecToCreate as any).productSpecCharacteristic as any[];
+        const valueOf = (id: string) => chars.find(c => c.id === id).productSpecCharacteristicValue[0].value;
+        expect(valueOf('credentialsConfig')).toEqual({ credentialsType: 'OperatorCredential' });
+        expect(valueOf('policyConfig')).toEqual({ 'odrl:uid': 'p' });
+      });
+    });
+
     describe('the credentials of the API that is reused', () => {
       const credentials = { credentialsType: 'OperatorCredential', claims: [{ name: 'roles', path: '$.roles[*]', allowedValues: ['OPERATOR'] }] };
       const withCredentials = {

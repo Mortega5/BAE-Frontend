@@ -265,6 +265,14 @@
         <hr class="my-6 border-line" />
         <app-dynamic-form class="block" [fields]="dspFormFields" [formGroup]="dspConfigForm" [columns]="3" />
 
+        <!-- The credentials configuration: the saved ones of the organisation, and the builder or the JSON, as in the characteristic of that type -->
+        <div class="mt-5 flex flex-col gap-2" data-cy="dspCredentialsConfig">
+          <span class="text-sm font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig' | translate }} <span class="text-danger">*</span></span>
+          <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm" [startClosed]="true" />
+        </div>
+
+        <app-dynamic-form class="mt-5 block" [fields]="dspPolicyFields" [formGroup]="dspConfigForm" [columns]="3" />
+
       </div>
     </ng-template>
     }
