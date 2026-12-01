@@ -30,6 +30,7 @@ import { DATASET_REPLACE_FIELDS, DatasetFilePanelComponent, datasetReplacement, 
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { buildSoftwareConfigForm, SoftwarePackageConfigComponent } from '../software-package-config/software-package-config.component';
+import { SchemaFormGroup } from '../../json-schema/schema-form-group';
 import { deploymentCharacteristics, softwareResourceExtras } from '../software-package-config/software-resource-payload';
 import { HELM_DEPLOYMENT_CHARACTERISTICS } from 'src/app/models/helm-deployment-characteristics.const';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
@@ -330,7 +331,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   //SOFTWARE MODE: the package deployment (and the optional configuration) of the resource specification the offer sells.
-  softwareDeployment: FormGroup | null = null;
+  softwareDeployment: SchemaFormGroup | null = null;
   /** The optional configuration of the package: the form is kept here so that what was typed survives leaving the step. */
   readonly softwareConfiguration: FormGroup = buildSoftwareConfigForm();
   /** The deployment as it was last typed, to start the step from it when it is opened again (the step is destroyed when left). */
@@ -406,7 +407,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     try {
       if (this.softwareFormsChanged) {
         const payload: Record<string, any> = { '@type': 'SoftwareSpecification', '@baseType': 'ResourceSpecification', ...this.softwareConfiguration.value };
-        if (this.softwareDeployment) payload['resourceCharacteristic'] = deploymentCharacteristics(this.softwareDeployment.value);
+        if (this.softwareDeployment) payload['resourceCharacteristic'] = deploymentCharacteristics(this.softwareDeployment.schemaValue() as any);
         await lastValueFrom(this.resSpecService.updateResSpec(payload, this.storedSoftware!.id, 'SoftwareSpecification'));
         this.softwareDeployment?.markAsPristine();
         this.softwareConfiguration.markAsPristine();
@@ -430,14 +431,14 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
-  onSoftwareFormsReady(forms: { deployment: FormGroup; configuration: FormGroup }): void {
+  onSoftwareFormsReady(forms: { deployment: SchemaFormGroup; configuration: FormGroup }): void {
     this.softwareDeployment = forms.deployment;
     this.softwareFormsSub?.unsubscribe();
+    // The document the schema describes, not the controls' values: the step starts from it when it is opened again.
     this.softwareFormsSub = forms.deployment.valueChanges.subscribe(() => {
-      this.softwareDeploymentValue = structuredClone(forms.deployment.getRawValue());
+      this.softwareDeploymentValue = structuredClone(forms.deployment.schemaValue());
       this.productOfferForm.markAsDirty();
     });
-    if (this.softwareDeploymentValue) forms.deployment.patchValue(this.softwareDeploymentValue, { emitEvent: false });
   }
 
   get blueprintValid(): boolean {
@@ -1886,7 +1887,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           lifecycleStatus,
           resourceSpecCharacteristic: [],
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
-          ...softwareResourceExtras(this.softwareDeployment!.value, this.softwareConfiguration.value),
+          ...softwareResourceExtras(this.softwareDeployment!.schemaValue() as any, this.softwareConfiguration.value),
         } as any, 'SoftwareSpecification'));
       }
       step = 'product';
