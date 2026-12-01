@@ -61,13 +61,25 @@ describe('ApiOperationsEditorComponent', () => {
     expect(control(0, 'policy').hasValidator(Validators.required)).toBeTrue();
   });
 
-  it('puts the template back when a custom policy is emptied, so that it is never left blank', () => {
+  it('starts a custom policy from the template, and leaves it empty, and asked for, when the seller empties it', () => {
     control(0, 'action').setValue('custom');
+    expect(control(0, 'policy').value).toContain('odrl:permission');
 
     control(0, 'policy').setValue('');
 
+    expect(control(0, 'policy').value).toBe('');
+    expect(control(0, 'policy').errors).toEqual(jasmine.objectContaining({ required: true }));
+    expect(component.rows[0].group.valid).toBeFalse();
+  });
+
+  it('gives the template again when the row goes from guided to custom once more', () => {
+    control(0, 'action').setValue('custom');
+    control(0, 'policy').setValue('');
+    control(0, 'action').setValue('read');
+
+    control(0, 'action').setValue('custom');
+
     expect(control(0, 'policy').value).toContain('odrl:permission');
-    expect(component.rows[0].group.valid).toBeTrue();
   });
 
   it('is valid with a custom policy and no path, and invalid when the policy is not one', () => {

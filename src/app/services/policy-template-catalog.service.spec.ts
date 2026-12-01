@@ -36,6 +36,25 @@ describe('PolicyTemplateCatalog', () => {
     expect(service.listAll).toHaveBeenCalledTimes(2);
   });
 
+  it('does not ask again when the proxy says it does not have the feature (404): that is its answer', async () => {
+    service.listAll.and.rejectWith({ status: 404 });
+
+    expect(await catalog.list()).toEqual([]);
+    expect(await catalog.list()).toEqual([]);
+
+    expect(service.listAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again after the section changed a policy even when the answer was a 404', async () => {
+    service.listAll.and.rejectWith({ status: 404 });
+    await catalog.list();
+    service.listAll.and.resolveTo([template('a')]);
+
+    service.changes.next();
+
+    expect((await catalog.list()).length).toBe(1);
+  });
+
   it('gives an empty list when it cannot be read, and tries again the next time', async () => {
     service.listAll.and.rejectWith({ status: 500 });
     expect(await catalog.list()).toEqual([]);

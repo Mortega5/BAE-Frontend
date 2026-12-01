@@ -5,7 +5,8 @@ import { PolicyTemplateService } from './policy-template.service';
 /**
  * The predefined policies, for what offers them (the pickers of the policy fields). One form can have many of these fields (an API has one per
  * operation), so they share the list: it is asked for once, and again only after the section makes, changes or removes one. A list that could
- * not be read is not kept, so that the next field asks again.
+ * not be read is not kept, so that the next field asks again, except when the proxy says it does not have the feature (404, it is off there):
+ * that is an answer, and every field would get the same one.
  */
 @Injectable({ providedIn: 'root' })
 export class PolicyTemplateCatalog {
@@ -17,8 +18,8 @@ export class PolicyTemplateCatalog {
 
   /** All of them, by name. Empty when they cannot be read: the field still works by hand. */
   list(): Promise<PolicyTemplate[]> {
-    this.cached ??= this.service.listAll().catch(() => {
-      this.cached = undefined;
+    this.cached ??= this.service.listAll().catch((error) => {
+      if (error?.status !== 404) this.cached = undefined;
       return [];
     });
     return this.cached;

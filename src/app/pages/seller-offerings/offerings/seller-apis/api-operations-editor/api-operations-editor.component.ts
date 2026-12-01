@@ -18,6 +18,8 @@ interface OperationRow {
   customFields: FormField[];
   /** Whether the row shows its fields or only its summary (id, access and path). */
   open: boolean;
+  /** Whether the access was custom the last time it was looked at, to tell a row that turns custom now from one that already was. */
+  custom?: boolean;
   subscription?: Subscription;
 }
 
@@ -140,10 +142,13 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
     const path = row.group.get('path')!;
     const policy = row.group.get('policy')!;
     row.fields = custom ? row.customFields : row.guidedFields;
+    // The template is a starting point for a row that turns custom: one whose policy the seller emptied stays empty, and is asked for
+    const turnsCustom = custom && !row.custom;
+    row.custom = custom;
     if (custom) {
       path.disable({ emitEvent: false });
       policy.enable({ emitEvent: false });
-      if (!policy.value?.trim()) policy.setValue(API_POLICY_TEMPLATE, { emitEvent: false });
+      if (turnsCustom && !policy.value?.trim()) policy.setValue(API_POLICY_TEMPLATE, { emitEvent: false });
     } else {
       policy.disable({ emitEvent: false });
       path.enable({ emitEvent: false });
