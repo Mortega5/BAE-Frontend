@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment';
 import { CodeEditorComponent } from '../code-editor/code-editor.component';
-import { OdrlPolicyInputComponent } from './odrl-policy-input.component';
+import { EMPTY_POLICY, OdrlPolicyInputComponent } from './odrl-policy-input.component';
 
 /** Stubs the bundle load: the real one pulls in React and is not what is under test. */
 class TestOdrlPolicyInputComponent extends OdrlPolicyInputComponent {
@@ -253,6 +253,53 @@ describe('OdrlPolicyInputComponent', () => {
       fixture.detectChanges();
       // What the code editor shows is the new text (its lines are separate elements, so compare without whitespace)
       expect(editorText()).toBe(expected.replace(/\s/g, ''));
+    });
+
+    it('starts the editor from an empty policy when the field is empty, and writes it when applied without an edit', async () => {
+      const onChange = jasmine.createSpy('onChange');
+      component.registerOnChange(onChange);
+      await open('');
+
+      // The editor does not announce what it starts with: what it was given is what Apply writes
+      expect(component.editorPolicy).toEqual(EMPTY_POLICY);
+      component.applyEditor();
+      fixture.detectChanges();
+
+      const expected = JSON.stringify(EMPTY_POLICY, null, 2);
+      expect(component.value).toBe(expected);
+      expect(onChange).toHaveBeenCalledWith(expected);
+    });
+
+    it('writes what was edited, and not the empty policy, when the field was empty', async () => {
+      await open('');
+
+      editorChanged({ a: 1 });
+      component.applyEditor();
+
+      expect(component.value).toBe(JSON.stringify({ a: 1 }, null, 2));
+    });
+
+    it('does not write the empty policy when an empty field is cancelled', async () => {
+      const onChange = jasmine.createSpy('onChange');
+      component.registerOnChange(onChange);
+      await open('');
+
+      component.cancelEditor();
+
+      expect(component.value).toBe('');
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('does not start from the empty policy, nor write it, when the field has text', async () => {
+      const onChange = jasmine.createSpy('onChange');
+      component.registerOnChange(onChange);
+      await open('{"a":0}');
+
+      expect(component.editorPolicy).toEqual({ a: 0 });
+      component.applyEditor();
+
+      expect(component.value).toBe('{"a":0}');
+      expect(onChange).not.toHaveBeenCalled();
     });
 
     it('discards the draft on Cancel', async () => {

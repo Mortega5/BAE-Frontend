@@ -10,6 +10,13 @@ import { CodeEditorComponent } from '../code-editor/code-editor.component';
 import { PredefinedPolicyPickerComponent } from '../predefined-policy-picker/predefined-policy-picker.component';
 import { ModalComponent } from '../../modal/modal.component';
 
+/** What the visual editor starts from when the field is empty: a policy with nothing in it yet. */
+export const EMPTY_POLICY: Record<string, unknown> = {
+  '@context': { odrl: 'http://www.w3.org/ns/odrl/2/' },
+  '@type': 'odrl:Policy',
+  'odrl:permission': {},
+};
+
 /** An ODRL policy as raw JSON text in a code editor, with a button next to the title that opens the visual
  * `<odrl-policy-editor>` from `@seamware/odrl-policy-editor` in a modal. The form value is always the
  * JSON text and the modal edits a draft that only reaches it on Apply. The editor runs with every
@@ -56,6 +63,8 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
   editorLocale = 'en';
   /** Last policy the editor reported; committed to the control on Apply, dropped on Cancel. */
   private draft: string | null = null;
+  /** Whether the field was empty when the editor opened, so that the editor started from `EMPTY_POLICY`. */
+  private startedEmpty = false;
   private portalElement?: HTMLElement;
 
   private readonly cdr = inject(ChangeDetectorRef);
@@ -119,7 +128,10 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
     this.editorLoadFailed = false;
     try {
       await this.loadEditor();
-      this.editorPolicy = this.parse(this.value);
+      // The editor does not announce the policy it starts with, and an empty field has none to start from. So it starts from a skeleton that is
+      // this component's own, and Apply without an edit writes that same skeleton: what the user sees in the editor is what the field gets.
+      this.startedEmpty = this.value.trim() === '';
+      this.editorPolicy = this.startedEmpty ? { ...EMPTY_POLICY } : this.parse(this.value);
       this.editorTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
       this.editorLocale = (this.translate.currentLang || this.translate.defaultLang || 'en').slice(0, 2);
       this.draft = null;
@@ -139,8 +151,9 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
   }
 
   applyEditor(): void {
-    if (this.draft !== null) {
-      this.value = this.draft;
+    const next = this.draft ?? (this.startedEmpty ? JSON.stringify(EMPTY_POLICY, null, 2) : null);
+    if (next !== null) {
+      this.value = next;
       this.onChange(this.value);
     }
     this.closeEditor();
