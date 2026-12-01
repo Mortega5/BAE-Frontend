@@ -26,15 +26,15 @@
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._general_info_desc' | translate
             }}</p>
         </div>
-        <app-dynamic-form class="block" [fields]="generalFieldsBeforeDescription" [formGroup]="generalForm" [columns]="2" />
+        <app-dynamic-form class="block" [fields]="generalFieldsBeforeDescription" [formGroup]="generalForm"
+          [columns]="2" />
         @if (apiMode && !apiSource.existing) {
         <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
         }
         <app-dynamic-form class="block" [fields]="descriptionFields" [formGroup]="generalForm" [columns]="2" />
 
         @if (dspEnable && !kindMode) {
-        <label
-          class="flex items-start gap-3 p-4 rounded-lg border border-line cursor-pointer">
+        <label class="flex items-start gap-3 p-4 rounded-lg border border-line cursor-pointer">
           <input data-cy="prodSpecDspCompatible" type="checkbox" [formControl]="generalForm.controls.dspCompatible"
             class="mt-1 w-4 h-4 text-primary-100 focus:ring-primary-100 rounded" />
           <span class="flex flex-col">
@@ -49,8 +49,8 @@
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate
             }}</label>
-          <app-attachment-upload [(ngModel)]="prodImage" [ngModelOptions]="{standalone: true}"
-            data-cy="prodSpecImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" />
+          <app-attachment-upload [(ngModel)]="prodImage" [ngModelOptions]="{standalone: true}" data-cy="prodSpecImage"
+            accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" />
         </div>
 
         <div>
@@ -83,7 +83,8 @@
           <div class="flex justify-between items-center mb-3">
             <span class="text-sm font-semibold text-content">{{ 'CREATE_PROD_SPEC._key_features' |
               translate }}</span>
-            <app-button type="button" (click)="openItemModal('feature')" data-cy="addKeyFeature" size="sm" prefixIcon="plus">
+            <app-button type="button" (click)="openItemModal('feature')" data-cy="addKeyFeature" size="sm"
+              prefixIcon="plus">
               {{ 'CREATE_PROD_SPEC._add_key_feature' | translate }}
             </app-button>
           </div>
@@ -107,7 +108,8 @@
           <div class="flex justify-between items-center mb-3">
             <span class="text-sm font-semibold text-content">{{ 'CREATE_PROD_SPEC._business_benefits' |
               translate }}</span>
-            <app-button type="button" (click)="openItemModal('benefit')" data-cy="addBusinessBenefit" size="sm" prefixIcon="plus">
+            <app-button type="button" (click)="openItemModal('benefit')" data-cy="addBusinessBenefit" size="sm"
+              prefixIcon="plus">
               {{ 'CREATE_PROD_SPEC._add_business_benefit' | translate }}
             </app-button>
           </div>
@@ -131,7 +133,8 @@
           <div class="flex justify-between items-center mb-3">
             <span class="text-sm font-semibold text-content">{{ 'CREATE_PROD_SPEC._use_cases' |
               translate }}</span>
-            <app-button type="button" (click)="openItemModal('usecase')" data-cy="addUseCase" size="sm" prefixIcon="plus">
+            <app-button type="button" (click)="openItemModal('usecase')" data-cy="addUseCase" size="sm"
+              prefixIcon="plus">
               {{ 'CREATE_PROD_SPEC._add_use_case' | translate }}
             </app-button>
           </div>
@@ -159,16 +162,19 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._datasets_desc' | translate }}</p>
         </div>
-        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected" [credentials]="DATA_SPACE_ENABLED" [credentialsOnExisting]="true">
-          <div data-cy="datasetsPublicHint" role="note" class="p-4 mb-3 text-sm rounded-lg border text-primary-100 dark:text-primary-50 bg-info-soft border-info-border">
+        <app-dataset-source [model]="datasetSource" [custom]="customDatasetSelected" [credentials]="DATA_SPACE_ENABLED"
+          [credentialsOnExisting]="true">
+          <div data-cy="datasetsPublicHint" role="note"
+            class="p-4 mb-3 text-sm rounded-lg border text-primary-100 dark:text-primary-50 bg-info-soft border-info-border">
             {{ 'DATASETS._public_not_offered' | translate }}
           </div>
-          <app-paginated-table data-cy="tableDatasets" [columns]="datasetColumns"
-            [fetchPage]="fetchDatasets" [selectable]="true" [selected]="selectedDataset"
-            (selectedChange)="onDatasetChange($event)" emptyMessage="DATASETS._empty_reuse_dataset">
+          <app-paginated-table data-cy="tableDatasets" [columns]="datasetColumns" [fetchPage]="fetchDatasets"
+            [selectable]="true" [selected]="selectedDataset" (selectedChange)="onDatasetChange($event)"
+            emptyMessage="DATASETS._empty_reuse_dataset">
           </app-paginated-table>
           @if (!selectedDataset) {
-          <p data-cy="datasetRequired" class="text-sm text-content-muted mt-2">{{ 'DATASETS._dataset_required' | translate }}</p>
+          <p data-cy="datasetRequired" class="text-sm text-content-muted mt-2">{{ 'DATASETS._dataset_required' |
+            translate }}</p>
           }
         </app-dataset-source>
       </div>
@@ -187,7 +193,8 @@
             [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
           </app-paginated-table>
           @if (!selectedApi) {
-          <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' | translate }}</p>
+          <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' |
+            translate }}</p>
           }
         </app-api-source>
       </div>
@@ -234,7 +241,7 @@
 
     @if (showDspConfigStep && !kindMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._dsp_config' | translate }}" stepId="dsp_config">
-      <div class="m-4 flex flex-col gap-5">
+      <div class="flex flex-col gap-5">
         <div>
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_configuration' |
             translate }}</h2>
@@ -254,7 +261,8 @@
         </div>
 
         @if (endpointUrls.length === 0) {
-        <app-alert variant="danger" size="sm" [bordered]="true" data-cy="dspEndpointRequired">{{ 'CREATE_PROD_SPEC._dsp_endpoint_required' | translate }}</app-alert>
+        <app-alert variant="danger" size="sm" [bordered]="true" data-cy="dspEndpointRequired">{{
+          'CREATE_PROD_SPEC._dsp_endpoint_required' | translate }}</app-alert>
         }
 
         <hr class="my-6 border-line" />
@@ -262,8 +270,10 @@
 
         <!-- The credentials configuration: the saved ones of the organisation, and the builder or the JSON, as in the characteristic of that type -->
         <div class="mt-5 flex flex-col gap-2" data-cy="dspCredentialsConfig">
-          <span class="text-sm font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig' | translate }} <span class="text-danger">*</span></span>
-          <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm" [startClosed]="true" />
+          <span class="text-sm font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig' | translate }} <span
+              class="text-danger">*</span></span>
+          <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm"
+            [startClosed]="true" />
         </div>
 
         <app-dynamic-form class="mt-5 block" [fields]="dspPolicyFields" [formGroup]="dspConfigForm" [columns]="3" />
@@ -300,13 +310,14 @@
 
     <!-- Metadata and configuration options -->
     <ng-template stepperStep="{{ 'SPEC_STEPS._metadata' | translate }}" stepId="metadata">
-      <app-characteristics-step role="metadata" [items]="characteristicItems" [otherNames]="otherCharacteristicNames" [kindMode]="kindMode"
-        (itemsChange)="onCharacteristicsChange($event)" />
+      <app-characteristics-step role="metadata" [items]="characteristicItems" [otherNames]="otherCharacteristicNames"
+        [kindMode]="kindMode" (itemsChange)="onCharacteristicsChange($event)" />
     </ng-template>
 
     <ng-template stepperStep="{{ 'SPEC_STEPS._configuration_options' | translate }}" stepId="characteristics">
-      <app-characteristics-step role="options" [items]="characteristicItems" [otherNames]="otherCharacteristicNames" [kindMode]="kindMode"
-        [dataspace]="DATA_SPACE_ENABLED && !showDspConfigStep && !kindMode" [dataspaceItems]="dataspaceItems" [dataspaceOtherNames]="dataspaceOtherNames"
+      <app-characteristics-step role="options" [items]="characteristicItems" [otherNames]="otherCharacteristicNames"
+        [kindMode]="kindMode" [dataspace]="DATA_SPACE_ENABLED && !showDspConfigStep && !kindMode"
+        [dataspaceItems]="dataspaceItems" [dataspaceOtherNames]="dataspaceOtherNames"
         (itemsChange)="onCharacteristicsChange($event)" (dataspaceChange)="onDataspaceCharacteristicsChange($event)" />
     </ng-template>
 
@@ -337,7 +348,7 @@
 
     @if(!templateName) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._relationships' | translate }}" stepId="relationships">
-      <div class="m-4 flex flex-col gap-5">
+      <div class="flex flex-col gap-5">
         <div>
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._relationships_step_title' |
             translate }}</h2>
@@ -349,11 +360,13 @@
           <app-alert>{{ 'CREATE_PROD_SPEC._no_relatioships' | translate }}</app-alert>
         </div>
         } @else {
-        <app-table-input class="block mb-4" [columns]="relationshipColumns" [items]="prodRelationships" [selectable]="false" />
+        <app-table-input class="block mb-4" [columns]="relationshipColumns" [items]="prodRelationships"
+          [selectable]="false" />
         }
         @if(!showCreateRel){
         <div class="flex w-full justify-items-center justify-center">
-          <app-button data-cy="productSpecAddRelationship" type="button" (click)="showCreateRel=!showCreateRel" suffixIcon="arrow-right">
+          <app-button data-cy="productSpecAddRelationship" type="button" (click)="showCreateRel=!showCreateRel"
+            suffixIcon="arrow-right">
             {{ 'CREATE_PROD_SPEC._add_relationship' | translate }}
           </app-button>
         </div>
@@ -365,7 +378,8 @@
         @if (!loadingprodSpecRel_more) {
         @if (prodSpecRelPageCheck) {
         <div class="flex pt-6 pb-2 justify-center align-middle">
-          <app-button (click)="nextProdSpecsRel()" variant="secondary" suffixIcon="arrow-down" size="sm" class="shadow-lg">
+          <app-button (click)="nextProdSpecsRel()" variant="secondary" suffixIcon="arrow-down" size="sm"
+            class="shadow-lg">
             {{ 'CREATE_PROD_SPEC._load_more' | translate }}
           </app-button>
         </div>
@@ -418,8 +432,10 @@
         @if(faqs.length === 0){
         <div class="rounded-2xl border border-dashed border-line-input">
           <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
-            <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 p-4 bg-secondary-50 dark:bg-secondary-300">
-              <svg class="w-10 h-10 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <div
+              class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 p-4 bg-secondary-50 dark:bg-secondary-300">
+              <svg class="w-10 h-10 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24" fill="currentColor">
                 <path fill-rule="evenodd" clip-rule="evenodd"
                   d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375z" />
                 <path fill-rule="evenodd" clip-rule="evenodd"
@@ -438,9 +454,8 @@
         } @else {
         <div class="flex flex-col gap-3">
           @for(faq of faqs; track faq; let idx = $index){
-          <div class="border border-line rounded-xl bg-surface-input"
-            [class.opacity-50]="draggingFaqIdx === idx" (dragover)="onFaqDragOver($event)"
-            (drop)="onFaqDrop($event, idx)">
+          <div class="border border-line rounded-xl bg-surface-input" [class.opacity-50]="draggingFaqIdx === idx"
+            (dragover)="onFaqDragOver($event)" (drop)="onFaqDrop($event, idx)">
             <div class="flex items-center gap-3 px-4 py-3" draggable="true" (dragstart)="onFaqDragStart($event, idx)"
               (dragend)="onFaqDragEnd()">
               <span class="text-content-muted cursor-move select-none"
@@ -457,16 +472,14 @@
               <span class="flex-1 text-sm text-content truncate" [class.text-content-muted]="!faq.question">
                 {{ faq.question || ('CREATE_PROD_SPEC._untitled_question' | translate) }}
               </span>
-              <button type="button" (click)="toggleFaq(idx)"
-                class="p-1 text-content-muted hover:text-content">
+              <button type="button" (click)="toggleFaq(idx)" class="p-1 text-content-muted hover:text-content">
                 <svg class="w-4 h-4 transition-transform" [class.rotate-180]="!faq.expanded"
                   xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                   stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
                 </svg>
               </button>
-              <button type="button" (click)="removeFaq(idx)"
-                class="p-1 text-content-muted hover:text-danger">
+              <button type="button" (click)="removeFaq(idx)" class="p-1 text-content-muted hover:text-danger">
                 <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                   stroke-width="1.8" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -483,16 +496,17 @@
                 <label [for]="'faqQuestion' + idx" class="font-bold text-sm text-content flex items-center gap-2 pb-2">
                   {{ 'CREATE_PROD_SPEC._question' | translate }}
                 </label>
-                <input [id]="'faqQuestion' + idx" type="text" [(ngModel)]="faq.question" [ngModelOptions]="{standalone: true}"
-                  maxLength="200" placeholder="{{ 'CREATE_PROD_SPEC._enter_question' | translate }}"
+                <input [id]="'faqQuestion' + idx" type="text" [(ngModel)]="faq.question"
+                  [ngModelOptions]="{standalone: true}" maxLength="200"
+                  placeholder="{{ 'CREATE_PROD_SPEC._enter_question' | translate }}"
                   class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
               </div>
               <div>
                 <label [for]="'faqAnswer' + idx" class="font-bold text-sm text-content flex items-center gap-2 pb-2">
                   {{ 'CREATE_PROD_SPEC._answer' | translate }}
                 </label>
-                <textarea [id]="'faqAnswer' + idx" [(ngModel)]="faq.answer" [ngModelOptions]="{standalone: true}" rows="5"
-                  maxLength="2000" placeholder="{{ 'CREATE_PROD_SPEC._write_answer' | translate }}"
+                <textarea [id]="'faqAnswer' + idx" [(ngModel)]="faq.answer" [ngModelOptions]="{standalone: true}"
+                  rows="5" maxLength="2000" placeholder="{{ 'CREATE_PROD_SPEC._write_answer' | translate }}"
                   class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 resize-y"></textarea>
               </div>
             </div>
@@ -514,8 +528,8 @@
         </div>
 
         <div class="max-w-[420px]">
-          <app-button type="button" (click)="downloadSelfAttestationTemplate()" data-cy="downloadSelfAttestationTemplate"
-            variant="secondary" prefixIcon="file-lines" suffixIcon="download">
+          <app-button type="button" (click)="downloadSelfAttestationTemplate()"
+            data-cy="downloadSelfAttestationTemplate" variant="secondary" prefixIcon="file-lines" suffixIcon="download">
             {{ 'CREATE_PROD_SPEC._self_attestation_title' | translate }}
           </app-button>
         </div>
@@ -556,85 +570,84 @@
 
 <app-confirm-modal [visible]="showPublishDraftModal" [title]="'PUBLISH_DRAFT_MODAL._title'"
   message="PUBLISH_DRAFT_MODAL._message" cancelLabel="PUBLISH_DRAFT_MODAL._save_draft"
-  confirmLabel="PUBLISH_DRAFT_MODAL._publish" confirmVariant="primary"
-  (resolved)="$event ? publish() : saveDraft()" (closed)="showPublishDraftModal = false" />
+  confirmLabel="PUBLISH_DRAFT_MODAL._publish" confirmVariant="primary" (resolved)="$event ? publish() : saveDraft()"
+  (closed)="showPublishDraftModal = false" />
 
 <app-unsaved-changes-modal [canSaveDraft]="canSaveDraft" [blockUnload]="leaveNeedsConfirmation" />
 
 @if(itemModal.type){
 <app-modal [visible]="true" width="max-w-[680px] max-h-[90vh]" (closed)="closeItemModal()">
-    <div appCardHeader class="flex justify-between items-start">
-      <h2 class="text-2xl font-bold text-content">
-        @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._modal_title_feature' | translate }} }
-        @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._modal_title_benefit' | translate }} }
-        @else { {{ 'CREATE_PROD_SPEC._modal_title_usecase' | translate }} }
-      </h2>
-      <app-button type="button" (click)="closeItemModal()" variant="ghost" size="sm" prefixIcon="xmark" />
-    </div>
-    <p class="text-sm text-content-muted mb-6">
-      @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._modal_desc_feature' | translate }} }
-      @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._modal_desc_benefit' | translate }} }
-      @else { {{ 'CREATE_PROD_SPEC._modal_desc_usecase' | translate }} }
-    </p>
+  <div appCardHeader class="flex justify-between items-start">
+    <h2 class="text-2xl font-bold text-content">
+      @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._modal_title_feature' | translate }} }
+      @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._modal_title_benefit' | translate }} }
+      @else { {{ 'CREATE_PROD_SPEC._modal_title_usecase' | translate }} }
+    </h2>
+    <app-button type="button" (click)="closeItemModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+  </div>
+  <p class="text-sm text-content-muted mb-6">
+    @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._modal_desc_feature' | translate }} }
+    @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._modal_desc_benefit' | translate }} }
+    @else { {{ 'CREATE_PROD_SPEC._modal_desc_usecase' | translate }} }
+  </p>
 
-    <div class="mb-4">
-        <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._item_name' |
-          translate }}</label>
-        <input type="text" [(ngModel)]="itemModal.name" [ngModelOptions]="{standalone: true}" maxLength="100"
-          placeholder="{{ (itemModal.type === 'feature' ? 'CREATE_PROD_SPEC._feature_name_placeholder' : itemModal.type === 'benefit' ? 'CREATE_PROD_SPEC._benefit_name_placeholder' : 'CREATE_PROD_SPEC._usecase_name_placeholder') | translate }}"
-          class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
-      </div>
+  <div class="mb-4">
+    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._item_name' |
+      translate }}</label>
+    <input type="text" [(ngModel)]="itemModal.name" [ngModelOptions]="{standalone: true}" maxLength="100"
+      placeholder="{{ (itemModal.type === 'feature' ? 'CREATE_PROD_SPEC._feature_name_placeholder' : itemModal.type === 'benefit' ? 'CREATE_PROD_SPEC._benefit_name_placeholder' : 'CREATE_PROD_SPEC._usecase_name_placeholder') | translate }}"
+      class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
+  </div>
 
-      <div class="mb-4">
-        <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._description'
-          | translate }}</label>
-        <textarea [(ngModel)]="itemModal.description" [ngModelOptions]="{standalone: true}" rows="3"
-          [maxLength]="itemDescriptionLimit(itemModal.type)"
-          placeholder="{{ (itemModal.type === 'feature' ? 'CREATE_PROD_SPEC._feature_desc_placeholder' : itemModal.type === 'benefit' ? 'CREATE_PROD_SPEC._benefit_desc_placeholder' : 'CREATE_PROD_SPEC._usecase_desc_placeholder') | translate }}"
-          class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 resize-none"></textarea>
-        <p class="text-xs text-content-muted mt-1">{{ itemModal.description.length || 0 }}/{{
-          itemDescriptionLimit(itemModal.type) }}</p>
-      </div>
+  <div class="mb-4">
+    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._description'
+      | translate }}</label>
+    <textarea [(ngModel)]="itemModal.description" [ngModelOptions]="{standalone: true}" rows="3"
+      [maxLength]="itemDescriptionLimit(itemModal.type)"
+      placeholder="{{ (itemModal.type === 'feature' ? 'CREATE_PROD_SPEC._feature_desc_placeholder' : itemModal.type === 'benefit' ? 'CREATE_PROD_SPEC._benefit_desc_placeholder' : 'CREATE_PROD_SPEC._usecase_desc_placeholder') | translate }}"
+      class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 resize-none"></textarea>
+    <p class="text-xs text-content-muted mt-1">{{ itemModal.description.length || 0 }}/{{
+      itemDescriptionLimit(itemModal.type) }}</p>
+  </div>
 
-      @if(itemModal.type === 'feature'){
-      <div class="mb-6">
-        <label class="block text-sm font-semibold text-content mb-1">{{ 'CREATE_PROD_SPEC._icon' |
-          translate }}</label>
-        <p class="text-sm text-content-muted mb-3">{{ 'CREATE_PROD_SPEC._icon_hint' | translate }}</p>
-        <div class="rounded-2xl p-5 flex flex-col gap-5 bg-surface-muted border border-line">
-          @for(cat of iconCategories; track cat.labelKey){
-          <div>
-            <p class="text-sm font-semibold text-content mb-2">{{ cat.labelKey | translate }}</p>
-            <div class="flex flex-wrap gap-2">
-              @for(opt of cat.icons; track opt.name){
-              <button type="button" (click)="selectModalIcon(opt.name)" [title]="opt.name"
-                [ngClass]="itemModal.icon === opt.name ? 'border-primary-100 bg-secondary-50' : 'border-line bg-surface-input hover:border-line-input'"
-                class="flex items-center justify-center w-10 h-10 rounded-lg border text-content">
-                <fa-icon [icon]="opt.icon"></fa-icon>
-              </button>
-              }
-            </div>
-          </div>
+  @if(itemModal.type === 'feature'){
+  <div class="mb-6">
+    <label class="block text-sm font-semibold text-content mb-1">{{ 'CREATE_PROD_SPEC._icon' |
+      translate }}</label>
+    <p class="text-sm text-content-muted mb-3">{{ 'CREATE_PROD_SPEC._icon_hint' | translate }}</p>
+    <div class="rounded-2xl p-5 flex flex-col gap-5 bg-surface-muted border border-line">
+      @for(cat of iconCategories; track cat.labelKey){
+      <div>
+        <p class="text-sm font-semibold text-content mb-2">{{ cat.labelKey | translate }}</p>
+        <div class="flex flex-wrap gap-2">
+          @for(opt of cat.icons; track opt.name){
+          <button type="button" (click)="selectModalIcon(opt.name)" [title]="opt.name"
+            [ngClass]="itemModal.icon === opt.name ? 'border-primary-100 bg-secondary-50' : 'border-line bg-surface-input hover:border-line-input'"
+            class="flex items-center justify-center w-10 h-10 rounded-lg border text-content">
+            <fa-icon [icon]="opt.icon"></fa-icon>
+          </button>
           }
         </div>
       </div>
       }
-
-    <div appCardFooter class="flex justify-end gap-3">
-      <app-button type="button" (click)="closeItemModal()" variant="link">
-        {{ 'CREATE_PROD_SPEC._cancel' | translate }}
-      </app-button>
-      <app-button type="button" (click)="saveItemModal()" [disabled]="!itemModal.name.trim()">
-        @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._save_feature' | translate }} }
-        @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._save_benefit' | translate }} }
-        @else { {{ 'CREATE_PROD_SPEC._save_usecase' | translate }} }
-      </app-button>
     </div>
-  </app-modal>
+  </div>
+  }
+
+  <div appCardFooter class="flex justify-end gap-3">
+    <app-button type="button" (click)="closeItemModal()" variant="link">
+      {{ 'CREATE_PROD_SPEC._cancel' | translate }}
+    </app-button>
+    <app-button type="button" (click)="saveItemModal()" [disabled]="!itemModal.name.trim()">
+      @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._save_feature' | translate }} }
+      @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._save_benefit' | translate }} }
+      @else { {{ 'CREATE_PROD_SPEC._save_usecase' | translate }} }
+    </app-button>
+  </div>
+</app-modal>
 }
 
-<app-modal data-cy="dspEndpointModal" [visible]="showEndpointModal" width="max-w-2xl"
-  (closed)="closeEndpointModal()">
+<app-modal data-cy="dspEndpointModal" [visible]="showEndpointModal" width="max-w-2xl" (closed)="closeEndpointModal()">
   <div appCardHeader class="flex items-center justify-between">
     <h3 class="text-xl font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_add_endpoint' | translate }}</h3>
     <app-button type="button" (click)="closeEndpointModal()" variant="ghost" size="sm" prefixIcon="xmark" />
@@ -656,26 +669,26 @@
 
 @if(faqDeleteIdx !== null){
 <app-modal [visible]="true" width="max-w-[480px]" (closed)="cancelDeleteFaq()">
-    <div class="flex justify-end">
-      <app-button type="button" (click)="cancelDeleteFaq()" variant="ghost" size="sm" prefixIcon="xmark" />
+  <div class="flex justify-end">
+    <app-button type="button" (click)="cancelDeleteFaq()" variant="ghost" size="sm" prefixIcon="xmark" />
+  </div>
+  <div class="flex flex-col items-center text-center pb-2">
+    <div class="w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-secondary-50">
+      <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
+        <path
+          d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 5a1.25 1.25 0 11-1.25 1.25A1.25 1.25 0 0112 7zm1.5 11h-3a.75.75 0 010-1.5h.75v-4h-.75a.75.75 0 010-1.5h1.5a.75.75 0 01.75.75V16.5h.75a.75.75 0 010 1.5z" />
+      </svg>
     </div>
-    <div class="flex flex-col items-center text-center pb-2">
-      <div class="w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-secondary-50">
-        <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
-          <path
-            d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 5a1.25 1.25 0 11-1.25 1.25A1.25 1.25 0 0112 7zm1.5 11h-3a.75.75 0 010-1.5h.75v-4h-.75a.75.75 0 010-1.5h1.5a.75.75 0 01.75.75V16.5h.75a.75.75 0 010 1.5z" />
-        </svg>
-      </div>
-      <h2 class="text-xl font-bold text-content mb-2">{{ 'CREATE_PROD_SPEC._delete_question_title' |
-        translate }}</h2>
-      <p class="text-sm text-content-muted mb-6">{{ 'CREATE_PROD_SPEC._delete_question_desc' | translate
-        }}</p>
-      <div class="grid grid-cols-2 gap-3 w-full">
-        <app-button type="button" (click)="cancelDeleteFaq()" variant="secondary" class="h-11">{{
-          'CREATE_PROD_SPEC._close' | translate }}</app-button>
-        <app-button type="button" (click)="confirmDeleteFaq()" class="h-11">{{
-          'CREATE_PROD_SPEC._confirm' | translate }}</app-button>
-      </div>
+    <h2 class="text-xl font-bold text-content mb-2">{{ 'CREATE_PROD_SPEC._delete_question_title' |
+      translate }}</h2>
+    <p class="text-sm text-content-muted mb-6">{{ 'CREATE_PROD_SPEC._delete_question_desc' | translate
+      }}</p>
+    <div class="grid grid-cols-2 gap-3 w-full">
+      <app-button type="button" (click)="cancelDeleteFaq()" variant="secondary" class="h-11">{{
+        'CREATE_PROD_SPEC._close' | translate }}</app-button>
+      <app-button type="button" (click)="confirmDeleteFaq()" class="h-11">{{
+        'CREATE_PROD_SPEC._confirm' | translate }}</app-button>
     </div>
-  </app-modal>
+  </div>
+</app-modal>
 }
