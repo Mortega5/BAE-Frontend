@@ -3506,6 +3506,7 @@
     "_name": "Nombre",
     "_name_placeholder": "Solo lectura",
     "_description": "Descripción",
+    "_no_description": "Esta política no tiene descripción.",
     "_policy": "Política",
     "_policy_hint": "Una política ODRL en JSON. Lo que cada uso exige de ella se comprueba donde se usa.",
     "_applies_to": "Aplica a",

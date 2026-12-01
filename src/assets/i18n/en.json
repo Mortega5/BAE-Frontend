@@ -3505,6 +3505,7 @@
     "_name": "Name",
     "_name_placeholder": "Read only",
     "_description": "Description",
+    "_no_description": "This policy has no description.",
     "_policy": "Policy",
     "_policy_hint": "An ODRL policy as JSON. What each use needs of it is checked where it is used.",
     "_applies_to": "Applies to",

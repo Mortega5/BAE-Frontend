@@ -22,7 +22,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
           @if (policy.description) {
           <p class="line-clamp-4 whitespace-pre-line break-words text-sm text-content-secondary" [attr.title]="policy.description">{{ policy.description }}</p>
           } @else {
-          <p class="text-sm italic text-content-muted">{{ 'PROD_SPEC_DETAIL._no_description' | translate }}</p>
+          <p class="text-sm italic text-content-muted">{{ 'POLICY_TEMPLATES._no_description' | translate }}</p>
           }
         </section>
 
