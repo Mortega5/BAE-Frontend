@@ -1,7 +1,7 @@
 import { TemplateBase, TemplateFormBase } from './template.model';
 
 /** The places where the portal asks for an ODRL policy: what a predefined policy can be meant for. */
-export const POLICY_USES = ['api', 'dataset', 'dsp-access', 'dsp-contract'] as const;
+export const POLICY_USES = ['api', 'dataset', 'authorization', 'dsp-access', 'dsp-contract'] as const;
 export type PolicyUse = (typeof POLICY_USES)[number];
 
 /**

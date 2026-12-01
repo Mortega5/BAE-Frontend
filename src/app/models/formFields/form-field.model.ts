@@ -98,8 +98,6 @@ export interface SelectableFormField extends BaseFormField {
   /** Only honored when `searchable`: false hides the typing/search, leaving a plain dropdown (still with option subtitles). */
   showSearch?: boolean;
   placeholder?: string;
-  /** Only honored by the multiple select: a text that says what an empty selection means (e.g. "All uses"), shown only while nothing is selected. */
-  emptyLabel?: string;
   /** Only honored when `searchable` — shows a "Create '<query>'" option when nothing matches. */
   allowCreate?: boolean;
   /** Resolves to the option to select on success; rejecting re-shows the create prompt. */

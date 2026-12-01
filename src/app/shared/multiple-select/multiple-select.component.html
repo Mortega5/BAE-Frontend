@@ -22,9 +22,6 @@
       </svg>
       <span>{{ placeholder | translate }}</span>
     </span>
-    @if (emptyLabel && selectedLabels.length === 0) {
-    <span class="text-sm text-content-secondary pl-1" data-cy="multipleSelectEmptyLabel">{{ emptyLabel | translate }}</span>
-    }
   </div>
 
   @if (isOpen) {

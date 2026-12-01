@@ -868,10 +868,10 @@ describe('CreateProductSpecComponent', () => {
         expect(credentials.valid).toBeTrue();
       });
 
-      it('keeps the credentials out of the fields of the form and offers the predefined policies, all of them, for its policy', () => {
+      it('keeps the credentials out of the fields of the form and offers the predefined policies for the authorization of a product for its policy', () => {
         expect(component.dspFormFields.map(f => f.name)).not.toContain('credentialsConfig');
         expect(component.dspFormFields.map(f => f.name)).not.toContain('policyConfig');
-        expect(component.dspPolicyFields.map(f => [f.name, (f as any).predefined])).toEqual([['policyConfig', true]]);
+        expect(component.dspPolicyFields.map(f => [f.name, (f as any).predefined])).toEqual([['policyConfig', 'authorization']]);
       });
 
       it('puts the credentials and the policy of the configuration in the characteristics of the product', () => {

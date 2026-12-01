@@ -15,12 +15,12 @@ describe('CharacteristicValueSpecFormComponent', () => {
     return component;
   };
 
-  it('writes an authorization policy with the policy field, which offers the predefined policies, all of them', () => {
+  it('writes an authorization policy with the policy field, which offers the predefined policies for the authorization of a product', () => {
     const [field] = make('authorizationPolicy').fields as any[];
 
     expect(field.type).toBe('odrlPolicy');
     expect(field.name).toBe('value');
-    expect(field.predefined).toBeTrue();
+    expect(field.predefined).toBe('authorization');
   });
 
   describe('the saved credential configurations', () => {

@@ -38,9 +38,10 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
   readonly fields: FormField[] = [
     ...templateFormFields(this.textKey, this.dataCyPrefix),
     {
-      type: 'select', name: 'appliesTo', label: 'POLICY_TEMPLATES._applies_to', hint: 'POLICY_TEMPLATES._applies_to_hint', multiple: true, defaultValue: [],
-      emptyLabel: 'POLICY_TEMPLATES._applies_to_all', dataCy: 'policyTemplateAppliesTo',
-      options: POLICY_USES.map((use) => ({ value: use, label: `POLICY_TEMPLATES._use_${use}` })),
+      type: 'select', name: 'appliesTo', label: 'POLICY_TEMPLATES._applies_to', hint: 'POLICY_TEMPLATES._applies_to_hint', multiple: true, searchable: true, showSearch: false,
+      defaultValue: [], placeholder: 'POLICY_TEMPLATES._applies_to_all', dataCy: 'policyTemplateAppliesTo',
+      // Each use says what it is for: the names of the data space ones do not
+      options: POLICY_USES.map((use) => ({ value: use, label: `POLICY_TEMPLATES._use_${use}`, subtitle: `POLICY_TEMPLATES._use_${use}_desc` })),
     },
     {
       type: 'odrlPolicy', name: 'policy', label: 'POLICY_TEMPLATES._policy', hint: 'POLICY_TEMPLATES._policy_hint', required: true, rows: 10,

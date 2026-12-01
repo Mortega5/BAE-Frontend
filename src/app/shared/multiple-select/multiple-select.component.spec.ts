@@ -26,23 +26,4 @@ describe('MultipleSelectComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('shows what an empty selection means only while nothing is selected', () => {
-    component.emptyLabel = 'All uses';
-    component.options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
-    const label = () => fixture.nativeElement.querySelector('[data-cy="multipleSelectEmptyLabel"]');
-
-    fixture.detectChanges();
-    expect(label()).not.toBeNull();
-
-    component.writeValue(['a']);
-    fixture.detectChanges();
-    expect(label()).toBeNull();
-  });
-
-  it('has no such text unless one is given', () => {
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('[data-cy="multipleSelectEmptyLabel"]')).toBeNull();
-  });
 });

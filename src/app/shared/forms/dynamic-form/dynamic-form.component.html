@@ -115,7 +115,6 @@
     } @else if (asSelectable(field).multiple) {
     <multiple-select [id]="field.name" [formControlName]="field.name" [options]="asSelectable(field).options"
       [readonly]="field.readonly ?? false" [dataCy]="field.dataCy ?? field.name"
-      [emptyLabel]="asSelectable(field).emptyLabel ?? ''"
       [placeholder]="asSelectable(field).placeholder || 'FORMS.MULTIPLE_SELECT._add_items'"></multiple-select>
     } @else {
     <select [id]="field.name" [formControlName]="field.name" [class.pointer-events-none]="field.readonly"

@@ -69,6 +69,31 @@ describe('SearchSelectComponent', () => {
     expect(host.nativeElement.querySelector('[data-cy="footerButton"]')).not.toBeNull();
   });
 
+  it('should show the placeholder of a multiple select only while nothing is selected', () => {
+    component.multiple = true;
+    component.placeholder = 'All of them';
+    const input = () => fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
+
+    fixture.detectChanges();
+    expect(input().placeholder).toBe('All of them');
+
+    component.writeValue(['a']);
+    fixture.detectChanges();
+    expect(input().placeholder).toBe('');
+
+    component.writeValue([]);
+    fixture.detectChanges();
+    expect(input().placeholder).toBe('All of them');
+  });
+
+  it('should keep the placeholder of a single select whatever is selected', () => {
+    component.placeholder = 'Pick one';
+    component.writeValue('a');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement).placeholder).toBe('Pick one');
+  });
+
   it('should return every option when the query is empty', () => {
     component.query = '';
     expect(component.filteredOptions).toEqual(options);
