@@ -84,6 +84,15 @@ describe('EdcContractDefinitionComponent', () => {
 
   // --- getters ---
 
+  it('policyFormFields should offer the predefined policies of each policy: access for the access, contract for the contract', () => {
+    const fields = component.policyFormFields as any[];
+
+    expect(fields.map(f => [f.name, f.predefined])).toEqual([
+      ['accessPolicy', 'dsp-access'],
+      ['contractPolicy', 'dsp-contract'],
+    ]);
+  });
+
   it('formGroup getter should return the form as FormGroup', () => {
     fixture.detectChanges();
     expect(component.formGroup).toBe(component.form as FormGroup);
