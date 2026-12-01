@@ -23,7 +23,7 @@ export const DEPLOYMENT_DEFINITION_OVERLAY: SchemaUiOverlay = {
       opennebula: 'PACKAGE_DEPLOYMENT._type_opennebula',
     },
   },
-  '/version': { label: 'PACKAGE_DEPLOYMENT._schema_version', order: 1, colSpan: 2, defaultValue: '1.0' },
+  '/version': { label: 'PACKAGE_DEPLOYMENT._schema_version', order: 1, colSpan: 2, defaultValue: '1.0', placeholder: 'PACKAGE_DEPLOYMENT._ph_schema_version' },
   '/properties': [
     // The provider's two value channels sit at opposite ends of the merge, so a key belongs to one.
     { when: HELM, heading: 'PACKAGE_DEPLOYMENT._helm_properties', hint: '', groupValidators: [disjointValueChannelsValidator] },
@@ -32,16 +32,16 @@ export const DEPLOYMENT_DEFINITION_OVERLAY: SchemaUiOverlay = {
   ],
 
   // Helm
-  '/properties/repository': { when: HELM, label: 'PACKAGE_DEPLOYMENT._repository_url', colSpan: 4 },
-  '/properties/chart': { when: HELM, label: 'PACKAGE_DEPLOYMENT._chart_name', colSpan: 2 },
-  '/properties/version': { when: HELM, label: 'PACKAGE_DEPLOYMENT._chart_version', colSpan: 2 },
+  '/properties/repository': { when: HELM, label: 'PACKAGE_DEPLOYMENT._repository_url', placeholder: 'PACKAGE_DEPLOYMENT._ph_repository_url', colSpan: 4 },
+  '/properties/chart': { when: HELM, label: 'PACKAGE_DEPLOYMENT._chart_name', placeholder: 'PACKAGE_DEPLOYMENT._ph_chart_name', colSpan: 2 },
+  '/properties/version': { when: HELM, label: 'PACKAGE_DEPLOYMENT._chart_version', placeholder: 'PACKAGE_DEPLOYMENT._ph_chart_version', colSpan: 2 },
   '/properties/values': {
-    when: HELM, placeholder: 'replicaCount: 1',
+    when: HELM, type: 'code', language: 'yaml', placeholder: 'replicaCount: 1',
     label: 'PACKAGE_DEPLOYMENT._default_helm_values', hint: 'PACKAGE_DEPLOYMENT._default_helm_values_hint',
   },
   '/properties/enforcedValues': [
     {
-      when: HELM, placeholder: 'image:\n  tag: 1.16.0',
+      when: HELM, type: 'code', language: 'yaml', placeholder: 'image:\n  tag: 1.16.0',
       label: 'PACKAGE_DEPLOYMENT._enforced_helm_values', hint: 'PACKAGE_DEPLOYMENT._enforced_helm_values_hint',
     },
     {
@@ -51,10 +51,10 @@ export const DEPLOYMENT_DEFINITION_OVERLAY: SchemaUiOverlay = {
   ],
 
   // Docker
-  '/properties/image': { when: DOCKER, label: 'PACKAGE_DEPLOYMENT._docker_image', colSpan: 3 },
-  '/properties/tag': { when: DOCKER, label: 'PACKAGE_DEPLOYMENT._image_tag', colSpan: 1 },
-  '/properties/composeFile': { when: DOCKER, label: 'PACKAGE_DEPLOYMENT._compose_file' },
-  '/properties/envFile': { when: DOCKER, label: 'PACKAGE_DEPLOYMENT._env_file' },
+  '/properties/image': { when: DOCKER, label: 'PACKAGE_DEPLOYMENT._docker_image', placeholder: 'PACKAGE_DEPLOYMENT._ph_docker_image', colSpan: 3 },
+  '/properties/tag': { when: DOCKER, label: 'PACKAGE_DEPLOYMENT._image_tag', placeholder: 'PACKAGE_DEPLOYMENT._ph_image_tag', colSpan: 1 },
+  '/properties/composeFile': { when: DOCKER, type: 'code', language: 'yaml', label: 'PACKAGE_DEPLOYMENT._compose_file', placeholder: 'PACKAGE_DEPLOYMENT._ph_compose_file' },
+  '/properties/envFile': { when: DOCKER, type: 'textarea', label: 'PACKAGE_DEPLOYMENT._env_file', placeholder: 'PACKAGE_DEPLOYMENT._ph_env_file' },
 
   // OpenNebula: labels and descriptions come from the schema; only order and layout are set here.
   '/properties/backend': { when: OPENNEBULA, order: 0, colSpan: 2 },
