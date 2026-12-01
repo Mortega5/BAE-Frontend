@@ -1,6 +1,6 @@
 import { Component, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -9,8 +9,10 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
-import { LifecycleActionsComponent } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
+import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { CredentialConfigActionsComponent } from './config-dock/credential-config-actions.component';
+import { CredentialConfigDockComponent } from './config-dock/credential-config-dock.component';
 
 /**
  * The templates of credential configuration of the organisation. A template is a configuration kept to be used again:
@@ -23,7 +25,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 @Component({
   selector: 'seller-credential-configs',
   standalone: true,
-  imports: [TranslateModule, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, LifecycleActionsComponent],
+  imports: [TranslateModule, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, CredentialConfigActionsComponent, CredentialConfigDockComponent],
   templateUrl: './seller-credential-configs.component.html',
 })
 export class SellerCredentialConfigsComponent {
@@ -31,6 +33,8 @@ export class SellerCredentialConfigsComponent {
   @ViewChild(FilteredPaginatedTableComponent) private table?: FilteredPaginatedTableComponent<CredentialConfigTemplate>;
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
+  /** The configuration open in the bottom dock. */
+  readonly dock = new DockSelectionState();
 
   readonly columns: TableColumn<CredentialConfigTemplate>[] = [
     {
@@ -73,17 +77,9 @@ export class SellerCredentialConfigsComponent {
 
   constructor(
     private router: Router,
-    private translate: TranslateService,
     private service: CredentialConfigService,
     private notifications: NotificationService,
   ) {}
-
-  editPath = (id: string): string => SellerOfferingsPaths.credentialConfigs.edit(id);
-
-  /** The text of the delete confirmation of a template, with its name. */
-  deleteMessage(template: CredentialConfigTemplate): string {
-    return this.translate.instant('CREDENTIAL_CONFIGS._delete_confirm_message', { name: template.name });
-  }
 
   fetchTemplates = async (params: PageRequest): Promise<PageResult<CredentialConfigTemplate>> => {
     try {
@@ -98,15 +94,10 @@ export class SellerCredentialConfigsComponent {
     this.router.navigate([SellerOfferingsPaths.credentialConfigs.new()]);
   }
 
-  /** Deleting was confirmed in the menu of the row. */
-  async remove(template: CredentialConfigTemplate): Promise<void> {
-    try {
-      await this.service.remove(template.id);
-      this.notifications.showSuccess('CREDENTIAL_CONFIGS._delete_success');
-      this.table?.refresh();
-    } catch (error: any) {
-      this.notifications.showError('CREDENTIAL_CONFIGS._delete_error', { details: this.errorDetail(error) });
-    }
+  /** A configuration was deleted from the menu of its row or from the dock: it leaves the list, so close the dock and reload. */
+  onChanged(): void {
+    this.dock.close();
+    this.table?.refresh();
   }
 
   hasLongWord(text: string | undefined, threshold = 20): boolean {

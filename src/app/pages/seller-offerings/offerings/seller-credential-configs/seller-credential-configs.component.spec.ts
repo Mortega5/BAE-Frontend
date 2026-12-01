@@ -78,26 +78,25 @@ describe('SellerCredentialConfigsComponent', () => {
     expect(name.getRouterLink(operator)).toBe(SellerOfferingsPaths.credentialConfigs.edit('1'));
   });
 
-  it('removes a template (already confirmed in the menu of its row)', async () => {
-    await component.remove(operator);
-
-    expect(service.remove).toHaveBeenCalledWith('1');
-    expect(notifications.showSuccess).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._delete_success');
-  });
-
-  it('tells it when the template could not be removed', async () => {
-    service.remove.and.rejectWith({ status: 500 });
-
-    await component.remove(operator);
-
-    expect(notifications.showError).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._delete_error', { details: undefined });
-    expect(notifications.showSuccess).not.toHaveBeenCalled();
-  });
-
-  it('goes to the page that makes a template, and the menu opens the one that edits it', () => {
+  it('goes to the page that makes a template', () => {
     component.goToCreate();
 
     expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.credentialConfigs.new()]);
-    expect(component.editPath('1')).toBe(SellerOfferingsPaths.credentialConfigs.edit('1'));
+  });
+
+  it('opens the dock with the row that is pressed, and closes it when the same one is pressed again', () => {
+    component.dock.toggle(operator);
+    expect(component.dock.selected).toBe(operator);
+
+    component.dock.toggle(operator);
+    expect(component.dock.selected).toBeUndefined();
+  });
+
+  it('closes the dock when what is open was deleted, so that it does not show what is gone', () => {
+    component.dock.toggle(operator);
+
+    component.onChanged();
+
+    expect(component.dock.selected).toBeUndefined();
   });
 });

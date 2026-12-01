@@ -36,6 +36,8 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
   @Input() readonly: boolean = false;
   @Input() selectable: boolean = true;
   @Input() clickable: boolean = false;
+  /** `xs` is for a table inside something small (the dock of a list): every cell has less padding, and nothing else changes. */
+  @Input() size: 'md' | 'xs' = 'md';
   /** When provided, rows for which this returns false are disabled (no toggle, no row click). */
   @Input() isSelectable?: (item: any) => boolean;
   @Input() sort?: TableSort;
@@ -50,6 +52,16 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
   @ViewChild('container', { static: true }) private container!: ElementRef<HTMLElement>;
   /** The height `reserveBelow` leaves, measured from where the table starts. */
   private fittedPx: number | null = null;
+
+  get headerPaddingY(): string {
+    return this.size === 'xs' ? 'py-2' : 'py-3';
+  }
+  get cellPaddingY(): string {
+    return this.size === 'xs' ? 'py-2' : 'py-4';
+  }
+  get cellPaddingX(): string {
+    return this.size === 'xs' ? 'px-3' : 'px-6';
+  }
 
   /** The max height in effect: the one given, or the one that fits above what `reserveBelow` keeps free. */
   get effectiveMaxHeight(): string | null {

@@ -17,8 +17,8 @@
         </th>
         }
         @for (col of columns; track $index) {
-        <th scope="col" class="py-3"
-          [ngClass]="[isActionsTemplate(col) ? 'px-2' : 'px-6', col.width ?? '', col.hideOnMobile ? 'hidden sm:table-cell' : '', col.type === 'actions' ? 'text-center' : '']">
+        <th scope="col"
+          [ngClass]="[headerPaddingY, isActionsTemplate(col) ? 'px-2' : cellPaddingX, col.width ?? '', col.hideOnMobile ? 'hidden sm:table-cell' : '', col.type === 'actions' ? 'text-center' : '']">
           @if (isActionsTemplate(col)) {
           <span class="sr-only">{{ col.header | translate }}</span>
           } @else if (col.sortKey) {
@@ -58,8 +58,8 @@
         </td>
         }
         @for (col of columns; track $index) {
-        <td class="py-4"
-          [ngClass]="[isActionsTemplate(col) ? 'px-2' : 'px-6', col.type !== 'badge' && col.type !== 'status-badge' && col.type !== 'icon-button' && col.type !== 'actions' && col.type !== 'image' ? getCellClass(col, item) : '', col.hideOnMobile ? 'hidden sm:table-cell' : '']">
+        <td
+          [ngClass]="[cellPaddingY, isActionsTemplate(col) ? 'px-2' : cellPaddingX, col.type !== 'badge' && col.type !== 'status-badge' && col.type !== 'icon-button' && col.type !== 'actions' && col.type !== 'image' ? getCellClass(col, item) : '', col.hideOnMobile ? 'hidden sm:table-cell' : '']">
           @if (col.type === 'badge') {
           <bae-badge variant="plain" [truncate]="!!col.truncate" [label]="getCellValue(col, item) | translate"></bae-badge>
           } @else if (col.type === 'status-badge') {

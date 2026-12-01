@@ -60,3 +60,34 @@ describe('TableInputComponent template columns', () => {
     expect(fixture.componentInstance.clicked.length).toBe(2);
   });
 });
+
+describe('TableInputComponent size', () => {
+  const create = (size?: 'md' | 'xs') => {
+    TestBed.configureTestingModule({ imports: [TableInputComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    const fixture = TestBed.createComponent(TableInputComponent);
+    fixture.componentRef.setInput('columns', [{ header: 'Name', getValue: (item: any) => item.name }]);
+    fixture.componentRef.setInput('items', [{ name: 'first' }]);
+    fixture.componentRef.setInput('selectable', false);
+    if (size) fixture.componentRef.setInput('size', size);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  };
+
+  it('has the padding it always had unless it is asked to be xs', () => {
+    const element = create();
+
+    expect(element.querySelector('tbody td')!.classList).toContain('py-4');
+    expect(element.querySelector('tbody td')!.classList).toContain('px-6');
+    expect(element.querySelector('thead th')!.classList).toContain('py-3');
+  });
+
+  it('is compact with xs: less padding in the header and in the cells', () => {
+    const element = create('xs');
+
+    expect(element.querySelector('tbody td')!.classList).toContain('py-2');
+    expect(element.querySelector('tbody td')!.classList).toContain('px-3');
+    expect(element.querySelector('tbody td')!.classList).not.toContain('py-4');
+    expect(element.querySelector('thead th')!.classList).toContain('py-2');
+  });
+});
+

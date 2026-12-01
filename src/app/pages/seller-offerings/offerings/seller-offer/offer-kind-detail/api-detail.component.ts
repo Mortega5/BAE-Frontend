@@ -1,9 +1,11 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { ApiDefinition } from 'src/app/models/api-access.model';
+import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
+import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
+import { TableColumn } from 'src/app/models/table-column.model';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
@@ -12,7 +14,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 @Component({
   selector: 'app-api-detail',
   standalone: true,
-  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent],
+  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
   template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>
@@ -25,38 +27,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
           } @else { - }
         </div>
         @if (d.operations.length) {
-          <div class="overflow-hidden rounded-lg border border-line">
-            <table class="w-full text-left text-sm">
-              <thead>
-                <tr class="text-xs font-semibold uppercase tracking-wider text-content-muted">
-                  <th scope="col" class="px-3 py-2">{{ 'OFFER_KIND_DETAIL._operation' | translate }}</th>
-                  <th scope="col" class="px-3 py-2">{{ 'OFFER_KIND_DETAIL._url' | translate }}</th>
-                  <th scope="col" class="px-3 py-2">{{ 'OFFERINGS._detail_description' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (op of vis.visible('operations', d.operations, 8); track op.id) {
-                  <tr class="border-t border-line">
-                    <td class="whitespace-nowrap px-3 py-2 align-middle">
-                      <bae-badge variant="plain" [label]="'API_ACCESS._action_' + op.action | translate"></bae-badge>
-                    </td>
-                    <td class="px-3 py-2 align-middle">
-                      @if (op.action === 'custom') {
-                        <span class="italic text-content-muted">{{ 'OFFER_KIND_DETAIL._custom_policy' | translate }}</span>
-                      } @else {
-                        <span class="break-all font-mono text-xs text-content">{{ op.path }}</span>
-                      }
-                    </td>
-                    <td class="px-3 py-2 align-middle text-content-secondary">
-                      @if (op.description) {
-                        <span class="line-clamp-2 break-words" [attr.title]="op.description">{{ op.description }}</span>
-                      }
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <app-table-input size="xs" [columns]="operationColumns" [items]="vis.visible('operations', d.operations, 8)" [selectable]="false"></app-table-input>
           <div class="mt-2">
             <app-show-more [hidden]="vis.hidden('operations', d.operations, 8)" [expanded]="vis.isOpen('operations')" (toggled)="vis.toggle('operations')"></app-show-more>
           </div>
@@ -86,6 +57,17 @@ export class ApiDetailComponent implements OnChanges {
   constructor(private apis: ApiService) { }
 
   readonly vis = new ExpandableList();
+
+  /** The operations, as the other tables show them: what it grants, where, and what it is for. */
+  readonly operationColumns: TableColumn<ApiOperation>[] = [
+    { header: 'OFFER_KIND_DETAIL._operation', type: 'badge', width: 'w-32', getValue: operation => 'API_ACCESS._action_' + operation.action },
+    {
+      header: 'OFFER_KIND_DETAIL._url', width: 'w-1/3',
+      getValue: operation => (operation.action === ('custom' as string) ? 'OFFER_KIND_DETAIL._custom_policy' : operation.path),
+      cellClass: operation => (operation.action === ('custom' as string) ? 'italic text-content-muted' : 'break-all font-mono text-xs'),
+    },
+    { header: 'OFFERINGS._detail_description', getValue: operation => operation.description ?? '', cellClass: 'truncate' },
+  ];
 
   ngOnChanges(): void {
     this.vis.reset();
