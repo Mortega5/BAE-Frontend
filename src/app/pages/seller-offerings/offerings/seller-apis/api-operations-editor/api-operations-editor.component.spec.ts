@@ -1,3 +1,4 @@
+import { Validators } from '@angular/forms';
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
@@ -47,6 +48,26 @@ describe('ApiOperationsEditorComponent', () => {
     expect(JSON.parse(control(0, 'policy').value)['odrl:permission']['odrl:action']).toEqual({ '@id': 'odrl:read' });
     expect(emitted[emitted.length - 1][0]).toEqual(jasmine.objectContaining({ id: 'list', action: 'custom', path: '' }));
     expect(emitted[emitted.length - 1][0].policy).toContain('odrl:permission');
+  });
+
+  it('marks the policy as required when the access is custom, and it is off (so not asked for) when guided', () => {
+    expect(component.rows[0].customFields.find(f => f.name === 'policy')!.required).toBeTrue();
+    expect(component.rows[0].guidedFields.some(f => f.name === 'policy')).toBeFalse();
+    expect(control(0, 'policy').disabled).toBeTrue();
+
+    control(0, 'action').setValue('custom');
+
+    expect(control(0, 'policy').enabled).toBeTrue();
+    expect(control(0, 'policy').hasValidator(Validators.required)).toBeTrue();
+  });
+
+  it('puts the template back when a custom policy is emptied, so that it is never left blank', () => {
+    control(0, 'action').setValue('custom');
+
+    control(0, 'policy').setValue('');
+
+    expect(control(0, 'policy').value).toContain('odrl:permission');
+    expect(component.rows[0].group.valid).toBeTrue();
   });
 
   it('is valid with a custom policy and no path, and invalid when the policy is not one', () => {

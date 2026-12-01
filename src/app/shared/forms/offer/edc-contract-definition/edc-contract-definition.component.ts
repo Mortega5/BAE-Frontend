@@ -94,8 +94,8 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
 
   get policyFormFields(): FormField[] {
     return [
-      { type: 'odrlPolicy', name: 'accessPolicy', label: 'CREATE_OFFER._dsp_access_policy', required: this.dspCompatible },
-      { type: 'odrlPolicy', name: 'contractPolicy', label: 'CREATE_OFFER._dsp_contract_policy', required: this.dspCompatible },
+      { type: 'odrlPolicy', name: 'accessPolicy', label: 'CREATE_OFFER._dsp_access_policy', required: this.dspCompatible, predefined: 'dsp-access' },
+      { type: 'odrlPolicy', name: 'contractPolicy', label: 'CREATE_OFFER._dsp_contract_policy', required: this.dspCompatible, predefined: 'dsp-contract' },
     ];
   }
 
