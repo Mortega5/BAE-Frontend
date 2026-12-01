@@ -15,13 +15,15 @@ import { ResourceSpecFormComponent } from './resource-spec-form.component';
 describe('ResourceSpecFormComponent payload', () => {
   const loaded = new SchemaRegistryService({} as HttpClient).compile(DEPLOYMENT_DEFINITION_V1_URL, DEPLOYMENT_DEFINITION_V1);
 
-  function component(): ResourceSpecFormComponent {
+  /** `update` is the mode that resends a stored package; creating takes it from the shared software payload. */
+  function component(mode: 'create' | 'update' = 'create'): ResourceSpecFormComponent {
     const c = new ResourceSpecFormComponent(
       { getValidLoginInfo: () => undefined } as any,
       { messages$: of() } as any,
-      {} as any, {} as any, {} as any, {} as any, {} as any, {} as any,
+      {} as any, { snapshot: { data: { mode } } } as any, {} as any, {} as any, {} as any, {} as any,
     );
     c.generalForm.patchValue({ name: 'demo', baseTemplate: 'SoftwareSpecification' });
+    if (mode === 'update') (c as any).res = { '@type': 'SoftwareSpecification' };
     return c;
   }
 
@@ -57,7 +59,7 @@ describe('ResourceSpecFormComponent payload', () => {
   });
 
   it('migrates a stored package that was not opened: drops the release identity, re-stamps the schema', () => {
-    const c = component();
+    const c = component('update');
     (c as any).originalDeploymentChar = {
       name: 'deploymentDefinition', valueType: 'deployment',
       '@schemaLocation': 'https://gist.githubusercontent.com/vramperez/e50df47dde789a05e0a4bdca39cf7349/raw/54a6b39/deployment-definition.json',
@@ -79,7 +81,7 @@ describe('ResourceSpecFormComponent payload', () => {
     const stored = (value: any, location: string) => ({ name: 'deploymentDefinition', valueType: 'DeploymentDefinition', '@schemaLocation': location, value });
 
     it('stamps the version the opened form was built from', () => {
-      const c = component();
+      const c = component('update');
       const form = createSchemaForm({ ...loaded, url: OLDER }, structuredClone(MODEL_DEPLOYMENT_DEFINITIONS['hello-world/sw-support-pkg.json']), DEPLOYMENT_DEFINITION_OVERLAY);
       c.onDeploymentFormReady(form);
       expect(prepare(c).resourceCharacteristic[0]['@schemaLocation']).toBe(OLDER);
@@ -87,7 +89,7 @@ describe('ResourceSpecFormComponent payload', () => {
     });
 
     it('resends an unopened package through the chosen version: arrays unwrapped, stamped with it', () => {
-      const c = component();
+      const c = component('update');
       const value = { type: 'helm', version: '1.0', properties: { repository: 'https://r.example', chart: 'c', version: '1', values: ['a: 1'], releaseName: 'x' } };
       (c as any).originalDeploymentChar = stored(value, OLDER);
       (c as any).storedDeploymentChoice = { url: V1, loaded, upgraded: true };
@@ -99,7 +101,7 @@ describe('ResourceSpecFormComponent payload', () => {
     });
 
     it('leaves a read-only package out of the update and does not block saving', () => {
-      const c = component();
+      const c = component('update');
       const value = { type: 'nuvla-helm', version: '1.0', properties: { chart: 'redis', releaseName: 'x' } };
       const original = stored(value, 'urn:ocei:schema:nuvla-helm-deployment-definition');
       (c as any).originalDeploymentChar = original;
