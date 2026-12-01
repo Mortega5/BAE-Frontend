@@ -874,6 +874,52 @@ describe('CreateProductSpecComponent', () => {
         expect(component.dspPolicyFields.map(f => [f.name, (f as any).predefined])).toEqual([['policyConfig', 'authorization']]);
       });
 
+      it('requires at least one endpoint to advance or save a DSP-compatible product specification', () => {
+        component.generalForm.patchValue({ name: 'DSP product', version: '1.0', dspCompatible: true });
+        component.dspConfigForm.patchValue({
+          upstreamAddress: 'https://u.example.org',
+          transferType: 'HttpData-PULL',
+          targetSpecification: '{"a":1}',
+          serviceConfiguration: '{"b":2}',
+          policyConfig: '{"odrl:uid":"p"}',
+          credentialsConfig: { value: '{"credentialsType":"OperatorCredential"}' },
+        });
+        component.currentStepId = 'dsp_config';
+
+        expect(component.dspConfigurationValid).toBeFalse();
+        expect(component.canAdvance).toBeFalse();
+        expect(component.canSaveDraft).toBeFalse();
+
+        component.endpointUrls = [{ name: 'e', url: 'https://e.example.org', description: 'An endpoint' }];
+
+        expect(component.dspConfigurationValid).toBeTrue();
+        expect(component.canAdvance).toBeTrue();
+        expect(component.canSaveDraft).toBeTrue();
+
+        component.removeEndpointUrl(0);
+        expect(component.dspConfigurationValid).toBeFalse();
+      });
+
+      it('adds an endpoint from the modal and closes it after a valid submission', () => {
+        component.openEndpointModal();
+        expect(component.showEndpointModal).toBeTrue();
+
+        component.newEndpointForm.patchValue({
+          name: '  API  ',
+          url: '  https://api.example.org  ',
+          description: '  API endpoint  ',
+        });
+        component.addEndpointUrl();
+
+        expect(component.endpointUrls).toEqual([{
+          name: 'API',
+          url: 'https://api.example.org',
+          description: 'API endpoint',
+        }]);
+        expect(component.showEndpointModal).toBeFalse();
+        expect(component.newEndpointForm.value.url).toBeNull();
+      });
+
       it('puts the credentials and the policy of the configuration in the characteristics of the product', () => {
         component.generalForm.patchValue({ name: 'DSP product', version: '1.0', dspCompatible: true });
         component.endpointUrls = [{ name: 'e', url: 'https://e.example.org', description: 'An endpoint' }] as any;

@@ -110,12 +110,11 @@ export class PredefinedPolicyPickerComponent implements OnInit {
     this.picked.emit(JSON.stringify(renewPolicyIds(template.policy), null, 2));
   }
 
-  /** The description and, for a policy that does not name the use of the field, what it does name, so that it can be told why it is not first. */
+  /** Shows where the policy applies, along with its description when it has one. */
   private subtitleOf(template: PolicyTemplate): string | undefined {
-    const uses =
-      this.usage !== undefined && !appliesTo(template, this.usage)
-        ? template.appliesTo.map((use) => this.translate.instant(`POLICY_TEMPLATES._use_${use}`)).join(', ')
-        : '';
+    const uses = template.appliesTo.length
+      ? template.appliesTo.map((use) => this.translate.instant(`POLICY_TEMPLATES._use_${use}`)).join(', ')
+      : this.translate.instant('POLICY_TEMPLATES._applies_to_all');
     return [uses, template.description].filter((part) => !!part).join(' · ') || undefined;
   }
 }

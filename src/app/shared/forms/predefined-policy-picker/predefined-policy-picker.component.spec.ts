@@ -55,8 +55,15 @@ describe('PredefinedPolicyPickerComponent', () => {
 
     expect(component.options.map((o) => o.value)).toEqual(['all', 'api', 'dsp']);
     expect(component.options.find((o) => o.value === 'dsp')!.subtitle).toBe('POLICY_TEMPLATES._use_dsp-access · About dsp');
-    expect(component.options.find((o) => o.value === 'api')!.subtitle).toBe('About api');
+    expect(component.options.find((o) => o.value === 'api')!.subtitle).toBe('POLICY_TEMPLATES._use_api · About api');
+    expect(component.options.find((o) => o.value === 'all')!.subtitle).toBe('POLICY_TEMPLATES._applies_to_all · About all');
     expect(component.canToggle).toBeTrue();
+  });
+
+  it('shows the policy type under options even when the field filter matches', async () => {
+    const { component } = await create('api');
+
+    expect(component.options.find((o) => o.value === 'api')!.subtitle).toBe('POLICY_TEMPLATES._use_api · About api');
   });
 
   it('offers every policy and no toggle for a field that is not for one use', async () => {

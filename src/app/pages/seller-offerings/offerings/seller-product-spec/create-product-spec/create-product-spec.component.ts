@@ -205,8 +205,10 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'textarea', name: 'description', label: 'CREATE_PROD_SPEC._dsp_endpoint_description', required: true, placeholder: 'CREATE_PROD_SPEC._dsp_endpoint_description_placeholder', rows: 3, maxLength: 100000, colSpan: 2, dataCy: 'dspEndpointDescription' },
   ];
   newEndpointForm = buildFormGroup(this.newEndpointFormFields);
+  showEndpointModal = false;
   endpointUrls: { url: string; description: string, name: string }[] = [];
   endpointUrlColumns: TableColumn[] = [
+    { header: 'CREATE_PROD_SPEC._dsp_endpoint_name', getValue: (item: any) => item.name || '-' },
     { header: 'CREATE_PROD_SPEC._dsp_endpoint_url', getValue: (item: any) => item.url, width: 'w-96', cellClass: () => 'break-all' },
     { header: 'CREATE_PROD_SPEC._dsp_endpoint_description', getValue: (item: any) => item.description, cellClass: () => 'break-words' },
     {
@@ -429,6 +431,9 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   get dspCredentialsForm(): FormGroup {
     return this.dspConfigForm.controls.credentialsConfig;
   }
+  get dspConfigurationValid(): boolean {
+    return this.endpointUrls.length > 0 && this.dspConfigForm.valid;
+  }
   /** A new API is asked for its address (and optionally its OpenAPI document) in the general information. */
   get apiConnectionValid(): boolean {
     return !this.apiMode || this.apiSource.existing || this.apiSource.form.valid;
@@ -443,7 +448,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       return this.prodRelationships.length > 0;
     }
     if (this.currentStepId === 'dsp_config') {
-      return this.dspConfigForm.valid ?? false
+      return this.dspConfigurationValid;
     }
     if (this.currentStepId === 'datasets') {
       return this.datasetValid;
@@ -789,7 +794,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   get canSaveDraft(): boolean {
-    return !this.loading && this.generalForm.valid && (!this.generalForm.value.dspCompatible || this.dspConfigForm.valid);
+    return !this.loading && this.generalForm.valid && (!this.generalForm.value.dspCompatible || this.dspConfigurationValid);
   }
 
   /** Back to the list, on the tab of the status of what was made, when it is known. */
@@ -1392,11 +1397,21 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (!this.newEndpointForm.valid) return;
     const { name, url, description } = this.newEndpointForm.value;
     this.endpointUrls = [...this.endpointUrls, { url: url.trim(), description: description.trim(), name: (name ?? '').trim() }];
-    this.newEndpointForm.reset();
+    this.closeEndpointModal();
   }
 
   removeEndpointUrl(idx: number): void {
     this.endpointUrls = this.endpointUrls.filter((_, i) => i !== idx);
+  }
+
+  openEndpointModal(): void {
+    this.newEndpointForm.reset();
+    this.showEndpointModal = true;
+  }
+
+  closeEndpointModal(): void {
+    this.showEndpointModal = false;
+    this.newEndpointForm.reset();
   }
 
   onBlueprintConfigChange(value: BlueprintProductFormValue) {

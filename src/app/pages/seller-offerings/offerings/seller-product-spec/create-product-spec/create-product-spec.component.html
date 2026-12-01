@@ -242,20 +242,15 @@
             translate }}</p>
         </div>
 
-        @if (endpointUrls.length > 0) {
-        <div class="mb-4">
-          <app-table-input [columns]="endpointUrlColumns" [items]="endpointUrls" [selectable]="false" />
-        </div>
-        }
-
-        <div class="flex flex-col gap-2">
-          <app-dynamic-form [fields]="newEndpointFormFields" [formGroup]="newEndpointForm" [columns]="2" />
-          <div class="flex justify-center">
-            <app-button data-cy="dspAddEndpoint" type="button" (click)="addEndpointUrl()"
-              [disabled]="!newEndpointForm.valid" suffixIcon="plus">
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_endpoints' | translate }}</h3>
+            <app-button data-cy="dspAddEndpoint" type="button" (click)="openEndpointModal()" suffixIcon="plus">
               {{ 'CREATE_PROD_SPEC._dsp_add_endpoint' | translate }}
             </app-button>
           </div>
+          <app-table-input [columns]="endpointUrlColumns" [items]="endpointUrls" [selectable]="false"
+            [emptyMessage]="'CREATE_PROD_SPEC._dsp_no_endpoints'" />
         </div>
 
         @if (endpointUrls.length === 0) {
@@ -637,6 +632,27 @@
     </div>
   </app-modal>
 }
+
+<app-modal data-cy="dspEndpointModal" [visible]="showEndpointModal" width="max-w-2xl"
+  (closed)="closeEndpointModal()">
+  <div appCardHeader class="flex items-center justify-between">
+    <h3 class="text-xl font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_add_endpoint' | translate }}</h3>
+    <app-button type="button" (click)="closeEndpointModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+  </div>
+
+  @if (showEndpointModal) {
+  <app-dynamic-form [fields]="newEndpointFormFields" [formGroup]="newEndpointForm" [columns]="2" />
+  }
+
+  <div appCardFooter class="flex justify-end gap-3">
+    <app-button type="button" (click)="closeEndpointModal()" variant="link">
+      {{ 'CREATE_PROD_SPEC._cancel' | translate }}
+    </app-button>
+    <app-button data-cy="dspSaveEndpoint" type="button" (click)="addEndpointUrl()" [disabled]="!newEndpointForm.valid">
+      {{ 'CREATE_PROD_SPEC._dsp_add_endpoint' | translate }}
+    </app-button>
+  </div>
+</app-modal>
 
 @if(faqDeleteIdx !== null){
 <app-modal [visible]="true" width="max-w-[480px]" (closed)="cancelDeleteFaq()">
