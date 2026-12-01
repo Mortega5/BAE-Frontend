@@ -3,8 +3,10 @@ import { Component, Input, forwardRef } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { DynamicFormComponent } from '../forms/dynamic-form/dynamic-form.component';
+import { HelpIconComponent } from '../help-icon/help-icon.component';
 import { ExpandableTextComponent } from '../expandable-text/expandable-text.component';
 import { humanize, SchemaObjectEntry } from './schema-fields';
+import { describe } from './ui-overlay';
 import { SchemaFormGroup } from './schema-form-group';
 
 /**
@@ -15,7 +17,7 @@ import { SchemaFormGroup } from './schema-form-group';
 @Component({
   selector: 'app-schema-object',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent, ExpandableTextComponent, forwardRef(() => SchemaObjectComponent)],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent, ExpandableTextComponent, HelpIconComponent, forwardRef(() => SchemaObjectComponent)],
   template: `
     <div class="flex flex-col gap-6">
       @if (group.fields.length > 0) {
@@ -30,8 +32,11 @@ import { SchemaFormGroup } from './schema-form-group';
             [checked]="group.isObjectEnabled(entry)" (change)="toggle(entry, $any($event.target).checked)">
           }
           <label [for]="entry.pointer">{{ label(entry) | translate }}</label>
+          @if (description(entry).help; as text) {
+          <app-help-icon [heading]="label(entry) | translate" [text]="text | translate" [dataCy]="entry.name + 'Help'" />
+          }
         </legend>
-        @if (description(entry); as text) {
+        @if (description(entry).hint; as text) {
         <p class="text-xs text-content-muted"><app-expandable-text [text]="text | translate" /></p>
         }
         @if (childGroup(entry); as child) {
@@ -56,8 +61,9 @@ export class SchemaObjectComponent {
     return entry.hint.heading ?? entry.hint.label ?? child?.branchTitle ?? entry.schema.title ?? humanize(entry.name);
   }
 
-  description(entry: SchemaObjectEntry): string | undefined {
-    return entry.hint.hint ?? entry.schema.description;
+  /** The line under the title, or what its "?" says when the description is too long for a line. */
+  description(entry: SchemaObjectEntry): { hint?: string; help?: string } {
+    return describe(entry.hint, entry.schema.description);
   }
 
   toggle(entry: SchemaObjectEntry, enabled: boolean): void {

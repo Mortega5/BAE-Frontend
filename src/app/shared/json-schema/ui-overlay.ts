@@ -35,10 +35,15 @@ export interface SchemaFieldHint extends Partial<SharedPresentation> {
   columns?: number;
   /** For an object property: i18n key of its section heading; defaults to the branch title. */
   heading?: string;
+  /** A schema description longer than this many characters goes in the "?" of the field; a shorter one
+   * stays as a line under it. Without it, every description is a line. An explicit `hint` always
+   * shows under the control. */
+  helpDescriptionOver?: number;
 }
 
 /** Hints by JSON pointer of the instance, e.g. `/properties/values`. A pointer may hold several hints
- * with different `when` conditions; the first one that holds is used. */
+ * with different `when` conditions; the first one that holds is used. The pointer `*` holds hints
+ * every property gets by default (the ones of its own pointer win). */
 export type SchemaUiOverlay = Record<string, SchemaFieldHint | SchemaFieldHint[]>;
 
 /** Reads the value at a JSON pointer (`/a/b`) of a plain object. */
@@ -51,11 +56,23 @@ export function valueAtPointer(root: unknown, pointer: string): unknown {
 }
 
 export function hintFor(overlay: SchemaUiOverlay | undefined, pointer: string, rootValue: unknown): SchemaFieldHint {
-  const entry = overlay?.[pointer];
+  const { when: _, ...general } = matchingHint(overlay?.['*'], rootValue);
+  return { ...general, ...matchingHint(overlay?.[pointer], rootValue) };
+}
+
+function matchingHint(entry: SchemaFieldHint | SchemaFieldHint[] | undefined, rootValue: unknown): SchemaFieldHint {
   if (!entry) return {};
   const candidates = Array.isArray(entry) ? entry : [entry];
   return candidates.find(hint => Object.entries(hint.when ?? {})
     .every(([path, expected]) => valueAtPointer(rootValue, path) === expected)) ?? {};
+}
+
+/** Where the schema's description of a property is shown: a line under it, or its "?". */
+export function describe(hint: SchemaFieldHint, description: string | undefined): { hint?: string; help?: string } {
+  if (hint.hint !== undefined) return { hint: hint.hint };
+  if (!description) return {};
+  const long = hint.helpDescriptionOver !== undefined && description.length > hint.helpDescriptionOver;
+  return long ? { help: description } : { hint: description };
 }
 
 export function childPointer(parent: string, name: string): string {

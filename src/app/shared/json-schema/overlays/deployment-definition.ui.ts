@@ -14,6 +14,7 @@ const OPENNEBULA = { '/type': 'opennebula' };
  * schema's own `title` and `description`.
  */
 export const DEPLOYMENT_DEFINITION_OVERLAY: SchemaUiOverlay = {
+  '*': { when: OPENNEBULA, helpDescriptionOver: 80 },
   '/type': {
     label: 'PACKAGE_DEPLOYMENT._type', order: 0, colSpan: 2,
     optionLabels: {

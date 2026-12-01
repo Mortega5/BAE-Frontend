@@ -3,7 +3,7 @@ import * as yaml from 'js-yaml';
 import { CodeLanguage, FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { jsonValidator, yamlValidator } from 'src/app/validators/validators';
 import { JsonSchema, ResolvedObjectSchema } from './json-schema.model';
-import { childPointer, hintFor, SchemaFieldHint, SchemaUiOverlay } from './ui-overlay';
+import { childPointer, describe, hintFor, SchemaFieldHint, SchemaUiOverlay } from './ui-overlay';
 
 /** Converts between a property's value and what its form control holds. */
 export interface ValueCodec {
@@ -85,10 +85,13 @@ export function humanize(name: string): string {
 }
 
 function buildFieldEntry(name: string, pointer: string, schema: JsonSchema, required: boolean, hint: SchemaFieldHint): SchemaFieldEntry {
+  const described = describe(hint, schema.description);
   const base = {
     name,
     label: hint.label ?? schema.title ?? humanize(name),
-    hint: hint.hint ?? schema.description,
+    // The description is a line under the control, or its "?" when the overlay says it is too long for one.
+    hint: described.hint,
+    help: described.help ? { text: described.help } : undefined,
     required,
     colSpan: hint.colSpan,
     defaultValue: undefined as unknown,
