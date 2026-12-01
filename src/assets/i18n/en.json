@@ -3378,6 +3378,13 @@
       "_selected_count": "{{count}} selected"
     },
     "ODRL_POLICY": {
+      "_predefined_placeholder": "Load a predefined policy",
+      "_predefined_copy_notice": "Loading a predefined policy copies it here. Changing or removing it later does not affect this copy.",
+      "_predefined_show_all": "Show all",
+      "_predefined_hidden": "({{count}} more)",
+      "_predefined_replace_title": "Replace the policy?",
+      "_predefined_replace_message": "The policy in this field will be replaced with a copy of \"{{name}}\".",
+      "_predefined_replace_confirm": "Replace",
       "_open_editor": "Open visual editor",
       "_loading_editor": "Loading editor...",
       "_editor_title": "ODRL policy editor",

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -35,6 +35,38 @@ describe('SearchSelectComponent', () => {
   it('should filter options by label as the query changes', () => {
     component.query = 'an';
     expect(component.filteredOptions).toEqual([{ value: 'b', label: 'Banana' }]);
+  });
+
+  it('should filter options by subtitle too, without regard to case', () => {
+    component.options = [
+      { value: 'a', label: 'Read only', subtitle: 'Anyone can read' },
+      { value: 'b', label: 'Pay per use', subtitle: 'Charged by the call' },
+      { value: 'c', label: 'Other' },
+    ];
+
+    component.query = 'CALL';
+    expect(component.filteredOptions.map(o => o.value)).toEqual(['b']);
+    component.query = 'read';
+    expect(component.filteredOptions.map(o => o.value)).toEqual(['a']);
+  });
+
+  it('should show what is inside [searchSelectFooter] at the foot of the open dropdown', () => {
+    @Component({
+      standalone: true,
+      imports: [SearchSelectComponent],
+      template: `<app-search-select [options]="options"><button searchSelectFooter data-cy="footerButton">More</button></app-search-select>`,
+    })
+    class HostComponent { options = options; }
+    const host = TestBed.createComponent(HostComponent);
+    host.detectChanges();
+    const select = host.debugElement.children[0].componentInstance as SearchSelectComponent;
+
+    expect(host.nativeElement.querySelector('[data-cy="footerButton"]')).toBeNull();
+
+    select.isOpen = true;
+    host.detectChanges();
+
+    expect(host.nativeElement.querySelector('[data-cy="footerButton"]')).not.toBeNull();
   });
 
   it('should return every option when the query is empty', () => {

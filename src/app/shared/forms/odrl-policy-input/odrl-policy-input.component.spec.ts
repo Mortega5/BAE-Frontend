@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
+import { environment } from 'src/environments/environment';
 import { CodeEditorComponent } from '../code-editor/code-editor.component';
 import { OdrlPolicyInputComponent } from './odrl-policy-input.component';
 
@@ -97,6 +98,46 @@ describe('OdrlPolicyInputComponent', () => {
     fixture.detectChanges();
 
     expect(el('.cm-placeholder')).toBeNull();
+  });
+
+  describe('predefined policies', () => {
+    let flag: boolean;
+    beforeEach(() => {
+      flag = environment.POLICY_TEMPLATES_ENABLED;
+      environment.POLICY_TEMPLATES_ENABLED = true;
+    });
+    afterEach(() => (environment.POLICY_TEMPLATES_ENABLED = flag));
+
+    it('offers the picker only to a field that asks for it, with the feature on and where the text can be written', () => {
+      expect(component.pickerVisible).toBeFalse();
+
+      component.predefined = 'api';
+      expect(component.pickerVisible).toBeTrue();
+
+      environment.POLICY_TEMPLATES_ENABLED = false;
+      expect(component.pickerVisible).toBeFalse();
+
+      environment.POLICY_TEMPLATES_ENABLED = true;
+      component.readonly = true;
+      expect(component.pickerVisible).toBeFalse();
+    });
+
+    it('accepts `true` for a field that is not for one use in particular', () => {
+      component.predefined = true;
+
+      expect(component.pickerVisible).toBeTrue();
+    });
+
+    it('writes the policy that was chosen into the field, as if it had been typed', () => {
+      const onChange = jasmine.createSpy('onChange');
+      component.registerOnChange(onChange);
+      component.writeValue('{"old":1}');
+
+      component.onPredefinedPicked('{"new":2}');
+
+      expect(component.value).toBe('{"new":2}');
+      expect(onChange).toHaveBeenCalledWith('{"new":2}');
+    });
   });
 
   it('writeValue shows the text, and stringifies an object', () => {

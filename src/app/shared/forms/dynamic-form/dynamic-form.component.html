@@ -227,7 +227,7 @@
 
     @if (field.type === 'odrlPolicy') {
     <app-odrl-policy-input [formControlName]="field.name" [label]="field.label" [required]="field.required ?? false"
-      [icon]="field.icon" [inputId]="field.name" [rows]="asOdrlPolicy(field).rows ?? 8" [maxHeight]="asOdrlPolicy(field).maxHeight ?? '24rem'"
+      [icon]="field.icon" [inputId]="field.name" [rows]="asOdrlPolicy(field).rows ?? 8" [maxHeight]="asOdrlPolicy(field).maxHeight ?? '24rem'" [predefined]="asOdrlPolicy(field).predefined"
       [placeholder]="asOdrlPolicy(field).placeholder ?? 'FORMS.ODRL_POLICY._placeholder'" [readonly]="field.readonly ?? false"
       [dataCy]="field.dataCy ?? field.name" />
     }

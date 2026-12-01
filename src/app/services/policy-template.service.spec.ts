@@ -39,6 +39,28 @@ describe('PolicyTemplateService', () => {
     expect((await result).total).toBe(0);
   });
 
+  it('says that the list changed after it makes, replaces or removes one, and not when it only reads', async () => {
+    let changes = 0;
+    service.changes.subscribe(() => changes++);
+
+    const read = service.get('a1');
+    http.expectOne(`${url}/a1`).flush({ id: 'a1', ...body });
+    await read;
+    expect(changes).toBe(0);
+
+    const made = service.create(body);
+    http.expectOne(url).flush({ id: 'a1', ...body });
+    await made;
+    const replaced = service.replace('a1', body);
+    http.expectOne(`${url}/a1`).flush({ id: 'a1', ...body });
+    await replaced;
+    const removed = service.remove('a1');
+    http.expectOne(`${url}/a1`).flush(null);
+    await removed;
+
+    expect(changes).toBe(3);
+  });
+
   it('makes, reads, replaces whole and removes a policy at its own route', async () => {
     const made = service.create(body);
     const post = http.expectOne(url);

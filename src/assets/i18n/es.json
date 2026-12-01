@@ -3379,6 +3379,13 @@
       "_selected_count": "{{count}} seleccionados"
     },
     "ODRL_POLICY": {
+      "_predefined_placeholder": "Cargar una política predefinida",
+      "_predefined_copy_notice": "Cargar una política predefinida la copia aquí. Cambiarla o borrarla después no afecta a esta copia.",
+      "_predefined_show_all": "Mostrar todas",
+      "_predefined_hidden": "({{count}} más)",
+      "_predefined_replace_title": "¿Reemplazar la política?",
+      "_predefined_replace_message": "La política de este campo se reemplazará por una copia de \"{{name}}\".",
+      "_predefined_replace_confirm": "Reemplazar",
       "_open_editor": "Abrir editor visual",
       "_loading_editor": "Cargando editor...",
       "_editor_title": "Editor de políticas ODRL",

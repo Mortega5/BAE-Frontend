@@ -4,7 +4,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 
-/** Single/multi-select with a text input that filters `options` by label as the user types.
+/** Single/multi-select with a text input that filters `options` by label and subtitle as the user types. Whatever is inside the element with
+ * the attribute `searchSelectFooter` is shown at the foot of the dropdown (a toggle that changes the options, for example).
  * Selected values, in multi mode, are shown as removable chips above the input — same pattern
  * as `MultipleSelectComponent`, minus the always-open dropdown. */
 @Component({
@@ -29,6 +30,10 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   /** A label can be a translation key (the template translates it); plain names come back as they are. */
   private labelOf(option?: SelectOption): string {
     return option?.label ? this.translate.instant(option.label) : '';
+  }
+
+  private subtitleOf(option?: SelectOption): string {
+    return option?.subtitle ? this.translate.instant(option.subtitle) : '';
   }
 
   @Input() options: SelectOption[] = [];
@@ -79,7 +84,8 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   get filteredOptions(): SelectOption[] {
     const q = this.query.trim().toLowerCase();
     if (!q) return this.options;
-    return this.options.filter(opt => this.labelOf(opt).toLowerCase().includes(q));
+    // The search looks at the subtitle too: it is what tells apart options whose names are alike
+    return this.options.filter(opt => this.labelOf(opt).toLowerCase().includes(q) || this.subtitleOf(opt).toLowerCase().includes(q));
   }
 
   get selectedOptions(): SelectOption[] {

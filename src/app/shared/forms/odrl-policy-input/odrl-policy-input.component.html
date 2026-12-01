@@ -1,4 +1,4 @@
-<div class="flex items-center justify-between gap-2 pb-2">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-2">
   <label [for]="inputId ?? ''" class="font-bold text-sm text-content flex items-center gap-2">
     @if (icon) { <fa-icon [icon]="icon" class="text-primary-100"></fa-icon> }
     <span>
@@ -6,12 +6,19 @@
       @if (required) { <span class="text-danger">*</span> }
     </span>
   </label>
-  @if (!locked) {
-  <app-button variant="neutral" size="sm" [disabled]="!canOpenEditor"
-    [dataCy]="dataCy ? dataCy + '-open-editor' : undefined" (click)="openEditor()">
-    {{ (loadingEditor ? 'FORMS.ODRL_POLICY._loading_editor' : 'FORMS.ODRL_POLICY._open_editor') | translate }}
-  </app-button>
-  }
+  <!-- On the title's line: the predefined policies (a narrow list, so that the button keeps its place) and the visual editor -->
+  <div class="flex items-center gap-2">
+    @if (pickerVisible) {
+    <app-predefined-policy-picker class="w-60 max-w-full" [use]="predefined" [hasContent]="value.trim() !== ''"
+      (picked)="onPredefinedPicked($event)" />
+    }
+    @if (!locked) {
+    <app-button variant="neutral" size="sm" [disabled]="!canOpenEditor"
+      [dataCy]="dataCy ? dataCy + '-open-editor' : undefined" (click)="openEditor()">
+      {{ (loadingEditor ? 'FORMS.ODRL_POLICY._loading_editor' : 'FORMS.ODRL_POLICY._open_editor') | translate }}
+    </app-button>
+    }
+  </div>
 </div>
 
 <!-- The policy as JSON in a code editor (the text is what the form holds); the visual editor in the modal edits the same text. -->

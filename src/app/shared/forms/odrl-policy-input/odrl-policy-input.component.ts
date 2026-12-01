@@ -3,8 +3,11 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { PolicyUse } from 'src/app/models/policy-template.model';
+import { environment } from 'src/environments/environment';
 import { ButtonComponent } from '../../button/button.component';
 import { CodeEditorComponent } from '../code-editor/code-editor.component';
+import { PredefinedPolicyPickerComponent } from '../predefined-policy-picker/predefined-policy-picker.component';
 import { ModalComponent } from '../../modal/modal.component';
 
 /** An ODRL policy as raw JSON text in a code editor, with a button next to the title that opens the visual
@@ -18,7 +21,7 @@ import { ModalComponent } from '../../modal/modal.component';
 @Component({
   selector: 'app-odrl-policy-input',
   standalone: true,
-  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent],
+  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './odrl-policy-input.component.html',
   providers: [
@@ -34,6 +37,9 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
   @Input() rows = 8;
   /** The most the editor grows before it scrolls inside; it starts at `rows` lines. */
   @Input() maxHeight = '24rem';
+  /** Offers the organisation's predefined policies to load into the field (while the feature is on): the use the field is for, or `true` when it is
+   * not for one in particular. Off by default, so a field that is not asked for it (the one that makes a predefined policy) does not offer it. */
+  @Input() predefined?: PolicyUse | true;
   @Input() placeholder = '';
   @Input() readonly = false;
   @Input() dataCy?: string;
@@ -69,6 +75,11 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
   /** The height the editor starts with: a line is about 1.5rem, so `rows` keeps meaning how many lines the field shows. */
   get minHeight(): string {
     return `${this.rows * 1.5 + 1}rem`;
+  }
+
+  /** The picker of predefined policies: asked for by the field, with the feature on, and only where the text can be written. */
+  get pickerVisible(): boolean {
+    return environment.POLICY_TEMPLATES_ENABLED && !!this.predefined && !this.locked;
   }
 
   get locked(): boolean {
@@ -119,6 +130,12 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
       this.loadingEditor = false;
       this.cdr.markForCheck();
     }
+  }
+
+  /** A predefined policy was chosen: its text replaces the field's, as if it had been typed. */
+  onPredefinedPicked(text: string): void {
+    this.value = text;
+    this.onChange(text);
   }
 
   applyEditor(): void {

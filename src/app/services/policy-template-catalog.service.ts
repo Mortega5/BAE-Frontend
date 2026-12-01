@@ -1,0 +1,26 @@
+import { Injectable } from '@angular/core';
+import { PolicyTemplate } from 'src/app/models/policy-template.model';
+import { PolicyTemplateService } from './policy-template.service';
+
+/**
+ * The predefined policies, for what offers them (the pickers of the policy fields). One form can have many of these fields (an API has one per
+ * operation), so they share the list: it is asked for once, and again only after the section makes, changes or removes one. A list that could
+ * not be read is not kept, so that the next field asks again.
+ */
+@Injectable({ providedIn: 'root' })
+export class PolicyTemplateCatalog {
+  private cached?: Promise<PolicyTemplate[]>;
+
+  constructor(private readonly service: PolicyTemplateService) {
+    service.changes.subscribe(() => (this.cached = undefined));
+  }
+
+  /** All of them, by name. Empty when they cannot be read: the field still works by hand. */
+  list(): Promise<PolicyTemplate[]> {
+    this.cached ??= this.service.listAll().catch(() => {
+      this.cached = undefined;
+      return [];
+    });
+    return this.cached;
+  }
+}
