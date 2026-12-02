@@ -43,9 +43,6 @@ import { DatasetSourceModel } from './dataset-source.model';
     @if (custom) {
     <div @reveal>
       <app-dynamic-form [fields]="model.policyFields" [formGroup]="model.policyForm" />
-      @if (policyError || model.policyServerError) {
-      <p data-cy="datasetPolicyError" class="text-sm text-danger mt-1">{{ policyError ? (policyError | translate) : model.policyServerError }}</p>
-      }
     </div>
     }
   `,
@@ -58,8 +55,4 @@ export class DatasetSourceComponent {
   @Input() credentials = false;
   /** It is asked for when the dataset reused is picked too, for the form whose product is always a new one (the offer's reuses the product, which has its own). */
   @Input() credentialsOnExisting = false;
-
-  get policyError(): string | undefined {
-    return this.model.policyError(this.custom);
-  }
 }

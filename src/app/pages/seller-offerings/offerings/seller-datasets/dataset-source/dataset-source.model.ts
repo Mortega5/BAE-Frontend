@@ -30,6 +30,8 @@ export class DatasetSourceModel {
   readonly policyForm = new FormGroup({ policy: new FormControl(DATASET_POLICY_TEMPLATE) });
   readonly policyFields: FormField[] = [{
     type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', help: 'DATASETS._policy_hint', required: true, rows: 12, predefined: 'dataset', dataCy: 'datasetPolicy',
+    // The policy is judged by `checkDatasetPolicy` and, when the proxy refuses it (422), by the server: the field shows both in its foot
+    externalError: () => this.policyError(true) ?? (this.policyServerError || undefined),
   }];
   /** The proxy's message when it refuses the policy (422), shown next to the editor */
   policyServerError = '';

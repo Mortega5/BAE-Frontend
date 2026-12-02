@@ -39,6 +39,9 @@ interface BaseFormField {
    * to the i18n key shown under the field once it's touched+invalid. 'required' always shows
    * the shared `FORMS._required` message regardless of this map. */
   errorMessages?: Record<string, string>;
+  /** A problem judged outside the control (by the model that owns the form, or by the server): its message, or nothing when there is none.
+   * It is shown once the control is touched (the user left it, or the form was sent), and before the errors of the validators. */
+  externalError?: () => string | null | undefined;
 }
 
 interface TextBaseFormField extends BaseFormField {

@@ -30,7 +30,9 @@
   [attr.data-cy]="dataCy ? dataCy + '-raw' : null">
   <app-code-editor language="json" [ngModel]="value" (ngModelChange)="onInput($event)" [ngModelOptions]="{ standalone: true }"
     [readonly]="locked" [minHeight]="minHeight" [maxHeight]="maxHeight" [placeholder]="placeholder | translate"
-    [formatOnPaste]="true" [formatButton]="!locked" />
+    [formatOnPaste]="true" [formatButton]="!locked">
+    <app-field-error [message]="error" [dataCy]="dataCy ? dataCy + '-error' : undefined" />
+  </app-code-editor>
 </div>
 @if (!validJson) {
 <p class="mt-1 text-sm text-danger">{{ 'FORMS.ODRL_POLICY._invalid_json' | translate }}</p>

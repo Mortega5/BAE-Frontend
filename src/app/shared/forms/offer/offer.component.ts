@@ -1736,7 +1736,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         this.notificationService.showError(key, { details: message });
       } else {
         const details = error?.error?.error || error?.error?.message || error?.message;
-        if (error?.status === 422 && this.customDatasetSelected) this.datasetSource.policyServerError = details;
+        if (error?.status === 422 && this.customDatasetSelected) {
+          this.datasetSource.policyServerError = details;
+          // The server's answer is shown even if the user never left the field
+          this.datasetSource.policyForm.markAllAsTouched();
+        }
         this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details });
       }
       return false;

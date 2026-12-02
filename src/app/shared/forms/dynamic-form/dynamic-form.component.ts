@@ -5,6 +5,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
+import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
 import { AttachmentFormField, HelpTooltip, BubbleSelectFormField, CodeFormField, FormField, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
 import { environment } from 'src/environments/environment';
@@ -36,7 +37,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
   selector: 'app-dynamic-form',
   templateUrl: './dynamic-form.component.html',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent],
 })
 export class DynamicFormComponent {
   @Input() fields: FormField[] = [];
@@ -54,6 +55,11 @@ export class DynamicFormComponent {
   }
 
   /** The help of a field as an object, whichever way it was written; null when it has none. */
+  /** Whether the control draws the error of its field itself (the foot of its editor) instead of leaving it under the field. */
+  drawsOwnError(field: FormField): boolean {
+    return field.type === 'odrlPolicy' || field.type === 'code';
+  }
+
   helpOf(field: FormField): HelpTooltip | null {
     return typeof field.help === 'string' ? { text: field.help } : field.help ?? null;
   }
@@ -148,6 +154,9 @@ export class DynamicFormComponent {
   /** i18n key for the inline error shown under a touched, invalid field — undefined to show nothing. */
   fieldError(field: FormField): string | undefined {
     const control = this.formGroup.get(field.name);
+    // Like the validators' errors, a problem judged outside waits for the user to leave the control: nobody is told off while still typing
+    const external = control?.touched ? field.externalError?.() : undefined;
+    if (external) return external;
     if (control == null || control.untouched || control.valid) return undefined;
     if (control.errors?.['required']) return 'FORMS._required';
     const messages = field.errorMessages;

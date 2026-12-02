@@ -4,10 +4,14 @@
   [class.pointer-events-none]="isDisabled && !readonly" [class.opacity-60]="readonly || isDisabled"
   [style.min-height]="minHeight" [style.max-height]="maxHeight">
 </div>
-@if (formatButton && language === 'json') {
-<div class="flex justify-end mt-1">
-  <app-button type="button" variant="ghost" size="sm" prefixIcon="code" class="format-button"
-    [class.format-button-ready]="canFormat" [disabled]="!canFormat"
-    (click)="format()">{{ 'FORMS.CODE_EDITOR._format' | translate }}</app-button>
+<!-- The foot of the editor: what is wrong with the text on the left (an <app-field-error> given by the host), the Format button on the right -->
+<div class="flex items-start justify-between gap-3">
+  <div class="min-w-0 flex-1"><ng-content select="app-field-error" /></div>
+  @if (formatButton && language === 'json') {
+  <div class="mt-1 shrink-0">
+    <app-button type="button" variant="ghost" size="sm" prefixIcon="code" class="format-button"
+      [class.format-button-ready]="canFormat" [disabled]="!canFormat"
+      (click)="format()">{{ 'FORMS.CODE_EDITOR._format' | translate }}</app-button>
+  </div>
+  }
 </div>
-}
