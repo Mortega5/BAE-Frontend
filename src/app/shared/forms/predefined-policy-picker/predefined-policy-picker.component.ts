@@ -9,7 +9,7 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
 
 /**
  * Loads a predefined ODRL policy into a policy field: a searchable list of the organisation's predefined policies. It COPIES: it tells the
- * field the text of the policy (`picked`, with its own id renewed: see `renewPolicyIds`) and nothing remembers which one it was, so changing or
+ * field the text of the policy (`picked`, with its own id renewed: see `renewPolicyIds`) and the list only shows the last one copied, so changing or
  * removing the policy afterwards never touches what was copied (the tooltip says so). When the field already has text it asks before replacing it.
  * It is meant for the title's line of the field, so it is only the list: the width is the host's.
  *
@@ -58,6 +58,8 @@ export class PredefinedPolicyPickerComponent implements OnInit {
   showAll = false;
   /** The policy chosen while the field has text: it is only copied once the user agrees to replace it. */
   pending?: PolicyTemplate;
+  /** The policy that the list shows: the last one copied. Only what was copied from, not a link. */
+  private applied = '';
 
   constructor(private readonly catalog: PolicyTemplateCatalog, private readonly translate: TranslateService) {}
 
@@ -90,8 +92,6 @@ export class PredefinedPolicyPickerComponent implements OnInit {
 
   onPick(id: string | null): void {
     const template = this.all.find((candidate) => candidate.id === id);
-    // The list is a way to load, not a state: it goes back to empty whatever happens next
-    this.select?.writeValue(null);
     if (!template) return;
     if (this.hasContent) {
       this.pending = template;
@@ -104,9 +104,12 @@ export class PredefinedPolicyPickerComponent implements OnInit {
     const template = this.pending;
     this.pending = undefined;
     if (confirmed && template) this.copy(template);
+    // The list shows the last one copied, and goes back to it when the user does not agree to replace
+    else this.select?.writeValue(this.applied || null);
   }
 
   private copy(template: PolicyTemplate): void {
+    this.applied = template.id;
     this.picked.emit(JSON.stringify(renewPolicyIds(template.policy), null, 2));
   }
 
