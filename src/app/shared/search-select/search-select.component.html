@@ -19,9 +19,10 @@
     }
     }
     <input #textInput type="text"
-      class="flex-1 min-w-[6rem] bg-transparent border-0 outline-none focus:ring-0 text-sm text-content rounded-lg p-2.5"
-      [style.flex]="selectedSubtitle ? '0 0 auto' : null" [style.min-width]="selectedSubtitle ? '0' : null"
-      [style.width]="selectedSubtitle ? 'calc(' + displayValue.length + 'ch + 1.25rem)' : null"
+      class="flex-1 bg-transparent border-0 outline-none focus:ring-0 text-sm text-content rounded-lg p-2.5"
+      [class.fit-text]="selectedSubtitle" [class.chips-input]="multiple"
+      [style.flex]="selectedSubtitle ? '0 0 auto' : null"
+      [style.--fit-width]="selectedSubtitle ? 'calc(' + displayValue.length + 'ch + 1.25rem)' : null"
       [class.cursor-pointer]="!typeable" [class.caret-transparent]="!typeable" [value]="displayValue" (input)="onQueryChange($event)" (focus)="onFocus()"
       (click)="onInputClick()" [placeholder]="(multiple && selectedOptions.length > 0 ? '' : placeholder) | translate" [readonly]="isReadonly || !typeable" />
     @if (selectedSubtitle) {

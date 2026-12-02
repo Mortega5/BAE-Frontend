@@ -1,0 +1,16 @@
+/* With a subtitle beside it, the input is as wide as the text it shows, so the gap to the subtitle is the same whatever the text is.
+   Browsers that size an input to its content do it exactly; the others get an estimate by characters (--fit-width), which is only close. */
+.fit-text {
+  width: var(--fit-width);
+}
+@supports (field-sizing: content) {
+  .fit-text {
+    field-sizing: content;
+    width: auto;
+  }
+}
+
+/* Next to the chips of a multiple select the input keeps room to type */
+.chips-input {
+  min-width: 6rem;
+}
