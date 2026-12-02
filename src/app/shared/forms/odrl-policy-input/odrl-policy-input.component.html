@@ -5,6 +5,10 @@
       {{ label | translate }}
       @if (required) { <span class="text-danger">*</span> }
     </span>
+    @if (help; as h) {
+    <app-help-icon [heading]="(h.title ?? label) | translate" [text]="h.text | translate: h.params"
+      [dataCy]="(dataCy ?? inputId ?? 'odrlPolicy') + 'Help'" />
+    }
   </label>
   <!-- On the title's line: the predefined policies (a narrow list, so that the button keeps its place) and the visual editor -->
   <div class="flex items-center gap-2">

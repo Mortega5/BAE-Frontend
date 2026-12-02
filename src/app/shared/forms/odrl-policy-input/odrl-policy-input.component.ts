@@ -25,10 +25,12 @@ export const EMPTY_POLICY: Record<string, unknown> = {
  *
  * Renders its own label row, because the button has to sit on the title's line; dynamic-form skips
  * its generic label for this field type. */
+import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
+
 @Component({
   selector: 'app-odrl-policy-input',
   standalone: true,
-  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent],
+  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './odrl-policy-input.component.html',
   providers: [
@@ -39,6 +41,8 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
   @Input() label = '';
   @Input() required = false;
   @Input() icon?: IconDefinition;
+  /** Text of the "(?)" next to the title, when the field needs an explanation. */
+  @Input() help?: { title?: string; text: string; params?: Record<string, unknown> } | null;
   /** Id of the textarea, so the label's `for` points at it (not bound as `id`: that is the host's own attribute). */
   @Input() inputId?: string;
   @Input() rows = 8;

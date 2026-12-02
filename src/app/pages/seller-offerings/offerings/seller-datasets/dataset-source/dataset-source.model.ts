@@ -29,7 +29,7 @@ export class DatasetSourceModel {
   /** The seller's access policy for a custom dataset; kept while the same dataset stays chosen. */
   readonly policyForm = new FormGroup({ policy: new FormControl(DATASET_POLICY_TEMPLATE) });
   readonly policyFields: FormField[] = [{
-    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', hint: 'DATASETS._policy_hint', required: true, rows: 12, predefined: 'dataset', dataCy: 'datasetPolicy',
+    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', help: 'DATASETS._policy_hint', required: true, rows: 12, predefined: 'dataset', dataCy: 'datasetPolicy',
   }];
   /** The proxy's message when it refuses the policy (422), shown next to the editor */
   policyServerError = '';

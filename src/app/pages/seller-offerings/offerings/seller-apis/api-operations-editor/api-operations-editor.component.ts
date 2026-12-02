@@ -112,7 +112,7 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
         placeholder: 'API_ACCESS._operation_path_placeholder', validators: [this.checkOf(row, 'path')], errorMessages: ERROR_MESSAGES,
       };
     const policy: FormField = {
-        type: 'odrlPolicy', name: 'policy', label: 'API_ACCESS._operation_policy', hint: 'API_ACCESS._operation_policy_hint',
+        type: 'odrlPolicy', name: 'policy', label: 'API_ACCESS._operation_policy', help: 'API_ACCESS._operation_policy_hint',
         colSpan: 3, rows: 12, required: true, predefined: 'api', dataCy: 'apiOperationPolicy',
         validators: [this.checkOf(row, 'policy')], errorMessages: ERROR_MESSAGES,
       };
