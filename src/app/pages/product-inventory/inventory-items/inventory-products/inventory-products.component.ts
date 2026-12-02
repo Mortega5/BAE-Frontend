@@ -181,7 +181,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     const offset = next ? this.inventory.length : 0;
 
     const data = await this.paginationService.getInventoryPaged(
-      { limit: this.pageSize, offset },
+      { limit: this.pageSize, offset, orderBy: 'startDate', orderDirection: 'desc' },
       undefined,
       this.filters,
       this.partyId
