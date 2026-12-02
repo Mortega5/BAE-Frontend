@@ -67,9 +67,6 @@
 <!-- Shared section/item list, rendered into both the mobile drawer and the desktop sidebar -->
 <ng-template #navSections let-closeOnClick="closeOnClick">
   @for (section of sections; track $index) {
-  @if (section.divider && $index > 0) {
-  <hr class="border-line mt-1 mb-4 mx-2">
-  }
   @if (section.label && section.collapsible) {
   <button type="button" (click)="toggleSection(section)" [attr.aria-expanded]="!isCollapsed(section)"
     class="flex items-center justify-between w-full text-xs uppercase font-semibold text-content-muted tracking-wider mb-3 px-4 cursor-pointer transition-colors hover:text-content hover:font-bold focus:outline-none">
@@ -80,22 +77,23 @@
   <p class="text-xs uppercase font-semibold text-content-muted tracking-wider mb-3 px-4">{{ section.label | translate }}</p>
   }
   <!-- Always rendered so the height can animate (0fr <-> 1fr); a collapsed one is inert and invisible once closed -->
-  <div class="grid transition-[grid-template-rows,visibility] duration-200 ease-in-out motion-reduce:transition-none"
+  <div class="grid mb-6 transition-[grid-template-rows,visibility] duration-200 ease-in-out motion-reduce:transition-none"
     [ngClass]="isCollapsed(section) ? 'grid-rows-[0fr] invisible' : 'grid-rows-[1fr]'"
     [attr.inert]="isCollapsed(section) ? '' : null">
-  <div class="flex flex-col gap-2 min-h-0 overflow-hidden pb-3" [class.pl-4]="!!section.label">
+  <!-- px-1.5: room inside the clip for the hover scale of the items. The items of a section with a title hang from a guide line on its left, and light it at their height -->
+  <div class="flex flex-col gap-2 min-h-0 overflow-hidden pb-1 px-1.5" [ngClass]="section.label ? guideClass : ''">
     @for (item of section.items; track $index) {
     @if (item.routerLink) {
     <a [attr.data-cy]="item.dataCy" [routerLink]="item.routerLink" routerLinkActive
       [routerLinkActiveOptions]="{exact: !!item.exact}" #rla="routerLinkActive"
       (click)="closeOnClick && closeMobileMenu()"
-      [ngClass]="rla.isActive ? 'bg-secondary-50 dark:bg-secondary-300' : 'hover:bg-secondary-50/50 dark:hover:bg-secondary-300'"
-      class="flex items-center justify-between w-full p-4 rounded-2xl text-base font-medium text-content transition-colors focus:outline-none cursor-pointer">
+      [ngClass]="[rla.isActive ? 'bg-secondary-50 dark:bg-secondary-300' : 'hover:bg-secondary-50/50 dark:hover:bg-secondary-300', section.label ? markClass : '', section.label && rla.isActive ? markActiveClass : '']"
+      class="flex items-center justify-between w-full p-4 rounded-xl text-base font-medium text-content transition-[background-color,transform] duration-150 hover:scale-[1.035] motion-reduce:transition-none motion-reduce:hover:scale-100 focus:outline-none cursor-pointer">
       <ng-container *ngTemplateOutlet="itemContent; context: { item: item, active: rla.isActive }"></ng-container>
     </a>
     } @else {
     <button type="button" [attr.data-cy]="item.dataCy" (click)="item.onClick?.(); closeOnClick && closeMobileMenu()"
-      class="flex items-center justify-between w-full p-4 rounded-2xl text-base font-medium text-content transition-colors hover:bg-secondary-50/50 dark:hover:bg-secondary-300 focus:outline-none cursor-pointer">
+      class="flex items-center justify-between w-full p-4 rounded-xl text-base font-medium text-content transition-[background-color,transform] duration-150 hover:scale-[1.035] motion-reduce:transition-none motion-reduce:hover:scale-100 hover:bg-secondary-50/50 dark:hover:bg-secondary-300 focus:outline-none cursor-pointer">
       <ng-container *ngTemplateOutlet="itemContent; context: { item: item, active: false }"></ng-container>
     </button>
     }

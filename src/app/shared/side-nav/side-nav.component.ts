@@ -43,6 +43,13 @@ export class SideNavComponent implements OnDestroy {
    * external URL in a new tab rather than navigating within the app. */
   protected readonly externalLinkIcon = faArrowUpRightFromSquare;
   protected readonly chevronIcon = faChevronDown;
+  /** The items of a section with a title hang from a line on the left: no continuous one, each item has its own mark (`markClass`). */
+  protected readonly guideClass = 'ml-4 pl-4';
+  /** The mark of an item: grey at rest, in the primary colour while the pointer is over the item or it is the page being shown. It sits 6px in from
+   * the clip of the section (so the hover scale does not cut it) and, on hover, moves 4.25px in: the scale of the item, 3.5% of its 251px, takes it
+   * that much to the left. */
+  protected readonly markClass = 'relative before:absolute before:-left-2.5 before:inset-y-0 before:w-0.5 before:rounded-full before:bg-line before:transition-[background-color,transform] before:duration-150 hover:before:bg-primary-100 hover:before:translate-x-[4.25px]';
+  protected readonly markActiveClass = 'before:bg-primary-100';
   /** What the user toggled in this visit, by section label. */
   private readonly collapsedByUser = new Map<string, boolean>();
   /** What the user left collapsed in earlier visits, by section label; read once, when first needed. */
