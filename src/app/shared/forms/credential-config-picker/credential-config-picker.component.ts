@@ -3,7 +3,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
-import { FormField } from 'src/app/models/formFields/form-field.model';
+import { FormField, SelectableFormField } from 'src/app/models/formFields/form-field.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
@@ -25,6 +25,8 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
   @Input({ required: true }) target!: FormGroup;
 
   templates: CredentialConfigTemplate[] = [];
+  /** Whether the list has come: until then the picker is drawn (empty), so a section that grows when it appears measures its real height. */
+  loaded = false;
   fields: FormField[] = [];
   readonly pickForm = new FormGroup({ template: new FormControl('') });
   /** The template chosen while the field already has something: it is only copied once the user agrees to replace it. */
@@ -38,17 +40,21 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     this.subscription = this.pickForm.controls.template.valueChanges.subscribe((id) => this.onPick(id));
+    // The select is there from the first moment, with no options yet: a section that grows when it appears measures its height with the select in it
+    // (it used to be drawn after the list came, so the section jumped when the animation ended)
+    const field: SelectableFormField = {
+      type: 'select', name: 'template', label: 'CREDENTIAL_CONFIGS._picker_label', searchable: true, showSearch: true,
+      placeholder: 'CREDENTIAL_CONFIGS._picker_placeholder', dataCy: 'credentialConfigPicker', options: [],
+    };
+    this.fields = [field];
     try {
       this.templates = await this.service.listAll();
     } catch {
       // Without the list there is nothing to offer; the field still works by hand
       this.templates = [];
     }
-    this.fields = [{
-      type: 'select', name: 'template', label: 'CREDENTIAL_CONFIGS._picker_label', searchable: true, showSearch: true,
-      placeholder: 'CREDENTIAL_CONFIGS._picker_placeholder', dataCy: 'credentialConfigPicker',
-      options: this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: template.description })),
-    }];
+    this.loaded = true;
+    field.options = this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: template.description }));
   }
 
   ngOnDestroy(): void {

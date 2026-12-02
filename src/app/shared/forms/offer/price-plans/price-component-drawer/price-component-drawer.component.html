@@ -140,9 +140,9 @@
 
         <!-- Opciones dinámicas según el tipo de precio -->
         @if (priceComponentForm.get('priceType')?.value === 'recurring' || priceComponentForm.get('priceType')?.value === 'recurring-prepaid') {
-          <app-dynamic-form @reveal class="block" [fields]="recurringFields" [formGroup]="priceComponentForm" />
+          <app-dynamic-form @swap class="block" [fields]="recurringFields" [formGroup]="priceComponentForm" />
         } @else if (priceComponentForm.get('priceType')?.value === 'usage') {
-          <app-dynamic-form @reveal class="block" [fields]="usageFields" [formGroup]="priceComponentForm" [columns]="2" />
+          <app-dynamic-form @swap class="block" [fields]="usageFields" [formGroup]="priceComponentForm" [columns]="2" />
           @if(usageSpecs.length === 0){
             <div @reveal data-cy="pcNoUsageSpecs" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-danger-soft border border-danger-border">
               <svg class="w-5 h-5 shrink-0 text-danger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">

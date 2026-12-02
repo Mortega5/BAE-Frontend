@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { swap } from 'src/app/shared/animations/swap.animation';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ApiDefinitionFieldsComponent } from '../api-definition-fields/api-definition-fields.component';
@@ -11,18 +11,18 @@ import { ApiSourceModel } from './api-source.model';
   selector: 'app-api-source',
   standalone: true,
   imports: [DynamicFormComponent, ApiDefinitionFieldsComponent, CredentialsConfigSectionComponent],
-  animations: [reveal],
+  animations: [swap],
   host: { class: 'flex flex-col gap-5' },
   template: `
     @if (choice) {
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     }
     @if (choice && model.existing) {
-    <div @reveal class="w-full">
+    <div @swap class="w-full">
       <ng-content />
     </div>
     } @else {
-    <div @reveal>
+    <div @swap>
       <app-api-definition-fields [operations]="model.operations" (operationsChange)="model.setOperations($event)" />
     </div>
     }

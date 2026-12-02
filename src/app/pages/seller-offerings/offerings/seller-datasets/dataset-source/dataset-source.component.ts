@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { swap } from 'src/app/shared/animations/swap.animation';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { DatasetFileFormatComponent } from '../dataset-file-panel/dataset-file-panel.component';
@@ -12,27 +13,27 @@ import { DatasetSourceModel } from './dataset-source.model';
   selector: 'app-dataset-source',
   standalone: true,
   imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
-  animations: [reveal],
+  animations: [reveal, swap],
   host: { class: 'flex flex-col gap-5' },
   template: `
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     @if (model.existing) {
-    <div @reveal>
+    <div @swap>
       <ng-content />
     </div>
     } @else {
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <app-dynamic-form class="block" [fields]="model.fields" [formGroup]="model.form" />
       @if (model.urlSource) {
-      <app-dynamic-form @reveal class="block" [fields]="model.urlFormatFields" [formGroup]="model.urlForm" />
+      <app-dynamic-form @swap class="block" [fields]="model.urlFormatFields" [formGroup]="model.urlForm" />
       } @else {
-      <app-dataset-file-format class="block" [form]="model.fileForm" />
+      <app-dataset-file-format @swap class="block" [form]="model.fileForm" />
       }
     </div>
     @if (model.urlSource) {
-    <app-dynamic-form @reveal class="block" [fields]="model.urlFields" [formGroup]="model.urlForm" />
+    <app-dynamic-form @swap class="block" [fields]="model.urlFields" [formGroup]="model.urlForm" />
     } @else {
-    <app-dynamic-form @reveal class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
+    <app-dynamic-form @swap class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
     }
     }
     @if (credentials && (!model.existing || credentialsOnExisting)) {
