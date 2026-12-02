@@ -76,6 +76,7 @@ import { ResourceSpecFormComponent } from './pages/seller-offerings/offerings/se
 import { CredentialsConfigSectionComponent } from './shared/forms/credentials-config/credentials-config-section.component';
 import { ApiSourceComponent } from './pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
 import { ServiceSpecFormComponent } from './pages/seller-offerings/offerings/seller-service-spec/service-spec-form/service-spec-form.component';
+import { ServiceSpecsPickerComponent } from './shared/forms/service-specs-picker/service-specs-picker.component';
 import { TableInputComponent } from './shared/forms/table-input/table-input.component';
 import { TileCardComponent } from './shared/tile-card/tile-card.component';
 import { SearchInputComponent } from './shared/search-input/search-input.component';
@@ -311,6 +312,7 @@ registerLocaleData(localeEs);
     BlueprintProductFormComponent,
     ResourceSpecFormComponent,
     ServiceSpecFormComponent,
+    ServiceSpecsPickerComponent,
     ApiSourceComponent,
     CredentialsConfigSectionComponent,
   ],

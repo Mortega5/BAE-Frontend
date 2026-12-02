@@ -36,6 +36,7 @@ import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind, soft
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
+import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-picker/service-specs-picker.component';
 import { buildDatasetProductCharacteristics } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
@@ -112,6 +113,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     PaginatedTableComponent,
     BlueprintProductFormComponent,
     SoftwarePackageConfigComponent,
+    ServiceSpecsPickerComponent,
   ],
   templateUrl: './offer.component.html',
   styleUrl: './offer.component.css'
@@ -336,6 +338,25 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The resource specification of the software as stored: what an edit is saved onto. */
   private storedSoftware?: { id: string };
 
+  //SOFTWARE MODE, services: the service specifications the product of the software includes (the same step as in a product specification).
+  selectedServiceSpecs: any[] = [];
+  /** The ids of the service specifications the stored product includes, to tell whether the seller changed them. */
+  private storedServiceSpecIds: string[] = [];
+  onServiceSpecsChange(specs: any[]): void {
+    this.selectedServiceSpecs = specs;
+    this.productOfferForm.markAsDirty();
+  }
+
+  private get serviceSpecRefs(): { id: string; href: string }[] {
+    return this.selectedServiceSpecs.map(spec => ({ id: spec.id, href: spec.href ?? spec.id }));
+  }
+
+  /** The seller added or removed a service specification of the stored software product. */
+  get serviceSpecsChanged(): boolean {
+    const ids = this.selectedServiceSpecs.map(spec => spec.id);
+    return ids.length !== this.storedServiceSpecIds.length || ids.some(id => !this.storedServiceSpecIds.includes(id));
+  }
+
   get softwareValid(): boolean {
     // Editing: the step renders lazily, so without opening it there is no form and what is stored is left as it is
     if (!this.softwareDeployment) return this.softwareProduct;
@@ -344,7 +365,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** What the seller changed in the package deployment or in the configuration of the stored software. */
   get softwareChanged(): boolean {
-    return this.softwareProduct && !!this.storedSoftware && (!!this.softwareDeployment?.dirty || this.softwareConfiguration.dirty);
+    return this.softwareProduct && !!this.storedSoftware && (this.softwareFormsChanged || this.serviceSpecsChanged);
+  }
+
+  private get softwareFormsChanged(): boolean {
+    return !!this.softwareDeployment?.dirty || this.softwareConfiguration.dirty;
   }
 
   /** The software a product sells, when it sells one: its resource specification and the package deployment it carries. */
@@ -363,6 +388,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         this.softwareDeploymentValue = Array.isArray(stored?.value) ? stored.value[0] : stored?.value;
       }
       this.storedSoftware = { id: ref.id };
+      this.selectedServiceSpecs = [...(prodSpec.serviceSpecification ?? [])];
+      this.storedServiceSpecIds = this.selectedServiceSpecs.map(spec => spec.id);
       this.softwareProduct = true;
     } catch (error: any) {
       this.notificationService.showError('CREATE_RES_SPEC._load_error', { details: this.extractErrorDetail(error) });
@@ -372,11 +399,17 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** Saves the package deployment and the configuration onto the resource specification of the software. Resolves false, after telling the seller, when it fails. */
   private async saveSoftware(): Promise<boolean> {
     try {
-      const payload: Record<string, any> = { '@type': 'SoftwareSpecification', '@baseType': 'ResourceSpecification', ...this.softwareConfiguration.value };
-      if (this.softwareDeployment) payload['resourceCharacteristic'] = deploymentCharacteristics(this.softwareDeployment.value);
-      await lastValueFrom(this.resSpecService.updateResSpec(payload, this.storedSoftware!.id, 'SoftwareSpecification'));
-      this.softwareDeployment?.markAsPristine();
-      this.softwareConfiguration.markAsPristine();
+      if (this.softwareFormsChanged) {
+        const payload: Record<string, any> = { '@type': 'SoftwareSpecification', '@baseType': 'ResourceSpecification', ...this.softwareConfiguration.value };
+        if (this.softwareDeployment) payload['resourceCharacteristic'] = deploymentCharacteristics(this.softwareDeployment.value);
+        await lastValueFrom(this.resSpecService.updateResSpec(payload, this.storedSoftware!.id, 'SoftwareSpecification'));
+        this.softwareDeployment?.markAsPristine();
+        this.softwareConfiguration.markAsPristine();
+      }
+      if (this.serviceSpecsChanged) {
+        await lastValueFrom(this.prodSpecService.updateProdSpec({ serviceSpecification: this.serviceSpecRefs }, this.selectedProdSpec.id));
+        this.storedServiceSpecIds = this.selectedServiceSpecs.map(spec => spec.id);
+      }
       return true;
     } catch (error: any) {
       console.error('There was an error while updating the software!', error);
@@ -1852,7 +1885,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
           resourceSpecification: [{ id: this.createdResSpec.id, href: this.createdResSpec.href ?? this.createdResSpec.id }],
-          serviceSpecification: [],
+          serviceSpecification: this.serviceSpecRefs,
         } as any));
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });

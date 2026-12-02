@@ -236,6 +236,12 @@
     </ng-template>
     }
 
+    @if (softwareOffer || softwareProduct) {
+    <ng-template stepperStep="SPEC_STEPS._service_specifications" stepId="service">
+      <app-service-specs-picker [partyId]="partyId" [selected]="selectedServiceSpecs" (selectedChange)="onServiceSpecsChange($event)" />
+    </ng-template>
+    }
+
     @if (hasCharacteristicsStep) {
     <ng-template stepperStep="SPEC_STEPS._metadata" stepId="metadata">
       <app-spec-characteristics role="metadata" [characteristics]="characteristics" (characteristicsChange)="onCharacteristicsChange($event)" />

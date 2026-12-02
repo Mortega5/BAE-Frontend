@@ -328,13 +328,6 @@ describe('CreateProductSpecComponent', () => {
     expect(resSpecServiceSpy.getResourceSpecByUserPaged).toHaveBeenCalledWith(params, undefined, ['Active', 'Launched'], 'party-1');
   });
 
-  it('fetchServiceSpecs should delegate to ServiceSpecServiceService', async () => {
-    component.partyId = 'party-1';
-    const params = { limit: 10, offset: 0 } as any;
-    await component.fetchServiceSpecs(params);
-    expect(servSpecServiceSpy.getServiceSpecByUserPaged).toHaveBeenCalledWith(params, undefined, ['Active', 'Launched'], 'party-1');
-  });
-
   it('prodAttachments should be settable directly, backing the general-info attachment field', () => {
     component.prodAttachments = [{ name: 'Manual', url: 'https://manual', attachmentType: 'application/pdf' } as any];
     expect(component.prodAttachments.length).toBe(1);

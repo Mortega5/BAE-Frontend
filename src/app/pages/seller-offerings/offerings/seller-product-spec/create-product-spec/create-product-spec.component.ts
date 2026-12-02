@@ -23,7 +23,6 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { PaginationService } from 'src/app/services/pagination.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
-import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { BadgeComponent, BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
@@ -61,7 +60,8 @@ import { ApiSourceComponent } from '../../seller-apis/api-source/api-source.comp
 import { ApiSourceModel } from '../../seller-apis/api-source/api-source.model';
 import { buildApiColumns } from '../../seller-apis/api-table';
 import { ResourceSpecFormComponent } from '../../seller-resource-spec/resource-spec-form/resource-spec-form.component';
-import { API_TEMPLATE, ServiceSpecFormComponent } from '../../seller-service-spec/service-spec-form/service-spec-form.component';
+import { API_TEMPLATE } from '../../seller-service-spec/service-spec-form/service-spec-form.component';
+import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-picker/service-specs-picker.component';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from '../blueprint-product-form/blueprint-product-form.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
@@ -114,7 +114,7 @@ export const DATASET_TEMPLATE = 'dataset';
     UnsavedChangesModalComponent,
     BlueprintProductFormComponent,
     ResourceSpecFormComponent,
-    ServiceSpecFormComponent,
+    ServiceSpecsPickerComponent,
     DatasetSourceComponent,
     ApiSourceComponent,
     DatasetUploadProgressComponent,
@@ -259,19 +259,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   selfAtt: any;
 
   //SERVICE INFO:
-  defaultServSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
   selectedServiceSpecs: any[] = [];
-  showCreateServiceSpecModal = false;
-  @ViewChild('serviceSpecsTable') private serviceSpecsTable?: PaginatedTableComponent;
   @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;
   /** Set once the spec is saved, so the navigation back to the list isn't asked about. */
   private leaveAllowed = false;
-  servColumns: TableColumn[] = [
-    { header: 'CREATE_PROD_SPEC._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name' },
-    { header: 'CREATE_PROD_SPEC._status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-[140px]', type: 'status-badge', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus), sortKey: 'lifecycleStatus' },
-    { header: 'CREATE_PROD_SPEC._last_update', getValue: (item: any) => this.datePipe.transform(item.lastUpdate, 'EEEE, dd/MM/yy, HH:mm') ?? '-', width: 'w-[200px]', sortKey: 'lastUpdate' },
-  ];
 
   //RESOURCE INFO:
   defaultResSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
@@ -536,7 +528,6 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     private cdr: ChangeDetectorRef,
     private localStorage: LocalStorageService,
     private eventMessage: EventMessageService,
-    private servSpecService: ServiceSpecServiceService,
     private resSpecService: ResourceSpecServiceService,
     private paginationService: PaginationService,
     private datePipe: DatePipe,
@@ -880,10 +871,6 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.resSpecService.getResourceSpecByUserPaged(params, undefined, ['Active', 'Launched'], this.partyId);
   }
 
-  fetchServiceSpecs = (params: PageRequest): Promise<PageResult<any>> => {
-    return this.servSpecService.getServiceSpecByUserPaged(params, undefined, ['Active', 'Launched'], this.partyId);
-  }
-
   async getProdSpecsRel(next: boolean) {
     if (next == false) {
       this.loadingprodSpecRel = true;
@@ -1016,16 +1003,6 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     this.showCreateResourceSpecModal = false;
     await this.onResourceSpecsChange([...this.selectedResourceSpecs, created]);
     this.resourceSpecsTable?.refresh(true);
-  }
-
-  closeCreateServiceSpecModal(): void {
-    this.showCreateServiceSpecModal = false;
-  }
-
-  onServiceSpecCreated(created: any): void {
-    this.showCreateServiceSpecModal = false;
-    this.selectedServiceSpecs = [...this.selectedServiceSpecs, created];
-    this.serviceSpecsTable?.refresh(true);
   }
 
   /** Resolves a SoftwareSpecification's deployment type ('helm'/'docker') via its
