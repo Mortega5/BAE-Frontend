@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
+import { faEye, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
@@ -58,8 +58,8 @@ export interface LifecycleExtraAction {
               @if (editPath) {
                 <a role="menuitem" data-cy="editAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="closeMenuAfterLink()"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
-                  <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
-                  <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
+                  <fa-icon [icon]="editLabel ? faView : faEdit" aria-hidden="true"></fa-icon>
+                  <span>{{ (editLabel ?? 'OFFERINGS._detail_open') | translate }}</span>
                 </a>
               }
               @for (action of extraActions; track action.id) {
@@ -105,6 +105,8 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   @Input() itemId?: string;
   /** The route of the edit page of the item: the menu gets an Edit entry that opens it in a new tab. */
   @Input() editPath?: string;
+  /** The text of that entry when it is not "Edit": an item that cannot be changed is only "View"-ed, though the entry opens the same page. A key. */
+  @Input() editLabel?: string;
   @Input() canPublish = false;
   /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the window. */
   @Input() compact = false;
@@ -131,6 +133,7 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   menuOpen = false;
   protected readonly faTrash = faTrash;
   protected readonly faEdit = faPenToSquare;
+  protected readonly faView = faEye;
   protected readonly faPublish = faRocketLaunch;
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;

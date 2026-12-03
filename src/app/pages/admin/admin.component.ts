@@ -91,7 +91,6 @@ export class AdminComponent implements OnDestroy {
         label: 'ADMIN._group_business',
         items: [
           ...item('verification', 'ADMIN._verification'),
-          ...(environment.POLICY_TEMPLATES_ENABLED ? item('policyTemplates', 'ADMIN._policyTemplates', 'adminPolicyTemplatesSection') : []),
         ],
       },
       {
@@ -102,6 +101,7 @@ export class AdminComponent implements OnDestroy {
           ...item('search', 'ADMIN._search', 'adminSearchSection'),
           ...item('searchFilters', 'ADMIN._searchFilters', 'adminSearchFiltersSection'),
           ...item('features', 'ADMIN._features', 'adminFeaturesSection'),
+          ...(environment.POLICY_TEMPLATES_ENABLED ? item('policyTemplates', 'ADMIN._policyTemplates', 'adminPolicyTemplatesSection') : []),
         ],
       },
     ];

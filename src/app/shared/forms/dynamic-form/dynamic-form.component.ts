@@ -5,6 +5,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
+import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
 import { AttachmentFormField, HelpTooltip, BubbleSelectFormField, CodeFormField, FormField, MultiValueStringFormField, OdrlPolicyFormField, OptionCardsFormField, PaginatedTableFormField, RangeValueFormField, SelectableFormField, SliderFormField, StatusPickerFormField, StatusPickerOption, TableFormField, UnitValueFormField } from 'src/app/models/formFields/form-field.model';
@@ -37,7 +38,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
   selector: 'app-dynamic-form',
   templateUrl: './dynamic-form.component.html',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent],
 })
 export class DynamicFormComponent {
   @Input() fields: FormField[] = [];
@@ -111,7 +112,10 @@ export class DynamicFormComponent {
     return (opt.matchValues ?? [opt.value]).includes(value);
   }
 
-  /** Whether a yes/no switch is drawn with the corners of the tabs instead of fully rounded. */
+  /** The two segments of a yes/no switch that is drawn as the toggle of the portal (the same array every time, so that the toggle is not told it changed). */
+  readonly yesNoOptions: SegmentedToggleOption[] = [{ value: 'yes', label: '_yes' }, { value: 'no', label: '_no' }];
+
+  /** Whether a yes/no switch is drawn as the segmented toggle of the portal instead of the rounded one. */
   isSquared(field: FormField): boolean {
     return field.type === 'boolean' && field.squared === true;
   }

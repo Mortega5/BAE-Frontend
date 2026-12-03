@@ -7,6 +7,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { NotFoundStateComponent } from 'src/app/shared/not-found-state/not-found-state.component';
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 import { StepperComponent } from 'src/app/shared/stepper/stepper.component';
+import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 
 /** What the shell reads of the page that it shows (a `TemplateFormPage`). */
@@ -19,6 +20,13 @@ export interface TemplateFormView {
   saving: boolean;
   canAdvance: boolean;
   canSave: boolean;
+  /** Whether the user can change or remove this template: one that cannot (read-only, of the platform) has no Delete. */
+  isEditable: boolean;
+  /** Whether the page offers the switch that turns the template on or off for everybody (an administrator, on a template of the platform). */
+  canSwitch: boolean;
+  /** Whether the template is on. */
+  enabled: boolean;
+  setEnabled(enabled: boolean): Promise<void>;
   leaveNeedsConfirmation: boolean;
   showDeleteConfirm: boolean;
   deleteMessage: string;
@@ -35,7 +43,7 @@ export interface TemplateFormView {
 @Component({
   selector: 'app-template-form-shell',
   standalone: true,
-  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
+  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
     StepperStepDirective, UnsavedChangesModalComponent],
   template: `
     <div class="w-full flex-1 flex flex-col">
@@ -53,10 +61,17 @@ export interface TemplateFormView {
         </h1>
         @if (page.isUpdate && !page.notFound && !page.loading) {
         <div class="flex items-center gap-3 shrink-0">
+          @if (page.canSwitch) {
+          <!-- On or off for everybody: the same toggle as the portal uses for a choice between two views -->
+          <app-segmented-toggle [options]="switchOptions" [value]="page.enabled ? 'on' : 'off'" [label]="page.textKey + '._state_label'"
+            [dataCy]="page.dataCyPrefix + 'Enabled'" (valueChange)="page.setEnabled($event === 'on')" />
+          }
+          @if (page.isEditable) {
           <app-button type="button" variant="danger" size="sm" [dataCy]="'delete' + capitalized(page.dataCyPrefix)" [disabled]="page.saving"
             (click)="page.showDeleteConfirm = true">
             {{ page.textKey + '._delete' | translate }}
           </app-button>
+          }
         </div>
         }
       </div>
@@ -105,6 +120,15 @@ export class TemplateFormShellComponent {
   }
 
   /** `credentialConfig` → `CredentialConfig`, for the `data-cy` of the delete button (`deleteCredentialConfig`). */
+  /** The two segments of the switch, by the namespace of the texts of the kind (`_state_on`, `_state_off`); the same array every time. */
+  private switchSegments?: SegmentedToggleOption[];
+  get switchOptions(): SegmentedToggleOption[] {
+    return (this.switchSegments ??= [
+      { value: 'on', label: `${this.page.textKey}._state_on`, dataCy: `${this.page.dataCyPrefix}EnabledOn` },
+      { value: 'off', label: `${this.page.textKey}._state_off`, dataCy: `${this.page.dataCyPrefix}EnabledOff` },
+    ]);
+  }
+
   capitalized(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
   }

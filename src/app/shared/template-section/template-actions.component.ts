@@ -35,14 +35,14 @@ type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
  * it on or off, for the actions slot of its dock or, compact, for a row of the list. Deleting does not touch what was already copied from it, and
  * a template that the user cannot change (`editable` is false: one of the platform) has no Delete. The texts are the ones of the kind: `textKey` is
  * its namespace, which has `_delete`, `_delete_confirm_title`/`_message` (with the name), `_delete_success` and `_delete_error` and, for what it offers,
- * `_duplicate`, `_duplicate_success`, `_duplicate_error`, `_copy_suffix`, `_copy_suffix_n` (with the number), `_enable`, `_disable`, `_enabled_success`,
+ * `_view` (for a template that cannot be changed, which opens the same page), `_duplicate`, `_duplicate_success`, `_duplicate_error`, `_copy_suffix`, `_copy_suffix_n` (with the number), `_enable`, `_disable`, `_enabled_success`,
  * `_disabled_success` and `_switch_error`. */
 @Component({
   selector: 'app-template-actions',
   standalone: true,
   imports: [LifecycleActionsComponent],
   template: `
-    <app-lifecycle-actions [textKey]="textKey" [itemId]="template?.id" [editPath]="template ? editPath(template.id) : undefined"
+    <app-lifecycle-actions [textKey]="textKey" [itemId]="template?.id" [editPath]="template ? editPath(template.id) : undefined" [editLabel]="template?.editable === false ? textKey + '._view' : undefined"
       [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting" [deleteMessage]="deleteMessage"
       [extraActions]="extraActions" (extra)="onExtra($event)" (delete)="remove()"></app-lifecycle-actions>
   `,

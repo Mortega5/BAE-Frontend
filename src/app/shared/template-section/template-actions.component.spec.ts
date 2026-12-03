@@ -1,4 +1,6 @@
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
+import { LifecycleActionsComponent } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
@@ -68,6 +70,35 @@ describe('TemplateActionsComponent', () => {
     await component.remove();
 
     expect(service.remove).not.toHaveBeenCalled();
+  });
+
+  describe('a template that the user cannot change', () => {
+    const menuOf = () => {
+      const fixture = TestBed.createComponent(TemplateActionsComponent);
+      Object.assign(fixture.componentInstance, { template: operator, service, textKey: 'CREDENTIAL_CONFIGS', editPath: component.editPath });
+      return fixture;
+    };
+
+    it('is viewed and not edited, and has no Delete, though the entry still opens the same page', () => {
+      const fixture = menuOf();
+      fixture.componentInstance.template = { ...operator, editable: false };
+      fixture.detectChanges();
+
+      const menu = fixture.debugElement.query(By.directive(LifecycleActionsComponent)).componentInstance as LifecycleActionsComponent;
+      expect(menu.editLabel).toBe('CREDENTIAL_CONFIGS._view');
+      expect(menu.canDelete).toBeFalse();
+      expect(menu.editPath).toBe(component.editPath('1'));
+    });
+
+    it('is edited and deleted as any other when it can be changed', () => {
+      const fixture = menuOf();
+      fixture.componentInstance.template = { ...operator, editable: true };
+      fixture.detectChanges();
+
+      const menu = fixture.debugElement.query(By.directive(LifecycleActionsComponent)).componentInstance as LifecycleActionsComponent;
+      expect(menu.editLabel).toBeUndefined();
+      expect(menu.canDelete).toBeTrue();
+    });
   });
 
   describe('what a kind can add', () => {

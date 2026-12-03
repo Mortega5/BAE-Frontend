@@ -40,6 +40,12 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   protected abstract listPath(): string;
   /** What of the template goes into the form besides the name and the description. */
   protected abstract contentToForm(template: T): Record<string, unknown>;
+  /** Whether the page offers the switch that turns the template on or off for everybody: only a kind that has templates of the platform, where it applies. */
+  get canSwitch(): boolean { return false; }
+  /** Whether the template is on (every template is, unless its kind says otherwise). */
+  get enabled(): boolean { return true; }
+  /** Turns the template on or off for everybody, for the kinds that offer it. */
+  async setEnabled(_enabled: boolean): Promise<void> {}
   /** Makes the template with what the form says; a kind that makes it another way (e.g. as the platform's) says how. */
   protected createTemplate(body: F): Promise<T> {
     return this.service.create(body);

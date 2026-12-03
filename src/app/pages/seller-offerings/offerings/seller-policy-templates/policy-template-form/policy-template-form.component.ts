@@ -78,6 +78,26 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
     return this.platform ? this.service.createForPlatform(body) : this.service.create(body);
   }
 
+  /** In the administration, a saved template of the platform has the switch that turns it on or off for everybody. */
+  override get canSwitch(): boolean {
+    return this.platform && this.isUpdate && !!this.template && !this.loading;
+  }
+
+  override get enabled(): boolean {
+    return this.template?.enabled !== false;
+  }
+
+  /** The switch does not wait for the form to be saved: it is the administrator's, not a field of the template, and it is told at once. */
+  override async setEnabled(enabled: boolean): Promise<void> {
+    if (!this.template || enabled === this.enabled) return;
+    try {
+      this.template = await this.service.setEnabled(this.template.id, enabled);
+      this.notifications.showSuccess(`POLICY_TEMPLATES._${enabled ? 'enabled' : 'disabled'}_success`);
+    } catch (error: any) {
+      this.notifications.showError('POLICY_TEMPLATES._switch_error', { details: error?.error?.error || error?.error?.message || error?.message });
+    }
+  }
+
   /** A template of the platform that the user cannot change is shown with its content but not saved: it says so, and how to get one to change. */
   get readOnlyNotice(): boolean {
     return this.isUpdate && !!this.template && !this.isEditable;

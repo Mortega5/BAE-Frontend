@@ -61,22 +61,28 @@
       [attr.data-cy]="field.dataCy ?? field.name" />
     }
 
-    @if (field.type === 'boolean') {
+    @if (field.type === 'boolean' && isSquared(field)) {
+    <!-- The same yes/no, as the segments of the toggle that the rest of the portal uses for a choice between two views -->
+    <app-segmented-toggle [id]="field.name" [options]="yesNoOptions" [value]="formGroup.get(field.name)?.value ? 'yes' : 'no'"
+      [label]="field.label" [dataCy]="field.dataCy ?? field.name" class="block"
+      [class.pointer-events-none]="field.readonly" [class.opacity-60]="field.readonly"
+      (valueChange)="formGroup.get(field.name)?.setValue($event === 'yes')" />
+    } @else if (field.type === 'boolean') {
     <div [id]="field.name"
-      class="relative inline-flex w-full border border-line-input bg-surface-input" [ngClass]="isSquared(field) ? 'rounded-lg p-1' : 'rounded-full'"
+      class="relative inline-flex w-full rounded-full border border-line-input bg-surface-input"
       [class.pointer-events-none]="field.readonly" [class.opacity-60]="field.readonly">
       <div class="relative flex w-full">
-        <div class="absolute inset-y-0 w-1/2 bg-primary-100 transition-transform duration-300 ease-out" [ngClass]="isSquared(field) ? 'rounded-md' : 'rounded-full'"
+        <div class="absolute inset-y-0 w-1/2 rounded-full bg-primary-100 transition-transform duration-300 ease-out"
           [style.transform]="formGroup.get(field.name)?.value ? 'translateX(0)' : 'translateX(100%)'"></div>
         <button type="button" [attr.data-cy]="(field.dataCy ?? field.name) + '-yes'"
-          class="relative z-10 flex-1 py-1.5 text-sm font-medium transition-colors"
-          [ngClass]="[isSquared(field) ? 'rounded-md' : 'rounded-full', formGroup.get(field.name)?.value ? 'text-on-primary' : 'text-content-secondary']"
+          class="relative z-10 flex-1 py-1.5 text-sm font-medium rounded-full transition-colors"
+          [ngClass]="formGroup.get(field.name)?.value ? 'text-on-primary' : 'text-content-secondary'"
           (click)="formGroup.get(field.name)?.setValue(true)">
           {{ '_yes' | translate }}
         </button>
         <button type="button" [attr.data-cy]="(field.dataCy ?? field.name) + '-no'"
-          class="relative z-10 flex-1 py-1.5 text-sm font-medium transition-colors"
-          [ngClass]="[isSquared(field) ? 'rounded-md' : 'rounded-full', !formGroup.get(field.name)?.value ? 'text-on-primary' : 'text-content-secondary']"
+          class="relative z-10 flex-1 py-1.5 text-sm font-medium rounded-full transition-colors"
+          [ngClass]="!formGroup.get(field.name)?.value ? 'text-on-primary' : 'text-content-secondary'"
           (click)="formGroup.get(field.name)?.setValue(false)">
           {{ '_no' | translate }}
         </button>
