@@ -173,6 +173,8 @@ export class BadgeComponent {
   @Input() label = '';
   /** A 'plain' label wider than its space is cut with an ellipsis, with the whole of it as the tooltip, instead of wrapping. */
   @Input() truncate = false;
+  /** `sm` is a smaller `plain` badge (less padding and text), for a cell that has to fit several on one line. */
+  @Input() size: 'md' | 'sm' = 'md';
     protected readonly faAddressCard = faAddressCard;
   protected readonly faCloud = faCloud;
 }

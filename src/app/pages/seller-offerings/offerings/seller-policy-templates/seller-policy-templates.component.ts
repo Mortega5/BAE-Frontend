@@ -64,14 +64,14 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
     {
       header: 'POLICY_TEMPLATES._applies_to',
       hideOnMobile: true,
-      width: 'w-[170px]',
+      width: 'w-[150px]',
       cellClass: 'truncate',
       getValue: (template) => this.usesOf(template),
     },
     {
       header: 'POLICY_TEMPLATES._origin',
       type: 'template',
-      width: 'w-[160px]',
+      width: 'w-[180px]',
       getTemplate: () => this.originCell,
     },
     { ...this.descriptionColumn(), cellClass: 'truncate' },

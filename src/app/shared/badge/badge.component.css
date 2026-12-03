@@ -124,6 +124,13 @@
   overflow-wrap: normal;
 }
 
+.bae-badge-plain[data-size="sm"] {
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
 .bae-badge-plain[data-status="success"] {
   background-color: var(--status-badge-success-bg);
   border-color: var(--status-badge-success-border);
