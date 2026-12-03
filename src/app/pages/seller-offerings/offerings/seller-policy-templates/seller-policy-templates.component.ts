@@ -58,21 +58,23 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
   ];
   readonly filterColumns = this.platform ? 1 : 4;
 
+  /** One line for each cell, cut with an ellipsis: a long name or description does not make the row grow. The description gets what the others leave. */
   readonly columns: TableColumn<PolicyTemplate>[] = [
-    this.nameColumn(),
+    { ...this.nameColumn(), width: 'w-[22%]', cellClass: 'truncate' },
     {
       header: 'POLICY_TEMPLATES._applies_to',
       hideOnMobile: true,
-      width: 'w-[260px]',
+      width: 'w-[170px]',
+      cellClass: 'truncate',
       getValue: (template) => this.usesOf(template),
     },
     {
       header: 'POLICY_TEMPLATES._origin',
       type: 'template',
-      width: 'w-[210px]',
+      width: 'w-[160px]',
       getTemplate: () => this.originCell,
     },
-    this.descriptionColumn(),
+    { ...this.descriptionColumn(), cellClass: 'truncate' },
     this.updatedColumn(),
     this.menuColumn(),
   ];
