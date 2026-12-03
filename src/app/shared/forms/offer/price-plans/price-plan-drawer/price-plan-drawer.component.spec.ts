@@ -3,9 +3,10 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { PricePlanDrawerComponent } from './price-plan-drawer.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('PricePlanDrawerComponent', () => {
   let component: PricePlanDrawerComponent;
@@ -13,9 +14,10 @@ describe('PricePlanDrawerComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [PricePlanDrawerComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [PricePlanDrawerComponent, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
     
     fixture = TestBed.createComponent(PricePlanDrawerComponent);

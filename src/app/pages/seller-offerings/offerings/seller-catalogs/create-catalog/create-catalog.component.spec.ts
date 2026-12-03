@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { CreateCatalogComponent } from './create-catalog.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CreateCatalogComponent', () => {
   let component: CreateCatalogComponent;
@@ -16,9 +17,10 @@ describe('CreateCatalogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot(), CreateCatalogComponent],
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [RouterTestingModule, TranslateModule.forRoot(), CreateCatalogComponent],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
       .compileComponents();
 
     fixture = TestBed.createComponent(CreateCatalogComponent);

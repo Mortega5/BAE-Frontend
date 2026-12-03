@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AttachmentRefOrValue, Quote } from 'src/app/models/quote.model';
 import { environment } from 'src/environments/environment';
 import { QuoteService } from './quote.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('QuoteService attachment downloads', () => {
   let service: QuoteService;
@@ -17,8 +18,9 @@ describe('QuoteService attachment downloads', () => {
     environment.documentApi = '/document';
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule]
-    });
+    imports: [],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
 
     service = TestBed.inject(QuoteService);
     httpMock = TestBed.inject(HttpTestingController);

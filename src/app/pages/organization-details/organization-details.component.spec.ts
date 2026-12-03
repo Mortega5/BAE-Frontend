@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { OrganizationDetailsComponent } from './organization-details.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('OrganizationDetailsComponent', () => {
   let component: OrganizationDetailsComponent;
@@ -12,10 +13,11 @@ describe('OrganizationDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [OrganizationDetailsComponent],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [OrganizationDetailsComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
     
     fixture = TestBed.createComponent(OrganizationDetailsComponent);

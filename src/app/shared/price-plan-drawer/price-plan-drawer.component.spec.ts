@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { PriceServiceService } from 'src/app/services/price-service.service';
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
@@ -13,6 +13,7 @@ import { AccountServiceService } from 'src/app/services/account-service.service'
 import { MarkdownService } from 'ngx-markdown';
 
 import { PricePlanDrawerComponent } from './price-plan-drawer.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('PricePlanDrawerComponent', () => {
   let component: PricePlanDrawerComponent;
@@ -39,9 +40,9 @@ describe('PricePlanDrawerComponent', () => {
     accountServiceSpy.getOrgCountry.and.resolveTo(null);
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [PricePlanDrawerComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [PricePlanDrawerComponent, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [
         { provide: PriceServiceService, useValue: priceServiceSpy },
         { provide: ShoppingCartServiceService, useValue: cartServiceSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
@@ -49,8 +50,10 @@ describe('PricePlanDrawerComponent', () => {
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: AccountServiceService, useValue: accountServiceSpy },
         { provide: MarkdownService, useValue: {} },
-      ]
-    })
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(PricePlanDrawerComponent);

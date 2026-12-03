@@ -1,7 +1,6 @@
 /* Copyright (c) 2022 Future Internet Consulting and Development Solutions S.L. */
 
 import { CommonModule, DatePipe } from '@angular/common';
-import { HttpClientModule } from "@angular/common/http";
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
@@ -43,7 +42,6 @@ const SHARED_MODULES = [
   ReactiveFormsModule,
   FontAwesomeModule,
   TranslateModule,
-  HttpClientModule,
   QuoteRequestModalComponent
 ];
 

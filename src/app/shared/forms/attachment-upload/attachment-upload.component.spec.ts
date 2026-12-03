@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpEventType, HttpResponse, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { Subject, of, throwError } from 'rxjs';
 
 import { AttachmentUploadComponent } from './attachment-upload.component';
@@ -23,9 +23,10 @@ describe('AttachmentUploadComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot(), AttachmentUploadComponent],
-    }).compileComponents();
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [RouterTestingModule, TranslateModule.forRoot(), AttachmentUploadComponent],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(AttachmentUploadComponent);
     component = fixture.componentInstance;

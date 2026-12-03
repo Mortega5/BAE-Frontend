@@ -1,4 +1,4 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -6,6 +6,7 @@ import { environment } from 'src/environments/environment';
 import { LocalStorageService } from './local-storage.service';
 
 import { AccountServiceService } from './account-service.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('AccountServiceService', () => {
   let service: AccountServiceService;
@@ -20,9 +21,9 @@ describe('AccountServiceService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [{ provide: LocalStorageService, useValue: localStorageStub }],
-    });
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [{ provide: LocalStorageService, useValue: localStorageStub }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
 
     service = TestBed.inject(AccountServiceService);
     httpMock = TestBed.inject(HttpTestingController);

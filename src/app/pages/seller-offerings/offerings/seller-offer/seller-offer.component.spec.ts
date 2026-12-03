@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Subject } from 'rxjs';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -11,6 +11,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 
 import { SellerOfferComponent } from './seller-offer.component';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('SellerOfferComponent', () => {
   let component: SellerOfferComponent;
@@ -40,17 +41,19 @@ describe('SellerOfferComponent', () => {
     } as any);
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [SellerOfferComponent],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [SellerOfferComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
         { provide: Router, useValue: routerSpy },
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
-      ]
-    })
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+})
     .overrideComponent(SellerOfferComponent, {
       set: { template: '' },
     })

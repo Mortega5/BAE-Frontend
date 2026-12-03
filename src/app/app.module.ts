@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { TruncateValuePipe } from 'src/app/shared/pipes/truncate-value.pipe';
-import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { APP_INITIALIZER, LOCALE_ID, NgModule } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
@@ -317,6 +317,7 @@ registerLocaleData(localeEs);
     CredentialsConfigSectionComponent,
   ],
   providers: [
+    provideHttpClient(withInterceptorsFromDi()),
     AppInitService,
     {
       provide: APP_INITIALIZER,

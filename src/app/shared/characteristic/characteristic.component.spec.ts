@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MarkdownModule } from 'ngx-markdown';
 
 import { CharacteristicComponent } from './characteristic.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CharacteristicComponent', () => {
   let component: CharacteristicComponent;
@@ -13,15 +14,13 @@ describe('CharacteristicComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [
-        CharacteristicComponent,
-        HttpClientTestingModule,
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [CharacteristicComponent,
         RouterTestingModule,
         TranslateModule.forRoot(),
-        MarkdownModule.forRoot(),
-      ]
-    })
+        MarkdownModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
     
     fixture = TestBed.createComponent(CharacteristicComponent);

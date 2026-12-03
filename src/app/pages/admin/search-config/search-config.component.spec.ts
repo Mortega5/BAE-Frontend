@@ -1,5 +1,5 @@
-import { HttpClient } from '@angular/common/http';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
@@ -13,7 +13,7 @@ describe('SearchConfigComponent', () => {
   const url = `${environment.BASE_URL}/config/search`;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({ imports: [], providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
     notifications = jasmine.createSpyObj<NotificationService>('NotificationService', ['showSuccess', 'showError']);
     component = new SearchConfigComponent(TestBed.inject(HttpClient), notifications);
     httpMock = TestBed.inject(HttpTestingController);

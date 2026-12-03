@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { InvoicesService } from 'src/app/services/invoices-service';
@@ -10,6 +10,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { environment } from 'src/environments/environment';
 
 import { InvoicesInfoComponent } from './invoices-info.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('InvoiceInfoComponent', () => {
   let component: InvoicesInfoComponent;
@@ -43,14 +44,16 @@ describe('InvoiceInfoComponent', () => {
     invoicesServiceSpy.updateInvoice.and.returnValue(of({}));
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [InvoicesInfoComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [InvoicesInfoComponent, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: InvoicesService, useValue: invoicesServiceSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
-      ]
-    })
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+})
     .overrideComponent(InvoicesInfoComponent, {
       set: { template: '' },
     })
