@@ -3,12 +3,13 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
+import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 
 import { OrgInfoComponent } from './org-info.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('OrgInfoComponent', () => {
   let component: OrgInfoComponent;
@@ -16,11 +17,11 @@ describe('OrgInfoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [OrgInfoComponent],
-      // ModalComponent is real (not stubbed by NO_ERRORS_SCHEMA): it owns the Escape-to-close listener.
-      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, TranslateModule.forRoot(), TableInputComponent, ModalComponent, AttachmentUploadComponent]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [OrgInfoComponent],
+    imports: [FormsModule, ReactiveFormsModule, RouterTestingModule, TranslateModule.forRoot(), TableInputComponent, ModalComponent, AttachmentUploadComponent],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
     
     fixture = TestBed.createComponent(OrgInfoComponent);

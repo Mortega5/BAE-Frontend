@@ -5,7 +5,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 
 import { OfferComponent } from './offer.component';
@@ -17,6 +17,7 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { environment } from 'src/environments/environment';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('OfferComponent', () => {
   let component: OfferComponent;
@@ -34,9 +35,10 @@ describe('OfferComponent', () => {
     searchCategoriesConfig.primaryRootName = '';
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [NoopAnimationsModule, OfferComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-    }).compileComponents();
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [NoopAnimationsModule, OfferComponent, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(OfferComponent);
     component = fixture.componentInstance;
@@ -176,9 +178,9 @@ describe('OfferComponent', () => {
       await (component as any).createSoftwareProduct('Active');
 
       const characteristics = (postProd.calls.mostRecent().args[0] as any).productSpecCharacteristic;
-      // The deployment default every software product carries comes after what the seller entered.
+      // the metadata and the options of the seller, then the helm values the product adds when it is deployed with helm
       expect(characteristics.slice(0, 2)).toEqual([metadata, option]);
-      expect(characteristics.map((c: any) => c.name)).toEqual(['License', 'Seats', 'helmValuesOverride']);
+      expect(characteristics.slice(2).map((c: any) => c.name)).toEqual(['helmValuesOverride']);
     });
 
     it('keeps what was made, so saving again after the product fails does not make another resource', async () => {

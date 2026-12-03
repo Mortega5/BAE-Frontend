@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -57,6 +59,8 @@ describe('CreateProductSpecComponent', () => {
       imports: [CreateProductSpecComponent, TranslateModule.forRoot()],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: {} },
         { provide: ProductSpecServiceService, useValue: prodSpecServiceSpy },
@@ -506,11 +510,14 @@ describe('CreateProductSpecComponent', () => {
     expect((component.productSpecToCreate as any)?.orchestrationPlan).toEqual({ steps: [{ step: 1 }] });
   });
 
+  // the product is saved after its pending files are uploaded, so it is saved a moment after the call
+  const savedAfterUploads = () => new Promise<void>(resolve => setTimeout(resolve));
+
   it('saveDraft should call the API and go back on success', async () => {
     const backSpy = spyOn(component, 'goBack');
     component.productSpecToCreate = { name: 'Prod' } as any;
     component.saveDraft();
-    await fixture.whenStable();
+    await savedAfterUploads();
     expect(prodSpecServiceSpy.postProdSpec).toHaveBeenCalledWith(component.productSpecToCreate);
     expect(component.loading).toBeFalse();
     expect(backSpy).toHaveBeenCalled();
@@ -522,7 +529,7 @@ describe('CreateProductSpecComponent', () => {
     prodSpecServiceSpy.postProdSpec.and.returnValue(throwError(() => ({ error: { error: 'boom' } })));
     component.productSpecToCreate = { name: 'Prod' } as any;
     component.saveDraft();
-    await fixture.whenStable();
+    await savedAfterUploads();
     expect(component.loading).toBeFalse();
     expect(showErrorSpy).toHaveBeenCalledWith('CREATE_PROD_SPEC._save_error', { details: 'boom' });
   });
