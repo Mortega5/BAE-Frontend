@@ -21,7 +21,6 @@ import {BillingAddressComponent} from "./billing-address/billing-address.compone
 import {BillingAccountFormComponent} from "../../shared/billing-account-form/billing-account-form.component";
 import { PaymentService } from 'src/app/services/payment.service';
 import { v4 as uuidv4 } from 'uuid';
-import { data } from 'jquery';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
