@@ -1,4 +1,4 @@
-import { PLACEHOLDER_KEY, PolicyPlaceholder } from 'src/app/models/policy-template.model';
+import { PLACEHOLDER_KEY, PlaceholderType, PolicyPlaceholder } from 'src/app/models/policy-template.model';
 
 /** What the user gave for a placeholder, by its key. A `boolean` or a `number` may come as the text of an input. */
 export type PlaceholderValues = Record<string, string | number | boolean>;
@@ -30,6 +30,17 @@ export function placeholderMismatches(odrlText: string, placeholders: PolicyPlac
   return found;
 }
 
+/** Whether a value can stand for a placeholder of this type: a number that is one, `true` or `false`, a real date as `YYYY-MM-DD`, any text. */
+export function valueFitsType(type: PlaceholderType, value: string | number | boolean): boolean {
+  const text = String(value).trim();
+  switch (type) {
+    case 'number': return text !== '' && Number.isFinite(Number(text));
+    case 'boolean': return text === 'true' || text === 'false';
+    case 'xsd:date': return /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text));
+    default: return true;
+  }
+}
+
 /** The value as the JSON type of the placeholder, for when the token is the whole of a JSON string. */
 function typed(placeholder: PolicyPlaceholder, value: string | number | boolean): string | number | boolean {
   if (placeholder.type === 'number') return typeof value === 'number' ? value : Number(value);
@@ -40,7 +51,7 @@ function typed(placeholder: PolicyPlaceholder, value: string | number | boolean)
 /**
  * Puts the values the user gave where the `{{KEY}}` tokens are, in every text of the policy (keys included are NOT touched: a token is a value,
  * never a name). It only replaces the value: where the whole text is the token a `number` or a `boolean` placeholder gives that JSON type, and
- * inside a longer text it is written as text. A token with no value given is left as it is; the policy that is given is not changed.
+ * inside a longer text it is written as text. A token with no value given, or one that is not valid for its type, is left as it is; the policy that is given is not changed.
  */
 export function fillPlaceholders(
   policy: Record<string, unknown>,
@@ -52,8 +63,9 @@ export function fillPlaceholders(
   const fill = (node: unknown): unknown => {
     if (typeof node === 'string') {
       const whole = WHOLE_TOKEN.exec(node)?.[1];
-      if (whole !== undefined && byKey.has(whole) && whole in values) return typed(byKey.get(whole)!, values[whole]);
-      return node.replace(TOKEN, (token, key: string) => (byKey.has(key) && key in values ? String(values[key]) : token));
+      const usable = (key: string): boolean => byKey.has(key) && key in values && valueFitsType(byKey.get(key)!.type, values[key]);
+      if (whole !== undefined && usable(whole)) return typed(byKey.get(whole)!, values[whole]);
+      return node.replace(TOKEN, (token, key: string) => (usable(key) ? String(values[key]) : token));
     }
     if (Array.isArray(node)) return node.map(fill);
     if (node && typeof node === 'object') {

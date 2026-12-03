@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { FormControl } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { PolicyPlaceholder } from 'src/app/models/policy-template.model';
@@ -18,7 +19,7 @@ describe('PlaceholdersEditorComponent', () => {
     fixture.detectChanges();
   };
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent, TranslateModule.forRoot()] }));
+  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent, TranslateModule.forRoot(), NoopAnimationsModule] }));
 
   it('makes a row and a definition for each token of the policy, each once', async () => {
     await show('{"a":"{{MAX}}","b":"{{WHO}}","c":"{{MAX}}"}');
@@ -59,6 +60,38 @@ describe('PlaceholdersEditorComponent', () => {
 
     expect(fixture.nativeElement.querySelector('[data-cy="placeholderInvalid"]')).not.toBeNull();
     expect(control.errors).toEqual({ invalidKey: true });
+  });
+
+  it('says the options that are not valid for the type (from a template saved that way), and the control is then invalid', async () => {
+    await show('{"a":"{{MAX}}"}', [{ key: 'MAX', name: 'Max', type: 'number', options: ['1', 'many'] }]);
+    control.setValidators(placeholdersValidator(() => '{"a":"{{MAX}}"}'));
+    (fixture.componentInstance as any).rows[0].group.patchValue({ name: 'Maximum' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-cy="placeholderBadOptions"]')).not.toBeNull();
+    expect((fixture.componentInstance as any).rows[0].badOptions).toEqual(['many']);
+    expect(control.errors).toEqual({ badOption: true });
+  });
+
+  it('changes the input of the allowed values with the type, keeping those that are still valid and none for a yes/no', async () => {
+    await show('{"a":"{{MAX}}"}');
+    const row = (fixture.componentInstance as any).rows[0];
+    const inputOf = () => row.optionsFields.find((field: any) => field.name === 'options');
+    row.group.patchValue({ options: ['1', 'many', '3'] });
+
+    expect(inputOf().inputType).toBe('text');
+
+    row.group.patchValue({ type: 'number' });
+    expect(inputOf().inputType).toBe('number');
+    expect(row.group.get('options').value).toEqual(['1', '3']);
+
+    row.group.patchValue({ type: 'xsd:date' });
+    expect(inputOf().inputType).toBe('date');
+    expect(row.group.get('options').value).toEqual([]);
+
+    row.group.patchValue({ type: 'boolean' });
+    expect(inputOf()).toBeUndefined();
+    expect(control.value).toEqual([{ key: 'MAX', name: 'MAX', type: 'boolean' }]);
   });
 
   it('shows that there are none when the policy has no token', async () => {

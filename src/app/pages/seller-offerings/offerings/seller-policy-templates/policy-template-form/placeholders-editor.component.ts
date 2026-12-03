@@ -1,40 +1,64 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { PLACEHOLDER_KEY, PLACEHOLDER_TYPES, PolicyPlaceholder } from 'src/app/models/policy-template.model';
+import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { PLACEHOLDER_KEY, PLACEHOLDER_TYPES, PlaceholderType, PolicyPlaceholder } from 'src/app/models/policy-template.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
-import { placeholderMismatches, tokensOf } from 'src/app/shared/forms/predefined-policy-picker/policy-placeholders';
+import { placeholderMismatches, tokensOf, valueFitsType } from 'src/app/shared/forms/predefined-policy-picker/policy-placeholders';
+
+/** The options of a placeholder that cannot be a value of its type (a number that is not one, a date that is not `YYYY-MM-DD`…). */
+export const badOptionsOf = (placeholder: PolicyPlaceholder): string[] =>
+  (placeholder.options ?? []).filter((option) => !valueFitsType(placeholder.type, option));
 
 /** The error of the control that holds the placeholders: a token that is not a valid key, or a placeholder with no name. */
 export const placeholdersValidator = (policyText: () => string) => (control: AbstractControl): ValidationErrors | null => {
   const list = (control.value ?? []) as PolicyPlaceholder[];
   if (placeholderMismatches(policyText(), list).some((one) => one.problem === 'invalid')) return { invalidKey: true };
-  return list.some((one) => !one.name?.trim()) ? { blankName: true } : null;
+  if (list.some((one) => !one.name?.trim())) return { blankName: true };
+  return list.some((one) => badOptionsOf(one).length > 0) ? { badOption: true } : null;
 };
 
 interface Row {
   key: string;
+  /** The field of the allowed values it shows now: it follows its type, and a yes/no has none. */
+  optionsFields: FormField[];
+  /** The type the fields were made for. */
+  type: string;
+  /** The options that do not fit the type chosen, for the message. */
+  badOptions: string[];
   /** Open by default; closing a row only hides it, its values are still there (and still checked). */
   open: boolean;
   group: FormGroup;
   subscription: Subscription;
 }
 
-const fieldsOf = (): FormField[] => [
+const baseFields = (): FormField[] => [
   { type: 'string', name: 'name', label: 'POLICY_TEMPLATES._ph_name', required: true, maxLength: 100, colSpan: 4, dataCy: 'placeholderName' },
   {
     type: 'select', name: 'type', label: 'POLICY_TEMPLATES._ph_type', defaultValue: 'string', required: true, colSpan: 1, dataCy: 'placeholderType',
     options: PLACEHOLDER_TYPES.map((type) => ({ value: type, label: `POLICY_TEMPLATES._ph_type_${type.replace(':', '_')}` })),
   },
   { type: 'string', name: 'description', label: 'POLICY_TEMPLATES._ph_description', maxLength: 500, colSpan: 5, dataCy: 'placeholderDescription' },
-  {
+];
+
+/** The input of the allowed values follows the type: numbers and dates are typed as such, and a yes/no has nothing to choose from. */
+const optionsField = (type: string): FormField | undefined => {
+  if (type === 'boolean') return undefined;
+  return {
     type: 'multiValueString', name: 'options', label: 'POLICY_TEMPLATES._ph_options', hint: 'POLICY_TEMPLATES._ph_options_hint', defaultValue: [],
     addLabel: 'POLICY_TEMPLATES._ph_options_add', maxLength: 200, colSpan: 5, dataCy: 'placeholderOptions',
-  },
-];
+    inputType: type === 'number' ? 'number' : type === 'xsd:date' ? 'date' : 'text',
+  };
+};
+
+/** The field of the allowed values apart from the others: it comes and goes with the type (a yes/no has none), and it is animated when it does. */
+const optionsFieldsOf = (type: string): FormField[] => {
+  const field = optionsField(type);
+  return field ? [field] : [];
+};
 
 /**
  * Describes the values a predefined policy asks for. The placeholders are not typed in: they are the `{{KEY}}` tokens of the policy text (`odrlText`),
@@ -45,8 +69,9 @@ const fieldsOf = (): FormField[] => [
   selector: 'app-placeholders-editor',
   standalone: true,
   imports: [TranslateModule, DynamicFormComponent],
+  animations: [reveal],
   template: `
-    <section class="flex flex-col gap-3" data-cy="placeholdersEditor">
+    <section class="flex flex-col gap-3" data-cy="placeholdersEditor" [@.disabled]="animationsOff">
       <div>
         <h3 class="text-sm font-medium text-content">{{ 'POLICY_TEMPLATES._ph_title' | translate }}</h3>
         <p class="text-xs text-content-muted">{{ 'POLICY_TEMPLATES._ph_hint' | translate: { example: example } }}</p>
@@ -75,6 +100,15 @@ const fieldsOf = (): FormField[] => [
           <div class="overflow-hidden">
             <div class="p-4 pt-0">
               <app-dynamic-form [fields]="fields" [formGroup]="row.group" [columns]="5" />
+              @if (row.optionsFields.length > 0) {
+              <!-- The space above is inside the animated block (it is the gap of the form above), so it grows with it instead of jumping -->
+              <div class="block" @reveal>
+                <div class="pt-4"><app-dynamic-form [fields]="row.optionsFields" [formGroup]="row.group" [columns]="5" /></div>
+              </div>
+              }
+              @if (row.badOptions.length > 0) {
+              <p class="mt-2 text-sm text-danger" role="alert" data-cy="placeholderBadOptions">{{ 'POLICY_TEMPLATES._ph_bad_options' | translate: { type: (typeLabel(row.group.get('type')?.value) | translate), values: row.badOptions.join(', ') } }}</p>
+              }
             </div>
           </div>
         </div>
@@ -85,14 +119,23 @@ const fieldsOf = (): FormField[] => [
     </section>
   `,
 })
-export class PlaceholdersEditorComponent implements OnChanges, OnDestroy {
+export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, OnDestroy {
   /** Holds the list of placeholders (`PolicyPlaceholder[]`); the policy text is read from `odrlText`. */
   @Input({ required: true }) control!: AbstractControl;
   @Input() odrlText = '';
 
   /** What a marker looks like, given to the texts as a value: written in them it would be taken as one of theirs. */
   readonly example = '{{' + 'KEY' + '}}';
-  readonly fields = fieldsOf();
+  /** Every field a row can have, to build its form group (the row then shows the ones its type has). */
+  readonly fields = baseFields();
+  /** The fields the group is made from: the base ones and the allowed values. */
+  private readonly allFields = [...baseFields(), ...optionsFieldsOf('string')];
+  /** The animations are off until the first view is there, so the rows of a template that was loaded do not all open one by one. */
+  animationsOff = true;
+
+  typeLabel(type: string): string {
+    return `POLICY_TEMPLATES._ph_type_${String(type).replace(':', '_')}`;
+  }
 
   marker(key: string): string {
     return '{{' + key + '}}';
@@ -103,6 +146,11 @@ export class PlaceholdersEditorComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['odrlText'] || changes['control']) this.sync();
+  }
+
+  ngAfterViewInit(): void {
+    // After the first pass: from then on a block that comes or goes animates
+    setTimeout(() => (this.animationsOff = false));
   }
 
   ngOnDestroy(): void {
@@ -123,12 +171,30 @@ export class PlaceholdersEditorComponent implements OnChanges, OnDestroy {
   }
 
   private makeRow(key: string, definition?: PolicyPlaceholder): Row {
-    const group = buildFormGroup(this.fields);
+    const group = buildFormGroup(this.allFields);
     group.patchValue(
       { name: definition?.name ?? key, type: definition?.type ?? 'string', description: definition?.description ?? '', options: definition?.options ?? [] },
       { emitEvent: false }
     );
-    return { key, open: true, group, subscription: group.valueChanges.subscribe(() => { this.control.markAsDirty(); this.publish(); }) };
+    const row: Row = { key, open: true, badOptions: [], group, optionsFields: [], type: '', subscription: new Subscription() };
+    row.type = group.get('type')?.value ?? 'string';
+    row.optionsFields = optionsFieldsOf(row.type);
+    row.subscription = group.valueChanges.subscribe(() => {
+      this.followType(row);
+      this.control.markAsDirty();
+      this.publish();
+    });
+    return row;
+  }
+
+  /** When the type changes the allowed values change with it: those that are not of the new type go, and a yes/no keeps none. */
+  private followType(row: Row): void {
+    const type: string = row.group.get('type')?.value ?? 'string';
+    if (type === row.type) return;
+    row.type = type;
+    row.optionsFields = optionsFieldsOf(type);
+    const kept = ((row.group.get('options')?.value ?? []) as string[]).filter((option) => type !== 'boolean' && valueFitsType(type as PlaceholderType, option));
+    row.group.get('options')?.setValue(kept, { emitEvent: false });
   }
 
   private publish(): void {
@@ -144,6 +210,7 @@ export class PlaceholdersEditorComponent implements OnChanges, OnDestroy {
         ...(options.length ? { options } : {}),
       };
     });
+    this.rows.forEach((row, index) => (row.badOptions = badOptionsOf(list[index]!)));
     this.control.setValue(list);
   }
 }

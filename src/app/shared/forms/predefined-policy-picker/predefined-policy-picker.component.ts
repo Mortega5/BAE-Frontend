@@ -1,10 +1,13 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate, PolicyUse } from 'src/app/models/policy-template.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { PolicyTemplateCatalog } from 'src/app/services/policy-template-catalog.service';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
+import { fillPlaceholders, PlaceholderValues } from './policy-placeholders';
+import { PolicyValuesModalComponent } from './policy-values-modal.component';
 import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
 
 /**
@@ -19,10 +22,12 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
 @Component({
   selector: 'app-predefined-policy-picker',
   standalone: true,
-  imports: [TranslateModule, SearchSelectComponent, ConfirmModalComponent],
+  // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
+  imports: [TranslateModule, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
   template: `
     @if (all.length > 0) {
-    <div data-cy="predefinedPolicyPicker" [attr.title]="'FORMS.ODRL_POLICY._predefined_copy_notice' | translate">
+    <div class="flex items-center gap-1.5" data-cy="predefinedPolicyPicker">
+    <div class="min-w-0 flex-1" [attr.title]="'FORMS.ODRL_POLICY._predefined_copy_notice' | translate">
       <app-search-select #select [options]="options" placeholder="FORMS.ODRL_POLICY._predefined_placeholder"
         dataCy="predefinedPolicySelect" (selectionChange)="onPick($event)">
         @if (canToggle) {
@@ -37,7 +42,15 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
         }
       </app-search-select>
     </div>
+    @if (canEditValues) {
+    <app-button type="button" variant="neutral" size="sm" prefixIcon="pen" class="shrink-0" dataCy="predefinedPolicyEditValues"
+      (click)="editValues()">{{ 'FORMS.ODRL_POLICY._edit_values' | translate }}</app-button>
     }
+    </div>
+    }
+
+    <app-policy-values-modal [template]="asking" [values]="askValues" [editedByHand]="editedByHand" (applied)="onValuesApplied($event)"
+      (cancelled)="onValuesCancelled()" />
 
     <app-confirm-modal [visible]="!!pending" confirmVariant="primary" [title]="'FORMS.ODRL_POLICY._predefined_replace_title' | translate"
       [message]="'FORMS.ODRL_POLICY._predefined_replace_message' | translate: { name: pending?.name }"
@@ -49,6 +62,8 @@ export class PredefinedPolicyPickerComponent implements OnInit {
   @Input() use: PolicyUse | true | undefined;
   /** Whether the field already has text, which would be replaced. */
   @Input() hasContent = false;
+  /** The text the field has now, to tell whether it was changed by hand since a policy with values was applied. */
+  @Input() currentText = '';
   /** The text of the policy that was chosen, to be written into the field. */
   @Output() picked = new EventEmitter<string>();
 
@@ -59,7 +74,14 @@ export class PredefinedPolicyPickerComponent implements OnInit {
   /** The policy chosen while the field has text: it is only copied once the user agrees to replace it. */
   pending?: PolicyTemplate;
   /** The policy that the list shows: the last one copied. Only what was copied from, not a link. */
-  private applied = '';
+  private appliedId = '';
+  /** What the last policy with values produced, in memory only: the policy, the values given and the text. It lets the values be edited again
+   * while the page is open; nothing stored remembers it. */
+  private applied?: { template: PolicyTemplate; values: PlaceholderValues; text: string };
+  /** The policy whose values are being asked (the modal is open while there is one), and what it starts from. */
+  asking?: PolicyTemplate;
+  askValues: PlaceholderValues = {};
+  editedByHand = false;
 
   constructor(private readonly catalog: PolicyTemplateCatalog, private readonly translate: TranslateService) {}
 
@@ -97,19 +119,58 @@ export class PredefinedPolicyPickerComponent implements OnInit {
       this.pending = template;
       return;
     }
-    this.copy(template);
+    this.start(template);
+  }
+
+  /** Whether the policy that was applied had values, which can be edited again. */
+  get canEditValues(): boolean {
+    return !!this.applied;
+  }
+
+  editValues(): void {
+    if (!this.applied) return;
+    this.askValues = this.applied.values;
+    this.editedByHand = this.currentText.trim() !== this.applied.text.trim();
+    this.asking = this.applied.template;
+  }
+
+  onValuesApplied(values: PlaceholderValues): void {
+    const template = this.asking;
+    this.asking = undefined;
+    if (!template) return;
+    const text = JSON.stringify(renewPolicyIds(fillPlaceholders(template.odrl, template.placeholders, values)), null, 2);
+    this.appliedId = template.id;
+    this.applied = { template, values, text };
+    this.picked.emit(text);
+  }
+
+  onValuesCancelled(): void {
+    this.asking = undefined;
+    this.select?.writeValue(this.appliedId || null);
+  }
+
+  /** A policy with values asks for them first; one without is copied as it is. */
+  private start(template: PolicyTemplate): void {
+    if (template.placeholders?.length) {
+      this.askValues = {};
+      this.editedByHand = false;
+      this.asking = template;
+    } else {
+      this.copy(template);
+    }
   }
 
   onReplaceResolved(confirmed: boolean): void {
     const template = this.pending;
     this.pending = undefined;
-    if (confirmed && template) this.copy(template);
+    if (confirmed && template) this.start(template);
     // The list shows the last one copied, and goes back to it when the user does not agree to replace
-    else this.select?.writeValue(this.applied || null);
+    else this.select?.writeValue(this.appliedId || null);
   }
 
   private copy(template: PolicyTemplate): void {
-    this.applied = template.id;
+    this.appliedId = template.id;
+    this.applied = undefined;
     this.picked.emit(JSON.stringify(renewPolicyIds(template.odrl), null, 2));
   }
 

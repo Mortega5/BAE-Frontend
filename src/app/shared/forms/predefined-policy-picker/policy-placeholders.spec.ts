@@ -1,5 +1,5 @@
 import { PolicyPlaceholder } from 'src/app/models/policy-template.model';
-import { fillPlaceholders, placeholderMismatches, tokensOf } from './policy-placeholders';
+import { fillPlaceholders, placeholderMismatches, tokensOf, valueFitsType } from './policy-placeholders';
 
 const text = (key: string): PolicyPlaceholder => ({ key, name: key, type: 'string' });
 const number = (key: string): PolicyPlaceholder => ({ key, name: key, type: 'number' });
@@ -50,6 +50,29 @@ describe('fillPlaceholders', () => {
     const out = fillPlaceholders({ a: 'x {{A}}', b: '{{B}}' }, [text('A'), text('B')], { A: '{{B}}', B: '$&' });
 
     expect(out).toEqual({ a: 'x {{B}}', b: '$&' });
+  });
+});
+
+describe('values that do not fit the type', () => {
+  it('are left as the token, instead of becoming a null or a NaN', () => {
+    const out = fillPlaceholders(
+      { n: '{{N}}', b: 'is {{B}}', d: '{{D}}', ok: '{{T}}' },
+      [number('N'), flag('B'), { key: 'D', name: 'D', type: 'xsd:date' }, text('T')],
+      { N: 'abc', B: 'maybe', D: '2026-13-45', T: 'anything' }
+    );
+
+    expect(out).toEqual({ n: '{{N}}', b: 'is {{B}}', d: '{{D}}', ok: 'anything' });
+  });
+
+  it('says what fits each type', () => {
+    expect(valueFitsType('number', '5')).toBeTrue();
+    expect(valueFitsType('number', ' ')).toBeFalse();
+    expect(valueFitsType('number', 'abc')).toBeFalse();
+    expect(valueFitsType('boolean', 'true')).toBeTrue();
+    expect(valueFitsType('boolean', 'yes')).toBeFalse();
+    expect(valueFitsType('xsd:date', '2026-12-03')).toBeTrue();
+    expect(valueFitsType('xsd:date', '03/12/2026')).toBeFalse();
+    expect(valueFitsType('string', '')).toBeTrue();
   });
 });
 

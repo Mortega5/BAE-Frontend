@@ -199,6 +199,8 @@ export function buildLifecycleStatusOptions(dataCyPrefix: string = '', disabledS
 export interface MultiValueStringFormField extends TextBaseFormField {
   type: 'multiValueString';
   addLabel?: string;
+  /** What each value is typed with: text by default; 'number' or 'date' for values that have to be one. The values are kept as text. */
+  inputType?: 'text' | 'number' | 'date';
 }
 
 export interface UnitValueFormField extends BaseFormField {

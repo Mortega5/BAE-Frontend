@@ -176,7 +176,7 @@
 
     @if (field.type === 'multiValueString') {
     <app-multi-value-input [formControlName]="field.name" [placeholder]="$any(field).placeholder ?? ''"
-      [addLabel]="asMultiValue(field).addLabel ?? '_add'" [maxLength]="$any(field).maxLength ?? 524288"
+[addLabel]="asMultiValue(field).addLabel ?? '_add'" [inputType]="asMultiValue(field).inputType ?? 'text'" [maxLength]="$any(field).maxLength ?? 524288"
       [isReadonly]="field.readonly ?? false" />
     }
 

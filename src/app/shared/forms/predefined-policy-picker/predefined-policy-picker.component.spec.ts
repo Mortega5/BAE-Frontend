@@ -123,4 +123,89 @@ describe('PredefinedPolicyPickerComponent', () => {
     expect(picked.length).toBe(0);
     expect(component.pending).toBeUndefined();
   });
+
+  describe('a policy with placeholders', () => {
+    const limited: PolicyTemplate = {
+      ...make('limited', []),
+      odrl: { '@type': 'odrl:Policy', 'odrl:uid': 'urn:{{ID}}', max: '{{MAX}}' },
+      placeholders: [{ key: 'ID', name: 'Id', type: 'string' }, { key: 'MAX', name: 'Maximum', type: 'number' }],
+    };
+
+    const setup = async (hasContent = false) => {
+      const made = await create('api', hasContent, [everything, limited]);
+      const picked: string[] = [];
+      made.component.picked.subscribe((text) => picked.push(text));
+      return { ...made, picked };
+    };
+
+    it('asks for the values first and copies only when they are applied, with the typed values in', async () => {
+      const { component, picked } = await setup();
+
+      component.onPick('limited');
+      expect(component.asking?.id).toBe('limited');
+      expect(picked.length).toBe(0);
+
+      component.onValuesApplied({ ID: 'abc', MAX: '5' });
+
+      const copy = JSON.parse(picked[0]);
+      expect(copy.max).toBe(5);
+      expect(component.asking).toBeUndefined();
+      expect(copy['odrl:uid']).toMatch(/^urn:uuid:/);
+      expect(component.canEditValues).toBeTrue();
+    });
+
+    it('asks to replace first when the field has text, and asks for the values only after the user agrees', async () => {
+      const { component, picked } = await setup(true);
+
+      component.onPick('limited');
+      expect(component.pending?.id).toBe('limited');
+      expect(component.asking).toBeUndefined();
+
+      component.onReplaceResolved(true);
+      expect(component.asking?.id).toBe('limited');
+      expect(picked.length).toBe(0);
+    });
+
+    it('goes back to what was applied when the values are not given', async () => {
+      const { component, picked } = await setup();
+      component.onPick('limited');
+
+      component.onValuesCancelled();
+
+      expect(component.asking).toBeUndefined();
+      expect(picked.length).toBe(0);
+      expect(component.canEditValues).toBeFalse();
+    });
+
+    it('opens the values again, as they were given, and says if the text was changed by hand', async () => {
+      const { component, picked } = await setup();
+      component.onPick('limited');
+      component.onValuesApplied({ ID: 'abc', MAX: '5' });
+
+      component.currentText = picked[0];
+      component.editValues();
+      expect(component.askValues).toEqual({ ID: 'abc', MAX: '5' });
+      expect(component.editedByHand).toBeFalse();
+
+      component.currentText = picked[0] + ' ';
+      component.editValues();
+      expect(component.editedByHand).toBeFalse();
+      component.currentText = '{}';
+      component.editValues();
+      expect(component.editedByHand).toBeTrue();
+
+      component.onValuesApplied({ ID: 'xyz', MAX: '7' });
+      expect(JSON.parse(picked[1]).max).toBe(7);
+    });
+
+    it('copies a policy without placeholders as it is, and has no values to edit', async () => {
+      const { component, picked } = await setup();
+
+      component.onPick('all');
+
+      expect(component.asking).toBeUndefined();
+      expect(picked.length).toBe(1);
+      expect(component.canEditValues).toBeFalse();
+    });
+  });
 });

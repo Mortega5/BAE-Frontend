@@ -28,6 +28,8 @@ describe('CredentialConfigPickerComponent', () => {
     component.target = target;
     fixture.detectChanges();
     await fixture.whenStable();
+    // The box is drawn once the list is known, which is after the first pass
+    fixture.detectChanges();
   };
   const pick = (id: string) => component.pickForm.controls.template.setValue(id);
 
