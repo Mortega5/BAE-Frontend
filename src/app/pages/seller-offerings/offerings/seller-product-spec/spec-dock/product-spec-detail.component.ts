@@ -22,10 +22,9 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
  * makes no request of its own) plus jumps to the specifications it is made of. A dataset, an API or a blueprint also show what they
  * sell, the same way their offers do. */
 @Component({
-  selector: 'app-product-spec-detail',
-  standalone: true,
-  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
-  templateUrl: './product-spec-detail.component.html',
+    selector: 'app-product-spec-detail',
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
+    templateUrl: './product-spec-detail.component.html'
 })
 export class ProductSpecDetailComponent implements OnChanges {
   @Input() spec: any;

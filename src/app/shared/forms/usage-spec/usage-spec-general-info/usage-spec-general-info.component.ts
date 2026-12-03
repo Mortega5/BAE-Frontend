@@ -16,14 +16,13 @@ interface GeneralInfo {
 }
 
 @Component({
-  selector: 'usage-spec-general-info',
-  standalone: true,
-  imports: [
-    DynamicFormComponent,
-    TranslateModule
-  ],
-  templateUrl: './usage-spec-general-info.component.html',
-  styleUrl: './usage-spec-general-info.component.css'
+    selector: 'usage-spec-general-info',
+    imports: [
+        DynamicFormComponent,
+        TranslateModule
+    ],
+    templateUrl: './usage-spec-general-info.component.html',
+    styleUrl: './usage-spec-general-info.component.css'
 })
 export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChanges {
   @Input() form!: AbstractControl;

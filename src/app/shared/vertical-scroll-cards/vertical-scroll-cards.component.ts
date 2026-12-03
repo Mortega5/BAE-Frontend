@@ -17,11 +17,10 @@ import { VerticalScrollCardsDirective } from './vertical-scroll-cards-directive'
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
-  selector: "app-vertical-scroll-cards",
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule],
-  templateUrl: "./vertical-scroll-cards.component.html",
-  styleUrl: "./vertical-scroll-cards.component.css"
+    selector: "app-vertical-scroll-cards",
+    imports: [FontAwesomeModule, TranslateModule],
+    templateUrl: "./vertical-scroll-cards.component.html",
+    styleUrl: "./vertical-scroll-cards.component.css"
 })
 export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy {
   /*

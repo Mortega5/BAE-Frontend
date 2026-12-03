@@ -7,15 +7,14 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 @Component({
-  selector: 'app-price-components-table',
-  standalone: true,
-  templateUrl: './price-components-table.component.html',
-  imports: [
-    TranslateModule,
-    ButtonComponent,
-    ModalComponent,
-    TableInputComponent
-  ]
+    selector: 'app-price-components-table',
+    templateUrl: './price-components-table.component.html',
+    imports: [
+        TranslateModule,
+        ButtonComponent,
+        ModalComponent,
+        TableInputComponent
+    ]
 })
 export class PriceComponentsTableComponent {
   @Input() priceComponents: any[] = []; // Lista de price components

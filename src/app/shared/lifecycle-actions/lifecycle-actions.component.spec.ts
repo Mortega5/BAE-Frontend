@@ -6,9 +6,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LifecycleActionsComponent } from './lifecycle-actions.component';
 
 @Component({
-  standalone: true,
-  imports: [LifecycleActionsComponent],
-  template: `<app-lifecycle-actions textKey="UPDATE_RES_SPEC" itemId="1" editPath="/edit/1" [canPublish]="true" [canDelete]="true" [compact]="compact"></app-lifecycle-actions>`,
+    imports: [LifecycleActionsComponent],
+    template: `<app-lifecycle-actions textKey="UPDATE_RES_SPEC" itemId="1" editPath="/edit/1" [canPublish]="true" [canDelete]="true" [compact]="compact"></app-lifecycle-actions>`
 })
 class HostComponent {
   compact = false;

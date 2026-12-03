@@ -18,9 +18,10 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 /** The blueprints the seller sells: the offers that carry the system category of blueprints. Creating one opens the offer form in
  * blueprint mode, which makes the blueprint product and the offer together. */
 @Component({
-  selector: 'seller-blueprint-list',
-  templateUrl: './seller-blueprint-list.component.html',
-  styleUrl: './seller-blueprint-list.component.css',
+    selector: 'seller-blueprint-list',
+    templateUrl: './seller-blueprint-list.component.html',
+    styleUrl: './seller-blueprint-list.component.css',
+    standalone: false
 })
 export class SellerBlueprintListComponent implements OnInit, OnDestroy {
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;

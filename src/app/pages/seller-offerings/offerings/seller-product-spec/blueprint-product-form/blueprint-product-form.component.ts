@@ -59,10 +59,9 @@ const ON_FAILURE_OPTIONS = [
 ];
 
 @Component({
-  selector: 'app-blueprint-product-form',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
-  templateUrl: './blueprint-product-form.component.html',
+    selector: 'app-blueprint-product-form',
+    imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
+    templateUrl: './blueprint-product-form.component.html'
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   @Input() mode: 'create' | 'update' = 'create';

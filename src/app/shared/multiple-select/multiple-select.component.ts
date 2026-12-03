@@ -9,18 +9,17 @@ export interface MultipleSelectOption {
 }
 
 @Component({
-  selector: 'multiple-select',
-  standalone: true,
-  imports: [CommonModule, TranslateModule],
-  templateUrl: './multiple-select.component.html',
-  styleUrl: './multiple-select.component.css',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => MultipleSelectComponent),
-      multi: true,
-    },
-  ],
+    selector: 'multiple-select',
+    imports: [CommonModule, TranslateModule],
+    templateUrl: './multiple-select.component.html',
+    styleUrl: './multiple-select.component.css',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => MultipleSelectComponent),
+            multi: true,
+        },
+    ]
 })
 export class MultipleSelectComponent implements ControlValueAccessor {
   @Input() options: (MultipleSelectOption | string)[] = [];

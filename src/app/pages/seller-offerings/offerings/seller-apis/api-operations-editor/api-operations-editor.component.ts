@@ -41,10 +41,9 @@ const ERROR_MESSAGES: Record<string, string> = {
 /** Rows of the API's policies: id, access, path and description, each row a dynamic form; a custom policy has the ODRL
  * policy to write instead of the path. Emits a new list on every edit; the parent owns the data. */
 @Component({
-  selector: 'app-api-operations-editor',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent],
-  templateUrl: './api-operations-editor.component.html',
+    selector: 'app-api-operations-editor',
+    imports: [TranslateModule, ButtonComponent, DynamicFormComponent],
+    templateUrl: './api-operations-editor.component.html'
 })
 export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
   @Input() operations: ApiOperation[] = [];

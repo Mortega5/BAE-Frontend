@@ -14,11 +14,10 @@ type InfoCard = {
 };
 
 @Component({
-  selector: "app-landing-customers-trusted",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-customers-trusted.component.html",
-  styleUrl: "./landing-customers-trusted.component.css"
+    selector: "app-landing-customers-trusted",
+    imports: [TranslateModule, FontAwesomeModule],
+    templateUrl: "./landing-customers-trusted.component.html",
+    styleUrl: "./landing-customers-trusted.component.css"
 })
 export class LandingCustomersTrustedComponent {
   faCircleCheck = faCircleCheck;

@@ -12,12 +12,11 @@ import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 let nextId = 0;
 
 @Component({
-  selector: 'app-option-cards',
-  standalone: true,
-  imports: [FaIconComponent, TranslateModule],
-  templateUrl: './option-cards.component.html',
-  styleUrl: './option-cards.component.scss',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }],
+    selector: 'app-option-cards',
+    imports: [FaIconComponent, TranslateModule],
+    templateUrl: './option-cards.component.html',
+    styleUrl: './option-cards.component.scss',
+    providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }]
 })
 export class OptionCardsComponent implements ControlValueAccessor {
   @Input() options: OptionCardOption[] = [];

@@ -11,11 +11,10 @@ type ProviderGoodFitCard = {
 };
 
 @Component({
-  selector: "app-landing-page-providers-fit",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule, VerticalScrollCardsModule],
-  templateUrl: "./landing-providers-fit.component.html",
-  styleUrl: "./landing-providers-fit.component.css"
+    selector: "app-landing-page-providers-fit",
+    imports: [TranslateModule, FontAwesomeModule, VerticalScrollCardsModule],
+    templateUrl: "./landing-providers-fit.component.html",
+    styleUrl: "./landing-providers-fit.component.css"
 })
 export class LandingPageProvidersFitComponent {
   get scrollHeight(): number {

@@ -10,11 +10,10 @@ import { LandingCustomersTrustedComponent } from './landing-customers-trusted/la
 import { LandingpageCustomersWhyJoinComponent } from "./landing-customers-whyJoin/landing-customers-whyJoin.component";
 
 @Component({
-  selector: "app-landing-page-customers",
-  standalone: true,
-  imports: [LandingCustomersHeroComponent, LandingCustomersTrustedComponent, LandingpageCustomersWhyJoinComponent, LandingpageCustomersRightForYouComponent, LandingCustomersBuyOptionsComponent, LandingCustomersProcureStepsComponent, LandingCustomersFaqsComponent, LandingCustomersFinalCtaComponent],
-  templateUrl: "./landing-page-customers.component.html",
-  styleUrl: "./landing-page-customers.component.css"
+    selector: "app-landing-page-customers",
+    imports: [LandingCustomersHeroComponent, LandingCustomersTrustedComponent, LandingpageCustomersWhyJoinComponent, LandingpageCustomersRightForYouComponent, LandingCustomersBuyOptionsComponent, LandingCustomersProcureStepsComponent, LandingCustomersFaqsComponent, LandingCustomersFinalCtaComponent],
+    templateUrl: "./landing-page-customers.component.html",
+    styleUrl: "./landing-page-customers.component.css"
 })
 export class LandingPageCustomersComponent {
   ONBOARDING_CUSTOMERS_LINK = environment.DOME_CUSTOMER_REGISTER_LINK;

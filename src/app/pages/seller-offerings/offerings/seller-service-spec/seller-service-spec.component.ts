@@ -18,9 +18,10 @@ import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
-  selector: 'seller-service-spec',
-  templateUrl: './seller-service-spec.component.html',
-  styleUrl: './seller-service-spec.component.css'
+    selector: 'seller-service-spec',
+    templateUrl: './seller-service-spec.component.html',
+    styleUrl: './seller-service-spec.component.css',
+    standalone: false
 })
 export class SellerServiceSpecComponent implements OnInit, OnDestroy {
 

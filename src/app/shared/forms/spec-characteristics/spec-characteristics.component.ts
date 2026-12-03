@@ -7,10 +7,9 @@ import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacte
  * characteristics the seller edits and says all of them when they change: it shows only the ones of its role and passes the others through untouched,
  * so two of these, one for each role, edit the same list. */
 @Component({
-  selector: 'app-spec-characteristics',
-  standalone: true,
-  imports: [TranslateModule, CharacteristicsEditorComponent],
-  template: `
+    selector: 'app-spec-characteristics',
+    imports: [TranslateModule, CharacteristicsEditorComponent],
+    template: `
     <div class="flex flex-col gap-5" data-cy="specMetadata">
       <div>
         <h2 class="text-2xl font-bold text-content">{{ titleKey | translate }}</h2>
@@ -19,7 +18,7 @@ import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacte
       <app-characteristics-editor [characteristics]="items" [supportedTypes]="valueTypes" [role]="role" [otherNames]="otherNames"
         (characteristicsChange)="onChange($event)" />
     </div>
-  `,
+  `
 })
 export class SpecCharacteristicsComponent {
   readonly valueTypes = METADATA_VALUE_TYPES;

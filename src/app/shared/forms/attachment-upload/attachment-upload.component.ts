@@ -25,18 +25,17 @@ export interface UploadedAttachment {
  * attachment drop zones (create/update-product-spec). Single or multi-file, with a
  * configurable accept filter and drop/select label texts. */
 @Component({
-  selector: 'app-attachment-upload',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
-  templateUrl: './attachment-upload.component.html',
-  styleUrl: './attachment-upload.component.css',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => AttachmentUploadComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-attachment-upload',
+    imports: [CommonModule, TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
+    templateUrl: './attachment-upload.component.html',
+    styleUrl: './attachment-upload.component.css',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => AttachmentUploadComponent),
+            multi: true,
+        },
+    ]
 })
 export class AttachmentUploadComponent implements ControlValueAccessor {
   /** File type filter passed straight to the native picker/drop zone, e.g. 'image/*', '.pdf,.docx'. */

@@ -32,10 +32,9 @@ type OrganizationInfo = {
 };
 
 @Component({
-  selector: 'request-validation-modal',
-  standalone: true,
-  imports: [AlertComponent, TranslateModule, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
-  templateUrl: './request-validation-modal.component.html'
+    selector: 'request-validation-modal',
+    imports: [AlertComponent, TranslateModule, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
+    templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {
   @Input() showModal: boolean = false;

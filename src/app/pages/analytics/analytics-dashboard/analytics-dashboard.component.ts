@@ -12,12 +12,11 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 /** One dashboard of the analytics: the route says which (the first of the ones the user can see when it does not), and this component
  * embeds it. The menu with the dashboards lives in the dashboard shell. */
 @Component({
-  selector: 'app-analytics-dashboard',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, ContentCardComponent],
-  templateUrl: './analytics-dashboard.component.html',
-  styleUrl: './analytics-dashboard.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'app-analytics-dashboard',
+    imports: [CommonModule, TranslateModule, ContentCardComponent],
+    templateUrl: './analytics-dashboard.component.html',
+    styleUrl: './analytics-dashboard.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;

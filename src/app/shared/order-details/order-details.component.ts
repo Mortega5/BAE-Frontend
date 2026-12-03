@@ -38,11 +38,10 @@ interface OrderItemAction extends TableColumnAction {
  * them along) and its notes in a drawer. Shared by everything that lists orders: the host opens either with
  * `openDetails(order)` / `openNotes(order)` and hears back through `orderUpdated` when the state of an order changed. */
 @Component({
-  selector: 'app-order-details',
-  standalone: true,
-  imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, SharedModule, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
-  providers: [DatePipe],
-  templateUrl: './order-details.component.html',
+    selector: 'app-order-details',
+    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, SharedModule, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+    providers: [DatePipe],
+    templateUrl: './order-details.component.html'
 })
 export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   /** The role the user looks at the orders as: the provider's actions are only offered to the seller. */

@@ -9,18 +9,17 @@ import { SelectOption } from 'src/app/models/formFields/form-field.model';
  * Selected values, in multi mode, are shown as removable chips above the input — same pattern
  * as `MultipleSelectComponent`, minus the always-open dropdown. */
 @Component({
-  selector: 'app-search-select',
-  standalone: true,
-  imports: [CommonModule, TranslateModule],
-  templateUrl: './search-select.component.html',
-  styleUrl: './search-select.component.css',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => SearchSelectComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-search-select',
+    imports: [CommonModule, TranslateModule],
+    templateUrl: './search-select.component.html',
+    styleUrl: './search-select.component.css',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => SearchSelectComponent),
+            multi: true,
+        },
+    ]
 })
 export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   @ViewChild('inputRow') private inputRowRef?: ElementRef<HTMLElement>;

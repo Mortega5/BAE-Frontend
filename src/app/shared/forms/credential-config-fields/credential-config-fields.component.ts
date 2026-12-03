@@ -51,13 +51,12 @@ const FORMAT_OPTIONS: SelectOption[] = [
  * `typeFields` with `topGroup` (a dynamic form, as any other), which lets a page put its own fields (the name, the description) around them.
  */
 @Component({
-  selector: 'app-credential-config-fields',
-  standalone: true,
-  imports: [
-    TranslateModule, ButtonComponent, CredentialCheckModalComponent, CredentialClaimModalComponent, CredentialSchemaEditorComponent,
-    DynamicFormComponent, SegmentedToggleComponent,
-  ],
-  templateUrl: './credential-config-fields.component.html',
+    selector: 'app-credential-config-fields',
+    imports: [
+        TranslateModule, ButtonComponent, CredentialCheckModalComponent, CredentialClaimModalComponent, CredentialSchemaEditorComponent,
+        DynamicFormComponent, SegmentedToggleComponent,
+    ],
+    templateUrl: './credential-config-fields.component.html',
 })
 export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestroy {
   /** The control that keeps the configuration as JSON text. */

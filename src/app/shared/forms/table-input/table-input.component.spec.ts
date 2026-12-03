@@ -7,12 +7,11 @@ import { TableColumn } from 'src/app/models/table-column.model';
 import { TableInputComponent } from './table-input.component';
 
 @Component({
-  standalone: true,
-  imports: [TableInputComponent],
-  template: `
+    imports: [TableInputComponent],
+    template: `
     <ng-template #cell let-row><button type="button" class="in-cell">{{ row.name }}</button></ng-template>
     <app-table-input [columns]="columns" [items]="items" [selectable]="false" [clickable]="true" (rowClick)="clicked.push($event)"></app-table-input>
-  `,
+  `
 })
 class HostComponent {
   @ViewChild('cell', { static: true }) cell?: TemplateRef<{ $implicit: any }>;

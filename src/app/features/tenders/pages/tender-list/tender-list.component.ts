@@ -40,11 +40,10 @@ const STATUS_FILTER_STATES: string[] = [
 ];
 
 @Component({
-  selector: 'app-tender-list',
-  standalone: true,
-  imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
-    FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent, CreateTenderModalComponent],
-  templateUrl: './tender-list.component.html',
+    selector: 'app-tender-list',
+    imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
+        FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent, CreateTenderModalComponent],
+    templateUrl: './tender-list.component.html'
 })
 export class TenderListComponent implements OnInit {
   private router = inject(Router);

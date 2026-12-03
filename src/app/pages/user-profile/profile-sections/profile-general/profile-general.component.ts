@@ -5,8 +5,9 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 
 @Component({
-  selector: 'app-profile-general',
-  templateUrl: './profile-general.component.html',
+    selector: 'app-profile-general',
+    templateUrl: './profile-general.component.html',
+    standalone: false
 })
 export class ProfileGeneralComponent implements OnInit, OnDestroy {
   loggedAsUser: boolean = true;

@@ -24,9 +24,10 @@ type ProductOffering = components["schemas"]["ProductOffering"];
 const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
 
 @Component({
-  selector: 'inventory-products',
-  templateUrl: './inventory-products.component.html',
-  styleUrl: './inventory-products.component.css'
+    selector: 'inventory-products',
+    templateUrl: './inventory-products.component.html',
+    styleUrl: './inventory-products.component.css',
+    standalone: false
 })
 export class InventoryProductsComponent implements OnInit, OnDestroy {
 

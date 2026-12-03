@@ -27,11 +27,10 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
 type Catalog_Create = components['schemas']['Catalog_Create'];
 
 @Component({
-  selector: 'create-catalog',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, ConfirmModalComponent, UnsavedChangesModalComponent, DynamicFormComponent, StepperComponent, StepperStepDirective],
-  templateUrl: './create-catalog.component.html',
-  styleUrl: './create-catalog.component.css'
+    selector: 'create-catalog',
+    imports: [TranslateModule, ButtonComponent, ConfirmModalComponent, UnsavedChangesModalComponent, DynamicFormComponent, StepperComponent, StepperStepDirective],
+    templateUrl: './create-catalog.component.html',
+    styleUrl: './create-catalog.component.css'
 })
 export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmable {
   /** True when embedded inside another flow (e.g. the offer form's catalogue picker)

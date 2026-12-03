@@ -8,10 +8,9 @@ import { NotificationService } from 'src/app/services/notification.service';
  * (or any value the user may need to paste) that the page shows under a friendlier name. The icon turns
  * into a check for a moment once copied. */
 @Component({
-  selector: 'app-copy-button',
-  standalone: true,
-  imports: [FaIconComponent, TranslateModule],
-  template: `
+    selector: 'app-copy-button',
+    imports: [FaIconComponent, TranslateModule],
+    template: `
     <button type="button" class="inline-flex shrink-0 items-center text-xs leading-none"
       [class]="copied ? 'text-success' : 'text-content-muted hover:text-content'"
       [attr.aria-label]="(copied ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
@@ -19,7 +18,7 @@ import { NotificationService } from 'src/app/services/notification.service';
       (click)="copy($event)">
       <fa-icon [icon]="copied ? faCheck : faCopy"></fa-icon>
     </button>
-  `,
+  `
 })
 export class CopyButtonComponent implements OnDestroy {
   /** The text that goes to the clipboard. */

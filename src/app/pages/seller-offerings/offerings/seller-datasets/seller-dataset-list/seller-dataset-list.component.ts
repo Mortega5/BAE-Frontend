@@ -16,9 +16,10 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 /** The datasets the seller sells: the offers that carry the system category of datasets. Creating one opens the offer form in dataset mode. */
 @Component({
-  selector: 'seller-dataset-list',
-  templateUrl: './seller-dataset-list.component.html',
-  styleUrl: './seller-dataset-list.component.css',
+    selector: 'seller-dataset-list',
+    templateUrl: './seller-dataset-list.component.html',
+    styleUrl: './seller-dataset-list.component.css',
+    standalone: false
 })
 export class SellerDatasetListComponent implements OnInit, OnDestroy {
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;

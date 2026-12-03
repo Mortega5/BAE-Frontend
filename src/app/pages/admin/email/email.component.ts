@@ -29,9 +29,10 @@ type ContactUsDestinationControlName =
   | 'contactUsLegalEmail';
 
 @Component({
-  selector: 'email',
-  templateUrl: './email.component.html',
-  styleUrl: './email.component.css'
+    selector: 'email',
+    templateUrl: './email.component.html',
+    styleUrl: './email.component.css',
+    standalone: false
 })
 export class EmailComponent implements OnInit {
 

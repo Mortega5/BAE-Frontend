@@ -9,10 +9,9 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
 
 /** The dataset an offer sells: whether it is a file or an address (and which), format, size and who can read it. One request, to the dataset service. */
 @Component({
-  selector: 'app-dataset-detail',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
-  template: `
+    selector: 'app-dataset-detail',
+    imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
+    template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._dataset' | translate }}</h4>
       @if (dataset; as d) {
@@ -63,7 +62,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
         <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._none' | translate }}</p>
       }
     </section>
-  `,
+  `
 })
 export class DatasetDetailComponent implements OnChanges {
   /** The product specification that sells the dataset. */

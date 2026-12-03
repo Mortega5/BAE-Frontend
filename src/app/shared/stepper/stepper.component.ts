@@ -22,11 +22,10 @@ export interface StepChangedEvent {
 }
 
 @Component({
-  selector: 'app-stepper',
-  templateUrl: './stepper.component.html',
-  styleUrl: './stepper.component.css',
-  standalone: true,
-  imports: [NgClass, NgTemplateOutlet, TranslateModule, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent],
+    selector: 'app-stepper',
+    templateUrl: './stepper.component.html',
+    styleUrl: './stepper.component.css',
+    imports: [NgClass, NgTemplateOutlet, TranslateModule, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
 })
 export class StepperComponent implements AfterContentInit {
   /** If true, all steps are accessible from the start (e.g. edit mode). */

@@ -12,15 +12,14 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'bae-categories-panel',
-  standalone: true,
-  imports: [
-    TranslateModule,
-    FaIconComponent,
-    NgClass
-  ],
-  templateUrl: './categories-panel.component.html',
-  styleUrl: './categories-panel.component.css'
+    selector: 'bae-categories-panel',
+    imports: [
+        TranslateModule,
+        FaIconComponent,
+        NgClass
+    ],
+    templateUrl: './categories-panel.component.html',
+    styleUrl: './categories-panel.component.css'
 })
 export class CategoriesPanelComponent implements OnInit, OnDestroy {
   selected: Category[] = [];

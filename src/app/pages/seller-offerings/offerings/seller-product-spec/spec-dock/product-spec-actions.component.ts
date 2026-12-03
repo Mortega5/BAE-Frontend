@@ -15,10 +15,9 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 /** What can be done to the product specification open in the dock of its list: publish it (a draft) and delete it, behind an overflow
  * menu so that deleting is not one stray click away. Meant for the actions slot of the dock header. */
 @Component({
-  selector: 'app-product-spec-actions',
-  standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
-  template: `
+    selector: 'app-product-spec-actions',
+    imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    template: `
     @if (spec) {
       <div class="flex items-center gap-1">
         @if (isDraft && !compact) {
@@ -74,7 +73,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
         cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="primary" (resolved)="onPublishResolved($event)"
         (closed)="showPublishConfirm = false" />
     }
-  `,
+  `
 })
 export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   @Input() spec: any;

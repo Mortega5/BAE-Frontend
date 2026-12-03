@@ -19,10 +19,9 @@ export interface CharacteristicItem extends CharacteristicFormValue {
 }
 
 @Component({
-  selector: 'app-characteristics-editor',
-  standalone: true,
-  imports: [AlertComponent, CommonModule, TranslateModule, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
-  templateUrl: './characteristics-editor.component.html',
+    selector: 'app-characteristics-editor',
+    imports: [AlertComponent, CommonModule, TranslateModule, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
+    templateUrl: './characteristics-editor.component.html'
 })
 export class CharacteristicsEditorComponent {
   @Input() characteristics: CharacteristicItem[] = [];

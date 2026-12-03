@@ -21,10 +21,9 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
  * resources it is made of (specification, service/resource specs, categories, bundled offers). What the
  * list does not carry (spec, price plans) is fetched when the offer changes. */
 @Component({
-  selector: 'app-offer-detail',
-  standalone: true,
-  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
-  templateUrl: './offer-detail.component.html',
+    selector: 'app-offer-detail',
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
+    templateUrl: './offer-detail.component.html'
 })
 export class OfferDetailComponent {
   /** Asks the page to start a custom offer from the open one (only offered when its first price plan is of type custom). */

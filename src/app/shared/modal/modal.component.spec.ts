@@ -4,9 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalComponent } from './modal.component';
 
 @Component({
-  standalone: true,
-  imports: [ModalComponent],
-  template: `
+    imports: [ModalComponent],
+    template: `
     <div style="transform: translateX(0)">
       <app-modal [visible]="visible" [closeOnEscape]="closeOnEscape" (closed)="closes = closes + 1">
         <div appCardHeader class="my-header">HEADER</div>
@@ -14,7 +13,7 @@ import { ModalComponent } from './modal.component';
         <div appCardFooter class="my-footer">FOOTER</div>
       </app-modal>
     </div>
-  `,
+  `
 })
 class HostComponent {
   visible = false;

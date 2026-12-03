@@ -18,9 +18,10 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { resourceSpecTypeLabel } from './resource-spec-type';
 
 @Component({
-  selector: 'seller-resource-spec',
-  templateUrl: './seller-resource-spec.component.html',
-  styleUrl: './seller-resource-spec.component.css'
+    selector: 'seller-resource-spec',
+    templateUrl: './seller-resource-spec.component.html',
+    styleUrl: './seller-resource-spec.component.css',
+    standalone: false
 })
 export class SellerResourceSpecComponent implements OnInit, OnDestroy {
 

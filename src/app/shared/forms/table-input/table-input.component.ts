@@ -15,19 +15,18 @@ const DEFAULT_DATE_FORMAT = 'EEEE, dd/MM/yy, HH:mm';
 const MIN_FIT_HEIGHT_PX = 240;
 
 @Component({
-  selector: 'app-table-input',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent, BadgeComponent, RouterLink],
-  templateUrl: './table-input.component.html',
-  styleUrl: './table-input.component.css',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => TableInputComponent),
-      multi: true,
-    },
-    DatePipe,
-  ],
+    selector: 'app-table-input',
+    imports: [CommonModule, TranslateModule, FaIconComponent, BadgeComponent, RouterLink],
+    templateUrl: './table-input.component.html',
+    styleUrl: './table-input.component.css',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => TableInputComponent),
+            multi: true,
+        },
+        DatePipe,
+    ]
 })
 export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit, OnDestroy {
   @Input() columns: TableColumn[] = [];

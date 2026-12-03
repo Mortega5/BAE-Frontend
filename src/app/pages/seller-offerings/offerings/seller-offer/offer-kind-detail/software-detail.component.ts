@@ -13,10 +13,9 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
  * read from the package of its resource specification, which takes two requests. The link to the resource specification is not here: the
  * detail already lists the resources it links to. */
 @Component({
-  selector: 'app-software-detail',
-  standalone: true,
-  imports: [TranslateModule, NgTemplateOutlet],
-  template: `
+    selector: 'app-software-detail',
+    imports: [TranslateModule, NgTemplateOutlet],
+    template: `
     <ng-template #deploymentRows>
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
         <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._deployment_type' | translate }}</dt>
@@ -71,7 +70,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
         }
       </section>
     }
-  `,
+  `
 })
 export class SoftwareDetailComponent implements OnChanges {
   /** The product specification, when it is what is shown (an offer or a product specification): its software is the one it points at. */

@@ -69,25 +69,24 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
 ];
 
 @Component({
-  selector: 'app-resource-spec-form',
-  standalone: true,
-  imports: [
-    AlertComponent,
-    TranslateModule,
-    ButtonComponent,
-    BadgeComponent,
-    NotFoundStateComponent,
-    StepperComponent,
-    StepperStepDirective,
-    DynamicFormComponent,
-    AssetTypeDetailsComponent,
-    CharacteristicsEditorComponent,
-    SoftwarePackageConfigComponent,
-    ConfirmModalComponent,
-    UnsavedChangesModalComponent,
-    LoadingSpinnerComponent,
-  ],
-  templateUrl: './resource-spec-form.component.html',
+    selector: 'app-resource-spec-form',
+    imports: [
+        AlertComponent,
+        TranslateModule,
+        ButtonComponent,
+        BadgeComponent,
+        NotFoundStateComponent,
+        StepperComponent,
+        StepperStepDirective,
+        DynamicFormComponent,
+        AssetTypeDetailsComponent,
+        CharacteristicsEditorComponent,
+        SoftwarePackageConfigComponent,
+        ConfirmModalComponent,
+        UnsavedChangesModalComponent,
+        LoadingSpinnerComponent,
+    ],
+    templateUrl: './resource-spec-form.component.html',
 
 })
 export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {

@@ -13,10 +13,9 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 /** The detail of a pay per use metric (a usage specification) shown in the bottom dock of its list: its description and the metrics it
  * measures. The list has all of it, so there is no request of its own. */
 @Component({
-  selector: 'app-usage-spec-detail',
-  standalone: true,
-  imports: [NewTabLinkDirective, CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
-  template: `
+    selector: 'app-usage-spec-detail',
+    imports: [NewTabLinkDirective, CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    template: `
     @if (spec) {
     <div class="grid gap-8 md:grid-cols-3">
       <div class="md:col-span-2">
@@ -92,7 +91,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
       </aside>
     </div>
     }
-  `,
+  `
 })
 export class UsageSpecDetailComponent implements OnChanges {
   @Input() spec: any;

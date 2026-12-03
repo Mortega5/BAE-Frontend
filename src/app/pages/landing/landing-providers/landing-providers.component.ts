@@ -7,11 +7,10 @@ type FeatureCard = { html: string; hoverText: string; icon: any };
 type Step = { num: string; title: string; desc: string };
 
 @Component({
-  selector: "app-landing-providers",
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule],
-  templateUrl: "./landing-providers.component.html",
-  styleUrl: "./landing-providers.component.css",
+    selector: "app-landing-providers",
+    imports: [FontAwesomeModule, TranslateModule],
+    templateUrl: "./landing-providers.component.html",
+    styleUrl: "./landing-providers.component.css"
 })
 export class LandingProvidersComponent {
   providersLink = input.required<string>();

@@ -54,10 +54,9 @@ describe('SearchSelectComponent', () => {
 
   it('should show what is inside [searchSelectFooter] at the foot of the open dropdown', () => {
     @Component({
-      standalone: true,
-      imports: [SearchSelectComponent],
-      template: `<app-search-select [options]="options"><button searchSelectFooter data-cy="footerButton">More</button></app-search-select>`,
-    })
+    imports: [SearchSelectComponent],
+    template: `<app-search-select [options]="options"><button searchSelectFooter data-cy="footerButton">More</button></app-search-select>`
+})
     class HostComponent { options = options; }
     const host = TestBed.createComponent(HostComponent);
     host.detectChanges();

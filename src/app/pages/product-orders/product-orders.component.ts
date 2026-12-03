@@ -5,10 +5,9 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 
 /** Card around the routed page. The menu lives in the dashboard shell, which mounts these routes. */
 @Component({
-  selector: 'app-product-orders',
-  standalone: true,
-  imports: [CommonModule, RouterModule, ContentCardComponent],
-  templateUrl: './product-orders.component.html',
-  styleUrl: './product-orders.component.css'
+    selector: 'app-product-orders',
+    imports: [CommonModule, RouterModule, ContentCardComponent],
+    templateUrl: './product-orders.component.html',
+    styleUrl: './product-orders.component.css'
 })
 export class ProductOrdersComponent {}

@@ -14,10 +14,9 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
  * in to the full profile page. Reuses AccountServiceService.updateOrgCountry, which
  * rebuilds the whole partyCharacteristic array so logo/description/website survive. */
 @Component({
-  selector: 'app-set-country-modal',
-  standalone: true,
-  imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
-  templateUrl: './set-country-modal.component.html',
+    selector: 'app-set-country-modal',
+    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
+    templateUrl: './set-country-modal.component.html'
 })
 export class SetCountryModalComponent implements OnChanges {
   @Input() visible = false;

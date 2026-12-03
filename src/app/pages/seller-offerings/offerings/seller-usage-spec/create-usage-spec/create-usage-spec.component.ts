@@ -9,15 +9,15 @@ import { UsageSpecComponent } from 'src/app/shared/forms/usage-spec/usage-spec.c
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-  selector: 'create-usage-spec',
-  standalone: true,
-  imports: [
-    UsageSpecComponent,
-    TranslateModule,
-    ReactiveFormsModule,
-    ButtonComponent],
-  templateUrl: './create-usage-spec.component.html',
-  styleUrl: './create-usage-spec.component.css'
+    selector: 'create-usage-spec',
+    imports: [
+        UsageSpecComponent,
+        TranslateModule,
+        ReactiveFormsModule,
+        ButtonComponent
+    ],
+    templateUrl: './create-usage-spec.component.html',
+    styleUrl: './create-usage-spec.component.css'
 })
 
 export class CreateUsageSpecComponent implements OnInit, LeaveConfirmable {

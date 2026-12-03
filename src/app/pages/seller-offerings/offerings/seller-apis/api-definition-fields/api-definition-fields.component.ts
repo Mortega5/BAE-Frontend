@@ -6,10 +6,9 @@ import { ApiOperationsEditorComponent } from '../api-operations-editor/api-opera
 /** The operations of an API, as its offer asks for them (where it is served from is in the general information). The same form when the
  * API is made with the offer and when the offer edits it. The parent owns the data. */
 @Component({
-  selector: 'app-api-definition-fields',
-  standalone: true,
-  imports: [TranslateModule, ApiOperationsEditorComponent],
-  templateUrl: './api-definition-fields.component.html',
+    selector: 'app-api-definition-fields',
+    imports: [TranslateModule, ApiOperationsEditorComponent],
+    templateUrl: './api-definition-fields.component.html'
 })
 export class ApiDefinitionFieldsComponent {
   @Input() operations: ApiOperation[] = [];

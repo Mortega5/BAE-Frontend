@@ -4,9 +4,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SegmentedToggleComponent, SegmentedToggleOption } from './segmented-toggle.component';
 
 @Component({
-  standalone: true,
-  imports: [SegmentedToggleComponent],
-  template: `<app-segmented-toggle [options]="options" [value]="value" label="NS._group" (valueChange)="changed($event)" />`,
+    imports: [SegmentedToggleComponent],
+    template: `<app-segmented-toggle [options]="options" [value]="value" label="NS._group" (valueChange)="changed($event)" />`
 })
 class HostComponent {
   options: SegmentedToggleOption[] = [

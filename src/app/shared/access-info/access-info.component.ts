@@ -7,10 +7,9 @@ import { SoldAccess } from './sold-access';
 /** Where the buyer reads what the product sells (a dataset or an API): its address, to open or copy, and the operations of
  * an API. Until the purchase is active the address does not work yet, so it is not shown. */
 @Component({
-  selector: 'app-access-info',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent],
-  template: `
+    selector: 'app-access-info',
+    imports: [TranslateModule, ButtonComponent],
+    template: `
     @if (access) {
     <section class="flex flex-col gap-3" data-cy="accessInfo">
       <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._access' | translate }}</h3>
@@ -46,7 +45,7 @@ import { SoldAccess } from './sold-access';
       }
     </section>
     }
-  `,
+  `
 })
 export class AccessInfoComponent {
   private readonly notificationService = inject(NotificationService);

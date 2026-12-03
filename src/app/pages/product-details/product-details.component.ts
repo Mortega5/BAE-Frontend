@@ -38,9 +38,10 @@ interface UsageMetricCard {
 }
 
 @Component({
-  selector: 'app-product-details',
-  templateUrl: './product-details.component.html',
-  styleUrl: './product-details.component.css'
+    selector: 'app-product-details',
+    templateUrl: './product-details.component.html',
+    styleUrl: './product-details.component.css',
+    standalone: false
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy {
 
@@ -650,7 +651,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   private applyProductOffDerivedState(): void {
     this.category = this.productOff?.category?.at(0)?.name ?? 'none';
     this.categories = this.productOff?.category;
-    this.price = this.productOff?.productOfferingPrice?.at(0)?.price?.value + ' ' + this.productOff?.productOfferingPrice?.at(0)?.price?.unit ?? 'n/a';
+    const firstPrice = this.productOff?.productOfferingPrice?.at(0)?.price;
+    this.price = firstPrice ? firstPrice.value + ' ' + firstPrice.unit : 'n/a';
 
     let profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     if (profile.length == 0) {

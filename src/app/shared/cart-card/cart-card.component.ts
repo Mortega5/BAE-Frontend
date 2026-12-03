@@ -13,9 +13,10 @@ import {EventMessageService} from "../../services/event-message.service";
 import { NotificationService } from '../../services/notification.service';
 
 @Component({
-  selector: 'cart-card',
-  templateUrl: './cart-card.component.html',
-  styleUrl: './cart-card.component.css'
+    selector: 'cart-card',
+    templateUrl: './cart-card.component.html',
+    styleUrl: './cart-card.component.css',
+    standalone: false
 })
 export class CartCardComponent implements OnInit {
 

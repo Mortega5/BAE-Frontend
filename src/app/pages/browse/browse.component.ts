@@ -21,11 +21,10 @@ interface PopularOffer {
 }
 
 @Component({
-  selector: 'app-browse',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
-  templateUrl: './browse.component.html',
-  styleUrl: './browse.component.css',
+    selector: 'app-browse',
+    imports: [CommonModule, FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
+    templateUrl: './browse.component.html',
+    styleUrl: './browse.component.css'
 })
 export class BrowseComponent implements OnInit {
   categories: Category[] = [];

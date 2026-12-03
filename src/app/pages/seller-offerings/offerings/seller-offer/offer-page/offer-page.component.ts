@@ -17,8 +17,9 @@ import { environment } from 'src/environments/environment';
  * datasets or of APIs. The form does the work; the page knows the section it was opened from, the party it works for and,
  * when editing, loads the offer; and it hands the preview over to the form. */
 @Component({
-  selector: 'offer-page',
-  templateUrl: './offer-page.component.html',
+    selector: 'offer-page',
+    templateUrl: './offer-page.component.html',
+    standalone: false
 })
 export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
   /** The offer being edited, when there is one */

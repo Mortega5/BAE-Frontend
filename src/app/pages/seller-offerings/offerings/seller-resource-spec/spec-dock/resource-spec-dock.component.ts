@@ -8,10 +8,9 @@ import { ResourceSpecDetailComponent } from './resource-spec-detail.component';
 /** The dock of the list of resource specifications: the one open in it, with its detail and the actions to publish or delete it. The list
  * owns which one is open (see DockSelectionState). */
 @Component({
-  selector: 'app-resource-spec-dock',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, DockComponent, ResourceSpecActionsComponent, ResourceSpecDetailComponent],
-  template: `
+    selector: 'app-resource-spec-dock',
+    imports: [TranslateModule, BadgeComponent, DockComponent, ResourceSpecActionsComponent, ResourceSpecDetailComponent],
+    template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (spec; as s) {
@@ -26,7 +25,7 @@ import { ResourceSpecDetailComponent } from './resource-spec-detail.component';
 
       <app-resource-spec-detail [spec]="spec"></app-resource-spec-detail>
     </app-dock>
-  `,
+  `
 })
 export class ResourceSpecDockComponent {
   /** The specification to show; the dock is closed without one. */

@@ -11,11 +11,10 @@ import { ThemeService } from 'src/app/services/theme.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-  selector: 'bae-off-featured',
-  templateUrl: './featured.component.html',
-  styleUrl: './featured.component.css',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, MarkdownModule, ButtonComponent]
+    selector: 'bae-off-featured',
+    templateUrl: './featured.component.html',
+    styleUrl: './featured.component.css',
+    imports: [CommonModule, TranslateModule, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {
   categories:any[]=[];

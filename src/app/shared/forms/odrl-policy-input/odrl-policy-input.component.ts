@@ -29,14 +29,13 @@ import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.comp
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
 
 @Component({
-  selector: 'app-odrl-policy-input',
-  standalone: true,
-  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './odrl-policy-input.component.html',
-  providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OdrlPolicyInputComponent), multi: true },
-  ],
+    selector: 'app-odrl-policy-input',
+    imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './odrl-policy-input.component.html',
+    providers: [
+        { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OdrlPolicyInputComponent), multi: true },
+    ]
 })
 export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy {
   @Input() label = '';

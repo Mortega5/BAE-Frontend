@@ -14,11 +14,10 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
 };
 
 @Component({
-  selector: 'app-notification',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent],
-  templateUrl: './notification.component.html',
-  styleUrl: './notification.component.scss',
+    selector: 'app-notification',
+    imports: [CommonModule, TranslateModule, FaIconComponent],
+    templateUrl: './notification.component.html',
+    styleUrl: './notification.component.scss'
 })
 export class NotificationComponent {
   protected readonly faXmark = faXmark;

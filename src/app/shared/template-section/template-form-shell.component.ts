@@ -41,11 +41,10 @@ export interface TemplateFormView {
  * delete). It does nothing by itself: it shows what `page` says and tells it what the user does.
  */
 @Component({
-  selector: 'app-template-form-shell',
-  standalone: true,
-  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
-    StepperStepDirective, UnsavedChangesModalComponent],
-  template: `
+    selector: 'app-template-form-shell',
+    imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
+        StepperStepDirective, UnsavedChangesModalComponent],
+    template: `
     <div class="w-full flex-1 flex flex-col">
       <!-- Breadcrumb -->
       <div class="p-4">
@@ -105,7 +104,7 @@ export interface TemplateFormView {
       [message]="page.deleteMessage"
       [confirmLabel]="page.textKey + '._delete'" cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="danger"
       (resolved)="page.onDeleteResolved($event)" (closed)="page.showDeleteConfirm = false" />
-  `,
+  `
 })
 export class TemplateFormShellComponent {
   @Input({ required: true }) page!: TemplateFormView;

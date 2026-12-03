@@ -41,12 +41,11 @@ import {
 } from './tender-provider-selection.model';
 
 @Component({
-  selector: 'app-create-tender-modal',
-  standalone: true,
-  imports: [NgClass, FormsModule, TranslateModule, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
-    ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
-  templateUrl: './create-tender-modal.component.html',
-  styleUrl: './create-tender-modal.component.scss',
+    selector: 'app-create-tender-modal',
+    imports: [NgClass, FormsModule, TranslateModule, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
+        ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
+    templateUrl: './create-tender-modal.component.html',
+    styleUrl: './create-tender-modal.component.scss'
 })
 export class CreateTenderModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;

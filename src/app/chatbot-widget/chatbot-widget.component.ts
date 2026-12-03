@@ -6,12 +6,11 @@ import { environment } from 'src/environments/environment';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-chatbot-widget',
-  standalone: true,
-  imports: [NgClass, TranslateModule],
-  templateUrl: './chatbot-widget.component.html',
-  styleUrl: './chatbot-widget.component.css',
-  encapsulation: ViewEncapsulation.None
+    selector: 'app-chatbot-widget',
+    imports: [NgClass, TranslateModule],
+    templateUrl: './chatbot-widget.component.html',
+    styleUrl: './chatbot-widget.component.css',
+    encapsulation: ViewEncapsulation.None
 })
 export class ChatbotWidgetComponent {
 

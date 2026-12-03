@@ -21,10 +21,9 @@ import { isSoftwareResourceSpec, resourceSpecKind, resourceSpecTypeLabel } from 
 const RESERVED = ['fileUrl', 'fileId', 'filename', 'visibility', 'datasetFormat'];
 
 @Component({
-  selector: 'app-resource-spec-detail',
-  standalone: true,
-  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
-  templateUrl: './resource-spec-detail.component.html',
+    selector: 'app-resource-spec-detail',
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    templateUrl: './resource-spec-detail.component.html'
 })
 export class ResourceSpecDetailComponent implements OnChanges {
   @Input() spec: any;

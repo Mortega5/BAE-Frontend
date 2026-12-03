@@ -58,10 +58,9 @@ import {
  */
 
 @Component({
-  selector: 'app-carousel',
-  standalone: true,
-  templateUrl: './carousel.component.html',
-  imports: [FontAwesomeModule]
+    selector: 'app-carousel',
+    templateUrl: './carousel.component.html',
+    imports: [FontAwesomeModule]
 })
 export class CarouselComponent<T> implements OnChanges {
 

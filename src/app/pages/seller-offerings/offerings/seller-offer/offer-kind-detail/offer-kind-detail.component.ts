@@ -8,12 +8,11 @@ import { DatasetDetailComponent } from './dataset-detail.component';
 /** What the detail of an offer (or of a product specification) shows about the dataset, API or blueprint it sells, which the offer
  * itself does not say: it is read from the product specification (`spec`, already loaded by the detail). Nothing for any other kind. */
 @Component({
-  selector: 'app-offer-kind-detail',
-  standalone: true,
-  // Empty for most items: with no box of its own it does not take a slot (and its gap) in the column it is placed in
-  host: { class: 'contents' },
-  imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent, SoftwareDetailComponent],
-  template: `
+    selector: 'app-offer-kind-detail',
+    // Empty for most items: with no box of its own it does not take a slot (and its gap) in the column it is placed in
+    host: { class: 'contents' },
+    imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent, SoftwareDetailComponent],
+    template: `
     @if (spec || specId) {
       @switch (resolvedKind) {
         @case ('dataset') { <app-dataset-detail [spec]="spec" [specId]="specId" [urlInAside]="fileUrlInAside" (loadedDataset)="datasetLoaded.emit($event)" /> }
@@ -22,7 +21,7 @@ import { DatasetDetailComponent } from './dataset-detail.component';
         @case ('software') { <app-software-detail [spec]="spec" [specId]="specId" [full]="full" /> }
       }
     }
-  `,
+  `
 })
 export class OfferKindDetailComponent {
   /** The offer, whose system category tells the kind. */

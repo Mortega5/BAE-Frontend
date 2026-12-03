@@ -20,13 +20,12 @@ import { environment } from 'src/environments/environment';
 import { SharedModule } from "../../../../shared/shared.module";
 
 @Component({
-  selector: 'app-order-info',
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule, CommonModule, SharedModule,
-    FilteredPaginatedTableComponent, OrderDetailsComponent
-  ],
-  templateUrl: './order-info.component.html',
-  styleUrl: './order-info.component.css'
+    selector: 'app-order-info',
+    imports: [TranslateModule, FontAwesomeModule, CommonModule, SharedModule,
+        FilteredPaginatedTableComponent, OrderDetailsComponent
+    ],
+    templateUrl: './order-info.component.html',
+    styleUrl: './order-info.component.css'
 })
 export class OrderInfoComponent implements OnInit, OnDestroy {
   partyId: any = '';

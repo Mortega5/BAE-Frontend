@@ -10,12 +10,11 @@ import { DatasetSourceModel } from './dataset-source.model';
 /** The step of a form that sells a dataset: how it is had, what a new one is made from, and the policy for a custom one. What reusing a dataset
  * shows (the dataset or the product picked) is given by the form, as the content of this one. */
 @Component({
-  selector: 'app-dataset-source',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
-  animations: [reveal, swap],
-  host: { class: 'flex flex-col gap-5' },
-  template: `
+    selector: 'app-dataset-source',
+    imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
+    animations: [reveal, swap],
+    host: { class: 'flex flex-col gap-5' },
+    template: `
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     @if (model.existing) {
     <div @swap>
@@ -46,7 +45,7 @@ import { DatasetSourceModel } from './dataset-source.model';
       <app-dynamic-form [fields]="model.policyFields" [formGroup]="model.policyForm" />
     </div>
     }
-  `,
+  `
 })
 export class DatasetSourceComponent {
   @Input({ required: true }) model!: DatasetSourceModel;

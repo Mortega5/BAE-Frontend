@@ -12,10 +12,9 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 
 /** The API an offer sells: where it is served and the access it grants (action and path of each operation). One request, to the API service. */
 @Component({
-  selector: 'app-api-detail',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
-  template: `
+    selector: 'app-api-detail',
+    imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
+    template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>
       @if (definition; as d) {
@@ -42,7 +41,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
         <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._none' | translate }}</p>
       }
     </section>
-  `,
+  `
 })
 export class ApiDetailComponent implements OnChanges {
   /** The product specification that sells the API. */

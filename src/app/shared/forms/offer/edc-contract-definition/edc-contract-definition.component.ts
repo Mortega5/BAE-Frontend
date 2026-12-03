@@ -18,16 +18,15 @@ interface EdcContractDefinition {
 }
 
 @Component({
-  animations: [reveal],
-  selector: 'app-edc-contract-definition-form',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    TranslateModule,
-    DynamicFormComponent
-  ],
-  templateUrl: './edc-contract-definition.component.html',
-  styleUrl: './edc-contract-definition.component.css'
+    animations: [reveal],
+    selector: 'app-edc-contract-definition-form',
+    imports: [
+        ReactiveFormsModule,
+        TranslateModule,
+        DynamicFormComponent
+    ],
+    templateUrl: './edc-contract-definition.component.html',
+    styleUrl: './edc-contract-definition.component.css'
 })
 export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
   @Input() form!: AbstractControl;

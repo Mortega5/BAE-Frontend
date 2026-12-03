@@ -10,11 +10,10 @@ import { LandingPageProvidersTrustComponent } from './landing-providers-trust/la
 import { LandingPageProvidersWhyComponent } from './landing-providers-why/landing-providers-why.component';
 
 @Component({
-  selector: "app-landing-page-providers",
-  standalone: true,
-  imports: [LandingPageProvidersHeroComponent, LandingPageProvidersTrustComponent, LandingPageProvidersWhyComponent, LandingPageProvidersFitComponent, LandingPageProvidersIncludedComponent, LandingPageProvidersProcureComponent, LandingPageProvidersFaqsComponent, LandingPageProvidersGrowComponent],
-  templateUrl: "./landing-page-providers.component.html",
-  styleUrl: "./landing-page-providers.component.css"
+    selector: "app-landing-page-providers",
+    imports: [LandingPageProvidersHeroComponent, LandingPageProvidersTrustComponent, LandingPageProvidersWhyComponent, LandingPageProvidersFitComponent, LandingPageProvidersIncludedComponent, LandingPageProvidersProcureComponent, LandingPageProvidersFaqsComponent, LandingPageProvidersGrowComponent],
+    templateUrl: "./landing-page-providers.component.html",
+    styleUrl: "./landing-page-providers.component.css"
 })
 export class LandingPageProvidersComponent {
   ONBOARDING_PROVIDERS_LINK = environment.DOME_REGISTER_LINK;

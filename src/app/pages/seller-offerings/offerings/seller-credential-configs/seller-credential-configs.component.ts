@@ -24,10 +24,9 @@ import { CredentialConfigDetailComponent } from './config-dock/credential-config
  * there are (`CredentialConfigService.types`); the page does not offer that filter yet.
  */
 @Component({
-  selector: 'seller-credential-configs',
-  standalone: true,
-  imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
-  templateUrl: './seller-credential-configs.component.html',
+    selector: 'seller-credential-configs',
+    imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
+    templateUrl: './seller-credential-configs.component.html'
 })
 export class SellerCredentialConfigsComponent extends TemplateListPage<CredentialConfigTemplate> {
   readonly service = inject(CredentialConfigService);

@@ -13,10 +13,9 @@ export interface SegmentedToggleOption {
  * that slides over a sunken track, so its shadow falls on the others. For switching how the same thing is looked at
  * (the overview as a seller or as a buyer), not for navigating: use `app-tabs` for sections. */
 @Component({
-  selector: 'app-segmented-toggle',
-  standalone: true,
-  imports: [NgClass, TranslateModule],
-  templateUrl: './segmented-toggle.component.html',
+    selector: 'app-segmented-toggle',
+    imports: [NgClass, TranslateModule],
+    templateUrl: './segmented-toggle.component.html'
 })
 export class SegmentedToggleComponent {
   @Input({ required: true }) options: SegmentedToggleOption[] = [];

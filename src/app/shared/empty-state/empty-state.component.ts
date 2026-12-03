@@ -8,11 +8,10 @@ import { TranslateModule } from '@ngx-translate/core';
  * description and optional actions (projected content, e.g. an app-button). For "this
  * record doesn't exist" use app-not-found-state instead. */
 @Component({
-  selector: 'app-empty-state',
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule],
-  templateUrl: './empty-state.component.html',
-  styleUrl: './empty-state.component.scss',
+    selector: 'app-empty-state',
+    imports: [FontAwesomeModule, TranslateModule],
+    templateUrl: './empty-state.component.html',
+    styleUrl: './empty-state.component.scss'
 })
 export class EmptyStateComponent {
   @Input() icon: IconDefinition = faInbox;

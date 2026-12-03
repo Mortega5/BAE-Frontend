@@ -14,11 +14,10 @@ export type ButtonJoin = 'start' | 'end';
  * one-shot sweep. Styling lives in button.component.css, keyed off [data-variant]/
  * [data-size] attributes rather than computed Tailwind class strings. */
 @Component({
-  selector: 'app-button',
-  standalone: true,
-  imports: [FaIconComponent],
-  templateUrl: './button.component.html',
-  styleUrl: './button.component.scss',
+    selector: 'app-button',
+    imports: [FaIconComponent],
+    templateUrl: './button.component.html',
+    styleUrl: './button.component.scss'
 })
 export class ButtonComponent {
   @Input() variant: ButtonVariant = 'primary';

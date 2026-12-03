@@ -21,11 +21,10 @@ type ProviderIncludedCard = {
 };
 
 @Component({
-  selector: 'app-landing-page-providers-included',
-  standalone: true,
-  templateUrl: './landing-providers-included.component.html',
-  styleUrl: './landing-providers-included.component.css',
-  imports: [TranslateModule, FontAwesomeModule, CarouselComponent]
+    selector: 'app-landing-page-providers-included',
+    templateUrl: './landing-providers-included.component.html',
+    styleUrl: './landing-providers-included.component.css',
+    imports: [TranslateModule, FontAwesomeModule, CarouselComponent]
 })
 export class LandingPageProvidersIncludedComponent {
   visibleItems = 3;

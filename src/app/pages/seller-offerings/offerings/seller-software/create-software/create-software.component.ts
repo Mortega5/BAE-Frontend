@@ -30,10 +30,11 @@ const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
 }));
 
 @Component({
-  selector: 'create-software',
-  templateUrl: './create-software.component.html',
-  styleUrl: './create-software.component.css',
-  providers: [DatePipe],
+    selector: 'create-software',
+    templateUrl: './create-software.component.html',
+    styleUrl: './create-software.component.css',
+    providers: [DatePipe],
+    standalone: false
 })
 export class CreateSoftwareComponent implements OnInit, OnDestroy {
 

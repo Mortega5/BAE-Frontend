@@ -29,9 +29,10 @@ const LONG_DESCRIPTION = 320;
  * inventory list. Coming from the list, the item it already has goes along (`state: { inv }`), so it is not read again;
  * opened by its address, it is read by its id. */
 @Component({
-  selector: 'app-product-inv-detail',
-  templateUrl: './product-inv-detail.component.html',
-  styleUrl: './product-inv-detail.component.css'
+    selector: 'app-product-inv-detail',
+    templateUrl: './product-inv-detail.component.html',
+    styleUrl: './product-inv-detail.component.css',
+    standalone: false
 })
 export class ProductInvDetailComponent implements OnInit, OnDestroy {
 

@@ -7,10 +7,9 @@ import { formatBytes, TextPreview } from './text-preview';
 /** The start of a text file, raw, in a modal. Whoever opens it reads the file and passes what it got (or that it is still
  * reading, or why it could not): the modal only shows it, and says when the file goes on past what is shown. */
 @Component({
-  selector: 'app-text-preview-modal',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, ModalComponent],
-  template: `
+    selector: 'app-text-preview-modal',
+    imports: [TranslateModule, ButtonComponent, ModalComponent],
+    template: `
     <app-modal [visible]="visible" width="max-w-4xl" (closed)="closed.emit()">
       <div appCardHeader class="flex items-center justify-between gap-3">
         <h3 class="text-xl font-bold text-content break-all" data-cy="textPreviewTitle">{{ title }}</h3>
@@ -40,7 +39,7 @@ import { formatBytes, TextPreview } from './text-preview';
         </app-button>
       </div>
     </app-modal>
-  `,
+  `
 })
 export class TextPreviewModalComponent {
   @Input() visible = false;

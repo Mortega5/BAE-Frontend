@@ -19,9 +19,10 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
  * product, and the offers cannot be filtered by it, so the API products are read first and the seller's offers are
  * kept when they point at one of them. Creating one opens the offer form in API mode. */
 @Component({
-  selector: 'seller-api-list',
-  templateUrl: './seller-api-list.component.html',
-  styleUrl: './seller-api-list.component.css',
+    selector: 'seller-api-list',
+    templateUrl: './seller-api-list.component.html',
+    styleUrl: './seller-api-list.component.css',
+    standalone: false
 })
 export class SellerApiListComponent implements OnInit, OnDestroy {
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;

@@ -6,10 +6,9 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 @Component({
-  selector: 'app-plan-subtype-modal',
-  standalone: true,
-  templateUrl: './plan-subtype-modal.component.html',
-  imports: [TranslateModule, ButtonComponent, ModalComponent, OptionCardsComponent]
+    selector: 'app-plan-subtype-modal',
+    templateUrl: './plan-subtype-modal.component.html',
+    imports: [TranslateModule, ButtonComponent, ModalComponent, OptionCardsComponent]
 })
 export class PlanSubtypeModalComponent {
 

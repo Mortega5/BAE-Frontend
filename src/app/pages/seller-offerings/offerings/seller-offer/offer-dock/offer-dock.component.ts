@@ -10,10 +10,9 @@ import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
 /** The dock of a list of offers: the offer open in it with its actions and its detail, whatever the kind of offer (a dataset,
  * an API or a blueprint show what they sell inside the detail). The list owns which offer is open (see DockSelectionState). */
 @Component({
-  selector: 'app-offer-dock',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
-  template: `
+    selector: 'app-offer-dock',
+    imports: [TranslateModule, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
+    template: `
     <app-dock [isOpen]="!!offer" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (offer; as o) {
@@ -31,7 +30,7 @@ import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
 
       <app-offer-detail [value]="offer" (createCustom)="goToCreateCustom($event)"></app-offer-detail>
     </app-dock>
-  `,
+  `
 })
 export class OfferDockComponent {
   /** The offer to show; the dock is closed without one. */

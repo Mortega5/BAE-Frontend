@@ -36,10 +36,9 @@ const SOURCE_OPTIONS: SegmentedToggleOption[] = [
  * browser, as the credential is typed or pasted; nothing is sent anywhere and nobody's signature is checked.
  */
 @Component({
-  selector: 'app-credential-check-modal',
-  standalone: true,
-  imports: [TranslateModule, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent, SegmentedToggleComponent],
-  templateUrl: './credential-check-modal.component.html',
+    selector: 'app-credential-check-modal',
+    imports: [TranslateModule, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent, SegmentedToggleComponent],
+    templateUrl: './credential-check-modal.component.html'
 })
 export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestroy {
   @Input() visible = false;

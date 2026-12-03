@@ -152,11 +152,10 @@ export function orderItemActionBadgeVariant(action: string): BadgeStatus {
 }
 
 @Component({
-  selector: 'bae-badge',
-  standalone: true,
-  imports: [FaIconComponent],
-  templateUrl: './badge.component.html',
-  styleUrl: './badge.component.css'
+    selector: 'bae-badge',
+    imports: [FaIconComponent],
+    templateUrl: './badge.component.html',
+    styleUrl: './badge.component.css'
 })
 export class BadgeComponent {
   @Input() category:Category = {name:'Default'}

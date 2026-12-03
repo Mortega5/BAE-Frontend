@@ -9,10 +9,9 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-  selector: 'app-paginated-table',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
-  templateUrl: './paginated-table.component.html',
+    selector: 'app-paginated-table',
+    imports: [CommonModule, FormsModule, TranslateModule, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
+    templateUrl: './paginated-table.component.html'
 })
 export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   @Input() columns: TableColumn<T>[] = [];

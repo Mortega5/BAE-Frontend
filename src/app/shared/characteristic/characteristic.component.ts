@@ -17,17 +17,16 @@ type CharacteristicValue = NonNullable<ProductSpecificationCharacteristic["produ
 type Mode = 'boolean' | 'slider' | 'select' | 'free';
 
 @Component({
-  selector: 'app-characteristic',
-  standalone: true,
-  imports: [
-    NgClass,
-    ReactiveFormsModule,
-    MarkdownComponent,
-    DynamicFormComponent,
-    FaIconComponent,
-  ],
-  templateUrl: './characteristic.component.html',
-  styleUrl: './characteristic.component.css'
+    selector: 'app-characteristic',
+    imports: [
+        NgClass,
+        ReactiveFormsModule,
+        MarkdownComponent,
+        DynamicFormComponent,
+        FaIconComponent,
+    ],
+    templateUrl: './characteristic.component.html',
+    styleUrl: './characteristic.component.css'
 })
 export class CharacteristicComponent implements OnInit, OnChanges {
   protected readonly faLock = faLock;

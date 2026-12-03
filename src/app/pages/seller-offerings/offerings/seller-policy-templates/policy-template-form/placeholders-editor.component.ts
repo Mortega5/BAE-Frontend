@@ -66,11 +66,10 @@ const optionsFieldsOf = (type: string): FormField[] => {
  * the text changes and a row goes when its token does. Its result is the list in `control` (what the form sends).
  */
 @Component({
-  selector: 'app-placeholders-editor',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent],
-  animations: [reveal],
-  template: `
+    selector: 'app-placeholders-editor',
+    imports: [TranslateModule, DynamicFormComponent],
+    animations: [reveal],
+    template: `
     <section class="flex flex-col gap-3" data-cy="placeholdersEditor" [@.disabled]="animationsOff">
       <div>
         <h3 class="text-sm font-medium text-content">{{ 'POLICY_TEMPLATES._ph_title' | translate }}</h3>
@@ -117,7 +116,7 @@ const optionsFieldsOf = (type: string): FormField[] => {
       <p class="text-sm text-content-muted" data-cy="placeholdersEmpty">{{ 'POLICY_TEMPLATES._ph_empty' | translate: { example: example } }}</p>
       }
     </section>
-  `,
+  `
 })
 export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, OnDestroy {
   /** Holds the list of placeholders (`PolicyPlaceholder[]`); the policy text is read from `odrlText`. */

@@ -77,27 +77,26 @@ interface PricePlanChange {
 }
 
 @Component({
-  selector: 'app-price-plans-form',
-  standalone: true,
-  templateUrl: './price-plans.component.html',
-  styleUrl: './price-plans.component.css',
-  imports: [
-    PricePlansTableComponent,
-    TranslateModule,
-    PricePlanDrawerComponent,
-    PlanSubtypeModalComponent,
-    OptionCardsComponent,
-    ReactiveFormsModule,
-    NgClass,
-    ButtonComponent
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => PricePlansComponent),
-      multi: true
-    }
-  ]
+    selector: 'app-price-plans-form',
+    templateUrl: './price-plans.component.html',
+    styleUrl: './price-plans.component.css',
+    imports: [
+        PricePlansTableComponent,
+        TranslateModule,
+        PricePlanDrawerComponent,
+        PlanSubtypeModalComponent,
+        OptionCardsComponent,
+        ReactiveFormsModule,
+        NgClass,
+        ButtonComponent
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => PricePlansComponent),
+            multi: true
+        }
+    ]
 })
 export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAccessor {
   @Input() form!: FormGroup;  // Recibe el formulario del padre

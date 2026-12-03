@@ -26,8 +26,9 @@ const ORDERS_LOOKED_THROUGH = 100;
 /** The orders of the user that are still pending, as the provider who receives them or as the customer who made them
  * (`role`): a table of them, the latest first, each opening its detail in a modal and its conversation in a drawer. */
 @Component({
-  selector: 'app-pending-orders-card',
-  templateUrl: './pending-orders-card.component.html',
+    selector: 'app-pending-orders-card',
+    templateUrl: './pending-orders-card.component.html',
+    standalone: false
 })
 export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   /** The role the user acts as in these orders (the configured seller or buyer role). */

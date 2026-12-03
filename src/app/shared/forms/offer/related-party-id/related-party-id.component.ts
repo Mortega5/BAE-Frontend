@@ -8,20 +8,19 @@ import { FormChangeState } from "../../../../models/interfaces";
 import { AccountServiceService } from "../../../../services/account-service.service";
 
 @Component({
-  selector: 'app-related-party-id',
-  standalone: true,
-  imports: [
-    FilteredPaginatedTableComponent
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RelatedPartyIdComponent),
-      multi: true
-    }
-  ],
-  templateUrl: './related-party-id.component.html',
-  styleUrl: './related-party-id.component.css'
+    selector: 'app-related-party-id',
+    imports: [
+        FilteredPaginatedTableComponent
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => RelatedPartyIdComponent),
+            multi: true
+        }
+    ],
+    templateUrl: './related-party-id.component.html',
+    styleUrl: './related-party-id.component.css'
 })
 export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
   constructor(

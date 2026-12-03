@@ -5,10 +5,9 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 
 /** Card around the routed page. The menu lives in the dashboard shell, which mounts these routes. */
 @Component({
-  selector: 'app-analytics',
-  standalone: true,
-  imports: [CommonModule, RouterModule, ContentCardComponent],
-  templateUrl: './analytics.component.html',
-  styleUrl: './analytics.component.css'
+    selector: 'app-analytics',
+    imports: [CommonModule, RouterModule, ContentCardComponent],
+    templateUrl: './analytics.component.html',
+    styleUrl: './analytics.component.css'
 })
 export class AnalyticsComponent {}

@@ -9,11 +9,10 @@ import { TranslateModule } from '@ngx-translate/core';
  * on submit (Enter or the magnifier), and clearing just resets the control, so the
  * caller's own `valueChanges` subscription decides what an emptied search means. */
 @Component({
-  selector: 'app-search-input',
-  standalone: true,
-  imports: [ReactiveFormsModule, FontAwesomeModule, TranslateModule],
-  templateUrl: './search-input.component.html',
-  styleUrl: './search-input.component.scss',
+    selector: 'app-search-input',
+    imports: [ReactiveFormsModule, FontAwesomeModule, TranslateModule],
+    templateUrl: './search-input.component.html',
+    styleUrl: './search-input.component.scss'
 })
 export class SearchInputComponent {
   @Input({ required: true }) control!: FormControl;

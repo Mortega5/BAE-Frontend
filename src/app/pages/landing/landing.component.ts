@@ -36,11 +36,10 @@ export interface ILandingStats {
 }
 
 @Component({
-  selector: 'app-landing',
-  templateUrl: './landing.component.html',
-  styleUrl: './landing.component.css',
-  standalone: true,
-  imports: [TranslateModule, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent],
+    selector: 'app-landing',
+    templateUrl: './landing.component.html',
+    styleUrl: './landing.component.css',
+    imports: [TranslateModule, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent]
 })
 export class LandingComponent implements OnInit, OnDestroy {
   customersLink = environment.DOME_CUSTOMER_REGISTER_LINK;

@@ -14,9 +14,10 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 
 @Component({
-  selector: 'inventory-resources',
-  templateUrl: './inventory-resources.component.html',
-  styleUrl: './inventory-resources.component.css'
+    selector: 'inventory-resources',
+    templateUrl: './inventory-resources.component.html',
+    styleUrl: './inventory-resources.component.css',
+    standalone: false
 })
 export class InventoryResourcesComponent implements OnInit, OnDestroy {
 

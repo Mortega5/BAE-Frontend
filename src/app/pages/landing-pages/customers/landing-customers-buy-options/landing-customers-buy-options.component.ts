@@ -8,11 +8,10 @@ type BuyOptionCard = {
 };
 
 @Component({
-  selector: "app-landing-customers-buy-options",
-  standalone: true,
-  imports: [TranslateModule],
-  templateUrl: "./landing-customers-buy-options.component.html",
-  styleUrl: "./landing-customers-buy-options.component.css"
+    selector: "app-landing-customers-buy-options",
+    imports: [TranslateModule],
+    templateUrl: "./landing-customers-buy-options.component.html",
+    styleUrl: "./landing-customers-buy-options.component.css"
 })
 export class LandingCustomersBuyOptionsComponent {
   cards: BuyOptionCard[] = [

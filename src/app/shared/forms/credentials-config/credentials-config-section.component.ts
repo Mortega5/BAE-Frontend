@@ -7,11 +7,10 @@ import { CredentialsConfigModel } from './credentials-config.model';
 /** The credentials configuration of what a form sells, as a section of its step: a title (with a mark when it is mandatory), what it is for, and the
  * selector of saved configurations and the editor of the configuration, which is the one of the characteristics. The texts are the form's. */
 @Component({
-  selector: 'app-credentials-config-section',
-  standalone: true,
-  imports: [TranslateModule, CharacteristicValueSpecFormComponent],
-  animations: [reveal],
-  template: `
+    selector: 'app-credentials-config-section',
+    imports: [TranslateModule, CharacteristicValueSpecFormComponent],
+    animations: [reveal],
+    template: `
     <div @reveal class="flex flex-col gap-3" [attr.data-cy]="dataCy">
       <div>
         <h3 class="text-xl font-bold text-content">{{ titleKey | translate }}
@@ -26,7 +25,7 @@ import { CredentialsConfigModel } from './credentials-config.model';
       }
       <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="model.form" [configurable]="true" [startClosed]="true" />
     </div>
-  `,
+  `
 })
 export class CredentialsConfigSectionComponent {
   @Input({ required: true }) model!: CredentialsConfigModel;

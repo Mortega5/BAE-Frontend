@@ -33,9 +33,10 @@ interface AnalyticsConfigPayload {
 }
 
 @Component({
-  selector: 'analytics-config',
-  templateUrl: './analytics-config.component.html',
-  styleUrl: './analytics-config.component.css'
+    selector: 'analytics-config',
+    templateUrl: './analytics-config.component.html',
+    styleUrl: './analytics-config.component.css',
+    standalone: false
 })
 export class AnalyticsConfigComponent implements OnInit {
   readonly dashboardRoles = DASHBOARD_ROLES;

@@ -16,9 +16,10 @@ interface ProviderCard { id: string; name: string; description: string; logo: st
 interface OwnerInfo { logo: string | null; name: string | null; }
 
 @Component({
-  selector: 'app-catalogs',
-  templateUrl: './catalogs.component.html',
-  styleUrl: './catalogs.component.css'
+    selector: 'app-catalogs',
+    templateUrl: './catalogs.component.html',
+    styleUrl: './catalogs.component.css',
+    standalone: false
 })
 export class CatalogsComponent implements OnInit, OnDestroy {
   /** Without catalog management, sellers don't curate catalogues: the directory lists the

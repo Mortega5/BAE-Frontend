@@ -11,17 +11,16 @@ type PhonePrefix = typeof phoneNumbers[number];
 const normalize = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 @Component({
-  selector: 'app-phone-number-input',
-  standalone: true,
-  imports: [CommonModule, TranslateModule],
-  templateUrl: './phone-number-input.component.html',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => PhoneNumberInputComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-phone-number-input',
+    imports: [CommonModule, TranslateModule],
+    templateUrl: './phone-number-input.component.html',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => PhoneNumberInputComponent),
+            multi: true,
+        },
+    ]
 })
 export class PhoneNumberInputComponent implements ControlValueAccessor {
   @Input() isReadonly: boolean = false;

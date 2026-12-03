@@ -19,9 +19,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-cart-drawer',
-  templateUrl: './cart-drawer.component.html',
-  styleUrl: './cart-drawer.component.css'
+    selector: 'app-cart-drawer',
+    templateUrl: './cart-drawer.component.html',
+    styleUrl: './cart-drawer.component.css',
+    standalone: false
 })
 export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   /** Kept mounted permanently by the header (so its translate-x transition can play),

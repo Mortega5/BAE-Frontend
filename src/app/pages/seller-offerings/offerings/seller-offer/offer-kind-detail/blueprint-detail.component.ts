@@ -6,10 +6,9 @@ import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component'
 /** The blueprint an offer sells: the components it deploys and the steps of its orchestration plan, in order. It all comes
  * with the product specification, so it needs no request. */
 @Component({
-  selector: 'app-blueprint-detail',
-  standalone: true,
-  imports: [TranslateModule, ShowMoreComponent],
-  template: `
+    selector: 'app-blueprint-detail',
+    imports: [TranslateModule, ShowMoreComponent],
+    template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._blueprint' | translate }}</h4>
       @if (steps.length) {
@@ -38,7 +37,7 @@ import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component'
         <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._no_steps' | translate }}</p>
       }
     </section>
-  `,
+  `
 })
 export class BlueprintDetailComponent implements OnChanges {
   @Input() spec: any;

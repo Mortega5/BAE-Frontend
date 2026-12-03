@@ -18,10 +18,9 @@ import { isReservedServiceCharacteristic, serviceSpecKind, serviceSpecTypeLabel 
 /** The detail of a service specification shown in the bottom dock of its list: what it carries (the list has all of it, so no request of
  * its own) and, for a dataset or an API, what it is, read from its own service. */
 @Component({
-  selector: 'app-service-spec-detail',
-  standalone: true,
-  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
-  templateUrl: './service-spec-detail.component.html',
+    selector: 'app-service-spec-detail',
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    templateUrl: './service-spec-detail.component.html'
 })
 export class ServiceSpecDetailComponent implements OnChanges {
   @Input() spec: any;

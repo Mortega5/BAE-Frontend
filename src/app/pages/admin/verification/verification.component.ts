@@ -8,9 +8,10 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'verification',
-  templateUrl: './verification.component.html',
-  styleUrl: './verification.component.css'
+    selector: 'verification',
+    templateUrl: './verification.component.html',
+    styleUrl: './verification.component.css',
+    standalone: false
 })
 export class VerificationComponent {
 

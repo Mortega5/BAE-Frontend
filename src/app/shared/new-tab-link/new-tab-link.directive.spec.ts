@@ -6,9 +6,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { NewTabLinkDirective } from './new-tab-link.directive';
 
 @Component({
-  standalone: true,
-  imports: [NewTabLinkDirective],
-  template: `<button type="button" [appNewTabLink]="path">Edit</button>`,
+    imports: [NewTabLinkDirective],
+    template: `<button type="button" [appNewTabLink]="path">Edit</button>`
 })
 class HostComponent {
   path: string | string[] = '/dashboard/offerings/offers/urn:1';

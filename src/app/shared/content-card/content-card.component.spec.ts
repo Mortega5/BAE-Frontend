@@ -4,22 +4,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContentCardComponent } from './content-card.component';
 
 @Component({
-  standalone: true,
-  imports: [ContentCardComponent],
-  template: `<app-card>Body only</app-card>`,
+    imports: [ContentCardComponent],
+    template: `<app-card>Body only</app-card>`
 })
 class ContentOnlyHostComponent {}
 
 @Component({
-  standalone: true,
-  imports: [ContentCardComponent],
-  template: `
+    imports: [ContentCardComponent],
+    template: `
     <app-card>
       <h2 appCardHeader>Title</h2>
       Body content
       <div appCardFooter class="flex justify-end gap-3"><button>Save</button></div>
     </app-card>
-  `,
+  `
 })
 class FullHostComponent {}
 

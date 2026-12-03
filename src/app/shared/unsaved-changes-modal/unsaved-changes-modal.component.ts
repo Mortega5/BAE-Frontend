@@ -4,10 +4,9 @@ import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-moda
 /** "Leave without saving?" prompt for create forms: stay, discard, or save a draft first.
  * The host form calls `confirm()` from its `confirmLeave()` (see unsavedChangesGuard). */
 @Component({
-  selector: 'app-unsaved-changes-modal',
-  standalone: true,
-  imports: [ConfirmModalComponent],
-  templateUrl: './unsaved-changes-modal.component.html',
+    selector: 'app-unsaved-changes-modal',
+    imports: [ConfirmModalComponent],
+    templateUrl: './unsaved-changes-modal.component.html'
 })
 export class UnsavedChangesModalComponent {
   /** Whether the form is complete enough to be saved (as a draft when creating). */

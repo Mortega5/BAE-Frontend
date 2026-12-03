@@ -7,10 +7,9 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 
 @Component({
-  selector: 'app-filter-bar',
-  standalone: true,
-  imports: [CommonModule, DynamicFormComponent],
-  templateUrl: './filter-bar.component.html',
+    selector: 'app-filter-bar',
+    imports: [CommonModule, DynamicFormComponent],
+    templateUrl: './filter-bar.component.html'
 })
 export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filters: FormField[] = [];

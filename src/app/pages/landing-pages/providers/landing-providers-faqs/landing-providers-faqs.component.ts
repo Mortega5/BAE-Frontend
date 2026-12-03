@@ -11,11 +11,10 @@ type FaqItem = {
 
 
 @Component({
-  selector: "app-landing-page-providers-faqs",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-providers-faqs.component.html",
-  styleUrl: "./landing-providers-faqs.component.css"
+    selector: "app-landing-page-providers-faqs",
+    imports: [TranslateModule, FontAwesomeModule],
+    templateUrl: "./landing-providers-faqs.component.html",
+    styleUrl: "./landing-providers-faqs.component.css"
 })
 export class LandingPageProvidersFaqsComponent {
   faPlus = faPlus;

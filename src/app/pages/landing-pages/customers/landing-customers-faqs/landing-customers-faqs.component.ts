@@ -10,11 +10,10 @@ type FaqItem = {
 };
 
 @Component({
-  selector: "app-landing-customers-faqs",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-customers-faqs.component.html",
-  styleUrl: "./landing-customers-faqs.component.css"
+    selector: "app-landing-customers-faqs",
+    imports: [TranslateModule, FontAwesomeModule],
+    templateUrl: "./landing-customers-faqs.component.html",
+    styleUrl: "./landing-customers-faqs.component.css"
 })
 export class LandingCustomersFaqsComponent {
 

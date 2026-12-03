@@ -5,12 +5,11 @@ import { TranslateModule } from '@ngx-translate/core';
 type HeroLogo = { name: string; file: string; height: number };
 
 @Component({
-  selector: 'app-landing-hero',
-  standalone: true,
-  templateUrl: './landing-hero.component.html',
-  styleUrl: './landing-hero.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, RouterLink]
+    selector: 'app-landing-hero',
+    templateUrl: './landing-hero.component.html',
+    styleUrl: './landing-hero.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslateModule, RouterLink]
 })
 export class LandingHeroComponent {
   heroLogos: HeroLogo[] = [

@@ -7,15 +7,14 @@ import { StepperStepDirective } from './stepper-step.directive';
 import { StepperComponent } from './stepper.component';
 
 @Component({
-  standalone: true,
-  imports: [StepperComponent, StepperStepDirective],
-  template: `
+    imports: [StepperComponent, StepperStepDirective],
+    template: `
     <app-stepper [canAdvance]="true" [startAt]="startAt" [beforeNext]="beforeNext">
       <ng-template stepperStep="One" stepId="one"><p class="body">one</p></ng-template>
       <ng-template stepperStep="Two" stepId="two"><p class="body">two</p></ng-template>
       <ng-template stepperStep="Three" stepId="three"><p class="body">three</p></ng-template>
     </app-stepper>
-  `,
+  `
 })
 class HostComponent {
   startAt = 0;

@@ -35,9 +35,10 @@ import { takeUntil } from 'rxjs/operators';
 import { getShortOfferDescription, getVisibleOfferDescription } from './offer-card-text.util';
 
 @Component({
-  selector: 'bae-off-card',
-  templateUrl: './card.component.html',
-  styleUrl: './card.component.css'
+    selector: 'bae-off-card',
+    templateUrl: './card.component.html',
+    styleUrl: './card.component.css',
+    standalone: false
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
 

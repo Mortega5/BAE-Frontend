@@ -10,9 +10,10 @@ import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories
 import { AdminPaths } from './admin.paths';
 
 @Component({
-  selector: 'app-admin',
-  templateUrl: './admin.component.html',
-  styleUrl: './admin.component.css'
+    selector: 'app-admin',
+    templateUrl: './admin.component.html',
+    styleUrl: './admin.component.css',
+    standalone: false
 })
 export class AdminComponent implements OnDestroy {
   readonly paths = AdminPaths;

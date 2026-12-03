@@ -5,18 +5,16 @@ import { By } from '@angular/platform-browser';
 import { TooltipDirective } from './tooltip.directive';
 
 @Component({
-  standalone: true,
-  imports: [TooltipDirective],
-  template: `<button type="button" [appTooltip]="text">Edit</button>`,
+    imports: [TooltipDirective],
+    template: `<button type="button" [appTooltip]="text">Edit</button>`
 })
 class HostComponent {
   text = 'Opens in a new tab';
 }
 
 @Component({
-  standalone: true,
-  imports: [TooltipDirective],
-  template: `<button type="button" [appTooltip]="text" appTooltipHeading="Help">?</button>`,
+    imports: [TooltipDirective],
+    template: `<button type="button" [appTooltip]="text" appTooltipHeading="Help">?</button>`
 })
 class CardHostComponent {
   text = 'Intro line\n- First entry\n- Second entry, which is long enough to take more than one line when the card is narrow\nClosing line';

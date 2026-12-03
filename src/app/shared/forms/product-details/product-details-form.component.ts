@@ -22,10 +22,9 @@ interface DetailSection {
 
 /** Edits the structured product details: how it works, key features, business benefits and use cases. It edits the given object in place. */
 @Component({
-  selector: 'app-product-details-form',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
-  templateUrl: './product-details-form.component.html',
+    selector: 'app-product-details-form',
+    imports: [CommonModule, FormsModule, TranslateModule, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
+    templateUrl: './product-details-form.component.html'
 })
 export class ProductDetailsFormComponent {
   @Input({ required: true }) details!: ProductDetails;

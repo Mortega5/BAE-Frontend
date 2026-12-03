@@ -26,22 +26,21 @@ type ProductOfferingPrice = components["schemas"]["ProductOfferingPrice"]
 
 import { previewPricesFromPlans } from '../offer-preview.util';
 @Component({
-  selector: 'app-custom-offer',
-  standalone: true,
-  imports: [
-    TranslateModule,
-    ReactiveFormsModule,
-    PricePlansComponent,
-    ProcurementModeComponent,
-    RelatedPartyIdComponent,
-    LoadingSpinnerComponent,
-    NotFoundStateComponent,
-    StepperComponent,
-    StepperStepDirective,
-    UnsavedChangesModalComponent
-  ],
-  templateUrl: './custom-offer.component.html',
-  styleUrl: './custom-offer.component.css'
+    selector: 'app-custom-offer',
+    imports: [
+        TranslateModule,
+        ReactiveFormsModule,
+        PricePlansComponent,
+        ProcurementModeComponent,
+        RelatedPartyIdComponent,
+        LoadingSpinnerComponent,
+        NotFoundStateComponent,
+        StepperComponent,
+        StepperStepDirective,
+        UnsavedChangesModalComponent
+    ],
+    templateUrl: './custom-offer.component.html',
+    styleUrl: './custom-offer.component.css'
 })
 export class CustomOfferComponent implements OnInit, LeaveConfirmable {
   /** Submitting first shows the preview; the host calls publish()/saveDraft() once it's confirmed there. */

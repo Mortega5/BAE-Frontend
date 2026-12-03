@@ -14,10 +14,9 @@ import { PackageDeploymentComponent } from '../package-deployment/package-deploy
 export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_CONFIG_FIELDS);
 
 @Component({
-  selector: 'app-software-package-config',
-  standalone: true,
-  imports: [TranslateModule, PackageDeploymentComponent, DynamicFormComponent],
-  template: `
+    selector: 'app-software-package-config',
+    imports: [TranslateModule, PackageDeploymentComponent, DynamicFormComponent],
+    template: `
     <div class="flex flex-col gap-5">
       <app-package-deployment [initialValue]="deploymentInitialValue" (formReady)="onDeploymentFormReady($event)" />
       @if (configFields.length) {
@@ -45,7 +44,7 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
         </div>
       }
     </div>
-  `,
+  `
 })
 export class SoftwarePackageConfigComponent {
   /** The deployment to start from, shaped like the form's own value. It keeps what was typed when the step is left and opened again. */

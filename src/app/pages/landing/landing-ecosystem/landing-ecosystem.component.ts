@@ -10,10 +10,9 @@ type Milestone = {
 };
 
 @Component({
-  selector: "app-landing-ecosystem",
-  standalone: true,
-  templateUrl: "./landing-ecosystem.component.html",
-  imports: [TranslateModule, RouterLink]
+    selector: "app-landing-ecosystem",
+    templateUrl: "./landing-ecosystem.component.html",
+    imports: [TranslateModule, RouterLink]
 })
 export class LandingEcosystemComponent {
 

@@ -4,9 +4,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { LifecycleTabsComponent } from './lifecycle-tabs.component';
 
 @Component({
-  standalone: true,
-  imports: [LifecycleTabsComponent],
-  template: `<app-lifecycle-tabs dataCyPrefix="thing" [activeTab]="active" (activeTabChange)="active = $event"><p class="body">table</p></app-lifecycle-tabs>`,
+    imports: [LifecycleTabsComponent],
+    template: `<app-lifecycle-tabs dataCyPrefix="thing" [activeTab]="active" (activeTabChange)="active = $event"><p class="body">table</p></app-lifecycle-tabs>`
 })
 class HostComponent {
   active = 'Launched';

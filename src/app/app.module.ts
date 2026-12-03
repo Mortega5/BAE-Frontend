@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { TruncateValuePipe } from 'src/app/shared/pipes/truncate-value.pipe';
 import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { APP_INITIALIZER, LOCALE_ID, NgModule } from '@angular/core';
+import { LOCALE_ID, NgModule, inject, provideAppInitializer } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import { DynamicLocaleId } from './services/dynamic-locale-id';
@@ -319,12 +319,9 @@ registerLocaleData(localeEs);
   providers: [
     provideHttpClient(withInterceptorsFromDi()),
     AppInitService,
-    {
-      provide: APP_INITIALIZER,
-      useFactory: appConfigFactory,
-      deps: [AppInitService, MatomoInitializerService, GoogleTagManagerService],
-      multi: true
-    },
+    provideAppInitializer(() =>
+      appConfigFactory(inject(AppInitService), inject(MatomoInitializerService), inject(GoogleTagManagerService))()
+    ),
     {
       provide: HTTP_INTERCEPTORS,
       useClass: RequestInterceptor,

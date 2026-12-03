@@ -15,10 +15,9 @@ import { SideNavItem, SideNavSection } from './side-nav.model';
  * app-button/app-card. The page's own content (typically a <router-outlet>)
  * is projected in, not owned by this component. */
 @Component({
-  selector: 'app-side-nav',
-  standalone: true,
-  imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslateModule],
-  templateUrl: './side-nav.component.html',
+    selector: 'app-side-nav',
+    imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslateModule],
+    templateUrl: './side-nav.component.html'
 })
 export class SideNavComponent implements OnDestroy {
   @Input() sections: SideNavSection[] = [];

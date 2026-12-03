@@ -7,11 +7,10 @@ export type ViewMode = 'grid' | 'list';
 
 /** Grid / list switch for result listings. Two-way bindable: `[(mode)]="viewMode"`. */
 @Component({
-  selector: 'app-view-toggle',
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule],
-  templateUrl: './view-toggle.component.html',
-  styleUrl: './view-toggle.component.scss',
+    selector: 'app-view-toggle',
+    imports: [FontAwesomeModule, TranslateModule],
+    templateUrl: './view-toggle.component.html',
+    styleUrl: './view-toggle.component.scss'
 })
 export class ViewToggleComponent {
   @Input() mode: ViewMode = 'grid';
