@@ -3,9 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
@@ -94,9 +92,10 @@ describe('UpdateProductSpecComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [UpdateProductSpecComponent],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
+      imports: [ TranslateModule.forRoot()],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
+      provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         DatePipe,

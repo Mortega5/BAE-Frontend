@@ -1,6 +1,6 @@
 import { SimpleChange } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
@@ -20,8 +20,8 @@ describe('SoftwareDetailComponent', () => {
       resourceCharacteristic: [{ name: 'deploymentDefinition', value: helm }, { name: 'artifactType', value: 'HelmChart' }],
     } as any));
     await TestBed.configureTestingModule({
-      imports: [SoftwareDetailComponent, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [{ provide: ResourceSpecServiceService, useValue: resSpecService }],
+      imports: [SoftwareDetailComponent,  TranslateModule.forRoot()],
+      providers: [provideRouter([]), { provide: ResourceSpecServiceService, useValue: resSpecService }],
     }).compileComponents();
     fixture = TestBed.createComponent(SoftwareDetailComponent);
     component = fixture.componentInstance;

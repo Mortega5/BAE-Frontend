@@ -1,8 +1,7 @@
 import { Location } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -29,9 +28,10 @@ describe('InventoryItemDetailComponent', () => {
     inventory.getResourceItem.and.resolveTo(RESOURCE);
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [RouterTestingModule, TranslateModule.forRoot(), LocaleDatePipe],
+      imports: [ TranslateModule.forRoot(), LocaleDatePipe],
       declarations: [InventoryItemDetailComponent],
       providers: [
+      provideRouter([]),
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { kind }, paramMap: { get: () => id } } } },
       ],
@@ -60,9 +60,10 @@ describe('InventoryItemDetailComponent', () => {
     inventory.getServiceItem.and.rejectWith(new Error('down'));
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [RouterTestingModule, TranslateModule.forRoot(), LocaleDatePipe],
+      imports: [ TranslateModule.forRoot(), LocaleDatePipe],
       declarations: [InventoryItemDetailComponent],
       providers: [
+      provideRouter([]),
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'service' }, paramMap: { get: () => SERVICE.id } } } },
       ],

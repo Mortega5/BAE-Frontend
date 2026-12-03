@@ -1,10 +1,9 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerResourceSpecComponent } from './seller-resource-spec.component';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
@@ -19,8 +18,8 @@ describe('SellerResourceSpecComponent', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [SellerResourceSpecComponent],
-    imports: [RouterTestingModule, TranslateModule.forRoot()],
-    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [ TranslateModule.forRoot()],
+    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
       .compileComponents();
 

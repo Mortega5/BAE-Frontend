@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { PriceServiceService } from 'src/app/services/price-service.service';
@@ -41,8 +41,9 @@ describe('PricePlanDrawerComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [PricePlanDrawerComponent, RouterTestingModule, TranslateModule.forRoot()],
+    imports: [PricePlanDrawerComponent,  TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
         { provide: PriceServiceService, useValue: priceServiceSpy },
         { provide: ShoppingCartServiceService, useValue: cartServiceSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },

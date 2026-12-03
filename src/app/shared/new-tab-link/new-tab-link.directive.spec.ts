@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { NewTabLinkDirective } from './new-tab-link.directive';
 
@@ -18,7 +18,7 @@ describe('NewTabLinkDirective', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HostComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([])], imports: [HostComponent,  TranslateModule.forRoot()] });
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
   });

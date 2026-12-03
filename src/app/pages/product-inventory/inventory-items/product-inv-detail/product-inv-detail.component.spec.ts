@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { Location } from '@angular/common';
 import { ProductInventoryPaths } from '../../product-inventory.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -23,8 +22,8 @@ describe('ProductInvDetailComponent', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [ProductInvDetailComponent],
-    imports: [LocaleDatePipe, RouterTestingModule, TranslateModule.forRoot()],
-    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
+    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();
     
@@ -51,8 +50,9 @@ describe('ProductInvDetailComponent as a route', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [ProductInvDetailComponent],
-    imports: [LocaleDatePipe, RouterTestingModule, TranslateModule.forRoot()],
+    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ApiServiceService, useValue: api },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'inv-1' } } } },
@@ -163,8 +163,9 @@ describe('ProductInvDetailComponent loaded', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [ProductInvDetailComponent],
-    imports: [LocaleDatePipe, RouterTestingModule, TranslateModule.forRoot()],
+    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
         { provide: ApiServiceService, useValue: api },
         { provide: AccountServiceService, useValue: accounts },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => item.id } } } },

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -45,8 +45,9 @@ describe('InvoiceInfoComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [InvoicesInfoComponent, RouterTestingModule, TranslateModule.forRoot()],
+    imports: [InvoicesInfoComponent,  TranslateModule.forRoot()],
     providers: [
+      provideRouter([]),
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: InvoicesService, useValue: invoicesServiceSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
