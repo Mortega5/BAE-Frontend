@@ -17,6 +17,7 @@ const segments = {
   search: 'search',
   defaultCatalog: 'default-catalog',
   policyTemplates: 'policy-templates',
+  credentialConfigs: 'credential-configs',
   new: 'new',
   id: ':id',
   features: 'features'
@@ -38,6 +39,7 @@ export const AdminPaths = {
   segments,
   categories: group(segments.categories),
   policyTemplates: group(segments.policyTemplates),
+  credentialConfigs: group(segments.credentialConfigs),
   verification: () => `${root}/${segments.verification}`,
   email: () => `${root}/${segments.email}`,
   searchFilters: () => `${root}/${segments.searchFilters}`,

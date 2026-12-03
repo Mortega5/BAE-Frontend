@@ -10,6 +10,7 @@ import { copyNameOf, TemplateActionsComponent } from './template-actions.compone
 
 const operator: CredentialConfigTemplate = {
   id: '1', name: 'Bravo', credentialsType: 'OperatorCredential', version: 1, config: { credentialsType: 'OperatorCredential' },
+  scope: 'own', editable: true, readOnly: false, enabled: true,
   createdAt: '2026-11-01T10:00:00.000Z', updatedAt: '2026-11-01T10:00:00.000Z',
 };
 

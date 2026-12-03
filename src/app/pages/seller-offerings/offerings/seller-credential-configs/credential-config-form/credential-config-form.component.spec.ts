@@ -10,6 +10,7 @@ import { CredentialConfigFormComponent } from './credential-config-form.componen
 const stored: CredentialConfigTemplate = {
   id: 'a1', name: 'Operator', description: 'For operators', version: 3,
   config: { credentialsType: 'OperatorCredential', claims: [] }, credentialsType: 'OperatorCredential',
+  scope: 'own', editable: true, readOnly: false, enabled: true,
   createdAt: '2026-11-30T10:00:00.000Z', updatedAt: '2026-11-30T11:00:00.000Z',
 };
 

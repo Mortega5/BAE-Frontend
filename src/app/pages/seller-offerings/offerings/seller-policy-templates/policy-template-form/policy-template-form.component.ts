@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -36,8 +35,6 @@ const policyObjectValidator = (control: AbstractControl): ValidationErrors | nul
 export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {
   protected readonly service = inject(PolicyTemplateService);
   readonly textKey = 'POLICY_TEMPLATES';
-  /** The page of the administration that manages the platform's templates: what is made here is the platform's, and the way back is its list. */
-  readonly platform = inject(ActivatedRoute).snapshot.data['platform'] === true;
   readonly dataCyPrefix = 'policyTemplate';
 
   readonly fields: FormField[] = [
@@ -71,42 +68,6 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
 
   protected listPath(): string {
     return this.platform ? AdminPaths.policyTemplates.list() : SellerOfferingsPaths.policyTemplates.list();
-  }
-
-  /** In the administration a template is made as the platform's. */
-  protected override createTemplate(body: PolicyTemplateForm): Promise<PolicyTemplate> {
-    return this.platform ? this.service.createForPlatform(body) : this.service.create(body);
-  }
-
-  /** In the administration, a saved template of the platform has the switch that turns it on or off for everybody. */
-  override get canSwitch(): boolean {
-    return this.platform && this.isUpdate && !!this.template && !this.loading;
-  }
-
-  override get enabled(): boolean {
-    return this.template?.enabled !== false;
-  }
-
-  /** The switch does not wait for the form to be saved: it is the administrator's, not a field of the template, and it is told at once. */
-  override async setEnabled(enabled: boolean): Promise<void> {
-    if (!this.template || enabled === this.enabled) return;
-    try {
-      this.template = await this.service.setEnabled(this.template.id, enabled);
-      this.notifications.showSuccess(`POLICY_TEMPLATES._${enabled ? 'enabled' : 'disabled'}_success`);
-    } catch (error: any) {
-      this.notifications.showError('POLICY_TEMPLATES._switch_error', { details: error?.error?.error || error?.error?.message || error?.message });
-    }
-  }
-
-  /** A global policy is changed only in the administration: in the seller's page it is shown, not edited, even for an administrator. */
-  override get isEditable(): boolean {
-    const template = this.template as PolicyTemplate | undefined;
-    return template?.editable !== false && (this.platform || template?.scope !== 'platform');
-  }
-
-  /** A template of the platform that the user cannot change is shown with its content but not saved: it says so, and how to get one to change. */
-  get readOnlyNotice(): boolean {
-    return this.isUpdate && !!this.template && !this.isEditable;
   }
 
   protected contentToForm(template: PolicyTemplate): Record<string, unknown> {

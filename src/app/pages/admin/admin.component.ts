@@ -102,6 +102,7 @@ export class AdminComponent implements OnDestroy {
           ...item('searchFilters', 'ADMIN._searchFilters', 'adminSearchFiltersSection'),
           ...item('features', 'ADMIN._features', 'adminFeaturesSection'),
           ...(environment.POLICY_TEMPLATES_ENABLED ? item('policyTemplates', 'ADMIN._policyTemplates', 'adminPolicyTemplatesSection') : []),
+          ...(environment.CREDENTIAL_TEMPLATES_ENABLED ? item('credentialConfigs', 'ADMIN._credentialConfigs', 'adminCredentialConfigsSection') : []),
         ],
       },
     ];

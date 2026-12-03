@@ -2,6 +2,8 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { unsavedChangesGuard } from 'src/app/guard/unsaved-changes.guard';
+import { CredentialConfigFormComponent } from 'src/app/pages/seller-offerings/offerings/seller-credential-configs/credential-config-form/credential-config-form.component';
+import { SellerCredentialConfigsComponent } from 'src/app/pages/seller-offerings/offerings/seller-credential-configs/seller-credential-configs.component';
 import { PolicyTemplateFormComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/policy-template-form/policy-template-form.component';
 import { SellerPolicyTemplatesComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/seller-policy-templates.component';
 import { environment } from 'src/environments/environment';
@@ -38,6 +40,9 @@ const manageCategoriesGuard: CanActivateFn = () =>
 /** The platform's predefined policies exist only while the feature is on; without it the page is not there. */
 const policyTemplatesEnabled: CanActivateFn = () => environment.POLICY_TEMPLATES_ENABLED || inject(Router).createUrlTree([AdminPaths.root()]);
 
+/** The platform's credential configurations exist only while the feature is on; without it the page is not there. */
+const credentialConfigsEnabled: CanActivateFn = () => environment.CREDENTIAL_TEMPLATES_ENABLED || inject(Router).createUrlTree([AdminPaths.root()]);
+
 export const adminRoutes: Routes = [
   { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
   {
@@ -56,6 +61,15 @@ export const adminRoutes: Routes = [
       { path: '', component: SellerPolicyTemplatesComponent, data: { platform: true } },
       { path: segments.new, component: PolicyTemplateFormComponent, data: { mode: 'create', platform: true }, canDeactivate: [unsavedChangesGuard] },
       { path: segments.id, component: PolicyTemplateFormComponent, data: { mode: 'update', platform: true }, canDeactivate: [unsavedChangesGuard] },
+    ],
+  },
+  {
+    path: segments.credentialConfigs,
+    canActivate: [adminSectionGuard('credentialConfigs'), credentialConfigsEnabled],
+    children: [
+      { path: '', component: SellerCredentialConfigsComponent, data: { platform: true } },
+      { path: segments.new, component: CredentialConfigFormComponent, data: { mode: 'create', platform: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: CredentialConfigFormComponent, data: { mode: 'update', platform: true }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   { path: segments.verification, component: VerificationComponent, canActivate: [adminSectionGuard('verification')] },

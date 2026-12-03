@@ -5,6 +5,7 @@ import { CredentialConfigDetailComponent } from './credential-config-detail.comp
 
 const withConfig = (config: Record<string, unknown>): CredentialConfigTemplate => ({
   id: '1', name: 'Bravo', description: 'For operators', credentialsType: String(config['credentialsType'] ?? ''), version: 3, config,
+  scope: 'own', editable: true, readOnly: false, enabled: true,
   createdAt: '2026-11-01T10:00:00.000Z', updatedAt: '2026-11-02T10:00:00.000Z',
 });
 

@@ -3,6 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { CredentialConfigTemplate, CredentialConfigTemplateForm } from 'src/app/models/credential-config.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { credentialConfigValidator } from 'src/app/shared/forms/credential-config-fields/credential-config.codec';
@@ -43,7 +44,7 @@ export class CredentialConfigFormComponent extends TemplateFormPage<CredentialCo
   readonly form = buildForm(this.fields);
 
   protected listPath(): string {
-    return SellerOfferingsPaths.credentialConfigs.list();
+    return this.platform ? AdminPaths.credentialConfigs.list() : SellerOfferingsPaths.credentialConfigs.list();
   }
 
   protected contentToForm(template: CredentialConfigTemplate): Record<string, unknown> {

@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { FormField, SelectableFormField } from 'src/app/models/formFields/form-field.model';
@@ -36,7 +36,7 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
 
   private subscription?: Subscription;
 
-  constructor(private service: CredentialConfigService) {}
+  constructor(private service: CredentialConfigService, private translate: TranslateService) {}
 
   async ngOnInit(): Promise<void> {
     this.subscription = this.pickForm.controls.template.valueChanges.subscribe((id) => this.onPick(id));
@@ -48,13 +48,20 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
     };
     this.fields = [field];
     try {
-      this.templates = await this.service.listAll();
+      // Only what is switched on: a global configuration that an administrator switched off is not offered
+      this.templates = await this.service.listAll({ enabled: true });
     } catch {
       // Without the list there is nothing to offer; the field still works by hand
       this.templates = [];
     }
     this.loaded = true;
-    field.options = this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: template.description }));
+    field.options = this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: this.subtitleOf(template) }));
+  }
+
+  /** The description, preceded by "Global" when the configuration is the platform's. */
+  private subtitleOf(template: CredentialConfigTemplate): string | undefined {
+    const origin = template.scope === 'platform' ? this.translate.instant('CREDENTIAL_CONFIGS._platform') : '';
+    return [origin, template.description].filter((part) => !!part).join(' · ') || undefined;
   }
 
   ngOnDestroy(): void {

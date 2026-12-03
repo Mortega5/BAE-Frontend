@@ -13,6 +13,7 @@ import { SellerCredentialConfigsComponent } from './seller-credential-configs.co
 const stored: CredentialConfigTemplate = {
   id: 'a1', name: 'Operator', version: 1, credentialsType: 'OperatorCredential',
   config: { credentialsType: 'OperatorCredential' },
+  scope: 'own', editable: true, readOnly: false, enabled: true,
   createdAt: '2026-11-30T10:00:00.000Z', updatedAt: '2026-11-30T10:00:00.000Z',
 };
 

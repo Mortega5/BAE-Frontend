@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { TemplateBase, TemplateFormBase } from 'src/app/models/template.model';
+import { PlatformTemplateFields, TemplateBase, TemplateFormBase } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TemplateHttpService } from 'src/app/services/template-http.service';
 import { TemplateFormShellComponent } from './template-form-shell.component';
@@ -40,15 +40,29 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   protected abstract listPath(): string;
   /** What of the template goes into the form besides the name and the description. */
   protected abstract contentToForm(template: T): Record<string, unknown>;
-  /** Whether the page offers the switch that turns the template on or off for everybody: only a kind that has templates of the platform, where it applies. */
-  get canSwitch(): boolean { return false; }
-  /** Whether the template is on (every template is, unless its kind says otherwise). */
-  get enabled(): boolean { return true; }
-  /** Turns the template on or off for everybody, for the kinds that offer it. */
-  async setEnabled(_enabled: boolean): Promise<void> {}
-  /** Makes the template with what the form says; a kind that makes it another way (e.g. as the platform's) says how. */
+  /** The page of the administration that manages the platform's templates: what is made here is the platform's, and the way back is its list. */
+  readonly platform = inject(ActivatedRoute).snapshot.data['platform'] === true;
+  /** In the administration, a saved template of the platform has the switch that turns it on or off for everybody. */
+  get canSwitch(): boolean {
+    return this.platform && this.isUpdate && !!this.template && !this.loading;
+  }
+  /** Whether the template is on (every template is, unless the proxy says otherwise). */
+  get enabled(): boolean {
+    return (this.template as Partial<PlatformTemplateFields> | undefined)?.enabled !== false;
+  }
+  /** The switch does not wait for the form to be saved: it is the administrator's, not a field of the template, and it is told at once. */
+  async setEnabled(enabled: boolean): Promise<void> {
+    if (!this.template || enabled === this.enabled) return;
+    try {
+      this.template = await this.service.setEnabled(this.template.id, enabled);
+      this.notifications.showSuccess(`${this.textKey}._${enabled ? 'enabled' : 'disabled'}_success`);
+    } catch (error: any) {
+      this.notifications.showError(`${this.textKey}._switch_error`, { details: this.errorDetail(error) });
+    }
+  }
+  /** Makes the template with what the form says; in the administration it is the platform's. */
   protected createTemplate(body: F): Promise<T> {
-    return this.service.create(body);
+    return this.platform ? this.service.createForPlatform(body) : this.service.create(body);
   }
   /** What of the form goes into the body besides the name and the description. */
   protected abstract contentFromForm(value: Record<string, any>): Omit<F, keyof TemplateFormBase>;
@@ -70,8 +84,22 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   get notFound(): boolean { return this.isUpdate && !this.loading && !this.template; }
   get canAdvance(): boolean { return this.form.valid; }
   get canSave(): boolean { return !this.loading && this.form.valid && this.isEditable; }
-  /** Whether the user can change this template: one the proxy says is not editable (one of the platform, for a user) is shown but not saved. */
-  get isEditable(): boolean { return (this.template as { editable?: boolean } | undefined)?.editable !== false; }
+  /**
+   * Whether the user can change this template: one the proxy says is not editable is shown but not saved. A global one is changed only in the
+   * administration: in the seller's page it is shown, not edited, even for an administrator.
+   */
+  get isEditable(): boolean {
+    const template = this.template as Partial<PlatformTemplateFields> | undefined;
+    return template?.editable !== false && (this.platform || template?.scope !== 'platform');
+  }
+  /** A template of the platform that the user cannot change is shown with its content but not saved: it says so, and how to get one to change. */
+  get readOnlyNotice(): boolean {
+    return this.isUpdate && !!this.template && !this.isEditable;
+  }
+  /** Which notice the page shows: the one that comes from the configuration (in the administration), or the one of a global template seen by a user. */
+  get readOnlyNoticeKey(): string {
+    return `${this.textKey}.${(this.template as Partial<PlatformTemplateFields> | undefined)?.readOnly && this.platform ? '_read_only_notice' : '_platform_notice'}`;
+  }
   get leaveNeedsConfirmation(): boolean { return !(this.leaveAllowed || !this.form.dirty); }
 
   get deleteMessage(): string {

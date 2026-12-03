@@ -13,6 +13,11 @@ export class CredentialConfigService extends TemplateHttpService<CredentialConfi
     super(http, `${environment.BASE_URL}/credentialConfigs`);
   }
 
+  /** What of a configuration goes into its copy: the content, under a new name. Whose it is and its switches are not copied. */
+  protected override copyFormOf(source: CredentialConfigTemplate, name: string): CredentialConfigTemplateForm {
+    return { name, ...(source.description ? { description: source.description } : {}), config: source.config };
+  }
+
   /** The kinds of credential that the templates have, once each: what the list can be filtered by. */
   types(): Promise<string[]> {
     return firstValueFrom(this.http.get<string[]>(`${this.url}/types`));

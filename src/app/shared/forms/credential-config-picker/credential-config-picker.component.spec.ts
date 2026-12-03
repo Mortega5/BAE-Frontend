@@ -7,6 +7,7 @@ import { CredentialConfigPickerComponent } from './credential-config-picker.comp
 
 const template = (id: string, config: Record<string, unknown>): CredentialConfigTemplate => ({
   id, name: `Template ${id}`, config, credentialsType: String(config['credentialsType'] ?? ''), version: 1,
+  scope: 'own', editable: true, readOnly: false, enabled: true,
   createdAt: '2026-11-30T10:00:00.000Z', updatedAt: '2026-11-30T10:00:00.000Z',
 });
 
@@ -17,7 +18,7 @@ describe('CredentialConfigPickerComponent', () => {
   const operator = template('op', { credentialsType: 'OperatorCredential', claims: [{ name: 'roles', allowedValues: ['OPERATOR'] }] });
   const other = template('other', { credentialsType: 'Other' });
 
-  const create = async (listAll: () => Promise<CredentialConfigTemplate[]>, current = '') => {
+  const create = async (listAll: (filters?: unknown) => Promise<CredentialConfigTemplate[]>, current = '') => {
     TestBed.configureTestingModule({
       imports: [CredentialConfigPickerComponent, TranslateModule.forRoot()],
       providers: [{ provide: CredentialConfigService, useValue: { listAll } }],
@@ -32,6 +33,20 @@ describe('CredentialConfigPickerComponent', () => {
     fixture.detectChanges();
   };
   const pick = (id: string) => component.pickForm.controls.template.setValue(id);
+
+  it('asks only for what is switched on, and says in the option that a configuration is global', async () => {
+    const asked: unknown[] = [];
+    const global = { ...template('g', { credentialsType: 'G' }), scope: 'platform' as const, description: 'For all' };
+    await create((filters?: unknown) => {
+      asked.push(filters);
+      return Promise.resolve([global, other]);
+    });
+
+    expect(asked).toEqual([{ enabled: true }]);
+    const options = (component.fields[0] as { options: { value: string; subtitle?: string }[] }).options;
+    expect(options.find((option) => option.value === 'g')?.subtitle).toBe('CREDENTIAL_CONFIGS._platform · For all');
+    expect(options.find((option) => option.value === 'other')?.subtitle).toBeUndefined();
+  });
 
   it('copies the JSON of the template into an empty field, and asks nothing', async () => {
     await create(() => Promise.resolve([operator, other]));

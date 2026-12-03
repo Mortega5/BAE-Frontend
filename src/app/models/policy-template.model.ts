@@ -1,4 +1,4 @@
-import { TemplateBase, TemplateFormBase } from './template.model';
+import { PlatformTemplateFields, TemplateBase, TemplateFormBase } from './template.model';
 
 /** The places where the portal asks for an ODRL policy: what a predefined policy can be meant for. */
 export const POLICY_USES = ['api', 'dataset', 'authorization', 'dsp-access', 'dsp-contract'] as const;
@@ -28,7 +28,7 @@ export interface PolicyPlaceholder {
  * A predefined ODRL policy ("template of policy" in the code), kept by the proxy for an organisation. Using one is a COPY: its `odrl` is written
  * into the field that is being filled and nothing there says which one it was, so changing or removing it never changes what was copied.
  */
-export interface PolicyTemplate extends TemplateBase {
+export interface PolicyTemplate extends TemplateBase, PlatformTemplateFields {
   /** The ODRL policy as the field holds it, with `{{KEY}}` tokens where `placeholders` ask for a value. */
   odrl: Record<string, unknown>;
   /** The values the policy asks for; empty when it is a plain policy, which is copied as it is. */
@@ -37,14 +37,6 @@ export interface PolicyTemplate extends TemplateBase {
   naturalLanguage?: string;
   /** The uses it is meant for; empty means all of them. A hint for the pickers, not a rule: the user decides what is valid where. */
   appliesTo: PolicyUse[];
-  /** Whose it is: the user's own, or the platform's (everybody sees it, only an administrator writes it). */
-  scope: 'own' | 'platform';
-  /** Whether the user can change or remove it. */
-  editable: boolean;
-  /** Loaded from the configuration: the API does not change or remove it. */
-  readOnly: boolean;
-  /** The administrator's switch of a platform template: a switched-off one is only given to administrators. */
-  enabled: boolean;
 }
 
 /** What is sent to make or to replace a predefined policy (it is replaced whole). */
