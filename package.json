@@ -11,6 +11,9 @@
     "e2e:deploy": "bash -c 'ng serve & SERVER_PID=$!; trap \"kill $SERVER_PID\" EXIT; until curl -sf http://localhost:4200 > /dev/null; do sleep 1; done; npx cypress run --e2e --headless --config defaultCommandTimeout=10000'"
   },
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "@angular/animations": "^19.2.25",
     "@angular/cdk": "^19.2.19",
