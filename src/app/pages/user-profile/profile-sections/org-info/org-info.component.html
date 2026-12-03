@@ -17,49 +17,18 @@
   @if(!isReadOnly){
   <app-card>
     <div appCardHeader class="flex items-center">
-      <h3 class="text-xl font-bold text-content">{{ 'PROFILE._add_logo' |
+      <h3 class="text-xl font-bold text-content">{{ 'PROFILE._logo_title' |
         translate }}</h3>
       <app-help-icon class="ml-2" [heading]="'PROFILE._logo_requirements' | translate"
         [text]="'PROFILE._logo_requirements_desc' | translate" dataCy="logoHelp" />
     </div>
-    @if(showImgPreview){
-    <div
-      class="relative isolate flex flex-col justify-end overflow-hidden rounded-2xl px-8 pb-8 pt-40 max-w-sm mx-auto shadow-lg">
-      <img src="{{imgPreview}}" class="absolute inset-0 h-full w-full object-cover">
-      <app-button (click)="removeImg()" variant="danger" size="sm" prefixIcon="xmark"
-        class="z-10 absolute top-2 right-2" />
-    </div>
-    } @else {
-    <div class="flex w-full justify-center justify-items-center">
-      <ngx-file-drop class="p-4 w-full" dropZoneLabel="Drop files here" (onFileDrop)="dropped($event,'img')"
-        (onFileOver)="fileOver($event)" (onFileLeave)="fileLeave($event)" accept="image/png,image/svg">
-        <ng-template class="w-full" ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
-          <div class="w-full flex flex-col justify-items-center justify-center">
-            <svg class="w-12 h-12 text-primary-100 mx-auto" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-              width="24" height="24" fill="none" viewBox="0 0 24 24">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M15 17h3a3 3 0 0 0 0-6h-.025a5.56 5.56 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0-2 2m2-2 2 2" />
-            </svg>
-            <div class="flex w-full justify-center">
-              <p class="text-content-muted mr-2 w-fit">{{ 'CREATE_PROD_SPEC._drop_files' | translate }}
-                <app-button (click)="openFileSelector()" variant="link">{{ 'CREATE_PROD_SPEC._select_files' | translate
-                  }}</app-button>
-              </p>
-            </div>
-          </div>
-        </ng-template>
-      </ngx-file-drop>
-    </div>
-    <label class="font-bold text-content">{{ 'PROFILE._add_logo_url' | translate }}</label>
+    <label class="font-bold text-content block">{{ 'PROFILE._logo_file_label' | translate }}</label>
+    <app-attachment-upload [(ngModel)]="logo" [ngModelOptions]="{standalone: true}" data-cy="orgLogo"
+      accept="image/svg+xml,image/png" [multiple]="false" [validateImage]="true" [deferUpload]="true"
+      [maxFileSize]="MAX_FILE_SIZE" />
+    @if (!logo) {
+    <label class="font-bold text-content">{{ 'PROFILE._logo_url_label' | translate }}</label>
     <div class="relative w-full mt-2 mb-2">
-      <!-- Tooltip (Above the Input, Positioned Up) -->
-      <div *ngIf="attImageName.invalid && attImageName.touched"
-        class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-max bg-gray-900 text-white text-xs rounded-lg p-2 shadow-lg z-50">
-        {{ 'UPDATE_PROD_SPEC._file_name' | translate }}
-        <!-- Tooltip Arrow -->
-        <div class="absolute left-1/2 transform -translate-x-1/2 translate-y-1 w-2 h-2 bg-gray-900 rotate-45"></div>
-      </div>
-
       <div class="flex items-center h-fit w-full justify-between">
         <!-- Input Field -->
         <input #imgURL type="text" id="att-name" [formControl]="attImageName" (blur)="attImageName.markAsTouched()"
@@ -70,6 +39,11 @@
         <app-button (click)="saveImgFromURL()" [disabled]="!attImageName.valid" shape="pill" size="sm"
           prefixIcon="check" class="ml-2" />
       </div>
+      @if (attImageName.invalid && attImageName.touched) {
+      <p class="text-sm text-danger mt-1">{{ 'PROFILE._logo_url_invalid' | translate }}</p>
+      } @else {
+      <p class="text-sm text-content-muted mt-1">{{ 'PROFILE._logo_url_hint' | translate }}</p>
+      }
     </div>
     }
   </app-card>
@@ -122,11 +96,6 @@
   </div>
   }
 </div>
-}
-@if(showError){
-<error-message
-  class="flex justify-center items-center fixed w-fit top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50"
-  [message]="errorMessage"></error-message>
 }
 <app-modal [visible]="showMediumModal" width="max-w-2xl" (closed)="cancelMedium()">
   <div appCardHeader class="flex items-center justify-between">

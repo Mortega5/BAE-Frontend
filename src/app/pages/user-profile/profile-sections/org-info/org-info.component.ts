@@ -3,7 +3,6 @@ import { AbstractControl, FormControl, ValidatorFn, Validators } from '@angular/
 import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { initFlowbite } from 'flowbite';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
-import { FileSystemDirectoryEntry, FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
@@ -11,6 +10,7 @@ import { FormField, SelectOption } from 'src/app/models/formFields/form-field.mo
 import { TableColumn } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { AttachmentServiceService } from "src/app/services/attachment-service.service";
+import { UploadedAttachment } from "src/app/shared/forms/attachment-upload/attachment-upload.component";
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
@@ -68,20 +68,16 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   selectedMedium: any;
   toastVisibility: boolean = false;
 
-  errorMessage: any = '';
-  showError: boolean = false;
-  showImgPreview: boolean = false;
-  imgPreview: any = '';
+  /** The logo of the organization: the one it has, or the one the seller picked, which is uploaded when the profile is saved. */
+  logo: UploadedAttachment | null = null;
   attFileName = new FormControl('', [Validators.required, Validators.pattern('[a-zA-Z0-9 _.-]*')]);
-  attImageName = new FormControl('', [Validators.required, Validators.pattern('^https?:\\/\\/.*\\.(?:png|jpg|jpeg|gif|bmp|webp)$')])
-  filenameRegex = /^[A-Za-z0-9_.-]+$/;
+  attImageName = new FormControl('', [Validators.required, Validators.pattern('^https?:\\/\\/.*\\.(?:png|jpg|jpeg|gif|bmp|webp|svg)$')])
   MAX_FILE_SIZE: number = environment.MAX_FILE_SIZE;
 
   selectedCountry: string = ''; // Stores the selected country code
 
   @ViewChild('imgURL') imgURL!: ElementRef;
 
-  public files: NgxFileDropEntry[] = [];
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -217,25 +213,20 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   }
 
   async updateProfile() {
-    if (this.pendingLogo) {
-      try {
-        const stored = await this.attachmentService.uploadLocalFile(this.pendingLogo);
-        URL.revokeObjectURL(this.imgPreview);
-        this.pendingLogo = null;
-        this.imgPreview = stored;
-      } catch (error: any) {
-        console.error('There was an error while uploading!', error);
-        this.showUploadError(error?.status === 413 ? 'File size too large! Must be under 3MB.'
-          : error?.error?.error ? 'Error: ' + error.error.error : 'There was an error while uploading the file!');
-        return;
-      }
+    try {
+      this.logo = await this.attachmentService.uploadPending(this.logo);
+    } catch (error: any) {
+      console.error('There was an error while uploading!', error);
+      this.notificationService.showError(error?.status === 413 ? 'FORMS.ATTACHMENT._too_large' : 'FORMS.ATTACHMENT._upload_error',
+        { details: error?.error?.error || error?.error?.message || error?.message });
+      return;
     }
     let mediums = [];
     let chars = [];
-    if (this.imgPreview != '') {
+    if (this.logo?.url) {
       chars.push({
         name: 'logo',
-        value: this.imgPreview
+        value: this.logo.url
       })
     }
     if (this.profileForm.value.description != '') {
@@ -325,6 +316,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   }
 
   loadProfileData(profile: any) {
+    this.logo = null;
     this.profileForm.controls['name'].setValue(profile.tradingName);
     if (profile.contactMedium) {
       for (let i = 0; i < this.profile.contactMedium.length; i++) {
@@ -368,8 +360,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     if (profile.partyCharacteristic) {
       for (let i = 0; i < profile.partyCharacteristic.length; i++) {
         if (profile.partyCharacteristic[i].name == 'logo') {
-          this.imgPreview = profile.partyCharacteristic[i].value
-          this.showImgPreview = true;
+          this.logo = this.logoFromUrl(profile.partyCharacteristic[i].value);
         } else if (profile.partyCharacteristic[i].name == 'description') {
           this.profileForm.controls['description'].setValue(profile.partyCharacteristic[i].value);
         } else if (profile.partyCharacteristic[i].name == 'website') {
@@ -736,70 +727,14 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
 
 
 
-  /** The logo is only picked here: it is shown from the file itself and uploaded when the profile is saved. */
-  public dropped(files: NgxFileDropEntry[], sel: any) {
-    this.files = files;
-    for (const droppedFile of files) {
-      if (!droppedFile.fileEntry.isFile) continue;
-      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-      fileEntry.file((file: File) => {
-        if (!file) return;
-        //IF FILES ARE HIGHER THAN 3MB THROW AN ERROR
-        if (file.size > this.MAX_FILE_SIZE) {
-          this.showUploadError('File size must be under 3MB.');
-          return;
-        }
-        if (sel === 'img' && !file.type.startsWith('image')) {
-          this.showUploadError('File must have a valid image format!');
-          return;
-        }
-        this.clearPendingLogo();
-        this.pendingLogo = file;
-        this.showImgPreview = true;
-        this.imgPreview = URL.createObjectURL(file);
-        this.cdr.detectChanges();
-      });
-    }
-  }
-
-  private showUploadError(message: string): void {
-    this.errorMessage = message;
-    this.showError = true;
-    setTimeout(() => {
-      this.showError = false;
-    }, 3000);
-  }
-
-  /** The logo that was picked and is not uploaded yet, and the local address it is shown from. */
-  private pendingLogo: File | null = null;
-
-  private clearPendingLogo(): void {
-    if (this.pendingLogo && this.imgPreview) URL.revokeObjectURL(this.imgPreview);
-    this.pendingLogo = null;
-  }
-
-  isValidFilename(filename: string): boolean {
-    return this.filenameRegex.test(filename);
-  }
-
-  public fileOver(event: any) {
-  }
-
-  public fileLeave(event: any) {
+  /** The logo the organization already has, or the one given by its address, as the file field shows it. */
+  private logoFromUrl(url: string): UploadedAttachment {
+    return { name: decodeURIComponent(url.split('/').pop()?.split('?')[0] ?? url), url, attachmentType: 'image/*' };
   }
 
   saveImgFromURL() {
-    this.clearPendingLogo();
-    this.showImgPreview = true;
-    this.imgPreview = this.imgURL.nativeElement.value;
+    this.logo = this.logoFromUrl(this.imgURL.nativeElement.value);
     this.attImageName.reset();
-    this.cdr.detectChanges();
-  }
-
-  removeImg() {
-    this.clearPendingLogo();
-    this.showImgPreview = false;
-    this.imgPreview = '';
     this.cdr.detectChanges();
   }
 
