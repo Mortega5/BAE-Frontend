@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, provideRouter } from '@angular/router';
 import { TileCardComponent } from './tile-card.component';
 
 describe('TileCardComponent', () => {
@@ -9,7 +8,7 @@ describe('TileCardComponent', () => {
   const anchor = () => fixture.nativeElement.querySelector('a.app-tile-card-link') as HTMLAnchorElement | null;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TileCardComponent, RouterTestingModule] }).compileComponents();
+    await TestBed.configureTestingModule({ providers: [provideRouter([])], imports: [TileCardComponent] }).compileComponents();
     fixture = TestBed.createComponent(TileCardComponent);
     component = fixture.componentInstance;
   });

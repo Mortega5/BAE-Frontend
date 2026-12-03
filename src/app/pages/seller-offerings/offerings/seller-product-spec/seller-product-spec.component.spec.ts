@@ -1,10 +1,9 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { productSpecKindFilter } from './product-spec-type';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
@@ -21,8 +20,8 @@ describe('SellerProductSpecComponent', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [SellerProductSpecComponent],
-    imports: [RouterTestingModule, TranslateModule.forRoot()],
-    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [ TranslateModule.forRoot()],
+    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
       .compileComponents();
 
@@ -93,8 +92,8 @@ describe('SellerProductSpecComponent', () => {
       TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [SellerProductSpecComponent],
-    imports: [RouterTestingModule, TranslateModule.forRoot()],
-    providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [ TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 });
       router = TestBed.inject(Router);
       kinded = TestBed.createComponent(SellerProductSpecComponent).componentInstance;

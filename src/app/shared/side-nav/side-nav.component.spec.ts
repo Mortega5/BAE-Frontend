@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { SideNavComponent } from './side-nav.component';
@@ -27,8 +26,8 @@ describe('SideNavComponent', () => {
   let hostFixture: ComponentFixture<HostComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [HostComponent, RouterTestingModule.withRoutes([{ path: 'closed', children: [] }]), TranslateModule.forRoot()],
+    await TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'closed', children: [] }])],
+      imports: [HostComponent,  TranslateModule.forRoot()],
     }).compileComponents();
 
     hostFixture = TestBed.createComponent(HostComponent);

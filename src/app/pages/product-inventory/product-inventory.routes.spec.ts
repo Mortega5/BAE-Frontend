@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router, Routes } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, Routes, provideRouter } from '@angular/router';
 import { ProductInventoryPaths } from './product-inventory.paths';
 import { productInventoryRoutes } from './product-inventory.routes';
 
@@ -16,8 +15,8 @@ describe('product inventory routes', () => {
   const ID = 'urn:ngsi-ld:product:7f59459a-600e-448c-8509-1b6683d53cfc';
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes([{ path: 'dashboard/product-inventory', children: withStubs(productInventoryRoutes) }])],
+    await TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'dashboard/product-inventory', children: withStubs(productInventoryRoutes) }])],
+      imports: [],
     }).compileComponents();
     router = TestBed.inject(Router);
   });

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { MultipleSelectComponent } from './multiple-select.component';
@@ -15,8 +15,8 @@ describe('MultipleSelectComponent', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [],
-    imports: [RouterTestingModule, TranslateModule.forRoot(), MultipleSelectComponent],
-    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [ TranslateModule.forRoot(), MultipleSelectComponent],
+    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();
     

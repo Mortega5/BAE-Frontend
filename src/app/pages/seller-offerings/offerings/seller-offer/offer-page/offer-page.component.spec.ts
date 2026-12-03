@@ -1,8 +1,7 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -33,8 +32,8 @@ describe('OfferPageComponent', () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [OfferPageComponent],
-    imports: [RouterTestingModule, TranslateModule.forRoot()],
-    providers: [{ provide: EventMessageService, useValue: { messages$: messages$.asObservable() } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [ TranslateModule.forRoot()],
+    providers: [provideRouter([]), { provide: EventMessageService, useValue: { messages$: messages$.asObservable() } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 }).compileComponents();
 
     fixture = TestBed.createComponent(OfferPageComponent);

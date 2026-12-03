@@ -1,7 +1,7 @@
 import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { TableInputComponent } from './table-input.component';
@@ -30,7 +30,7 @@ describe('TableInputComponent template columns', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HostComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([])], imports: [HostComponent,  TranslateModule.forRoot()] });
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
   });
@@ -74,7 +74,7 @@ describe('TableInputComponent template columns', () => {
 
 describe('TableInputComponent size', () => {
   const create = (size?: 'md' | 'xs') => {
-    TestBed.configureTestingModule({ imports: [TableInputComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([])], imports: [TableInputComponent,  TranslateModule.forRoot()] });
     const fixture = TestBed.createComponent(TableInputComponent);
     fixture.componentRef.setInput('columns', [{ header: 'Name', getValue: (item: any) => item.name }]);
     fixture.componentRef.setInput('items', [{ name: 'first' }]);
