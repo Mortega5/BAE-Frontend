@@ -34,7 +34,6 @@ import { SoftwareCharacteristic, SoftwareDeploymentDefinition, SoftwareSpecifica
 import { CharValueType } from '../../../../../shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
-import { AlertComponent } from 'src/app/shared/alert/alert.component';
 type ResourceSpecification_Create = components['schemas']['ResourceSpecification_Create'];
 type ResourceSpecification_Update = components['schemas']['ResourceSpecification_Update'];
 type CharacteristicValueSpecification = components['schemas']['ResourceSpecificationCharacteristicValue'];
@@ -64,7 +63,6 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
 @Component({
     selector: 'app-resource-spec-form',
     imports: [
-        AlertComponent,
         TranslateModule,
         ButtonComponent,
         BadgeComponent,

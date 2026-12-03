@@ -23,13 +23,11 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { PaginationService } from 'src/app/services/pagination.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
-import { BadgeComponent, BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
+import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
-import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
-import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
@@ -102,15 +100,12 @@ export const DATASET_TEMPLATE = 'dataset';
         CharacteristicValueSpecFormComponent,
         AttachmentUploadComponent,
         MarkdownTextareaComponent,
-        DropdownPanelComponent,
         LoadingSpinnerComponent,
-        BadgeComponent,
         PaginatedTableComponent,
         TableInputComponent,
         CharacteristicsStepComponent,
         StepperComponent,
         StepperStepDirective,
-        ContentCardComponent,
         ModalComponent,
         ConfirmModalComponent,
         UnsavedChangesModalComponent,

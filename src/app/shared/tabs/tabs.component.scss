@@ -3,13 +3,14 @@
 }
 
 .tabs-indicator {
+  // Hidden until the first position is set, so it does not slide in from the corner
+  opacity: 0;
+  will-change: transform, width;
+
   &--pill {
     background: var(--tabs-active-bg);
     box-shadow: var(--tabs-active-shadow);
   }
-  // Hidden until the first position is set, so it does not slide in from the corner
-  opacity: 0;
-  will-change: transform, width;
 
   &.is-placed {
     opacity: 1;
