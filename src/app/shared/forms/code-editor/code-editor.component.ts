@@ -132,6 +132,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
 
   /** The placeholder can arrive after the editor is made (a translation that is still loading), so it is applied again when it changes. */
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['readonly'] && this.view) this.applyLock();
     if (changes['placeholder'] && this.view) {
       this.view.dispatch({ effects: this.placeholderCompartment.reconfigure(this.placeholderExtensions()) });
     }
@@ -150,7 +151,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
           LANG_EXTENSIONS[this.language]?.() ?? [],
           LANG_LINTERS[this.language]?.() ?? [],
           this.themeCompartment.of(this.resolveTheme()),
-          this.readonlyCompartment.of(EditorState.readOnly.of(this.readonly || this.isDisabled)),
+          this.readonlyCompartment.of(this.lockExtensions()),
           this.lineNumbersCompartment.of(this.lineNumbers ? [] : HIDE_LINE_NUMBERS),
           INPUT_THEME,
           EditorView.domEventHandlers({ paste: (event, view) => this.onPaste(event, view) }),
@@ -242,8 +243,19 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
 
   setDisabledState(disabled: boolean): void {
     this.isDisabled = disabled;
-    this.view?.dispatch({
-      effects: this.readonlyCompartment.reconfigure(EditorState.readOnly.of(disabled || this.readonly)),
-    });
+    this.applyLock();
+  }
+
+  /**
+   * What makes the editor impossible to change: not only refusing the edits (`readOnly`), which leaves a caret in the text and a focus ring
+   * and so looks as if it could be typed in, but also not being editable at all (no caret, nothing to focus). The text can still be selected and copied.
+   */
+  private lockExtensions(): any {
+    const locked = this.readonly || this.isDisabled;
+    return [EditorState.readOnly.of(locked), EditorView.editable.of(!locked)];
+  }
+
+  private applyLock(): void {
+    this.view?.dispatch({ effects: this.readonlyCompartment.reconfigure(this.lockExtensions()) });
   }
 }
