@@ -60,7 +60,7 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
 
   /** One line for each cell, cut with an ellipsis: a long name or description does not make the row grow. The description gets what the others leave. */
   readonly columns: TableColumn<PolicyTemplate>[] = [
-    { ...this.nameColumn(), width: 'w-[22%]', cellClass: 'truncate' },
+    { ...this.nameColumn(), width: 'w-[20%]', cellClass: 'truncate' },
     {
       header: 'POLICY_TEMPLATES._applies_to',
       hideOnMobile: true,
@@ -71,11 +71,12 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
     {
       header: 'POLICY_TEMPLATES._origin',
       type: 'template',
-      width: 'w-[180px]',
+      // Room for two small labels in Spanish, the longest ones ("Desactivada" and "Solo lectura"), on one line
+      width: 'w-[210px]',
       getTemplate: () => this.originCell,
     },
     { ...this.descriptionColumn(), cellClass: 'truncate' },
-    this.updatedColumn(),
+    { ...this.updatedColumn(), width: 'w-[175px]' },
     this.menuColumn(),
   ];
 
