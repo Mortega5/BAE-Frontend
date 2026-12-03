@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -11,6 +11,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 
 import { UpdateCategoryComponent } from './update-category.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('UpdateCategoryComponent', () => {
   let component: UpdateCategoryComponent;
@@ -60,17 +61,19 @@ describe('UpdateCategoryComponent', () => {
     apiSpy.getCategoryById.and.resolveTo(category);
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, TranslateModule.forRoot()],
-      declarations: [UpdateCategoryComponent],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [UpdateCategoryComponent],
+    imports: [TranslateModule.forRoot()],
+    providers: [
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
-      ]
-    })
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+})
     .overrideComponent(UpdateCategoryComponent, {
       set: { template: '' },
     })

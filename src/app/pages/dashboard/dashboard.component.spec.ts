@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -9,6 +9,7 @@ import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../seller-offerings/seller-offerings.paths';
 
 import { DashboardComponent } from './dashboard.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
@@ -21,14 +22,16 @@ describe('DashboardComponent', () => {
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate'], { events: of(), url: '/dashboard/offerings/offers' });
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [DashboardComponent],
-      imports: [HttpClientTestingModule, TranslateModule.forRoot()],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [DashboardComponent],
+    imports: [TranslateModule.forRoot()],
+    providers: [
         { provide: QuoteService, useValue: quoteServiceSpy },
         { provide: Router, useValue: routerSpy },
-      ],
-    })
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+})
       .compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);

@@ -2,12 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 
 import { BillingInfoComponent } from './billing-info.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('BillingInfoComponent', () => {
   let component: BillingInfoComponent;
@@ -21,10 +22,11 @@ describe('BillingInfoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot(), TableInputComponent],
-      declarations: [BillingInfoComponent, BillingAccountFormComponent]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [BillingInfoComponent, BillingAccountFormComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot(), TableInputComponent],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(BillingInfoComponent);

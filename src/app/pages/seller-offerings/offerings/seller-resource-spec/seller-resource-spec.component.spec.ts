@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerResourceSpecComponent } from './seller-resource-spec.component';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('SellerResourceSpecComponent', () => {
   let component: SellerResourceSpecComponent;
@@ -16,10 +17,11 @@ describe('SellerResourceSpecComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [SellerResourceSpecComponent]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [SellerResourceSpecComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
       .compileComponents();
 
     fixture = TestBed.createComponent(SellerResourceSpecComponent);

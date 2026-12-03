@@ -2,11 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { InventoryResourcesComponent } from './inventory-resources.component';
 import { Router } from '@angular/router';
 import { ProductInventoryPaths } from '../product-inventory.paths';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('InventoryResourcesComponent', () => {
   let component: InventoryResourcesComponent;
@@ -14,10 +15,11 @@ describe('InventoryResourcesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [InventoryResourcesComponent]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [InventoryResourcesComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
     
     fixture = TestBed.createComponent(InventoryResourcesComponent);

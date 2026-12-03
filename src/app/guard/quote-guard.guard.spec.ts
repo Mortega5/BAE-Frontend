@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 
 import { quoteGuardGuard } from './quote-guard.guard';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('quoteGuardGuard', () => {
   let guard: quoteGuardGuard;
@@ -17,12 +18,14 @@ describe('quoteGuardGuard', () => {
     originalQuotesEnabled = environment.QUOTES_ENABLED;
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [
         quoteGuardGuard,
         { provide: Router, useValue: routerSpy },
-      ],
-    });
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+});
 
     guard = TestBed.inject(quoteGuardGuard);
   });

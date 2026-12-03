@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from 'src/environments/environment';
 import { LocalStorageService } from './local-storage.service';
 
 import { DomeBlogServiceService } from './dome-blog-service.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('DomeBlogServiceService', () => {
   let service: DomeBlogServiceService;
@@ -22,9 +23,9 @@ describe('DomeBlogServiceService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [{ provide: LocalStorageService, useValue: localStorageStub }],
-    });
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [{ provide: LocalStorageService, useValue: localStorageStub }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
     service = TestBed.inject(DomeBlogServiceService);
     httpMock = TestBed.inject(HttpTestingController);
   });

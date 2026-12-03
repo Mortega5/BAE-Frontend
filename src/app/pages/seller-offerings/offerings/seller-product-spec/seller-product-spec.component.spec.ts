@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -10,6 +10,7 @@ import { productSpecKindFilter } from './product-spec-type';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerProductSpecComponent } from './seller-product-spec.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('SellerProductSpecComponent', () => {
   let component: SellerProductSpecComponent;
@@ -18,10 +19,11 @@ describe('SellerProductSpecComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [SellerProductSpecComponent],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [SellerProductSpecComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
       .compileComponents();
 
     fixture = TestBed.createComponent(SellerProductSpecComponent);
@@ -89,11 +91,11 @@ describe('SellerProductSpecComponent', () => {
     beforeEach(() => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        schemas: [NO_ERRORS_SCHEMA],
-        declarations: [SellerProductSpecComponent],
-        imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-        providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }],
-      });
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [SellerProductSpecComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
       router = TestBed.inject(Router);
       kinded = TestBed.createComponent(SellerProductSpecComponent).componentInstance;
     });

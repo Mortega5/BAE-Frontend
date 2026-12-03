@@ -1,7 +1,8 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from 'src/environments/environment';
 import { PolicyTemplateService } from './policy-template.service';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 /** Lets what waits for an answer go on: a request that failed is asked again only after this. */
 const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
@@ -13,7 +14,7 @@ describe('PolicyTemplateService', () => {
   const body = { name: 'Read only', odrl: { '@type': 'odrl:Policy' }, placeholders: [], appliesTo: ['api' as const] };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({ imports: [], providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
     service = TestBed.inject(PolicyTemplateService);
     http = TestBed.inject(HttpTestingController);
   });

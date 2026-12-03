@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import moment from 'moment';
 import { environment } from 'src/environments/environment';
@@ -10,6 +10,7 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { OrganizationProfileNoticeComponent } from './organization-profile-notice.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('OrganizationProfileNoticeComponent', () => {
   let component: OrganizationProfileNoticeComponent;
@@ -37,9 +38,10 @@ describe('OrganizationProfileNoticeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [OrganizationProfileNoticeComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-    }).compileComponents();
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [OrganizationProfileNoticeComponent, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(OrganizationProfileNoticeComponent);
     component = fixture.componentInstance;

@@ -1,4 +1,4 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -12,6 +12,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { OfferPageComponent } from './offer-page.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('OfferPageComponent', () => {
   let component: OfferPageComponent;
@@ -30,11 +31,11 @@ describe('OfferPageComponent', () => {
   beforeEach(async () => {
     messages$ = new Subject<any>();
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [OfferPageComponent],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      providers: [{ provide: EventMessageService, useValue: { messages$: messages$.asObservable() } }]
-    }).compileComponents();
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [OfferPageComponent],
+    imports: [RouterTestingModule, TranslateModule.forRoot()],
+    providers: [{ provide: EventMessageService, useValue: { messages$: messages$.asObservable() } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(OfferPageComponent);
     component = fixture.componentInstance;

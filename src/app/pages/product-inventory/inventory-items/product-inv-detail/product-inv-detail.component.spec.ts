@@ -9,10 +9,11 @@ import { AccountServiceService } from 'src/app/services/account-service.service'
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { ProductInvDetailComponent } from './product-inv-detail.component';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('ProductInvDetailComponent', () => {
   let component: ProductInvDetailComponent;
@@ -20,10 +21,11 @@ describe('ProductInvDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [ProductInvDetailComponent]
-    })
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [ProductInvDetailComponent],
+    imports: [LocaleDatePipe, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+})
     .compileComponents();
     
     fixture = TestBed.createComponent(ProductInvDetailComponent);
@@ -47,15 +49,17 @@ describe('ProductInvDetailComponent as a route', () => {
     const api = jasmine.createSpyObj('ApiServiceService', ['getProductById', 'getProductSpecification', 'getOfferingPrice']);
     api.getProductById.and.rejectWith(new Error('stop'));
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [ProductInvDetailComponent],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [ProductInvDetailComponent],
+    imports: [LocaleDatePipe, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ApiServiceService, useValue: api },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'inv-1' } } } },
-      ],
-    }).compileComponents();
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+}).compileComponents();
     const fixture = TestBed.createComponent(ProductInvDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -157,17 +161,19 @@ describe('ProductInvDetailComponent loaded', () => {
     if (sellerFails) accounts.getOrgInfo.and.rejectWith(new Error('down'));
     else accounts.getOrgInfo.and.resolveTo({ tradingName: 'Acme Energy' });
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [LocaleDatePipe, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [ProductInvDetailComponent],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    declarations: [ProductInvDetailComponent],
+    imports: [LocaleDatePipe, RouterTestingModule, TranslateModule.forRoot()],
+    providers: [
         { provide: ApiServiceService, useValue: api },
         { provide: AccountServiceService, useValue: accounts },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => item.id } } } },
         // What the item is when it is read again
         { provide: ProductInventoryServiceService, useValue: { getProduct: () => (fresh ? Promise.resolve(fresh) : Promise.reject(new Error('down'))) } },
-      ],
-    }).compileComponents();
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+    ]
+}).compileComponents();
     // The list hands over the item it already has
     history.replaceState({ inv: item }, '');
     const fixture = TestBed.createComponent(ProductInvDetailComponent);
