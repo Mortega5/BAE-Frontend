@@ -64,6 +64,7 @@ import { API_TEMPLATE } from '../../seller-service-spec/service-spec-form/servic
 import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-picker/service-specs-picker.component';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from '../blueprint-product-form/blueprint-product-form.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
+import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
@@ -407,18 +408,22 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.splitCache;
   }
 
-  dspFormFields: FormField[] = [
+  dspFormFields: FormField[] = withDspContext([
     { type: 'string', name: 'upstreamAddress', label: 'CREATE_PROD_SPEC._dsp_upstream_address', required: true, colSpan: 1 },
     { type: 'string', name: 'transferPath', label: 'CREATE_PROD_SPEC._dsp_transfer_path', required: false, colSpan: 1 },
     { type: 'select', name: 'transferType', label: 'CREATE_PROD_SPEC._dsp_transfer_type', options: this.transferTypes, colSpan: 1 },
     { type: 'code', name: 'targetSpecification', label: 'CREATE_PROD_SPEC._dsp_targetSpecification', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
     { type: 'code', name: 'serviceConfiguration', label: 'CREATE_PROD_SPEC._dsp_serviceConfiguration', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
-  ]
+  ])
+  /** The step is drawn in blocks (where the data is, who can reach it, how the access is provisioned): each one has its own fields, kept as they are. */
+  dspDataFields = dspFieldsNamed(this.dspFormFields, DSP_DATA_FIELDS);
+  dspTargetFields = dspFieldsNamed(this.dspFormFields, DSP_ACCESS_FIELDS);
+  dspProvisioningFields = dspFieldsNamed(this.dspFormFields, DSP_PROVISIONING_FIELDS);
 
   /** The policy of the DSP configuration, which is the authorization policy of the product: it can be loaded from the predefined policies. */
-  dspPolicyFields: FormField[] = [
+  dspPolicyFields: FormField[] = withDspContext([
     { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true, predefined: 'authorization' }
-  ]
+  ])
 
   get dspCredentialsForm(): FormGroup {
     return this.dspConfigForm.controls.credentialsConfig;

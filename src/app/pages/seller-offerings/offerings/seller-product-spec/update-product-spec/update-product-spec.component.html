@@ -322,7 +322,31 @@
 
         <hr class="my-6 border-line" />
 
-        <app-dynamic-form class="block" [fields]="dspFormFields" [formGroup]="dspConfigForm" [columns]="3" />
+        <div class="flex flex-col gap-3" data-cy="dspBlockData">
+          <div>
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_block_data_title' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_block_data_desc' | translate }}</p>
+          </div>
+          <app-dynamic-form class="block" [fields]="dspDataFields" [formGroup]="dspConfigForm" [columns]="3" />
+        </div>
+
+        <hr class="my-6 border-line" />
+        <div class="flex flex-col gap-3" data-cy="dspBlockAccess">
+          <div>
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_block_access_title' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_block_access_desc' | translate }}</p>
+          </div>
+          <app-dynamic-form class="block" [fields]="dspAccessFields" [formGroup]="dspConfigForm" [columns]="3" />
+        </div>
+
+        <hr class="my-6 border-line" />
+        <div class="flex flex-col gap-3" data-cy="dspBlockProvisioning">
+          <div>
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_block_provisioning_title' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_block_provisioning_desc' | translate }}</p>
+          </div>
+          <app-dynamic-form class="block" [fields]="dspProvisioningFields" [formGroup]="dspConfigForm" [columns]="3" />
+        </div>
       </div>
     </ng-template>
     }

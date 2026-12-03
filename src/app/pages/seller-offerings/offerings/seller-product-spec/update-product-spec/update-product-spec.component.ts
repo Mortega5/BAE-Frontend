@@ -1,3 +1,4 @@
+import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild } from '@angular/core';
@@ -769,7 +770,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'markdownTextarea', name: 'description', label: 'UPDATE_PROD_SPEC._product_description', placeholder: 'CREATE_PROD_SPEC._product_description_placeholder' },
   ];
 
-  dspFormFields: FormField[] = [
+  dspFormFields: FormField[] = withDspContext([
     { type: 'string', name: 'upstreamAddress', label: 'CREATE_PROD_SPEC._dsp_upstream_address', required: true, colSpan: 1 },
     { type: 'string', name: 'transferPath', label: 'CREATE_PROD_SPEC._dsp_transfer_path', required: false, colSpan: 1 },
     { type: 'select', name: 'transferType', label: 'CREATE_PROD_SPEC._dsp_transfer_type', options: this.transferTypes, colSpan: 1 },
@@ -777,7 +778,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     { type: 'code', name: 'serviceConfiguration', label: 'CREATE_PROD_SPEC._dsp_serviceConfiguration', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
     { type: 'code', name: 'credentialsConfig', label: 'CREATE_PROD_SPEC._dsp_credentialsConfig', language: 'json', required: true, lineNumbers: false, placeholder: '{"key": "value"}' },
     { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true }
-  ];
+  ]);
+  /** The step is drawn in blocks (where the data is, who can reach it, how the access is provisioned): each one has its own fields, kept as they are. */
+  dspDataFields = dspFieldsNamed(this.dspFormFields, DSP_DATA_FIELDS);
+  dspAccessFields = dspFieldsNamed(this.dspFormFields, DSP_ACCESS_FIELDS);
+  dspProvisioningFields = dspFieldsNamed(this.dspFormFields, DSP_PROVISIONING_FIELDS);
 
   /** What is needed to save: the API of an API product, when it was read, has to be right whatever step the seller is on, since all of them are open. */
   get submittable(): boolean {

@@ -251,7 +251,10 @@
 
         <div class="flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_endpoints' | translate }}</h3>
+            <div>
+              <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_endpoints' | translate }}</h3>
+              <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_endpoints_help' | translate }}</p>
+            </div>
             <app-button data-cy="dspAddEndpoint" type="button" (click)="openEndpointModal()" suffixIcon="plus">
               {{ 'CREATE_PROD_SPEC._dsp_add_endpoint' | translate }}
             </app-button>
@@ -266,17 +269,42 @@
         }
 
         <hr class="my-6 border-line" />
-        <app-dynamic-form class="block" [fields]="dspFormFields" [formGroup]="dspConfigForm" [columns]="3" />
-
-        <!-- The credentials configuration: the saved ones of the organisation, and the builder or the JSON, as in the characteristic of that type -->
-        <div class="mt-5 flex flex-col gap-2" data-cy="dspCredentialsConfig">
-          <span class="text-sm font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig' | translate }} <span
-              class="text-danger">*</span></span>
-          <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm"
-            [startClosed]="true" />
+        <div class="flex flex-col gap-3" data-cy="dspBlockData">
+          <div>
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_block_data_title' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_block_data_desc' | translate }}</p>
+          </div>
+          <app-dynamic-form class="block" [fields]="dspDataFields" [formGroup]="dspConfigForm" [columns]="3" />
         </div>
 
-        <app-dynamic-form class="mt-5 block" [fields]="dspPolicyFields" [formGroup]="dspConfigForm" [columns]="3" />
+        <hr class="my-6 border-line" />
+        <div class="flex flex-col gap-3" data-cy="dspBlockAccess">
+          <div>
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_block_access_title' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_block_access_desc' | translate }}</p>
+          </div>
+          <app-dynamic-form class="block" [fields]="dspTargetFields" [formGroup]="dspConfigForm" [columns]="3" />
+
+          <!-- The credentials configuration: the saved ones of the organisation, and the builder or the JSON, as in the characteristic of that type -->
+          <div class="mt-2 flex flex-col gap-2" data-cy="dspCredentialsConfig">
+            <span class="text-sm font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig' | translate }} <span
+                class="text-danger">*</span></span>
+            <p class="text-xs text-content-muted">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig_help' | translate }}</p>
+            <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm"
+              [startClosed]="true" />
+          </div>
+
+          <app-dynamic-form class="mt-2 block" [fields]="dspPolicyFields" [formGroup]="dspConfigForm" [columns]="3" />
+        </div>
+
+        <hr class="my-6 border-line" />
+        <div class="flex flex-col gap-3" data-cy="dspBlockProvisioning">
+          <div>
+            <h3 class="text-lg font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_block_provisioning_title' | translate }}</h3>
+            <p class="text-sm text-content-muted mt-1">{{ 'CREATE_PROD_SPEC._dsp_block_provisioning_desc' | translate }}</p>
+          </div>
+          <app-dynamic-form class="block" [fields]="dspProvisioningFields" [formGroup]="dspConfigForm" [columns]="3" />
+        </div>
 
       </div>
     </ng-template>
