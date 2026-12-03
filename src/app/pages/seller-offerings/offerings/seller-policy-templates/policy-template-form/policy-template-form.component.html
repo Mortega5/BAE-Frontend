@@ -1,5 +1,8 @@
 <app-template-form-shell [page]="this">
   <ng-template #body>
-    <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" />
+    <div class="flex flex-col gap-6">
+      <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" />
+      <app-placeholders-editor [control]="form.controls['placeholders']" [odrlText]="odrlText" />
+    </div>
   </ng-template>
 </app-template-form-shell>

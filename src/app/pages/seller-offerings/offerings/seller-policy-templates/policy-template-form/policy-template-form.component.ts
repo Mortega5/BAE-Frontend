@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { POLICY_USES, PolicyPlaceholder, PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
@@ -9,6 +9,7 @@ import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-gro
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { TemplateFormShellComponent } from 'src/app/shared/template-section/template-form-shell.component';
 import { TemplateFormPage, templateFormFields } from 'src/app/shared/template-section/template-form.base';
+import { PlaceholdersEditorComponent, placeholdersValidator } from './placeholders-editor.component';
 import { jsonValidator } from 'src/app/validators/validators';
 
 /** The proxy asks of a policy that it is a JSON object (not a list or a single value); what each use needs of it is checked where it is used. */
@@ -27,7 +28,7 @@ const policyObjectValidator = (control: AbstractControl): ValidationErrors | nul
 @Component({
   selector: 'app-policy-template-form',
   standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, TemplateFormShellComponent],
+  imports: [TranslateModule, DynamicFormComponent, TemplateFormShellComponent, PlaceholdersEditorComponent],
   templateUrl: './policy-template-form.component.html',
 })
 export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {
@@ -48,25 +49,35 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
       dataCy: 'policyTemplatePolicy', validators: [policyObjectValidator], errorMessages: { notObject: 'POLICY_TEMPLATES._json_not_object' },
     },
   ];
-  readonly form: FormGroup = buildFormGroup(this.fields);
-  /** What the template had, kept as it is until the form edits it. */
-  private placeholders: PolicyPlaceholder[] = [];
+  readonly form: FormGroup = this.makeForm();
+  /** What the template had, kept as it is: nothing here writes it yet. */
   private naturalLanguage?: string;
+
+  /** The text of the policy now, from which the placeholders are told. */
+  get odrlText(): string {
+    return String(this.form.get('policy')?.value ?? '');
+  }
+
+  /** The fields, and the list of placeholders: not a field of its own, the editor under the policy keeps it from the tokens in the text. */
+  private makeForm(): FormGroup {
+    const form = buildFormGroup(this.fields);
+    form.addControl('placeholders', new FormControl<PolicyPlaceholder[]>([], placeholdersValidator(() => String(form.get('policy')?.value ?? ''))));
+    return form;
+  }
 
   protected listPath(): string {
     return SellerOfferingsPaths.policyTemplates.list();
   }
 
   protected contentToForm(template: PolicyTemplate): Record<string, unknown> {
-    this.placeholders = template.placeholders ?? [];
     this.naturalLanguage = template.naturalLanguage;
-    return { policy: JSON.stringify(template.odrl, null, 2), appliesTo: template.appliesTo };
+    return { policy: JSON.stringify(template.odrl, null, 2), placeholders: template.placeholders ?? [], appliesTo: template.appliesTo };
   }
 
   protected contentFromForm(value: Record<string, any>): Omit<PolicyTemplateForm, 'name' | 'description'> {
     return {
       odrl: JSON.parse(value['policy']),
-      placeholders: this.placeholders,
+      placeholders: value['placeholders'] ?? [],
       ...(this.naturalLanguage ? { naturalLanguage: this.naturalLanguage } : {}),
       appliesTo: value['appliesTo'] ?? []
     };

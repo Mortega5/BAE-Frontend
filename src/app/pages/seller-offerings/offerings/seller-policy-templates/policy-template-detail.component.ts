@@ -4,6 +4,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
+import { TabDirective } from 'src/app/shared/tabs/tab.directive';
+import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
@@ -12,7 +14,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 @Component({
   selector: 'app-policy-template-detail',
   standalone: true,
-  imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective],
+  imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
   template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">
@@ -26,10 +28,38 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
           }
         </section>
 
-        <section>
-          <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'POLICY_TEMPLATES._policy' | translate }}</h4>
-          <pre class="max-h-48 overflow-auto rounded-lg border border-line p-3 text-xs text-content-secondary" data-cy="policyTemplateJson">{{ json }}</pre>
-        </section>
+        <app-tabs [(activeTab)]="tab" [dense]="true">
+          <ng-template appTab="POLICY_TEMPLATES._policy" tabId="policy" dataCy="policyTemplateTabPolicy">
+            <pre class="max-h-48 overflow-auto rounded-lg border border-line p-3 text-xs text-content-secondary" data-cy="policyTemplateJson">{{ json }}</pre>
+          </ng-template>
+          <ng-template appTab="POLICY_TEMPLATES._ph_tab" tabId="parameters" [tabHidden]="policy.placeholders.length === 0"
+            [tabCount]="policy.placeholders.length" dataCy="policyTemplateTabParameters">
+            <ul class="max-h-48 divide-y divide-line overflow-auto rounded-lg border border-line text-sm" data-cy="policyTemplateParameters">
+              @for (one of policy.placeholders; track one.key) {
+              <li class="px-3 py-2.5">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="min-w-0 truncate font-medium text-content" [attr.title]="one.name">{{ one.name }}</span>
+                  <span class="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-content-muted">{{ typeLabel(one.type) | translate }}</span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <code class="rounded bg-surface-muted px-1.5 py-0.5 text-xs text-primary-100 dark:text-primary-50">{{ marker(one.key) }}</code>
+                  @if (one.description) {
+                  <span class="text-xs text-content-secondary">{{ one.description }}</span>
+                  }
+                </div>
+                @if (one.options?.length) {
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs text-content-muted">{{ 'POLICY_TEMPLATES._ph_options' | translate }}:</span>
+                  @for (option of one.options; track option) {
+                  <span class="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-content-secondary">{{ option }}</span>
+                  }
+                </div>
+                }
+              </li>
+              }
+            </ul>
+          </ng-template>
+        </app-tabs>
       </div>
 
       <aside class="flex flex-col gap-5">
@@ -68,6 +98,16 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 })
 export class PolicyTemplateDetailComponent {
   @Input() policy?: PolicyTemplate;
+  tab = 'policy';
+
+  /** What the token of a placeholder looks like in the policy. */
+  marker(key: string): string {
+    return '{{' + key + '}}';
+  }
+
+  typeLabel(type: string): string {
+    return `POLICY_TEMPLATES._ph_type_${type.replace(':', '_')}`;
+  }
 
   get json(): string {
     return JSON.stringify(this.policy?.odrl ?? {}, null, 2);

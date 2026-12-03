@@ -105,7 +105,7 @@ describe('PolicyTemplateFormComponent', () => {
 
     expect(component.isUpdate).toBeTrue();
     expect(component.form.value).toEqual({
-      name: 'Read only', description: 'Anyone can read', appliesTo: ['api'], policy: JSON.stringify(POLICY, null, 2),
+      name: 'Read only', description: 'Anyone can read', appliesTo: ['api'], policy: JSON.stringify(POLICY, null, 2), placeholders: [],
     });
     expect(component.form.dirty).toBeFalse();
 

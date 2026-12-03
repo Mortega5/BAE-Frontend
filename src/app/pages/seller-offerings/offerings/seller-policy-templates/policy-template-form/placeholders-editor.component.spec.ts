@@ -1,0 +1,70 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { PolicyPlaceholder } from 'src/app/models/policy-template.model';
+import { PlaceholdersEditorComponent, placeholdersValidator } from './placeholders-editor.component';
+
+describe('PlaceholdersEditorComponent', () => {
+  let fixture: ComponentFixture<PlaceholdersEditorComponent>;
+  let control: FormControl<PolicyPlaceholder[]>;
+
+  const show = async (text: string, initial: PolicyPlaceholder[] = []) => {
+    control = new FormControl<PolicyPlaceholder[]>(initial, { nonNullable: true });
+    fixture = TestBed.createComponent(PlaceholdersEditorComponent);
+    fixture.componentRef.setInput('control', control);
+    fixture.componentRef.setInput('odrlText', text);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent, TranslateModule.forRoot()] }));
+
+  it('makes a row and a definition for each token of the policy, each once', async () => {
+    await show('{"a":"{{MAX}}","b":"{{WHO}}","c":"{{MAX}}"}');
+
+    expect(control.value).toEqual([
+      { key: 'MAX', name: 'MAX', type: 'string' },
+      { key: 'WHO', name: 'WHO', type: 'string' },
+    ]);
+    expect(fixture.nativeElement.querySelectorAll('[data-cy^="placeholder-"]').length).toBe(2);
+  });
+
+  it('starts from what the template already had for a token', async () => {
+    const had: PolicyPlaceholder = { key: 'MAX', name: 'Maximum', description: 'How many', type: 'number', options: ['1', '5'] };
+
+    await show('{"a":"{{MAX}}"}', [had]);
+
+    expect(control.value).toEqual([had]);
+  });
+
+  it('keeps what was written when the text changes, and drops the row whose token went', async () => {
+    await show('{"a":"{{A}}","b":"{{B}}"}');
+    const row = (fixture.componentInstance as any).rows[0].group;
+    row.patchValue({ name: 'The first', type: 'number', options: ['1', ' 2 ', ''] });
+
+    fixture.componentRef.setInput('odrlText', '{"a":"{{A}}"}');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(control.value).toEqual([{ key: 'A', name: 'The first', type: 'number', options: ['1', '2'] }]);
+    expect(control.dirty).toBeTrue();
+  });
+
+  it('says a token that is not a valid key, and the control is then invalid', async () => {
+    await show('{"a":"{{low}}"}');
+    control.setValidators(placeholdersValidator(() => '{"a":"{{low}}"}'));
+    control.updateValueAndValidity();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-cy="placeholderInvalid"]')).not.toBeNull();
+    expect(control.errors).toEqual({ invalidKey: true });
+  });
+
+  it('shows that there are none when the policy has no token', async () => {
+    await show('{"a":1}');
+
+    expect(control.value).toEqual([]);
+    expect(fixture.nativeElement.querySelector('[data-cy="placeholdersEmpty"]')).not.toBeNull();
+  });
+});
