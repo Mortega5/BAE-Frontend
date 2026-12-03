@@ -111,6 +111,11 @@ export class DynamicFormComponent {
     return (opt.matchValues ?? [opt.value]).includes(value);
   }
 
+  /** Whether a yes/no switch is drawn with the corners of the tabs instead of fully rounded. */
+  isSquared(field: FormField): boolean {
+    return field.type === 'boolean' && field.squared === true;
+  }
+
   asMultiValue(field: FormField): MultiValueStringFormField {
     return field as MultiValueStringFormField;
   }

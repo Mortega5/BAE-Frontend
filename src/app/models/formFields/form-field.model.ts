@@ -109,6 +109,8 @@ export interface SelectableFormField extends BaseFormField {
 
 export interface BooleanFormField extends BaseFormField {
   type: 'boolean';
+  /** The switch with the corners of the tabs (a track with the active half raised) and not the fully rounded one: for a filter that sits beside other controls. */
+  squared?: boolean;
 }
 
 /** Pill/bubble-style single-choice selector — same shape as `SelectableFormField` but rendered

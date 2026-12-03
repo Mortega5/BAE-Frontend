@@ -3520,6 +3520,7 @@
     "_no_description": "Esta política no tiene descripción.",
     "_origin": "Origen",
     "_scope_own": "Propia",
+    "_show_platform": "Mostrar también las de la plataforma",
     "_platform": "Plataforma",
     "_disabled": "Desactivada",
     "_read_only": "Solo lectura",

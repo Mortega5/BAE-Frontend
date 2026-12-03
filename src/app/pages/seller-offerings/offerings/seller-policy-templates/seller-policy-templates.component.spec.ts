@@ -37,18 +37,35 @@ describe('SellerPolicyTemplatesComponent', () => {
     component = TestBed.createComponent(SellerPolicyTemplatesComponent).componentInstance;
   });
 
-  it('asks the proxy for the page, and sends the search by name when there is one', async () => {
+  it('asks the proxy for the user\'s own, and sends the search by name when there is one', async () => {
     const params = { limit: 10, offset: 0, orderBy: 'name', orderDirection: 'asc' as const };
 
     await component.fetchTemplates(params);
     await component.fetchTemplates(params, { q: 'read' });
 
-    expect(service.listPage.calls.argsFor(0)).toEqual([params]);
-    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read' }]);
+    expect(service.listPage.calls.argsFor(0)).toEqual([params, { scope: 'own' }]);
+    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read', scope: 'own' }]);
   });
 
-  it('offers a search by name in the filter bar', () => {
-    expect(component.filters.map((filter) => filter.name)).toEqual(['q']);
+  it('asks for the platform\'s too, and only then, when the switch is on', async () => {
+    const params = { limit: 10, offset: 0, orderBy: 'name', orderDirection: 'asc' as const };
+
+    await component.fetchTemplates(params, { q: null, includePlatform: false });
+    await component.fetchTemplates(params, { q: 'read', includePlatform: true });
+    await component.fetchTemplates(params, { includePlatform: true });
+
+    expect(service.listPage.calls.argsFor(0)).toEqual([params, { q: null, scope: 'own' }]);
+    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read' }]);
+    expect(service.listPage.calls.argsFor(2)).toEqual([params]);
+  });
+
+  it('offers a search by name and the switch of the platform\'s, side by side and off by default', () => {
+    const [search, platform] = component.filters;
+
+    expect(component.filters.map((filter) => filter.name)).toEqual(['q', 'includePlatform']);
+    expect(platform).toEqual(jasmine.objectContaining({ type: 'boolean', defaultValue: false }));
+    expect(component.filterColumns).toBe(4);
+    expect((search.colSpan ?? 1) + (platform.colSpan ?? 1)).toBe(4);
   });
 
   it('shows the uses of each policy, and says it is for all of them when none is named', () => {
@@ -99,6 +116,11 @@ describe('SellerPolicyTemplatesComponent', () => {
     beforeEach(() => {
       routeData = { platform: true };
       component = TestBed.createComponent(SellerPolicyTemplatesComponent).componentInstance;
+    });
+
+    it('offers only the search by name, since everything there is the platform\'s', () => {
+      expect(component.filters.map((filter) => filter.name)).toEqual(['q']);
+      expect(component.filterColumns).toBe(1);
     });
 
     it('asks only for the platform\'s, whatever the filter bar says, and keeps the search', async () => {

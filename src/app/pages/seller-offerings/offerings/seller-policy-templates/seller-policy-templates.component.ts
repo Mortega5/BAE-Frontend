@@ -46,10 +46,17 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
   };
   protected override switcher = this.platform ? this.service : undefined;
 
-  /** The search by name: what is typed goes to the proxy as `q`. */
+  /** The search by name (what is typed goes to the proxy as `q`) and, in the seller's list, the switch that adds the platform's to the user's own. */
   override readonly filters: FormField[] = [
-    { type: 'string', name: 'q', label: 'POLICY_TEMPLATES._search_placeholder', placeholder: 'POLICY_TEMPLATES._search_placeholder', dataCy: 'policyTemplateSearch' },
+    {
+      type: 'string', name: 'q', label: 'POLICY_TEMPLATES._search_placeholder', placeholder: 'POLICY_TEMPLATES._search_placeholder',
+      colSpan: this.platform ? 1 : 3, dataCy: 'policyTemplateSearch',
+    },
+    ...(this.platform
+      ? []
+      : [{ type: 'boolean', name: 'includePlatform', label: 'POLICY_TEMPLATES._show_platform', defaultValue: false, squared: true, colSpan: 1, dataCy: 'policyTemplateIncludePlatform' } as FormField]),
   ];
+  readonly filterColumns = this.platform ? 1 : 4;
 
   readonly columns: TableColumn<PolicyTemplate>[] = [
     this.nameColumn(),
@@ -72,6 +79,12 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
 
   protected newPath(): string {
     return this.platform ? AdminPaths.policyTemplates.new() : SellerOfferingsPaths.policyTemplates.new();
+  }
+
+  /** In the seller's list only the user's own, unless the switch asks for the platform's too (it is not a filter of the proxy: it takes `scope` away). */
+  protected override queryOf(filters: Record<string, unknown>): Record<string, unknown> {
+    const { includePlatform, ...rest } = filters;
+    return this.platform || includePlatform ? rest : { ...rest, scope: 'own' };
   }
 
   /** In the administration only the platform's, the switched-off ones included (an administrator is given them). */

@@ -3519,6 +3519,7 @@
     "_no_description": "This policy has no description.",
     "_origin": "Origin",
     "_scope_own": "Own",
+    "_show_platform": "Show the platform's as well",
     "_platform": "Platform",
     "_disabled": "Disabled",
     "_read_only": "Read-only",

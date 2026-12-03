@@ -76,6 +76,10 @@ export abstract class TemplateListPage<T extends TemplateBase> {
     return { header: 'OFFERINGS._more_actions', type: 'template', width: 'w-[56px]', getTemplate: () => this.rowMenu };
   }
 
+  /** What the proxy is asked from what the filter bar says, for a kind whose filters are not all the proxy's (a switch that says "also these"); as is by default. */
+  protected queryOf(filters: Record<string, unknown>): Record<string, unknown> {
+    return filters;
+  }
   /** What every page of this list is asked with besides what the filter bar says (e.g. only the templates of the platform); nothing by default. */
   protected fixedFilters(): Record<string, unknown> {
     return {};
@@ -83,7 +87,7 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   /** One page for the table; a failure is told to the user and leaves the list empty. */
   fetchTemplates = async (params: PageRequest, filters: Record<string, unknown> = {}): Promise<PageResult<T>> => {
     try {
-      const asked = { ...filters, ...this.fixedFilters() };
+      const asked = { ...this.queryOf(filters), ...this.fixedFilters() };
       return await (Object.keys(asked).length > 0 ? this.service.listPage(params, asked) : this.service.listPage(params));
     } catch (error: any) {
       this.notifications.showError(`${this.textKey}._load_error`, { details: this.errorDetail(error) });

@@ -11,7 +11,7 @@
 
   <div appCardContent>
     <p class="text-sm text-content-muted mb-4">{{ 'POLICY_TEMPLATES._copy_notice' | translate }}</p>
-    <app-filtered-paginated-table data-cy="policyTemplateTable" [columns]="columns" [fetchPage]="fetchTemplates" [filters]="filters" [filterColumns]="1"
+    <app-filtered-paginated-table data-cy="policyTemplateTable" [columns]="columns" [fetchPage]="fetchTemplates" [filters]="filters" [filterColumns]="filterColumns"
       [clickable]="true" (rowClick)="dock.toggle($event)" [activeItem]="dock.selected" [defaultSort]="defaultSort"
       emptyMessage="POLICY_TEMPLATES._empty_description">
     </app-filtered-paginated-table>
