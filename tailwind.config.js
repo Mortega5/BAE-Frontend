@@ -2,8 +2,7 @@
 module.exports = {
   content: [
     "./src/**/*.{html,ts}",
-    "./node_modules/flowbite/**/*.js",
-    "./node_modules/flowbite-datepicker/**/*.js"
+    "./node_modules/flowbite/**/*.js"
   ],
   theme: {
     fontFamily: {
