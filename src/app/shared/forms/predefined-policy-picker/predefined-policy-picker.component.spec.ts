@@ -150,8 +150,20 @@ describe('PredefinedPolicyPickerComponent', () => {
       const copy = JSON.parse(picked[0]);
       expect(copy.max).toBe(5);
       expect(component.asking).toBeUndefined();
-      expect(copy['odrl:uid']).toMatch(/^urn:uuid:/);
+      expect(copy['odrl:uid']).toBe('urn:abc');
       expect(component.canEditValues).toBeTrue();
+    });
+
+    it('puts the value given in an id that has a placeholder, instead of a new one', async () => {
+      const withId = { ...limited, id: 'withId', odrl: { 'odrl:uid': 'urn:{{ID}}', max: '{{MAX}}' } };
+      const { component } = await create('api', false, [withId]);
+      const picked: string[] = [];
+      component.picked.subscribe((text) => picked.push(text));
+
+      component.onPick('withId');
+      component.onValuesApplied({ ID: 'abc', MAX: '5' });
+
+      expect(JSON.parse(picked[0])['odrl:uid']).toBe('urn:abc');
     });
 
     it('asks to replace first when the field has text, and asks for the values only after the user agrees', async () => {

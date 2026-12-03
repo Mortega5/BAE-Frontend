@@ -71,4 +71,12 @@ describe('renewPolicyIds', () => {
   it('leaves an id that is not a text as it is', () => {
     expect(renewPolicyIds({ 'odrl:uid': { '@id': 'x' } })).toEqual({ 'odrl:uid': { '@id': 'x' } });
   });
+
+  it('keeps an id that has a placeholder, so that the value given goes there, and renews the others', () => {
+    const renewed = renewPolicyIds({ '@id': 'old', 'odrl:uid': 'urn:{{TARGET}}', uid: 'x' }) as any;
+
+    expect(renewed['odrl:uid']).toBe('urn:{{TARGET}}');
+    expect(renewed['@id']).toMatch(/^urn:uuid:/);
+    expect(renewed.uid).toMatch(/^urn:uuid:/);
+  });
 });

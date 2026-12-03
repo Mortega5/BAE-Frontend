@@ -138,7 +138,8 @@ export class PredefinedPolicyPickerComponent implements OnInit {
     const template = this.asking;
     this.asking = undefined;
     if (!template) return;
-    const text = JSON.stringify(renewPolicyIds(fillPlaceholders(template.odrl, template.placeholders, values)), null, 2);
+    // Renewed first: an id with a placeholder is kept, and then receives the value that was given
+    const text = JSON.stringify(fillPlaceholders(renewPolicyIds(template.odrl), template.placeholders, values), null, 2);
     this.appliedId = template.id;
     this.applied = { template, values, text };
     this.picked.emit(text);

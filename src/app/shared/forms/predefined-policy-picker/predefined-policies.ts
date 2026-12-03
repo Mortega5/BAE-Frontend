@@ -21,12 +21,14 @@ const ID_KEYS = ['@id', 'odrl:uid', 'uid'] as const;
 /**
  * A copy of the policy whose own id is new, so that using one predefined policy in several products never gives the same id twice (a place
  * that keeps policies by id would take them for one). Only the root's `@id`, `odrl:uid` or `uid` that are texts, and only if the policy has
- * them: one without an id does not get one. The policy that is given is not changed.
+ * them: one without an id does not get one. An id that has a `{{KEY}}` placeholder is kept as it is: the seller wrote the value to be given there, so
+ * it is not replaced by a new one (renew first and fill the values after). The policy that is given is not changed.
  */
 export function renewPolicyIds(policy: Record<string, unknown>): Record<string, unknown> {
   const copy: Record<string, unknown> = structuredClone(policy);
   for (const key of ID_KEYS) {
-    if (typeof copy[key] === 'string') copy[key] = `urn:uuid:${uuid()}`;
+    const current = copy[key];
+    if (typeof current === 'string' && !/\{\{[^{}]*\}\}/.test(current)) copy[key] = `urn:uuid:${uuid()}`;
   }
   return copy;
 }
