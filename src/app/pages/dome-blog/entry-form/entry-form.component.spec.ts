@@ -1,8 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { EntryFormComponent } from './entry-form.component';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { of } from 'rxjs';
 import { convertToParamMap } from '@angular/router';
-import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('EntryFormComponent', () => {
   const buildComponent = (options?: {
@@ -45,7 +45,10 @@ describe('EntryFormComponent', () => {
       instant: jasmine.createSpy('instant').and.callFake((key: string) => key)
     } as any;
 
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: AttachmentServiceService, useValue: {} }]
+    });
+
     const component = TestBed.runInInjectionContext(() => new EntryFormComponent(
       route,
       router,

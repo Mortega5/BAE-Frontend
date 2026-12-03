@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
@@ -33,6 +35,8 @@ describe('TenderListComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TenderListComponent, TranslateModule.forRoot()],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: QuoteService, useValue: quoteService },
         { provide: LocalStorageService, useValue: { getObject: () => ({ id: 'me', logged_as: 'me', partyId: ME, organizations: [] }) } },
         { provide: AccountServiceService, useValue: { getOrgInfo: () => Promise.resolve({ tradingName: 'Buyer Org' }) } },
