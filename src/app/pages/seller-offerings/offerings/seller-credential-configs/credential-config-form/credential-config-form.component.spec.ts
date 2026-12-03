@@ -19,14 +19,14 @@ describe('CredentialConfigFormComponent', () => {
   let notifications: jasmine.SpyObj<NotificationService>;
   let router: jasmine.SpyObj<Router>;
 
-  const create = (mode: 'create' | 'update') => {
+  const create = (mode: 'create' | 'update', platform = false) => {
     TestBed.configureTestingModule({
       imports: [CredentialConfigFormComponent, TranslateModule.forRoot()],
       providers: [
         { provide: CredentialConfigService, useValue: service },
         { provide: NotificationService, useValue: notifications },
         { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: { snapshot: { data: { mode }, paramMap: convertToParamMap({ id: 'a1' }) } } },
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { mode, ...(platform ? { platform: true } : {}) }, paramMap: convertToParamMap({ id: 'a1' }) } } },
       ],
     });
     return TestBed.createComponent(CredentialConfigFormComponent).componentInstance;
@@ -55,6 +55,43 @@ describe('CredentialConfigFormComponent', () => {
     expect(service.create).toHaveBeenCalledOnceWith({ name: 'Operator', config: { credentialsType: 'T', claims: [] } });
     expect(notifications.showSuccess).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._save_success');
     expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.credentialConfigs.list()]);
+  });
+
+  describe('a global configuration', () => {
+    const global = { ...stored, scope: 'platform' as const };
+
+    it('is shown but not editable in the seller’s page, even if the proxy says it is editable (an administrator): it is changed in the administration', async () => {
+      service.get.and.resolveTo({ ...global, editable: true });
+      const component = create('update');
+      await component.ngOnInit();
+
+      expect(component.isEditable).toBeFalse();
+      expect(component.readOnlyNotice).toBeTrue();
+      expect(component.form.disabled).toBeTrue();
+
+      await component.save();
+      expect(service.replace).not.toHaveBeenCalled();
+    });
+
+    it('is not editable in the administration either when it comes from the configuration (read-only)', async () => {
+      service.get.and.resolveTo({ ...global, editable: false, readOnly: true });
+      const component = create('update', true);
+      await component.ngOnInit();
+
+      expect(component.isEditable).toBeFalse();
+      expect(component.readOnlyNoticeKey).toBe('CREDENTIAL_CONFIGS._read_only_notice');
+      await component.save();
+      expect(service.replace).not.toHaveBeenCalled();
+    });
+
+    it('is editable in the administration when an administrator made it', async () => {
+      service.get.and.resolveTo({ ...global, editable: true });
+      const component = create('update', true);
+      await component.ngOnInit();
+
+      expect(component.isEditable).toBeTrue();
+      expect(component.form.disabled).toBeFalse();
+    });
   });
 
   it('does not ask about leaving once it has saved', async () => {
