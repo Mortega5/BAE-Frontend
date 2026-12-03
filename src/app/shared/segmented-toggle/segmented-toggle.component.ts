@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, Output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 export interface SegmentedToggleOption {
@@ -25,6 +25,12 @@ export class SegmentedToggleComponent {
   /** i18n key that names the group for assistive technology. */
   @Input() label?: string;
   @Input() dataCy?: string;
+  /** Takes all the width that there is, the segments sharing it, instead of only what its texts need. */
+  @Input() fullWidth = false;
+  /** The element is a block when it fills the width, so that it has a width to fill. */
+  @HostBinding('class.block') get isBlock(): boolean {
+    return this.fullWidth;
+  }
   @Output() valueChange = new EventEmitter<string>();
 
   get selectedIndex(): number {

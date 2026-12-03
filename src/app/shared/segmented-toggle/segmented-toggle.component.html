@@ -1,4 +1,4 @@
-<div class="relative inline-grid rounded-xl border border-line bg-surface-muted p-1 shadow-inner" role="group"
+<div class="relative rounded-xl border border-line bg-surface-muted p-1 shadow-inner" [ngClass]="fullWidth ? 'grid w-full' : 'inline-grid'" role="group"
   [style.grid-template-columns]="'repeat(' + options.length + ', minmax(0, 1fr))'"
   [attr.aria-label]="label ? (label | translate) : null" [attr.data-cy]="dataCy">
   <!-- The chosen option: a raised piece that slides over the track -->

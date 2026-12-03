@@ -64,7 +64,7 @@
     @if (field.type === 'boolean' && isSquared(field)) {
     <!-- The same yes/no, as the segments of the toggle that the rest of the portal uses for a choice between two views -->
     <app-segmented-toggle [id]="field.name" [options]="yesNoOptions" [value]="formGroup.get(field.name)?.value ? 'yes' : 'no'"
-      [label]="field.label" [dataCy]="field.dataCy ?? field.name" class="block"
+      [label]="field.label" [dataCy]="field.dataCy ?? field.name" [fullWidth]="true"
       [class.pointer-events-none]="field.readonly" [class.opacity-60]="field.readonly"
       (valueChange)="formGroup.get(field.name)?.setValue($event === 'yes')" />
     } @else if (field.type === 'boolean') {

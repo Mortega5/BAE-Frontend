@@ -50,4 +50,18 @@ describe('SegmentedToggleComponent', () => {
   it('names the group for assistive technology', () => {
     expect(fixture.nativeElement.querySelector('[role="group"]').getAttribute('aria-label')).toBe('NS._group');
   });
+
+  it('is only as wide as its texts by default, and fills the width when asked, the segments sharing it', () => {
+    const group = () => fixture.nativeElement.querySelector('[role="group"]') as HTMLElement;
+    const toggle = fixture.debugElement.children[0].componentInstance as SegmentedToggleComponent;
+    expect(group().classList).toContain('inline-grid');
+    expect(group().classList).not.toContain('w-full');
+
+    toggle.fullWidth = true;
+    fixture.detectChanges();
+
+    expect(group().classList).toContain('w-full');
+    expect(group().classList).not.toContain('inline-grid');
+    expect(fixture.nativeElement.querySelector('app-segmented-toggle').classList).toContain('block');
+  });
 });
