@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -32,7 +32,7 @@ const TAB_CONFIG: Record<AnalyticsTabKey, AnalyticsTabConfig> = {
  * for whichever tab its route data says it is. */
 @Component({
     selector: 'app-analytics-dashboard',
-    imports: [CommonModule, TranslateModule, ContentCardComponent],
+    imports: [TranslateModule, ContentCardComponent],
     templateUrl: './analytics-dashboard.component.html',
     styleUrl: './analytics-dashboard.component.css'
 })

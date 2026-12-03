@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -10,7 +10,7 @@ import { SelectOption } from 'src/app/models/formFields/form-field.model';
  * as `MultipleSelectComponent`, minus the always-open dropdown. */
 @Component({
     selector: 'app-search-select',
-    imports: [CommonModule, TranslateModule],
+    imports: [TranslateModule],
     templateUrl: './search-select.component.html',
     styleUrl: './search-select.component.css',
     providers: [

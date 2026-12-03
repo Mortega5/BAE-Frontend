@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,7 +10,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
     selector: 'app-paginated-table',
-    imports: [CommonModule, FormsModule, TranslateModule, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
+    imports: [FormsModule, TranslateModule, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
     templateUrl: './paginated-table.component.html'
 })
 export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {

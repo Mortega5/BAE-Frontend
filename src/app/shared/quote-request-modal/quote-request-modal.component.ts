@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs/operators';
 import { components } from "../../models/product-catalog";
@@ -18,7 +18,7 @@ export interface QuoteRequestData {
 
 @Component({
     selector: 'app-quote-request-modal',
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent],
+    imports: [FormsModule, ReactiveFormsModule, ModalComponent],
     template: `
     <app-modal [visible]="isOpen" width="max-w-2xl" (closed)="onClose()">
         <!-- Modal Header -->

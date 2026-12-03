@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -12,7 +12,7 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
 
 @Component({
     selector: 'app-phone-number-input',
-    imports: [CommonModule, TranslateModule],
+    imports: [TranslateModule],
     templateUrl: './phone-number-input.component.html',
     providers: [
         {

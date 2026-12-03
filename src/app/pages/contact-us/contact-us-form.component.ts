@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, inject, OnDestroy } from "@angular/core";
 import {
   FormBuilder,
@@ -35,11 +35,10 @@ export type IContactUsForm = {
 @Component({
     selector: "app-contact-us",
     imports: [
-        CommonModule,
-        ReactiveFormsModule,
-        TranslateModule,
-        FontAwesomeModule
-    ],
+    ReactiveFormsModule,
+    TranslateModule,
+    FontAwesomeModule
+],
     templateUrl: "./contact-us-form.component.html",
     styleUrl: "./contact-us-form.component.css"
 })

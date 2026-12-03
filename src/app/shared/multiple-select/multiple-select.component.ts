@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, HostListener, Input, Output, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,7 +10,7 @@ export interface MultipleSelectOption {
 
 @Component({
     selector: 'multiple-select',
-    imports: [CommonModule, TranslateModule],
+    imports: [TranslateModule],
     templateUrl: './multiple-select.component.html',
     styleUrl: './multiple-select.component.css',
     providers: [

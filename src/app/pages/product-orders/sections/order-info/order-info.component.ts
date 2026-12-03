@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -21,9 +21,7 @@ import { SharedModule } from "../../../../shared/shared.module";
 
 @Component({
     selector: 'app-order-info',
-    imports: [TranslateModule, FontAwesomeModule, CommonModule, SharedModule,
-        FilteredPaginatedTableComponent, OrderDetailsComponent
-    ],
+    imports: [TranslateModule, FontAwesomeModule, SharedModule, FilteredPaginatedTableComponent, OrderDetailsComponent],
     templateUrl: './order-info.component.html',
     styleUrl: './order-info.component.css'
 })

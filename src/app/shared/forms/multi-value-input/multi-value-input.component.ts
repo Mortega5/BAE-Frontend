@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, forwardRef, Input } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -6,7 +6,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
     selector: 'app-multi-value-input',
-    imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
+    imports: [FormsModule, TranslateModule, ButtonComponent],
     templateUrl: './multi-value-input.component.html',
     providers: [
         {

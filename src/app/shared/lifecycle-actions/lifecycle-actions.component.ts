@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -26,7 +26,7 @@ export interface LifecycleExtraAction {
  * and `_publish_confirm_title`/`_message` and `_delete_confirm_title`/`_message`. */
 @Component({
     selector: 'app-lifecycle-actions',
-    imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     template: `
     @if (canPublish || canDelete || editPath || extraActions.length > 0) {
       <div class="flex items-center gap-1">
