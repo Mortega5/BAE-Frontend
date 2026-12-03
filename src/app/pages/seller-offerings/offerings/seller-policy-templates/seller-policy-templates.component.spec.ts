@@ -59,6 +59,13 @@ describe('SellerPolicyTemplatesComponent', () => {
     expect(service.listPage.calls.argsFor(2)).toEqual([params]);
   });
 
+  it('starts with the last one changed first, which is a column that the user can sort by', () => {
+    const updated = component.columns.find((column) => column.sortKey === component.defaultSort.key);
+
+    expect(component.defaultSort).toEqual({ key: 'updatedAt', direction: 'desc' });
+    expect(updated).toBeDefined();
+  });
+
   it('offers a search by name and the switch of the platform\'s, side by side and off by default', () => {
     const [search, platform] = component.filters;
 

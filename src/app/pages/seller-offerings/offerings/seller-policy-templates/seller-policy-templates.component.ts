@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
-import { TableColumn } from 'src/app/models/table-column.model';
+import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
@@ -36,6 +36,8 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
 
   readonly service = inject(PolicyTemplateService);
   readonly textKey = 'POLICY_TEMPLATES';
+  /** The last one changed first, so that what was just made (a copy, say) is at the top and not between others that share the start of its name. */
+  override defaultSort: TableSort = { key: 'updatedAt', direction: 'desc' };
   /** The page of the administration that manages the platform's templates (and not the seller's own). */
   readonly platform = inject(ActivatedRoute).snapshot.data['platform'] === true;
   @ViewChild('originCell', { static: true }) private originCell?: TemplateRef<{ $implicit: PolicyTemplate }>;
