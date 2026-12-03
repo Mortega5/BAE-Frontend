@@ -7,7 +7,7 @@ import { PolicyTemplateService } from 'src/app/services/policy-template.service'
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerPolicyTemplatesComponent } from './seller-policy-templates.component';
 
-const base = { version: 1, createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', policy: {} };
+const base = { version: 1, createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', odrl: {}, placeholders: [] };
 const readOnly: PolicyTemplate = { ...base, id: '1', name: 'Read only', appliesTo: [] };
 const apiOnly: PolicyTemplate = { ...base, id: '2', name: 'API', appliesTo: ['api', 'dsp-access'] };
 

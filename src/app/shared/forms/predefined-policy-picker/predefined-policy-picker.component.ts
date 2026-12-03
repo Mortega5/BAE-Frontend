@@ -110,7 +110,7 @@ export class PredefinedPolicyPickerComponent implements OnInit {
 
   private copy(template: PolicyTemplate): void {
     this.applied = template.id;
-    this.picked.emit(JSON.stringify(renewPolicyIds(template.policy), null, 2));
+    this.picked.emit(JSON.stringify(renewPolicyIds(template.odrl), null, 2));
   }
 
   /** Shows where the policy applies, along with its description when it has one. */

@@ -9,7 +9,7 @@ import { PolicyTemplateFormComponent } from './policy-template-form.component';
 
 const POLICY = { '@type': 'odrl:Policy', 'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } } };
 const stored: PolicyTemplate = {
-  id: 'a1', name: 'Read only', description: 'Anyone can read', version: 2, policy: POLICY, appliesTo: ['api'],
+  id: 'a1', name: 'Read only', description: 'Anyone can read', version: 2, odrl: POLICY, placeholders: [], appliesTo: ['api'],
   createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T11:00:00.000Z',
 };
 
@@ -51,7 +51,7 @@ describe('PolicyTemplateFormComponent', () => {
 
     await component.save();
 
-    expect(service.create).toHaveBeenCalledWith({ name: 'Read only', policy: POLICY, appliesTo: [] });
+    expect(service.create).toHaveBeenCalledWith({ name: 'Read only', odrl: POLICY, placeholders: [], appliesTo: [] });
     expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.policyTemplates.list()]);
     expect(notifications.showSuccess).toHaveBeenCalledWith('POLICY_TEMPLATES._save_success');
   });
@@ -63,7 +63,7 @@ describe('PolicyTemplateFormComponent', () => {
 
     await component.save();
 
-    expect(service.create).toHaveBeenCalledWith({ name: 'API', policy: POLICY, appliesTo: ['api', 'dataset'] });
+    expect(service.create).toHaveBeenCalledWith({ name: 'API', odrl: POLICY, placeholders: [], appliesTo: ['api', 'dataset'] });
   });
 
   it('does not save what is not valid: no name, no policy, or a policy that is not a JSON object', async () => {
@@ -113,7 +113,7 @@ describe('PolicyTemplateFormComponent', () => {
     await component.save();
 
     expect(service.replace).toHaveBeenCalledWith('a1', {
-      name: 'Read only 2', description: 'Anyone can read', policy: POLICY, appliesTo: ['api'],
+      name: 'Read only 2', description: 'Anyone can read', odrl: POLICY, placeholders: [], appliesTo: ['api'],
     });
   });
 

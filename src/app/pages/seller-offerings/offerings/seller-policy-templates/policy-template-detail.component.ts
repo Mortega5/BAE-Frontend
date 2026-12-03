@@ -70,7 +70,7 @@ export class PolicyTemplateDetailComponent {
   @Input() policy?: PolicyTemplate;
 
   get json(): string {
-    return JSON.stringify(this.policy?.policy ?? {}, null, 2);
+    return JSON.stringify(this.policy?.odrl ?? {}, null, 2);
   }
 
   get editPath(): string {

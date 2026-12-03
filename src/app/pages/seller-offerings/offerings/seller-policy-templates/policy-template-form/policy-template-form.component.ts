@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { POLICY_USES, PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
+import { POLICY_USES, PolicyPlaceholder, PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
@@ -49,16 +49,26 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
     },
   ];
   readonly form: FormGroup = buildFormGroup(this.fields);
+  /** What the template had, kept as it is until the form edits it. */
+  private placeholders: PolicyPlaceholder[] = [];
+  private naturalLanguage?: string;
 
   protected listPath(): string {
     return SellerOfferingsPaths.policyTemplates.list();
   }
 
   protected contentToForm(template: PolicyTemplate): Record<string, unknown> {
-    return { policy: JSON.stringify(template.policy, null, 2), appliesTo: template.appliesTo };
+    this.placeholders = template.placeholders ?? [];
+    this.naturalLanguage = template.naturalLanguage;
+    return { policy: JSON.stringify(template.odrl, null, 2), appliesTo: template.appliesTo };
   }
 
   protected contentFromForm(value: Record<string, any>): Omit<PolicyTemplateForm, 'name' | 'description'> {
-    return { policy: JSON.parse(value['policy']), appliesTo: value['appliesTo'] ?? [] };
+    return {
+      odrl: JSON.parse(value['policy']),
+      placeholders: this.placeholders,
+      ...(this.naturalLanguage ? { naturalLanguage: this.naturalLanguage } : {}),
+      appliesTo: value['appliesTo'] ?? []
+    };
   }
 }

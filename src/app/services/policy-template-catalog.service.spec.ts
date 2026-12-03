@@ -5,7 +5,7 @@ import { PolicyTemplateCatalog } from './policy-template-catalog.service';
 import { PolicyTemplateService } from './policy-template.service';
 
 const template = (id: string): PolicyTemplate => ({
-  id, name: id, version: 1, policy: {}, appliesTo: [], createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
+  id, name: id, version: 1, odrl: {}, placeholders: [], appliesTo: [], createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
 });
 
 describe('PolicyTemplateCatalog', () => {

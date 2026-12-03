@@ -5,7 +5,7 @@ import { PolicyTemplateCatalog } from 'src/app/services/policy-template-catalog.
 import { PredefinedPolicyPickerComponent } from './predefined-policy-picker.component';
 
 const make = (id: string, uses: PolicyTemplate['appliesTo'], policy: Record<string, unknown> = { '@type': id }): PolicyTemplate => ({
-  id, name: `Name ${id}`, description: `About ${id}`, version: 1, policy, appliesTo: uses,
+  id, name: `Name ${id}`, description: `About ${id}`, version: 1, odrl: policy, placeholders: [], appliesTo: uses,
   createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
 });
 const everything = make('all', [], { '@type': 'odrl:Policy', 'odrl:uid': 'urn:uuid:old' });
@@ -90,7 +90,7 @@ describe('PredefinedPolicyPickerComponent', () => {
     expect(copy['@type']).toBe('odrl:Policy');
     expect(copy['odrl:uid']).toMatch(/^urn:uuid:/);
     expect(copy['odrl:uid']).not.toBe('urn:uuid:old');
-    expect(everything.policy['odrl:uid']).toBe('urn:uuid:old');
+    expect(everything.odrl['odrl:uid']).toBe('urn:uuid:old');
     expect(picked.length).toBe(1);
   });
 

@@ -7,7 +7,7 @@ describe('PolicyTemplateService', () => {
   let service: PolicyTemplateService;
   let http: HttpTestingController;
   const url = `${environment.BASE_URL}/policyTemplates`;
-  const body = { name: 'Read only', policy: { '@type': 'odrl:Policy' }, appliesTo: ['api' as const] };
+  const body = { name: 'Read only', odrl: { '@type': 'odrl:Policy' }, placeholders: [], appliesTo: ['api' as const] };
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
