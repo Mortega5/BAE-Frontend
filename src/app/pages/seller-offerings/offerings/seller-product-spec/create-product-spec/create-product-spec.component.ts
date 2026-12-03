@@ -10,7 +10,7 @@ import { lastValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-icons';
 import { FormField, SelectOption, TableFormField } from 'src/app/models/formFields/form-field.model';
-import { HELM_DEPLOYMENT_CHARACTERISTICS } from 'src/app/models/helm-deployment-characteristics.const';
+import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -922,7 +922,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   getFilteredCharacteristicsForCurrentStep(): ProductSpecificationCharacteristic[] {
-    return editableCharacteristics(this.prodChars, this.currentCharacteristicRole);
+    return editableCharacteristics(this.prodChars, this.currentCharacteristicRole, c => this.blueprintMode || !isHelmDeploymentCharacteristic(c));
   }
 
   /** Which list the current step edits: the metadata of the product, or the options its buyer configures. */
@@ -1001,7 +1001,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   async onResourceSpecCreated(created: any): Promise<void> {
     this.showCreateResourceSpecModal = false;
-    await this.onResourceSpecsChange([...this.selectedResourceSpecs, created]);
+    // The answer of the creation may not carry the support package of a software, which is what tells if it is deployed with helm
+    const spec = created?.['@type'] === 'SoftwareSpecification' && !created?.softwareSupportPackage?.id && created?.id
+      ? await this.resSpecService.getResSpecById(created.id, 'SoftwareSpecification').catch(() => created)
+      : created;
+    await this.onResourceSpecsChange([...this.selectedResourceSpecs, spec]);
     this.resourceSpecsTable?.refresh(true);
   }
 

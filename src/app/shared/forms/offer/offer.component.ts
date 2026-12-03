@@ -30,6 +30,7 @@ import { ProductSpecServiceService } from 'src/app/services/product-spec-service
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { buildSoftwareConfigForm, SoftwarePackageConfigComponent } from '../software-package-config/software-package-config.component';
 import { deploymentCharacteristics, softwareResourceExtras } from '../software-package-config/software-resource-payload';
+import { HELM_DEPLOYMENT_CHARACTERISTICS } from 'src/app/models/helm-deployment-characteristics.const';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
 import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind, softwareResourceRefOf } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
@@ -211,7 +212,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return characteristicsChanged(this.characteristics, this.loadedCharacteristics);
   }
   get hasCharacteristicsStep(): boolean {
-    return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource) || this.softwareOffer;
+    return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource) || this.softwareOffer || this.softwareProduct;
   }
   onCharacteristicsChange(characteristics: any[]): void {
     this.characteristics = characteristics;
@@ -365,7 +366,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** What the seller changed in the package deployment or in the configuration of the stored software. */
   get softwareChanged(): boolean {
-    return this.softwareProduct && !!this.storedSoftware && (this.softwareFormsChanged || this.serviceSpecsChanged);
+    return this.softwareProduct && !!this.storedSoftware && (this.softwareFormsChanged || this.serviceSpecsChanged || this.characteristicsEdited);
   }
 
   private get softwareFormsChanged(): boolean {
@@ -390,6 +391,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       this.storedSoftware = { id: ref.id };
       this.selectedServiceSpecs = [...(prodSpec.serviceSpecification ?? [])];
       this.storedServiceSpecIds = this.selectedServiceSpecs.map(spec => spec.id);
+      this.characteristics = this.loadedCharacteristics = this.editableCharacteristics(prodSpec);
       this.softwareProduct = true;
     } catch (error: any) {
       this.notificationService.showError('CREATE_RES_SPEC._load_error', { details: this.extractErrorDetail(error) });
@@ -409,6 +411,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       if (this.serviceSpecsChanged) {
         await lastValueFrom(this.prodSpecService.updateProdSpec({ serviceSpecification: this.serviceSpecRefs }, this.selectedProdSpec.id));
         this.storedServiceSpecIds = this.selectedServiceSpecs.map(spec => spec.id);
+      }
+      if (this.characteristicsEdited) {
+        const characteristics = this.productCharacteristics(this.selectedProdSpec);
+        await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id));
+        this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: characteristics };
+        this.loadedCharacteristics = this.characteristics;
       }
       return true;
     } catch (error: any) {
@@ -1854,6 +1862,13 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** A software is sold in three requests: the resource specification that carries its package deployment, the product specification
    * that points at it, and then the offer. Each is kept once made, so saving again after a later one fails does not duplicate the
    * earlier ones. Resolves false, after telling the seller, when one of the first two fails. */
+  /** What the buyer sets at purchase of a software deployed with helm: added when the product is made, since the seller does not edit it. */
+  private helmCharacteristics(): any[] {
+    if (this.softwareDeployment?.value?.type !== 'helm') return [];
+    const present = new Set(this.characteristics.map(c => c.name));
+    return HELM_DEPLOYMENT_CHARACTERISTICS.filter(c => !present.has(c.name)).map(c => ({ ...c, id: 'urn:ngsi-ld:characteristic:' + uuidv4() }));
+  }
+
   private async createSoftwareProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
     const general = this.productOfferForm.value.generalInfo;
     const name = (general.name ?? '').trim();
@@ -1880,7 +1895,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           lifecycleStatus,
           isBundle: false,
           bundledProductSpecification: [],
-          productSpecCharacteristic: [...this.characteristics],
+          productSpecCharacteristic: [...this.characteristics, ...this.helmCharacteristics()],
           productSpecificationRelationship: [],
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],

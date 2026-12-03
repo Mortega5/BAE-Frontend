@@ -1,3 +1,4 @@
+import { isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { API_PRODUCT_MARKER } from 'src/app/models/api-access.model';
 import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OFFER_KIND_SOFTWARE, OfferKind, offerKindLabelKey } from 'src/app/models/offer-kind.model';
 import { DATASET_PRODUCT_MARKER } from '../seller-datasets/dataset-policy';
@@ -58,4 +59,4 @@ export const isSoldKindCharacteristic = (characteristic: any): boolean => SOLD_K
 /** The characteristics of a product specification that a seller edits as its metadata and configuration options: not the ones the portal writes
  * (see above), nor the compliance certificates and the data space configuration, which have their own steps. */
 export const isSellerCharacteristic = (characteristic: any): boolean =>
-  !isSoldKindCharacteristic(characteristic) && !characteristic?.name?.startsWith('Compliance:') && characteristic?.valueType !== 'credentialsConfiguration';
+  !isSoldKindCharacteristic(characteristic) && !characteristic?.name?.startsWith('Compliance:') && characteristic?.valueType !== 'credentialsConfiguration' && !isHelmDeploymentCharacteristic(characteristic);
