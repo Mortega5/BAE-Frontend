@@ -39,6 +39,7 @@ import {
   faServer,
   faShareNodes,
   faShield,
+  faShieldHalved,
   faShuffle,
   faSliders,
   faStar,
@@ -93,6 +94,7 @@ export const POPULAR_ICON_CATEGORIES: IconCategory[] = [
     labelKey: 'CREATE_PROD_SPEC._icon_cat_security',
     icons: [
       { name: 'shield', icon: faShield },
+      { name: 'shield-halved', icon: faShieldHalved },
       { name: 'building-shield', icon: faBuildingShield },
       { name: 'user-shield', icon: faUserShield },
       { name: 'certificate', icon: faCertificate },

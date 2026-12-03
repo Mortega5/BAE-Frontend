@@ -169,7 +169,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
               ? [{ label: 'WORKSPACE._credential_configs', routerLink: SellerOfferingsPaths.credentialConfigs.list(), icon: 'id-card' as IconName, dataCy: 'credentialConfigSection' }]
               : []),
             ...(environment.POLICY_TEMPLATES_ENABLED
-              ? [{ label: 'WORKSPACE._policy_templates', routerLink: SellerOfferingsPaths.policyTemplates.list(), icon: 'shield' as IconName, dataCy: 'policyTemplateSection' }]
+              ? [{ label: 'WORKSPACE._policy_templates', routerLink: SellerOfferingsPaths.policyTemplates.list(), icon: 'shield-halved' as IconName, dataCy: 'policyTemplateSection' }]
               : []),
           ],
         },
