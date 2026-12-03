@@ -218,4 +218,32 @@ describe('PolicyTemplateFormComponent', () => {
       expect(component.canSwitch).toBeTrue();
     });
   });
+
+  describe('a global policy in the page of the seller', () => {
+    const global: PolicyTemplate = { ...stored, scope: 'platform', editable: true };
+
+    it('is shown and not edited, even when the proxy says that the user can (an administrator), and says where it is managed', async () => {
+      service.get.and.resolveTo(global);
+      const component = create('update');
+
+      await component.ngOnInit();
+
+      expect(component.isEditable).toBeFalse();
+      expect(component.readOnlyNotice).toBeTrue();
+      expect(component.canSave).toBeFalse();
+      expect(component.form.disabled).toBeTrue();
+      await component.save();
+      expect(service.replace).not.toHaveBeenCalled();
+    });
+
+    it('is edited in the administration', async () => {
+      service.get.and.resolveTo(global);
+      const component = create('update', true);
+
+      await component.ngOnInit();
+
+      expect(component.isEditable).toBeTrue();
+      expect(component.readOnlyNotice).toBeFalse();
+    });
+  });
 });

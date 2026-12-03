@@ -93,6 +93,16 @@ describe('SellerPolicyTemplatesComponent', () => {
   });
 
   describe('as the page of the seller', () => {
+    it('shows a global policy as one that cannot be changed, even when the proxy says it can (they are managed in the administration)', async () => {
+      const global = { ...apiOnly, id: '9', scope: 'platform' as const, editable: true };
+      service.listPage.and.resolveTo({ items: [apiOnly, global], total: 2 });
+
+      const page = await component.fetchTemplates({ limit: 10, offset: 0 });
+
+      expect(page.items.map((item) => item.editable)).toEqual([true, false]);
+      expect(page.total).toBe(2);
+    });
+
     it('lists the own and the platform\'s, can duplicate, and cannot switch', () => {
       const page = component as any;
 
@@ -131,6 +141,15 @@ describe('SellerPolicyTemplatesComponent', () => {
 
       expect(service.listPage.calls.argsFor(0)).toEqual([params, { scope: 'platform' }]);
       expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read', scope: 'platform' }]);
+    });
+
+    it('keeps a global policy as the proxy says, since there is where it is changed', async () => {
+      const global = { ...apiOnly, id: '9', scope: 'platform' as const, editable: true };
+      service.listPage.and.resolveTo({ items: [global], total: 1 });
+
+      const page = await component.fetchTemplates({ limit: 10, offset: 0 });
+
+      expect(page.items[0].editable).toBeTrue();
     });
 
     it('makes and edits in the administration, can switch on and off, and duplicates as the platform\'s', async () => {

@@ -3539,7 +3539,7 @@
     "_switch_error": "The policy could not be switched",
     "_platform_title": "Global policies",
     "_platform_subtitle": "Predefined policies that every user can use. Only administrators make, change and switch them on or off.",
-    "_platform_notice": "This policy is global, so you cannot change it. Duplicate it from the list to get one of your own to adapt.",
+    "_platform_notice": "Global policies are managed from the administration. Duplicate this one to get a policy of your own to adapt.",
     "_read_only_notice": "This policy comes from the configuration and cannot be changed or removed. Duplicate it to get one you can change.",
     "_policy": "Policy",
     "_policy_hint": "An ODRL policy as JSON. What each use needs of it is checked where it is used.",

@@ -98,6 +98,12 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
     }
   }
 
+  /** A global policy is changed only in the administration: in the seller's page it is shown, not edited, even for an administrator. */
+  override get isEditable(): boolean {
+    const template = this.template as PolicyTemplate | undefined;
+    return template?.editable !== false && (this.platform || template?.scope !== 'platform');
+  }
+
   /** A template of the platform that the user cannot change is shown with its content but not saved: it says so, and how to get one to change. */
   get readOnlyNotice(): boolean {
     return this.isUpdate && !!this.template && !this.isEditable;

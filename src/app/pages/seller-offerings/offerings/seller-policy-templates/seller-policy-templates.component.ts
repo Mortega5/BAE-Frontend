@@ -89,6 +89,14 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
     return this.platform || includePlatform ? rest : { ...rest, scope: 'own' };
   }
 
+  /**
+   * The global policies are managed from the administration only: in the seller's page they are seen and duplicated, never edited or removed,
+   * even by an administrator, so that is how they are shown (the proxy would let an administrator change them from anywhere).
+   */
+  protected override presentItem(template: PolicyTemplate): PolicyTemplate {
+    return !this.platform && template.scope === 'platform' ? { ...template, editable: false } : template;
+  }
+
   /** In the administration only the platform's, the switched-off ones included (an administrator is given them). */
   protected override fixedFilters(): Record<string, unknown> {
     return this.platform ? { scope: 'platform' } : {};

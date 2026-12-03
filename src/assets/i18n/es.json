@@ -3540,7 +3540,7 @@
     "_switch_error": "No se ha podido cambiar el estado de la política",
     "_platform_title": "Políticas globales",
     "_platform_subtitle": "Políticas predefinidas que puede usar cualquier usuario. Solo los administradores las crean, cambian, y las activan o desactivan.",
-    "_platform_notice": "Esta política es global, así que no puedes cambiarla. Duplícala desde la lista para tener una tuya que adaptar.",
+    "_platform_notice": "Las políticas globales se gestionan desde la administración. Duplícala para tener una tuya que adaptar.",
     "_read_only_notice": "Esta política viene de la configuración y no se puede cambiar ni borrar. Duplícala para tener una que sí puedas cambiar.",
     "_policy": "Política",
     "_policy_hint": "Una política ODRL en JSON. Lo que cada uso exige de ella se comprueba donde se usa.",

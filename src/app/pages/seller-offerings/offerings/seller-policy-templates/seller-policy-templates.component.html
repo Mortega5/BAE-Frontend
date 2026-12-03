@@ -33,7 +33,7 @@
     @if (template.enabled === false) {
       <bae-badge variant="plain" size="sm" status="warning" [label]="'POLICY_TEMPLATES._disabled' | translate" data-cy="disabledLabel"></bae-badge>
     }
-    @if (template.readOnly) {
+    @if (platform && template.readOnly) {
       <bae-badge variant="plain" size="sm" status="neutral" [label]="'POLICY_TEMPLATES._read_only' | translate" data-cy="readOnlyLabel"></bae-badge>
     }
   </div>

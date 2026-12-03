@@ -80,6 +80,10 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   protected queryOf(filters: Record<string, unknown>): Record<string, unknown> {
     return filters;
   }
+  /** A template as this list shows it: a kind can change what the page lets be done to it (e.g. what is managed somewhere else); as it is by default. */
+  protected presentItem(item: T): T {
+    return item;
+  }
   /** What every page of this list is asked with besides what the filter bar says (e.g. only the templates of the platform); nothing by default. */
   protected fixedFilters(): Record<string, unknown> {
     return {};
@@ -88,7 +92,8 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   fetchTemplates = async (params: PageRequest, filters: Record<string, unknown> = {}): Promise<PageResult<T>> => {
     try {
       const asked = { ...this.queryOf(filters), ...this.fixedFilters() };
-      return await (Object.keys(asked).length > 0 ? this.service.listPage(params, asked) : this.service.listPage(params));
+      const page = await (Object.keys(asked).length > 0 ? this.service.listPage(params, asked) : this.service.listPage(params));
+      return { ...page, items: page.items.map((item) => this.presentItem(item)) };
     } catch (error: any) {
       this.notifications.showError(`${this.textKey}._load_error`, { details: this.errorDetail(error) });
       return { items: [], total: 0 };
