@@ -23,6 +23,17 @@ class HostComponent {
   thirdCount: number | null | undefined = 7;
 }
 
+@Component({
+    imports: [TabsComponent, TabDirective],
+    template: `
+    <app-tabs continuityKey="spec-group" activeTab="b">
+      <ng-template appTab="A" tabId="a"></ng-template>
+      <ng-template appTab="B" tabId="b"></ng-template>
+    </app-tabs>
+  `
+})
+class GroupHostComponent {}
+
 describe('TabsComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
@@ -101,5 +112,17 @@ describe('TabsComponent', () => {
     host.thirdCount = undefined;
     fixture.detectChanges();
     expect(tabButtons()[2].textContent?.trim()).toBe('Third');
+  });
+
+  it('continues the indicator of the strip of its group that was destroyed a moment ago, so it slides instead of appearing in place', () => {
+    const first = TestBed.createComponent(GroupHostComponent);
+    first.detectChanges();
+    // a strip with nothing before it draws its indicator in place and turns the transition on a frame later
+    expect(first.nativeElement.querySelector('.tabs-indicator').classList).not.toContain('is-placed');
+    first.destroy();
+
+    const second = TestBed.createComponent(GroupHostComponent);
+    second.detectChanges();
+    expect(second.nativeElement.querySelector('.tabs-indicator').classList).toContain('is-placed');
   });
 });

@@ -11,7 +11,7 @@ import { ProductInventoryPaths } from '../product-inventory.paths';
     selector: 'app-inventory-tabs',
     imports: [TabsComponent, TabDirective, TranslateModule],
     template: `
-    <app-tabs [activeTab]="active" (activeTabChange)="onTabChange($event)" [fullWidth]="true">
+    <app-tabs [activeTab]="active" (activeTabChange)="onTabChange($event)" [fullWidth]="true" continuityKey="inventory">
       <ng-template appTab="PRODUCT_INVENTORY._products" [tabId]="segments.products" dataCy="inventoryProducts"></ng-template>
       <ng-template appTab="PRODUCT_INVENTORY._services" [tabId]="segments.services"></ng-template>
       <ng-template appTab="PRODUCT_INVENTORY._resources" [tabId]="segments.resources"></ng-template>
