@@ -4,7 +4,7 @@ import { CredentialConfigTemplate } from 'src/app/models/credential-config.model
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
-import { TemplateActionsComponent } from './template-actions.component';
+import { copyNameOf, TemplateActionsComponent } from './template-actions.component';
 
 const operator: CredentialConfigTemplate = {
   id: '1', name: 'Bravo', credentialsType: 'OperatorCredential', version: 1, config: { credentialsType: 'OperatorCredential' },
@@ -68,5 +68,88 @@ describe('TemplateActionsComponent', () => {
     await component.remove();
 
     expect(service.remove).not.toHaveBeenCalled();
+  });
+
+  describe('what a kind can add', () => {
+    let duplicator: jasmine.SpyObj<{ duplicate: (template: any, nameOf: (attempt: number) => string) => Promise<any> }>;
+    let switcher: jasmine.SpyObj<{ setEnabled: (id: string, enabled: boolean) => Promise<unknown> }>;
+
+    beforeEach(() => {
+      duplicator = jasmine.createSpyObj('duplicator', ['duplicate']);
+      switcher = jasmine.createSpyObj('switcher', ['setEnabled']);
+      duplicator.duplicate.and.callFake(async (_template, nameOf) => ({ ...operator, id: '2', name: nameOf(2) }));
+      switcher.setEnabled.and.resolveTo({});
+    });
+
+    it('has no extra action unless the kind gives what makes it', () => {
+      component.ngOnChanges();
+
+      expect(component.extraActions).toEqual([]);
+    });
+
+    it('offers to duplicate, and makes the copy under the name of its attempt, says so and reloads', async () => {
+      component.duplicator = duplicator;
+      component.ngOnChanges();
+      let changed = 0;
+      component.changed.subscribe(() => changed++);
+
+      component.onExtra('duplicate');
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(component.extraActions.map((action) => action.id)).toEqual(['duplicate']);
+      expect(duplicator.duplicate).toHaveBeenCalledWith(operator, jasmine.any(Function));
+      const nameOf = duplicator.duplicate.calls.mostRecent().args[1];
+      expect(nameOf(1)).toBe('Bravo CREDENTIAL_CONFIGS._copy_suffix');
+      expect(notifications.showSuccess).toHaveBeenCalled();
+      expect(changed).toBe(1);
+    });
+
+    it('tells it when the copy could not be made', async () => {
+      duplicator.duplicate.and.rejectWith({ error: { error: 'Every name that was tried is taken' } });
+      component.duplicator = duplicator;
+      component.ngOnChanges();
+
+      await component.duplicate();
+
+      expect(notifications.showError).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._duplicate_error', { details: 'Every name that was tried is taken' });
+    });
+
+    it('offers to disable what is enabled and to enable what is not, and switches it', async () => {
+      component.switcher = switcher;
+      component.ngOnChanges();
+      expect(component.extraActions.map((action) => action.id)).toEqual(['disable']);
+
+      component.template = { ...operator, enabled: false };
+      component.ngOnChanges();
+      expect(component.extraActions.map((action) => action.id)).toEqual(['enable']);
+
+      await component.switchTo(true);
+
+      expect(switcher.setEnabled).toHaveBeenCalledWith('1', true);
+      expect(notifications.showSuccess).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._enabled_success');
+    });
+
+    it('tells it when it could not be switched', async () => {
+      switcher.setEnabled.and.rejectWith({ status: 403 });
+      component.switcher = switcher;
+      component.ngOnChanges();
+
+      await component.switchTo(false);
+
+      expect(notifications.showError).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._switch_error', { details: undefined });
+    });
+  });
+});
+
+describe('copyNameOf', () => {
+  it('puts the suffix after the name', () => {
+    expect(copyNameOf('Read only', '(copy)')).toBe('Read only (copy)');
+  });
+
+  it('cuts a name that would be too long, so that the suffix always fits', () => {
+    const copy = copyNameOf('x'.repeat(100), '(copy 12)');
+
+    expect(copy.length).toBeLessThanOrEqual(100);
+    expect(copy.endsWith(' (copy 12)')).toBeTrue();
   });
 });

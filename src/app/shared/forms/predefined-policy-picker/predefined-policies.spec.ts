@@ -2,7 +2,7 @@ import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
 
 const make = (id: string, uses: PolicyTemplate['appliesTo']): PolicyTemplate => ({
-  id, name: id, version: 1, odrl: {}, placeholders: [], appliesTo: uses, createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
+  id, name: id, version: 1, odrl: {}, placeholders: [], scope: 'own', editable: true, readOnly: false, enabled: true, appliesTo: uses, createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
 });
 const everything = make('all', []);
 const api = make('api', ['api']);

@@ -16,6 +16,7 @@ const segments = {
   searchFilters: 'search-filters',
   search: 'search',
   defaultCatalog: 'default-catalog',
+  policyTemplates: 'policy-templates',
   new: 'new',
   id: ':id',
   features: 'features'
@@ -36,6 +37,7 @@ export const AdminPaths = {
   root: () => root,
   segments,
   categories: group(segments.categories),
+  policyTemplates: group(segments.policyTemplates),
   verification: () => `${root}/${segments.verification}`,
   email: () => `${root}/${segments.email}`,
   searchFilters: () => `${root}/${segments.searchFilters}`,

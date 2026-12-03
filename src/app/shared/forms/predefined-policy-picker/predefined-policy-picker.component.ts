@@ -175,11 +175,12 @@ export class PredefinedPolicyPickerComponent implements OnInit {
     this.picked.emit(JSON.stringify(renewPolicyIds(template.odrl), null, 2));
   }
 
-  /** Shows where the policy applies, along with its description when it has one. */
+  /** Shows where the policy applies, along with its description when it has one, and that it is the platform's when it is. */
   private subtitleOf(template: PolicyTemplate): string | undefined {
     const uses = template.appliesTo.length
       ? template.appliesTo.map((use) => this.translate.instant(`POLICY_TEMPLATES._use_${use}`)).join(', ')
       : this.translate.instant('POLICY_TEMPLATES._applies_to_all');
-    return [uses, template.description].filter((part) => !!part).join(' · ') || undefined;
+    const origin = template.scope === 'platform' ? this.translate.instant('POLICY_TEMPLATES._platform') : '';
+    return [origin, uses, template.description].filter((part) => !!part).join(' · ') || undefined;
   }
 }

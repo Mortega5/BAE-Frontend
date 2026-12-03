@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
+import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
@@ -14,7 +15,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 @Component({
   selector: 'app-policy-template-detail',
   standalone: true,
-  imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
+  imports: [CommonModule, TranslateModule, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
   template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">
@@ -70,6 +71,21 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
               @for (use of policy.appliesTo; track use; let last = $last) {{{ 'POLICY_TEMPLATES._use_' + use | translate }}{{ last ? '' : ', ' }}}
             } @else {
               {{ 'POLICY_TEMPLATES._applies_to_all' | translate }}
+            }
+          </dd>
+
+          <dt class="text-content-muted">{{ 'POLICY_TEMPLATES._origin' | translate }}</dt>
+          <dd class="flex flex-wrap items-center gap-1.5 text-content" data-cy="policyTemplateDetailOrigin">
+            @if (policy.scope === 'platform') {
+              <bae-badge variant="plain" status="info" [label]="'POLICY_TEMPLATES._platform' | translate"></bae-badge>
+            } @else {
+              {{ 'POLICY_TEMPLATES._scope_own' | translate }}
+            }
+            @if (policy.enabled === false) {
+              <bae-badge variant="plain" status="warning" [label]="'POLICY_TEMPLATES._disabled' | translate"></bae-badge>
+            }
+            @if (policy.readOnly) {
+              <bae-badge variant="plain" status="neutral" [label]="'POLICY_TEMPLATES._read_only' | translate"></bae-badge>
             }
           </dd>
 

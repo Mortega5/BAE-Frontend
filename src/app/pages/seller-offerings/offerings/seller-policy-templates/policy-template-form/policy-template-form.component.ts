@@ -1,8 +1,10 @@
 import { Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { POLICY_USES, PolicyPlaceholder, PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
+import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
@@ -34,6 +36,8 @@ const policyObjectValidator = (control: AbstractControl): ValidationErrors | nul
 export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {
   protected readonly service = inject(PolicyTemplateService);
   readonly textKey = 'POLICY_TEMPLATES';
+  /** The page of the administration that manages the platform's templates: what is made here is the platform's, and the way back is its list. */
+  readonly platform = inject(ActivatedRoute).snapshot.data['platform'] === true;
   readonly dataCyPrefix = 'policyTemplate';
 
   readonly fields: FormField[] = [
@@ -66,7 +70,17 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
   }
 
   protected listPath(): string {
-    return SellerOfferingsPaths.policyTemplates.list();
+    return this.platform ? AdminPaths.policyTemplates.list() : SellerOfferingsPaths.policyTemplates.list();
+  }
+
+  /** In the administration a template is made as the platform's. */
+  protected override createTemplate(body: PolicyTemplateForm): Promise<PolicyTemplate> {
+    return this.platform ? this.service.createForPlatform(body) : this.service.create(body);
+  }
+
+  /** A template of the platform that the user cannot change is shown with its content but not saved: it says so, and how to get one to change. */
+  get readOnlyNotice(): boolean {
+    return this.isUpdate && !!this.template && !this.isEditable;
   }
 
   protected contentToForm(template: PolicyTemplate): Record<string, unknown> {

@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TemplateBase } from 'src/app/models/template.model';
 import { TemplateRemover } from 'src/app/services/template-http.service';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
-import { TemplateActionsComponent } from './template-actions.component';
+import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from './template-actions.component';
 
 /** The dock of the list of saved templates of any kind: the one open in it, with its name, the actions to edit or delete it and, as its content,
  * the preview that the kind gives (`<app-template-dock><my-preview /></app-template-dock>`). The list owns which one is open (see DockSelectionState). */
@@ -20,7 +20,7 @@ import { TemplateActionsComponent } from './template-actions.component';
 
       <div dockActions>
         <app-template-actions [template]="template" [service]="service" [textKey]="textKey" [editPath]="editPath"
-          (changed)="changed.emit()"></app-template-actions>
+          [duplicator]="duplicator" [switcher]="switcher" (changed)="changed.emit()"></app-template-actions>
       </div>
 
       <ng-content></ng-content>
@@ -33,7 +33,11 @@ export class TemplateDockComponent {
   @Input({ required: true }) service!: TemplateRemover;
   @Input({ required: true }) textKey!: string;
   @Input({ required: true }) editPath!: (id: string) => string;
+  /** Makes the "Duplicate" action appear, for the kinds that offer it. */
+  @Input() duplicator?: TemplateDuplicator;
+  /** Makes the "Enable" / "Disable" action appear, for an administrator on a template of the platform. */
+  @Input() switcher?: TemplateSwitcher;
   @Output() closed = new EventEmitter<void>();
-  /** The template was deleted from the dock: the list has to reload. */
+  /** The template was deleted, copied or switched from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
 }

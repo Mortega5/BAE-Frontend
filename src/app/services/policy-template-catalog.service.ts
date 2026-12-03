@@ -16,9 +16,9 @@ export class PolicyTemplateCatalog {
     service.changes.subscribe(() => (this.cached = undefined));
   }
 
-  /** All of them, by name. Empty when they cannot be read: the field still works by hand. */
+  /** All of them that are switched on, by name (an administrator is not offered a switched-off one either). Empty when they cannot be read: the field still works by hand. */
   list(): Promise<PolicyTemplate[]> {
-    this.cached ??= this.service.listAll().catch((error) => {
+    this.cached ??= this.service.listAll({ enabled: true }).catch((error) => {
       if (error?.status !== 404) this.cached = undefined;
       return [];
     });

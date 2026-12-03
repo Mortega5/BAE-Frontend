@@ -40,6 +40,10 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   protected abstract listPath(): string;
   /** What of the template goes into the form besides the name and the description. */
   protected abstract contentToForm(template: T): Record<string, unknown>;
+  /** Makes the template with what the form says; a kind that makes it another way (e.g. as the platform's) says how. */
+  protected createTemplate(body: F): Promise<T> {
+    return this.service.create(body);
+  }
   /** What of the form goes into the body besides the name and the description. */
   protected abstract contentFromForm(value: Record<string, any>): Omit<F, keyof TemplateFormBase>;
 
@@ -59,7 +63,9 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   get isUpdate(): boolean { return this.mode === 'update'; }
   get notFound(): boolean { return this.isUpdate && !this.loading && !this.template; }
   get canAdvance(): boolean { return this.form.valid; }
-  get canSave(): boolean { return !this.loading && this.form.valid; }
+  get canSave(): boolean { return !this.loading && this.form.valid && this.isEditable; }
+  /** Whether the user can change this template: one the proxy says is not editable (one of the platform, for a user) is shown but not saved. */
+  get isEditable(): boolean { return (this.template as { editable?: boolean } | undefined)?.editable !== false; }
   get leaveNeedsConfirmation(): boolean { return !(this.leaveAllowed || !this.form.dirty); }
 
   get deleteMessage(): string {
@@ -77,6 +83,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
         description: this.template.description ?? '',
         ...this.contentToForm(this.template),
       });
+      if (!this.isEditable) this.form.disable();
     } catch (error) {
       // A template that is not there (or is another owner's) is shown as not found
       console.error(`Error loading ${this.textKey}`, error);
@@ -96,7 +103,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
 
   async save(): Promise<void> {
     this.form.markAllAsTouched();
-    if (this.saving || this.form.invalid) return;
+    if (this.saving || this.form.invalid || !this.isEditable) return;
     this.saving = true;
     try {
       const value = this.form.value;
@@ -109,7 +116,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
       if (this.isUpdate) {
         await this.service.replace(this.template!.id, body);
       } else {
-        await this.service.create(body);
+        await this.createTemplate(body);
       }
       this.notifications.showSuccess(`${this.textKey}._save_success`);
       this.leaveAllowed = true;

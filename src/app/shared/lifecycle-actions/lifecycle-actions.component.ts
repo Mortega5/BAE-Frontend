@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,6 +9,16 @@ import { ButtonComponent } from '../button/button.component';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
 import { placeFixedMenu } from '../dropdown-panel/fixed-menu-placement';
 import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
+
+/** An action of the menu that the caller adds to the ones it has (duplicate, switch off…): it only says which was chosen (`extra`). */
+export interface LifecycleExtraAction {
+  id: string;
+  /** i18n key of its text. */
+  label: string;
+  icon: IconDefinition;
+  dataCy?: string;
+  disabled?: boolean;
+}
 
 /** The publish and delete actions of an item open in a dock, for the actions slot of its header: a Publish button and, behind an overflow
  * menu so that deleting is not one stray click away, Delete, both asking for confirmation first. It only asks and tells (`publish`, `delete`);
@@ -18,7 +29,7 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
   standalone: true,
   imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
   template: `
-    @if (canPublish || canDelete || editPath) {
+    @if (canPublish || canDelete || editPath || extraActions.length > 0) {
       <div class="flex items-center gap-1">
         @if (canPublish && !compact) {
           <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishAction"
@@ -27,7 +38,7 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
           </app-button>
         }
 
-        @if (canDelete || editPath || (compact && canPublish)) {
+        @if (canDelete || editPath || extraActions.length > 0 || (compact && canPublish)) {
           <div class="relative">
             <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="actionsMenu"
               [disabled]="busy" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
@@ -51,7 +62,15 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
                   <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
                 </a>
               }
-              @if ((editPath || (compact && canPublish)) && canDelete) {
+              @for (action of extraActions; track action.id) {
+                <button type="button" role="menuitem" [attr.data-cy]="action.dataCy ?? 'extraAction-' + action.id"
+                  [disabled]="busy || action.disabled" (click)="menuOpen = false; extra.emit(action.id)"
+                  class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content disabled:opacity-50">
+                  <fa-icon [icon]="action.icon" aria-hidden="true"></fa-icon>
+                  <span>{{ action.label | translate }}</span>
+                </button>
+              }
+              @if ((editPath || extraActions.length > 0 || (compact && canPublish)) && canDelete) {
                 <div role="separator" class="my-1 border-t border-line"></div>
               }
               @if (canDelete) {
@@ -96,6 +115,10 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   @Input() deleteMessage?: string;
   /** Holds the delete confirmation back, for the items that have to be checked before they can be deleted. */
   @Input() deleteDisabled = false;
+  /** What else the menu offers, between Edit and Delete. */
+  @Input() extraActions: LifecycleExtraAction[] = [];
+  /** An extra action was chosen: its id. */
+  @Output() extra = new EventEmitter<string>();
   /** Publishing was confirmed. */
   @Output() publish = new EventEmitter<void>();
   /** Deleting was confirmed. */

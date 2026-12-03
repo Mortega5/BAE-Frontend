@@ -22,8 +22,8 @@ export abstract class TemplateHttpService<T extends TemplateBase, F extends Temp
   }
 
   /** All of them, by name, for what has to offer every template (the picker of a form): page after page. */
-  listAll(): Promise<T[]> {
-    return fetchAllPages((params) => this.listPage({ ...params, orderBy: 'name', orderDirection: 'asc' }));
+  listAll(filters: Record<string, unknown> = {}): Promise<T[]> {
+    return fetchAllPages((params) => this.listPage({ ...params, orderBy: 'name', orderDirection: 'asc' }, filters));
   }
 
   get(id: string): Promise<T> {

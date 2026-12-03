@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
+import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { NotificationService } from 'src/app/services/notification.service';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerPolicyTemplatesComponent } from './seller-policy-templates.component';
 
-const base = { version: 1, createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', odrl: {}, placeholders: [] };
+const base = { version: 1, createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', odrl: {}, placeholders: [], scope: 'own' as const, editable: true, readOnly: false, enabled: true };
 const readOnly: PolicyTemplate = { ...base, id: '1', name: 'Read only', appliesTo: [] };
 const apiOnly: PolicyTemplate = { ...base, id: '2', name: 'API', appliesTo: ['api', 'dsp-access'] };
 
@@ -16,9 +17,11 @@ describe('SellerPolicyTemplatesComponent', () => {
   let notifications: jasmine.SpyObj<NotificationService>;
   let router: jasmine.SpyObj<Router>;
   let component: SellerPolicyTemplatesComponent;
+  let routeData: Record<string, unknown>;
 
   beforeEach(() => {
-    service = jasmine.createSpyObj('PolicyTemplateService', ['listPage', 'remove']);
+    routeData = {};
+    service = jasmine.createSpyObj('PolicyTemplateService', ['listPage', 'remove', 'duplicate', 'setEnabled']);
     notifications = jasmine.createSpyObj('NotificationService', ['showSuccess', 'showError']);
     router = jasmine.createSpyObj('Router', ['navigate']);
     service.listPage.and.resolveTo({ items: [readOnly, apiOnly], total: 2 });
@@ -28,6 +31,7 @@ describe('SellerPolicyTemplatesComponent', () => {
         { provide: PolicyTemplateService, useValue: service },
         { provide: NotificationService, useValue: notifications },
         { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: { snapshot: { get data() { return routeData; } } } },
       ],
     });
     component = TestBed.createComponent(SellerPolicyTemplatesComponent).componentInstance;
@@ -69,5 +73,57 @@ describe('SellerPolicyTemplatesComponent', () => {
     component.onChanged();
 
     expect(component.dock.selected).toBeUndefined();
+  });
+
+  describe('as the page of the seller', () => {
+    it('lists the own and the platform\'s, can duplicate, and cannot switch', () => {
+      const page = component as any;
+
+      expect(component.platform).toBeFalse();
+      expect(page.duplicator).toBeDefined();
+      expect(page.switcher).toBeUndefined();
+      expect(component.editPath('7')).toBe(SellerOfferingsPaths.policyTemplates.edit('7'));
+    });
+
+    it('duplicates as an own template', async () => {
+      service.duplicate.and.resolveTo(readOnly);
+      const nameOf = (n: number) => `copy ${n}`;
+
+      await (component as any).duplicator.duplicate(apiOnly, nameOf);
+
+      expect(service.duplicate).toHaveBeenCalledWith(apiOnly, nameOf, false);
+    });
+  });
+
+  describe('as the page of the administration (platform)', () => {
+    beforeEach(() => {
+      routeData = { platform: true };
+      component = TestBed.createComponent(SellerPolicyTemplatesComponent).componentInstance;
+    });
+
+    it('asks only for the platform\'s, whatever the filter bar says, and keeps the search', async () => {
+      const params = { limit: 10, offset: 0, orderBy: 'name', orderDirection: 'asc' as const };
+
+      await component.fetchTemplates(params);
+      await component.fetchTemplates(params, { q: 'read' });
+
+      expect(service.listPage.calls.argsFor(0)).toEqual([params, { scope: 'platform' }]);
+      expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read', scope: 'platform' }]);
+    });
+
+    it('makes and edits in the administration, can switch on and off, and duplicates as the platform\'s', async () => {
+      const page = component as any;
+      service.duplicate.and.resolveTo(readOnly);
+      const nameOf = (n: number) => `copy ${n}`;
+
+      component.goToCreate();
+      await page.duplicator.duplicate(apiOnly, nameOf);
+
+      expect(component.platform).toBeTrue();
+      expect(router.navigate).toHaveBeenCalledWith([AdminPaths.policyTemplates.new()]);
+      expect(component.editPath('7')).toBe(AdminPaths.policyTemplates.edit('7'));
+      expect(page.switcher).toBe(service);
+      expect(service.duplicate).toHaveBeenCalledWith(apiOnly, nameOf, true);
+    });
   });
 });

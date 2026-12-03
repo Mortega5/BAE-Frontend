@@ -1,9 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, TemplateRef, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { TableColumn } from 'src/app/models/table-column.model';
+import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
+import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
@@ -17,11 +20,15 @@ import { PolicyTemplateDetailComponent } from './policy-template-detail.componen
  * The predefined ODRL policies of the organisation: policies kept to be used again wherever a policy is asked for. Using one COPIES it, and
  * nothing links what was filled to the policy afterwards. Making and editing one is a page of its own (`policy-template-form`). What every
  * list of templates does is in `TemplateListPage`; the proxy pages and sorts it (by name and date) and searches it by name.
+ *
+ * It is the page of two routes. In the section of the seller it lists the user's own and the platform's (a label says which are the platform's, which
+ * can only be duplicated). In the administration (`data.platform`) it is the page of whoever manages the platform's: only those, the switched-off
+ * ones too, with the way to switch them on or off, and what is made, duplicated or edited there is the platform's.
  */
 @Component({
   selector: 'seller-policy-templates',
   standalone: true,
-  imports: [TranslateModule, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
+  imports: [TranslateModule, BadgeComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
   templateUrl: './seller-policy-templates.component.html',
 })
 export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTemplate> {
@@ -29,7 +36,15 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
 
   readonly service = inject(PolicyTemplateService);
   readonly textKey = 'POLICY_TEMPLATES';
-  readonly editPath = (id: string): string => SellerOfferingsPaths.policyTemplates.edit(id);
+  /** The page of the administration that manages the platform's templates (and not the seller's own). */
+  readonly platform = inject(ActivatedRoute).snapshot.data['platform'] === true;
+  @ViewChild('originCell', { static: true }) private originCell?: TemplateRef<{ $implicit: PolicyTemplate }>;
+  readonly editPath = (id: string): string =>
+    this.platform ? AdminPaths.policyTemplates.edit(id) : SellerOfferingsPaths.policyTemplates.edit(id);
+  protected override duplicator = {
+    duplicate: (template: PolicyTemplate, nameOf: (attempt: number) => string) => this.service.duplicate(template, nameOf, this.platform),
+  };
+  protected override switcher = this.platform ? this.service : undefined;
 
   /** The search by name: what is typed goes to the proxy as `q`. */
   override readonly filters: FormField[] = [
@@ -44,13 +59,24 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
       width: 'w-[260px]',
       getValue: (template) => this.usesOf(template),
     },
+    {
+      header: 'POLICY_TEMPLATES._origin',
+      type: 'template',
+      width: 'w-[210px]',
+      getTemplate: () => this.originCell,
+    },
     this.descriptionColumn(),
     this.updatedColumn(),
     this.menuColumn(),
   ];
 
   protected newPath(): string {
-    return SellerOfferingsPaths.policyTemplates.new();
+    return this.platform ? AdminPaths.policyTemplates.new() : SellerOfferingsPaths.policyTemplates.new();
+  }
+
+  /** In the administration only the platform's, the switched-off ones included (an administrator is given them). */
+  protected override fixedFilters(): Record<string, unknown> {
+    return this.platform ? { scope: 'platform' } : {};
   }
 
   /** The uses a policy is meant for, as text; none means all of them. */

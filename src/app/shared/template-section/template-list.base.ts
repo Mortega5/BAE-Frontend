@@ -7,6 +7,7 @@ import { TemplateBase } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TemplateHttpService } from 'src/app/services/template-http.service';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
+import type { TemplateDuplicator, TemplateSwitcher } from './template-actions.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 
 /**
@@ -33,6 +34,10 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
   /** What the list can be filtered by (the filter bar of the table); none by default. What they hold goes to the proxy as the filters of `listPage`. */
   readonly filters: FormField[] = [];
+  /** What makes a copy of a template, for the kinds that offer "Duplicate"; none by default. */
+  protected duplicator?: TemplateDuplicator;
+  /** What switches a template of the platform on or off, for the kinds that have them and for an administrator; none by default. */
+  protected switcher?: TemplateSwitcher;
   /** The template open in the bottom dock. */
   readonly dock = new DockSelectionState();
 
@@ -71,10 +76,15 @@ export abstract class TemplateListPage<T extends TemplateBase> {
     return { header: 'OFFERINGS._more_actions', type: 'template', width: 'w-[56px]', getTemplate: () => this.rowMenu };
   }
 
+  /** What every page of this list is asked with besides what the filter bar says (e.g. only the templates of the platform); nothing by default. */
+  protected fixedFilters(): Record<string, unknown> {
+    return {};
+  }
   /** One page for the table; a failure is told to the user and leaves the list empty. */
   fetchTemplates = async (params: PageRequest, filters: Record<string, unknown> = {}): Promise<PageResult<T>> => {
     try {
-      return await (Object.keys(filters).length > 0 ? this.service.listPage(params, filters) : this.service.listPage(params));
+      const asked = { ...filters, ...this.fixedFilters() };
+      return await (Object.keys(asked).length > 0 ? this.service.listPage(params, asked) : this.service.listPage(params));
     } catch (error: any) {
       this.notifications.showError(`${this.textKey}._load_error`, { details: this.errorDetail(error) });
       return { items: [], total: 0 };
@@ -85,7 +95,7 @@ export abstract class TemplateListPage<T extends TemplateBase> {
     this.router.navigate([this.newPath()]);
   }
 
-  /** A template was deleted from the menu of its row or from the dock: it leaves the list, so close the dock and reload. */
+  /** A template was deleted, copied or switched from the menu of its row or from the dock: close the dock and reload (a deleted one leaves the list). */
   onChanged(): void {
     this.dock.close();
     this.table?.refresh();

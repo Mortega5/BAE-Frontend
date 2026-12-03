@@ -37,6 +37,14 @@ export interface PolicyTemplate extends TemplateBase {
   naturalLanguage?: string;
   /** The uses it is meant for; empty means all of them. A hint for the pickers, not a rule: the user decides what is valid where. */
   appliesTo: PolicyUse[];
+  /** Whose it is: the user's own, or the platform's (everybody sees it, only an administrator writes it). */
+  scope: 'own' | 'platform';
+  /** Whether the user can change or remove it. */
+  editable: boolean;
+  /** Loaded from the configuration: the API does not change or remove it. */
+  readOnly: boolean;
+  /** The administrator's switch of a platform template: a switched-off one is only given to administrators. */
+  enabled: boolean;
 }
 
 /** What is sent to make or to replace a predefined policy (it is replaced whole). */

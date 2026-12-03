@@ -1,6 +1,11 @@
 <app-template-form-shell [page]="this">
   <ng-template #body>
     <div class="flex flex-col gap-6">
+      @if (readOnlyNotice) {
+        <p class="rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-content-secondary" role="status" data-cy="policyTemplateReadOnlyNotice">
+          {{ (template?.readOnly ? 'POLICY_TEMPLATES._read_only_notice' : 'POLICY_TEMPLATES._platform_notice') | translate }}
+        </p>
+      }
       <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" />
       <app-placeholders-editor [control]="form.controls['placeholders']" [odrlText]="odrlText" />
     </div>

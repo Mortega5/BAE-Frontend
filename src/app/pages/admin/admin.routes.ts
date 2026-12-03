@@ -1,6 +1,10 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { AuthGuard } from 'src/app/guard/auth.guard';
+import { unsavedChangesGuard } from 'src/app/guard/unsaved-changes.guard';
+import { PolicyTemplateFormComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/policy-template-form/policy-template-form.component';
+import { SellerPolicyTemplatesComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/seller-policy-templates.component';
+import { environment } from 'src/environments/environment';
 import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories, canOpenAdminSection } from './admin.access';
 import { AdminPaths } from './admin.paths';
 import { AnalyticsConfigComponent } from './analytics-config/analytics-config.component';
@@ -31,6 +35,9 @@ const adminSectionGuard = (section: AdminSection): CanActivateFn => () =>
 const manageCategoriesGuard: CanActivateFn = () =>
   canManageCategories(inject(AuthGuard)) || inject(Router).parseUrl(AdminPaths.categories.list());
 
+/** The platform's predefined policies exist only while the feature is on; without it the page is not there. */
+const policyTemplatesEnabled: CanActivateFn = () => environment.POLICY_TEMPLATES_ENABLED || inject(Router).createUrlTree([AdminPaths.root()]);
+
 export const adminRoutes: Routes = [
   { path: '', pathMatch: 'full', canActivate: [adminLandingGuard], children: [] },
   {
@@ -40,6 +47,15 @@ export const adminRoutes: Routes = [
       { path: '', component: CategoriesComponent },
       { path: segments.new, component: CreateCategoryComponent, canActivate: [manageCategoriesGuard] },
       { path: segments.id, component: UpdateCategoryComponent, canActivate: [manageCategoriesGuard] },
+    ],
+  },
+  {
+    path: segments.policyTemplates,
+    canActivate: [adminSectionGuard('policyTemplates'), policyTemplatesEnabled],
+    children: [
+      { path: '', component: SellerPolicyTemplatesComponent, data: { platform: true } },
+      { path: segments.new, component: PolicyTemplateFormComponent, data: { mode: 'create', platform: true }, canDeactivate: [unsavedChangesGuard] },
+      { path: segments.id, component: PolicyTemplateFormComponent, data: { mode: 'update', platform: true }, canDeactivate: [unsavedChangesGuard] },
     ],
   },
   { path: segments.verification, component: VerificationComponent, canActivate: [adminSectionGuard('verification')] },

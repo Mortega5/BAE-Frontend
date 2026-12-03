@@ -1,8 +1,8 @@
 <app-card>
   <div appCardHeader class="flex w-full flex-cols items-center md:flex-row justify-between">
     <div>
-      <h2 class="text-2xl font-bold text-content">{{ 'POLICY_TEMPLATES._title' | translate }}</h2>
-      <p class="text-sm text-content-muted mt-1">{{ 'POLICY_TEMPLATES._subtitle' | translate }}</p>
+      <h2 class="text-2xl font-bold text-content">{{ (platform ? 'POLICY_TEMPLATES._platform_title' : 'POLICY_TEMPLATES._title') | translate }}</h2>
+      <p class="text-sm text-content-muted mt-1">{{ (platform ? 'POLICY_TEMPLATES._platform_subtitle' : 'POLICY_TEMPLATES._subtitle') | translate }}</p>
     </div>
     <app-button dataCy="createPolicyTemplate" (click)="goToCreate()" prefixIcon="plus">
       {{ 'POLICY_TEMPLATES._add' | translate }}
@@ -20,9 +20,26 @@
 
 <!-- The cell of the column of actions of each row: the menu with what the dock offers, which does not open the dock -->
 <ng-template #rowMenu let-template>
-  <app-template-actions [template]="template" [service]="service" [textKey]="textKey" [editPath]="editPath" [compact]="true" (changed)="onChanged()"></app-template-actions>
+  <app-template-actions [template]="template" [service]="service" [textKey]="textKey" [editPath]="editPath" [compact]="true"
+    [duplicator]="duplicator" [switcher]="switcher" (changed)="onChanged()"></app-template-actions>
 </ng-template>
 
-<app-template-dock [template]="dock.selected" [service]="service" [textKey]="textKey" [editPath]="editPath" (closed)="dock.close()" (changed)="onChanged()">
+<!-- What a template is besides its name: whose it is (a label for the platform's, in the seller's list), that it is switched off, that it cannot be changed -->
+<ng-template #originCell let-template>
+  <div class="flex flex-wrap items-center gap-1.5" data-cy="policyTemplateOrigin">
+    @if (template.scope === 'platform' && !platform) {
+      <bae-badge variant="plain" status="info" [label]="'POLICY_TEMPLATES._platform' | translate" data-cy="platformLabel"></bae-badge>
+    }
+    @if (template.enabled === false) {
+      <bae-badge variant="plain" status="warning" [label]="'POLICY_TEMPLATES._disabled' | translate" data-cy="disabledLabel"></bae-badge>
+    }
+    @if (template.readOnly) {
+      <bae-badge variant="plain" status="neutral" [label]="'POLICY_TEMPLATES._read_only' | translate" data-cy="readOnlyLabel"></bae-badge>
+    }
+  </div>
+</ng-template>
+
+<app-template-dock [template]="dock.selected" [service]="service" [textKey]="textKey" [editPath]="editPath" [duplicator]="duplicator"
+  [switcher]="switcher" (closed)="dock.close()" (changed)="onChanged()">
   <app-policy-template-detail [policy]="dock.selected"></app-policy-template-detail>
 </app-template-dock>

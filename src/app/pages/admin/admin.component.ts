@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
+import { environment } from 'src/environments/environment';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { SideNavItem, SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories, canOpenAdminSection } from './admin.access';
@@ -90,6 +91,7 @@ export class AdminComponent implements OnDestroy {
         label: 'ADMIN._group_business',
         items: [
           ...item('verification', 'ADMIN._verification'),
+          ...(environment.POLICY_TEMPLATES_ENABLED ? item('policyTemplates', 'ADMIN._policyTemplates', 'adminPolicyTemplatesSection') : []),
         ],
       },
       {

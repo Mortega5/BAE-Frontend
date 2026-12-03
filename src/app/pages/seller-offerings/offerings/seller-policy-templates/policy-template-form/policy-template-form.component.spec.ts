@@ -9,7 +9,7 @@ import { PolicyTemplateFormComponent } from './policy-template-form.component';
 
 const POLICY = { '@type': 'odrl:Policy', 'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } } };
 const stored: PolicyTemplate = {
-  id: 'a1', name: 'Read only', description: 'Anyone can read', version: 2, odrl: POLICY, placeholders: [], appliesTo: ['api'],
+  id: 'a1', name: 'Read only', description: 'Anyone can read', version: 2, odrl: POLICY, placeholders: [], scope: 'own', editable: true, readOnly: false, enabled: true, appliesTo: ['api'],
   createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T11:00:00.000Z',
 };
 
