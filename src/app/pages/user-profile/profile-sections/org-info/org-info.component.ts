@@ -23,9 +23,10 @@ import { components } from "../../../../models/party-catalog";
 type OrganizationUpdate = components["schemas"]["Organization_Update"];
 
 @Component({
-  selector: 'org-info',
-  templateUrl: './org-info.component.html',
-  styleUrl: './org-info.component.css'
+    selector: 'org-info',
+    templateUrl: './org-info.component.html',
+    styleUrl: './org-info.component.css',
+    standalone: false
 })
 export class OrgInfoComponent implements OnInit, OnDestroy {
 

@@ -31,11 +31,10 @@ const TAB_CONFIG: Record<AnalyticsTabKey, AnalyticsTabConfig> = {
  * analytics.routes.ts); this component only knows how to embed the dashboard
  * for whichever tab its route data says it is. */
 @Component({
-  selector: 'app-analytics-dashboard',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, ContentCardComponent],
-  templateUrl: './analytics-dashboard.component.html',
-  styleUrl: './analytics-dashboard.component.css'
+    selector: 'app-analytics-dashboard',
+    imports: [CommonModule, TranslateModule, ContentCardComponent],
+    templateUrl: './analytics-dashboard.component.html',
+    styleUrl: './analytics-dashboard.component.css'
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;

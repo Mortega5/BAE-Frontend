@@ -35,24 +35,23 @@ function metricsValidator(control: AbstractControl): ValidationErrors | null {
 const DELETED_STATUSES = ['Retired', 'Obsolete'];
 
 @Component({
-  selector: 'usage-spec-form',
-  standalone: true,
-  imports: [
-    UsageSpecGeneralInfoComponent,
-    UsageSpecMetricsComponent,
-    UsageSpecSummaryComponent,
-    TranslateModule,
-    ReactiveFormsModule,
-    LoadingSpinnerComponent,
-    BadgeComponent,
-    ButtonComponent,
-    ConfirmModalComponent,
-    UnsavedChangesModalComponent,
-    StepperComponent,
-    StepperStepDirective
-  ],
-  templateUrl: './usage-spec.component.html',
-  styleUrl: './usage-spec.component.css'
+    selector: 'usage-spec-form',
+    imports: [
+        UsageSpecGeneralInfoComponent,
+        UsageSpecMetricsComponent,
+        UsageSpecSummaryComponent,
+        TranslateModule,
+        ReactiveFormsModule,
+        LoadingSpinnerComponent,
+        BadgeComponent,
+        ButtonComponent,
+        ConfirmModalComponent,
+        UnsavedChangesModalComponent,
+        StepperComponent,
+        StepperStepDirective
+    ],
+    templateUrl: './usage-spec.component.html',
+    styleUrl: './usage-spec.component.css'
 })
 export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
 

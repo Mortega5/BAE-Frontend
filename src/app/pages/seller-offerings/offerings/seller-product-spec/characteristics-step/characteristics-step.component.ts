@@ -8,11 +8,10 @@ import { DATA_SPACE_CHARACTERISTIC_TYPES } from '../product-spec-characteristics
 /** A step of the product specification form that edits one of the two lists of characteristics: the metadata, or the configuration options. The
  * options step also has the table of the data space configuration, as a list of its own. */
 @Component({
-  selector: 'app-characteristics-step',
-  standalone: true,
-  imports: [TranslateModule, CharacteristicsEditorComponent],
-  host: { class: 'flex flex-col gap-5' },
-  template: `
+    selector: 'app-characteristics-step',
+    imports: [TranslateModule, CharacteristicsEditorComponent],
+    host: { class: 'flex flex-col gap-5' },
+    template: `
     <div [attr.data-cy]="role === 'metadata' ? 'specMetadata' : 'specConfigurationOptions'" class="flex flex-col gap-5">
       <div>
         <h2 class="text-2xl font-bold text-content">{{ (role === 'metadata' ? 'CHAR_SPEC._metadata_step_title' : 'CHAR_SPEC._step_title') | translate }}</h2>
@@ -31,7 +30,7 @@ import { DATA_SPACE_CHARACTERISTIC_TYPES } from '../product-spec-characteristics
       </div>
       }
     </div>
-  `,
+  `
 })
 export class CharacteristicsStepComponent {
   @Input({ required: true }) role!: CharacteristicRole;

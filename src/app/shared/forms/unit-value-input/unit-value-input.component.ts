@@ -10,17 +10,16 @@ export interface UnitValueEntry {
 }
 
 @Component({
-  selector: 'app-unit-value-input',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
-  templateUrl: './unit-value-input.component.html',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => UnitValueInputComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-unit-value-input',
+    imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
+    templateUrl: './unit-value-input.component.html',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => UnitValueInputComponent),
+            multi: true,
+        },
+    ]
 })
 export class UnitValueInputComponent implements ControlValueAccessor {
   @Input() addLabel: string = '_add';

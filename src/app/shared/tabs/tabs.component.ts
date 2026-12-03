@@ -10,11 +10,10 @@ import { TabDirective } from './tab.directive';
  * `<ng-template appTab>` children; the active one's template is rendered below the strip,
  * followed by anything projected directly (a body shared by every tab). */
 @Component({
-  selector: 'app-tabs',
-  standalone: true,
-  imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslateModule],
-  templateUrl: './tabs.component.html',
-  styleUrl: './tabs.component.scss',
+    selector: 'app-tabs',
+    imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslateModule],
+    templateUrl: './tabs.component.html',
+    styleUrl: './tabs.component.scss'
 })
 export class TabsComponent implements AfterViewChecked, OnDestroy {
   /** tabId of the active tab. Falls back to the first visible tab when unset or hidden. */

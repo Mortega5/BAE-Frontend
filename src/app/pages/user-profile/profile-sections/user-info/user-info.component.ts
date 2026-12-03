@@ -12,9 +12,10 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 
 @Component({
-  selector: 'user-info',
-  templateUrl: './user-info.component.html',
-  styleUrl: './user-info.component.css'
+    selector: 'user-info',
+    templateUrl: './user-info.component.html',
+    styleUrl: './user-info.component.css',
+    standalone: false
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
   loading: boolean = false;

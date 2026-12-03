@@ -19,9 +19,10 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 type Catalog = components["schemas"]["Catalog"];
 
 @Component({
-  selector: 'seller-catalogs',
-  templateUrl: './seller-catalogs.component.html',
-  styleUrl: './seller-catalogs.component.css'
+    selector: 'seller-catalogs',
+    templateUrl: './seller-catalogs.component.html',
+    styleUrl: './seller-catalogs.component.css',
+    standalone: false
 })
 export class SellerCatalogsComponent implements OnInit, OnDestroy {
 

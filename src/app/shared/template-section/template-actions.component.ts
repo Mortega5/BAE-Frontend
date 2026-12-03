@@ -38,14 +38,13 @@ type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
  * `_view` (for a template that cannot be changed, which opens the same page), `_duplicate`, `_duplicate_success`, `_duplicate_error`, `_copy_suffix`, `_copy_suffix_n` (with the number), `_enable`, `_disable`, `_enabled_success`,
  * `_disabled_success` and `_switch_error`. */
 @Component({
-  selector: 'app-template-actions',
-  standalone: true,
-  imports: [LifecycleActionsComponent],
-  template: `
+    selector: 'app-template-actions',
+    imports: [LifecycleActionsComponent],
+    template: `
     <app-lifecycle-actions [textKey]="textKey" [itemId]="template?.id" [editPath]="template ? editPath(template.id) : undefined" [editLabel]="template?.editable === false ? textKey + '._view' : undefined"
       [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting" [deleteMessage]="deleteMessage"
       [extraActions]="extraActions" (extra)="onExtra($event)" (delete)="remove()"></app-lifecycle-actions>
-  `,
+  `
 })
 export class TemplateActionsComponent implements OnChanges {
   @Input() template?: ActedTemplate;

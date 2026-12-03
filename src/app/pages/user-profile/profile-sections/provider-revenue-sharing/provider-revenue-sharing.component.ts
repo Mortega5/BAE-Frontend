@@ -11,13 +11,12 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
-  selector: 'provider-revenue-sharing',
-  standalone: true,
-  imports: [AlertComponent, TranslateModule, FontAwesomeModule, CommonModule, RevenueReportComponent,
-    LoadingSpinnerComponent, ContentCardComponent
-  ],
-  templateUrl: './provider-revenue-sharing.component.html',
-  styleUrl: './provider-revenue-sharing.component.css'
+    selector: 'provider-revenue-sharing',
+    imports: [AlertComponent, TranslateModule, FontAwesomeModule, CommonModule, RevenueReportComponent,
+        LoadingSpinnerComponent, ContentCardComponent
+    ],
+    templateUrl: './provider-revenue-sharing.component.html',
+    styleUrl: './provider-revenue-sharing.component.css'
 })
 
 export class ProviderRevenueSharingComponent implements OnInit {

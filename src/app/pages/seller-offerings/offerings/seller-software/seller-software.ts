@@ -19,9 +19,10 @@ import { RESOURCE_STATUS_TYPES, ResourceStatusType, SoftwareResource } from '../
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
-  selector: 'app-seller-software',
-  templateUrl: './seller-software.html',
-  styleUrl: './seller-software.css'
+    selector: 'app-seller-software',
+    templateUrl: './seller-software.html',
+    styleUrl: './seller-software.css',
+    standalone: false
 })
 export class SellerSoftware implements OnInit, OnDestroy {
 

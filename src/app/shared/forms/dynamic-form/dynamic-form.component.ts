@@ -35,10 +35,9 @@ const COL_SPAN_CLASSES: Record<number, string> = {
 };
 
 @Component({
-  selector: 'app-dynamic-form',
-  templateUrl: './dynamic-form.component.html',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent],
+    selector: 'app-dynamic-form',
+    templateUrl: './dynamic-form.component.html',
+    imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent]
 })
 export class DynamicFormComponent {
   @Input() fields: FormField[] = [];

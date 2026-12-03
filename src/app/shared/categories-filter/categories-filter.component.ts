@@ -11,9 +11,10 @@ import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
 
 @Component({
-  selector: 'bae-categories-filter',
-  templateUrl: './categories-filter.component.html',
-  styleUrl: './categories-filter.component.css'
+    selector: 'bae-categories-filter',
+    templateUrl: './categories-filter.component.html',
+    styleUrl: './categories-filter.component.css',
+    standalone: false
 })
 export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
 

@@ -33,10 +33,9 @@ const EMAIL_PATTERN = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$';
  * fill in the country and email right here; the payment gateway is set up in the payment
  * dashboard, and other members are only told what to ask their orgAdmin for. */
 @Component({
-  selector: 'app-organization-profile-notice',
-  standalone: true,
-  imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
-  templateUrl: './organization-profile-notice.component.html',
+    selector: 'app-organization-profile-notice',
+    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
+    templateUrl: './organization-profile-notice.component.html'
 })
 export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
   isOpen = false;

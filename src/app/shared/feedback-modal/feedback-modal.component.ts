@@ -9,9 +9,10 @@ import { FeedbackInfo } from 'src/app/models/interfaces';
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'feedback-modal',
-  templateUrl: './feedback-modal.component.html',
-  styleUrl: './feedback-modal.component.css'
+    selector: 'feedback-modal',
+    templateUrl: './feedback-modal.component.html',
+    styleUrl: './feedback-modal.component.css',
+    standalone: false
 })
 export class FeedbackModalComponent implements OnInit {
   constructor(

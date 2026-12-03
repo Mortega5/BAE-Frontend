@@ -3,9 +3,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core
 import { DrawerComponent } from './drawer.component';
 
 @Component({
-  standalone: true,
-  imports: [DrawerComponent],
-  template: `<div id="track" style="transform: translateX(0)"><app-drawer [isOpen]="open" (closed)="closes = closes + 1"><p id="content">hello</p></app-drawer></div>`,
+    imports: [DrawerComponent],
+    template: `<div id="track" style="transform: translateX(0)"><app-drawer [isOpen]="open" (closed)="closes = closes + 1"><p id="content">hello</p></app-drawer></div>`
 })
 class HostComponent {
   open = false;

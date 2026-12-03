@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'app-offer-preview-modal',
-  templateUrl: './offer-preview-modal.component.html',
+    selector: 'app-offer-preview-modal',
+    templateUrl: './offer-preview-modal.component.html',
+    standalone: false
 })
 export class OfferPreviewModalComponent {
 

@@ -7,9 +7,8 @@ import { LocaleService } from 'src/app/services/locale.service';
 import { LocaleDatePipe } from './locale-date.pipe';
 
 @Component({
-  standalone: true,
-  imports: [LocaleDatePipe],
-  template: `<p data-cy="date">{{ date | localeDate:'EEEE, dd/MM/yy' }}</p>`,
+    imports: [LocaleDatePipe],
+    template: `<p data-cy="date">{{ date | localeDate:'EEEE, dd/MM/yy' }}</p>`
 })
 class HostComponent {
   // A Tuesday

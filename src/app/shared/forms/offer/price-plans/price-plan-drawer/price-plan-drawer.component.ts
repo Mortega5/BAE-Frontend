@@ -29,28 +29,27 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
-  selector: 'app-price-plan-drawer',
-  standalone: true,
-  templateUrl: './price-plan-drawer.component.html',
-  imports: [
-    AlertComponent,
-    ReactiveFormsModule,
-    TranslateModule,
-    NgClass,
-    MarkdownTextareaComponent,
-    NgIf,
-    PriceComponentDrawerComponent,
-    PriceComponentsTableComponent,
-    ConfigurationProfileDrawerComponent,
-    TierPricingDrawerComponent,
-    PricePlanCharacteristicsDrawerComponent,
-    SearchSelectComponent,
-    ButtonComponent,
-    DrawerComponent,
-    ContentCardComponent,
-    PaginatedTableComponent
-  ],
-  styleUrl: './price-plan-drawer.component.css'
+    selector: 'app-price-plan-drawer',
+    templateUrl: './price-plan-drawer.component.html',
+    imports: [
+        AlertComponent,
+        ReactiveFormsModule,
+        TranslateModule,
+        NgClass,
+        MarkdownTextareaComponent,
+        NgIf,
+        PriceComponentDrawerComponent,
+        PriceComponentsTableComponent,
+        ConfigurationProfileDrawerComponent,
+        TierPricingDrawerComponent,
+        PricePlanCharacteristicsDrawerComponent,
+        SearchSelectComponent,
+        ButtonComponent,
+        DrawerComponent,
+        ContentCardComponent,
+        PaginatedTableComponent
+    ],
+    styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 

@@ -7,15 +7,14 @@ import { TranslateModule } from '@ngx-translate/core';
  * with its own buttons, say) puts it next to the part the message is about.
  */
 @Component({
-  selector: 'app-field-error',
-  standalone: true,
-  imports: [TranslateModule],
-  template: `
+    selector: 'app-field-error',
+    imports: [TranslateModule],
+    template: `
     @if (message) {
     <p class="field-error text-sm text-danger font-medium mt-1" role="alert" [attr.data-cy]="dataCy">{{ message | translate }}</p>
     }
   `,
-  styles: [`
+    styles: [`
     :host { display: block; }
     .field-error { animation: field-error-in 0.2s ease-out; }
     @keyframes field-error-in {
@@ -23,7 +22,7 @@ import { TranslateModule } from '@ngx-translate/core';
       to { opacity: 1; transform: translateY(0); }
     }
     @media (prefers-reduced-motion: reduce) { .field-error { animation: none; } }
-  `],
+  `]
 })
 export class FieldErrorComponent {
   /** The translation key of the message, or nothing when the control is valid. */

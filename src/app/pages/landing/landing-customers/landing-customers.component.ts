@@ -9,11 +9,10 @@ type FeatureCard = { html: string; hoverText: string; icon: any };
 type Step = { num: string; title: string; desc: string };
 
 @Component({
-  selector: "app-landing-customers",
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule, RouterLink],
-  templateUrl: "./landing-customers.component.html",
-  styleUrl: "./landing-customers.component.css"
+    selector: "app-landing-customers",
+    imports: [FontAwesomeModule, TranslateModule, RouterLink],
+    templateUrl: "./landing-customers.component.html",
+    styleUrl: "./landing-customers.component.css"
 })
 export class LandingCustomersComponent {
   customerLink = input.required<string>();

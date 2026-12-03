@@ -19,9 +19,10 @@ import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
-  selector: 'seller-offer',
-  templateUrl: './seller-offer.component.html',
-  styleUrl: './seller-offer.component.css'
+    selector: 'seller-offer',
+    templateUrl: './seller-offer.component.html',
+    styleUrl: './seller-offer.component.css',
+    standalone: false
 })
 export class SellerOfferComponent implements OnInit, OnDestroy {
 

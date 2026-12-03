@@ -17,20 +17,19 @@ interface SubRange {
 }
 
 @Component({
-  selector: 'app-tier-pricing-drawer',
-  standalone: true,
-  templateUrl: './tier-pricing-drawer.component.html',
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    TranslateModule,
-    NgClass,
-    NgIf,
-    NgForOf,
-    ButtonComponent,
-    DrawerComponent
-  ],
-  styleUrl: './tier-pricing-drawer.component.css'
+    selector: 'app-tier-pricing-drawer',
+    templateUrl: './tier-pricing-drawer.component.html',
+    imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        TranslateModule,
+        NgClass,
+        NgIf,
+        NgForOf,
+        ButtonComponent,
+        DrawerComponent
+    ],
+    styleUrl: './tier-pricing-drawer.component.css'
 })
 export class TierPricingDrawerComponent implements OnInit {
   @Input() prodChars: any[] | [] = [];

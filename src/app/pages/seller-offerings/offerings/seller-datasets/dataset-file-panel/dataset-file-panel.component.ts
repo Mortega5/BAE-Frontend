@@ -74,10 +74,9 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
  * Until there is a file (or when its format is not known) it says so instead of a format. It follows the `file` control of the form. While the
  * control holds the stored file of the dataset, not a picked one, it shows the format the dataset has (`stored`). */
 @Component({
-  selector: 'app-dataset-file-format',
-  standalone: true,
-  imports: [DynamicFormComponent],
-  template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`,
+    selector: 'app-dataset-file-format',
+    imports: [DynamicFormComponent],
+    template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`
 })
 export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) form!: FormGroup;
@@ -124,10 +123,9 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
 /** The stored file of a dataset and the way to replace it, shown where a product or an offer sells one. The parent owns
  * the form (`DATASET_REPLACE_FIELDS` built with buildFormGroup) and sends the new file when it saves. */
 @Component({
-  selector: 'app-dataset-file-panel',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent],
-  template: `
+    selector: 'app-dataset-file-panel',
+    imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent],
+    template: `
     <dl data-cy="datasetFileInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       @if (external) {
       <div class="sm:col-span-2"><dt class="text-content-muted">{{ 'DATASETS._url' | translate }}</dt><dd class="text-content break-all">{{ dataset?.url }}</dd></div>
@@ -154,7 +152,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       }
     </div>
   `,
-  host: { class: 'flex flex-col gap-5' },
+    host: { class: 'flex flex-col gap-5' }
 })
 export class DatasetFilePanelComponent {
   @Input() dataset?: Dataset;

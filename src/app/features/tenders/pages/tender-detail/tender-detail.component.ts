@@ -34,12 +34,11 @@ type OfferRow = Quote & { providerName: string; primaryState: string };
 
 /** Buyer's page for one tender: its request, its actions, and the offers of the invited providers. */
 @Component({
-  selector: 'app-tender-detail',
-  standalone: true,
-  imports: [LocaleDatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
-    NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
-    CreateTenderModalComponent],
-  templateUrl: './tender-detail.component.html',
+    selector: 'app-tender-detail',
+    imports: [LocaleDatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
+        NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
+        CreateTenderModalComponent],
+    templateUrl: './tender-detail.component.html'
 })
 export class TenderDetailComponent implements OnInit {
   private router = inject(Router);

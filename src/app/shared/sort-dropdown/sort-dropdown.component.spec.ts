@@ -4,9 +4,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { SortDropdownComponent, SortOption } from './sort-dropdown.component';
 
 @Component({
-  standalone: true,
-  imports: [SortDropdownComponent],
-  template: `<app-sort-dropdown [options]="options" [value]="value" label="NS._sort_by" (valueChange)="changed($event)" />`,
+    imports: [SortDropdownComponent],
+    template: `<app-sort-dropdown [options]="options" [value]="value" label="NS._sort_by" (valueChange)="changed($event)" />`
 })
 class HostComponent {
   options: SortOption[] = [

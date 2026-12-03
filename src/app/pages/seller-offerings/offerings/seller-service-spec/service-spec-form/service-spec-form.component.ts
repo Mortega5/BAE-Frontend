@@ -70,25 +70,24 @@ const URL_VISIBILITY_FIELDS: FormField[] = [DATASET_SOLD_VISIBILITY_FIELD];
 const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
 
 @Component({
-  selector: 'app-service-spec-form',
-  standalone: true,
-  imports: [
-    TranslateModule,
-    ButtonComponent,
-    BadgeComponent,
-    NotFoundStateComponent,
-    StepperComponent,
-    StepperStepDirective,
-    DynamicFormComponent,
-    CharacteristicsEditorComponent,
-    DatasetFilePanelComponent,
-    DatasetFileFormatComponent,
-    DatasetUploadProgressComponent,
-    ApiSourceComponent,
-    ConfirmModalComponent,
-    UnsavedChangesModalComponent,
-  ],
-  templateUrl: './service-spec-form.component.html',
+    selector: 'app-service-spec-form',
+    imports: [
+        TranslateModule,
+        ButtonComponent,
+        BadgeComponent,
+        NotFoundStateComponent,
+        StepperComponent,
+        StepperStepDirective,
+        DynamicFormComponent,
+        CharacteristicsEditorComponent,
+        DatasetFilePanelComponent,
+        DatasetFileFormatComponent,
+        DatasetUploadProgressComponent,
+        ApiSourceComponent,
+        ConfirmModalComponent,
+        UnsavedChangesModalComponent,
+    ],
+    templateUrl: './service-spec-form.component.html'
 })
 export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {
   /** True when embedded inside another flow (e.g. the product spec form's service picker)

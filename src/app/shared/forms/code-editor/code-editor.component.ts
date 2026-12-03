@@ -84,15 +84,14 @@ const INPUT_THEME = EditorView.theme({
 });
 
 @Component({
-  selector: 'app-code-editor',
-  standalone: true,
-  imports: [ButtonComponent, TranslateModule],
-  templateUrl: './code-editor.component.html',
-  styleUrl: './code-editor.component.scss',
-  host: { class: 'block min-w-0 max-w-full' },
-  providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CodeEditorComponent), multi: true },
-  ],
+    selector: 'app-code-editor',
+    imports: [ButtonComponent, TranslateModule],
+    templateUrl: './code-editor.component.html',
+    styleUrl: './code-editor.component.scss',
+    host: { class: 'block min-w-0 max-w-full' },
+    providers: [
+        { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CodeEditorComponent), multi: true },
+    ]
 })
 export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy, ControlValueAccessor {
   @Input() language: CodeLanguage = 'json';

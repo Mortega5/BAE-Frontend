@@ -11,11 +11,10 @@ interface TrustCard {
 }
 
 @Component({
-  selector: "app-landing-page-providers-trust",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-providers-trust.component.html",
-  styleUrl: "./landing-providers-trust.component.css"
+    selector: "app-landing-page-providers-trust",
+    imports: [TranslateModule, FontAwesomeModule],
+    templateUrl: "./landing-providers-trust.component.html",
+    styleUrl: "./landing-providers-trust.component.css"
 })
 export class LandingPageProvidersTrustComponent {
   leftCards: TrustCard[] = [

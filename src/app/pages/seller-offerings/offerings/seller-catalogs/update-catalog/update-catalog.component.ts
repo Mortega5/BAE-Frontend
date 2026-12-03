@@ -23,9 +23,10 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
 type Catalog_Update = components['schemas']['Catalog_Update'];
 
 @Component({
-  selector: 'update-catalog',
-  templateUrl: './update-catalog.component.html',
-  styleUrl: './update-catalog.component.css'
+    selector: 'update-catalog',
+    templateUrl: './update-catalog.component.html',
+    styleUrl: './update-catalog.component.css',
+    standalone: false
 })
 export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmable {
   @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;

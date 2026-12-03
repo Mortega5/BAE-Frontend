@@ -8,12 +8,11 @@ import { ApiSourceModel } from './api-source.model';
 /** The step of a form that sells an API: how it is had and, for a new one, its operations. What reusing an API shows (the API or
  * the product picked) is given by the form, as the content of this one. Without a `choice` the API is always a new one. */
 @Component({
-  selector: 'app-api-source',
-  standalone: true,
-  imports: [DynamicFormComponent, ApiDefinitionFieldsComponent, CredentialsConfigSectionComponent],
-  animations: [swap],
-  host: { class: 'flex flex-col gap-5' },
-  template: `
+    selector: 'app-api-source',
+    imports: [DynamicFormComponent, ApiDefinitionFieldsComponent, CredentialsConfigSectionComponent],
+    animations: [swap],
+    host: { class: 'flex flex-col gap-5' },
+    template: `
     @if (choice) {
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     }
@@ -31,7 +30,7 @@ import { ApiSourceModel } from './api-source.model';
     <app-credentials-config-section [model]="model.credentials" dataCy="apiCredentialsConfiguration" titleKey="API_ACCESS._credentials_title"
       descKey="API_ACCESS._credentials_desc" requiredKey="API_ACCESS._credentials_required" />
     }
-  `,
+  `
 })
 export class ApiSourceComponent {
   @Input({ required: true }) model!: ApiSourceModel;

@@ -18,9 +18,10 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 /** The software the seller sells: the offers that carry the system category of software. Creating one opens the offer form in
  * software mode, which makes the software product and the offer together. */
 @Component({
-  selector: 'seller-software-offer-list',
-  templateUrl: './seller-software-offer-list.component.html',
-  styleUrl: './seller-software-offer-list.component.css',
+    selector: 'seller-software-offer-list',
+    templateUrl: './seller-software-offer-list.component.html',
+    styleUrl: './seller-software-offer-list.component.css',
+    standalone: false
 })
 export class SellerSoftwareOfferListComponent implements OnInit, OnDestroy {
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;

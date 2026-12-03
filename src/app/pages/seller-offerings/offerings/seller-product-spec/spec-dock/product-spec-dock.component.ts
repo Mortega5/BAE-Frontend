@@ -10,10 +10,9 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
 /** The dock of a list of product specifications: the one open in it with its actions and its detail, whatever the kind. The list owns
  * which one is open (see DockSelectionState). */
 @Component({
-  selector: 'app-product-spec-dock',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
-  template: `
+    selector: 'app-product-spec-dock',
+    imports: [TranslateModule, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
+    template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (spec; as s) {
@@ -28,7 +27,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
 
       <app-product-spec-detail [spec]="spec" [sectionKind]="sectionKind"></app-product-spec-detail>
     </app-dock>
-  `,
+  `
 })
 export class ProductSpecDockComponent {
   /** The specification to show; the dock is closed without one. */

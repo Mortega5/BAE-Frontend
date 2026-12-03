@@ -13,10 +13,9 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 /** The preview of a predefined policy in the bottom dock of its list: its description, the uses it is meant for and the policy itself as the JSON it
  * is. The list has all of it, so there is no request of its own. */
 @Component({
-  selector: 'app-policy-template-detail',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
-  template: `
+    selector: 'app-policy-template-detail',
+    imports: [CommonModule, TranslateModule, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
+    template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">
       <div class="flex flex-col gap-5 md:col-span-2">
@@ -110,7 +109,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
       </aside>
     </div>
     }
-  `,
+  `
 })
 export class PolicyTemplateDetailComponent {
   @Input() policy?: PolicyTemplate;

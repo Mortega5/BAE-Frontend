@@ -4,10 +4,9 @@ import { TranslateModule } from '@ngx-translate/core';
 /** The "+3 more" / "Show less" link at the end of a list that is cut after its first items (see ExpandableList). Shows nothing
  * for a list that has no hidden items and is not open. */
 @Component({
-  selector: 'app-show-more',
-  standalone: true,
-  imports: [TranslateModule],
-  template: `
+    selector: 'app-show-more',
+    imports: [TranslateModule],
+    template: `
     @if (expanded) {
       <button type="button" class="text-xs font-medium text-primary-100 hover:underline dark:text-primary-50"
         (click)="toggled.emit()">{{ 'SHOW_MORE._less' | translate }}</button>
@@ -15,7 +14,7 @@ import { TranslateModule } from '@ngx-translate/core';
       <button type="button" class="text-xs font-medium text-primary-100 hover:underline dark:text-primary-50"
         (click)="toggled.emit()">{{ 'SHOW_MORE._more' | translate: { count: hidden } }}</button>
     }
-  `,
+  `
 })
 export class ShowMoreComponent {
   /** How many items are hidden. */

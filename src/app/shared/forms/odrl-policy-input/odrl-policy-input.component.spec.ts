@@ -388,9 +388,8 @@ describe('OdrlPolicyInputComponent', () => {
 });
 
 @Component({
-  standalone: true,
-  imports: [OdrlPolicyInputComponent, ReactiveFormsModule],
-  template: `<app-odrl-policy-input [formControl]="control" label="Policy" />`,
+    imports: [OdrlPolicyInputComponent, ReactiveFormsModule],
+    template: `<app-odrl-policy-input [formControl]="control" label="Policy" />`
 })
 class HostComponent {
   control = new FormControl('{"x":1}');

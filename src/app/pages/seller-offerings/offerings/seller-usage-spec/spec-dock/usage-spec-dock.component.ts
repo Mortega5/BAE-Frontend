@@ -8,10 +8,9 @@ import { UsageSpecDetailComponent } from './usage-spec-detail.component';
 /** The dock of the list of pay per use metrics (usage specifications): the one open in it, with its detail and the actions to publish or
  * delete it. The list owns which one is open (see DockSelectionState). */
 @Component({
-  selector: 'app-usage-spec-dock',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, DockComponent, UsageSpecActionsComponent, UsageSpecDetailComponent],
-  template: `
+    selector: 'app-usage-spec-dock',
+    imports: [TranslateModule, BadgeComponent, DockComponent, UsageSpecActionsComponent, UsageSpecDetailComponent],
+    template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (spec; as s) {
@@ -26,7 +25,7 @@ import { UsageSpecDetailComponent } from './usage-spec-detail.component';
 
       <app-usage-spec-detail [spec]="spec"></app-usage-spec-detail>
     </app-dock>
-  `,
+  `
 })
 export class UsageSpecDockComponent {
   /** The usage specification to show; the dock is closed without one. */

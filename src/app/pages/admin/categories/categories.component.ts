@@ -22,9 +22,10 @@ type Category = components["schemas"]["Category"];
 type CategoryRow = Category & { parentName: string };
 
 @Component({
-  selector: 'admin-categories',
-  templateUrl: './categories.component.html',
-  styleUrl: './categories.component.css'
+    selector: 'admin-categories',
+    templateUrl: './categories.component.html',
+    styleUrl: './categories.component.css',
+    standalone: false
 })
 export class CategoriesComponent implements OnDestroy {
   categoryFilters: FormField[] = [

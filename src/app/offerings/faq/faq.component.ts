@@ -12,11 +12,10 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component';
 
 @Component({
-  selector: 'app-faq',
-  standalone: true,
-  imports: [TranslateModule, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
-    ContentCardComponent, EmptyStateComponent],
-  templateUrl: './faq.component.html'
+    selector: 'app-faq',
+    imports: [TranslateModule, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
+        ContentCardComponent, EmptyStateComponent],
+    templateUrl: './faq.component.html'
 })
 export class FaqComponent implements OnInit {
   protected readonly faChevronDown = faChevronDown;

@@ -30,10 +30,9 @@ const buildForm = (fields: FormField[]): FormGroup => {
  * made COPIES it, and nothing links the product to the template afterwards. What every such page does is in `TemplateFormPage`.
  */
 @Component({
-  selector: 'app-credential-config-form',
-  standalone: true,
-  imports: [TranslateModule, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
-  templateUrl: './credential-config-form.component.html',
+    selector: 'app-credential-config-form',
+    imports: [TranslateModule, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
+    templateUrl: './credential-config-form.component.html'
 })
 export class CredentialConfigFormComponent extends TemplateFormPage<CredentialConfigTemplate, CredentialConfigTemplateForm> {
   protected readonly service = inject(CredentialConfigService);

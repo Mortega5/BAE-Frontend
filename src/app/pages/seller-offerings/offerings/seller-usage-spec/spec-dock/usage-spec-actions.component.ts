@@ -12,15 +12,14 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
 /** What can be done to a pay per use metric (usage specification): publish it (a draft) and delete it, and edit it in a new tab, for the actions
  * slot of its dock or, compact, for a row of the list. Deleting is retiring it, and only once no offer uses it (the same check the edit page makes). */
 @Component({
-  selector: 'app-usage-spec-actions',
-  standalone: true,
-  imports: [LifecycleActionsComponent],
-  template: `
+    selector: 'app-usage-spec-actions',
+    imports: [LifecycleActionsComponent],
+    template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="USAGE_SPECS" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="isDraft" [canDelete]="isDraft || isPublished"
       [deleteMessage]="deleteMessage" [deleteDisabled]="deleteCheck !== 'ok'"
       (publish)="publish()" (deleteOpened)="checkDeletable()" (delete)="remove()"></app-lifecycle-actions>
-  `,
+  `
 })
 export class UsageSpecActionsComponent {
   @Input() spec?: any;

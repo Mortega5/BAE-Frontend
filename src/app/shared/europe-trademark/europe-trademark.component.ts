@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-europe-trademark',
-  template: `
+    selector: 'app-europe-trademark',
+    template: `
     <div class="w-full">
   <div class="mx-auto max-w-[1180px] px-6 py-3 flex items-center gap-3">
 
@@ -19,6 +19,7 @@ import { Component } from '@angular/core';
   </div>
 </div>
   `,
+    standalone: false
 })
 export class EuropeTrademarkComponent {
   constructor() { }

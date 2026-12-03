@@ -17,16 +17,15 @@ interface License {
 const TERMS_FILE_TERM_NAME = 'terms-file';
 
 @Component({
-  selector: 'app-license-form',
-  standalone: true,
+    selector: 'app-license-form',
     imports: [
         MarkdownTextareaComponent,
         AttachmentUploadComponent,
         ReactiveFormsModule,
         TranslateModule
     ],
-  templateUrl: './license.component.html',
-  styleUrl: './license.component.css'
+    templateUrl: './license.component.html',
+    styleUrl: './license.component.css'
 })
 export class LicenseComponent implements OnInit, OnDestroy {
   @Input() form!: AbstractControl;

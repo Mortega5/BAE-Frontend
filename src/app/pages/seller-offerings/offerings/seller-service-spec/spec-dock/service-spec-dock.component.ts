@@ -8,10 +8,9 @@ import { ServiceSpecDetailComponent } from './service-spec-detail.component';
 /** The dock of the list of service specifications: the one open in it, with its detail and the actions to publish or delete it. The list
  * owns which one is open (see DockSelectionState). */
 @Component({
-  selector: 'app-service-spec-dock',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, DockComponent, ServiceSpecActionsComponent, ServiceSpecDetailComponent],
-  template: `
+    selector: 'app-service-spec-dock',
+    imports: [TranslateModule, BadgeComponent, DockComponent, ServiceSpecActionsComponent, ServiceSpecDetailComponent],
+    template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (spec; as s) {
@@ -26,7 +25,7 @@ import { ServiceSpecDetailComponent } from './service-spec-detail.component';
 
       <app-service-spec-detail [spec]="spec"></app-service-spec-detail>
     </app-dock>
-  `,
+  `
 })
 export class ServiceSpecDockComponent {
   /** The specification to show; the dock is closed without one. */

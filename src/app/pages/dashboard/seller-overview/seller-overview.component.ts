@@ -27,8 +27,9 @@ interface CreateShortcut {
 /** The overview of a user who sells: shortcuts to create a product, the received orders to attend and the latest
  * products. */
 @Component({
-  selector: 'app-seller-overview',
-  templateUrl: './seller-overview.component.html',
+    selector: 'app-seller-overview',
+    templateUrl: './seller-overview.component.html',
+    standalone: false
 })
 export class SellerOverviewComponent implements OnInit, OnDestroy {
   partyId: any;

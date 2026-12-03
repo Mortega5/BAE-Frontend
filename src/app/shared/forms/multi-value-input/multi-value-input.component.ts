@@ -5,17 +5,16 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-  selector: 'app-multi-value-input',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
-  templateUrl: './multi-value-input.component.html',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => MultiValueInputComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-multi-value-input',
+    imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
+    templateUrl: './multi-value-input.component.html',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => MultiValueInputComponent),
+            multi: true,
+        },
+    ]
 })
 export class MultiValueInputComponent implements ControlValueAccessor {
   @Input() placeholder: string = '';

@@ -18,8 +18,9 @@ const ACQUIRED_PRODUCTS = 3;
 /** The overview of a user who buys: the marketplace to get new products from, what they have acquired, and their orders
  * that are still pending. */
 @Component({
-  selector: 'app-buyer-overview',
-  templateUrl: './buyer-overview.component.html',
+    selector: 'app-buyer-overview',
+    templateUrl: './buyer-overview.component.html',
+    standalone: false
 })
 export class BuyerOverviewComponent implements OnInit, OnDestroy {
   readonly buyerRole = environment.BUYER_ROLE;

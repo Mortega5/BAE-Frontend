@@ -11,17 +11,16 @@ export interface RangeValueEntry {
 }
 
 @Component({
-  selector: 'app-range-value-input',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
-  templateUrl: './range-value-input.component.html',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RangeValueInputComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-range-value-input',
+    imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
+    templateUrl: './range-value-input.component.html',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => RangeValueInputComponent),
+            multi: true,
+        },
+    ]
 })
 export class RangeValueInputComponent implements ControlValueAccessor {
   @Input() fromPlaceholder: string = '';

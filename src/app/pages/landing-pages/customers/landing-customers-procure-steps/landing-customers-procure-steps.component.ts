@@ -10,11 +10,10 @@ type ProcureStep = {
 
 
 @Component({
-  selector: "app-landing-customers-procure-steps",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-customers-procure-steps.component.html",
-  styleUrl: "./landing-customers-procure-steps.component.css"
+    selector: "app-landing-customers-procure-steps",
+    imports: [TranslateModule, FontAwesomeModule],
+    templateUrl: "./landing-customers-procure-steps.component.html",
+    styleUrl: "./landing-customers-procure-steps.component.css"
 })
 export class LandingCustomersProcureStepsComponent {
   url = input.required<string>();

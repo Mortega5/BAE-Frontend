@@ -21,11 +21,10 @@ interface GeneralInfo {
 }
 
 @Component({
-  selector: 'app-general-info-form',
-  standalone: true,
-  imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslateModule, CreateCatalogComponent],
-  templateUrl: './general-info.component.html',
-  styleUrl: './general-info.component.css'
+    selector: 'app-general-info-form',
+    imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslateModule, CreateCatalogComponent],
+    templateUrl: './general-info.component.html',
+    styleUrl: './general-info.component.css'
 })
 export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
   @Input() form!: AbstractControl;

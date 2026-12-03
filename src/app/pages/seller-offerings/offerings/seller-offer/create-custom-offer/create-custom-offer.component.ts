@@ -5,8 +5,9 @@ import { CustomOfferComponent } from 'src/app/shared/forms/offer/custom-offer/cu
 /** Route page for a custom (tailored) offer: hosts the standalone form plus the offer preview,
  * which can only live in the app module, shown before the offer is published or saved. */
 @Component({
-  selector: 'create-custom-offer',
-  templateUrl: './create-custom-offer.component.html',
+    selector: 'create-custom-offer',
+    templateUrl: './create-custom-offer.component.html',
+    standalone: false
 })
 export class CreateCustomOfferComponent implements LeaveConfirmable {
   @ViewChild(CustomOfferComponent) private customOffer?: CustomOfferComponent;

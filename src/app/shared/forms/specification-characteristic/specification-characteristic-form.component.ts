@@ -59,10 +59,9 @@ const SCHEMA_LOCATIONS: Partial<Record<CharValueType, string>> = {
 };
 
 @Component({
-  selector: 'app-specification-characteristic-form',
-  templateUrl: './specification-characteristic-form.component.html',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, TranslateModule, FaIconComponent, DynamicFormComponent, CharacteristicValueSpecFormComponent, TableInputComponent, ButtonComponent],
+    selector: 'app-specification-characteristic-form',
+    templateUrl: './specification-characteristic-form.component.html',
+    imports: [FormsModule, ReactiveFormsModule, TranslateModule, FaIconComponent, DynamicFormComponent, CharacteristicValueSpecFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SpecificationCharacteristicFormComponent implements OnInit, OnChanges, OnDestroy {
 

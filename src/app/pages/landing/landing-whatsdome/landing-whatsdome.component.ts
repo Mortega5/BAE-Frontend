@@ -5,12 +5,11 @@ import { faEye, faPuzzlePiece, faShieldCheck } from '@fortawesome/pro-solid-svg-
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-landing-whatsdome',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './landing-whatsdome.component.html',
-  styleUrls: ['./landing-whatsdome.component.css'],
-  imports: [FontAwesomeModule, TranslateModule],
+    selector: 'app-landing-whatsdome',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './landing-whatsdome.component.html',
+    styleUrls: ['./landing-whatsdome.component.css'],
+    imports: [FontAwesomeModule, TranslateModule]
 })
 export class LandingWhatsDome {
   faShieldCheck = faShieldCheck;

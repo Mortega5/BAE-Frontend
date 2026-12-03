@@ -15,9 +15,10 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
  * both starts on the seller one and can switch from the toggle on the right of the title; the choice is remembered.
  * The roles are the configured ones, resolved by the guard. */
 @Component({
-  selector: 'app-dashboard-overview',
-  templateUrl: './dashboard-overview.component.html',
-  animations: [slideIn],
+    selector: 'app-dashboard-overview',
+    templateUrl: './dashboard-overview.component.html',
+    animations: [slideIn],
+    standalone: false
 })
 export class DashboardOverviewComponent implements OnDestroy {
   readonly viewOptions: SegmentedToggleOption[] = [

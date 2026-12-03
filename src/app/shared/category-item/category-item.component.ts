@@ -8,9 +8,10 @@ import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
 
 @Component({
-  selector: 'bae-category-item',
-  templateUrl: './category-item.component.html',
-  styleUrl: './category-item.component.css'
+    selector: 'bae-category-item',
+    templateUrl: './category-item.component.html',
+    styleUrl: './category-item.component.css',
+    standalone: false
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
 

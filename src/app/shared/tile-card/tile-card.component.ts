@@ -14,11 +14,10 @@ import { RouterLink } from '@angular/router';
  * another tab or copied as a link, and the click is the navigation (no `cardClick`). A projected button or menu stays
  * usable by raising itself over the link (`relative z-10`). */
 @Component({
-  selector: 'app-tile-card',
-  standalone: true,
-  imports: [RouterLink],
-  templateUrl: './tile-card.component.html',
-  styleUrl: './tile-card.component.scss',
+    selector: 'app-tile-card',
+    imports: [RouterLink],
+    templateUrl: './tile-card.component.html',
+    styleUrl: './tile-card.component.scss'
 })
 export class TileCardComponent {
   @Input() viewMode: 'grid' | 'list' = 'grid';

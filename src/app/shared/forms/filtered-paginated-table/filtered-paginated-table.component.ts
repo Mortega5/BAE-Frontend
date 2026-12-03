@@ -7,10 +7,9 @@ import { FilterBarComponent } from 'src/app/shared/forms/filter-bar/filter-bar.c
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 
 @Component({
-  selector: 'app-filtered-paginated-table',
-  standalone: true,
-  imports: [CommonModule, FilterBarComponent, PaginatedTableComponent],
-  templateUrl: './filtered-paginated-table.component.html',
+    selector: 'app-filtered-paginated-table',
+    imports: [CommonModule, FilterBarComponent, PaginatedTableComponent],
+    templateUrl: './filtered-paginated-table.component.html'
 })
 export class FilteredPaginatedTableComponent<T = any> implements OnInit {
   // Filter-bar inputs

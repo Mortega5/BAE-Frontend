@@ -18,9 +18,10 @@ import { DashboardPaths } from './dashboard.paths';
 
 /** Shell of the user workspace: a side menu with everything the user owns and the routed page next to it. */
 @Component({
-  selector: 'app-dashboard',
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
+    selector: 'app-dashboard',
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.css',
+    standalone: false
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 

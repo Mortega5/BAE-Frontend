@@ -23,9 +23,10 @@ import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { ThemeService } from 'src/app/services/theme.service';
 
 @Component({
-  selector: 'bae-search',
-  templateUrl: './search.component.html',
-  styleUrl: './search.component.css'
+    selector: 'bae-search',
+    templateUrl: './search.component.html',
+    styleUrl: './search.component.css',
+    standalone: false
 })
 export class SearchComponent implements OnInit, OnDestroy {
 

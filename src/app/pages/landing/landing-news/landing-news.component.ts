@@ -15,11 +15,10 @@ export const NEWS_WIDGET_CARD_COUNT = 3;
 
 /** Latest news on the DOME dashboard, one at a time. Hidden when there are none or they fail to load. */
 @Component({
-  selector: 'app-landing-news',
-  standalone: true,
-  templateUrl: './landing-news.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LocaleDatePipe, TranslateModule, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
+    selector: 'app-landing-news',
+    templateUrl: './landing-news.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [LocaleDatePipe, TranslateModule, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
 })
 export class LandingNewsComponent implements OnInit {
   protected readonly faArrowRight = faArrowRight;

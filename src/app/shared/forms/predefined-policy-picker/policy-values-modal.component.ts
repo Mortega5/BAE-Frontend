@@ -31,11 +31,10 @@ export function fieldOfPlaceholder(placeholder: PolicyPlaceholder): FormField {
  * every one is filled. It does not put anything in the field: it says the values (`applied`) or that it was left (`cancelled`).
  */
 @Component({
-  selector: 'app-policy-values-modal',
-  standalone: true,
-  // The dynamic form draws the policy field, whose picker uses this modal: the reference is resolved when the component is used
-  imports: [TranslateModule, ModalComponent, ButtonComponent, forwardRef(() => DynamicFormComponent)],
-  template: `
+    selector: 'app-policy-values-modal',
+    // The dynamic form draws the policy field, whose picker uses this modal: the reference is resolved when the component is used
+    imports: [TranslateModule, ModalComponent, ButtonComponent, forwardRef(() => DynamicFormComponent)],
+    template: `
     @if (template) {
     <app-modal [visible]="true" width="max-w-xl" (closed)="cancelled.emit()">
       <div class="flex items-start justify-between gap-3">
@@ -58,7 +57,7 @@ export function fieldOfPlaceholder(placeholder: PolicyPlaceholder): FormField {
       </div>
     </app-modal>
     }
-  `,
+  `
 })
 export class PolicyValuesModalComponent implements OnChanges {
   /** The policy whose values are asked; the modal is open while there is one. */

@@ -9,10 +9,9 @@ type WhyJoinCard = {
 };
 
 @Component({
-  selector: "app-landingpage-customers-why-join",
-  standalone: true,
-  imports: [TranslateModule],
-  templateUrl: "./landing-customers-whyJoin.component.html",
+    selector: "app-landingpage-customers-why-join",
+    imports: [TranslateModule],
+    templateUrl: "./landing-customers-whyJoin.component.html"
 })
 export class LandingpageCustomersWhyJoinComponent {
 

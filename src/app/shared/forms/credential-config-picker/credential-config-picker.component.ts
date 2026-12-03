@@ -15,10 +15,9 @@ import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
  * Changing or removing the template afterwards does not touch what was copied, and the other way round.
  */
 @Component({
-  selector: 'app-credential-config-picker',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, ConfirmModalComponent],
-  templateUrl: './credential-config-picker.component.html',
+    selector: 'app-credential-config-picker',
+    imports: [TranslateModule, DynamicFormComponent, ConfirmModalComponent],
+    templateUrl: './credential-config-picker.component.html'
 })
 export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
   /** The form of the value of the characteristic: its `value` control holds the JSON text. */

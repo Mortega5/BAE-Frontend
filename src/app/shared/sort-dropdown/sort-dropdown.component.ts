@@ -14,10 +14,9 @@ export interface SortOption {
 /** "Sort by: <the chosen order> ▾", a link-style trigger that opens a menu with the orders to choose from. For the
  * results of a list (catalogs, search); the page decides what each value asks the server for. */
 @Component({
-  selector: 'app-sort-dropdown',
-  standalone: true,
-  imports: [NgClass, FaIconComponent, TranslateModule, DropdownPanelComponent],
-  templateUrl: './sort-dropdown.component.html',
+    selector: 'app-sort-dropdown',
+    imports: [NgClass, FaIconComponent, TranslateModule, DropdownPanelComponent],
+    templateUrl: './sort-dropdown.component.html'
 })
 export class SortDropdownComponent {
   @Input({ required: true }) options: SortOption[] = [];

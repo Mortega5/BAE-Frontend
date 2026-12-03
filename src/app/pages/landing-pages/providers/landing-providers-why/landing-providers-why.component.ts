@@ -9,11 +9,10 @@ interface WhyJoinCard {
 }
 
 @Component({
-  selector: "app-landing-page-providers-why",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-providers-why.component.html",
-  styleUrl: "./landing-providers-why.component.css"
+    selector: "app-landing-page-providers-why",
+    imports: [TranslateModule, FontAwesomeModule],
+    templateUrl: "./landing-providers-why.component.html",
+    styleUrl: "./landing-providers-why.component.css"
 })
 export class LandingPageProvidersWhyComponent {
   readonly cards: WhyJoinCard[] = [

@@ -26,9 +26,10 @@ import { takeUntil } from 'rxjs/operators';
 
 
 @Component({
-  selector: 'app-checkout',
-  templateUrl: './checkout.component.html',
-  styleUrl: './checkout.component.css'
+    selector: 'app-checkout',
+    templateUrl: './checkout.component.html',
+    styleUrl: './checkout.component.css',
+    standalone: false
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
   protected readonly faCartShopping = faCartShopping;

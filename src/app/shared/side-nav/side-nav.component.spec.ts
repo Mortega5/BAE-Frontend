@@ -7,9 +7,8 @@ import { SideNavComponent } from './side-nav.component';
 import { SideNavSection } from './side-nav.model';
 
 @Component({
-  standalone: true,
-  imports: [SideNavComponent],
-  template: `<app-side-nav [sections]="sections" [title]="title" [storageKey]="storageKey" [showDesktopSidebar]="showDesktopSidebar"><div>Body content</div><div sideNavFooter>Help card</div></app-side-nav>`,
+    imports: [SideNavComponent],
+    template: `<app-side-nav [sections]="sections" [title]="title" [storageKey]="storageKey" [showDesktopSidebar]="showDesktopSidebar"><div>Body content</div><div sideNavFooter>Help card</div></app-side-nav>`
 })
 class HostComponent {
   title = 'NS._title';

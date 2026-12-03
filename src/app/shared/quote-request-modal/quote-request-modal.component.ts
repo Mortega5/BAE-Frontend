@@ -17,10 +17,9 @@ export interface QuoteRequestData {
 }
 
 @Component({
-  selector: 'app-quote-request-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent],
-  template: `
+    selector: 'app-quote-request-modal',
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent],
+    template: `
     <app-modal [visible]="isOpen" width="max-w-2xl" (closed)="onClose()">
         <!-- Modal Header -->
         <div appCardHeader class="flex items-center justify-between">

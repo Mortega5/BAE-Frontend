@@ -12,11 +12,10 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { blogEntryExcerpt, blogEntryFeaturedImage, blogEntryRouteId, extractBlogEntries, matchesBlogContentType } from './blog-entry.util';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
-  selector: 'app-dome-blog',
-  standalone: true,
-  imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslateModule],
-  templateUrl: './dome-blog.component.html',
-  styleUrl: './dome-blog.component.css'
+    selector: 'app-dome-blog',
+    imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslateModule],
+    templateUrl: './dome-blog.component.html',
+    styleUrl: './dome-blog.component.css'
 })
 export class DomeBlogComponent implements OnInit, OnDestroy {
   private readonly pageLimit = 9;

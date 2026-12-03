@@ -13,10 +13,9 @@ import { environment } from 'src/environments/environment';
 
 /** Where the proxy sends marketplace searches (`keyword`) and how it builds the engine's query. */
 @Component({
-  selector: 'search-config',
-  standalone: true,
-  imports: [TranslateModule, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
-  templateUrl: './search-config.component.html',
+    selector: 'search-config',
+    imports: [TranslateModule, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
+    templateUrl: './search-config.component.html'
 })
 export class SearchConfigComponent implements OnInit {
   loading = false;

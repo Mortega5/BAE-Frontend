@@ -4,12 +4,11 @@ import { TranslateModule } from '@ngx-translate/core';
 import { EmptyStateComponent } from './empty-state.component';
 
 @Component({
-  standalone: true,
-  imports: [EmptyStateComponent],
-  template: `
+    imports: [EmptyStateComponent],
+    template: `
     <app-empty-state heading="LIST._empty" [description]="description">
       @if (withAction) { <button class="cta">Go</button> }
-    </app-empty-state>`,
+    </app-empty-state>`
 })
 class HostComponent {
   description?: string = 'LIST._empty_desc';

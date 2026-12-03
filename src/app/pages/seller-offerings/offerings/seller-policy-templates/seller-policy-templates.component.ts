@@ -22,10 +22,9 @@ import { PolicyTemplateDetailComponent } from './policy-template-detail.componen
  * It is the page of two routes (the seller's and, with `data.platform`, the administration's): see `TemplateListPage`.
  */
 @Component({
-  selector: 'seller-policy-templates',
-  standalone: true,
-  imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
-  templateUrl: './seller-policy-templates.component.html',
+    selector: 'seller-policy-templates',
+    imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
+    templateUrl: './seller-policy-templates.component.html'
 })
 export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTemplate> {
   private readonly translate = inject(TranslateService);

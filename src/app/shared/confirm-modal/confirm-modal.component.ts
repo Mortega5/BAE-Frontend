@@ -6,10 +6,9 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 /** Small confirm/cancel modal, stacked above whatever else is open (e.g. an edit
  * modal asking "discard unsaved changes?" before it lets itself be closed). */
 @Component({
-  selector: 'app-confirm-modal',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, ModalComponent],
-  templateUrl: './confirm-modal.component.html',
+    selector: 'app-confirm-modal',
+    imports: [TranslateModule, ButtonComponent, ModalComponent],
+    templateUrl: './confirm-modal.component.html'
 })
 export class ConfirmModalComponent {
   @Input() visible = false;

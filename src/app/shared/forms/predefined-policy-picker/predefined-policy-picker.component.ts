@@ -20,11 +20,10 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
  * decides what is valid where, so the rest is one click away. Without a use every policy is offered. Nothing is drawn when there are none.
  */
 @Component({
-  selector: 'app-predefined-policy-picker',
-  standalone: true,
-  // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
-  imports: [TranslateModule, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
-  template: `
+    selector: 'app-predefined-policy-picker',
+    // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
+    imports: [TranslateModule, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
+    template: `
     @if (all.length > 0) {
     <div class="flex items-center gap-1.5" data-cy="predefinedPolicyPicker">
     <div class="min-w-0 flex-1" [attr.title]="'FORMS.ODRL_POLICY._predefined_copy_notice' | translate">
@@ -55,7 +54,7 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
     <app-confirm-modal [visible]="!!pending" confirmVariant="primary" [title]="'FORMS.ODRL_POLICY._predefined_replace_title' | translate"
       [message]="'FORMS.ODRL_POLICY._predefined_replace_message' | translate: { name: pending?.name }"
       confirmLabel="FORMS.ODRL_POLICY._predefined_replace_confirm" (resolved)="onReplaceResolved($event)" />
-  `,
+  `
 })
 export class PredefinedPolicyPickerComponent implements OnInit {
   /** What the field is for, or `true` when it is not for one use in particular (every policy is offered, with no "Show all"). */

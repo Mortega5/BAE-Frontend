@@ -25,11 +25,10 @@ const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
  *   <app-alert variant="danger" [dismissible]="true" (dismissed)="show = false">...</app-alert>
  */
 @Component({
-  selector: 'app-alert',
-  standalone: true,
-  imports: [FaIconComponent, TranslateModule],
-  templateUrl: './alert.component.html',
-  styleUrl: './alert.component.css',
+    selector: 'app-alert',
+    imports: [FaIconComponent, TranslateModule],
+    templateUrl: './alert.component.html',
+    styleUrl: './alert.component.css'
 })
 export class AlertComponent {
   @Input() variant: AlertVariant = 'info';

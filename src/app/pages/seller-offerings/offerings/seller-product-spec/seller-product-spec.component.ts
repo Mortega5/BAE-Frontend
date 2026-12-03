@@ -20,9 +20,10 @@ import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type';
 
 @Component({
-  selector: 'seller-product-spec',
-  templateUrl: './seller-product-spec.component.html',
-  styleUrl: './seller-product-spec.component.css'
+    selector: 'seller-product-spec',
+    templateUrl: './seller-product-spec.component.html',
+    styleUrl: './seller-product-spec.component.css',
+    standalone: false
 })
 export class SellerProductSpecComponent implements OnInit, OnDestroy {
 

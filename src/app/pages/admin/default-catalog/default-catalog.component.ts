@@ -8,9 +8,10 @@ import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'default-catalog',
-  templateUrl: './default-catalog.component.html',
-  styleUrl: './default-catalog.component.css'
+    selector: 'default-catalog',
+    templateUrl: './default-catalog.component.html',
+    styleUrl: './default-catalog.component.css',
+    standalone: false
 })
 export class DefaultCatalogComponent implements OnInit {
   loading = false;

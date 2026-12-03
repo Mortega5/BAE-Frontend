@@ -16,10 +16,9 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
  * the values each allows) and when it is valid. The list has all of it, so there is no request of its own. A configuration that the builder cannot
  * read (not a shape it knows) is shown as the JSON it is. */
 @Component({
-  selector: 'app-credential-config-detail',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
-  template: `
+    selector: 'app-credential-config-detail',
+    imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
+    template: `
     @if (config) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="credentialConfigDetail">
       <div class="flex flex-col gap-5 md:col-span-2">
@@ -83,7 +82,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
       </aside>
     </div>
     }
-  `,
+  `
 })
 export class CredentialConfigDetailComponent implements OnChanges {
   @Input() config?: CredentialConfigTemplate;

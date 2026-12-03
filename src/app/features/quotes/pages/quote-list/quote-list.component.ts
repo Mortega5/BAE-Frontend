@@ -33,11 +33,10 @@ type QuoteRole = 'customer' | 'seller';
 type QuoteRow = Quote & { otherPartyName: string; productName: string; primaryState: string };
 
 @Component({
-  selector: 'app-quote-list',
-  standalone: true,
-  imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
-    FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent],
-  templateUrl: './quote-list.component.html',
+    selector: 'app-quote-list',
+    imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
+        FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent],
+    templateUrl: './quote-list.component.html'
 })
 export class QuoteListComponent implements OnInit {
   private quoteService = inject(QuoteService);

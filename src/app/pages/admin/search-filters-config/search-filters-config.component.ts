@@ -10,9 +10,10 @@ type PrimaryCategoriesMode = 'catalogFirstLevel' | 'rooted';
 type OfferFormPlacement = 'none' | 'generalInfo' | 'categorySection';
 
 @Component({
-  selector: 'search-filters-config',
-  templateUrl: './search-filters-config.component.html',
-  styleUrl: './search-filters-config.component.css'
+    selector: 'search-filters-config',
+    templateUrl: './search-filters-config.component.html',
+    styleUrl: './search-filters-config.component.css',
+    standalone: false
 })
 export class SearchFiltersConfigComponent implements OnInit {
   loading = false;

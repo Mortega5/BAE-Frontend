@@ -13,11 +13,10 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 /** The step where a product picks the service specifications it includes: the seller's own (active or launched) ones in a table,
  * and a modal to make a new one without leaving the form. Shared by the product specification forms and the software offer. */
 @Component({
-  selector: 'app-service-specs-picker',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
-  templateUrl: './service-specs-picker.component.html',
-  providers: [DatePipe],
+    selector: 'app-service-specs-picker',
+    imports: [CommonModule, TranslateModule, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
+    templateUrl: './service-specs-picker.component.html',
+    providers: [DatePipe]
 })
 export class ServiceSpecsPickerComponent {
   @Input() partyId: any;

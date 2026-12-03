@@ -11,9 +11,10 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-billing-address',
-  templateUrl: './billing-address.component.html',
-  styleUrl: './billing-address.component.css'
+    selector: 'app-billing-address',
+    templateUrl: './billing-address.component.html',
+    styleUrl: './billing-address.component.css',
+    standalone: false
 })
 export class BillingAddressComponent implements OnDestroy {
 

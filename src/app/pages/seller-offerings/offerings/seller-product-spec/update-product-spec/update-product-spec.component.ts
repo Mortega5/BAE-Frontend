@@ -75,11 +75,12 @@ import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-mod
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 @Component({
-  animations: [reveal],
-  selector: 'update-product-spec',
-  templateUrl: './update-product-spec.component.html',
-  styleUrl: './update-product-spec.component.css',
-  providers: [DatePipe],
+    animations: [reveal],
+    selector: 'update-product-spec',
+    templateUrl: './update-product-spec.component.html',
+    styleUrl: './update-product-spec.component.css',
+    providers: [DatePipe],
+    standalone: false
 })
 export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
 

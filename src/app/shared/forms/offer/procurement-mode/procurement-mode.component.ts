@@ -19,23 +19,22 @@ interface ProcurementMode {
 }
 
 @Component({
-  selector: 'app-procurement-mode',
-  standalone: true,
-  imports: [
-    AlertComponent,
-    TranslateModule,
-    ReactiveFormsModule,
-    NgClass
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => ProcurementModeComponent),
-      multi: true
-    }
-  ],
-  templateUrl: './procurement-mode.component.html',
-  styleUrl: './procurement-mode.component.css'
+    selector: 'app-procurement-mode',
+    imports: [
+        AlertComponent,
+        TranslateModule,
+        ReactiveFormsModule,
+        NgClass
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => ProcurementModeComponent),
+            multi: true
+        }
+    ],
+    templateUrl: './procurement-mode.component.html',
+    styleUrl: './procurement-mode.component.css'
 })
 export class ProcurementModeComponent implements ControlValueAccessor, AfterViewInit, OnInit, OnChanges, OnDestroy {
   @Input() form!: AbstractControl;

@@ -47,9 +47,10 @@ import { ThemeMode, ThemeService } from '../../services/theme.service';
 import { NavLink, ThemeAuthUrlsConfig, ThemeConfig } from '../../themes';
 
 @Component({
-  selector: 'bae-header',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.css']
+    selector: 'bae-header',
+    templateUrl: './header.component.html',
+    styleUrls: ['./header.component.css'],
+    standalone: false
 })
 export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {
   readonly userProfilePaths = UserProfilePaths;

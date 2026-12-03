@@ -28,9 +28,10 @@ const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
 }));
 
 @Component({
-  selector: 'update-software',
-  templateUrl: './update-software.component.html',
-  providers: [DatePipe],
+    selector: 'update-software',
+    templateUrl: './update-software.component.html',
+    providers: [DatePipe],
+    standalone: false
 })
 export class UpdateSoftwareComponent implements OnInit, OnDestroy {
 

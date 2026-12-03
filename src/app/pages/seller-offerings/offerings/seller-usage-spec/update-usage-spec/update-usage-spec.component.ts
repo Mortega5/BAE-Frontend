@@ -12,18 +12,17 @@ import { NotFoundStateComponent } from 'src/app/shared/not-found-state/not-found
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-  selector: 'update-usage-spec',
-  standalone: true,
-  imports: [
-    UsageSpecComponent,
-    TranslateModule,
-    ReactiveFormsModule,
-    LoadingSpinnerComponent,
-    NotFoundStateComponent,
-    ButtonComponent,
-  ],
-  templateUrl: './update-usage-spec.component.html',
-  styleUrl: './update-usage-spec.component.css'
+    selector: 'update-usage-spec',
+    imports: [
+        UsageSpecComponent,
+        TranslateModule,
+        ReactiveFormsModule,
+        LoadingSpinnerComponent,
+        NotFoundStateComponent,
+        ButtonComponent,
+    ],
+    templateUrl: './update-usage-spec.component.html',
+    styleUrl: './update-usage-spec.component.css'
 })
 export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
   @ViewChild(UsageSpecComponent) private usageSpecForm?: UsageSpecComponent;

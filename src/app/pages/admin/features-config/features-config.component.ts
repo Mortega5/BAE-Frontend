@@ -21,9 +21,10 @@ type FeatureFlagFormGroup = FormGroup<{
 }>;
 
 @Component({
-  selector: 'features-config',
-  templateUrl: './features-config.component.html',
-  styleUrl: './features-config.component.css'
+    selector: 'features-config',
+    templateUrl: './features-config.component.html',
+    styleUrl: './features-config.component.css',
+    standalone: false
 })
 export class FeaturesConfigComponent implements OnInit {
   readonly definitions = FEATURE_FLAG_DEFINITIONS;

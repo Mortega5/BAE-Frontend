@@ -34,30 +34,29 @@ interface ProductSpec {
 }
 
 @Component({
-  selector: 'app-prod-spec-form',
-  standalone: true,
-  imports: [
-    AlertComponent,
-    DatePipe,
-    TranslateModule,
-    FormsModule,
-    TableInputComponent,
-    PaginatedTableComponent,
-    ButtonComponent,
-    ModalComponent,
-    ConfirmModalComponent,
-    CreateProductSpecComponent,
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => ProdSpecComponent),
-      multi: true
-    },
-    DatePipe,
-  ],
-  templateUrl: './prod-spec.component.html',
-  styleUrl: './prod-spec.component.css'
+    selector: 'app-prod-spec-form',
+    imports: [
+        AlertComponent,
+        DatePipe,
+        TranslateModule,
+        FormsModule,
+        TableInputComponent,
+        PaginatedTableComponent,
+        ButtonComponent,
+        ModalComponent,
+        ConfirmModalComponent,
+        CreateProductSpecComponent,
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => ProdSpecComponent),
+            multi: true
+        },
+        DatePipe,
+    ],
+    templateUrl: './prod-spec.component.html',
+    styleUrl: './prod-spec.component.css'
 })
 export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestroy {
   @Input() formType!: string;

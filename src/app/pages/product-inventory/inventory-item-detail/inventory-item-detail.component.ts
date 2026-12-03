@@ -15,9 +15,10 @@ export type InventoryItemKind = 'service' | 'resource';
  * says which of the two it is. Coming from the list, the item it already has goes along, so it is not read again; opened by
  * its address, it is read by its id. */
 @Component({
-  selector: 'app-inventory-item-detail',
-  templateUrl: './inventory-item-detail.component.html',
-  styleUrl: './inventory-item-detail.component.css'
+    selector: 'app-inventory-item-detail',
+    templateUrl: './inventory-item-detail.component.html',
+    styleUrl: './inventory-item-detail.component.css',
+    standalone: false
 })
 export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   kind: InventoryItemKind = 'service';

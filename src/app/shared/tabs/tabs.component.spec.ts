@@ -6,16 +6,15 @@ import { TabDirective } from './tab.directive';
 import { TabsComponent } from './tabs.component';
 
 @Component({
-  standalone: true,
-  imports: [TabsComponent, TabDirective],
-  template: `
+    imports: [TabsComponent, TabDirective],
+    template: `
     <app-tabs [(activeTab)]="active" [variant]="variant">
       <ng-template appTab="First" tabId="first" dataCy="firstTab"><p class="body">first body</p></ng-template>
       <ng-template appTab="Second" tabId="second" [tabHidden]="hideSecond"><p class="body">second body</p></ng-template>
       <ng-template appTab="Third" tabId="third" [tabCount]="thirdCount"></ng-template>
       <p class="shared">shared body</p>
     </app-tabs>
-  `,
+  `
 })
 class HostComponent {
   active?: string;

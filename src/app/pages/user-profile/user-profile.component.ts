@@ -6,9 +6,10 @@ import { environment } from 'src/environments/environment';
 import { UserProfilePaths } from './user-profile.paths';
 
 @Component({
-  selector: 'app-user-profile',
-  templateUrl: './user-profile.component.html',
-  styleUrl: './user-profile.component.css'
+    selector: 'app-user-profile',
+    templateUrl: './user-profile.component.html',
+    styleUrl: './user-profile.component.css',
+    standalone: false
 })
 export class UserProfileComponent {
   readonly paths = UserProfilePaths;

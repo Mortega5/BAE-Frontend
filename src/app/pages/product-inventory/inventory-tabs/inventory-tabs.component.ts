@@ -8,16 +8,15 @@ import { ProductInventoryPaths } from '../product-inventory.paths';
 /** The tabs of the inventory (products, services, resources), to put inside the card of each list. They share the
  * width of the card and open the routed list of the chosen kind. */
 @Component({
-  selector: 'app-inventory-tabs',
-  standalone: true,
-  imports: [TabsComponent, TabDirective, TranslateModule],
-  template: `
+    selector: 'app-inventory-tabs',
+    imports: [TabsComponent, TabDirective, TranslateModule],
+    template: `
     <app-tabs [activeTab]="active" (activeTabChange)="onTabChange($event)" [fullWidth]="true">
       <ng-template appTab="PRODUCT_INVENTORY._products" [tabId]="segments.products" dataCy="inventoryProducts"></ng-template>
       <ng-template appTab="PRODUCT_INVENTORY._services" [tabId]="segments.services"></ng-template>
       <ng-template appTab="PRODUCT_INVENTORY._resources" [tabId]="segments.resources"></ng-template>
     </app-tabs>
-  `,
+  `
 })
 export class InventoryTabsComponent {
   /** The segment of the list the tabs are in. */

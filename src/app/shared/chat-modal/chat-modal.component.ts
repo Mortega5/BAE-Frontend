@@ -17,10 +17,9 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 type QuoteNote = Note;
 
 @Component({
-  selector: 'app-chat-modal',
-  standalone: true,
-  imports: [NgClass, LocaleDatePipe, FormsModule, TranslateModule, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
-  templateUrl: './chat-modal.component.html',
+    selector: 'app-chat-modal',
+    imports: [NgClass, LocaleDatePipe, FormsModule, TranslateModule, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
+    templateUrl: './chat-modal.component.html'
 })
 export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isOpen = false;

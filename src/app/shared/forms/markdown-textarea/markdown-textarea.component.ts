@@ -6,24 +6,23 @@ import { PickerComponent } from "@ctrl/ngx-emoji-mart";
 import {SharedModule} from "../../shared.module";
 
 @Component({
-  selector: 'app-markdown-textarea',
-  templateUrl: './markdown-textarea.component.html',
-  styleUrls: ['./markdown-textarea.component.css'],
-  standalone: true,
-  imports: [
-    NgIf,
-    MarkdownComponent,
-    NgClass,
-    PickerComponent,
-    SharedModule
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => MarkdownTextareaComponent),
-      multi: true
-    }
-  ]
+    selector: 'app-markdown-textarea',
+    templateUrl: './markdown-textarea.component.html',
+    styleUrls: ['./markdown-textarea.component.css'],
+    imports: [
+        NgIf,
+        MarkdownComponent,
+        NgClass,
+        PickerComponent,
+        SharedModule
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => MarkdownTextareaComponent),
+            multi: true
+        }
+    ]
 })
 export class MarkdownTextareaComponent implements ControlValueAccessor {
   private static nextEditorId = 0;

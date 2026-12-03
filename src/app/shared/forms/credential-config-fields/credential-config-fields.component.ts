@@ -54,10 +54,9 @@ const VIEW_OPTIONS: SegmentedToggleOption[] = [
  * stays in the JSON view, with the reason, until it is something that they can.
  */
 @Component({
-  selector: 'app-credential-config-fields',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
-  templateUrl: './credential-config-fields.component.html',
+    selector: 'app-credential-config-fields',
+    imports: [TranslateModule, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
+    templateUrl: './credential-config-fields.component.html'
 })
 export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestroy {
   /** The control that keeps the configuration as JSON text. */

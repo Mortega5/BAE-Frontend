@@ -27,11 +27,10 @@ const CHAR_TYPE_OPTIONS: { value: CharType; label: string }[] = [
 ];
 
 @Component({
-  selector: 'app-software-characteristics',
-  templateUrl: './software-characteristics.component.html',
-  styleUrl: './software-characteristics.component.css',
-  standalone: true,
-  imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, PackageDeploymentComponent, DynamicFormComponent, TableInputComponent, ButtonComponent],
+    selector: 'app-software-characteristics',
+    templateUrl: './software-characteristics.component.html',
+    styleUrl: './software-characteristics.component.css',
+    imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, PackageDeploymentComponent, DynamicFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SoftwareCharacteristicsComponent implements OnInit, OnDestroy {
   @Input() characteristics: Characteristic[] = [];

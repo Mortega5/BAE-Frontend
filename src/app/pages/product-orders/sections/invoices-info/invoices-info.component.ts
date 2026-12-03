@@ -26,15 +26,14 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 @Component({
-  selector: 'app-invoices-info',
-  standalone: true,
-  imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, FormsModule,
-    PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent,
-    TabsComponent, TabDirective, ContentCardComponent
-  ],
-  providers: [DatePipe],
-  templateUrl: './invoices-info.component.html',
-  styleUrl: './invoices-info.component.css'
+    selector: 'app-invoices-info',
+    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, FormsModule,
+        PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent,
+        TabsComponent, TabDirective, ContentCardComponent
+    ],
+    providers: [DatePipe],
+    templateUrl: './invoices-info.component.html',
+    styleUrl: './invoices-info.component.css'
 })
 export class InvoicesInfoComponent implements OnInit, OnDestroy {
   readonly productInventoryPaths = ProductInventoryPaths;

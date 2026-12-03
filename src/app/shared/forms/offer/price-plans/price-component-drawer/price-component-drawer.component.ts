@@ -16,22 +16,21 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 import { FormField } from 'src/app/models/formFields/form-field.model';
 
 @Component({
-  animations: [reveal, swap],
-  selector: 'app-price-component-drawer',
-  standalone: true,
-  templateUrl: './price-component-drawer.component.html',
-  imports: [
-    FormsModule,
-    ReactiveFormsModule,
-    MarkdownTextareaComponent,
-    TranslateModule,
-    ButtonComponent,
-    ContentCardComponent,
-    DrawerComponent,
-    DropdownPanelComponent,
-    DynamicFormComponent
-  ],
-  styleUrl: './price-component-drawer.component.css'
+    animations: [reveal, swap],
+    selector: 'app-price-component-drawer',
+    templateUrl: './price-component-drawer.component.html',
+    imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        MarkdownTextareaComponent,
+        TranslateModule,
+        ButtonComponent,
+        ContentCardComponent,
+        DrawerComponent,
+        DropdownPanelComponent,
+        DynamicFormComponent
+    ],
+    styleUrl: './price-component-drawer.component.css'
 })
 export class PriceComponentDrawerComponent implements OnInit {
   @Input() component: any | null = null;

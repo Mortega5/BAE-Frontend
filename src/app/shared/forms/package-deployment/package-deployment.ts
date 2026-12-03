@@ -52,10 +52,9 @@ const DOCKER_FIELDS: FormField[] = [
 ];
 
 @Component({
-  selector: 'app-package-deployment',
-  templateUrl: './package-deployment.html',
-  standalone: true,
-  imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent],
+    selector: 'app-package-deployment',
+    templateUrl: './package-deployment.html',
+    imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent]
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {
 

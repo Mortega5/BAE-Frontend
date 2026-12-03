@@ -3,10 +3,9 @@ import { NgClass } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-status-field',
-  templateUrl: './status-field.component.html',
-  imports: [NgClass, TranslateModule],
-  standalone: true,
+    selector: 'app-status-field',
+    templateUrl: './status-field.component.html',
+    imports: [NgClass, TranslateModule]
 })
 export class StatusFieldComponent {
   @Input() label: string = '';

@@ -33,26 +33,25 @@ import { TranslateModule } from "@ngx-translate/core";
 
 
 @Component({
-  selector: 'app-price-plan-drawer',
-  standalone: true,
-  imports: [
-    CharacteristicComponent,
-    MarkdownComponent,
-    NgClass,
-    CurrencyPipe,
-    ReactiveFormsModule,
-    FormsModule,
-    LoadingSpinnerComponent,
-    ButtonComponent,
-    ContentCardComponent,
-    ItemCardComponent,
-    DrawerComponent,
-    TranslateModule,
-    FaIconComponent,
-    SetCountryModalComponent
-],
-  templateUrl: './price-plan-drawer.component.html',
-  styleUrl: './price-plan-drawer.component.css'
+    selector: 'app-price-plan-drawer',
+    imports: [
+        CharacteristicComponent,
+        MarkdownComponent,
+        NgClass,
+        CurrencyPipe,
+        ReactiveFormsModule,
+        FormsModule,
+        LoadingSpinnerComponent,
+        ButtonComponent,
+        ContentCardComponent,
+        ItemCardComponent,
+        DrawerComponent,
+        TranslateModule,
+        FaIconComponent,
+        SetCountryModalComponent
+    ],
+    templateUrl: './price-plan-drawer.component.html',
+    styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 

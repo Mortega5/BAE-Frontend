@@ -17,15 +17,14 @@ type RightForYouCard = {
 };
 
 @Component({
-  selector: "app-landingpage-customers-right-for-you",
-  standalone: true,
-  imports: [
-    TranslateModule,
-    FontAwesomeModule,
-    VerticalScrollCardsModule
-  ],
-  templateUrl: "./landing-customers-rightForYou.component.html",
-  styleUrl: "./landing-customers-rightForYou.component.css"
+    selector: "app-landingpage-customers-right-for-you",
+    imports: [
+        TranslateModule,
+        FontAwesomeModule,
+        VerticalScrollCardsModule
+    ],
+    templateUrl: "./landing-customers-rightForYou.component.html",
+    styleUrl: "./landing-customers-rightForYou.component.css"
 })
 export class LandingpageCustomersRightForYouComponent {
 

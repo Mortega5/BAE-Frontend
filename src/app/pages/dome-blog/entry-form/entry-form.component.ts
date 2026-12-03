@@ -19,13 +19,12 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-entry-form',
-  standalone: true,
-  imports: [ConfirmModalComponent, LoadingSpinnerComponent, ButtonComponent, TranslateModule,
-    ContentCardComponent, DynamicFormComponent, UnsavedChangesModalComponent
-  ],
-  templateUrl: './entry-form.component.html',
-  styleUrl: './entry-form.component.css'
+    selector: 'app-entry-form',
+    imports: [ConfirmModalComponent, LoadingSpinnerComponent, ButtonComponent, TranslateModule,
+        ContentCardComponent, DynamicFormComponent, UnsavedChangesModalComponent
+    ],
+    templateUrl: './entry-form.component.html',
+    styleUrl: './entry-form.component.css'
 })
 export class EntryFormComponent implements OnInit, LeaveConfirmable {
   private readonly slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

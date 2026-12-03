@@ -16,25 +16,25 @@ import { TableColumn } from 'src/app/models/table-column.model';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
 @Component({
-  selector: 'usage-spec-summary',
-  standalone: true,
-  imports: [
-    TranslateModule,
-    NgIf,
-    MarkdownComponent,
-    NgClass,
-    PickerComponent,
-    SharedModule,
-    TableInputComponent],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => UsageSpecSummaryComponent),
-      multi: true
-    }
-  ],
-  templateUrl: './usage-spec-summary.component.html',
-  styleUrl: './usage-spec-summary.component.css'
+    selector: 'usage-spec-summary',
+    imports: [
+        TranslateModule,
+        NgIf,
+        MarkdownComponent,
+        NgClass,
+        PickerComponent,
+        SharedModule,
+        TableInputComponent
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => UsageSpecSummaryComponent),
+            multi: true
+        }
+    ],
+    templateUrl: './usage-spec-summary.component.html',
+    styleUrl: './usage-spec-summary.component.css'
 })
 export class UsageSpecSummaryComponent implements OnInit {
   @Input() usageSpecForm!: FormGroup;

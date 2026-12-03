@@ -13,10 +13,9 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
  * carousel track) can't mispositon it; the CDK handles the backdrop, Escape and
  * scroll blocking. */
 @Component({
-  selector: 'app-modal',
-  standalone: true,
-  imports: [ContentCardComponent],
-  templateUrl: './modal.component.html',
+    selector: 'app-modal',
+    imports: [ContentCardComponent],
+    templateUrl: './modal.component.html'
 })
 export class ModalComponent implements OnChanges, OnDestroy {
   @Input() visible = false;

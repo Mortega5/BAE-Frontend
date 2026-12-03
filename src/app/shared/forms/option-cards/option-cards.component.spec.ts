@@ -6,9 +6,8 @@ import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { OptionCardsComponent } from './option-cards.component';
 
 @Component({
-  standalone: true,
-  imports: [OptionCardsComponent, ReactiveFormsModule],
-  template: `<app-option-cards [formControl]="control" [options]="options" dataCy="group" />`,
+    imports: [OptionCardsComponent, ReactiveFormsModule],
+    template: `<app-option-cards [formControl]="control" [options]="options" dataCy="group" />`
 })
 class HostComponent {
   control = new FormControl('a');

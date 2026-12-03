@@ -19,11 +19,10 @@ export interface SplitButtonAction {
  * (GitHub-style). The projected content is the main button's label; `(mainClick)` fires
  * for it and `(actionSelected)` fires with the picked entry's id. */
 @Component({
-  selector: 'app-split-button',
-  standalone: true,
-  imports: [ButtonComponent, DropdownPanelComponent, FaIconComponent, TranslateModule],
-  templateUrl: './split-button.component.html',
-  styleUrl: './split-button.component.scss',
+    selector: 'app-split-button',
+    imports: [ButtonComponent, DropdownPanelComponent, FaIconComponent, TranslateModule],
+    templateUrl: './split-button.component.html',
+    styleUrl: './split-button.component.scss'
 })
 export class SplitButtonComponent {
   @Input() variant: ButtonVariant = 'primary';

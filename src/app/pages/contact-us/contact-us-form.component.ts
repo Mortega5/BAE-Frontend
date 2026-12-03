@@ -33,16 +33,15 @@ export type IContactUsForm = {
 };
 
 @Component({
-  selector: "app-contact-us",
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    TranslateModule,
-    FontAwesomeModule
-  ],
-  templateUrl: "./contact-us-form.component.html",
-  styleUrl: "./contact-us-form.component.css"
+    selector: "app-contact-us",
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        TranslateModule,
+        FontAwesomeModule
+    ],
+    templateUrl: "./contact-us-form.component.html",
+    styleUrl: "./contact-us-form.component.css"
 })
 export class ContactUsFormComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);

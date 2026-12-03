@@ -26,17 +26,16 @@ interface PricePlanCharacteristicSelection extends CharacteristicConstraintValue
  * Emits the resulting forbidden-characteristics list — the inverse of the selection —
  * for the parent to persist as a linked "constraint" ProductOfferingPrice. */
 @Component({
-  selector: 'app-price-plan-characteristics-drawer',
-  standalone: true,
-  templateUrl: './price-plan-characteristics-drawer.component.html',
-  imports: [
-    NgClass,
-    TranslateModule,
-    ButtonComponent,
-    ModalComponent,
-    ItemCardComponent
-  ],
-  styleUrl: './price-plan-characteristics-drawer.component.css'
+    selector: 'app-price-plan-characteristics-drawer',
+    templateUrl: './price-plan-characteristics-drawer.component.html',
+    imports: [
+        NgClass,
+        TranslateModule,
+        ButtonComponent,
+        ModalComponent,
+        ItemCardComponent
+    ],
+    styleUrl: './price-plan-characteristics-drawer.component.css'
 })
 export class PricePlanCharacteristicsDrawerComponent implements OnInit {
   @Input() characteristics: any[] = [];

@@ -13,10 +13,9 @@ export type CharValueType = 'string' | 'number' | 'range' | 'boolean' | 'object'
 export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfiguration', 'authorizationPolicy'];
 
 @Component({
-  selector: 'app-characteristic-value-spec-form',
-  templateUrl: './characteristic-value-spec-form.component.html',
-  standalone: true,
-  imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslateModule],
+    selector: 'app-characteristic-value-spec-form',
+    templateUrl: './characteristic-value-spec-form.component.html',
+    imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslateModule]
 })
 export class CharacteristicValueSpecFormComponent implements OnInit {
   @Input() valueType!: CharValueType;

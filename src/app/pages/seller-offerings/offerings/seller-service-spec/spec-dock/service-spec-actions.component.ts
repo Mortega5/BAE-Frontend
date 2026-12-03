@@ -10,15 +10,14 @@ import { serviceSpecKind } from '../service-spec-type';
 /** What can be done to a service specification: publish it (a draft) and delete it, and edit it in a new tab, for the actions slot of its
  * dock or, compact, for a row of the list. */
 @Component({
-  selector: 'app-service-spec-actions',
-  standalone: true,
-  imports: [LifecycleActionsComponent],
-  template: `
+    selector: 'app-service-spec-actions',
+    imports: [LifecycleActionsComponent],
+    template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="UPDATE_SERV_SPEC" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="spec?.lifecycleStatus === 'Active'"
       [canDelete]="spec?.lifecycleStatus === 'Active' || spec?.lifecycleStatus === 'Launched'"
       (publish)="publish()" (delete)="remove()"></app-lifecycle-actions>
-  `,
+  `
 })
 export class ServiceSpecActionsComponent {
   @Input() spec?: any;

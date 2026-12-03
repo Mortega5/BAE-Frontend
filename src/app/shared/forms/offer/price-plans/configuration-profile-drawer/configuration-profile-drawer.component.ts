@@ -10,17 +10,16 @@ import { formatProfileValue, isProfileSelectableCharacteristic } from '../profil
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
-  selector: 'app-configuration-profile-drawer',
-  standalone: true,
-  templateUrl: './configuration-profile-drawer.component.html',
-  imports: [
-    AlertComponent,
-    TranslateModule,
-    ButtonComponent,
-    ModalComponent,
-    ContentCardComponent,
-    DynamicFormComponent
-  ]
+    selector: 'app-configuration-profile-drawer',
+    templateUrl: './configuration-profile-drawer.component.html',
+    imports: [
+        AlertComponent,
+        TranslateModule,
+        ButtonComponent,
+        ModalComponent,
+        ContentCardComponent,
+        DynamicFormComponent
+    ]
 })
 export class ConfigurationProfileDrawerComponent implements OnInit {
 

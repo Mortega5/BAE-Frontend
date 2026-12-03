@@ -20,9 +20,10 @@ import { environment } from 'src/environments/environment';
 type ProductOffering = components["schemas"]["ProductOffering"];
 
 @Component({
-  selector: 'billing-info',
-  templateUrl: './billing-info.component.html',
-  styleUrl: './billing-info.component.css'
+    selector: 'billing-info',
+    templateUrl: './billing-info.component.html',
+    styleUrl: './billing-info.component.css',
+    standalone: false
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {
 

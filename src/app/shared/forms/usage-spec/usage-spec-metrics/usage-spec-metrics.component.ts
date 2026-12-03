@@ -13,18 +13,17 @@ import { noWhitespaceValidator, uniqueValueValidatorFactory } from 'src/app/vali
 import { v4 as uuidv4 } from 'uuid';
 
 @Component({
-  selector: 'usage-spec-metrics',
-  standalone: true,
-  imports: [TranslateModule, ReactiveFormsModule, ButtonComponent, DynamicFormComponent, TableInputComponent],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => UsageSpecMetricsComponent),
-      multi: true
-    }
-  ],
-  templateUrl: './usage-spec-metrics.component.html',
-  styleUrl: './usage-spec-metrics.component.css'
+    selector: 'usage-spec-metrics',
+    imports: [TranslateModule, ReactiveFormsModule, ButtonComponent, DynamicFormComponent, TableInputComponent],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => UsageSpecMetricsComponent),
+            multi: true
+        }
+    ],
+    templateUrl: './usage-spec-metrics.component.html',
+    styleUrl: './usage-spec-metrics.component.css'
 })
 export class UsageSpecMetricsComponent {
 

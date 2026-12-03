@@ -25,10 +25,9 @@ export interface LifecycleExtraAction {
  * what they do is the dock's. The texts are the ones of the edit page of the item: `textKey` is its namespace, which has `_publish`, `_delete`
  * and `_publish_confirm_title`/`_message` and `_delete_confirm_title`/`_message`. */
 @Component({
-  selector: 'app-lifecycle-actions',
-  standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
-  template: `
+    selector: 'app-lifecycle-actions',
+    imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    template: `
     @if (canPublish || canDelete || editPath || extraActions.length > 0) {
       <div class="flex items-center gap-1">
         @if (canPublish && !compact) {
@@ -96,7 +95,7 @@ export interface LifecycleExtraAction {
         cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="primary" (resolved)="onPublishResolved($event)"
         (closed)="showPublishConfirm = false" />
     }
-  `,
+  `
 })
 export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   /** The namespace of the texts (the one of the edit page of the item). */

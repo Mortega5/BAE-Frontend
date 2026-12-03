@@ -27,10 +27,9 @@ const policyObjectValidator = (control: AbstractControl): ValidationErrors | nul
  * Choosing one when a policy is asked for COPIES it. What every such page does is in `TemplateFormPage`.
  */
 @Component({
-  selector: 'app-policy-template-form',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, TemplateFormShellComponent, PlaceholdersEditorComponent],
-  templateUrl: './policy-template-form.component.html',
+    selector: 'app-policy-template-form',
+    imports: [TranslateModule, DynamicFormComponent, TemplateFormShellComponent, PlaceholdersEditorComponent],
+    templateUrl: './policy-template-form.component.html'
 })
 export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {
   protected readonly service = inject(PolicyTemplateService);
