@@ -11,5 +11,5 @@
 
 @if (termsFileControl) {
   <label class="font-bold text-lg col-span-2 text-content mt-2">{{ 'CREATE_OFFER._or_upload_documents' | translate }}</label>
-  <app-attachment-upload [formControl]="termsFileControl" accept=".pdf,.doc,.docx" data-cy="termsFile" />
+  <app-attachment-upload [formControl]="termsFileControl" accept=".pdf,.doc,.docx" [deferUpload]="true" data-cy="termsFile" />
 }

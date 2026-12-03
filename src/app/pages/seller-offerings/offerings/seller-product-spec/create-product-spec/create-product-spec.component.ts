@@ -1,6 +1,6 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, Optional } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, Optional, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -64,6 +64,8 @@ import { API_TEMPLATE } from '../../seller-service-spec/service-spec-form/servic
 import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-picker/service-specs-picker.component';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from '../blueprint-product-form/blueprint-product-form.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
+import { PendingFiles } from '../pending-files';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
@@ -257,6 +259,9 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   //COMPLIANCE PROFILE INFO:
   additionalISOS: any[] = [];
+  private readonly attachmentService = inject(AttachmentServiceService);
+  /** The compliance files that were picked and are uploaded when the product is saved. */
+  private readonly pendingCompliance = new PendingFiles();
   selfAtt: any;
 
   //SERVICE INFO:
@@ -354,11 +359,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   readonly complianceFields: FormField[] = [
     {
       type: 'attachment', name: 'selfAttestation', label: 'CREATE_PROD_SPEC._upload_self_attestation',
-      accept: '.pdf,.doc,.docx', hint: 'CREATE_PROD_SPEC._compliance_panel_desc', dataCy: 'productSpecSelfAttestation'
+      accept: '.pdf,.doc,.docx', deferUpload: true, hint: 'CREATE_PROD_SPEC._compliance_panel_desc', dataCy: 'productSpecSelfAttestation'
     },
     {
       type: 'attachment', name: 'additionalAttachments', label: 'CREATE_PROD_SPEC._additional_attachments',
-      accept: '.pdf,.doc,.docx', multiple: true, dataCy: 'productSpecComplianceAttachments'
+      accept: '.pdf,.doc,.docx', multiple: true, deferUpload: true, dataCy: 'productSpecComplianceAttachments'
     },
   ];
   readonly complianceForm = buildFormGroup(this.complianceFields);
@@ -834,6 +839,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   onSelfAttestationChange(file: any): void {
+    this.pendingCompliance.remember(file);
     this.selfAtt = file ? {
       id: this.selfAtt?.id || ('urn:ngsi-ld:characteristic:' + uuidv4()),
       name: 'Compliance:SelfAtt',
@@ -847,6 +853,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   onComplianceAttachmentsChange(files: any[]): void {
+    this.pendingCompliance.remember(files);
     this.additionalISOS = (files || []).map(f => ({ name: 'Compliance:' + f.name, url: f.url }));
   }
 
@@ -1311,10 +1318,38 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     }
   }
 
+  /** What the seller picked (the image and documents of the product, the compliance files) is uploaded now, when the product is saved, and not when it
+   * was dropped. What is already uploaded is left as it is, so saving again after a later request failed does not upload it twice. The product is built
+   * again with the stored addresses. Resolves false, after telling the seller, when an upload fails. */
+  private async uploadPendingFiles(): Promise<boolean> {
+    try {
+      const pending = [this.prodImage, ...this.prodAttachments].some((a: any) => a?.file)
+        || this.pendingCompliance.has(this.selfAtt?.productSpecCharacteristicValue?.[0]?.value)
+        || this.additionalISOS.some(c => this.pendingCompliance.has(c.url));
+      if (!pending) return true;
+      this.prodImage = await this.attachmentService.uploadPending(this.prodImage);
+      this.prodAttachments = await this.attachmentService.uploadPending(this.prodAttachments);
+      const selfAttValue = this.selfAtt?.productSpecCharacteristicValue?.[0];
+      if (selfAttValue) selfAttValue.value = await this.pendingCompliance.resolve(selfAttValue.value, this.attachmentService);
+      for (const certification of this.additionalISOS) {
+        certification.url = await this.pendingCompliance.resolve(certification.url, this.attachmentService);
+      }
+      this.showFinish();
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while uploading the files!', error);
+      this.loading = false;
+      this.showPublishDraftModal = false;
+      this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
+      return false;
+    }
+  }
+
   private async createProduct(lifecycleStatus: 'Active' | 'Launched') {
     if (!this.productSpecToCreate) return;
-    this.productSpecToCreate.lifecycleStatus = lifecycleStatus;
     this.loading = true;
+    if (!(await this.uploadPendingFiles())) return;
+    this.productSpecToCreate!.lifecycleStatus = lifecycleStatus;
     const makesWhatItSells = (this.datasetMode && !this.existingSource) || (this.apiMode && !this.apiSource.existing);
     if (makesWhatItSells && !(await this.createSoldSource(lifecycleStatus))) return;
     this.prodSpecService.postProdSpec(this.productSpecToCreate).subscribe({

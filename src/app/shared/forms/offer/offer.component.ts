@@ -10,7 +10,7 @@ import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DA
 import { ApiSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
 import { ApiSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.model';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { inject, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
@@ -31,6 +31,7 @@ import { ResourceSpecServiceService } from 'src/app/services/resource-spec-servi
 import { buildSoftwareConfigForm, SoftwarePackageConfigComponent } from '../software-package-config/software-package-config.component';
 import { deploymentCharacteristics, softwareResourceExtras } from '../software-package-config/software-resource-payload';
 import { HELM_DEPLOYMENT_CHARACTERISTICS } from 'src/app/models/helm-deployment-characteristics.const';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
 import { datasetVisibility, datasetVisibilityBadgeVariant } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-table';
 import { isSellerCharacteristic, isSoldKindCharacteristic, productSpecKind, softwareResourceRefOf } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
@@ -779,6 +780,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   get dspEnable(): boolean {
     return environment.DSP_ENABLED && environment.DATA_SPACE_ENABLED
   }
+
+  private readonly attachmentService = inject(AttachmentServiceService);
 
   constructor(private api: ApiServiceService,
     private eventMessage: EventMessageService,
@@ -1915,6 +1918,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   async createOffer(lifecycleStatus: 'Active' | 'Launched' = 'Active') {
     this.loading = true;
+    if (!(await this.uploadPendingFiles())) return;
     if (this.dataset && !(await this.createDatasetProduct(lifecycleStatus))) return;
     if (this.apiOffer && !(await this.createApiProduct(lifecycleStatus))) return;
     if (this.blueprintOffer && !(await this.createBlueprintProduct(lifecycleStatus))) return;
@@ -2192,8 +2196,33 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return discountDuration;
   }
 
+  /** What the seller picked (the image and documents of the product, the terms file) is uploaded now, when the offer is saved, and not when it was dropped.
+   * What is already uploaded is left as it is, so saving again after a later request failed does not upload it twice. Resolves false, after telling the seller, when it fails. */
+  private async uploadPendingFiles(): Promise<boolean> {
+    try {
+      this.soldImage = await this.attachmentService.uploadPending(this.soldImage);
+      this.soldAttachments = await this.attachmentService.uploadPending(this.soldAttachments);
+      const termsControl = this.productOfferForm.get('license')?.get('termsFile');
+      const pendingTerms = termsControl?.value;
+      if (pendingTerms?.file) {
+        const uploaded = await this.attachmentService.uploadPending(pendingTerms);
+        termsControl!.setValue(uploaded);
+        // The license reported it to this form as a change, with the same file in it
+        const change = this.formChanges['license'];
+        if (change?.currentValue?.termsFile === pendingTerms) change.currentValue.termsFile = uploaded;
+      }
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while uploading the files!', error);
+      this.loading = false;
+      this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: this.extractErrorDetail(error) });
+      return false;
+    }
+  }
+
   async updateOffer() {
     this.loading = true;
+    if (!(await this.uploadPendingFiles())) return;
     if (this.canReplace && !(await this.replaceDatasetFile())) return;
     if (this.datasetProduct && this.storedDataset && (this.characteristicsEdited || this.datasetCredentialsChanged) && !(await this.saveProductCharacteristics())) return;
     if (this.apiChanged && !(await this.saveApi())) return;

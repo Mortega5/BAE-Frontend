@@ -69,7 +69,7 @@
         <div>
           <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
           <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
-            data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" />
+            data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" [deferUpload]="true" />
         </div>
         @if ((dataset || apiOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div class="w-full border border-line rounded-lg bg-surface">
@@ -93,7 +93,7 @@
                 <div>
                   <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate }}</label>
                   <app-attachment-upload [(ngModel)]="soldAttachments" [ngModelOptions]="{standalone: true}"
-                    data-cy="soldAttachments" accept=".pdf,.doc,.docx" [multiple]="true" />
+                    data-cy="soldAttachments" accept=".pdf,.doc,.docx" [multiple]="true" [deferUpload]="true" />
                 </div>
                 <div>
                   <h4 class="font-bold text-sm text-content mb-1">{{ 'CREATE_PROD_SPEC._product_details' | translate }}</h4>

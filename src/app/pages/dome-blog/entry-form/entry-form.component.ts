@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import {LocalStorageService} from "src/app/services/local-storage.service";
@@ -14,6 +14,7 @@ import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-mod
 import { UploadedAttachment } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -28,6 +29,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 })
 export class EntryFormComponent implements OnInit, LeaveConfirmable {
   private readonly slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+  private readonly attachmentService = inject(AttachmentServiceService);
 
   constructor(
     private route: ActivatedRoute,
@@ -116,11 +119,26 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     this.router.navigate([this.getLandingRoute()]);
   }
 
+  /** The featured image is uploaded now, when the entry is saved, and not when it was dropped. Resolves false, after telling the author, when it fails. */
+  private async uploadFeaturedImage(): Promise<boolean> {
+    const control = this.entryForm.controls['featuredImage'];
+    if (!(control.value as any)?.file) return true;
+    try {
+      control.setValue(await this.attachmentService.uploadPending(control.value), { emitEvent: false });
+      return true;
+    } catch (error: any) {
+      this.loading = false;
+      this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: error?.error?.error || error?.message || undefined });
+      return false;
+    }
+  }
+
   async create(){
     if (this.entryForm.invalid || this.isSlugTaken()) {
       this.entryForm.markAllAsTouched();
       return;
     }
+    if (!(await this.uploadFeaturedImage())) return;
 
     const authorFromForm = this.normalizeOptionalText(this.entryForm.controls['author'].value);
     const dateFromForm = this.normalizeOptionalText(this.entryForm.controls['date'].value);
@@ -152,6 +170,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       this.entryForm.markAllAsTouched();
       return;
     }
+    if (!(await this.uploadFeaturedImage())) return;
 
     const authorFromForm = this.normalizeOptionalText(this.entryForm.controls['author'].value);
     const dateFromForm = this.normalizeOptionalText(this.entryForm.controls['date'].value);
@@ -436,7 +455,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
         dataCy: 'blogEntryDate'
       },
       {
-        type: 'attachment', name: 'featuredImage', label: 'BLOG_ENTRY._featured_image', accept: 'image/*', colSpan: 2,
+        type: 'attachment', name: 'featuredImage', label: 'BLOG_ENTRY._featured_image', accept: 'image/*', deferUpload: true, colSpan: 2,
         hint: 'BLOG_ENTRY._upload_hint', dataCy: 'blogEntryFeaturedImage'
       },
       content

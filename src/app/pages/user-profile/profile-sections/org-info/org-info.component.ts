@@ -216,7 +216,20 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     initFlowbite();
   }
 
-  updateProfile() {
+  async updateProfile() {
+    if (this.pendingLogo) {
+      try {
+        const stored = await this.attachmentService.uploadLocalFile(this.pendingLogo);
+        URL.revokeObjectURL(this.imgPreview);
+        this.pendingLogo = null;
+        this.imgPreview = stored;
+      } catch (error: any) {
+        console.error('There was an error while uploading!', error);
+        this.showUploadError(error?.status === 413 ? 'File size too large! Must be under 3MB.'
+          : error?.error?.error ? 'Error: ' + error.error.error : 'There was an error while uploading the file!');
+        return;
+      }
+    }
     let mediums = [];
     let chars = [];
     if (this.imgPreview != '') {
@@ -723,88 +736,46 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
 
 
 
+  /** The logo is only picked here: it is shown from the file itself and uploaded when the profile is saved. */
   public dropped(files: NgxFileDropEntry[], sel: any) {
     this.files = files;
     for (const droppedFile of files) {
-
-      // Is it a file?
-      if (droppedFile.fileEntry.isFile) {
-        const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-        fileEntry.file((file: File) => {
-
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = (e: any) => {
-              const base64String: string = e.target.result.split(',')[1];
-              let fileBody = {
-                content: {
-                  name: 'orglogo' + file.name,
-                  data: base64String
-                },
-                contentType: file.type,
-                isPublic: true
-              }
-              if (!this.isValidFilename(fileBody.content.name)) {
-                this.errorMessage = 'File names can only include alphabetical characters (A-Z, a-z) and a limited set of symbols, such as underscores (_), hyphens (-), and periods (.)';
-                console.error('There was an error while uploading file!');
-                this.showError = true;
-                setTimeout(() => {
-                  this.showError = false;
-                }, 3000);
-                return;
-              }
-              //IF FILES ARE HIGHER THAN 3MB THROW AN ERROR
-              if (file.size > this.MAX_FILE_SIZE) {
-                this.errorMessage = 'File size must be under 3MB.';
-                console.error('There was an error while uploading file!');
-                this.showError = true;
-                setTimeout(() => {
-                  this.showError = false;
-                }, 3000);
-                return;
-              }
-              this.attachmentService.uploadFile(fileBody).subscribe({
-                next: data => {
-                  if (sel == 'img') {
-                    if (file.type.startsWith("image")) {
-                      this.showImgPreview = true;
-                      this.imgPreview = data.content;
-                    } else {
-                      this.errorMessage = 'File must have a valid image format!';
-                      this.showError = true;
-                      setTimeout(() => {
-                        this.showError = false;
-                      }, 3000);
-                    }
-                  }
-                  this.cdr.detectChanges();
-                },
-                error: error => {
-                  console.error('There was an error while uploading!', error);
-                  if (error.error.error) {
-                    this.errorMessage = 'Error: ' + error.error.error;
-                  } else {
-                    this.errorMessage = 'There was an error while uploading the file!';
-                  }
-                  if (error.status === 413) {
-                    this.errorMessage = 'File size too large! Must be under 3MB.';
-                  }
-                  this.showError = true;
-                  setTimeout(() => {
-                    this.showError = false;
-                  }, 3000);
-                }
-              });
-            };
-            reader.readAsDataURL(file);
-          }
-
-        });
-      } else {
-        // It was a directory (empty directories are added, otherwise only files)
-        const fileEntry = droppedFile.fileEntry as FileSystemDirectoryEntry;
-      }
+      if (!droppedFile.fileEntry.isFile) continue;
+      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
+      fileEntry.file((file: File) => {
+        if (!file) return;
+        //IF FILES ARE HIGHER THAN 3MB THROW AN ERROR
+        if (file.size > this.MAX_FILE_SIZE) {
+          this.showUploadError('File size must be under 3MB.');
+          return;
+        }
+        if (sel === 'img' && !file.type.startsWith('image')) {
+          this.showUploadError('File must have a valid image format!');
+          return;
+        }
+        this.clearPendingLogo();
+        this.pendingLogo = file;
+        this.showImgPreview = true;
+        this.imgPreview = URL.createObjectURL(file);
+        this.cdr.detectChanges();
+      });
     }
+  }
+
+  private showUploadError(message: string): void {
+    this.errorMessage = message;
+    this.showError = true;
+    setTimeout(() => {
+      this.showError = false;
+    }, 3000);
+  }
+
+  /** The logo that was picked and is not uploaded yet, and the local address it is shown from. */
+  private pendingLogo: File | null = null;
+
+  private clearPendingLogo(): void {
+    if (this.pendingLogo && this.imgPreview) URL.revokeObjectURL(this.imgPreview);
+    this.pendingLogo = null;
   }
 
   isValidFilename(filename: string): boolean {
@@ -818,6 +789,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   }
 
   saveImgFromURL() {
+    this.clearPendingLogo();
     this.showImgPreview = true;
     this.imgPreview = this.imgURL.nativeElement.value;
     this.attImageName.reset();
@@ -825,6 +797,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   }
 
   removeImg() {
+    this.clearPendingLogo();
     this.showImgPreview = false;
     this.imgPreview = '';
     this.cdr.detectChanges();

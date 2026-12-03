@@ -1,7 +1,7 @@
 import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -49,6 +49,8 @@ import { BlueprintProductFormValue } from '../blueprint-product-form/blueprint-p
 import { datasetVisibility } from '../../seller-datasets/dataset-table';
 import { DATASET_REPLACE_FIELDS, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
+import { PendingFiles } from '../pending-files';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
 
 
@@ -204,6 +206,9 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   availableISOS: any[] = [];
   selectedISOS: any[] = [];
   additionalISOS: any[] = [];
+  private readonly attachmentService = inject(AttachmentServiceService);
+  /** The compliance files that were picked and are uploaded when the product is saved. */
+  private readonly pendingCompliance = new PendingFiles();
   verifiedISO: string[] = [];
   complianceLevel: string = 'NL';
   complianceVC: any = null;
@@ -308,11 +313,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   readonly complianceFields: FormField[] = [
     {
       type: 'attachment', name: 'selfAttestation', label: 'CREATE_PROD_SPEC._upload_self_attestation',
-      accept: '.pdf,.doc,.docx', hint: 'CREATE_PROD_SPEC._compliance_panel_desc', dataCy: 'productSpecSelfAttestation'
+      accept: '.pdf,.doc,.docx', deferUpload: true, hint: 'CREATE_PROD_SPEC._compliance_panel_desc', dataCy: 'productSpecSelfAttestation'
     },
     {
       type: 'attachment', name: 'additionalAttachments', label: 'CREATE_PROD_SPEC._additional_attachments',
-      accept: '.pdf,.doc,.docx', multiple: true, dataCy: 'productSpecComplianceAttachments'
+      accept: '.pdf,.doc,.docx', multiple: true, deferUpload: true, dataCy: 'productSpecComplianceAttachments'
     },
   ];
   readonly complianceForm = buildFormGroup(this.complianceFields);
@@ -1093,6 +1098,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   onSelfAttestationChange(file: any): void {
+    this.pendingCompliance.remember(file);
     this.selfAtt = file ? {
       id: this.selfAtt?.id || ('urn:ngsi-ld:characteristic:' + uuidv4()),
       name: 'Compliance:SelfAtt',
@@ -1106,6 +1112,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   onComplianceAttachmentsChange(files: any[]): void {
+    this.pendingCompliance.remember(files);
     this.additionalISOS = (files || []).map(f => {
       const existing = this.additionalISOS.find(c => c.url === f.url);
       return { id: existing?.id, name: 'Compliance:' + f.name, url: f.url };
@@ -1515,14 +1522,35 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     }
   }
 
+  /** What the seller picked (the image and documents of the product, the compliance files) is uploaded now, when the product is saved, and not when it
+   * was dropped. Resolves false, after telling the seller, when an upload fails. */
+  private async uploadPendingFiles(): Promise<boolean> {
+    try {
+      this.prodImage = await this.attachmentService.uploadPending(this.prodImage);
+      this.prodAttachments = await this.attachmentService.uploadPending(this.prodAttachments);
+      const selfAttValue = this.selfAtt?.productSpecCharacteristicValue?.[0];
+      if (selfAttValue) selfAttValue.value = await this.pendingCompliance.resolve(selfAttValue.value, this.attachmentService);
+      for (const certification of this.additionalISOS) {
+        certification.url = await this.pendingCompliance.resolve(certification.url, this.attachmentService);
+      }
+      return true;
+    } catch (error: any) {
+      console.error('There was an error while uploading the files!', error);
+      this.loading = false;
+      this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
+      return false;
+    }
+  }
+
   async updateProduct() {
     if (!this.submittable) {
       // Saving can also come from leaving the page, which has no button to disable
       this.notificationService.showError('API_ACCESS._credentials_required');
       return;
     }
-    this.setProductData();
     this.loading = true;
+    if (!(await this.uploadPendingFiles())) return;
+    this.setProductData();
     if (this.datasetMode && this.canReplace && !(await this.replaceDatasetFile())) return;
     if (this.apiMode && this.storedApi && this.apiDefinitionChanged && !(await this.saveApi())) return;
     this.prodSpecService.updateProdSpec(this.productSpecToUpdate, this.prod.id).subscribe({

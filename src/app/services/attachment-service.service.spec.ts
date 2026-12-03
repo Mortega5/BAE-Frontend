@@ -39,4 +39,41 @@ describe('AttachmentServiceService', () => {
     expect(req.request.body).toEqual(payload);
     req.flush(responseBody);
   });
+
+  describe('uploadPending', () => {
+    const uploadUrl = `${environment.BASE_URL}/charging/api/assetManagement/assets/uploadJob`;
+
+    it('leaves a stored attachment and an empty value as they are, without uploading', async () => {
+      const stored = { name: 'a.pdf', url: 'https://media/a.pdf', attachmentType: 'application/pdf' };
+      expect(await service.uploadPending(stored)).toBe(stored);
+      expect(await service.uploadPending(null)).toBeNull();
+      expect(await service.uploadPending([stored])).toEqual([stored]);
+      httpMock.expectNone(uploadUrl);
+    });
+
+    it('uploads a picked file with a safe unique name and returns it without the local file', async () => {
+      const file = new File(['hello'], 'my doc (1).pdf', { type: 'application/pdf' });
+      const pending = service.uploadPending<any>({ name: file.name, url: 'blob:local', attachmentType: file.type, file });
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      const req = httpMock.expectOne(uploadUrl);
+      expect(req.request.body.content.name).toMatch(/^[0-9a-f-]{36}_my_doc__1_\.pdf$/);
+      expect(req.request.body.contentType).toBe('application/pdf');
+      expect(req.request.body.isPublic).toBeTrue();
+      req.flush({ content: 'https://media/stored.pdf' });
+
+      expect(await pending).toEqual({ name: 'my doc (1).pdf', url: 'https://media/stored.pdf', attachmentType: 'application/pdf' });
+    });
+
+    it('uploads only the picked files of a list', async () => {
+      const stored = { name: 'old.pdf', url: 'https://media/old.pdf', attachmentType: 'application/pdf' };
+      const file = new File(['x'], 'new.pdf', { type: 'application/pdf' });
+      const pending = service.uploadPending([stored, { name: 'new.pdf', url: 'blob:local', attachmentType: 'application/pdf', file }]);
+      await new Promise(resolve => setTimeout(resolve, 50));
+
+      httpMock.expectOne(uploadUrl).flush({ content: 'https://media/new.pdf' });
+
+      expect(await pending).toEqual([stored, { name: 'new.pdf', url: 'https://media/new.pdf', attachmentType: 'application/pdf' }]);
+    });
+  });
 });
