@@ -94,6 +94,30 @@ describe('PlaceholdersEditorComponent', () => {
     expect(control.value).toEqual([{ key: 'MAX', name: 'MAX', type: 'boolean' }]);
   });
 
+  it('cannot be changed while what holds it is disabled, and can be again when it is enabled', async () => {
+    await show('{"a":"{{A}}"}');
+    const group = (fixture.componentInstance as any).rows[0].group;
+    expect(group.enabled).toBeTrue();
+
+    control.disable();
+    expect(group.disabled).toBeTrue();
+
+    control.enable();
+    expect(group.enabled).toBeTrue();
+  });
+
+  it('is made disabled when it is shown for a control that already is', async () => {
+    control = new FormControl<PolicyPlaceholder[]>([], { nonNullable: true });
+    control.disable();
+    fixture = TestBed.createComponent(PlaceholdersEditorComponent);
+    fixture.componentRef.setInput('control', control);
+    fixture.componentRef.setInput('odrlText', '{"a":"{{A}}"}');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect((fixture.componentInstance as any).rows[0].group.disabled).toBeTrue();
+  });
+
   it('shows that there are none when the policy has no token', async () => {
     await show('{"a":1}');
 

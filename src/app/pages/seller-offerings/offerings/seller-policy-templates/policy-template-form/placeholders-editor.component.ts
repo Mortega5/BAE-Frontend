@@ -142,9 +142,15 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
   }
 
   rows: Row[] = [];
+  private statusSubscription?: Subscription;
   invalidKeys: string[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['control']) {
+      // The page disables the whole form when the template cannot be changed (one of the platform): the rows follow it
+      this.statusSubscription?.unsubscribe();
+      this.statusSubscription = this.control.statusChanges.subscribe(() => this.followDisabled());
+    }
     if (changes['odrlText'] || changes['control']) this.sync();
   }
 
@@ -154,6 +160,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
   }
 
   ngOnDestroy(): void {
+    this.statusSubscription?.unsubscribe();
     this.rows.forEach((row) => row.subscription.unsubscribe());
   }
 
@@ -170,6 +177,14 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
     Promise.resolve().then(() => this.publish());
   }
 
+  /** The rows can be changed only while what holds them can. */
+  private followDisabled(): void {
+    for (const { group } of this.rows) {
+      if (this.control.disabled && group.enabled) group.disable({ emitEvent: false });
+      else if (this.control.enabled && group.disabled) group.enable({ emitEvent: false });
+    }
+  }
+
   private makeRow(key: string, definition?: PolicyPlaceholder): Row {
     const group = buildFormGroup(this.allFields);
     group.patchValue(
@@ -177,6 +192,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
       { emitEvent: false }
     );
     const row: Row = { key, open: true, badOptions: [], group, optionsFields: [], type: '', subscription: new Subscription() };
+    if (this.control.disabled) group.disable({ emitEvent: false });
     row.type = group.get('type')?.value ?? 'string';
     row.optionsFields = optionsFieldsOf(row.type);
     row.subscription = group.valueChanges.subscribe(() => {
