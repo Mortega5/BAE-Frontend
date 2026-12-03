@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -30,7 +30,7 @@ const CHAR_TYPE_OPTIONS: { value: CharType; label: string }[] = [
     selector: 'app-software-characteristics',
     templateUrl: './software-characteristics.component.html',
     styleUrl: './software-characteristics.component.css',
-    imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, PackageDeploymentComponent, DynamicFormComponent, TableInputComponent, ButtonComponent]
+    imports: [AlertComponent, ReactiveFormsModule, TranslateModule, PackageDeploymentComponent, DynamicFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SoftwareCharacteristicsComponent implements OnInit, OnDestroy {
   @Input() characteristics: Characteristic[] = [];

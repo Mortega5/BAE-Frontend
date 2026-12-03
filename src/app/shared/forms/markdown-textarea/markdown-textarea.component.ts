@@ -1,6 +1,6 @@
 import { Component, HostListener, Input, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
 import { PickerComponent } from "@ctrl/ngx-emoji-mart";
 import {SharedModule} from "../../shared.module";
@@ -10,12 +10,11 @@ import {SharedModule} from "../../shared.module";
     templateUrl: './markdown-textarea.component.html',
     styleUrls: ['./markdown-textarea.component.css'],
     imports: [
-        NgIf,
-        MarkdownComponent,
-        NgClass,
-        PickerComponent,
-        SharedModule
-    ],
+    MarkdownComponent,
+    NgClass,
+    PickerComponent,
+    SharedModule
+],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

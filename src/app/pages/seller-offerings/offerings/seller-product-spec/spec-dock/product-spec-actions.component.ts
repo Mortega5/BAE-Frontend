@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -16,7 +16,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
  * menu so that deleting is not one stray click away. Meant for the actions slot of the dock header. */
 @Component({
     selector: 'app-product-spec-actions',
-    imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     template: `
     @if (spec) {
       <div class="flex items-center gap-1">

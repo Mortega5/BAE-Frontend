@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,7 +22,7 @@ interface PopularOffer {
 
 @Component({
     selector: 'app-browse',
-    imports: [CommonModule, FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
+    imports: [FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
     templateUrl: './browse.component.html',
     styleUrl: './browse.component.css'
 })

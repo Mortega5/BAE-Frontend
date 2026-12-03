@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,9 +24,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
     selector: 'seller-usage-spec',
-    imports: [TranslateModule, FontAwesomeModule, CommonModule,
-        ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent
-    ],
+    imports: [TranslateModule, FontAwesomeModule, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
     templateUrl: './seller-usage-spec.component.html',
     styleUrl: './seller-usage-spec.component.css'
 })

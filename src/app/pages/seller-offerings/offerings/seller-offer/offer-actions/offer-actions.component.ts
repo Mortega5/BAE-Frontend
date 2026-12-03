@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -19,7 +19,7 @@ import { environment } from 'src/environments/environment';
  * published) and delete it, the last two behind an overflow menu so that deleting is not one stray click away. Meant for the actions slot of the dock header, so it is always in view. */
 @Component({
     selector: 'app-offer-actions',
-    imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     templateUrl: './offer-actions.component.html'
 })
 export class OfferActionsComponent implements OnChanges, OnDestroy {

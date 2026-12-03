@@ -2,7 +2,7 @@ import {Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChan
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import {TranslateModule} from "@ngx-translate/core";
-import {NgClass, NgIf} from "@angular/common";
+import { NgClass } from "@angular/common";
 import {PriceComponentsTableComponent} from "../price-components-table/price-components-table.component";
 import {PriceComponentDrawerComponent} from "../price-component-drawer/price-component-drawer.component";
 import {currencies} from "currencies.json";
@@ -32,23 +32,22 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     selector: 'app-price-plan-drawer',
     templateUrl: './price-plan-drawer.component.html',
     imports: [
-        AlertComponent,
-        ReactiveFormsModule,
-        TranslateModule,
-        NgClass,
-        MarkdownTextareaComponent,
-        NgIf,
-        PriceComponentDrawerComponent,
-        PriceComponentsTableComponent,
-        ConfigurationProfileDrawerComponent,
-        TierPricingDrawerComponent,
-        PricePlanCharacteristicsDrawerComponent,
-        SearchSelectComponent,
-        ButtonComponent,
-        DrawerComponent,
-        ContentCardComponent,
-        PaginatedTableComponent
-    ],
+    AlertComponent,
+    ReactiveFormsModule,
+    TranslateModule,
+    NgClass,
+    MarkdownTextareaComponent,
+    PriceComponentDrawerComponent,
+    PriceComponentsTableComponent,
+    ConfigurationProfileDrawerComponent,
+    TierPricingDrawerComponent,
+    PricePlanCharacteristicsDrawerComponent,
+    SearchSelectComponent,
+    ButtonComponent,
+    DrawerComponent,
+    ContentCardComponent,
+    PaginatedTableComponent
+],
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {

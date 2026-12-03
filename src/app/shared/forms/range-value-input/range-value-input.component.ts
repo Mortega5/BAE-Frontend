@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, forwardRef, Input } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -12,7 +12,7 @@ export interface RangeValueEntry {
 
 @Component({
     selector: 'app-range-value-input',
-    imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
+    imports: [FormsModule, TranslateModule, ButtonComponent],
     templateUrl: './range-value-input.component.html',
     providers: [
         {

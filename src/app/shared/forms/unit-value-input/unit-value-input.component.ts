@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, forwardRef, Input } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -11,7 +11,7 @@ export interface UnitValueEntry {
 
 @Component({
     selector: 'app-unit-value-input',
-    imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
+    imports: [FormsModule, TranslateModule, ButtonComponent],
     templateUrl: './unit-value-input.component.html',
     providers: [
         {

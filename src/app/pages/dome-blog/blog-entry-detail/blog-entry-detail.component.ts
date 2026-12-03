@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import { MarkdownComponent } from "ngx-markdown";
@@ -14,7 +14,7 @@ import { blogEntryFeaturedImage, stripMarkdown, truncateText } from '../blog-ent
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
     selector: 'app-blog-entry-detail',
-    imports: [LocaleDatePipe, CommonModule, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslateModule],
+    imports: [LocaleDatePipe, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslateModule],
     templateUrl: './blog-entry-detail.component.html',
     styleUrl: './blog-entry-detail.component.css'
 })

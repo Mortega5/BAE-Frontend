@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {EventMessageService} from "../../services/event-message.service";
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import {Category} from "../../models/interfaces";
@@ -14,7 +14,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     selector: 'bae-off-featured',
     templateUrl: './featured.component.html',
     styleUrl: './featured.component.css',
-    imports: [CommonModule, TranslateModule, MarkdownModule, ButtonComponent]
+    imports: [TranslateModule, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {
   categories:any[]=[];

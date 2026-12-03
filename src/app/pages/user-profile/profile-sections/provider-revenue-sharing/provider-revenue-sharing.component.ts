@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -12,9 +12,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
     selector: 'provider-revenue-sharing',
-    imports: [AlertComponent, TranslateModule, FontAwesomeModule, CommonModule, RevenueReportComponent,
-        LoadingSpinnerComponent, ContentCardComponent
-    ],
+    imports: [AlertComponent, TranslateModule, FontAwesomeModule, RevenueReportComponent, LoadingSpinnerComponent, ContentCardComponent],
     templateUrl: './provider-revenue-sharing.component.html',
     styleUrl: './provider-revenue-sharing.component.css'
 })

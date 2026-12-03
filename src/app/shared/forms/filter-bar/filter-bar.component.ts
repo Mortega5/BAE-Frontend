@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -8,7 +8,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 
 @Component({
     selector: 'app-filter-bar',
-    imports: [CommonModule, DynamicFormComponent],
+    imports: [DynamicFormComponent],
     templateUrl: './filter-bar.component.html'
 })
 export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {

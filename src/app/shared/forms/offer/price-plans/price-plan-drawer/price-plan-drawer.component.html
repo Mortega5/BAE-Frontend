@@ -1,194 +1,202 @@
 <app-drawer [isOpen]="isOpen" [widthClass]="'w-full md:w-5/6'" [zIndexClass]="'z-50'"
   [panelClass]="'p-6 overflow-y-auto'" (closed)="closeDrawer()">
 
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-4">
-      <h2 class="text-2xl font-bold text-content">
-        {{ pricePlanTranslationKey | translate }}
-      </h2>
-      <app-button type="button" (click)="closeDrawer()" variant="ghost" size="sm" prefixIcon="xmark" />
-    </div>
+  <!-- Header -->
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-2xl font-bold text-content">
+      {{ pricePlanTranslationKey | translate }}
+    </h2>
+    <app-button type="button" (click)="closeDrawer()" variant="ghost" size="sm" prefixIcon="xmark" />
+  </div>
 
-    <!-- Price Plan Form -->
-    <app-card>
+  <!-- Price Plan Form -->
+  <app-card>
     <div [formGroup]="formGroup">
 
-        <!-- Nombre -->
-        <div class="mb-4">
-          <label class="block text-sm font-semibold text-content mb-2">
-            {{ 'FORMS.PRICE_PLANS._name' | translate }}<span class="text-danger ml-0.5">*</span>
-          </label>
-          <input data-cy="pricePlanName" formControlName="name" type="text"
+      <!-- Nombre -->
+      <div class="mb-4">
+        <label class="block text-sm font-semibold text-content mb-2">
+          {{ 'FORMS.PRICE_PLANS._name' | translate }}<span class="text-danger ml-0.5">*</span>
+        </label>
+        <input data-cy="pricePlanName" formControlName="name" type="text"
           placeholder="{{ 'CREATE_OFFER._pp_form_name_placeholder' | translate }}"
           [ngClass]="(formGroup.get('name')?.invalid == true && formGroup.value.name!='') || (formGroup.get('name')?.touched && formGroup.value.name=='') || (formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched) ? 'border-danger' : 'border-line-input'"
-                 class="bg-surface-input border text-content text-sm rounded-lg block w-full p-3 focus:ring-primary-100 focus:border-primary-100">
-          @if(formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched){
-            <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._unique' | translate }}</span></p>
-          }
-          @if(formGroup.get('name')?.invalid && formGroup.get('name')?.errors?.['required'] && (formGroup.get('name')?.touched && formGroup.value.name=='')){
-            <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._mandatory' | translate }}</span></p>
-          }
-        </div>
+          class="bg-surface-input border text-content text-sm rounded-lg block w-full p-3 focus:ring-primary-100 focus:border-primary-100">
+        @if(formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched){
+          <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._unique' | translate }}</span></p>
+        }
+        @if(formGroup.get('name')?.invalid && formGroup.get('name')?.errors?.['required'] && (formGroup.get('name')?.touched && formGroup.value.name=='')){
+          <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._mandatory' | translate }}</span></p>
+        }
+      </div>
 
-        <!-- Descripción -->
-        <div class="mb-4">
-          <label class="block text-sm font-semibold text-content mb-2">
-            {{ 'FORMS.PRICE_PLANS._description' | translate }}<span class="text-danger ml-0.5">*</span>
-          </label>
-          <app-markdown-textarea formControlName="description" [placeholder]="'CREATE_OFFER._pp_form_description_placeholder' | translate"></app-markdown-textarea>
-          @if(formGroup.get('description')?.invalid && formGroup.get('description')?.errors?.['required'] && (formGroup.get('description')?.touched && formGroup.value.description=='')){
-            <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._mandatory' | translate }}</span></p>
-          }
-        </div>
+      <!-- Descripción -->
+      <div class="mb-4">
+        <label class="block text-sm font-semibold text-content mb-2">
+          {{ 'FORMS.PRICE_PLANS._description' | translate }}<span class="text-danger ml-0.5">*</span>
+        </label>
+        <app-markdown-textarea formControlName="description" [placeholder]="'CREATE_OFFER._pp_form_description_placeholder' | translate"></app-markdown-textarea>
+        @if(formGroup.get('description')?.invalid && formGroup.get('description')?.errors?.['required'] && (formGroup.get('description')?.touched && formGroup.value.description=='')){
+          <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._mandatory' | translate }}</span></p>
+        }
+      </div>
 
-        <!-- Only when online payment is enabled -->
+      <!-- Only when online payment is enabled -->
 
-        @if (formGroup.get('paymentOnline')?.value) {
+      @if (formGroup.get('paymentOnline')?.value) {
 
-          <!-- Restricción de características: qué opciones de configuración puede usar
-               este plan y sus componentes de precio (perfil fijo en Standard, elegidas
-               libremente por componente en Flex). -->
-          <app-card class="mb-4">
-            <div class="flex items-center justify-between gap-4">
-              <div>
-                <h3 class="text-base font-semibold text-content">{{ 'CREATE_OFFER._price_plan_characteristics' | translate }}</h3>
-                <p class="text-sm text-content-muted mt-1">
-                  {{ 'CREATE_OFFER._price_plan_characteristics_hint' | translate:{ allowed: allowedPricePlanCharacteristicCount, total: choosableCharacteristics.length } }}
-                </p>
-              </div>
-              <app-button data-cy="choosePricePlanCharacteristics" type="button" (click)="openPricePlanCharacteristicsDrawer()" variant="secondary">
-                {{ 'CREATE_OFFER._choose_characteristics' | translate }}
-              </app-button>
+        <!-- Restricción de características: qué opciones de configuración puede usar
+        este plan y sus componentes de precio (perfil fijo en Standard, elegidas
+        libremente por componente en Flex). -->
+        <app-card class="mb-4">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-semibold text-content">{{ 'CREATE_OFFER._price_plan_characteristics' | translate }}</h3>
+              <p class="text-sm text-content-muted mt-1">
+                {{ 'CREATE_OFFER._price_plan_characteristics_hint' | translate:{ allowed: allowedPricePlanCharacteristicCount, total: choosableCharacteristics.length } }}
+              </p>
             </div>
-            @if(hasPricePlanConstraints()){
-              <app-button data-cy="removePricePlanConstraints" type="button" (click)="removePricePlanConstraints()" variant="ghost" size="sm" class="mt-2">
-                {{ 'CREATE_OFFER._remove_constraints' | translate }}
-              </app-button>
-            }
-          </app-card>
+            <app-button data-cy="choosePricePlanCharacteristics" type="button" (click)="openPricePlanCharacteristicsDrawer()" variant="secondary">
+              {{ 'CREATE_OFFER._choose_characteristics' | translate }}
+            </app-button>
+          </div>
+          @if(hasPricePlanConstraints()){
+            <app-button data-cy="removePricePlanConstraints" type="button" (click)="removePricePlanConstraints()" variant="ghost" size="sm" class="mt-2">
+              {{ 'CREATE_OFFER._remove_constraints' | translate }}
+            </app-button>
+          }
+        </app-card>
 
-          <!-- Selección del perfil del producto: solo para planes Standard. Flex configura
-               el perfil por price-component ("Apply to Characteristic" en price-component-drawer). -->
-          @if (planSubType === 'standard') {
+        <!-- Selección del perfil del producto: solo para planes Standard. Flex configura
+        el perfil por price-component ("Apply to Characteristic" en price-component-drawer). -->
+        @if (planSubType === 'standard') {
           <div class="mb-4">
             <h3 class="text-xl font-semibold text-content mb-3">
               {{ 'FORMS.PRICE_PLANS._config_profile' | translate }}
             </h3>
-          @if (getProcessedProfileData().length > 0){
-            <app-paginated-table [columns]="profileColumns" [fetchPage]="fetchProfilePage" [selectable]="false" />
+            @if (getProcessedProfileData().length > 0){
+              <app-paginated-table [columns]="profileColumns" [fetchPage]="fetchProfilePage" [selectable]="false" />
 
-            <div class="mt-3">
-              <app-button type="button" (click)="openConfigurationProfileDrawer()" variant="secondary" prefixIcon="sliders">
-                {{ configurationProfileButtonText | translate }}
-              </app-button>
-            </div>
-          } @else {
-            <app-alert class="my-2" [showIcon]="false"><span class="block text-center font-medium">{{ 'FORMS.PRICE_PLANS._profile_desc' | translate }}</span></app-alert>
-            <div>
-              <app-button data-cy="configProfile" type="button" (click)="openConfigurationProfileDrawer()" variant="secondary" prefixIcon="sliders" class="mt-2">
-                {{ configurationProfileButtonText | translate }}
-              </app-button>
-            </div>
-          }
-            <!-- Configuration Profile Drawer -->
-            <app-configuration-profile-drawer *ngIf="showConfigurationDrawer"
-                                              [profileData]="getProfileData()"
-                                              (save)="updateConfigurationProfile($event)"
-                                              (close)="showConfigurationDrawer = false">
-            </app-configuration-profile-drawer>
-          </div>
-          }
-          <!-- Tabla de Price Components -->
-          <div class="mb-4">
-            <h3 class="text-xl font-semibold text-content mb-3">
-              {{ 'FORMS.PRICE_PLANS._price_components' | translate }}
-            </h3>
-            <div class="mb-4">
-              <label class="block text-sm font-semibold text-content mb-2">
-                {{ 'FORMS.PRICE_PLANS._currency' | translate }}
-              </label>
-              <app-search-select formControlName="currency" [options]="currencyOptions" data-cy="pricePlanCurrency" />
-            </div>
-            <div>
-              <app-price-components-table [priceComponents]="formGroup.get('priceComponents')?.value"
-                                          (edit)="editPriceComponent($event)"
-                                          (delete)="deletePriceComponent($event)">
-              </app-price-components-table>
-
-              <div class="flex flex-wrap gap-2 mt-3">
-                <app-button data-cy="newPriceComponent" type="button" (click)="openPriceComponentDrawer()" variant="secondary" prefixIcon="plus">
-                  {{ 'FORMS.PRICE_PLANS._add_price_component' | translate }}
-                </app-button>
-
-                <app-button
-                  data-cy="newTierPricing"
-                  type="button"
-                  (click)="openTierPricingDrawer()"
-                  [disabled]="!hasRangeCharacteristics() || planSubType !== 'flex'"
-                  variant="secondary"
-                  prefixIcon="layer-group"
-                  [title]="planSubType !== 'flex' ? 'Tier pricing is only available for Flex plans' : (!hasRangeCharacteristics() ? 'No range characteristics available in product specification' : 'Create tier pricing based on range characteristics')"
-                >
-                  {{ 'FORMS.PRICE_PLANS._add_tier_pricing' | translate }}
+              <div class="mt-3">
+                <app-button type="button" (click)="openConfigurationProfileDrawer()" variant="secondary" prefixIcon="sliders">
+                  {{ configurationProfileButtonText | translate }}
                 </app-button>
               </div>
-            </div>
+            } @else {
+              <app-alert class="my-2" [showIcon]="false"><span class="block text-center font-medium">{{ 'FORMS.PRICE_PLANS._profile_desc' | translate }}</span></app-alert>
+              <div>
+                <app-button data-cy="configProfile" type="button" (click)="openConfigurationProfileDrawer()" variant="secondary" prefixIcon="sliders" class="mt-2">
+                  {{ configurationProfileButtonText | translate }}
+                </app-button>
+              </div>
+            }
+            <!-- Configuration Profile Drawer -->
+            @if (showConfigurationDrawer) {
+              <app-configuration-profile-drawer
+                [profileData]="getProfileData()"
+                (save)="updateConfigurationProfile($event)"
+                (close)="showConfigurationDrawer = false">
+              </app-configuration-profile-drawer>
+            }
           </div>
         }
+        <!-- Tabla de Price Components -->
+        <div class="mb-4">
+          <h3 class="text-xl font-semibold text-content mb-3">
+            {{ 'FORMS.PRICE_PLANS._price_components' | translate }}
+          </h3>
+          <div class="mb-4">
+            <label class="block text-sm font-semibold text-content mb-2">
+              {{ 'FORMS.PRICE_PLANS._currency' | translate }}
+            </label>
+            <app-search-select formControlName="currency" [options]="currencyOptions" data-cy="pricePlanCurrency" />
+          </div>
+          <div>
+            <app-price-components-table [priceComponents]="formGroup.get('priceComponents')?.value"
+              (edit)="editPriceComponent($event)"
+              (delete)="deletePriceComponent($event)">
+            </app-price-components-table>
 
-        <!-- Range Validation Error Message -->
-        @if(rangeValidationError) {
-          <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ rangeValidationError }}</span></app-alert>
-        }
+            <div class="flex flex-wrap gap-2 mt-3">
+              <app-button data-cy="newPriceComponent" type="button" (click)="openPriceComponentDrawer()" variant="secondary" prefixIcon="plus">
+                {{ 'FORMS.PRICE_PLANS._add_price_component' | translate }}
+              </app-button>
 
-        <!-- Configuration Profile Required Error Message -->
-        @if(profileRequiredError) {
-          <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ profileRequiredError | translate }}</span></app-alert>
-        }
-
-        <!-- Profile/Constraints Conflict Error Message -->
-        @if(constraintsConflictError) {
-          <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ constraintsConflictError | translate }}</span></app-alert>
-        }
-
-        <!-- Action Buttons -->
-        <div class="flex justify-end gap-3 mt-2">
-          <app-button data-cy="cancelPricePlan" type="button" (click)="closeDrawer()" variant="ghost">
-            {{ 'FORMS.PRICE_PLANS._cancel' | translate }}
-          </app-button>
-          <app-button type="submit"
-                  data-cy="savePricePlan"
-                  (click)="savePricePlan()"
-                  [disabled]="formGroup.invalid">
-            {{ 'FORMS.PRICE_PLANS._save' | translate }}
-          </app-button>
+              <app-button
+                data-cy="newTierPricing"
+                type="button"
+                (click)="openTierPricingDrawer()"
+                [disabled]="!hasRangeCharacteristics() || planSubType !== 'flex'"
+                variant="secondary"
+                prefixIcon="layer-group"
+                [title]="planSubType !== 'flex' ? 'Tier pricing is only available for Flex plans' : (!hasRangeCharacteristics() ? 'No range characteristics available in product specification' : 'Create tier pricing based on range characteristics')"
+                >
+                {{ 'FORMS.PRICE_PLANS._add_tier_pricing' | translate }}
+              </app-button>
+            </div>
+          </div>
         </div>
+      }
+
+      <!-- Range Validation Error Message -->
+      @if(rangeValidationError) {
+        <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ rangeValidationError }}</span></app-alert>
+      }
+
+      <!-- Configuration Profile Required Error Message -->
+      @if(profileRequiredError) {
+        <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ profileRequiredError | translate }}</span></app-alert>
+      }
+
+      <!-- Profile/Constraints Conflict Error Message -->
+      @if(constraintsConflictError) {
+        <app-alert variant="danger" class="mb-4"><span class="font-medium">{{ constraintsConflictError | translate }}</span></app-alert>
+      }
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-3 mt-2">
+        <app-button data-cy="cancelPricePlan" type="button" (click)="closeDrawer()" variant="ghost">
+          {{ 'FORMS.PRICE_PLANS._cancel' | translate }}
+        </app-button>
+        <app-button type="submit"
+          data-cy="savePricePlan"
+          (click)="savePricePlan()"
+          [disabled]="formGroup.invalid">
+          {{ 'FORMS.PRICE_PLANS._save' | translate }}
+        </app-button>
+      </div>
 
     </div>
-    </app-card>
+  </app-card>
 </app-drawer>
 
-    <!-- Drawer para editar Price Components -->
-    <app-price-component-drawer *ngIf="showPriceComponentDrawer"
-                                [component]="editingComponent"
-                                [prodChars]="prodSpecCharacteristics"
-                                [profileData]="planSubType !== 'standard' && checkProfileData()"
-                                (save)="closePriceComponentDrawer($event)"
-                                (close)="closePriceComponentDrawer($event)">
-    </app-price-component-drawer>
+<!-- Drawer para editar Price Components -->
+@if (showPriceComponentDrawer) {
+  <app-price-component-drawer
+    [component]="editingComponent"
+    [prodChars]="prodSpecCharacteristics"
+    [profileData]="planSubType !== 'standard' && checkProfileData()"
+    (save)="closePriceComponentDrawer($event)"
+    (close)="closePriceComponentDrawer($event)">
+  </app-price-component-drawer>
+}
 
-    <!-- Drawer para crear Tier Pricing -->
-    <app-tier-pricing-drawer *ngIf="showTierPricingDrawer"
-                             [prodChars]="prodSpecCharacteristics"
-                             (saveTierPricing)="closeTierPricingDrawer($event)"
-                             (close)="closeTierPricingDrawer(null)">
-    </app-tier-pricing-drawer>
+<!-- Drawer para crear Tier Pricing -->
+@if (showTierPricingDrawer) {
+  <app-tier-pricing-drawer
+    [prodChars]="prodSpecCharacteristics"
+    (saveTierPricing)="closeTierPricingDrawer($event)"
+    (close)="closeTierPricingDrawer(null)">
+  </app-tier-pricing-drawer>
+}
 
-    <!-- Modal para restringir características/valores permitidos en este plan -->
-    <app-price-plan-characteristics-drawer *ngIf="showPricePlanCharacteristicsDrawer"
-                             [characteristics]="prodSpec?.productSpecCharacteristic || []"
-                             [forbiddenCharacteristics]="formGroup.get('forbiddenCharacteristic')?.value || []"
-                             [priceComponents]="formGroup.get('priceComponents')?.value || []"
-                             (save)="savePricePlanCharacteristics($event)"
-                             (close)="closePricePlanCharacteristicsDrawer()">
-    </app-price-plan-characteristics-drawer>
+<!-- Modal para restringir características/valores permitidos en este plan -->
+@if (showPricePlanCharacteristicsDrawer) {
+  <app-price-plan-characteristics-drawer
+    [characteristics]="prodSpec?.productSpecCharacteristic || []"
+    [forbiddenCharacteristics]="formGroup.get('forbiddenCharacteristic')?.value || []"
+    [priceComponents]="formGroup.get('priceComponents')?.value || []"
+    (save)="savePricePlanCharacteristics($event)"
+    (close)="closePricePlanCharacteristicsDrawer()">
+  </app-price-plan-characteristics-drawer>
+}

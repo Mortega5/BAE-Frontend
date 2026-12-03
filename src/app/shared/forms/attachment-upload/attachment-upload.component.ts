@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -26,7 +26,7 @@ export interface UploadedAttachment {
  * configurable accept filter and drop/select label texts. */
 @Component({
     selector: 'app-attachment-upload',
-    imports: [CommonModule, TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
+    imports: [TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
     templateUrl: './attachment-upload.component.html',
     styleUrl: './attachment-upload.component.css',
     providers: [

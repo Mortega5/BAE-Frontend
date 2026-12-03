@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,7 +12,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
  * embeds it. The menu with the dashboards lives in the dashboard shell. */
 @Component({
     selector: 'app-analytics-dashboard',
-    imports: [CommonModule, TranslateModule, ContentCardComponent],
+    imports: [TranslateModule, ContentCardComponent],
     templateUrl: './analytics-dashboard.component.html',
     styleUrl: './analytics-dashboard.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush

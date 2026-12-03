@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -54,7 +54,7 @@ const DOCKER_FIELDS: FormField[] = [
 @Component({
     selector: 'app-package-deployment',
     templateUrl: './package-deployment.html',
-    imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent]
+    imports: [AlertComponent, ReactiveFormsModule, TranslateModule, DynamicFormComponent]
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {
 

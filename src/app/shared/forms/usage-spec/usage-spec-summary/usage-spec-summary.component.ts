@@ -1,6 +1,6 @@
 import {TranslateModule} from "@ngx-translate/core";
 import { Component, Input, OnInit, forwardRef } from '@angular/core';
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { PickerComponent } from "@ctrl/ngx-emoji-mart";
 import {SharedModule} from "../../../shared.module";
 import { MarkdownComponent } from "ngx-markdown";
@@ -18,14 +18,13 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
 @Component({
     selector: 'usage-spec-summary',
     imports: [
-        TranslateModule,
-        NgIf,
-        MarkdownComponent,
-        NgClass,
-        PickerComponent,
-        SharedModule,
-        TableInputComponent
-    ],
+    TranslateModule,
+    MarkdownComponent,
+    NgClass,
+    PickerComponent,
+    SharedModule,
+    TableInputComponent
+],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

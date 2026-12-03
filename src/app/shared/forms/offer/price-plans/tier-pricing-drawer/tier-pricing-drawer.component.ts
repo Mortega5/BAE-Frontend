@@ -1,7 +1,7 @@
 import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef} from '@angular/core';
 import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TranslateModule} from "@ngx-translate/core";
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import { NgClass } from "@angular/common";
 import { UsageServiceService } from 'src/app/services/usage-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -20,15 +20,13 @@ interface SubRange {
     selector: 'app-tier-pricing-drawer',
     templateUrl: './tier-pricing-drawer.component.html',
     imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        TranslateModule,
-        NgClass,
-        NgIf,
-        NgForOf,
-        ButtonComponent,
-        DrawerComponent
-    ],
+    FormsModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    NgClass,
+    ButtonComponent,
+    DrawerComponent
+],
     styleUrl: './tier-pricing-drawer.component.css'
 })
 export class TierPricingDrawerComponent implements OnInit {
@@ -410,11 +408,7 @@ export class TierPricingDrawerComponent implements OnInit {
            this.subRanges.every(sr => sr.priceComponent !== null);
   }
 
-  // TrackBy functions to prevent unnecessary DOM re-rendering
-  trackByIndex(index: number): number {
-    return index;
-  }
-
+  // TrackBy function to prevent unnecessary DOM re-rendering
   trackBySubRangeId(_index: number, subRange: SubRange): string {
     return subRange.id;
   }

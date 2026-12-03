@@ -1,4 +1,4 @@
-import { CommonModule, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,10 +27,7 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 @Component({
     selector: 'app-invoices-info',
-    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, FormsModule,
-        PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent,
-        TabsComponent, TabDirective, ContentCardComponent
-    ],
+    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
     providers: [DatePipe],
     templateUrl: './invoices-info.component.html',
     styleUrl: './invoices-info.component.css'

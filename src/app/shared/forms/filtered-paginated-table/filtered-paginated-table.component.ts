@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -8,7 +8,7 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 
 @Component({
     selector: 'app-filtered-paginated-table',
-    imports: [CommonModule, FilterBarComponent, PaginatedTableComponent],
+    imports: [FilterBarComponent, PaginatedTableComponent],
     templateUrl: './filtered-paginated-table.component.html'
 })
 export class FilteredPaginatedTableComponent<T = any> implements OnInit {

@@ -1,4 +1,4 @@
-import { CommonModule, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -14,7 +14,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
  * and a modal to make a new one without leaving the form. Shared by the product specification forms and the software offer. */
 @Component({
     selector: 'app-service-specs-picker',
-    imports: [CommonModule, TranslateModule, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
+    imports: [TranslateModule, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
     templateUrl: './service-specs-picker.component.html',
     providers: [DatePipe]
 })
