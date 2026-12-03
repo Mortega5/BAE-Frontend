@@ -1,5 +1,4 @@
 import { Component, input } from "@angular/core";
-import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import { faCircleCheck, faEye } from "@fortawesome/free-regular-svg-icons";
 import { faBoltLightning, faDiagramProject } from "@fortawesome/free-solid-svg-icons";
@@ -10,7 +9,7 @@ type Step = { num: string; title: string; desc: string };
 
 @Component({
     selector: "app-landing-customers",
-    imports: [FontAwesomeModule, TranslateModule, RouterLink],
+    imports: [FontAwesomeModule, TranslateModule],
     templateUrl: "./landing-customers.component.html",
     styleUrl: "./landing-customers.component.css"
 })

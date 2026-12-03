@@ -37,7 +37,6 @@ interface ProductSpec {
     selector: 'app-prod-spec-form',
     imports: [
         AlertComponent,
-        DatePipe,
         TranslateModule,
         FormsModule,
         TableInputComponent,

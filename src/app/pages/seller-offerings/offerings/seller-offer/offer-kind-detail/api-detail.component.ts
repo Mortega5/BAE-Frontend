@@ -2,7 +2,6 @@ import { Component, Input, OnChanges } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
-import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -13,7 +12,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 /** The API an offer sells: where it is served and the access it grants (action and path of each operation). One request, to the API service. */
 @Component({
     selector: 'app-api-detail',
-    imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
+    imports: [TranslateModule, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>

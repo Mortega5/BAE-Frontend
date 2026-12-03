@@ -9,7 +9,6 @@ import { OfferKind } from 'src/app/models/offer-kind.model';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
-import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
@@ -23,7 +22,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
  * sell, the same way their offers do. */
 @Component({
     selector: 'app-product-spec-detail',
-    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, BadgeComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
     templateUrl: './product-spec-detail.component.html'
 })
 export class ProductSpecDetailComponent implements OnChanges {

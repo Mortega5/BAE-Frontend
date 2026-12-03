@@ -2,7 +2,7 @@ import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output,
 import {CharacteristicComponent} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
 import {components} from "../../models/product-catalog";
-import {CurrencyPipe, NgClass} from "@angular/common";
+import { NgClass } from "@angular/common";
 import {PriceServiceService} from "../../services/price-service.service";
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
@@ -38,7 +38,6 @@ import { TranslateModule } from "@ngx-translate/core";
         CharacteristicComponent,
         MarkdownComponent,
         NgClass,
-        CurrencyPipe,
         ReactiveFormsModule,
         FormsModule,
         LoadingSpinnerComponent,

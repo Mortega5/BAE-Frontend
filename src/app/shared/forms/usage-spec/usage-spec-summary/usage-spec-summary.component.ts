@@ -1,7 +1,6 @@
 import {TranslateModule} from "@ngx-translate/core";
 import { Component, Input, OnInit, forwardRef } from '@angular/core';
 import { NgClass } from "@angular/common";
-import { PickerComponent } from "@ctrl/ngx-emoji-mart";
 import {SharedModule} from "../../../shared.module";
 import { MarkdownComponent } from "ngx-markdown";
 import {
@@ -21,7 +20,6 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
     TranslateModule,
     MarkdownComponent,
     NgClass,
-    PickerComponent,
     SharedModule,
     TableInputComponent
 ],

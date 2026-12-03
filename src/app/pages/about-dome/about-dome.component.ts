@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {faFileCertificate, faBadgeCheck, faHandHoldingCircleDollar, faChartNetwork} from "@fortawesome/pro-solid-svg-icons";
@@ -8,7 +7,6 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
     selector: 'app-about-dome',
     imports: [
-        NgClass,
         FontAwesomeModule,
         TranslateModule
     ],
