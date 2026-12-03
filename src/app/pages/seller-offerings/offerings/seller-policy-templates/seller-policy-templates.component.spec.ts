@@ -43,20 +43,20 @@ describe('SellerPolicyTemplatesComponent', () => {
     await component.fetchTemplates(params);
     await component.fetchTemplates(params, { q: 'read' });
 
-    expect(service.listPage.calls.argsFor(0)).toEqual([params, { scope: 'own' }]);
-    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read', scope: 'own' }]);
+    expect(service.listPage.calls.argsFor(0)).toEqual([params, { enabled: true, scope: 'own' }]);
+    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read', enabled: true, scope: 'own' }]);
   });
 
-  it('asks for the platform\'s too, and only then, when the switch is on', async () => {
+  it('asks only for what is switched on, so that a global policy that is off is not listed here, and for the platform\'s too only when the switch is on', async () => {
     const params = { limit: 10, offset: 0, orderBy: 'name', orderDirection: 'asc' as const };
 
     await component.fetchTemplates(params, { q: null, includePlatform: false });
     await component.fetchTemplates(params, { q: 'read', includePlatform: true });
     await component.fetchTemplates(params, { includePlatform: true });
 
-    expect(service.listPage.calls.argsFor(0)).toEqual([params, { q: null, scope: 'own' }]);
-    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read' }]);
-    expect(service.listPage.calls.argsFor(2)).toEqual([params]);
+    expect(service.listPage.calls.argsFor(0)).toEqual([params, { q: null, enabled: true, scope: 'own' }]);
+    expect(service.listPage.calls.argsFor(1)).toEqual([params, { q: 'read', enabled: true }]);
+    expect(service.listPage.calls.argsFor(2)).toEqual([params, { enabled: true }]);
   });
 
   it('starts with the last one changed first, which is a column that the user can sort by', () => {

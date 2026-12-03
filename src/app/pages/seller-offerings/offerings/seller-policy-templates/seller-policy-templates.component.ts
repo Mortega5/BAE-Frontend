@@ -86,10 +86,12 @@ export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTempl
     return this.platform ? AdminPaths.policyTemplates.new() : SellerOfferingsPaths.policyTemplates.new();
   }
 
-  /** In the seller's list only the user's own, unless the switch asks for the platform's too (it is not a filter of the proxy: it takes `scope` away). */
+  /** In the seller's list only the user's own, unless the switch asks for the platform's too (it is not a filter of the proxy: it takes `scope` away), and only what is switched on. */
   protected override queryOf(filters: Record<string, unknown>): Record<string, unknown> {
     const { includePlatform, ...rest } = filters;
-    return this.platform || includePlatform ? rest : { ...rest, scope: 'own' };
+    if (this.platform) return rest;
+    // What is switched off is seen and switched on in the administration, so here only what is on (the user's own always is, even for an administrator)
+    return includePlatform ? { ...rest, enabled: true } : { ...rest, enabled: true, scope: 'own' };
   }
 
   /**
