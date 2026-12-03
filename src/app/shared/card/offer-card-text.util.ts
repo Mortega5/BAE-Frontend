@@ -1,3 +1,5 @@
+import { marked } from 'marked';
+
 const HIDDEN_TAGS_REGEX = /\n*\[TAGS\]:(\[.*\])\s*$/;
 
 export function getVisibleOfferDescription(description: string | undefined): string {
@@ -8,7 +10,8 @@ export function getShortOfferDescription(description: string | undefined): strin
   const visibleDescription = getVisibleOfferDescription(description);
   if (!visibleDescription) return '';
 
-  const withoutHtml = visibleDescription.replace(/<[^>]*>/g, ' ');
+  const html = marked.parse(visibleDescription, { async: false }) as string;
+  const withoutHtml = html.replace(/<[^>]*>/g, ' ');
   const textarea = document.createElement('textarea');
   textarea.innerHTML = withoutHtml;
 
