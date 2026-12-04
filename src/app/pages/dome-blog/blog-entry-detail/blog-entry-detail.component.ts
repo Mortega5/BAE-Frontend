@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
@@ -16,6 +16,7 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     selector: 'app-blog-entry-detail',
     imports: [LocaleDatePipe, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslateModule],
     templateUrl: './blog-entry-detail.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './blog-entry-detail.component.css'
 })
 export class BlogEntryDetailComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { LandingPageProvidersFaqsComponent } from './landing-providers-faqs/landing-providers-faqs.component';
 import { LandingPageProvidersFitComponent } from './landing-providers-fit/landing-providers-fit.component';
@@ -13,6 +13,7 @@ import { LandingPageProvidersWhyComponent } from './landing-providers-why/landin
     selector: "app-landing-page-providers",
     imports: [LandingPageProvidersHeroComponent, LandingPageProvidersTrustComponent, LandingPageProvidersWhyComponent, LandingPageProvidersFitComponent, LandingPageProvidersIncludedComponent, LandingPageProvidersProcureComponent, LandingPageProvidersFaqsComponent, LandingPageProvidersGrowComponent],
     templateUrl: "./landing-page-providers.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-page-providers.component.css"
 })
 export class LandingPageProvidersComponent {

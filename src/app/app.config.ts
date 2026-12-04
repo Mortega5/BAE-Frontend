@@ -1,5 +1,5 @@
 import { DatePipe, registerLocaleData } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import localeEs from '@angular/common/locales/es';
 import { ApplicationConfig, LOCALE_ID, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -29,7 +29,8 @@ export const appConfig: ApplicationConfig = {
     // zone.js stays: zoneless is the default from Angular 21, but the app and its Karma specs still rely on zones.
     provideZoneChangeDetection(),
     provideRouter(routes),
-    provideHttpClient(withInterceptorsFromDi()),
+    // XHR kept on purpose: the default backend is fetch from Angular 22. Moving to fetch is a separate, checked step.
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideAnimations(),
     provideMarkdown(),
     provideTranslateService({

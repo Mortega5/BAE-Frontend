@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, HostBinding, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostBinding, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 export interface SegmentedToggleOption {
@@ -15,6 +15,7 @@ export interface SegmentedToggleOption {
 @Component({
     selector: 'app-segmented-toggle',
     imports: [NgClass, TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './segmented-toggle.component.html'
 })
 export class SegmentedToggleComponent {

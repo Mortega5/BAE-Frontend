@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import {TranslateModule} from "@ngx-translate/core";
 import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -9,6 +9,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 @Component({
     selector: 'app-price-components-table',
     templateUrl: './price-components-table.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         TranslateModule,
         ButtonComponent,

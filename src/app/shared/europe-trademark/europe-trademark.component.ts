@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
@@ -20,6 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   </div>
 </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe]
 })
 export class EuropeTrademarkComponent {

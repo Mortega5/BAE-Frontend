@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -9,6 +9,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 @Component({
     selector: 'app-filter-bar',
     imports: [DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './filter-bar.component.html'
 })
 export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {

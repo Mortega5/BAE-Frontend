@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChanges, OnChanges, OnDestroy} from '@angular/core';
+import {Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChanges, OnChanges, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import {TranslateModule} from "@ngx-translate/core";
@@ -48,6 +48,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     ContentCardComponent,
     PaginatedTableComponent
 ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -24,6 +24,7 @@ interface PopularOffer {
     selector: 'app-browse',
     imports: [FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
     templateUrl: './browse.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './browse.component.css'
 })
 export class BrowseComponent implements OnInit {

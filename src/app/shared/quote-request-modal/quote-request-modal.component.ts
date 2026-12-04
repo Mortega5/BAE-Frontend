@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs/operators';
@@ -19,6 +19,7 @@ export interface QuoteRequestData {
 @Component({
     selector: 'app-quote-request-modal',
     imports: [FormsModule, ReactiveFormsModule, ModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-modal [visible]="isOpen" width="max-w-2xl" (closed)="onClose()">
         <!-- Modal Header -->

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
@@ -13,6 +13,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 @Component({
     selector: 'app-api-detail',
     imports: [TranslateModule, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>

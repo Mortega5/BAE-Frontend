@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -29,6 +29,7 @@ type FeatureFlagFormGroup = FormGroup<{
     selector: 'features-config',
     templateUrl: './features-config.component.html',
     styleUrl: './features-config.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, LoadingSpinnerComponent, SearchInputComponent, FormsModule, ReactiveFormsModule, ItemCardComponent, ButtonComponent, TranslatePipe]
 })
 export class FeaturesConfigComponent implements OnInit {

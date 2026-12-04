@@ -1,6 +1,6 @@
 import { OptionCardsComponent } from 'src/app/shared/forms/option-cards/option-cards.component';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
-import { Component, Input, OnInit, forwardRef, ChangeDetectorRef, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, forwardRef, ChangeDetectorRef, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import {
   ControlValueAccessor, FormArray,
   FormBuilder,
@@ -88,6 +88,7 @@ interface PricePlanChange {
         ReactiveFormsModule,
         ButtonComponent
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

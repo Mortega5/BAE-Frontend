@@ -1,6 +1,6 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, Optional, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, Optional, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -118,6 +118,7 @@ export const DATASET_TEMPLATE = 'dataset';
     ],
     templateUrl: './create-product-spec.component.html',
     styleUrl: './create-product-spec.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [DatePipe]
 })
 export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {

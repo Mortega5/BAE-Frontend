@@ -4,7 +4,7 @@ import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { soldAccessOf } from 'src/app/shared/access-info/sold-access';
 import { licenseTermOf, termsFilesOf } from 'src/app/models/offering-terms';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
 import { initFlowbite } from 'flowbite';
@@ -58,6 +58,7 @@ interface UsageMetricCard {
     selector: 'app-product-details',
     templateUrl: './product-details.component.html',
     styleUrl: './product-details.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 export type ContentCardVariant = 'panel' | 'modal' | 'inset' | 'accent';
 
@@ -10,6 +10,7 @@ export type ContentCardVariant = 'panel' | 'modal' | 'inset' | 'accent';
   selector: 'app-card',
   standalone: true,
   templateUrl: './content-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './content-card.component.scss',
 })
 export class ContentCardComponent {

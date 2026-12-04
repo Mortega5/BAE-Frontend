@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
@@ -54,6 +54,7 @@ const DOCKER_FIELDS: FormField[] = [
 @Component({
     selector: 'app-package-deployment',
     templateUrl: './package-deployment.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [AlertComponent, ReactiveFormsModule, TranslateModule, DynamicFormComponent]
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {

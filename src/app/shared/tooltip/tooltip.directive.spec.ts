@@ -1,11 +1,12 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TooltipDirective } from './tooltip.directive';
 
 @Component({
     imports: [TooltipDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<button type="button" [appTooltip]="text">Edit</button>`
 })
 class HostComponent {
@@ -14,6 +15,7 @@ class HostComponent {
 
 @Component({
     imports: [TooltipDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<button type="button" [appTooltip]="text" appTooltipHeading="Help">?</button>`
 })
 class CardHostComponent {

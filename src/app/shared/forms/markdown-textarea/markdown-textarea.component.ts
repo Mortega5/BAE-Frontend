@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, forwardRef } from '@angular/core';
+import { Component, HostListener, Input, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
@@ -15,6 +15,7 @@ import {SharedModule} from "../../shared.module";
     PickerComponent,
     SharedModule
 ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {EventMessageService} from "src/app/services/event-message.service";
@@ -15,6 +15,7 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     selector: 'app-dome-blog',
     imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslateModule],
     templateUrl: './dome-blog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dome-blog.component.css'
 })
 export class DomeBlogComponent implements OnInit, OnDestroy {

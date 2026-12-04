@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
@@ -21,6 +21,7 @@ const SLIDE_MS = 300;
     selector: 'app-drawer',
     imports: [NgClass],
     templateUrl: './drawer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './drawer.component.scss'
 })
 export class DrawerComponent implements OnChanges, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { SideNavSection } from './side-nav.model';
 
 @Component({
     imports: [SideNavComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-side-nav [sections]="sections" [title]="title" [storageKey]="storageKey" [showDesktopSidebar]="showDesktopSidebar"><div>Body content</div><div sideNavFooter>Help card</div></app-side-nav>`
 })
 class HostComponent {

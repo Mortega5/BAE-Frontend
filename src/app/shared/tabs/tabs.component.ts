@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
@@ -20,6 +20,7 @@ const CONTINUITY_MS = 1500;
     selector: 'app-tabs',
     imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslateModule],
     templateUrl: './tabs.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './tabs.component.scss'
 })
 export class TabsComponent implements AfterViewChecked, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -22,6 +22,7 @@ export interface SplitButtonAction {
     selector: 'app-split-button',
     imports: [ButtonComponent, DropdownPanelComponent, FaIconComponent, TranslateModule],
     templateUrl: './split-button.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './split-button.component.scss'
 })
 export class SplitButtonComponent {

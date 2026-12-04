@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -389,6 +389,7 @@ describe('OdrlPolicyInputComponent', () => {
 
 @Component({
     imports: [OdrlPolicyInputComponent, ReactiveFormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-odrl-policy-input [formControl]="control" label="Policy" />`
 })
 class HostComponent {

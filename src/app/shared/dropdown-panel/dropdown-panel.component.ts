@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 /** Shared floating panel for dropdown/context menus (theme selector, user avatar
  * menu, row action menus, filter/search popovers...). Consolidates what used to be
@@ -15,6 +15,7 @@ import { Component } from '@angular/core';
   selector: 'app-dropdown-panel',
   standalone: true,
   templateUrl: './dropdown-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dropdown-panel.component.scss',
 })
 export class DropdownPanelComponent {}

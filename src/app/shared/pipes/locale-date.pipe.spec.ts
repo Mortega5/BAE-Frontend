@@ -1,6 +1,6 @@
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
-import { Component, LOCALE_ID } from '@angular/core';
+import { Component, LOCALE_ID, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DynamicLocaleId } from 'src/app/services/dynamic-locale-id';
 import { LocaleService } from 'src/app/services/locale.service';
@@ -8,6 +8,7 @@ import { LocaleDatePipe } from './locale-date.pipe';
 
 @Component({
     imports: [LocaleDatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<p data-cy="date">{{ date | localeDate:'EEEE, dd/MM/yy' }}</p>`
 })
 class HostComponent {

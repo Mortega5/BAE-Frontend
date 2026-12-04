@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -33,6 +33,7 @@ type Catalog_Update = components['schemas']['Catalog_Update'];
     selector: 'update-catalog',
     templateUrl: './update-catalog.component.html',
     styleUrl: './update-catalog.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, UnsavedChangesModalComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmable {

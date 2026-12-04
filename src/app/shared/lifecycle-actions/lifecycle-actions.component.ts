@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faEye, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -27,6 +27,7 @@ export interface LifecycleExtraAction {
 @Component({
     selector: 'app-lifecycle-actions',
     imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (canPublish || canDelete || editPath || extraActions.length > 0) {
       <div class="flex items-center gap-1">

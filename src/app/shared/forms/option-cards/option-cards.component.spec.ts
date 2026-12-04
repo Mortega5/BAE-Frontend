@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -7,6 +7,7 @@ import { OptionCardsComponent } from './option-cards.component';
 
 @Component({
     imports: [OptionCardsComponent, ReactiveFormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-option-cards [formControl]="control" [options]="options" dataCy="group" />`
 })
 class HostComponent {

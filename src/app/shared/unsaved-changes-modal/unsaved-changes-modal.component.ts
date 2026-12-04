@@ -1,4 +1,4 @@
-import { Component, HostListener, Input } from '@angular/core';
+import { Component, HostListener, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 
 /** "Leave without saving?" prompt for create forms: stay, discard, or save a draft first.
@@ -6,6 +6,7 @@ import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-moda
 @Component({
     selector: 'app-unsaved-changes-modal',
     imports: [ConfirmModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './unsaved-changes-modal.component.html'
 })
 export class UnsavedChangesModalComponent {

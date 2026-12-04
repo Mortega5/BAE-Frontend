@@ -1,16 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContentCardComponent } from './content-card.component';
 
 @Component({
     imports: [ContentCardComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-card>Body only</app-card>`
 })
 class ContentOnlyHostComponent {}
 
 @Component({
     imports: [ContentCardComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-card>
       <h2 appCardHeader>Title</h2>

@@ -1,4 +1,4 @@
-import {Component, HostBinding, OnInit} from '@angular/core';
+import {Component, HostBinding, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
 import {Category} from "./models/interfaces";
@@ -23,6 +23,7 @@ import { ChatbotWidgetComponent } from './chatbot-widget/chatbot-widget.componen
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [HeaderComponent, NotificationComponent, OrganizationProfileNoticeComponent, RouterOutlet, FooterComponent, ChatbotWidgetComponent]
 })
 export class AppComponent implements OnInit {

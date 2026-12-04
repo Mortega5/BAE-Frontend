@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -30,6 +30,7 @@ const ACQUIRED_PRODUCTS = 3;
 @Component({
     selector: 'app-buyer-overview',
     templateUrl: './buyer-overview.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, TileCardComponent, BadgeComponent, PendingOrdersCardComponent, CardComponent, TranslatePipe, LocaleDatePipe]
 })
 export class BuyerOverviewComponent implements OnInit, OnDestroy {

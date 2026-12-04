@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -7,6 +7,7 @@ import { TabsComponent } from './tabs.component';
 
 @Component({
     imports: [TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-tabs [(activeTab)]="active" [variant]="variant">
       <ng-template appTab="First" tabId="first" dataCy="firstTab"><p class="body">first body</p></ng-template>
@@ -25,6 +26,7 @@ class HostComponent {
 
 @Component({
     imports: [TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-tabs continuityKey="spec-group" activeTab="b">
       <ng-template appTab="A" tabId="a"></ng-template>

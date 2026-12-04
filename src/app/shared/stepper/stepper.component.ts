@@ -7,6 +7,7 @@ import {
   Input,
   Output,
   QueryList,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
@@ -25,6 +26,7 @@ export interface StepChangedEvent {
     selector: 'app-stepper',
     templateUrl: './stepper.component.html',
     styleUrl: './stepper.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, NgTemplateOutlet, TranslateModule, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
 })
 export class StepperComponent implements AfterContentInit {

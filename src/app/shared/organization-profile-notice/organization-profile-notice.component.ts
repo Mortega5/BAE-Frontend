@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -35,6 +35,7 @@ const EMAIL_PATTERN = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$';
 @Component({
     selector: 'app-organization-profile-notice',
     imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './organization-profile-notice.component.html'
 })
 export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {

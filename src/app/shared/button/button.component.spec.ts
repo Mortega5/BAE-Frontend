@@ -1,22 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ButtonComponent } from './button.component';
 
 @Component({
     imports: [ButtonComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-button prefixIcon="xmark">Label text</app-button>`
 })
 class HostComponent {}
 
 @Component({
     imports: [ButtonComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-button prefixIcon="plus" suffixIcon="xmark">Spread label</app-button>`
 })
 class SpreadHostComponent {}
 
 @Component({
     imports: [ButtonComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-button [disabled]="disabled" (click)="onClick()">Click me</app-button>`
 })
 class ClickHostComponent {

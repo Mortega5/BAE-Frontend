@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -15,6 +15,7 @@ export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfigur
 @Component({
     selector: 'app-characteristic-value-spec-form',
     templateUrl: './characteristic-value-spec-form.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslateModule]
 })
 export class CharacteristicValueSpecFormComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { ApiOperationsEditorComponent } from '../api-operations-editor/api-operations-editor.component';
@@ -8,6 +8,7 @@ import { ApiOperationsEditorComponent } from '../api-operations-editor/api-opera
 @Component({
     selector: 'app-api-definition-fields',
     imports: [TranslateModule, ApiOperationsEditorComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './api-definition-fields.component.html'
 })
 export class ApiDefinitionFieldsComponent {

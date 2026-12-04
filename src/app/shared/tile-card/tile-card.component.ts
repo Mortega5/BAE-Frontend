@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /** Shared visual shell for a media-first tile — a full-bleed cover image plus
@@ -17,6 +17,7 @@ import { RouterLink } from '@angular/router';
     selector: 'app-tile-card',
     imports: [RouterLink],
     templateUrl: './tile-card.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './tile-card.component.scss'
 })
 export class TileCardComponent {

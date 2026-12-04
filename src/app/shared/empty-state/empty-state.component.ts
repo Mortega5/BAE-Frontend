@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faInbox } from '@fortawesome/pro-solid-svg-icons';
@@ -11,6 +11,7 @@ import { TranslateModule } from '@ngx-translate/core';
     selector: 'app-empty-state',
     imports: [FontAwesomeModule, TranslateModule],
     templateUrl: './empty-state.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './empty-state.component.scss'
 })
 export class EmptyStateComponent {

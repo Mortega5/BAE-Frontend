@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -20,6 +20,7 @@ import { AccountServiceService } from "../../../../services/account-service.serv
         }
     ],
     templateUrl: './related-party-id.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './related-party-id.component.css'
 })
 export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {

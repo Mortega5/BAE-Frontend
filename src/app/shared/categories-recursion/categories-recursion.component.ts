@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import {Category} from "../../models/interfaces";
 import {EventMessageService} from "src/app/services/event-message.service";
 import {DatePipe, NgClass} from "@angular/common";
@@ -9,6 +9,7 @@ import { LocaleDatePipe } from '../pipes/locale-date.pipe';
     selector: 'categories-recursion',
     templateUrl: './categories-recursion.component.html',
     styleUrl: './categories-recursion.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [LocaleDatePipe]
 })
 export class CategoriesRecursionComponent {

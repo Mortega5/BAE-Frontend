@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faMagnifyingGlass, faSpinnerThird, faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -12,6 +12,7 @@ import { TranslateModule } from '@ngx-translate/core';
     selector: 'app-search-input',
     imports: [ReactiveFormsModule, FontAwesomeModule, TranslateModule],
     templateUrl: './search-input.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './search-input.component.scss'
 })
 export class SearchInputComponent {

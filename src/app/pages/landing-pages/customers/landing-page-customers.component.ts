@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { environment } from "src/environments/environment";
 import { LandingCustomersBuyOptionsComponent } from './landing-customers-buy-options/landing-customers-buy-options.component';
 import { LandingCustomersFaqsComponent } from './landing-customers-faqs/landing-customers-faqs.component';
@@ -13,6 +13,7 @@ import { LandingpageCustomersWhyJoinComponent } from "./landing-customers-whyJoi
     selector: "app-landing-page-customers",
     imports: [LandingCustomersHeroComponent, LandingCustomersTrustedComponent, LandingpageCustomersWhyJoinComponent, LandingpageCustomersRightForYouComponent, LandingCustomersBuyOptionsComponent, LandingCustomersProcureStepsComponent, LandingCustomersFaqsComponent, LandingCustomersFinalCtaComponent],
     templateUrl: "./landing-page-customers.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-page-customers.component.css"
 })
 export class LandingPageCustomersComponent {

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import {
   faBuilding,
@@ -27,6 +27,7 @@ type RightForYouCard = {
     VerticalScrollCardsDirective
 ],
     templateUrl: "./landing-customers-rightForYou.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-customers-rightForYou.component.css"
 })
 export class LandingpageCustomersRightForYouComponent {

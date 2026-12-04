@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -28,6 +28,7 @@ const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
     selector: 'app-alert',
     imports: [FaIconComponent, TranslateModule],
     templateUrl: './alert.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './alert.component.css'
 })
 export class AlertComponent {

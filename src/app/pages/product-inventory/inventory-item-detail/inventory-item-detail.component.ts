@@ -1,5 +1,5 @@
 import { Location, NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
@@ -26,6 +26,7 @@ export type InventoryItemKind = 'service' | 'resource';
     selector: 'app-inventory-item-detail',
     templateUrl: './inventory-item-detail.component.html',
     styleUrl: './inventory-item-detail.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, BadgeComponent, MarkdownComponent, NgClass, TranslatePipe, LocaleDatePipe]
 })
 export class InventoryItemDetailComponent implements OnInit, OnDestroy {

@@ -1,5 +1,5 @@
 
-import { Component, inject, OnDestroy } from "@angular/core";
+import { Component, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 import {
   FormBuilder,
   FormControl,
@@ -40,6 +40,7 @@ export type IContactUsForm = {
     FontAwesomeModule
 ],
     templateUrl: "./contact-us-form.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./contact-us-form.component.css"
 })
 export class ContactUsFormComponent implements OnDestroy {

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -15,6 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'verification',
     templateUrl: './verification.component.html',
     styleUrl: './verification.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class VerificationComponent {

@@ -3,7 +3,8 @@ import {
   HostListener,
   Input,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -60,6 +61,7 @@ import {
 @Component({
     selector: 'app-carousel',
     templateUrl: './carousel.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FontAwesomeModule]
 })
 export class CarouselComponent<T> implements OnChanges {

@@ -1,5 +1,5 @@
 import { Location, NgClass } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faEarthAmericas } from '@fortawesome/free-solid-svg-icons';
@@ -55,6 +55,7 @@ interface DisplayContactMedium {
     selector: 'app-organization-details',
     templateUrl: './organization-details.component.html',
     styleUrl: './organization-details.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, RouterLink, FaIconComponent, ContentCardComponent, ButtonComponent, DropdownPanelComponent, SearchInputComponent, CategoriesFilterComponent, TabsComponent, TabDirective, LoadingSpinnerComponent, CardComponent, ModalComponent, TranslatePipe]
 })
 export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDestroy {

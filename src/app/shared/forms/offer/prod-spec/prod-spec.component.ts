@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import {
   ControlValueAccessor,
   FormControl,
@@ -55,6 +55,7 @@ interface ProductSpec {
         DatePipe,
     ],
     templateUrl: './prod-spec.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './prod-spec.component.css'
 })
 export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from "@angular/forms";
 import { Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
@@ -24,6 +24,7 @@ interface GeneralInfo {
     selector: 'app-general-info-form',
     imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslateModule, CreateCatalogComponent],
     templateUrl: './general-info.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './general-info.component.css'
 })
 export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {

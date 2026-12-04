@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -9,6 +9,7 @@ import { OrgInfoComponent } from '../org-info/org-info.component';
 @Component({
     selector: 'app-profile-general',
     templateUrl: './profile-general.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [UserInfoComponent, OrgInfoComponent]
 })
 export class ProfileGeneralComponent implements OnInit, OnDestroy {

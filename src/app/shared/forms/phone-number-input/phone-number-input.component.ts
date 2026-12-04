@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild } from '@angular/core';
+import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
@@ -14,6 +14,7 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
     selector: 'app-phone-number-input',
     imports: [TranslateModule],
     templateUrl: './phone-number-input.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

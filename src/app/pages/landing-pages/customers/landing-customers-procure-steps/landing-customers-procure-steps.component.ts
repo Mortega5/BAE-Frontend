@@ -1,4 +1,4 @@
-import { Component, input } from "@angular/core";
+import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBagShopping, faHandshake, faMagnifyingGlass, faUser } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -13,6 +13,7 @@ type ProcureStep = {
     selector: "app-landing-customers-procure-steps",
     imports: [TranslateModule, FontAwesomeModule],
     templateUrl: "./landing-customers-procure-steps.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-customers-procure-steps.component.css"
 })
 export class LandingCustomersProcureStepsComponent {

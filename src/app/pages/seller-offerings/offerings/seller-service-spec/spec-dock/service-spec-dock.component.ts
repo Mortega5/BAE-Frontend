@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
@@ -10,6 +10,7 @@ import { ServiceSpecDetailComponent } from './service-spec-detail.component';
 @Component({
     selector: 'app-service-spec-dock',
     imports: [TranslateModule, BadgeComponent, DockComponent, ServiceSpecActionsComponent, ServiceSpecDetailComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

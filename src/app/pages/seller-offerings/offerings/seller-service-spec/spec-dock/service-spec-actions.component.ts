@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -12,6 +12,7 @@ import { serviceSpecKind } from '../service-spec-type';
 @Component({
     selector: 'app-service-spec-actions',
     imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="UPDATE_SERV_SPEC" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="spec?.lifecycleStatus === 'Active'"

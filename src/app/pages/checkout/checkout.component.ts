@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
 import { TranslateModule, TranslatePipe } from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -38,6 +38,7 @@ import { ErrorMessageComponent } from '../../shared/error-message/error-message.
     selector: 'app-checkout',
     templateUrl: './checkout.component.html',
     styleUrl: './checkout.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, FaIconComponent, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {

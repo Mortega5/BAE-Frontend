@@ -1,6 +1,6 @@
 
 import { HttpClient, HttpEventType } from '@angular/common/http';
-import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
@@ -29,6 +29,7 @@ export interface UploadedAttachment {
     imports: [TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
     templateUrl: './attachment-upload.component.html',
     styleUrl: './attachment-upload.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 
@@ -59,6 +59,7 @@ let nextId = 0;
     selector: 'app-dock',
     imports: [TranslateModule, ButtonComponent],
     templateUrl: './dock.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dock.component.scss'
 })
 export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {

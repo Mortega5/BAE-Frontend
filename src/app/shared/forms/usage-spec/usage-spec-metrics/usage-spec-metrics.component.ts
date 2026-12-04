@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from "@ngx-translate/core";
@@ -23,6 +23,7 @@ import { v4 as uuidv4 } from 'uuid';
         }
     ],
     templateUrl: './usage-spec-metrics.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usage-spec-metrics.component.css'
 })
 export class UsageSpecMetricsComponent {

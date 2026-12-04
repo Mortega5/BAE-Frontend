@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { startWith, Subscription } from 'rxjs';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
@@ -76,6 +76,7 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
 @Component({
     selector: 'app-dataset-file-format',
     imports: [DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`
 })
 export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy {
@@ -152,6 +153,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     host: { class: 'flex flex-col gap-5' }
 })
 export class DatasetFilePanelComponent {

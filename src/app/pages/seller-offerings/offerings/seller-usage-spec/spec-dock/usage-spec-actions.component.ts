@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -14,6 +14,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
 @Component({
     selector: 'app-usage-spec-actions',
     imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="USAGE_SPECS" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="isDraft" [canDelete]="isDraft || isPublished"

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -16,6 +16,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 @Component({
     selector: 'app-set-country-modal',
     imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './set-country-modal.component.html'
 })
 export class SetCountryModalComponent implements OnChanges {

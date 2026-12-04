@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faDatabase, faFileArrowDown, faFlag, faShieldCheck } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ interface TrustCard {
     selector: "app-landing-page-providers-trust",
     imports: [TranslateModule, FontAwesomeModule],
     templateUrl: "./landing-providers-trust.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-trust.component.css"
 })
 export class LandingPageProvidersTrustComponent {

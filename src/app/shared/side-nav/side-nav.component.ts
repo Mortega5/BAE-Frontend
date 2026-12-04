@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, Inject, Input, OnDestroy, Renderer2, DOCUMENT } from '@angular/core';
+import { Component, HostListener, Inject, Input, OnDestroy, Renderer2, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
@@ -17,6 +17,7 @@ import { SideNavItem, SideNavSection } from './side-nav.model';
 @Component({
     selector: 'app-side-nav',
     imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './side-nav.component.html'
 })
 export class SideNavComponent implements OnDestroy {

@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -26,6 +26,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
     selector: 'seller-usage-spec',
     imports: [TranslateModule, FontAwesomeModule, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
     templateUrl: './seller-usage-spec.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './seller-usage-spec.component.css'
 })
 export class SellerUsageSpecComponent implements OnInit, OnDestroy {

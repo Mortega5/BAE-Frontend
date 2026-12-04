@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /** Shared visual shell for a single row/tile in a list — a billing address, a cart
  * line item, a price tier, etc. Purely presentational: it owns the resting/hover/
@@ -10,6 +10,7 @@ import { Component, Input } from '@angular/core';
   selector: 'app-item-card',
   standalone: true,
   templateUrl: './item-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './item-card.component.scss',
 })
 export class ItemCardComponent {

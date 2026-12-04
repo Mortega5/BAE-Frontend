@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
@@ -34,6 +34,7 @@ interface ProcurementMode {
         }
     ],
     templateUrl: './procurement-mode.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './procurement-mode.component.css'
 })
 export class ProcurementModeComponent implements ControlValueAccessor, AfterViewInit, OnInit, OnChanges, OnDestroy {

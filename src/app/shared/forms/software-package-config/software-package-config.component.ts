@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -16,6 +16,7 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
 @Component({
     selector: 'app-software-package-config',
     imports: [TranslateModule, PackageDeploymentComponent, DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="flex flex-col gap-5">
       <app-package-deployment [initialValue]="deploymentInitialValue" (formReady)="onDeploymentFormReady($event)" />

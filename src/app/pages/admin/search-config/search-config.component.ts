@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -15,6 +15,7 @@ import { environment } from 'src/environments/environment';
 @Component({
     selector: 'search-config',
     imports: [TranslateModule, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './search-config.component.html'
 })
 export class SearchConfigComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
@@ -24,6 +24,7 @@ import { OfferPreviewModalComponent } from '../../../../../shared/forms/offer/of
 @Component({
     selector: 'offer-page',
     templateUrl: './offer-page.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, OfferComponent_1, OfferPreviewModalComponent, TranslatePipe]
 })
 export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {

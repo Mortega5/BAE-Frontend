@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from "@angular/forms";
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
@@ -51,6 +51,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
         StepperStepDirective
     ],
     templateUrl: './usage-spec.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usage-spec.component.css'
 })
 export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {

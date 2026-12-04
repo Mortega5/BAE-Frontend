@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -9,6 +9,7 @@ import { SoldAccess } from './sold-access';
 @Component({
     selector: 'app-access-info',
     imports: [TranslateModule, ButtonComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (access) {
     <section class="flex flex-col gap-3" data-cy="accessInfo">

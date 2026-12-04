@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -15,6 +15,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 @Component({
     selector: 'app-usage-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (spec) {
     <div class="grid gap-8 md:grid-cols-3">

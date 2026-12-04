@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -34,6 +34,7 @@ type OrganizationInfo = {
 @Component({
     selector: 'request-validation-modal',
     imports: [AlertComponent, TranslateModule, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {

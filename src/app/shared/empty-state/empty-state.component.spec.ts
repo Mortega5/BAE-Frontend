@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { EmptyStateComponent } from './empty-state.component';
 
 @Component({
     imports: [EmptyStateComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-empty-state heading="LIST._empty" [description]="description">
       @if (withAction) { <button class="cta">Go</button> }

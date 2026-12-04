@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -15,6 +15,7 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
     selector: 'app-faq',
     imports: [TranslateModule, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
         ContentCardComponent, EmptyStateComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './faq.component.html'
 })
 export class FaqComponent implements OnInit {

@@ -1,5 +1,5 @@
 import {TranslateModule} from "@ngx-translate/core";
-import { Component, Input, OnInit, forwardRef } from '@angular/core';
+import { Component, Input, OnInit, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from "@angular/common";
 import {SharedModule} from "../../../shared.module";
 import { MarkdownComponent } from "ngx-markdown";
@@ -31,6 +31,7 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
         }
     ],
     templateUrl: './usage-spec-summary.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usage-spec-summary.component.css'
 })
 export class UsageSpecSummaryComponent implements OnInit {

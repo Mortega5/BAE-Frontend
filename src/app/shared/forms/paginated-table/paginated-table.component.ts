@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -11,6 +11,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 @Component({
     selector: 'app-paginated-table',
     imports: [FormsModule, TranslateModule, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './paginated-table.component.html'
 })
 export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {

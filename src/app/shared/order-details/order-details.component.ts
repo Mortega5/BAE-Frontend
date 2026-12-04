@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -41,6 +41,7 @@ interface OrderItemAction extends TableColumnAction {
     selector: 'app-order-details',
     imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, SharedModule, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
     providers: [DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './order-details.component.html'
 })
 export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
@@ -40,6 +40,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'bae-search',
     templateUrl: './search.component.html',
     styleUrl: './search.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FaIconComponent, SearchInputComponent, SearchSelectComponent, ButtonComponent, NgTemplateOutlet, ViewToggleComponent, ContentCardComponent, TabsComponent, TabDirective, SortDropdownComponent, LoadingSpinnerComponent, NgClass, CardComponent, FeedbackModalComponent, TranslatePipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -17,6 +17,7 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
     selector: 'app-notification',
     imports: [CommonModule, TranslateModule, FaIconComponent],
     templateUrl: './notification.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './notification.component.scss'
 })
 export class NotificationComponent {

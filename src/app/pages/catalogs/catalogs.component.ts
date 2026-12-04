@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faBuilding, faChevronDown, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
@@ -28,6 +28,7 @@ interface OwnerInfo { logo: string | null; name: string | null; }
     selector: 'app-catalogs',
     templateUrl: './catalogs.component.html',
     styleUrl: './catalogs.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FaIconComponent, NgComponentOutlet, SearchInputComponent, NgClass, DropdownPanelComponent, ViewToggleComponent, LoadingSpinnerComponent, TileCardComponent, ButtonComponent, TranslatePipe]
 })
 export class CatalogsComponent implements OnInit, OnDestroy {

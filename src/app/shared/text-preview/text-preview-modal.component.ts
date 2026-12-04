@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
@@ -9,6 +9,7 @@ import { formatBytes, TextPreview } from './text-preview';
 @Component({
     selector: 'app-text-preview-modal',
     imports: [TranslateModule, ButtonComponent, ModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-modal [visible]="visible" width="max-w-4xl" (closed)="closed.emit()">
       <div appCardHeader class="flex items-center justify-between gap-3">

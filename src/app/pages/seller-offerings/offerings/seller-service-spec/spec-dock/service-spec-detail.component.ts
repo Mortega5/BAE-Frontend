@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
@@ -20,6 +20,7 @@ import { isReservedServiceCharacteristic, serviceSpecKind, serviceSpecTypeLabel 
 @Component({
     selector: 'app-service-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './service-spec-detail.component.html'
 })
 export class ServiceSpecDetailComponent implements OnChanges {

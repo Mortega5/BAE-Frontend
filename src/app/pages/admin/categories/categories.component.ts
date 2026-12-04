@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
@@ -28,6 +28,7 @@ type CategoryRow = Category & { parentName: string };
     selector: 'admin-categories',
     templateUrl: './categories.component.html',
     styleUrl: './categories.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TranslatePipe]
 })
 export class CategoriesComponent implements OnDestroy {

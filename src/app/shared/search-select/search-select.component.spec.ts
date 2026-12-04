@@ -55,6 +55,7 @@ describe('SearchSelectComponent', () => {
   it('should show what is inside [searchSelectFooter] at the foot of the open dropdown', () => {
     @Component({
     imports: [SearchSelectComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-search-select [options]="options"><button searchSelectFooter data-cy="footerButton">More</button></app-search-select>`
 })
     class HostComponent { options = options; }

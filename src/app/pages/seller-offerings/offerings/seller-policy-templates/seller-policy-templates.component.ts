@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -24,6 +24,7 @@ import { PolicyTemplateDetailComponent } from './policy-template-detail.componen
 @Component({
     selector: 'seller-policy-templates',
     imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './seller-policy-templates.component.html'
 })
 export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTemplate> {

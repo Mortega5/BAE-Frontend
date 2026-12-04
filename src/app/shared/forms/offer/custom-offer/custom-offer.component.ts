@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateModule } from "@ngx-translate/core";
@@ -40,6 +40,7 @@ import { previewPricesFromPlans } from '../offer-preview.util';
         UnsavedChangesModalComponent
     ],
     templateUrl: './custom-offer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './custom-offer.component.css'
 })
 export class CustomOfferComponent implements OnInit, LeaveConfirmable {

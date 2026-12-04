@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
@@ -34,6 +34,7 @@ type Category_Update = components["schemas"]["Category_Update"];
     selector: 'update-category',
     templateUrl: './update-category.component.html',
     styleUrl: './update-category.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, BadgeComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, ConfirmModalComponent, MarkdownComponent, TranslatePipe, LocaleDatePipe]
 })
 export class UpdateCategoryComponent implements OnInit, OnDestroy {

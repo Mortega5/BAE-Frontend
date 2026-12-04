@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { NgClass } from '@angular/common';
 import {TranslateModule} from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -19,6 +19,7 @@ import { takeUntil } from 'rxjs/operators';
         NgClass
     ],
     templateUrl: './categories-panel.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './categories-panel.component.css'
 })
 export class CategoriesPanelComponent implements OnInit, OnDestroy {

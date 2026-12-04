@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ResourceSpecServiceService, ResourceSpecType } from 'src/app/services/resource-spec-service.service';
@@ -10,6 +10,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 @Component({
     selector: 'app-resource-spec-actions',
     imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id) : undefined" textKey="UPDATE_RES_SPEC" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="spec?.lifecycleStatus === 'Active'"

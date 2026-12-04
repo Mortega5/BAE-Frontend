@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem, CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
@@ -11,6 +11,7 @@ import { DATA_SPACE_CHARACTERISTIC_TYPES } from '../product-spec-characteristics
     selector: 'app-characteristics-step',
     imports: [TranslateModule, CharacteristicsEditorComponent],
     host: { class: 'flex flex-col gap-5' },
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div [attr.data-cy]="role === 'metadata' ? 'specMetadata' : 'specConfigurationOptions'" class="flex flex-col gap-5">
       <div>

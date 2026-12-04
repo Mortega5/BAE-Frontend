@@ -1,4 +1,4 @@
-import { Component, EventEmitter, forwardRef, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -34,6 +34,7 @@ export function fieldOfPlaceholder(placeholder: PolicyPlaceholder): FormField {
     selector: 'app-policy-values-modal',
     // The dynamic form draws the policy field, whose picker uses this modal: the reference is resolved when the component is used
     imports: [TranslateModule, ModalComponent, ButtonComponent, forwardRef(() => DynamicFormComponent)],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (template) {
     <app-modal [visible]="true" width="max-w-xl" (closed)="cancelled.emit()">

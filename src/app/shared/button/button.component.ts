@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
@@ -17,6 +17,7 @@ export type ButtonJoin = 'start' | 'end';
     selector: 'app-button',
     imports: [FaIconComponent],
     templateUrl: './button.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './button.component.scss'
 })
 export class ButtonComponent {

@@ -5,7 +5,8 @@ import {
   ChangeDetectorRef,
   HostListener,
   ElementRef, ViewChild, AfterViewInit, OnDestroy,
-  OnChanges
+  OnChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {components} from "../../models/product-catalog";
 import { FastAverageColor } from 'fast-average-color';
@@ -48,6 +49,7 @@ import { LocaleDatePipe } from '../pipes/locale-date.pipe';
     selector: 'bae-off-card',
     templateUrl: './card.component.html',
     styleUrl: './card.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {

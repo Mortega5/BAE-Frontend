@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ export interface SortOption {
 @Component({
     selector: 'app-sort-dropdown',
     imports: [NgClass, FaIconComponent, TranslateModule, DropdownPanelComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './sort-dropdown.component.html'
 })
 export class SortDropdownComponent {
