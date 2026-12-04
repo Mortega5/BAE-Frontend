@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Validators } from '@angular/forms';
+import { Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -11,12 +11,16 @@ import { euCountries } from '../../models/country.const';
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
 import { NotificationService } from '../../services/notification.service';
+import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
+import { DynamicFormComponent } from '../forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-billing-account-form',
     templateUrl: './billing-account-form.component.html',
     styleUrl: './billing-account-form.component.css',
-    standalone: false
+    imports: [LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class BillingAccountFormComponent implements OnInit, OnDestroy {
 

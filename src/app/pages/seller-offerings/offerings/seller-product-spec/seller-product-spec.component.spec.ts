@@ -19,8 +19,7 @@ describe('SellerProductSpecComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [SellerProductSpecComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), SellerProductSpecComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
       .compileComponents();
@@ -91,8 +90,7 @@ describe('SellerProductSpecComponent', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [SellerProductSpecComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), SellerProductSpecComponent],
     providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 });
       router = TestBed.inject(Router);

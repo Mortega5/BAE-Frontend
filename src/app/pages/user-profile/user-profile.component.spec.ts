@@ -14,8 +14,7 @@ describe('UserProfileComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [UserProfileComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), UserProfileComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();

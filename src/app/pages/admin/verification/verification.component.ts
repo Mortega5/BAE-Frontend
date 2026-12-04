@@ -1,17 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { DynamicFormComponent } from '../../../shared/forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'verification',
     templateUrl: './verification.component.html',
     styleUrl: './verification.component.css',
-    standalone: false
+    imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class VerificationComponent {
 

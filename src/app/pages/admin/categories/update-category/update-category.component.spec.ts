@@ -62,8 +62,7 @@ describe('UpdateCategoryComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [UpdateCategoryComponent],
-    imports: [TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), UpdateCategoryComponent],
     providers: [
         { provide: Router, useValue: routerSpy },
         { provide: ActivatedRoute, useValue: activatedRouteStub },

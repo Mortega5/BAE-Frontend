@@ -4,12 +4,14 @@ import { lastValueFrom } from 'rxjs';
 import { SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { environment } from 'src/environments/environment';
 import { UserProfilePaths } from './user-profile.paths';
+import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
     selector: 'app-user-profile',
     templateUrl: './user-profile.component.html',
     styleUrl: './user-profile.component.css',
-    standalone: false
+    imports: [SideNavComponent, RouterOutlet]
 })
 export class UserProfileComponent {
   readonly paths = UserProfilePaths;

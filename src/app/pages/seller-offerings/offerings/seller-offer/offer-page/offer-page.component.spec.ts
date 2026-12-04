@@ -31,8 +31,7 @@ describe('OfferPageComponent', () => {
     messages$ = new Subject<any>();
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [OfferPageComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), OfferPageComponent],
     providers: [provideRouter([]), { provide: EventMessageService, useValue: { messages$: messages$.asObservable() } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 }).compileComponents();
 

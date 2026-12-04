@@ -14,8 +14,7 @@ describe('AdminComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [AdminComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), AdminComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();

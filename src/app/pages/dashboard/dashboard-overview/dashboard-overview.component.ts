@@ -6,6 +6,10 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { slideIn } from 'src/app/shared/animations/slide-in.animation';
 import { SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
+import { SegmentedToggleComponent } from '../../../shared/segmented-toggle/segmented-toggle.component';
+import { SellerOverviewComponent } from '../seller-overview/seller-overview.component';
+import { BuyerOverviewComponent } from '../buyer-overview/buyer-overview.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type OverviewView = 'seller' | 'buyer';
 
@@ -18,7 +22,7 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
     selector: 'app-dashboard-overview',
     templateUrl: './dashboard-overview.component.html',
     animations: [slideIn],
-    standalone: false
+    imports: [SegmentedToggleComponent, SellerOverviewComponent, BuyerOverviewComponent, TranslatePipe]
 })
 export class DashboardOverviewComponent implements OnDestroy {
   readonly viewOptions: SegmentedToggleOption[] = [

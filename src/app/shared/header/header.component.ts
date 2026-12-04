@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   faAddressCard,
   faAnglesLeft,
@@ -22,7 +22,7 @@ import {
   faUser,
   faUsers
 } from '@fortawesome/sharp-solid-svg-icons';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -45,12 +45,17 @@ import { RefreshLoginServiceService } from '../../services/refresh-login-service
 import { ShoppingCartServiceService } from '../../services/shopping-cart-service.service';
 import { ThemeMode, ThemeService } from '../../services/theme.service';
 import { NavLink, ThemeAuthUrlsConfig, ThemeConfig } from '../../themes';
+import { NgClass, NgTemplateOutlet, UpperCasePipe } from '@angular/common';
+import { FaIconComponent, FaLayersComponent, FaLayersCounterComponent } from '@fortawesome/angular-fontawesome';
+import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
+import { ButtonComponent } from '../button/button.component';
+import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
 
 @Component({
     selector: 'bae-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.css'],
-    standalone: false
+    imports: [NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {
   readonly userProfilePaths = UserProfilePaths;

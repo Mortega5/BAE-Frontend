@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBoxOpen, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { billingAccountCart } from 'src/app/models/interfaces';
@@ -18,6 +18,20 @@ import { ProductOrderService } from 'src/app/services/product-order-service.serv
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeStatus, inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { InventoryTabsComponent } from '../../inventory-tabs/inventory-tabs.component';
+import { FilterBarComponent } from '../../../../shared/forms/filter-bar/filter-bar.component';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { TileCardComponent } from '../../../../shared/tile-card/tile-card.component';
+import { BadgeComponent } from '../../../../shared/badge/badge.component';
+import { DropdownPanelComponent } from '../../../../shared/dropdown-panel/dropdown-panel.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
+import { PricePlanDrawerComponent } from '../../../../shared/price-plan-drawer/price-plan-drawer.component';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { BillingAddressComponent } from '../../../checkout/billing-address/billing-address.component';
 type ProductOffering = components["schemas"]["ProductOffering"];
 
 /** The states a product of the inventory can be filtered by. */
@@ -27,7 +41,7 @@ const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
     selector: 'inventory-products',
     templateUrl: './inventory-products.component.html',
     styleUrl: './inventory-products.component.css',
-    standalone: false
+    imports: [ContentCardComponent, InventoryTabsComponent, FilterBarComponent, LoadingSpinnerComponent, TileCardComponent, BadgeComponent, DropdownPanelComponent, MarkdownComponent, EmptyStateComponent, ButtonComponent, ConfirmModalComponent, PricePlanDrawerComponent, ModalComponent, BillingAddressComponent, TranslatePipe]
 })
 export class InventoryProductsComponent implements OnInit, OnDestroy {
 

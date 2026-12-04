@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
@@ -10,12 +10,17 @@ import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'user-info',
     templateUrl: './user-info.component.html',
     styleUrl: './user-info.component.css',
-    standalone: false
+    imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
   loading: boolean = false;

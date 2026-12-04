@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -18,8 +18,14 @@ import { RESOURCE_STATUS_TYPES } from '../../../../../models/software.model';
 import { TableColumn, TableSort } from '../../../../../models/table-column.model';
 import { NotificationService } from '../../../../../services/notification.service';
 import { ResourceSpecServiceService } from '../../../../../services/resource-spec-service.service';
-import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
+import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from '../../../../../shared/badge/badge.component';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
+import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { PaginatedTableComponent } from '../../../../../shared/forms/paginated-table/paginated-table.component';
+import { SoftwareCharacteristicsComponent } from '../software-characteristics/software-characteristics.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type SoftwareCreate = components["schemas"]["Resource_Create"];
 type CharacteristicValueSpecification = components["schemas"]["Characteristic"];
@@ -34,7 +40,7 @@ const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
     templateUrl: './create-software.component.html',
     styleUrl: './create-software.component.css',
     providers: [DatePipe],
-    standalone: false
+    imports: [ButtonComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, PaginatedTableComponent, SoftwareCharacteristicsComponent, TranslatePipe]
 })
 export class CreateSoftwareComponent implements OnInit, OnDestroy {
 

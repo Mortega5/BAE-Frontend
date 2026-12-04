@@ -18,15 +18,14 @@ describe('FeaturesConfigComponent', () => {
     originalQuotes = environment.QUOTES_ENABLED;
 
     await TestBed.configureTestingModule({
-      declarations: [FeaturesConfigComponent],
-      imports: [TranslateModule.forRoot()],
-      providers: [
+    imports: [TranslateModule.forRoot(), FeaturesConfigComponent],
+    providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['showSuccess', 'showError']) },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
+    ],
+    schemas: [NO_ERRORS_SCHEMA],
+}).compileComponents();
 
     fixture = TestBed.createComponent(FeaturesConfigComponent);
     component = fixture.componentInstance;

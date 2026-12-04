@@ -1,8 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
@@ -16,8 +16,13 @@ import { FormField, SelectOption, TableFormField } from '../../../../../models/f
 import { RESOURCE_STATUS_TYPES } from '../../../../../models/software.model';
 import { NotificationService } from '../../../../../services/notification.service';
 import { ResourceSpecServiceService } from '../../../../../services/resource-spec-service.service';
-import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
+import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from '../../../../../shared/badge/badge.component';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { NotFoundStateComponent } from '../../../../../shared/not-found-state/not-found-state.component';
+import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
+import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { SoftwareCharacteristicsComponent } from '../software-characteristics/software-characteristics.component';
 
 type SoftwareSupportPackage = components['schemas']['SoftwareResource'];
 type CharacteristicValueSpecification = components['schemas']['Characteristic'];
@@ -31,7 +36,7 @@ const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
     selector: 'update-software',
     templateUrl: './update-software.component.html',
     providers: [DatePipe],
-    standalone: false
+    imports: [ButtonComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, SoftwareCharacteristicsComponent, TranslatePipe]
 })
 export class UpdateSoftwareComponent implements OnInit, OnDestroy {
 

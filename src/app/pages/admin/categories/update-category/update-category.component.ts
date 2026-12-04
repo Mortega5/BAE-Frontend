@@ -6,8 +6,8 @@ import {LocalStorageService} from "src/app/services/local-storage.service";
 import {EventMessageService} from "src/app/services/event-message.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { initFlowbite } from 'flowbite';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { TranslateService } from '@ngx-translate/core';
+import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { firstValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -17,13 +17,24 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
 import {components} from "src/app/models/product-catalog";
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { NotFoundStateComponent } from '../../../../shared/not-found-state/not-found-state.component';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { BadgeComponent } from '../../../../shared/badge/badge.component';
+import { StepperComponent } from '../../../../shared/stepper/stepper.component';
+import { StepperStepDirective } from '../../../../shared/stepper/stepper-step.directive';
+import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { CategoriesRecursionComponent } from '../../../../shared/categories-recursion/categories-recursion.component';
+import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
 type Category_Update = components["schemas"]["Category_Update"];
 
 @Component({
     selector: 'update-category',
     templateUrl: './update-category.component.html',
     styleUrl: './update-category.component.css',
-    standalone: false
+    imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, BadgeComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, ConfirmModalComponent, MarkdownComponent, TranslatePipe, LocaleDatePipe]
 })
 export class UpdateCategoryComponent implements OnInit, OnDestroy {
   category: any;

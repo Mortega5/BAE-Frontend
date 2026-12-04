@@ -17,12 +17,21 @@ import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-s
 import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
 import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { SplitButtonComponent } from '../../../../shared/split-button/split-button.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { BadgeComponent } from '../../../../shared/badge/badge.component';
+import { OfferActionsComponent } from './offer-actions/offer-actions.component';
+import { OfferDockComponent } from './offer-dock/offer-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'seller-offer',
     templateUrl: './seller-offer.component.html',
     styleUrl: './seller-offer.component.css',
-    standalone: false
+    imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, BadgeComponent, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerOfferComponent implements OnInit, OnDestroy {
 

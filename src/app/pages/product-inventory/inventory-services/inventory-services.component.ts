@@ -12,12 +12,16 @@ import { TableColumn } from 'src/app/models/table-column.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { InventoryTabsComponent } from '../inventory-tabs/inventory-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'inventory-services',
     templateUrl: './inventory-services.component.html',
     styleUrl: './inventory-services.component.css',
-    standalone: false
+    imports: [ContentCardComponent, InventoryTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class InventoryServicesComponent implements OnInit, OnDestroy {
 

@@ -17,12 +17,16 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
 import { resourceStatusBadgeVariant } from 'src/app/shared/badge/badge.component';
 import { RESOURCE_STATUS_TYPES, ResourceStatusType, SoftwareResource } from '../../../../models/software.model';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-seller-software',
     templateUrl: './seller-software.html',
     styleUrl: './seller-software.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerSoftware implements OnInit, OnDestroy {
 

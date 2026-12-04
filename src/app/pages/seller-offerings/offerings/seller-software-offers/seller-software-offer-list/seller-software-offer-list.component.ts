@@ -13,6 +13,13 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { OfferActionsComponent } from '../../seller-offer/offer-actions/offer-actions.component';
+import { OfferDockComponent } from '../../seller-offer/offer-dock/offer-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 
 /** The software the seller sells: the offers that carry the system category of software. Creating one opens the offer form in
@@ -21,7 +28,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
     selector: 'seller-software-offer-list',
     templateUrl: './seller-software-offer-list.component.html',
     styleUrl: './seller-software-offer-list.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerSoftwareOfferListComponent implements OnInit, OnDestroy {
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;

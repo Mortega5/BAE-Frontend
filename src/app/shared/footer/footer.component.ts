@@ -10,13 +10,18 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ThemeService } from 'src/app/services/theme.service';
 import { EventMessageService } from '../../services/event-message.service';
 import { NavHeaderLink, NavLink } from '../../themes';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { EuropeTrademarkComponent } from '../europe-trademark/europe-trademark.component';
+import { NgClass } from '@angular/common';
+import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 
 @Component({
     selector: 'bae-footer',
     templateUrl: './footer.component.html',
     styleUrls: ['./footer.component.css'],
-    standalone: false
+    imports: [FaIconComponent, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
 })
 export class FooterComponent implements OnInit, OnDestroy {
   protected readonly faLinkedin = faLinkedin;

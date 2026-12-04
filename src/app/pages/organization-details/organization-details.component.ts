@@ -1,7 +1,7 @@
-import { Location } from '@angular/common';
+import { Location, NgClass } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faEarthAmericas } from '@fortawesome/free-solid-svg-icons';
 import { faCheck, faChevronDown, faChevronRight, faEnvelope, faGlobe, faGrid2, faLocationDot, faPhone } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
@@ -15,6 +15,18 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
 import { EventMessageService } from "../../services/event-message.service";
 import { ThemeService } from '../../services/theme.service';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ContentCardComponent } from '../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { DropdownPanelComponent } from '../../shared/dropdown-panel/dropdown-panel.component';
+import { SearchInputComponent } from '../../shared/search-input/search-input.component';
+import { CategoriesFilterComponent } from '../../shared/categories-filter/categories-filter.component';
+import { TabsComponent } from '../../shared/tabs/tabs.component';
+import { TabDirective } from '../../shared/tabs/tab.directive';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { CardComponent } from '../../shared/card/card.component';
+import { ModalComponent } from '../../shared/modal/modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type ToolbarFilter = {
   key: string;
@@ -43,7 +55,7 @@ interface DisplayContactMedium {
     selector: 'app-organization-details',
     templateUrl: './organization-details.component.html',
     styleUrl: './organization-details.component.css',
-    standalone: false
+    imports: [NgClass, RouterLink, FaIconComponent, ContentCardComponent, ButtonComponent, DropdownPanelComponent, SearchInputComponent, CategoriesFilterComponent, TabsComponent, TabDirective, LoadingSpinnerComponent, CardComponent, ModalComponent, TranslatePipe]
 })
 export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 

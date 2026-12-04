@@ -6,12 +6,15 @@ import { takeUntil } from 'rxjs/operators';
 import { Category } from "../../models/interfaces";
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
+import { FormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 @Component({
     selector: 'bae-category-item',
     templateUrl: './category-item.component.html',
     styleUrl: './category-item.component.css',
-    standalone: false
+    imports: [FormsModule, NgClass, FaIconComponent]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
 

@@ -91,11 +91,10 @@ describe('UpdateProductSpecComponent', () => {
     paginationServiceSpy.getItemsPaginated.and.resolveTo(defaultPaginationData);
 
     await TestBed.configureTestingModule({
-      declarations: [UpdateProductSpecComponent],
-      imports: [ TranslateModule.forRoot()],
-      schemas: [NO_ERRORS_SCHEMA],
-      providers: [
-      provideRouter([]),
+    imports: [TranslateModule.forRoot(), UpdateProductSpecComponent],
+    schemas: [NO_ERRORS_SCHEMA],
+    providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         DatePipe,
@@ -109,8 +108,8 @@ describe('UpdateProductSpecComponent', () => {
         { provide: Router, useValue: routerSpy },
         { provide: DatasetService, useValue: datasetServiceSpy },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
-      ]
-    })
+    ]
+})
     .overrideComponent(UpdateProductSpecComponent, {
       set: { template: '' },
     })

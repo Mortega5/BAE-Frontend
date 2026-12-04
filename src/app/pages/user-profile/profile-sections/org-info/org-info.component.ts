@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormControl, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { initFlowbite } from 'flowbite';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
@@ -19,6 +19,16 @@ import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-gro
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
 import { components } from "../../../../models/party-catalog";
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { HelpIconComponent } from '../../../../shared/help-icon/help-icon.component';
+import { AttachmentUploadComponent } from '../../../../shared/forms/attachment-upload/attachment-upload.component';
+import { NgClass } from '@angular/common';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { TableInputComponent } from '../../../../shared/forms/table-input/table-input.component';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type OrganizationUpdate = components["schemas"]["Organization_Update"];
 
@@ -26,7 +36,7 @@ type OrganizationUpdate = components["schemas"]["Organization_Update"];
     selector: 'org-info',
     templateUrl: './org-info.component.html',
     styleUrl: './org-info.component.css',
-    standalone: false
+    imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, HelpIconComponent, AttachmentUploadComponent, NgClass, ButtonComponent, TableInputComponent, ModalComponent, TranslatePipe]
 })
 export class OrgInfoComponent implements OnInit, OnDestroy {
 

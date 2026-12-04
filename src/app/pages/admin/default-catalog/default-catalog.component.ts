@@ -1,17 +1,22 @@
 import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { DynamicFormComponent } from '../../../shared/forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'default-catalog',
     templateUrl: './default-catalog.component.html',
     styleUrl: './default-catalog.component.css',
-    standalone: false
+    imports: [ContentCardComponent, LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class DefaultCatalogComponent implements OnInit {
   loading = false;

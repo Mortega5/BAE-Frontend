@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faBuilding, faChevronDown, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -10,6 +10,15 @@ import { Provider, ProviderService } from 'src/app/services/provider.service';
 import { ThemeService } from 'src/app/services/theme.service';
 import { CatalogsPageConfig } from 'src/app/themes';
 import { environment } from 'src/environments/environment';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { NgComponentOutlet, NgClass } from '@angular/common';
+import { SearchInputComponent } from '../../shared/search-input/search-input.component';
+import { DropdownPanelComponent } from '../../shared/dropdown-panel/dropdown-panel.component';
+import { ViewToggleComponent } from '../../shared/view-toggle/view-toggle.component';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { TileCardComponent } from '../../shared/tile-card/tile-card.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface ProviderCard { id: string; name: string; description: string; logo: string; owner: string; }
 /** What a catalogue card shows about its owning organization (null = not set). */
@@ -19,7 +28,7 @@ interface OwnerInfo { logo: string | null; name: string | null; }
     selector: 'app-catalogs',
     templateUrl: './catalogs.component.html',
     styleUrl: './catalogs.component.css',
-    standalone: false
+    imports: [RouterLink, FaIconComponent, NgComponentOutlet, SearchInputComponent, NgClass, DropdownPanelComponent, ViewToggleComponent, LoadingSpinnerComponent, TileCardComponent, ButtonComponent, TranslatePipe]
 })
 export class CatalogsComponent implements OnInit, OnDestroy {
   /** Without catalog management, sellers don't curate catalogues: the directory lists the

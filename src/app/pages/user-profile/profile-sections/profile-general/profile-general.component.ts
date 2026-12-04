@@ -3,11 +3,13 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { UserInfoComponent } from '../user-info/user-info.component';
+import { OrgInfoComponent } from '../org-info/org-info.component';
 
 @Component({
     selector: 'app-profile-general',
     templateUrl: './profile-general.component.html',
-    standalone: false
+    imports: [UserInfoComponent, OrgInfoComponent]
 })
 export class ProfileGeneralComponent implements OnInit, OnDestroy {
   loggedAsUser: boolean = true;

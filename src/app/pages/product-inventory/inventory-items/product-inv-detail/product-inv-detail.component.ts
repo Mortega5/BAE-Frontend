@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBox } from '@fortawesome/pro-solid-svg-icons';
 import { components } from 'src/app/models/product-catalog';
@@ -16,6 +16,18 @@ import { inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/share
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { environment } from 'src/environments/environment';
 import { Subject, takeUntil } from 'rxjs';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { BadgeComponent } from '../../../../shared/badge/badge.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { AccessInfoComponent } from '../../../../shared/access-info/access-info.component';
+import { TableInputComponent } from '../../../../shared/forms/table-input/table-input.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
+import { AlertComponent } from '../../../../shared/alert/alert.component';
 
 type Product = components['schemas']['ProductOffering'];
 type ProductSpecification = components['schemas']['ProductSpecification'];
@@ -32,7 +44,7 @@ const LONG_DESCRIPTION = 320;
     selector: 'app-product-inv-detail',
     templateUrl: './product-inv-detail.component.html',
     styleUrl: './product-inv-detail.component.css',
-    standalone: false
+    imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, FaIconComponent, BadgeComponent, MarkdownComponent, NgClass, AccessInfoComponent, TableInputComponent, TranslatePipe, LocaleDatePipe, AlertComponent]
 })
 export class ProductInvDetailComponent implements OnInit, OnDestroy {
 

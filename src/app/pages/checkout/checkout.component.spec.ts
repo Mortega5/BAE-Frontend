@@ -1,3 +1,5 @@
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
@@ -83,9 +85,8 @@ describe('CheckoutComponent', () => {
     apiServiceSpy.getOfferingPrice.and.resolveTo({});
 
     await TestBed.configureTestingModule({
-      declarations: [CheckoutComponent, BillingAccountFormComponent],
-      imports: [TranslateModule.forRoot()],
-      providers: [
+    imports: [TranslateModule.forRoot(), CheckoutComponent, BillingAccountFormComponent],
+    providers: [
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: AccountServiceService, useValue: accountSpy },
         { provide: ProductOrderService, useValue: orderServiceSpy },
@@ -96,17 +97,19 @@ describe('CheckoutComponent', () => {
         { provide: ApiServiceService, useValue: apiServiceSpy },
         { provide: Router, useValue: routerSpy },
         {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              queryParams: {},
-              paramMap: { get: paramMapGetSpy },
+            provide: ActivatedRoute,
+            useValue: {
+                snapshot: {
+                    queryParams: {},
+                    paramMap: { get: paramMapGetSpy },
+                },
             },
-          },
         },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
+    ],
+    schemas: [NO_ERRORS_SCHEMA],
+})
+    .overrideComponent(CheckoutComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
+    .compileComponents();
 
     fixture = TestBed.createComponent(CheckoutComponent);
     component = fixture.componentInstance;

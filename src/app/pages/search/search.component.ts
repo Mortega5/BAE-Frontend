@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
-import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { faChevronRight, faMagnifyingGlassPlus } from '@fortawesome/pro-solid-svg-icons';
 import moment from 'moment';
 import { Subject } from 'rxjs';
@@ -21,12 +21,26 @@ import { fetchAllPages } from 'src/app/models/pagination.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { ThemeService } from 'src/app/services/theme.service';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { SearchInputComponent } from '../../shared/search-input/search-input.component';
+import { SearchSelectComponent } from '../../shared/search-select/search-select.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { NgTemplateOutlet, NgClass } from '@angular/common';
+import { ViewToggleComponent } from '../../shared/view-toggle/view-toggle.component';
+import { ContentCardComponent } from '../../shared/content-card/content-card.component';
+import { TabsComponent } from '../../shared/tabs/tabs.component';
+import { TabDirective } from '../../shared/tabs/tab.directive';
+import { SortDropdownComponent } from '../../shared/sort-dropdown/sort-dropdown.component';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { CardComponent } from '../../shared/card/card.component';
+import { FeedbackModalComponent } from '../../shared/feedback-modal/feedback-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'bae-search',
     templateUrl: './search.component.html',
     styleUrl: './search.component.css',
-    standalone: false
+    imports: [RouterLink, FaIconComponent, SearchInputComponent, SearchSelectComponent, ButtonComponent, NgTemplateOutlet, ViewToggleComponent, ContentCardComponent, TabsComponent, TabDirective, SortDropdownComponent, LoadingSpinnerComponent, NgClass, CardComponent, FeedbackModalComponent, TranslatePipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
 

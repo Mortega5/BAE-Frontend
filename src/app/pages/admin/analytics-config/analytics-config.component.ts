@@ -1,9 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** What a dashboard is open to: everybody, or who has this role of the platform (the proxy resolves each one to the role it is configured with). */
 export const DASHBOARD_ROLES = ['all', 'seller', 'orgAdmin', 'admin'] as const;
@@ -36,7 +40,7 @@ interface AnalyticsConfigPayload {
     selector: 'analytics-config',
     templateUrl: './analytics-config.component.html',
     styleUrl: './analytics-config.component.css',
-    standalone: false
+    imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class AnalyticsConfigComponent implements OnInit {
   readonly dashboardRoles = DASHBOARD_ROLES;

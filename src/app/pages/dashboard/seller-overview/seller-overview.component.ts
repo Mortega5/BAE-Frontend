@@ -14,6 +14,12 @@ import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStat
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 import { environment } from 'src/environments/environment';
 import { SellerOfferingsPaths } from '../../seller-offerings/seller-offerings.paths';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { PendingOrdersCardComponent } from '../pending-orders-card/pending-orders-card.component';
+import { PaginatedTableComponent as PaginatedTableComponent_1 } from '../../../shared/forms/paginated-table/paginated-table.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 
 interface CreateShortcut {
@@ -29,7 +35,7 @@ interface CreateShortcut {
 @Component({
     selector: 'app-seller-overview',
     templateUrl: './seller-overview.component.html',
-    standalone: false
+    imports: [ContentCardComponent, FaIconComponent, ButtonComponent, PendingOrdersCardComponent, PaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerOverviewComponent implements OnInit, OnDestroy {
   partyId: any;

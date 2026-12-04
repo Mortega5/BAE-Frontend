@@ -17,12 +17,18 @@ import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { DrawerComponent } from '../drawer/drawer.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ButtonComponent } from '../button/button.component';
+import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
+import { NgClass } from '@angular/common';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-cart-drawer',
     templateUrl: './cart-drawer.component.html',
     styleUrl: './cart-drawer.component.css',
-    standalone: false
+    imports: [DrawerComponent, FaIconComponent, ButtonComponent, LoadingSpinnerComponent, NgClass, TranslatePipe]
 })
 export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   /** Kept mounted permanently by the header (so its translate-x transition can play),

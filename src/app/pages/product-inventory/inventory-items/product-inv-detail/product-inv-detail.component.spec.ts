@@ -1,3 +1,4 @@
+import { provideMarkdown } from 'ngx-markdown';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
@@ -21,9 +22,8 @@ describe('ProductInvDetailComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [ProductInvDetailComponent],
-    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
-    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [LocaleDatePipe, TranslateModule.forRoot(), ProductInvDetailComponent],
+    providers: [provideRouter([]), provideMarkdown(), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();
     
@@ -49,10 +49,10 @@ describe('ProductInvDetailComponent as a route', () => {
     api.getProductById.and.rejectWith(new Error('stop'));
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [ProductInvDetailComponent],
-    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
+    imports: [LocaleDatePipe, TranslateModule.forRoot(), ProductInvDetailComponent],
     providers: [
-      provideRouter([]),
+        provideRouter([]),
+        provideMarkdown(),
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ApiServiceService, useValue: api },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'inv-1' } } } },
@@ -162,10 +162,10 @@ describe('ProductInvDetailComponent loaded', () => {
     else accounts.getOrgInfo.and.resolveTo({ tradingName: 'Acme Energy' });
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [ProductInvDetailComponent],
-    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
+    imports: [LocaleDatePipe, TranslateModule.forRoot(), ProductInvDetailComponent],
     providers: [
-      provideRouter([]),
+        provideRouter([]),
+        provideMarkdown(),
         { provide: ApiServiceService, useValue: api },
         { provide: AccountServiceService, useValue: accounts },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => item.id } } } },

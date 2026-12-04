@@ -1,6 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -16,6 +16,9 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { canManageCategories } from '../admin.access';
 import { AdminPaths } from '../admin.paths';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { FilteredPaginatedTableComponent } from '../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 type Category = components["schemas"]["Category"];
 
 /** A category row: parentName names its direct parent, since the table has no nested rows. */
@@ -25,7 +28,7 @@ type CategoryRow = Category & { parentName: string };
     selector: 'admin-categories',
     templateUrl: './categories.component.html',
     styleUrl: './categories.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TranslatePipe]
 })
 export class CategoriesComponent implements OnDestroy {
   categoryFilters: FormField[] = [

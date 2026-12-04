@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -16,9 +16,16 @@ import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { noWhitespaceValidator, reservedCatalogNameValidator } from 'src/app/validators/validators';
 
 import { components } from 'src/app/models/product-catalog';
-import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
+import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { BadgeComponent } from '../../../../../shared/badge/badge.component';
+import { NotFoundStateComponent } from '../../../../../shared/not-found-state/not-found-state.component';
+import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
+import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { UnsavedChangesModalComponent as UnsavedChangesModalComponent_1 } from '../../../../../shared/unsaved-changes-modal/unsaved-changes-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/confirm-modal/confirm-modal.component';
 
 type Catalog_Update = components['schemas']['Catalog_Update'];
 
@@ -26,7 +33,7 @@ type Catalog_Update = components['schemas']['Catalog_Update'];
     selector: 'update-catalog',
     templateUrl: './update-catalog.component.html',
     styleUrl: './update-catalog.component.css',
-    standalone: false
+    imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, UnsavedChangesModalComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmable {
   @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;

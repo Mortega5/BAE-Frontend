@@ -15,8 +15,7 @@ describe('CategoriesRecursionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [CategoriesRecursionComponent],
-    imports: [LocaleDatePipe,  TranslateModule.forRoot()],
+    imports: [LocaleDatePipe, TranslateModule.forRoot(), CategoriesRecursionComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();

@@ -18,8 +18,7 @@ describe('OrgInfoComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [OrgInfoComponent],
-    imports: [FormsModule, ReactiveFormsModule,  TranslateModule.forRoot(), TableInputComponent, ModalComponent, AttachmentUploadComponent],
+    imports: [FormsModule, ReactiveFormsModule, TranslateModule.forRoot(), TableInputComponent, ModalComponent, AttachmentUploadComponent, OrgInfoComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();

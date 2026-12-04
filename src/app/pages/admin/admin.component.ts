@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -8,12 +8,13 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { SideNavItem, SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories, canOpenAdminSection } from './admin.access';
 import { AdminPaths } from './admin.paths';
+import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
 
 @Component({
     selector: 'app-admin',
     templateUrl: './admin.component.html',
     styleUrl: './admin.component.css',
-    standalone: false
+    imports: [SideNavComponent, RouterOutlet]
 })
 export class AdminComponent implements OnDestroy {
   readonly paths = AdminPaths;

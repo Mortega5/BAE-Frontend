@@ -16,12 +16,19 @@ import { serviceSpecTypeLabel } from './service-spec-type';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { ServiceSpecActionsComponent } from './spec-dock/service-spec-actions.component';
+import { ServiceSpecDockComponent } from './spec-dock/service-spec-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'seller-service-spec',
     templateUrl: './seller-service-spec.component.html',
     styleUrl: './seller-service-spec.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ServiceSpecActionsComponent, ServiceSpecDockComponent, TranslatePipe]
 })
 export class SellerServiceSpecComponent implements OnInit, OnDestroy {
 

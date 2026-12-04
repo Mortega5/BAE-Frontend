@@ -1,10 +1,10 @@
 import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
 import { forkJoin, lastValueFrom, of, Subject } from 'rxjs';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
@@ -44,10 +44,10 @@ import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
-import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
-import { BlueprintProductFormValue } from '../blueprint-product-form/blueprint-product-form.component';
+import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
+import { BlueprintProductFormValue, BlueprintProductFormComponent } from '../blueprint-product-form/blueprint-product-form.component';
 import { datasetVisibility } from '../../seller-datasets/dataset-table';
-import { DATASET_REPLACE_FIELDS, datasetReplacement, showStoredDataset } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
+import { DATASET_REPLACE_FIELDS, datasetReplacement, showStoredDataset, DatasetFilePanelComponent } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
 import { PendingFiles } from '../pending-files';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
@@ -74,13 +74,34 @@ import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-type';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { BadgeComponent } from '../../../../../shared/badge/badge.component';
+import { NotFoundStateComponent } from '../../../../../shared/not-found-state/not-found-state.component';
+import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
+import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { AttachmentUploadComponent } from '../../../../../shared/forms/attachment-upload/attachment-upload.component';
+import { MarkdownTextareaComponent } from '../../../../../shared/forms/markdown-textarea/markdown-textarea.component';
+import { TableInputComponent } from '../../../../../shared/forms/table-input/table-input.component';
+import { CredentialsConfigSectionComponent } from '../../../../../shared/forms/credentials-config/credentials-config-section.component';
+import { DatasetUploadProgressComponent } from '../../seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
+import { ApiSourceComponent } from '../../seller-apis/api-source/api-source.component';
+import { PaginatedTableComponent as PaginatedTableComponent_1 } from '../../../../../shared/forms/paginated-table/paginated-table.component';
+import { ServiceSpecsPickerComponent } from '../../../../../shared/forms/service-specs-picker/service-specs-picker.component';
+import { AlertComponent } from '../../../../../shared/alert/alert.component';
+import { LoadingSpinnerComponent } from '../../../../../shared/loading-spinner/loading-spinner.component';
+import { ModalComponent } from '../../../../../shared/modal/modal.component';
+import { ResourceSpecFormComponent } from '../../seller-resource-spec/resource-spec-form/resource-spec-form.component';
+import { UnsavedChangesModalComponent as UnsavedChangesModalComponent_1 } from '../../../../../shared/unsaved-changes-modal/unsaved-changes-modal.component';
+import { ConfirmModalComponent } from '../../../../../shared/confirm-modal/confirm-modal.component';
+import { RequestValidationModalComponent } from './request-validation-modal/request-validation-modal.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 @Component({
     animations: [reveal],
     selector: 'update-product-spec',
     templateUrl: './update-product-spec.component.html',
     styleUrl: './update-product-spec.component.css',
     providers: [DatePipe],
-    standalone: false
+    imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, FaIconComponent, TranslatePipe]
 })
 export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
 

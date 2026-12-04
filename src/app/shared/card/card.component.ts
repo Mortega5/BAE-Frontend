@@ -33,12 +33,22 @@ import { NotificationService } from '../../services/notification.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { getShortOfferDescription, getVisibleOfferDescription } from './offer-card-text.util';
+import { NgClass, DecimalPipe } from '@angular/common';
+import { PricePlanDrawerComponent } from '../price-plan-drawer/price-plan-drawer.component';
+import { ButtonComponent } from '../button/button.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { BadgeComponent } from '../badge/badge.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { CartCardComponent } from '../cart-card/cart-card.component';
+import { QuoteRequestModalComponent } from '../quote-request-modal/quote-request-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
 @Component({
     selector: 'bae-off-card',
     templateUrl: './card.component.html',
     styleUrl: './card.component.css',
-    standalone: false
+    imports: [NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
 
