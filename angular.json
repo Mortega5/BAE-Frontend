@@ -16,7 +16,6 @@
               "base": "dist/bae-frontend",
               "browser": ""
             },
-            "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
               "zone.js"
@@ -85,12 +84,6 @@
           },
           "defaultConfiguration": "development"
         },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n",
-          "options": {
-            "buildTarget": "bae-frontend:build"
-          }
-        },
         "test": {
           "builder": "@angular/build:karma",
           "options": {
@@ -114,6 +107,7 @@
     }
   },
   "cli": {
+    "packageManager": "npm",
     "analytics": false
   }
 }
