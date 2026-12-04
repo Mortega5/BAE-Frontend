@@ -95,7 +95,7 @@ describe('ProductInvDetailComponent as a route', () => {
     const router = TestBed.inject(Router);
     const navigate = spyOn(router, 'navigate').and.resolveTo(true);
     const back = spyOn(TestBed.inject(Location), 'back');
-    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue({ previousNavigation: null } as any);
+    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue((() => ({ previousNavigation: null })) as any);
 
     component.back();
 
@@ -107,7 +107,7 @@ describe('ProductInvDetailComponent as a route', () => {
     const component = await create({ inv: { id: 'inv-1', productOffering: { id: 'offer-1' } } });
     const router = TestBed.inject(Router);
     const back = spyOn(TestBed.inject(Location), 'back');
-    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue({ previousNavigation: {} } as any);
+    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue((() => ({ previousNavigation: {} })) as any);
 
     component.back();
 

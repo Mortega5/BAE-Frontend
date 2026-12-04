@@ -149,11 +149,11 @@ describe('InventoryItemDetailComponent', () => {
     const back = spyOn(TestBed.inject(Location), 'back');
     const navigation = spyOnProperty(router, 'lastSuccessfulNavigation');
 
-    navigation.and.returnValue({ previousNavigation: null } as any);
+    navigation.and.returnValue((() => ({ previousNavigation: null })) as any);
     component.back();
     expect(navigate).toHaveBeenCalledWith([ProductInventoryPaths.resources()]);
 
-    navigation.and.returnValue({ previousNavigation: {} } as any);
+    navigation.and.returnValue((() => ({ previousNavigation: {} })) as any);
     component.back();
     expect(back).toHaveBeenCalledTimes(1);
   });
