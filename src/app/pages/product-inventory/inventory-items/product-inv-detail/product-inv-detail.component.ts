@@ -266,7 +266,7 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   /** Back to where the user came from, which keeps the filter of the list; with no previous page in the app (opened by its
    * address) to the list of products. */
   back() {
-    if (this.router.lastSuccessfulNavigation?.previousNavigation) {
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
       this.location.back();
     } else {
       this.router.navigate([ProductInventoryPaths.products()]);

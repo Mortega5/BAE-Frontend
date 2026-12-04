@@ -130,7 +130,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
 
   /** Back to where the user came from; with no previous page in the app (opened by its address) to the list of its kind. */
   back(): void {
-    if (this.router.lastSuccessfulNavigation?.previousNavigation) {
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
       this.location.back();
     } else {
       this.router.navigate([this.listPath]);
