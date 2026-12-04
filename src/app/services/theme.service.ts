@@ -1,5 +1,5 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Inject, Injectable, Injector, PLATFORM_ID, Renderer2, RendererFactory2 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Inject, Injectable, Injector, PLATFORM_ID, Renderer2, RendererFactory2, DOCUMENT } from '@angular/core';
 import { TranslateService } from "@ngx-translate/core";
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AVAILABLE_THEMES, ThemeConfig } from '../themes';

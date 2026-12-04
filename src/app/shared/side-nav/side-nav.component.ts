@@ -1,5 +1,5 @@
-import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, Inject, Input, OnDestroy, Renderer2 } from '@angular/core';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { Component, HostListener, Inject, Input, OnDestroy, Renderer2, DOCUMENT } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
