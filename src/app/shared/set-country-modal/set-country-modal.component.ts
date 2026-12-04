@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -15,7 +15,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
  * rebuilds the whole partyCharacteristic array so logo/description/website survive. */
 @Component({
     selector: 'app-set-country-modal',
-    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
+    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './set-country-modal.component.html'
 })

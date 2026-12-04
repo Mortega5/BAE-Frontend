@@ -1,7 +1,7 @@
 
 import { Component, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 export interface RangeValueEntry {
@@ -12,7 +12,7 @@ export interface RangeValueEntry {
 
 @Component({
     selector: 'app-range-value-input',
-    imports: [FormsModule, TranslateModule, ButtonComponent],
+    imports: [FormsModule, TranslatePipe, ButtonComponent],
     templateUrl: './range-value-input.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [

@@ -3,7 +3,7 @@ import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.di
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { OFFER_KIND_API, OFFER_KIND_SOFTWARE, offerKindLabelKey, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
@@ -22,7 +22,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
  * list does not carry (spec, price plans) is fetched when the offer changes. */
 @Component({
     selector: 'app-offer-detail',
-    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './offer-detail.component.html'
 })

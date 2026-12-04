@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment';
 import { CodeEditorComponent } from '../code-editor/code-editor.component';
 import { EMPTY_POLICY, OdrlPolicyInputComponent } from './odrl-policy-input.component';
@@ -36,8 +36,9 @@ describe('OdrlPolicyInputComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TestOdrlPolicyInputComponent, ReactiveFormsModule, TranslateModule.forRoot()],
-    }).compileComponents();
+      imports: [TestOdrlPolicyInputComponent, ReactiveFormsModule],
+    providers: [provideTranslateService()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(TestOdrlPolicyInputComponent);
     component = fixture.componentInstance;
@@ -398,7 +399,9 @@ class HostComponent {
 
 describe('OdrlPolicyInputComponent as a form control', () => {
   it('reads and writes through the FormControl', async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [HostComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     const fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     await fixture.whenStable();

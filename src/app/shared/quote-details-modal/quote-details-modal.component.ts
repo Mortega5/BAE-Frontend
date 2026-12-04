@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { switchMap } from 'rxjs/operators';
@@ -27,7 +27,7 @@ const COORDINATOR_INFO_STATES: string[] = KNOWN_STATES.filter(state => state !==
 
 @Component({
     selector: 'app-quote-details-modal',
-    imports: [LocaleDatePipe, FormsModule, TranslateModule, ChatModalComponent, ConfirmModalComponent, ButtonComponent,
+    imports: [LocaleDatePipe, FormsModule, TranslatePipe, ChatModalComponent, ConfirmModalComponent, ButtonComponent,
         ModalComponent, LoadingSpinnerComponent, BadgeComponent, AttachmentUploadComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './quote-details-modal.component.html'

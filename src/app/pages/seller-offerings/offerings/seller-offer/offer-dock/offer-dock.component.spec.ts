@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { OfferDockComponent } from './offer-dock.component';
 
@@ -11,8 +11,8 @@ describe('OfferDockComponent', () => {
   beforeEach(async () => {
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
     await TestBed.configureTestingModule({
-      imports: [OfferDockComponent, TranslateModule.forRoot()],
-      providers: [{ provide: Router, useValue: routerSpy }],
+      imports: [OfferDockComponent],
+      providers: [provideTranslateService(), { provide: Router, useValue: routerSpy }],
     }).overrideComponent(OfferDockComponent, { set: { template: '' } }).compileComponents();
     fixture = TestBed.createComponent(OfferDockComponent);
   });

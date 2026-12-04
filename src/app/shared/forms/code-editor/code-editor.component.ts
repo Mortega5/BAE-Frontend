@@ -4,7 +4,7 @@ import { CompletionSource } from '@codemirror/autocomplete';
 import { javascript } from '@codemirror/lang-javascript';
 import { json, jsonParseLinter } from '@codemirror/lang-json';
 import { yaml } from '@codemirror/lang-yaml';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { Diagnostic, lintGutter, linter } from '@codemirror/lint';
 import { Compartment, EditorState, Text } from '@codemirror/state';
@@ -85,7 +85,7 @@ const INPUT_THEME = EditorView.theme({
 
 @Component({
     selector: 'app-code-editor',
-    imports: [ButtonComponent, TranslateModule],
+    imports: [ButtonComponent, TranslatePipe],
     templateUrl: './code-editor.component.html',
     styleUrl: './code-editor.component.scss',
     host: { class: 'block min-w-0 max-w-full' },

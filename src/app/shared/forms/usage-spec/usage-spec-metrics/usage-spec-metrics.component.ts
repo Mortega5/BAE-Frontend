@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { FormChangeState } from 'src/app/models/interfaces';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 @Component({
     selector: 'usage-spec-metrics',
-    imports: [TranslateModule, ReactiveFormsModule, ButtonComponent, DynamicFormComponent, TableInputComponent],
+    imports: [TranslatePipe, ReactiveFormsModule, ButtonComponent, DynamicFormComponent, TableInputComponent],
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

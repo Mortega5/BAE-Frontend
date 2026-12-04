@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ViewToggleComponent } from './view-toggle.component';
 
 describe('ViewToggleComponent', () => {
@@ -10,8 +10,9 @@ describe('ViewToggleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ViewToggleComponent, TranslateModule.forRoot()],
-    }).compileComponents();
+      imports: [ViewToggleComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(ViewToggleComponent);
     component = fixture.componentInstance;

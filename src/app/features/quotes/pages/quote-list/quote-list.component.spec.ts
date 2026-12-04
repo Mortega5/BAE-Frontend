@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -43,8 +43,8 @@ describe('QuoteListComponent', () => {
     ]));
 
     await TestBed.configureTestingModule({
-      imports: [QuoteListComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [QuoteListComponent],
+      providers: [provideTranslateService(), 
         { provide: QuoteService, useValue: quoteService },
         { provide: LocalStorageService, useValue: { getObject: () => ({ id: 'me', logged_as: 'me', partyId: BUYER, organizations: [] }) } },
         { provide: AccountServiceService, useValue: { getOrgInfo: (id: string) => Promise.resolve({ tradingName: id === SELLER ? 'Seller Org' : 'Buyer Org' }) } },

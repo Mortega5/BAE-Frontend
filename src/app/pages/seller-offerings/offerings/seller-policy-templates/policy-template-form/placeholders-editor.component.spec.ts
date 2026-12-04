@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { FormControl } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { PolicyPlaceholder } from 'src/app/models/policy-template.model';
 import { PlaceholdersEditorComponent, placeholdersValidator } from './placeholders-editor.component';
 
@@ -19,7 +19,9 @@ describe('PlaceholdersEditorComponent', () => {
     fixture.detectChanges();
   };
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent, TranslateModule.forRoot(), NoopAnimationsModule] }));
+  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent, NoopAnimationsModule],
+    providers: [provideTranslateService()]
+}));
 
   it('makes a row and a definition for each token of the policy, each once', async () => {
     await show('{"a":"{{MAX}}","b":"{{WHO}}","c":"{{MAX}}"}');

@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
@@ -29,8 +29,8 @@ describe('InventoryItemDetailComponent', () => {
     inventory.getResourceItem.and.resolveTo(RESOURCE);
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), LocaleDatePipe, InventoryItemDetailComponent],
-    providers: [
+    imports: [LocaleDatePipe, InventoryItemDetailComponent],
+    providers: [provideTranslateService(), 
         provideRouter([]),
         provideMarkdown(),
         { provide: ProductInventoryServiceService, useValue: inventory },
@@ -61,8 +61,8 @@ describe('InventoryItemDetailComponent', () => {
     inventory.getServiceItem.and.rejectWith(new Error('down'));
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), LocaleDatePipe, InventoryItemDetailComponent],
-    providers: [
+    imports: [LocaleDatePipe, InventoryItemDetailComponent],
+    providers: [provideTranslateService(), 
         provideRouter([]),
         provideMarkdown(),
         { provide: ProductInventoryServiceService, useValue: inventory },

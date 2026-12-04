@@ -1,7 +1,7 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBagShopping, faHandshake, faMagnifyingGlass, faUser } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type ProcureStep = {
   number: number;
@@ -11,7 +11,7 @@ type ProcureStep = {
 
 @Component({
     selector: "app-landing-page-providers-procure",
-    imports: [TranslateModule, FontAwesomeModule],
+    imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-providers-procure.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-procure.component.css"

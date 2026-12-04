@@ -28,7 +28,7 @@ import {
   shouldUseUnfilteredProviderFallback,
 } from 'src/app/models/search-organizations-filters.model';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent, ButtonVariant } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
 import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
@@ -42,7 +42,7 @@ import {
 
 @Component({
     selector: 'app-create-tender-modal',
-    imports: [NgClass, FormsModule, TranslateModule, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
+    imports: [NgClass, FormsModule, TranslatePipe, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
         ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
     templateUrl: './create-tender-modal.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

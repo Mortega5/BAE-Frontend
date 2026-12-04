@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 
@@ -107,8 +107,8 @@ describe('SearchComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), SearchComponent],
-    providers: [
+    imports: [SearchComponent],
+    providers: [provideTranslateService(), 
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },

@@ -1,6 +1,6 @@
 import {ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
-import { TranslateModule, TranslatePipe } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
 import {NotificationService} from "../../services/notification.service";

@@ -1,7 +1,7 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment';
 import { LocalStorageService } from './local-storage.service';
 
@@ -21,8 +21,8 @@ describe('AccountServiceService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-    imports: [ TranslateModule.forRoot()],
-    providers: [provideRouter([]), { provide: LocalStorageService, useValue: localStorageStub }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [],
+    providers: [provideTranslateService(), provideRouter([]), { provide: LocalStorageService, useValue: localStorageStub }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 });
 
     service = TestBed.inject(AccountServiceService);

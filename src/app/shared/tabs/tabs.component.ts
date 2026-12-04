@@ -1,7 +1,7 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { TabDirective } from './tab.directive';
 
@@ -18,7 +18,7 @@ const CONTINUITY_MS = 1500;
  * followed by anything projected directly (a body shared by every tab). */
 @Component({
     selector: 'app-tabs',
-    imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslateModule],
+    imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslatePipe],
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './tabs.component.scss'

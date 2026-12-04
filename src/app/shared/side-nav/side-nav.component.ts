@@ -3,7 +3,7 @@ import { Component, HostListener, Inject, Input, OnDestroy, Renderer2, DOCUMENT,
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SideNavItem, SideNavSection } from './side-nav.model';
@@ -16,7 +16,7 @@ import { SideNavItem, SideNavSection } from './side-nav.model';
  * is projected in, not owned by this component. */
 @Component({
     selector: 'app-side-nav',
-    imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslateModule],
+    imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './side-nav.component.html'
 })

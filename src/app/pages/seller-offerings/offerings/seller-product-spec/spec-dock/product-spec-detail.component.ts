@@ -4,7 +4,7 @@ import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFile } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
@@ -22,7 +22,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
  * sell, the same way their offers do. */
 @Component({
     selector: 'app-product-spec-detail',
-    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './product-spec-detail.component.html'
 })

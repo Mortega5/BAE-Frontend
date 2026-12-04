@@ -1,6 +1,6 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { NgClass } from '@angular/common';
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
 import {Category} from "../../models/interfaces";
 import {EventMessageService} from "../../services/event-message.service";
@@ -14,7 +14,7 @@ import { takeUntil } from 'rxjs/operators';
 @Component({
     selector: 'bae-categories-panel',
     imports: [
-        TranslateModule,
+        TranslatePipe,
         FaIconComponent,
         NgClass
     ],

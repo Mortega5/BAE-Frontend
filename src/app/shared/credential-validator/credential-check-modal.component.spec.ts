@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { CredentialCheckModalComponent } from './credential-check-modal.component';
 
@@ -40,8 +40,8 @@ describe('CredentialCheckModalComponent', () => {
 
   const create = (config: unknown = CONFIG, visible = false) => {
     TestBed.configureTestingModule({
-      imports: [CredentialCheckModalComponent, TranslateModule.forRoot()],
-      providers: [{ provide: LocalStorageService, useValue: { getValidLoginInfo: () => (session.token ? { token: session.token } : null) } }],
+      imports: [CredentialCheckModalComponent],
+      providers: [provideTranslateService(), { provide: LocalStorageService, useValue: { getValidLoginInfo: () => (session.token ? { token: session.token } : null) } }],
     });
     fixture = TestBed.createComponent(CredentialCheckModalComponent);
     component = fixture.componentInstance;

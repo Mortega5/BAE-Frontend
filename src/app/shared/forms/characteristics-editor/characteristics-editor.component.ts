@@ -1,7 +1,7 @@
 
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { v4 as uuidv4 } from 'uuid';
 import { BadgeStatus } from '../../badge/badge.component';
@@ -20,7 +20,7 @@ export interface CharacteristicItem extends CharacteristicFormValue {
 
 @Component({
     selector: 'app-characteristics-editor',
-    imports: [AlertComponent, TranslateModule, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
+    imports: [AlertComponent, TranslatePipe, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './characteristics-editor.component.html'
 })

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -37,7 +37,7 @@ const SOURCE_OPTIONS: SegmentedToggleOption[] = [
  */
 @Component({
     selector: 'app-credential-check-modal',
-    imports: [TranslateModule, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent, SegmentedToggleComponent],
+    imports: [TranslatePipe, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent, SegmentedToggleComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './credential-check-modal.component.html'
 })

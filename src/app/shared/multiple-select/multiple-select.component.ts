@@ -1,7 +1,7 @@
 
 import { Component, EventEmitter, HostListener, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export interface MultipleSelectOption {
   value: any;
@@ -10,7 +10,7 @@ export interface MultipleSelectOption {
 
 @Component({
     selector: 'multiple-select',
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: './multiple-select.component.html',
     styleUrl: './multiple-select.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

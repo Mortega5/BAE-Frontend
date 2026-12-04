@@ -13,7 +13,7 @@ import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/ap
 import { inject, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import moment from 'moment';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
@@ -87,7 +87,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     imports: [
         AlertComponent,
         GeneralInfoComponent,
-        TranslateModule,
+        TranslatePipe,
         ProdSpecComponent,
         ReactiveFormsModule,
         FormsModule,

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, provideTranslateService } from '@ngx-translate/core';
 import { pathSyntaxError } from 'src/app/shared/credential-validator/credential-validator';
 import { emptyClaim } from './credential-config.codec';
 import { CredentialConfigFieldsComponent } from './credential-config-fields.component';
@@ -25,7 +25,9 @@ describe('CredentialConfigFieldsComponent', () => {
   let control: FormControl<string | null>;
 
   const create = (text: string, readonly = false) => {
-    TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent],
+    providers: [provideTranslateService()]
+});
     fixture = TestBed.createComponent(CredentialConfigFieldsComponent);
     component = fixture.componentInstance;
     control = new FormControl<string | null>(text);

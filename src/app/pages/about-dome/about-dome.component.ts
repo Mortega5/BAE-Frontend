@@ -2,13 +2,13 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {faFileCertificate, faBadgeCheck, faHandHoldingCircleDollar, faChartNetwork} from "@fortawesome/pro-solid-svg-icons";
 import { environment } from 'src/environments/environment';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-about-dome',
     imports: [
         FontAwesomeModule,
-        TranslateModule
+        TranslatePipe
     ],
     templateUrl: './about-dome.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

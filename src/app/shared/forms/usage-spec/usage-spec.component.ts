@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from "@angular/forms";
 import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
@@ -40,7 +40,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
         UsageSpecGeneralInfoComponent,
         UsageSpecMetricsComponent,
         UsageSpecSummaryComponent,
-        TranslateModule,
+        TranslatePipe,
         ReactiveFormsModule,
         LoadingSpinnerComponent,
         BadgeComponent,

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
 import { CharacteristicsStepComponent } from './characteristics-step.component';
 
@@ -10,7 +10,9 @@ describe('CharacteristicsStepComponent', () => {
   const editors = () => fixture.debugElement.queryAll(el => el.name === 'app-characteristics-editor').map(el => el.componentInstance as CharacteristicsEditorComponent);
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [NoopAnimationsModule, TranslateModule.forRoot(), CharacteristicsStepComponent] });
+    TestBed.configureTestingModule({ imports: [NoopAnimationsModule, CharacteristicsStepComponent],
+    providers: [provideTranslateService()]
+});
     fixture = TestBed.createComponent(CharacteristicsStepComponent);
     component = fixture.componentInstance;
   });

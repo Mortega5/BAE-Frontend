@@ -1,7 +1,7 @@
 import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faCopy } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 
 /** Icon-only "copy to clipboard" button, as small as the text next to it, meant to go in front of an id
@@ -9,7 +9,7 @@ import { NotificationService } from 'src/app/services/notification.service';
  * into a check for a moment once copied. */
 @Component({
     selector: 'app-copy-button',
-    imports: [FaIconComponent, TranslateModule],
+    imports: [FaIconComponent, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <button type="button" class="inline-flex shrink-0 items-center text-xs leading-none"

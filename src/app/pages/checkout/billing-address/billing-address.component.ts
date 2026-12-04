@@ -1,7 +1,7 @@
 import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import { faCheck } from '@fortawesome/pro-solid-svg-icons';
 import {billingAccountCart} from "../../../models/interfaces";
-import { TranslateModule, TranslatePipe } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import {NgClass} from "@angular/common";
 import {BillingAccountFormComponent} from "../../../shared/billing-account-form/billing-account-form.component";
 import { AccountServiceService } from 'src/app/services/account-service.service';

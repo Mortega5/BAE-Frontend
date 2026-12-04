@@ -1,5 +1,5 @@
 import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SoldAccess } from './sold-access';
@@ -8,7 +8,7 @@ import { SoldAccess } from './sold-access';
  * an API. Until the purchase is active the address does not work yet, so it is not shown. */
 @Component({
     selector: 'app-access-info',
-    imports: [TranslateModule, ButtonComponent],
+    imports: [TranslatePipe, ButtonComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (access) {

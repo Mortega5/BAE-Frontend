@@ -15,11 +15,11 @@ import {
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import { faChevronDown, faChevronUp } from "@fortawesome/pro-solid-svg-icons";
 import { VerticalScrollCardsDirective } from './vertical-scroll-cards-directive';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: "app-vertical-scroll-cards",
-    imports: [FontAwesomeModule, TranslateModule],
+    imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: "./vertical-scroll-cards.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./vertical-scroll-cards.component.css"

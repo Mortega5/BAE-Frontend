@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { PolicyTemplateCatalog } from 'src/app/services/policy-template-catalog.service';
 import { PredefinedPolicyPickerComponent } from './predefined-policy-picker.component';
@@ -29,8 +29,8 @@ describe('PredefinedPolicyPickerComponent', () => {
   beforeEach(() => {
     catalog = jasmine.createSpyObj('PolicyTemplateCatalog', ['list']);
     TestBed.configureTestingModule({
-      imports: [PredefinedPolicyPickerComponent, TranslateModule.forRoot()],
-      providers: [{ provide: PolicyTemplateCatalog, useValue: catalog }],
+      imports: [PredefinedPolicyPickerComponent],
+      providers: [provideTranslateService(), { provide: PolicyTemplateCatalog, useValue: catalog }],
     });
   });
 

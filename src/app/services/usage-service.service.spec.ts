@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { environment } from 'src/environments/environment';
@@ -11,7 +11,7 @@ describe('UsageServiceService', () => {
   let service: UsageServiceService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [ TranslateModule.forRoot()], providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ imports: [], providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
     service = TestBed.inject(UsageServiceService);
   });
 

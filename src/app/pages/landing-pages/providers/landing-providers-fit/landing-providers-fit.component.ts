@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBuildingColumns, faCloud, faPuzzlePiece, faRocket } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { VerticalScrollCardsComponent } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards.component';
 import { VerticalScrollCardsDirective } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards-directive';
@@ -14,7 +14,7 @@ type ProviderGoodFitCard = {
 
 @Component({
     selector: "app-landing-page-providers-fit",
-    imports: [TranslateModule, FontAwesomeModule, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
+    imports: [TranslatePipe, FontAwesomeModule, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
     templateUrl: "./landing-providers-fit.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-fit.component.css"

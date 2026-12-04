@@ -4,7 +4,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faEye, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
 import { placeFixedMenu } from '../dropdown-panel/fixed-menu-placement';
@@ -26,7 +26,7 @@ export interface LifecycleExtraAction {
  * and `_publish_confirm_title`/`_message` and `_delete_confirm_title`/`_message`. */
 @Component({
     selector: 'app-lifecycle-actions',
-    imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (canPublish || canDelete || editPath || extraActions.length > 0) {

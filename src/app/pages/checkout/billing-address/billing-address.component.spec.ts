@@ -3,7 +3,7 @@ import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 
@@ -17,8 +17,8 @@ describe('BillingAddressComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), BillingAddressComponent, BillingAccountFormComponent],
-    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [BillingAddressComponent, BillingAccountFormComponent],
+    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .overrideComponent(BillingAddressComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
     .compileComponents();

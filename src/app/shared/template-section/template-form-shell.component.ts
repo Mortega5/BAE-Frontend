@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, ContentChild, Input, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
@@ -42,7 +42,7 @@ export interface TemplateFormView {
  */
 @Component({
     selector: 'app-template-form-shell',
-    imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
+    imports: [NgTemplateOutlet, TranslatePipe, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
         StepperStepDirective, UnsavedChangesModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `

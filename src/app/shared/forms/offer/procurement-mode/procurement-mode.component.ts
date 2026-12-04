@@ -2,7 +2,7 @@ import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -22,7 +22,7 @@ interface ProcurementMode {
     selector: 'app-procurement-mode',
     imports: [
         AlertComponent,
-        TranslateModule,
+        TranslatePipe,
         ReactiveFormsModule,
         NgClass
     ],

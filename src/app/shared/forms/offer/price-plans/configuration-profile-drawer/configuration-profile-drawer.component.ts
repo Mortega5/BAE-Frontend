@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
@@ -15,7 +15,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AlertComponent,
-        TranslateModule,
+        TranslatePipe,
         ButtonComponent,
         ModalComponent,
         ContentCardComponent,

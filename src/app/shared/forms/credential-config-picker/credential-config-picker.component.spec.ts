@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { CredentialConfigPickerComponent } from './credential-config-picker.component';
@@ -20,8 +20,8 @@ describe('CredentialConfigPickerComponent', () => {
 
   const create = async (listAll: (filters?: unknown) => Promise<CredentialConfigTemplate[]>, current = '') => {
     TestBed.configureTestingModule({
-      imports: [CredentialConfigPickerComponent, TranslateModule.forRoot()],
-      providers: [{ provide: CredentialConfigService, useValue: { listAll } }],
+      imports: [CredentialConfigPickerComponent],
+      providers: [provideTranslateService(), { provide: CredentialConfigService, useValue: { listAll } }],
     });
     fixture = TestBed.createComponent(CredentialConfigPickerComponent);
     component = fixture.componentInstance;

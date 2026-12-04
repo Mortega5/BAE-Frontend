@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
@@ -25,7 +25,7 @@ import { CredentialConfigDetailComponent } from './config-dock/credential-config
  */
 @Component({
     selector: 'seller-credential-configs',
-    imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
+    imports: [TranslatePipe, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './seller-credential-configs.component.html'
 })

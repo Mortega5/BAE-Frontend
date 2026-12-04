@@ -1,7 +1,7 @@
 import { Validators } from '@angular/forms';
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { ApiOperationsEditorComponent } from './api-operations-editor.component';
 
@@ -16,7 +16,9 @@ describe('ApiOperationsEditorComponent', () => {
   ];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [ApiOperationsEditorComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [ApiOperationsEditorComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     fixture = TestBed.createComponent(ApiOperationsEditorComponent);
     component = fixture.componentInstance;
     emitted = [];

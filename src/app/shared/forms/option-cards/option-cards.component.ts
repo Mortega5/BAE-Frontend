@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 
@@ -13,7 +13,7 @@ let nextId = 0;
 
 @Component({
     selector: 'app-option-cards',
-    imports: [FaIconComponent, TranslateModule],
+    imports: [FaIconComponent, TranslatePipe],
     templateUrl: './option-cards.component.html',
     styleUrl: './option-cards.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,

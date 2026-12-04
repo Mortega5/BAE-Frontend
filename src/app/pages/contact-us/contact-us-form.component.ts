@@ -10,7 +10,7 @@ import {
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faThumbsUp } from '@fortawesome/pro-regular-svg-icons';
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subject, takeUntil } from 'rxjs';
 import { CONTACT_US_SUPPORT_TYPES } from "src/app/models/contact-us.constants";
 import { NotificationService } from '../../services/notification.service';
@@ -36,7 +36,7 @@ export type IContactUsForm = {
     selector: "app-contact-us",
     imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     FontAwesomeModule
 ],
     templateUrl: "./contact-us-form.component.html",

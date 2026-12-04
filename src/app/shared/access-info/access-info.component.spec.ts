@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 import { AccessInfoComponent } from './access-info.component';
 import { SoldAccess } from './sold-access';
@@ -18,7 +18,9 @@ describe('AccessInfoComponent', () => {
   const find = (cy: string) => fixture.nativeElement.querySelector(`[data-cy="${cy}"]`);
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AccessInfoComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [AccessInfoComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     fixture = TestBed.createComponent(AccessInfoComponent);
     component = fixture.componentInstance;
     notifications = TestBed.inject(NotificationService);

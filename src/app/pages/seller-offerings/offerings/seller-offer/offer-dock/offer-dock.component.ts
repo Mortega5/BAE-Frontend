@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
@@ -11,7 +11,7 @@ import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
  * an API or a blueprint show what they sell inside the detail). The list owns which offer is open (see DockSelectionState). */
 @Component({
     selector: 'app-offer-dock',
-    imports: [TranslateModule, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
+    imports: [TranslatePipe, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dock [isOpen]="!!offer" (closed)="closed.emit()">

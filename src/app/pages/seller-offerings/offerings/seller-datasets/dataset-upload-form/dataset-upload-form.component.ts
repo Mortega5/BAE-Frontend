@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { Dataset, datasetFileField, DatasetService, DatasetVisibility } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -17,7 +17,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 @Component({
   selector: 'app-dataset-upload-form',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent, DatasetUploadProgressComponent],
+  imports: [TranslatePipe, ButtonComponent, DynamicFormComponent, DatasetUploadProgressComponent],
   templateUrl: './dataset-upload-form.component.html',
 })
 export class DatasetUploadFormComponent {

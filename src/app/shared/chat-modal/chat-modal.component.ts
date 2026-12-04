@@ -2,7 +2,7 @@ import { Component, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, 
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { faComments } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
@@ -18,7 +18,7 @@ type QuoteNote = Note;
 
 @Component({
     selector: 'app-chat-modal',
-    imports: [NgClass, LocaleDatePipe, FormsModule, TranslateModule, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
+    imports: [NgClass, LocaleDatePipe, FormsModule, TranslatePipe, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './chat-modal.component.html'
 })

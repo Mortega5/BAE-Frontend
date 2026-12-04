@@ -10,7 +10,7 @@ import {
   FormControl
 } from '@angular/forms';
 import {PricePlansTableComponent} from "./price-plans-table/price-plans-table.component";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {PricePlanDrawerComponent} from "./price-plan-drawer/price-plan-drawer.component";
 import {PlanSubtypeModalComponent} from "./plan-subtype-modal/plan-subtype-modal.component";
 import { isProfileSelectableCharacteristic } from "./profile-value.util";
@@ -81,7 +81,7 @@ interface PricePlanChange {
     styleUrl: './price-plans.component.css',
     imports: [
         PricePlansTableComponent,
-        TranslateModule,
+        TranslatePipe,
         PricePlanDrawerComponent,
         PlanSubtypeModalComponent,
         OptionCardsComponent,

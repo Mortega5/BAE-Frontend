@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, input } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { ProductOffering } from '../../../models/product.model';
 import { CarouselComponent } from '../../../shared/carousel/carousel.component';
@@ -12,7 +12,7 @@ import { getShortOfferDescription } from '../../../shared/card/offer-card-text.u
     templateUrl: './landing-services.component.html',
     styleUrl: './landing-services.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FontAwesomeModule, TranslateModule, CarouselComponent, RouterLink]
+    imports: [FontAwesomeModule, TranslatePipe, CarouselComponent, RouterLink]
 })
 export class LandingServicesComponent implements OnInit {
   faArrowRight = faArrowRight;

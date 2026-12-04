@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
 
@@ -91,9 +91,9 @@ describe('UpdateProductSpecComponent', () => {
     paginationServiceSpy.getItemsPaginated.and.resolveTo(defaultPaginationData);
 
     await TestBed.configureTestingModule({
-    imports: [TranslateModule.forRoot(), UpdateProductSpecComponent],
+    imports: [UpdateProductSpecComponent],
     schemas: [NO_ERRORS_SCHEMA],
-    providers: [
+    providers: [provideTranslateService(), 
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),

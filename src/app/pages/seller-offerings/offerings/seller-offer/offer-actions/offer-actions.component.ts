@@ -3,7 +3,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, On
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { offerKindOf, OFFER_KIND_API, OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { OfferLifecycleService } from 'src/app/services/offer-lifecycle.service';
@@ -19,7 +19,7 @@ import { environment } from 'src/environments/environment';
  * published) and delete it, the last two behind an overflow menu so that deleting is not one stray click away. Meant for the actions slot of the dock header, so it is always in view. */
 @Component({
     selector: 'app-offer-actions',
-    imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './offer-actions.component.html'
 })

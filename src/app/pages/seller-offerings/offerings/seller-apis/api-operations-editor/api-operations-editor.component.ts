@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ValidatorFn } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { API_ACTIONS, ApiAction, ApiOperation } from 'src/app/models/api-access.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -42,7 +42,7 @@ const ERROR_MESSAGES: Record<string, string> = {
  * policy to write instead of the path. Emits a new list on every edit; the parent owns the data. */
 @Component({
     selector: 'app-api-operations-editor',
-    imports: [TranslateModule, ButtonComponent, DynamicFormComponent],
+    imports: [TranslatePipe, ButtonComponent, DynamicFormComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './api-operations-editor.component.html'
 })

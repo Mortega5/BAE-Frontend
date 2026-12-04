@@ -1,7 +1,7 @@
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { OptionCardsComponent } from 'src/app/shared/forms/option-cards/option-cards.component';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
@@ -9,7 +9,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
     selector: 'app-plan-subtype-modal',
     templateUrl: './plan-subtype-modal.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TranslateModule, ButtonComponent, ModalComponent, OptionCardsComponent]
+    imports: [TranslatePipe, ButtonComponent, ModalComponent, OptionCardsComponent]
 })
 export class PlanSubtypeModalComponent {
 

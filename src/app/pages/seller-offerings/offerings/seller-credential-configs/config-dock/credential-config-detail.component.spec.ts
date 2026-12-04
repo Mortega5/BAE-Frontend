@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { CredentialConfigDetailComponent } from './credential-config-detail.component';
 
@@ -11,7 +11,9 @@ const withConfig = (config: Record<string, unknown>): CredentialConfigTemplate =
 
 describe('CredentialConfigDetailComponent', () => {
   const create = (config?: CredentialConfigTemplate) => {
-    TestBed.configureTestingModule({ imports: [CredentialConfigDetailComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [CredentialConfigDetailComponent],
+    providers: [provideTranslateService()]
+});
     const fixture = TestBed.createComponent(CredentialConfigDetailComponent);
     fixture.componentRef.setInput('config', config);
     fixture.detectChanges();

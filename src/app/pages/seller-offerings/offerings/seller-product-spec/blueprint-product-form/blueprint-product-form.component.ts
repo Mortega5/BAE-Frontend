@@ -2,7 +2,7 @@ import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import * as yaml from 'js-yaml';
 import { Subject } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -60,7 +60,7 @@ const ON_FAILURE_OPTIONS = [
 
 @Component({
     selector: 'app-blueprint-product-form',
-    imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
+    imports: [TranslatePipe, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './blueprint-product-form.component.html'
 })

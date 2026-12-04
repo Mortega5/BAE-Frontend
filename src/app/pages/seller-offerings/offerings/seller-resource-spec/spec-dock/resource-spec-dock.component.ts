@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { ResourceSpecActionsComponent } from './resource-spec-actions.component';
@@ -9,7 +9,7 @@ import { ResourceSpecDetailComponent } from './resource-spec-detail.component';
  * owns which one is open (see DockSelectionState). */
 @Component({
     selector: 'app-resource-spec-dock',
-    imports: [TranslateModule, BadgeComponent, DockComponent, ResourceSpecActionsComponent, ResourceSpecDetailComponent],
+    imports: [TranslatePipe, BadgeComponent, DockComponent, ResourceSpecActionsComponent, ResourceSpecDetailComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">

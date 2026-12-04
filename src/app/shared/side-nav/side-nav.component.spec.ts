@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { SideNavComponent } from './side-nav.component';
 import { SideNavSection } from './side-nav.model';
@@ -26,8 +26,8 @@ describe('SideNavComponent', () => {
   let hostFixture: ComponentFixture<HostComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'closed', children: [] }])],
-      imports: [HostComponent,  TranslateModule.forRoot()],
+    await TestBed.configureTestingModule({ providers: [provideTranslateService(), provideRouter([{ path: 'closed', children: [] }])],
+      imports: [HostComponent],
     }).compileComponents();
 
     hostFixture = TestBed.createComponent(HostComponent);

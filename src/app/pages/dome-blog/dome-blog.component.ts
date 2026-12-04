@@ -7,13 +7,13 @@ import { DomeBlogContentType, DomeBlogServiceService } from "src/app/services/do
 import { Subject } from 'rxjs';
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
 import { ButtonComponent } from 'src/app/shared/button/button.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { blogEntryExcerpt, blogEntryFeaturedImage, blogEntryRouteId, extractBlogEntries, matchesBlogContentType } from './blog-entry.util';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
     selector: 'app-dome-blog',
-    imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslateModule],
+    imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslatePipe],
     templateUrl: './dome-blog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dome-blog.component.css'

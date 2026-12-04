@@ -1,7 +1,7 @@
 import { provideMarkdown } from 'ngx-markdown';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Location } from '@angular/common';
@@ -74,8 +74,8 @@ describe('ProductDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), ProductDetailsComponent],
-    providers: [
+    imports: [ProductDetailsComponent],
+    providers: [provideTranslateService(), 
         provideMarkdown(),
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: PriceServiceService, useValue: priceSpy },

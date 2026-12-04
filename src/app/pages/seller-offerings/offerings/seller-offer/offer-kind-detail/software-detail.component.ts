@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { SOFTWARE_CONFIG_FIELDS } from 'src/app/models/formFields/software-resource-fields';
@@ -14,7 +14,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
  * detail already lists the resources it links to. */
 @Component({
     selector: 'app-software-detail',
-    imports: [TranslateModule, NgTemplateOutlet],
+    imports: [TranslatePipe, NgTemplateOutlet],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <ng-template #deploymentRows>

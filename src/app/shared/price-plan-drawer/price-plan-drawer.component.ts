@@ -29,7 +29,7 @@ import { ButtonComponent } from "../button/button.component";
 import { ContentCardComponent } from "../content-card/content-card.component";
 import { ItemCardComponent } from "../item-card/item-card.component";
 import { DrawerComponent } from "../drawer/drawer.component";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
 
 @Component({
@@ -45,7 +45,7 @@ import { TranslateModule } from "@ngx-translate/core";
         ContentCardComponent,
         ItemCardComponent,
         DrawerComponent,
-        TranslateModule,
+        TranslatePipe,
         FaIconComponent,
         SetCountryModalComponent
     ],

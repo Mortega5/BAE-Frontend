@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { swap } from 'src/app/shared/animations/swap.animation';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
@@ -11,7 +11,7 @@ import { DatasetSourceModel } from './dataset-source.model';
  * shows (the dataset or the product picked) is given by the form, as the content of this one. */
 @Component({
     selector: 'app-dataset-source',
-    imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
+    imports: [TranslatePipe, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
     animations: [reveal, swap],
     host: { class: 'flex flex-col gap-5' },
     changeDetection: ChangeDetectionStrategy.Eager,

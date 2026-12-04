@@ -1,6 +1,6 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { ProductInventoryPaths } from '../product-inventory.paths';
@@ -9,7 +9,7 @@ import { ProductInventoryPaths } from '../product-inventory.paths';
  * width of the card and open the routed list of the chosen kind. */
 @Component({
     selector: 'app-inventory-tabs',
-    imports: [TabsComponent, TabDirective, TranslateModule],
+    imports: [TabsComponent, TabDirective, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-tabs [activeTab]="active" (activeTabChange)="onTabChange($event)" [fullWidth]="true" continuityKey="inventory">

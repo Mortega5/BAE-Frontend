@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faDownload } from "@fortawesome/pro-solid-svg-icons";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -27,7 +27,7 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 @Component({
     selector: 'app-invoices-info',
-    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
+    imports: [LocaleDatePipe, TranslatePipe, FontAwesomeModule, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
     providers: [DatePipe],
     templateUrl: './invoices-info.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

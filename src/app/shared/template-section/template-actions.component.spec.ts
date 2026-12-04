@@ -1,7 +1,7 @@
 import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { LifecycleActionsComponent } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -24,8 +24,8 @@ describe('TemplateActionsComponent', () => {
     notifications = jasmine.createSpyObj('NotificationService', ['showSuccess', 'showError']);
     service.remove.and.resolveTo();
     TestBed.configureTestingModule({
-      imports: [TemplateActionsComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [TemplateActionsComponent],
+      providers: [provideTranslateService(), 
         { provide: CredentialConfigService, useValue: service },
         { provide: NotificationService, useValue: notifications },
       ],

@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionSt
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -24,7 +24,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
     selector: 'seller-usage-spec',
-    imports: [TranslateModule, FontAwesomeModule, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
+    imports: [TranslatePipe, FontAwesomeModule, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
     templateUrl: './seller-usage-spec.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './seller-usage-spec.component.css'

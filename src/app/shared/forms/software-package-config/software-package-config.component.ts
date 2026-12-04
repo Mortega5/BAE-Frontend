@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SOFTWARE_CONFIG_COLUMNS, SOFTWARE_CONFIG_FIELDS } from 'src/app/models/formFields/software-resource-fields';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
@@ -15,7 +15,7 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
 
 @Component({
     selector: 'app-software-package-config',
-    imports: [TranslateModule, PackageDeploymentComponent, DynamicFormComponent],
+    imports: [TranslatePipe, PackageDeploymentComponent, DynamicFormComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="flex flex-col gap-5">

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
@@ -11,7 +11,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
  * which one is open (see DockSelectionState). */
 @Component({
     selector: 'app-product-spec-dock',
-    imports: [TranslateModule, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
+    imports: [TranslatePipe, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">

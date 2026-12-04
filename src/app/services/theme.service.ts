@@ -219,11 +219,12 @@ export class ThemeService {
 
       try {
         const translateService = this.injector.get(TranslateService);
-        if (translateService.currentLang) {
-          translateService.reloadLang(translateService.currentLang);
+        const currentLang = translateService.getCurrentLang();
+        if (currentLang) {
+          translateService.reloadLang(currentLang);
         }
       } catch (e) {
-        console.error('No se pudo obtener TranslateService. ¿Está importado el TranslateModule correctamente?', e);
+        console.error('No se pudo obtener TranslateService. ¿Está importado el TranslatePipe correctamente?', e);
       }
 
 

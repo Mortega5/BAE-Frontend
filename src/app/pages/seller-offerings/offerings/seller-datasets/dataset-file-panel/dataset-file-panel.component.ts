@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { startWith, Subscription } from 'rxjs';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { Dataset, DATASET_FORMAT_FIELD, DATASET_FORMATS, datasetFileField, fileMediaType, datasetFileUrl, datasetFormat, datasetMediaType, DatasetReplacement, datasetSize, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -125,7 +125,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
  * the form (`DATASET_REPLACE_FIELDS` built with buildFormGroup) and sends the new file when it saves. */
 @Component({
     selector: 'app-dataset-file-panel',
-    imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent],
+    imports: [TranslatePipe, DynamicFormComponent, DatasetFileFormatComponent],
     template: `
     <dl data-cy="datasetFileInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       @if (external) {

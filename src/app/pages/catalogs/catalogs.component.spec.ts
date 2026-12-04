@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideRouter, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
@@ -36,8 +36,8 @@ describe('CatalogsComponent', () => {
 
 
     await TestBed.configureTestingModule({
-    imports: [TranslateModule.forRoot(), CatalogsComponent],
-    providers: [
+    imports: [CatalogsComponent],
+    providers: [provideTranslateService(), 
         { provide: ApiServiceService, useValue: apiServiceSpy },
         { provide: AccountServiceService, useValue: accServiceSpy },
         { provide: ProviderService, useValue: providerServiceSpy },

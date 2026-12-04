@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import moment from 'moment';
 import { lastValueFrom } from 'rxjs';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
@@ -28,7 +28,7 @@ import { previewPricesFromPlans } from '../offer-preview.util';
 @Component({
     selector: 'app-custom-offer',
     imports: [
-        TranslateModule,
+        TranslatePipe,
         ReactiveFormsModule,
         PricePlansComponent,
         ProcurementModeComponent,

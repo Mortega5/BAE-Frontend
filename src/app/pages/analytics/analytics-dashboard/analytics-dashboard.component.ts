@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { embedDashboard, type EmbeddedDashboard } from '@superset-ui/embedded-sdk';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -12,7 +12,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
  * embeds it. The menu with the dashboards lives in the dashboard shell. */
 @Component({
     selector: 'app-analytics-dashboard',
-    imports: [TranslateModule, ContentCardComponent],
+    imports: [TranslatePipe, ContentCardComponent],
     templateUrl: './analytics-dashboard.component.html',
     styleUrl: './analytics-dashboard.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush

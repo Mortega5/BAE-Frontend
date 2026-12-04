@@ -2,14 +2,14 @@ import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import { faCircleCheck, faEye } from "@fortawesome/free-regular-svg-icons";
 import { faBoltLightning, faDiagramProject } from "@fortawesome/free-solid-svg-icons";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type FeatureCard = { html: string; hoverText: string; icon: any };
 type Step = { num: string; title: string; desc: string };
 
 @Component({
     selector: "app-landing-customers",
-    imports: [FontAwesomeModule, TranslateModule],
+    imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: "./landing-customers.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-customers.component.css"

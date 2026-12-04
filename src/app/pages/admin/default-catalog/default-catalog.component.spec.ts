@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { DefaultCatalogComponent } from './default-catalog.component';
@@ -22,8 +22,8 @@ describe('DefaultCatalogComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [ReactiveFormsModule, TranslateModule.forRoot(), DefaultCatalogComponent],
-    providers: [
+    imports: [ReactiveFormsModule, DefaultCatalogComponent],
+    providers: [provideTranslateService(), 
         { provide: ApiServiceService, useValue: api }
     ]
 }).compileComponents();

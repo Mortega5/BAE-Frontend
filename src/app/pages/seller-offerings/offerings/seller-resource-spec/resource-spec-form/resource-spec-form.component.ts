@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
 import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -70,7 +70,7 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
 @Component({
     selector: 'app-resource-spec-form',
     imports: [
-        TranslateModule,
+        TranslatePipe,
         ButtonComponent,
         BadgeComponent,
         NotFoundStateComponent,

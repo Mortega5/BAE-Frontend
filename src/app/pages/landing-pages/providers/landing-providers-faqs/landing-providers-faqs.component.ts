@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type FaqItem = {
   id: string;
@@ -12,7 +12,7 @@ type FaqItem = {
 
 @Component({
     selector: "app-landing-page-providers-faqs",
-    imports: [TranslateModule, FontAwesomeModule],
+    imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-providers-faqs.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-faqs.component.css"

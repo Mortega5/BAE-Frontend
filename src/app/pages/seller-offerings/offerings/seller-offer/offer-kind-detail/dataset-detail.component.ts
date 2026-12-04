@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { Dataset, DatasetService, datasetFormat, datasetReferenceIds, datasetSize } from 'src/app/services/dataset.service';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
@@ -10,7 +10,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
 /** The dataset an offer sells: whether it is a file or an address (and which), format, size and who can read it. One request, to the dataset service. */
 @Component({
     selector: 'app-dataset-detail',
-    imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
+    imports: [TranslatePipe, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section>

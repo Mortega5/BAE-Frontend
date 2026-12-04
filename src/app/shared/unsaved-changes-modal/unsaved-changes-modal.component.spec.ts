@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { UnsavedChangesModalComponent } from './unsaved-changes-modal.component';
 
@@ -9,8 +9,9 @@ describe('UnsavedChangesModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UnsavedChangesModalComponent, TranslateModule.forRoot()],
-    }).compileComponents();
+      imports: [UnsavedChangesModalComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(UnsavedChangesModalComponent);
     component = fixture.componentInstance;

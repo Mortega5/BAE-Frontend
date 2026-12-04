@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { environment } from 'src/environments/environment';
@@ -23,8 +23,8 @@ describe('the routes of the templates of credential configuration', () => {
 
   const start = () => {
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [
+      imports: [],
+      providers: [provideTranslateService(), 
         provideRouter([{ path: 'dashboard/offerings', children: sellerOfferingsRoutes }, { path: '', children: [] }]),
         { provide: CredentialConfigService, useValue: service },
       ],

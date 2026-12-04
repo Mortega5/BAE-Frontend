@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent, ButtonVariant } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
@@ -7,7 +7,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
  * modal asking "discard unsaved changes?" before it lets itself be closed). */
 @Component({
     selector: 'app-confirm-modal',
-    imports: [TranslateModule, ButtonComponent, ModalComponent],
+    imports: [TranslatePipe, ButtonComponent, ModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './confirm-modal.component.html'
 })

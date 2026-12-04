@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -12,7 +12,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 /** The API an offer sells: where it is served and the access it grants (action and path of each operation). One request, to the API service. */
 @Component({
     selector: 'app-api-detail',
-    imports: [TranslateModule, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
+    imports: [TranslatePipe, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section>

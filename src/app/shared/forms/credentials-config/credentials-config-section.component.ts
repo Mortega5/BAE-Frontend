@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CredentialsConfigModel } from './credentials-config.model';
@@ -8,7 +8,7 @@ import { CredentialsConfigModel } from './credentials-config.model';
  * selector of saved configurations and the editor of the configuration, which is the one of the characteristics. The texts are the form's. */
 @Component({
     selector: 'app-credentials-config-section',
-    imports: [TranslateModule, CharacteristicValueSpecFormComponent],
+    imports: [TranslatePipe, CharacteristicValueSpecFormComponent],
     animations: [reveal],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `

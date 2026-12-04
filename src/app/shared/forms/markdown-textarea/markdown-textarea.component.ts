@@ -1,4 +1,4 @@
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Component, HostListener, Input, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgClass } from "@angular/common";
@@ -13,7 +13,7 @@ import { PickerComponent } from "@ctrl/ngx-emoji-mart";
     MarkdownComponent,
     NgClass,
     PickerComponent,
-    TranslateModule,
+    TranslatePipe,
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [

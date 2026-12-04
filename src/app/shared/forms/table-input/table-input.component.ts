@@ -5,7 +5,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown } from '@fortawesome/pro-solid-svg-icons';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn, TableColumnAction, TableSort } from 'src/app/models/table-column.model';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 
@@ -16,7 +16,7 @@ const MIN_FIT_HEIGHT_PX = 240;
 
 @Component({
     selector: 'app-table-input',
-    imports: [CommonModule, TranslateModule, FaIconComponent, BadgeComponent, RouterLink],
+    imports: [CommonModule, TranslatePipe, FaIconComponent, BadgeComponent, RouterLink],
     templateUrl: './table-input.component.html',
     styleUrl: './table-input.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

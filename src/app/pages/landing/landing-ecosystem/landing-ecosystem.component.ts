@@ -1,7 +1,7 @@
 import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 
 import { RouterLink } from "@angular/router";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type Milestone = {
   title: string;
@@ -13,7 +13,7 @@ type Milestone = {
     selector: "app-landing-ecosystem",
     templateUrl: "./landing-ecosystem.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TranslateModule, RouterLink]
+    imports: [TranslatePipe, RouterLink]
 })
 export class LandingEcosystemComponent {
 

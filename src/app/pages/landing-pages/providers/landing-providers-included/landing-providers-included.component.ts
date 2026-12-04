@@ -11,7 +11,7 @@ import {
   faRocket,
   faShieldHalved
 } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CarouselComponent } from '../../../../shared/carousel/carousel.component';
 
 type ProviderIncludedCard = {
@@ -25,7 +25,7 @@ type ProviderIncludedCard = {
     templateUrl: './landing-providers-included.component.html',
     styleUrl: './landing-providers-included.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TranslateModule, FontAwesomeModule, CarouselComponent]
+    imports: [TranslatePipe, FontAwesomeModule, CarouselComponent]
 })
 export class LandingPageProvidersIncludedComponent {
   visibleItems = 3;
