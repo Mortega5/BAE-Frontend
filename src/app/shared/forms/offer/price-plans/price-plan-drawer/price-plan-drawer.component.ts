@@ -322,7 +322,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown.escape', ['$event'])
-  handleEscapeKey(event: KeyboardEvent) {
+  handleEscapeKey(event: Event) {
     if (this.showConfigurationDrawer) {
       this.showConfigurationDrawer = false;
     } else if(!this.showPriceComponentDrawer)

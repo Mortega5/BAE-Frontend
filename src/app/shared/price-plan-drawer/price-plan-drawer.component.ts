@@ -122,8 +122,8 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   buyerOrgPartyId: string | null = null;
 
   @HostListener('document:keydown.escape', ['$event'])
-  handleEscape(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && this.isOpen) {
+  handleEscape(event: Event): void {
+    if ((event as KeyboardEvent).key === 'Escape' && this.isOpen) {
       this.onClose();
     }
   }
