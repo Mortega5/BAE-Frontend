@@ -48,7 +48,7 @@ export const dashboardRoutes: Routes = [
   },
   {
     path: segments.tenders,
-    loadChildren: () => import('src/app/features/tenders/tenders.module').then(m => m.TendersModule),
+    loadChildren: () => import('src/app/features/tenders/tenders.routes').then(m => m.tendersRoutes),
     canActivate: [AuthGuard, tenderGuardGuard],
     data: { roles: [] },
   },
