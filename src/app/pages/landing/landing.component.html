@@ -44,7 +44,7 @@
               <p data-cy="vServices" class="mb-2 text-left text-lg font-normal lg:text-xl text-secondary-50 h-fit">
                 {{services.length}}
                 verified services</p>
-              @for (serv of services; track serv; let pos = $index) {
+              @for (serv of services; track $index; let pos = $index) {
               @if (currentIndexServ === pos) {
               <a data-cy="nameServices" [style.display]="'-webkit-box'" [style.webkitBoxOrient]="'vertical'"
                 [style.webkitLineClamp]="'2'" [class.break-all]="hasLongWord(serv, 20)"
@@ -60,7 +60,7 @@
               <p data-cy="rPublishers" class="mb-2 text-left text-lg font-normal lg:text-xl text-secondary-50">
                 {{publishers.length}}
                 registered providers</p>
-              @for (pub of publishers; track pub; let pos = $index) {
+              @for (pub of publishers; track $index; let pos = $index) {
               @if (currentIndexPub === pos) {
               <a data-cy="nameOrgs" [style.display]="'-webkit-box'" [style.webkitBoxOrient]="'vertical'"
                 [style.webkitLineClamp]="'2'" [class.break-all]="hasLongWord(pub, 20)"
