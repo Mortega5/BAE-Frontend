@@ -1,5 +1,4 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { AboutDomeComponent } from "src/app/pages/about-dome/about-dome.component";
 import { BlogEntryDetailComponent } from "src/app/pages/dome-blog/blog-entry-detail/blog-entry-detail.component";
 import { DomeBlogComponent } from "src/app/pages/dome-blog/dome-blog.component";
@@ -37,7 +36,7 @@ function legacyRedirects(newSegment: string, oldSegment: string = newSegment): R
   ];
 }
 
-const routes: Routes = [
+export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
@@ -166,9 +165,3 @@ const routes: Routes = [
 
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ]
-
-@NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
-})
-export class AppRoutingModule { }

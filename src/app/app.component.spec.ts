@@ -10,8 +10,7 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 describe('AppComponent', () => {
   beforeEach(() => TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [AppComponent],
-    imports: [NoopAnimationsModule, TranslateModule.forRoot()],
+    imports: [NoopAnimationsModule, TranslateModule.forRoot(), AppComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 }));
 

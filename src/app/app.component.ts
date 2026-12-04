@@ -3,7 +3,7 @@ import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
 import {Category} from "./models/interfaces";
 import {EventMessageService} from "./services/event-message.service";
-import { NavigationEnd } from '@angular/router';
+import { NavigationEnd, RouterOutlet } from '@angular/router';
 import { Router } from '@angular/router';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { RefreshLoginServiceService } from "src/app/services/refresh-login-service.service";
@@ -12,13 +12,18 @@ import {ThemeService} from "./services/theme.service";
 import { LocaleService } from './services/locale.service';
 import {environment} from "../environments/environment";
 import { filter } from 'rxjs';
+import { HeaderComponent } from './shared/header/header.component';
+import { NotificationComponent } from './shared/notification/notification.component';
+import { OrganizationProfileNoticeComponent } from './shared/organization-profile-notice/organization-profile-notice.component';
+import { FooterComponent } from './shared/footer/footer.component';
+import { ChatbotWidgetComponent } from './chatbot-widget/chatbot-widget.component';
 
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css'],
-    standalone: false
+    imports: [HeaderComponent, NotificationComponent, OrganizationProfileNoticeComponent, RouterOutlet, FooterComponent, ChatbotWidgetComponent]
 })
 export class AppComponent implements OnInit {
   /** Turns every Angular animation off for whoever asks the system for less motion. */
