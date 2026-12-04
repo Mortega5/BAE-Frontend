@@ -8,7 +8,9 @@ import {
   faShieldHalved
 } from "@fortawesome/free-solid-svg-icons";
 import { TranslateModule } from "@ngx-translate/core";
-import { VerticalScrollCardsModule } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards.module';
+
+import { VerticalScrollCardsComponent } from "../../../../shared/vertical-scroll-cards/vertical-scroll-cards.component";
+import { VerticalScrollCardsDirective } from "../../../../shared/vertical-scroll-cards/vertical-scroll-cards-directive";
 
 type RightForYouCard = {
   titleKey: string;
@@ -19,10 +21,11 @@ type RightForYouCard = {
 @Component({
     selector: "app-landingpage-customers-right-for-you",
     imports: [
-        TranslateModule,
-        FontAwesomeModule,
-        VerticalScrollCardsModule
-    ],
+    TranslateModule,
+    FontAwesomeModule,
+    VerticalScrollCardsComponent,
+    VerticalScrollCardsDirective
+],
     templateUrl: "./landing-customers-rightForYou.component.html",
     styleUrl: "./landing-customers-rightForYou.component.css"
 })

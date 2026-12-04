@@ -2,7 +2,9 @@ import { Component } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBuildingColumns, faCloud, faPuzzlePiece, faRocket } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { VerticalScrollCardsModule } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards.module';
+
+import { VerticalScrollCardsComponent } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards.component';
+import { VerticalScrollCardsDirective } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards-directive';
 
 type ProviderGoodFitCard = {
   titleKey: string;
@@ -12,7 +14,7 @@ type ProviderGoodFitCard = {
 
 @Component({
     selector: "app-landing-page-providers-fit",
-    imports: [TranslateModule, FontAwesomeModule, VerticalScrollCardsModule],
+    imports: [TranslateModule, FontAwesomeModule, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
     templateUrl: "./landing-providers-fit.component.html",
     styleUrl: "./landing-providers-fit.component.css"
 })
