@@ -186,10 +186,10 @@ import { ThemeService } from '../../services/theme.service';
 @Component({
   selector: 'app-header',
   template: `
-    <ng-container *ngIf="themeService.currentTheme$ | async as theme">
+    @if (themeService.currentTheme$ | async; as theme) {
       <img [src]="theme.assets.logoUrl" alt="Logo">
       <!-- Access other theme properties here -->
-    </ng-container>
+    }
   `
 })
 export class HeaderComponent {
