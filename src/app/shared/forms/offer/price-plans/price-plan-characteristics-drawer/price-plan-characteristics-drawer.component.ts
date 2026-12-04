@@ -215,7 +215,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
   }
 
   @HostListener('document:keydown.escape', ['$event'])
-  handleEscapeKey(event: KeyboardEvent): void {
+  handleEscapeKey(event: Event): void {
     event.stopPropagation();
     this.cancel();
   }

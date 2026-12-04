@@ -333,7 +333,7 @@ export class PriceComponentDrawerComponent implements OnInit {
   }
 
   @HostListener('document:keydown.escape', ['$event'])
-  handleEscapeKey(event: KeyboardEvent) {
+  handleEscapeKey(event: Event) {
     event.stopPropagation();  // Prevent closing parent drawer
     this.closeDrawer();
   }
