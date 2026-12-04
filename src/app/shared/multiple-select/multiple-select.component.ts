@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, HostListener, Input, Output, forwardRef } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -13,6 +13,7 @@ export interface MultipleSelectOption {
     imports: [TranslateModule],
     templateUrl: './multiple-select.component.html',
     styleUrl: './multiple-select.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

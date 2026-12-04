@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -12,6 +12,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
     selector: 'app-configuration-profile-drawer',
     templateUrl: './configuration-profile-drawer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         AlertComponent,
         TranslateModule,

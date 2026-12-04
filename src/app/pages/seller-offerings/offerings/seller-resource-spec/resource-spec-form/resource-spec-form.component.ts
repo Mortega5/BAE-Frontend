@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -76,6 +76,7 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
         UnsavedChangesModalComponent,
         LoadingSpinnerComponent,
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './resource-spec-form.component.html'
 })
 export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {

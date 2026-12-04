@@ -1,6 +1,6 @@
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Component, Directive, ElementRef, HostListener, Input, OnDestroy, inject } from '@angular/core';
+import { Component, Directive, ElementRef, HostListener, Input, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 
 let nextId = 0;
 
@@ -25,6 +25,7 @@ let nextId = 0;
     } @else {
       <div class="app-tooltip" role="tooltip" [id]="id">{{ text }}</div>
     }`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tooltip.component.scss',
 })
 export class TooltipBubbleComponent {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -35,6 +35,7 @@ interface PricePlanCharacteristicSelection extends CharacteristicConstraintValue
         ModalComponent,
         ItemCardComponent
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './price-plan-characteristics-drawer.component.css'
 })
 export class PricePlanCharacteristicsDrawerComponent implements OnInit {

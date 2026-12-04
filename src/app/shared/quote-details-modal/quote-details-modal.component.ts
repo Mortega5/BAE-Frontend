@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Router } from '@angular/router';
@@ -29,6 +29,7 @@ const COORDINATOR_INFO_STATES: string[] = KNOWN_STATES.filter(state => state !==
     selector: 'app-quote-details-modal',
     imports: [LocaleDatePipe, FormsModule, TranslateModule, ChatModalComponent, ConfirmModalComponent, ButtonComponent,
         ModalComponent, LoadingSpinnerComponent, BadgeComponent, AttachmentUploadComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './quote-details-modal.component.html'
 })
 export class QuoteDetailsModalComponent implements OnInit, OnChanges {

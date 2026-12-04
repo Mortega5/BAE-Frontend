@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 /** The progress bar shown while a dataset file is being uploaded. */
 @Component({
     selector: 'app-dataset-upload-progress',
     imports: [TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="w-full" data-cy="datasetUploadProgress">
       <div class="flex justify-between text-sm text-content-muted mb-1">

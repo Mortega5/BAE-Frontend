@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -20,6 +20,7 @@ import { environment } from 'src/environments/environment';
 @Component({
     selector: 'app-offer-actions',
     imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './offer-actions.component.html'
 })
 export class OfferActionsComponent implements OnChanges, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TemplateBase } from 'src/app/models/template.model';
 import { TemplateRemover } from 'src/app/services/template-http.service';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
@@ -9,6 +9,7 @@ import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from '
 @Component({
     selector: 'app-template-dock',
     imports: [DockComponent, TemplateActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dock [isOpen]="!!template" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

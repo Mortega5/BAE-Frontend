@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { SegmentedToggleComponent, SegmentedToggleOption } from './segmented-toggle.component';
 
 @Component({
     imports: [SegmentedToggleComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-segmented-toggle [options]="options" [value]="value" label="NS._group" (valueChange)="changed($event)" />`
 })
 class HostComponent {

@@ -1,7 +1,7 @@
 import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { DatePipe, NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -101,6 +101,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     templateUrl: './update-product-spec.component.html',
     styleUrl: './update-product-spec.component.css',
     providers: [DatePipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, FaIconComponent, TranslatePipe]
 })
 export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {

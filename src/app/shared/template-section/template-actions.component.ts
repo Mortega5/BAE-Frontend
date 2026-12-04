@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
 import { faCopy, faToggleOff, faToggleOn } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { TemplateBase } from 'src/app/models/template.model';
@@ -40,6 +40,7 @@ type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
 @Component({
     selector: 'app-template-actions',
     imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-lifecycle-actions [textKey]="textKey" [itemId]="template?.id" [editPath]="template ? editPath(template.id) : undefined" [editLabel]="template?.editable === false ? textKey + '._view' : undefined"
       [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting" [deleteMessage]="deleteMessage"

@@ -1,4 +1,4 @@
-import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges} from '@angular/core';
+import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {CharacteristicComponent} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
 import {components} from "../../models/product-catalog";
@@ -50,6 +50,7 @@ import { TranslateModule } from "@ngx-translate/core";
         SetCountryModalComponent
     ],
     templateUrl: './price-plan-drawer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {

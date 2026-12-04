@@ -1,5 +1,5 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { TranslateModule } from "@ngx-translate/core";
 import { Subject } from "rxjs";
@@ -26,6 +26,7 @@ interface EdcContractDefinition {
         DynamicFormComponent
     ],
     templateUrl: './edc-contract-definition.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './edc-contract-definition.component.css'
 })
 export class EdcContractDefinitionComponent implements OnInit, OnDestroy {

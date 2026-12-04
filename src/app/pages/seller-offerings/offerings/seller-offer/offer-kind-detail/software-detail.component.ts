@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -15,6 +15,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
 @Component({
     selector: 'app-software-detail',
     imports: [TranslateModule, NgTemplateOutlet],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <ng-template #deploymentRows>
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">

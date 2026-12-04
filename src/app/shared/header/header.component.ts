@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   faAddressCard,
@@ -55,6 +55,7 @@ import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
     selector: 'bae-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {

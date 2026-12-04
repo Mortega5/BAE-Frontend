@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { firstValueFrom, Subject } from 'rxjs';
@@ -24,6 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SideNavComponent, RouterOutlet, ButtonComponent, TranslatePipe]
 })
 export class DashboardComponent implements OnInit, OnDestroy {

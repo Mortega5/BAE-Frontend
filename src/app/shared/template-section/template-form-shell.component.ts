@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ContentChild, Input, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ContentChild, Input, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
@@ -44,6 +44,7 @@ export interface TemplateFormView {
     selector: 'app-template-form-shell',
     imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
         StepperStepDirective, UnsavedChangesModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="w-full flex-1 flex flex-col">
       <!-- Breadcrumb -->

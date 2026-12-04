@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { TranslateModule } from "@ngx-translate/core";
 
 type WhyJoinCard = {
@@ -11,6 +11,7 @@ type WhyJoinCard = {
 @Component({
     selector: "app-landingpage-customers-why-join",
     imports: [TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./landing-customers-whyJoin.component.html"
 })
 export class LandingpageCustomersWhyJoinComponent {

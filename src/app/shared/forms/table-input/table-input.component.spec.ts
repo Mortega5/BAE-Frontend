@@ -1,4 +1,4 @@
-import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { Component, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -8,6 +8,7 @@ import { TableInputComponent } from './table-input.component';
 
 @Component({
     imports: [TableInputComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <ng-template #cell let-row><button type="button" class="in-cell">{{ row.name }}</button></ng-template>
     <app-table-input [columns]="columns" [items]="items" [selectable]="false" [clickable]="true" (rowClick)="clicked.push($event)"></app-table-input>

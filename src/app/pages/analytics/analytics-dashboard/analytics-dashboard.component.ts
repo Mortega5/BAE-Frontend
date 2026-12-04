@@ -1,6 +1,6 @@
 
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { embedDashboard, type EmbeddedDashboard } from '@superset-ui/embedded-sdk';
@@ -34,6 +34,7 @@ const TAB_CONFIG: Record<AnalyticsTabKey, AnalyticsTabConfig> = {
     selector: 'app-analytics-dashboard',
     imports: [TranslateModule, ContentCardComponent],
     templateUrl: './analytics-dashboard.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './analytics-dashboard.component.css'
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {

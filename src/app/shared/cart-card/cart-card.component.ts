@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ElementRef, ViewChild,ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, Input, OnInit, ElementRef, ViewChild, ChangeDetectorRef, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import {components} from "../../models/product-catalog";
@@ -22,6 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'cart-card',
     templateUrl: './cart-card.component.html',
     styleUrl: './cart-card.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
 })
 export class CartCardComponent implements OnInit {

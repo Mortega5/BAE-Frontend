@@ -1,4 +1,4 @@
-import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -61,6 +61,7 @@ const ON_FAILURE_OPTIONS = [
 @Component({
     selector: 'app-blueprint-product-form',
     imports: [TranslateModule, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './blueprint-product-form.component.html'
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {

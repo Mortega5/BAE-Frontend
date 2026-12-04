@@ -1,6 +1,6 @@
 import { OptionCardsComponent } from '../option-cards/option-cards.component';
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -37,6 +37,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
 @Component({
     selector: 'app-dynamic-form',
     templateUrl: './dynamic-form.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent]
 })
 export class DynamicFormComponent {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -31,6 +31,7 @@ type ProductOffering = components["schemas"]["ProductOffering"];
     selector: 'billing-info',
     templateUrl: './billing-info.component.html',
     styleUrl: './billing-info.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [LoadingSpinnerComponent, ContentCardComponent, ButtonComponent, TableInputComponent, ModalComponent, BillingAccountFormComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {

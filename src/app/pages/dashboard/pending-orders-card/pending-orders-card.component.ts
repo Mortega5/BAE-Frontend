@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { faCircleCheck, faStickyNote } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
@@ -35,6 +35,7 @@ const ORDERS_LOOKED_THROUGH = 100;
 @Component({
     selector: 'app-pending-orders-card',
     templateUrl: './pending-orders-card.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, PaginatedTableComponent_1, OrderDetailsComponent_1, TranslatePipe]
 })
 export class PendingOrdersCardComponent implements OnInit, OnDestroy {

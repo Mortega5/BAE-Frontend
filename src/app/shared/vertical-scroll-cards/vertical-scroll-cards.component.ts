@@ -9,7 +9,8 @@ import {
   OnDestroy,
   Output,
   QueryList,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from "@angular/core";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import { faChevronDown, faChevronUp } from "@fortawesome/pro-solid-svg-icons";
@@ -20,6 +21,7 @@ import { TranslateModule } from '@ngx-translate/core';
     selector: "app-vertical-scroll-cards",
     imports: [FontAwesomeModule, TranslateModule],
     templateUrl: "./vertical-scroll-cards.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./vertical-scroll-cards.component.css"
 })
 export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy {

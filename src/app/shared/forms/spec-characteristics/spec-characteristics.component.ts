@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CharacteristicItem, CharacteristicsEditorComponent } from '../characteristics-editor/characteristics-editor.component';
 import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacteristicRole, itemsToCharacteristics, METADATA_VALUE_TYPES, ofRole } from './spec-characteristics';
@@ -9,6 +9,7 @@ import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacte
 @Component({
     selector: 'app-spec-characteristics',
     imports: [TranslateModule, CharacteristicsEditorComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="flex flex-col gap-5" data-cy="specMetadata">
       <div>

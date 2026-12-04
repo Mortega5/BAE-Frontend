@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBoxOpen, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -41,6 +41,7 @@ const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
     selector: 'inventory-products',
     templateUrl: './inventory-products.component.html',
     styleUrl: './inventory-products.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, InventoryTabsComponent, FilterBarComponent, LoadingSpinnerComponent, TileCardComponent, BadgeComponent, DropdownPanelComponent, MarkdownComponent, EmptyStateComponent, ButtonComponent, ConfirmModalComponent, PricePlanDrawerComponent, ModalComponent, BillingAddressComponent, TranslatePipe]
 })
 export class InventoryProductsComponent implements OnInit, OnDestroy {

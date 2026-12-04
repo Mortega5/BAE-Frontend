@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -7,6 +7,7 @@ import { LifecycleActionsComponent } from './lifecycle-actions.component';
 
 @Component({
     imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-lifecycle-actions textKey="UPDATE_RES_SPEC" itemId="1" editPath="/edit/1" [canPublish]="true" [canDelete]="true" [compact]="compact"></app-lifecycle-actions>`
 })
 class HostComponent {

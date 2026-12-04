@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -29,6 +29,7 @@ const policyObjectValidator = (control: AbstractControl): ValidationErrors | nul
 @Component({
     selector: 'app-policy-template-form',
     imports: [TranslateModule, DynamicFormComponent, TemplateFormShellComponent, PlaceholdersEditorComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './policy-template-form.component.html'
 })
 export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {

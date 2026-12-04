@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs/operators';
@@ -15,6 +15,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 @Component({
     selector: 'app-modal',
     imports: [ContentCardComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './modal.component.html'
 })
 export class ModalComponent implements OnChanges, OnDestroy {

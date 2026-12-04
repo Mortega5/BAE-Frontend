@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -16,6 +16,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
     selector: 'app-service-specs-picker',
     imports: [TranslateModule, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
     templateUrl: './service-specs-picker.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [DatePipe]
 })
 export class ServiceSpecsPickerComponent {

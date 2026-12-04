@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import {NgClass} from "@angular/common";
 import { LocalStorageService } from '../services/local-storage.service';
 import { LoginInfo } from '../models/interfaces';
@@ -10,6 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
     imports: [NgClass, TranslateModule],
     templateUrl: './chatbot-widget.component.html',
     styleUrl: './chatbot-widget.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None
 })
 export class ChatbotWidgetComponent {

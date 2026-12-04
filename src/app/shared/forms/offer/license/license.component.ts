@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, OnDestroy, Output, EventEmitter} from '@angular/core';
+import {Component, Input, OnInit, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy} from '@angular/core';
 import {MarkdownTextareaComponent} from "../../markdown-textarea/markdown-textarea.component";
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {EventMessageService} from "src/app/services/event-message.service";
@@ -25,6 +25,7 @@ const TERMS_FILE_TERM_NAME = 'terms-file';
         TranslateModule
     ],
     templateUrl: './license.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './license.component.css'
 })
 export class LicenseComponent implements OnInit, OnDestroy {

@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { DrawerComponent } from './drawer.component';
 
 @Component({
     imports: [DrawerComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<div id="track" style="transform: translateX(0)"><app-drawer [isOpen]="open" (closed)="closes = closes + 1"><p id="content">hello</p></app-drawer></div>`
 })
 class HostComponent {

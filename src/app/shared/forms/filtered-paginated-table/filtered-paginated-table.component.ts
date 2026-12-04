@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -9,6 +9,7 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 @Component({
     selector: 'app-filtered-paginated-table',
     imports: [FilterBarComponent, PaginatedTableComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './filtered-paginated-table.component.html'
 })
 export class FilteredPaginatedTableComponent<T = any> implements OnInit {

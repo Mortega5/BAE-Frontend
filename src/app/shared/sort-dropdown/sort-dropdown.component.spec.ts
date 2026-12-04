@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { SortDropdownComponent, SortOption } from './sort-dropdown.component';
 
 @Component({
     imports: [SortDropdownComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-sort-dropdown [options]="options" [value]="value" label="NS._sort_by" (valueChange)="changed($event)" />`
 })
 class HostComponent {

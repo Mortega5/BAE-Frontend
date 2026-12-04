@@ -1,5 +1,5 @@
 
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -8,6 +8,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     selector: 'app-multi-value-input',
     imports: [FormsModule, TranslateModule, ButtonComponent],
     templateUrl: './multi-value-input.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,

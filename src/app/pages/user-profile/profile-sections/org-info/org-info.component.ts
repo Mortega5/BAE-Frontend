@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { initFlowbite } from 'flowbite';
@@ -36,6 +36,7 @@ type OrganizationUpdate = components["schemas"]["Organization_Update"];
     selector: 'org-info',
     templateUrl: './org-info.component.html',
     styleUrl: './org-info.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, HelpIconComponent, AttachmentUploadComponent, NgClass, ButtonComponent, TableInputComponent, ModalComponent, TranslatePipe]
 })
 export class OrgInfoComponent implements OnInit, OnDestroy {

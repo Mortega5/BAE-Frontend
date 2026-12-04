@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -60,6 +60,7 @@ const SCHEMA_LOCATIONS: Partial<Record<CharValueType, string>> = {
 @Component({
     selector: 'app-specification-characteristic-form',
     templateUrl: './specification-characteristic-form.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent, CharacteristicValueSpecFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SpecificationCharacteristicFormComponent implements OnInit, OnChanges, OnDestroy {

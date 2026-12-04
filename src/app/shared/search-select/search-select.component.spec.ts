@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
@@ -55,6 +55,7 @@ describe('SearchSelectComponent', () => {
   it('should show what is inside [searchSelectFooter] at the foot of the open dropdown', () => {
     @Component({
     imports: [SearchSelectComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-search-select [options]="options"><button searchSelectFooter data-cy="footerButton">More</button></app-search-select>`
 })
     class HostComponent { options = options; }

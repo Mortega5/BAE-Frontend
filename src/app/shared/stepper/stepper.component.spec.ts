@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { StepperComponent } from './stepper.component';
 
 @Component({
     imports: [StepperComponent, StepperStepDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-stepper [canAdvance]="true" [startAt]="startAt" [beforeNext]="beforeNext">
       <ng-template stepperStep="One" stepId="one"><p class="body">one</p></ng-template>

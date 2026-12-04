@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { LifecycleTabsComponent } from './lifecycle-tabs.component';
 
 @Component({
     imports: [LifecycleTabsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `<app-lifecycle-tabs dataCyPrefix="thing" [activeTab]="active" (activeTabChange)="active = $event"><p class="body">table</p></app-lifecycle-tabs>`
 })
 class HostComponent {

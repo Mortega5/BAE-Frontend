@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBox } from '@fortawesome/pro-solid-svg-icons';
@@ -44,6 +44,7 @@ const LONG_DESCRIPTION = 320;
     selector: 'app-product-inv-detail',
     templateUrl: './product-inv-detail.component.html',
     styleUrl: './product-inv-detail.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, FaIconComponent, BadgeComponent, MarkdownComponent, NgClass, AccessInfoComponent, TableInputComponent, TranslatePipe, LocaleDatePipe, AlertComponent]
 })
 export class ProductInvDetailComponent implements OnInit, OnDestroy {

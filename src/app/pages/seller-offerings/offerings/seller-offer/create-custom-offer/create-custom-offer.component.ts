@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { CustomOfferComponent } from 'src/app/shared/forms/offer/custom-offer/custom-offer.component';
 import { CustomOfferComponent as CustomOfferComponent_1 } from '../../../../../shared/forms/offer/custom-offer/custom-offer.component';
@@ -9,6 +9,7 @@ import { OfferPreviewModalComponent } from '../../../../../shared/forms/offer/of
 @Component({
     selector: 'create-custom-offer',
     templateUrl: './create-custom-offer.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CustomOfferComponent_1, OfferPreviewModalComponent]
 })
 export class CreateCustomOfferComponent implements LeaveConfirmable {

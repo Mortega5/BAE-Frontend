@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -26,6 +26,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-dataset-list',
     templateUrl: './seller-dataset-list.component.html',
     styleUrl: './seller-dataset-list.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerDatasetListComponent implements OnInit, OnDestroy {

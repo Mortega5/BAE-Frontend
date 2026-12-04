@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -14,6 +14,7 @@ import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
     selector: 'app-admin',
     templateUrl: './admin.component.html',
     styleUrl: './admin.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SideNavComponent, RouterOutlet]
 })
 export class AdminComponent implements OnDestroy {

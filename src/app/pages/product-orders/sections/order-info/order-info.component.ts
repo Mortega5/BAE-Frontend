@@ -1,5 +1,5 @@
 
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faStickyNote, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
@@ -23,6 +23,7 @@ import { SharedModule } from "../../../../shared/shared.module";
     selector: 'app-order-info',
     imports: [TranslateModule, FontAwesomeModule, SharedModule, FilteredPaginatedTableComponent, OrderDetailsComponent],
     templateUrl: './order-info.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './order-info.component.css'
 })
 export class OrderInfoComponent implements OnInit, OnDestroy {

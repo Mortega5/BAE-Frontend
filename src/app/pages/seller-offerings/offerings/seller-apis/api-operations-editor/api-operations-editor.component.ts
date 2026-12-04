@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ValidatorFn } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -43,6 +43,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 @Component({
     selector: 'app-api-operations-editor',
     imports: [TranslateModule, ButtonComponent, DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './api-operations-editor.component.html'
 })
 export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {

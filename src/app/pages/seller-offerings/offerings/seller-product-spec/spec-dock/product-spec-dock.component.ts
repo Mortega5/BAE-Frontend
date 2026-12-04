@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
@@ -12,6 +12,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
 @Component({
     selector: 'app-product-spec-dock',
     imports: [TranslateModule, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

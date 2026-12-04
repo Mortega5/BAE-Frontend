@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -33,6 +33,7 @@ import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component'
     imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     templateUrl: './odrl-policy-input.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OdrlPolicyInputComponent), multi: true },
     ]

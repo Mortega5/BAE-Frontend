@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
@@ -15,6 +15,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 @Component({
     selector: 'app-policy-template-detail',
     imports: [CommonModule, TranslateModule, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">

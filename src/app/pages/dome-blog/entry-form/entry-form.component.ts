@@ -1,4 +1,4 @@
-import { inject, Component, OnInit, ViewChild } from '@angular/core';
+import { inject, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import {LocalStorageService} from "src/app/services/local-storage.service";
@@ -24,6 +24,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
         ContentCardComponent, DynamicFormComponent, UnsavedChangesModalComponent
     ],
     templateUrl: './entry-form.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './entry-form.component.css'
 })
 export class EntryFormComponent implements OnInit, LeaveConfirmable {

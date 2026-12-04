@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faIdCard, faSort } from "@fortawesome/pro-solid-svg-icons";
@@ -27,6 +27,7 @@ type Catalog = components["schemas"]["Catalog"];
     selector: 'seller-catalogs',
     templateUrl: './seller-catalogs.component.html',
     styleUrl: './seller-catalogs.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerCatalogsComponent implements OnInit, OnDestroy {

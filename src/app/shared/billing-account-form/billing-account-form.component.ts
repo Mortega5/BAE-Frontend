@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -20,6 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-billing-account-form',
     templateUrl: './billing-account-form.component.html',
     styleUrl: './billing-account-form.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class BillingAccountFormComponent implements OnInit, OnDestroy {

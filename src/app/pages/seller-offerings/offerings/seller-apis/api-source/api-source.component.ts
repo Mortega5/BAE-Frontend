@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { swap } from 'src/app/shared/animations/swap.animation';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -12,6 +12,7 @@ import { ApiSourceModel } from './api-source.model';
     imports: [DynamicFormComponent, ApiDefinitionFieldsComponent, CredentialsConfigSectionComponent],
     animations: [swap],
     host: { class: 'flex flex-col gap-5' },
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (choice) {
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />

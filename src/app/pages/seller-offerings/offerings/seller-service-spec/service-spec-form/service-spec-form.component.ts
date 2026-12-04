@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -87,6 +87,7 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
         ConfirmModalComponent,
         UnsavedChangesModalComponent,
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './service-spec-form.component.html'
 })
 export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {

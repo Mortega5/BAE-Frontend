@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ModalComponent } from '../../../modal/modal.component';
 import { ButtonComponent } from '../../../button/button.component';
 import { TabsComponent } from '../../../tabs/tabs.component';
@@ -10,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'app-offer-preview-modal',
     templateUrl: './offer-preview-modal.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ModalComponent, ButtonComponent, TabsComponent, TabDirective, ProductDetailsComponent, CardComponent, TranslatePipe]
 })
 export class OfferPreviewModalComponent {

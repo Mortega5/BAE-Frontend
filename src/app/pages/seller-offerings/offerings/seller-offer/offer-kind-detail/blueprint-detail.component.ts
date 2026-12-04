@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
@@ -8,6 +8,7 @@ import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component'
 @Component({
     selector: 'app-blueprint-detail',
     imports: [TranslateModule, ShowMoreComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._blueprint' | translate }}</h4>

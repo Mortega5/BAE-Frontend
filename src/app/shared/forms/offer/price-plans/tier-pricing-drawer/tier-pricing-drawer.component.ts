@@ -1,4 +1,4 @@
-import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef} from '@angular/core';
+import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TranslateModule} from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
@@ -27,6 +27,7 @@ interface SubRange {
     ButtonComponent,
     DrawerComponent
 ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './tier-pricing-drawer.component.css'
 })
 export class TierPricingDrawerComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faCommentDots, faDownload } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -38,6 +38,7 @@ type OfferRow = Quote & { providerName: string; primaryState: string };
     imports: [LocaleDatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
         NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
         CreateTenderModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './tender-detail.component.html'
 })
 export class TenderDetailComponent implements OnInit {

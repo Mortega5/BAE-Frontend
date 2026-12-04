@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { Dataset, DatasetService, datasetFormat, datasetReferenceIds, datasetSize } from 'src/app/services/dataset.service';
@@ -11,6 +11,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
 @Component({
     selector: 'app-dataset-detail',
     imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._dataset' | translate }}</h4>

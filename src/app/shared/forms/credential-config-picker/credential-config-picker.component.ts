@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -17,6 +17,7 @@ import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 @Component({
     selector: 'app-credential-config-picker',
     imports: [TranslateModule, DynamicFormComponent, ConfirmModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './credential-config-picker.component.html'
 })
 export class CredentialConfigPickerComponent implements OnInit, OnDestroy {

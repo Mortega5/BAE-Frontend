@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 /** Inventory page: the routed list of each kind (products, services, resources), which carries the tabs in its card. */
@@ -6,6 +6,7 @@ import { RouterOutlet } from '@angular/router';
     selector: 'app-product-inventory',
     templateUrl: './product-inventory.component.html',
     styleUrl: './product-inventory.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet]
 })
 export class ProductInventoryComponent {}

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -45,6 +45,7 @@ import {
     imports: [NgClass, FormsModule, TranslateModule, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
         ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
     templateUrl: './create-tender-modal.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './create-tender-modal.component.scss'
 })
 export class CreateTenderModalComponent implements OnInit, OnChanges {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import {EventMessageService} from "../../services/event-message.service";
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
@@ -14,6 +14,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     selector: 'bae-off-featured',
     templateUrl: './featured.component.html',
     styleUrl: './featured.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslateModule, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {

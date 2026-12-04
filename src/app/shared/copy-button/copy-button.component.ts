@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faCopy } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -10,6 +10,7 @@ import { NotificationService } from 'src/app/services/notification.service';
 @Component({
     selector: 'app-copy-button',
     imports: [FaIconComponent, TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <button type="button" class="inline-flex shrink-0 items-center text-xs leading-none"
       [class]="copied ? 'text-success' : 'text-content-muted hover:text-content'"

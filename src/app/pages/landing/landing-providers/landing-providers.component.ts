@@ -1,4 +1,4 @@
-import { Component, input } from "@angular/core";
+import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import { faEarthEurope, faHandshake, faLayerGroup, faScrewdriverWrench } from "@fortawesome/free-solid-svg-icons";
 import { TranslateModule } from "@ngx-translate/core";
@@ -10,6 +10,7 @@ type Step = { num: string; title: string; desc: string };
     selector: "app-landing-providers",
     imports: [FontAwesomeModule, TranslateModule],
     templateUrl: "./landing-providers.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers.component.css"
 })
 export class LandingProvidersComponent {

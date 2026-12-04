@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircleQuestion, faCommentDots, faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
@@ -43,6 +43,7 @@ const STATUS_FILTER_STATES: string[] = [
     selector: 'app-tender-list',
     imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
         FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent, CreateTenderModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './tender-list.component.html'
 })
 export class TenderListComponent implements OnInit {

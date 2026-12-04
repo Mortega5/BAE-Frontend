@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { DEFAULT_LIFECYCLE_TAB } from './lifecycle-tab-state';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
@@ -9,6 +9,7 @@ import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 @Component({
     selector: 'app-lifecycle-tabs',
     imports: [TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-tabs [activeTab]="activeTab" (activeTabChange)="activeTabChange.emit($event)" [fullWidth]="true">
       <ng-template appTab="OFFERINGS._launched" tabId="Launched" [dataCy]="dataCyPrefix + 'PublishedTab'"></ng-template>

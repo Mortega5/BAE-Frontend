@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -35,6 +35,7 @@ interface CreateShortcut {
 @Component({
     selector: 'app-seller-overview',
     templateUrl: './seller-overview.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, FaIconComponent, ButtonComponent, PendingOrdersCardComponent, PaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerOverviewComponent implements OnInit, OnDestroy {

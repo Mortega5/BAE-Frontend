@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges} from '@angular/core';
+import {Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {AbstractControl, FormControl, FormGroup, ValidationErrors} from "@angular/forms";
 import {EventMessageService} from "../../../../services/event-message.service";
 import {FormChangeState} from "../../../../models/interfaces";
@@ -22,6 +22,7 @@ interface GeneralInfo {
         TranslateModule
     ],
     templateUrl: './usage-spec-general-info.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usage-spec-general-info.component.css'
 })
 export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChanges {

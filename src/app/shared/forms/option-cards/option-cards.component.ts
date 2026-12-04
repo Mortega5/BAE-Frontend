@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ let nextId = 0;
     imports: [FaIconComponent, TranslateModule],
     templateUrl: './option-cards.component.html',
     styleUrl: './option-cards.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }]
 })
 export class OptionCardsComponent implements ControlValueAccessor {

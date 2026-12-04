@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnInit } from '@angular/core';
+import { Component, HostListener, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { faMessagePen, faHandsHoldingHeart } from "@fortawesome/pro-solid-svg-icons";
 import {EventMessageService} from "../../services/event-message.service";
 import { FeedbackServiceService } from "src/app/services/feedback-service.service"
@@ -17,6 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'feedback-modal',
     templateUrl: './feedback-modal.component.html',
     styleUrl: './feedback-modal.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, FaIconComponent, NgClass, FormsModule, TranslatePipe]
 })
 export class FeedbackModalComponent implements OnInit {

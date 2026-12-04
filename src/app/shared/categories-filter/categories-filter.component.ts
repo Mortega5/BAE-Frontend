@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { faCircle } from "@fortawesome/pro-regular-svg-icons";
 import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
 import { initFlowbite } from 'flowbite';
@@ -18,6 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'bae-categories-filter',
     templateUrl: './categories-filter.component.html',
     styleUrl: './categories-filter.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, FaIconComponent, CategoryItemComponent, TranslatePipe]
 })
 export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {

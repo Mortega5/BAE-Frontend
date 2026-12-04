@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { faCircle } from "@fortawesome/pro-regular-svg-icons";
 import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from "rxjs";
@@ -14,6 +14,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     selector: 'bae-category-item',
     templateUrl: './category-item.component.html',
     styleUrl: './category-item.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, NgClass, FaIconComponent]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {

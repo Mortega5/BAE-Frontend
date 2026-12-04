@@ -1,6 +1,6 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { swap } from 'src/app/shared/animations/swap.animation';
-import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef} from '@angular/core';
+import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl} from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import { UsageServiceService } from 'src/app/services/usage-service.service';
@@ -30,6 +30,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
         DropdownPanelComponent,
         DynamicFormComponent
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './price-component-drawer.component.css'
 })
 export class PriceComponentDrawerComponent implements OnInit {

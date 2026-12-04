@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircleQuestion, faCommentDots, faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
@@ -36,6 +36,7 @@ type QuoteRow = Quote & { otherPartyName: string; productName: string; primarySt
     selector: 'app-quote-list',
     imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
         FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './quote-list.component.html'
 })
 export class QuoteListComponent implements OnInit {

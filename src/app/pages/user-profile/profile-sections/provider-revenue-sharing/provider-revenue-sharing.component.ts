@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 import { Report } from 'src/app/models/interfaces';
@@ -14,6 +14,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     selector: 'provider-revenue-sharing',
     imports: [AlertComponent, TranslateModule, FontAwesomeModule, RevenueReportComponent, LoadingSpinnerComponent, ContentCardComponent],
     templateUrl: './provider-revenue-sharing.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './provider-revenue-sharing.component.css'
 })
 

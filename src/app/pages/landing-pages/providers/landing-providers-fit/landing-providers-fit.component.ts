@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBuildingColumns, faCloud, faPuzzlePiece, faRocket } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ type ProviderGoodFitCard = {
     selector: "app-landing-page-providers-fit",
     imports: [TranslateModule, FontAwesomeModule, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
     templateUrl: "./landing-providers-fit.component.html",
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-fit.component.css"
 })
 export class LandingPageProvidersFitComponent {

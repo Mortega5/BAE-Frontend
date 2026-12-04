@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, HostListener, OnDestroy } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, HostListener, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import {
   faCartShopping
 } from "@fortawesome/sharp-solid-svg-icons";
@@ -28,6 +28,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-cart-drawer',
     templateUrl: './cart-drawer.component.html',
     styleUrl: './cart-drawer.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DrawerComponent, FaIconComponent, ButtonComponent, LoadingSpinnerComponent, NgClass, TranslatePipe]
 })
 export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {

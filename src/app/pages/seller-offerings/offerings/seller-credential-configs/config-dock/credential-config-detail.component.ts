@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -18,6 +18,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 @Component({
     selector: 'app-credential-config-detail',
     imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (config) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="credentialConfigDetail">

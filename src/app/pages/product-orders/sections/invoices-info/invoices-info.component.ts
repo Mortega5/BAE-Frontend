@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -30,6 +30,7 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
     providers: [DatePipe],
     templateUrl: './invoices-info.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './invoices-info.component.css'
 })
 export class InvoicesInfoComponent implements OnInit, OnDestroy {

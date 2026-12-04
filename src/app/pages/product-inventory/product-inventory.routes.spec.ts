@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, Routes, provideRouter } from '@angular/router';
 import { ProductInventoryPaths } from './product-inventory.paths';
 import { productInventoryRoutes } from './product-inventory.routes';
 
-@Component({ standalone: true, template: '' })
+@Component({ standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 class Stub {}
 
 /** The routes as they are, with each component replaced by an empty one. */

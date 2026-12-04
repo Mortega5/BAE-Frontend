@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -22,6 +22,7 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
     selector: 'app-dashboard-overview',
     templateUrl: './dashboard-overview.component.html',
     animations: [slideIn],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SegmentedToggleComponent, SellerOverviewComponent, BuyerOverviewComponent, TranslatePipe]
 })
 export class DashboardOverviewComponent implements OnDestroy {

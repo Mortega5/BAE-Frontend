@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faAddressCard} from "@fortawesome/sharp-solid-svg-icons";
 import {faCloud} from "@fortawesome/pro-solid-svg-icons";
@@ -155,6 +155,7 @@ export function orderItemActionBadgeVariant(action: string): BadgeStatus {
     selector: 'bae-badge',
     imports: [FaIconComponent],
     templateUrl: './badge.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './badge.component.css'
 })
 export class BadgeComponent {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { swap } from 'src/app/shared/animations/swap.animation';
@@ -14,6 +14,7 @@ import { DatasetSourceModel } from './dataset-source.model';
     imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
     animations: [reveal, swap],
     host: { class: 'flex flex-col gap-5' },
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     @if (model.existing) {

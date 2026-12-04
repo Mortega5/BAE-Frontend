@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,6 +21,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'inventory-resources',
     templateUrl: './inventory-resources.component.html',
     styleUrl: './inventory-resources.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, InventoryTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class InventoryResourcesComponent implements OnInit, OnDestroy {
