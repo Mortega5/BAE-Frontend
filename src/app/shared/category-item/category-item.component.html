@@ -1,6 +1,6 @@
 @if (data?.children) {
   @if (data?.children?.length == 0) {
-    <input [(ngModel)]="checked" type="checkbox" [id]="option" value="" class="hidden peer" #optioninput>
+    <input [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" type="checkbox" [id]="option" value="" class="hidden peer" #optioninput>
     <label [for]="option" [ngClass]="isParent && isFirst ? labelClassParentFirst : isParent && isLast ? labelClassParentLast : isParent ? labelClassParent : labelClass" (click)="onClick(optioninput.checked)">
       <div class="flex w-full justify-between items-center">
         <div data-cy="searchCategoryName" [ngClass]="{

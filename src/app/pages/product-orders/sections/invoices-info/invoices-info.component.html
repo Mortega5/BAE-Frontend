@@ -32,7 +32,7 @@
         {{ 'INVOICES._billno' | translate }}
       </label>
       <div class="flex items-center gap-3">
-        <input [(ngModel)]="editableInvoiceName" type="text" id="invoicename" [disabled]="!isEditingBillNo"
+        <input [(ngModel)]="editableInvoiceName" [ngModelOptions]="{ standalone: true }" type="text" id="invoicename" [disabled]="!isEditingBillNo"
           class="border-line-input bg-surface-input border text-content text-sm rounded-lg focus:ring-focus focus:border-primary-100 p-2.5 w-64 disabled:opacity-60 disabled:cursor-not-allowed" />
         @if (isEditingBillNo) {
         <app-button data-cy="saveInvoice" (click)="saveInvoice()" type="button" prefixIcon="floppy-disk">
