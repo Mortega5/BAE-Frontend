@@ -18,7 +18,6 @@ import { ProductOrderService } from 'src/app/services/product-order-service.serv
 import { BadgeComponent, orderStateBadgeVariant, orderStateLabel } from 'src/app/shared/badge/badge.component';
 import { ItemCardComponent } from 'src/app/shared/item-card/item-card.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
-import { SharedModule } from 'src/app/shared/shared.module';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
@@ -37,9 +36,14 @@ interface OrderItemAction extends TableColumnAction {
 /** The detail of a product order in a modal (customer, financial summary, items with the provider's actions to move
  * them along) and its notes in a drawer. Shared by everything that lists orders: the host opens either with
  * `openDetails(order)` / `openNotes(order)` and hears back through `orderUpdated` when the state of an order changed. */
+import { FormsModule } from '@angular/forms';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
+
 @Component({
     selector: 'app-order-details',
-    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, SharedModule, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
     providers: [DatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './order-details.component.html'

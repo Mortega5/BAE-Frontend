@@ -1,9 +1,9 @@
+import { TranslateModule } from '@ngx-translate/core';
 import { Component, HostListener, Input, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
 import { PickerComponent } from "@ctrl/ngx-emoji-mart";
-import {SharedModule} from "../../shared.module";
 
 @Component({
     selector: 'app-markdown-textarea',
@@ -13,7 +13,7 @@ import {SharedModule} from "../../shared.module";
     MarkdownComponent,
     NgClass,
     PickerComponent,
-    SharedModule
+    TranslateModule,
 ],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [

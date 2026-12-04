@@ -17,11 +17,13 @@ import { orderStateBadgeVariant } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { OrderDetailsComponent } from 'src/app/shared/order-details/order-details.component';
 import { environment } from 'src/environments/environment';
-import { SharedModule } from "../../../../shared/shared.module";
+import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
+import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
+import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 
 @Component({
     selector: 'app-order-info',
-    imports: [TranslateModule, FontAwesomeModule, SharedModule, FilteredPaginatedTableComponent, OrderDetailsComponent],
+    imports: [TranslateModule, FontAwesomeModule, ContentCardComponent, TabsComponent, TabDirective, FilteredPaginatedTableComponent, OrderDetailsComponent],
     templateUrl: './order-info.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './order-info.component.css'
