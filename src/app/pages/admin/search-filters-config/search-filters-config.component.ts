@@ -1,10 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { applyRuntimeSearchFiltersConfig } from 'src/app/data/availableFilters';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type PrimaryCategoriesMode = 'catalogFirstLevel' | 'rooted';
 type OfferFormPlacement = 'none' | 'generalInfo' | 'categorySection';
@@ -13,7 +17,7 @@ type OfferFormPlacement = 'none' | 'generalInfo' | 'categorySection';
     selector: 'search-filters-config',
     templateUrl: './search-filters-config.component.html',
     styleUrl: './search-filters-config.component.css',
-    standalone: false
+    imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class SearchFiltersConfigComponent implements OnInit {
   loading = false;

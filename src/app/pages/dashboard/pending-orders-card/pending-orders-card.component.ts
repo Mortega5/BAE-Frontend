@@ -13,6 +13,13 @@ import { orderStateBadgeVariant, orderStateLabel } from 'src/app/shared/badge/ba
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 import { OrderDetailsComponent } from 'src/app/shared/order-details/order-details.component';
 import { ProductOrdersPaths } from '../../product-orders/product-orders.paths';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { PaginatedTableComponent as PaginatedTableComponent_1 } from '../../../shared/forms/paginated-table/paginated-table.component';
+import { OrderDetailsComponent as OrderDetailsComponent_1 } from '../../../shared/order-details/order-details.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** The states of the orders that still have something to do: received and not started, or being treated. The others
  * (completed, failed...) are final. A new order comes without any state at all, which is the most pending of all. */
@@ -28,7 +35,7 @@ const ORDERS_LOOKED_THROUGH = 100;
 @Component({
     selector: 'app-pending-orders-card',
     templateUrl: './pending-orders-card.component.html',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, PaginatedTableComponent_1, OrderDetailsComponent_1, TranslatePipe]
 })
 export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   /** The role the user acts as in these orders (the configured seller or buyer role). */

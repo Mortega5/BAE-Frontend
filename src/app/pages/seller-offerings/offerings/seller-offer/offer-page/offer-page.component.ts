@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
@@ -12,6 +12,11 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { OfferComponent } from 'src/app/shared/forms/offer/offer.component';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { environment } from 'src/environments/environment';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { NotFoundStateComponent } from '../../../../../shared/not-found-state/not-found-state.component';
+import { LoadingSpinnerComponent } from '../../../../../shared/loading-spinner/loading-spinner.component';
+import { OfferComponent as OfferComponent_1 } from '../../../../../shared/forms/offer/offer.component';
+import { OfferPreviewModalComponent } from '../../../../../shared/forms/offer/offer-preview-modal/offer-preview-modal.component';
 
 /** The page of the offer form, to make an offer (`.../new`) or to edit one (`.../:id`), in the section of offers, of
  * datasets or of APIs. The form does the work; the page knows the section it was opened from, the party it works for and,
@@ -19,7 +24,7 @@ import { environment } from 'src/environments/environment';
 @Component({
     selector: 'offer-page',
     templateUrl: './offer-page.component.html',
-    standalone: false
+    imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, OfferComponent_1, OfferPreviewModalComponent, TranslatePipe]
 })
 export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
   /** The offer being edited, when there is one */

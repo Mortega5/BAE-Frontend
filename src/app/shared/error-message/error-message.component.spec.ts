@@ -14,8 +14,7 @@ describe('ErrorMessageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [ErrorMessageComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), ErrorMessageComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();

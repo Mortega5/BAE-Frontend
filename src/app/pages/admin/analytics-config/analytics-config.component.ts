@@ -1,9 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type AnalyticsDashboardKey = 'businessInsightsNonLear' | 'businessInsightsLear' | 'usageMonitor';
 const DEFAULT_GUEST_TOKEN_PATH = '/api/v1/dome/guest_token/';
@@ -21,7 +25,7 @@ interface AnalyticsConfigPayload {
     selector: 'analytics-config',
     templateUrl: './analytics-config.component.html',
     styleUrl: './analytics-config.component.css',
-    standalone: false
+    imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class AnalyticsConfigComponent implements OnInit {
   readonly dashboardSections: Array<{ key: AnalyticsDashboardKey; labelKey: string }> = [

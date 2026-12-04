@@ -9,12 +9,16 @@ import { iconForCategory } from '../../data/categoryIcons';
 import { Category } from "../../models/interfaces";
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
+import { NgClass } from '@angular/common';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CategoryItemComponent } from '../category-item/category-item.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'bae-categories-filter',
     templateUrl: './categories-filter.component.html',
     styleUrl: './categories-filter.component.css',
-    standalone: false
+    imports: [NgClass, FaIconComponent, CategoryItemComponent, TranslatePipe]
 })
 export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
 

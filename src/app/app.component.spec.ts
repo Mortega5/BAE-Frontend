@@ -11,7 +11,7 @@ describe('AppComponent', () => {
   beforeEach(() => TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     declarations: [AppComponent],
-    imports: [NoopAnimationsModule,  TranslateModule.forRoot()],
+    imports: [NoopAnimationsModule, TranslateModule.forRoot()],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 }));
 

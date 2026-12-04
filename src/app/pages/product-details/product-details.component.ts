@@ -15,7 +15,7 @@ type Product = components["schemas"]["ProductOffering"];
 type ProductSpecification = components["schemas"]["ProductSpecification"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
 //type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
-import { Location } from '@angular/common';
+import { Location, NgClass, NgTemplateOutlet, CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
@@ -28,7 +28,24 @@ import { environment } from 'src/environments/environment';
 import { cartProduct, productSpecCharacteristicValueCart } from '../../models/interfaces';
 import { EventMessageService } from "../../services/event-message.service";
 import { ThemeService } from '../../services/theme.service';
-import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from '../../shared/badge/badge.component';
+import { lifecycleStatusBadgeVariant, lifecycleStatusLabel, BadgeComponent } from '../../shared/badge/badge.component';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { NotFoundStateComponent } from '../../shared/not-found-state/not-found-state.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { TabsComponent } from '../../shared/tabs/tabs.component';
+import { TabDirective } from '../../shared/tabs/tab.directive';
+import { ContentCardComponent } from '../../shared/content-card/content-card.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { CarouselComponent } from '../../shared/carousel/carousel.component';
+import { CardComponent } from '../../shared/card/card.component';
+import { CartCardComponent } from '../../shared/cart-card/cart-card.component';
+import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
+import { QuoteRequestModalComponent } from '../../shared/quote-request-modal/quote-request-modal.component';
+import { ModalComponent } from '../../shared/modal/modal.component';
+import { PricePlanDrawerComponent } from '../../shared/price-plan-drawer/price-plan-drawer.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../shared/pipes/locale-date.pipe';
 
 interface UsageMetricCard {
   id: string;
@@ -41,7 +58,7 @@ interface UsageMetricCard {
     selector: 'app-product-details',
     templateUrl: './product-details.component.html',
     styleUrl: './product-details.component.css',
-    standalone: false
+    imports: [LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy {
 

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 import {
   applyRuntimeFeaturesConfig,
@@ -11,6 +11,11 @@ import {
   readFeaturesConfig
 } from 'src/app/data/featuresConfig';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { SearchInputComponent } from '../../../shared/search-input/search-input.component';
+import { ItemCardComponent } from '../../../shared/item-card/item-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
 
 /** Lowercase and without accents, so that "presupuesto" finds "Presupuestos". */
 const normalize = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -24,7 +29,7 @@ type FeatureFlagFormGroup = FormGroup<{
     selector: 'features-config',
     templateUrl: './features-config.component.html',
     styleUrl: './features-config.component.css',
-    standalone: false
+    imports: [ContentCardComponent, LoadingSpinnerComponent, SearchInputComponent, FormsModule, ReactiveFormsModule, ItemCardComponent, ButtonComponent, TranslatePipe]
 })
 export class FeaturesConfigComponent implements OnInit {
   readonly definitions = FEATURE_FLAG_DEFINITIONS;

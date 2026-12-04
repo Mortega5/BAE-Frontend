@@ -17,13 +17,21 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { ProductOrderService } from 'src/app/services/product-order-service.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { TableInputComponent } from '../../../../shared/forms/table-input/table-input.component';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { BillingAccountFormComponent as BillingAccountFormComponent_1 } from '../../../../shared/billing-account-form/billing-account-form.component';
+import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 type ProductOffering = components["schemas"]["ProductOffering"];
 
 @Component({
     selector: 'billing-info',
     templateUrl: './billing-info.component.html',
     styleUrl: './billing-info.component.css',
-    standalone: false
+    imports: [LoadingSpinnerComponent, ContentCardComponent, ButtonComponent, TableInputComponent, ModalComponent, BillingAccountFormComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {
 

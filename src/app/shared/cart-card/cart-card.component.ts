@@ -11,12 +11,18 @@ import { LoginInfo, cartProduct,productSpecCharacteristicValueCart } from '../..
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import {EventMessageService} from "../../services/event-message.service";
 import { NotificationService } from '../../services/notification.service';
+import { ModalComponent } from '../modal/modal.component';
+import { ButtonComponent } from '../button/button.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { NgClass } from '@angular/common';
+import { AlertComponent } from '../alert/alert.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'cart-card',
     templateUrl: './cart-card.component.html',
     styleUrl: './cart-card.component.css',
-    standalone: false
+    imports: [ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
 })
 export class CartCardComponent implements OnInit {
 

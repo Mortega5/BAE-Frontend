@@ -16,12 +16,19 @@ import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-s
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { resourceSpecTypeLabel } from './resource-spec-type';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { ResourceSpecActionsComponent } from './spec-dock/resource-spec-actions.component';
+import { ResourceSpecDockComponent } from './spec-dock/resource-spec-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'seller-resource-spec',
     templateUrl: './seller-resource-spec.component.html',
     styleUrl: './seller-resource-spec.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ResourceSpecActionsComponent, ResourceSpecDockComponent, TranslatePipe]
 })
 export class SellerResourceSpecComponent implements OnInit, OnDestroy {
 

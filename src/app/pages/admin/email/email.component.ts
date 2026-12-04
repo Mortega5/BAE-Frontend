@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import {
   CONTACT_US_SUPPORT_TYPES,
@@ -11,6 +11,10 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { emailAddressValidator, hostnameValidator, portValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { DynamicFormComponent } from '../../../shared/forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface EmailConfig {
   smtpServer?: string;
@@ -32,7 +36,7 @@ type ContactUsDestinationControlName =
     selector: 'email',
     templateUrl: './email.component.html',
     styleUrl: './email.component.css',
-    standalone: false
+    imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class EmailComponent implements OnInit {
 

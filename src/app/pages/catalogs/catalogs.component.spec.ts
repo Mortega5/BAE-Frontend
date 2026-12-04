@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
 import { CatalogsComponent } from './catalogs.component';
@@ -34,21 +34,21 @@ describe('CatalogsComponent', () => {
 
     themeServiceStub = { currentTheme$: of(null) };
 
-    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
     await TestBed.configureTestingModule({
-      declarations: [CatalogsComponent],
-      imports: [TranslateModule.forRoot()],
-      providers: [
+    imports: [TranslateModule.forRoot(), CatalogsComponent],
+    providers: [
         { provide: ApiServiceService, useValue: apiServiceSpy },
         { provide: AccountServiceService, useValue: accServiceSpy },
         { provide: ProviderService, useValue: providerServiceSpy },
         { provide: ThemeService, useValue: themeServiceStub },
-        { provide: Router, useValue: routerSpy },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
+        provideRouter([]),
+    ],
+    schemas: [NO_ERRORS_SCHEMA],
+}).compileComponents();
+
+    routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    spyOn(routerSpy, 'navigate').and.resolveTo(true);
 
     fixture = TestBed.createComponent(CatalogsComponent);
     component = fixture.componentInstance;

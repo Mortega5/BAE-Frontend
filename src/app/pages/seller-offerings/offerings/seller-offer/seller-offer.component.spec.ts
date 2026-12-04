@@ -41,10 +41,9 @@ describe('SellerOfferComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [SellerOfferComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), SellerOfferComponent],
     providers: [
-      provideRouter([]),
+        provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
         { provide: Router, useValue: routerSpy },
         { provide: ApiServiceService, useValue: apiSpy },

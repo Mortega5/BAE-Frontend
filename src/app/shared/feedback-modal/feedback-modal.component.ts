@@ -7,12 +7,17 @@ import { NotificationService } from "../../services/notification.service";
 import { lastValueFrom } from 'rxjs';
 import { FeedbackInfo } from 'src/app/models/interfaces';
 import { environment } from 'src/environments/environment';
+import { ButtonComponent } from '../button/button.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { NgClass } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'feedback-modal',
     templateUrl: './feedback-modal.component.html',
     styleUrl: './feedback-modal.component.css',
-    standalone: false
+    imports: [ButtonComponent, FaIconComponent, NgClass, FormsModule, TranslatePipe]
 })
 export class FeedbackModalComponent implements OnInit {
   constructor(

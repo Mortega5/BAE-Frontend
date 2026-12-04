@@ -1,3 +1,4 @@
+import { provideMarkdown } from 'ngx-markdown';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
@@ -72,10 +73,10 @@ describe('ProductDetailsComponent', () => {
     usageSpy.getUsageSpec.and.resolveTo({ id: 'usage-1', description: 'Usage spec description' });
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [ProductDetailsComponent],
-      imports: [TranslateModule.forRoot()],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [TranslateModule.forRoot(), ProductDetailsComponent],
+    providers: [
+        provideMarkdown(),
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: PriceServiceService, useValue: priceSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
@@ -86,15 +87,15 @@ describe('ProductDetailsComponent', () => {
         { provide: Router, useValue: routerSpy },
         { provide: Location, useValue: locationSpy },
         {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              paramMap: { get: jasmine.createSpy('paramMap.get').and.returnValue('prod-1') },
+            provide: ActivatedRoute,
+            useValue: {
+                snapshot: {
+                    paramMap: { get: jasmine.createSpy('paramMap.get').and.returnValue('prod-1') },
+                },
             },
-          },
         },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
 
     fixture = TestBed.createComponent(ProductDetailsComponent);
     component = fixture.componentInstance;

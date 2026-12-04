@@ -6,7 +6,7 @@ import {LocalStorageService} from "src/app/services/local-storage.service";
 import {EventMessageService} from "src/app/services/event-message.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { initFlowbite } from 'flowbite';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StepChangedEvent } from 'src/app/shared/stepper/stepper.component';
@@ -15,13 +15,23 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
 import {components} from "src/app/models/product-catalog";
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { StepperComponent } from '../../../../shared/stepper/stepper.component';
+import { StepperStepDirective } from '../../../../shared/stepper/stepper-step.directive';
+import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { CategoriesRecursionComponent } from '../../../../shared/categories-recursion/categories-recursion.component';
+import { BadgeComponent } from '../../../../shared/badge/badge.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
 type Category_Create = components["schemas"]["Category_Create"];
 
 @Component({
     selector: 'create-category',
     templateUrl: './create-category.component.html',
     styleUrl: './create-category.component.css',
-    standalone: false
+    imports: [ButtonComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, BadgeComponent, MarkdownComponent, ConfirmModalComponent, TranslatePipe, LocaleDatePipe]
 })
 export class CreateCategoryComponent implements OnInit, OnDestroy {
   partyId:any='';

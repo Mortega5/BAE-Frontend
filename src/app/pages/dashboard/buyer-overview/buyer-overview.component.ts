@@ -10,6 +10,16 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
 import { environment } from 'src/environments/environment';
 import { ProductInventoryPaths } from '../../product-inventory/product-inventory.paths';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { TileCardComponent } from '../../../shared/tile-card/tile-card.component';
+import { BadgeComponent } from '../../../shared/badge/badge.component';
+import { PendingOrdersCardComponent } from '../pending-orders-card/pending-orders-card.component';
+import { CardComponent } from '../../../shared/card/card.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../../shared/pipes/locale-date.pipe';
 
 /** How many latest offers and acquired products the overview shows. */
 const NEW_OFFERS = 4;
@@ -20,7 +30,7 @@ const ACQUIRED_PRODUCTS = 3;
 @Component({
     selector: 'app-buyer-overview',
     templateUrl: './buyer-overview.component.html',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, TileCardComponent, BadgeComponent, PendingOrdersCardComponent, CardComponent, TranslatePipe, LocaleDatePipe]
 })
 export class BuyerOverviewComponent implements OnInit, OnDestroy {
   readonly buyerRole = environment.BUYER_ROLE;

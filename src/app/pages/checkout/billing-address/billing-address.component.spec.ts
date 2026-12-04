@@ -1,3 +1,5 @@
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -15,10 +17,10 @@ describe('BillingAddressComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [BillingAddressComponent, BillingAccountFormComponent],
-    imports: [ TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), BillingAddressComponent, BillingAccountFormComponent],
     providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
+    .overrideComponent(BillingAddressComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
     .compileComponents();
 
     fixture = TestBed.createComponent(BillingAddressComponent);

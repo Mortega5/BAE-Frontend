@@ -106,10 +106,9 @@ describe('SearchComponent', () => {
     spyOn(window, 'scrollTo');
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      declarations: [SearchComponent],
-      imports: [TranslateModule.forRoot()],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [TranslateModule.forRoot(), SearchComponent],
+    providers: [
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: EventMessageService, useValue: eventMessageSpy },
@@ -118,16 +117,16 @@ describe('SearchComponent', () => {
         { provide: ThemeService, useValue: { currentTheme$: new Subject<any>().asObservable() } },
         { provide: Router, useValue: routerSpy },
         {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              paramMap: { get: routeParamGetSpy },
-              queryParamMap: { get: (key: string) => routeQueryParams[key] ?? null },
+            provide: ActivatedRoute,
+            useValue: {
+                snapshot: {
+                    paramMap: { get: routeParamGetSpy },
+                    queryParamMap: { get: (key: string) => routeQueryParams[key] ?? null },
+                },
             },
-          },
         },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;

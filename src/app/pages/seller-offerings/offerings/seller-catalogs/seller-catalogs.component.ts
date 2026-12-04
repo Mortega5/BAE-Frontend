@@ -16,13 +16,18 @@ import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/share
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { TranslatePipe } from '@ngx-translate/core';
 type Catalog = components["schemas"]["Catalog"];
 
 @Component({
     selector: 'seller-catalogs',
     templateUrl: './seller-catalogs.component.html',
     styleUrl: './seller-catalogs.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerCatalogsComponent implements OnInit, OnDestroy {
 

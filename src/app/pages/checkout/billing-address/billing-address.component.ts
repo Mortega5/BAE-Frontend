@@ -1,7 +1,7 @@
 import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core';
 import { faCheck } from '@fortawesome/pro-solid-svg-icons';
 import {billingAccountCart} from "../../../models/interfaces";
-import {TranslateModule} from "@ngx-translate/core";
+import { TranslateModule, TranslatePipe } from "@ngx-translate/core";
 import {NgClass} from "@angular/common";
 import {BillingAccountFormComponent} from "../../../shared/billing-account-form/billing-account-form.component";
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -9,12 +9,17 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {EventMessageService} from "../../../services/event-message.service";
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ItemCardComponent } from '../../../shared/item-card/item-card.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
 @Component({
     selector: 'app-billing-address',
     templateUrl: './billing-address.component.html',
     styleUrl: './billing-address.component.css',
-    standalone: false
+    imports: [ItemCardComponent, NgClass, FaIconComponent, ButtonComponent, ModalComponent, BillingAccountFormComponent, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingAddressComponent implements OnDestroy {
 

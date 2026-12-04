@@ -13,6 +13,13 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { OfferActionsComponent } from '../../seller-offer/offer-actions/offer-actions.component';
+import { OfferDockComponent } from '../../seller-offer/offer-dock/offer-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 
 /** The APIs the seller sells: the offers whose product is the one of an API. An offer does not carry the marker of its
@@ -22,7 +29,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
     selector: 'seller-api-list',
     templateUrl: './seller-api-list.component.html',
     styleUrl: './seller-api-list.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerApiListComponent implements OnInit, OnDestroy {
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-europe-trademark',
@@ -19,7 +20,7 @@ import { Component } from '@angular/core';
   </div>
 </div>
   `,
-    standalone: false
+    imports: [TranslatePipe]
 })
 export class EuropeTrademarkComponent {
   constructor() { }

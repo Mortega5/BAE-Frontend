@@ -18,12 +18,20 @@ import { environment } from 'src/environments/environment';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { SplitButtonComponent } from '../../../../shared/split-button/split-button.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { ProductSpecActionsComponent } from './spec-dock/product-spec-actions.component';
+import { ProductSpecDockComponent } from './spec-dock/product-spec-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'seller-product-spec',
     templateUrl: './seller-product-spec.component.html',
     styleUrl: './seller-product-spec.component.css',
-    standalone: false
+    imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ProductSpecActionsComponent, ProductSpecDockComponent, TranslatePipe]
 })
 export class SellerProductSpecComponent implements OnInit, OnDestroy {
 

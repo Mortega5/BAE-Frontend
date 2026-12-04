@@ -1,3 +1,4 @@
+import { provideMarkdown } from 'ngx-markdown';
 import { Location } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -27,15 +28,15 @@ describe('InventoryItemDetailComponent', () => {
     inventory.getServiceItem.and.resolveTo(SERVICE);
     inventory.getResourceItem.and.resolveTo(RESOURCE);
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [ TranslateModule.forRoot(), LocaleDatePipe],
-      declarations: [InventoryItemDetailComponent],
-      providers: [
-      provideRouter([]),
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [TranslateModule.forRoot(), LocaleDatePipe, InventoryItemDetailComponent],
+    providers: [
+        provideRouter([]),
+        provideMarkdown(),
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { kind }, paramMap: { get: () => id } } } },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
     const fixture = TestBed.createComponent(InventoryItemDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -59,15 +60,15 @@ describe('InventoryItemDetailComponent', () => {
     inventory = jasmine.createSpyObj('ProductInventoryServiceService', ['getServiceItem', 'getResourceItem']);
     inventory.getServiceItem.and.rejectWith(new Error('down'));
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [ TranslateModule.forRoot(), LocaleDatePipe],
-      declarations: [InventoryItemDetailComponent],
-      providers: [
-      provideRouter([]),
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [TranslateModule.forRoot(), LocaleDatePipe, InventoryItemDetailComponent],
+    providers: [
+        provideRouter([]),
+        provideMarkdown(),
         { provide: ProductInventoryServiceService, useValue: inventory },
         { provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'service' }, paramMap: { get: () => SERVICE.id } } } },
-      ],
-    }).compileComponents();
+    ],
+}).compileComponents();
     const fixture = TestBed.createComponent(InventoryItemDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();

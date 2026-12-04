@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { Location, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
@@ -8,6 +8,14 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { Subject, takeUntil } from 'rxjs';
 import { InventoryState, RESOURCE_STATES, SERVICE_STATES } from '../inventory-states';
 import { ProductInventoryPaths } from '../product-inventory.paths';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { BadgeComponent } from '../../../shared/badge/badge.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../../shared/pipes/locale-date.pipe';
 
 export type InventoryItemKind = 'service' | 'resource';
 
@@ -18,7 +26,7 @@ export type InventoryItemKind = 'service' | 'resource';
     selector: 'app-inventory-item-detail',
     templateUrl: './inventory-item-detail.component.html',
     styleUrl: './inventory-item-detail.component.css',
-    standalone: false
+    imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, BadgeComponent, MarkdownComponent, NgClass, TranslatePipe, LocaleDatePipe]
 })
 export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   kind: InventoryItemKind = 'service';

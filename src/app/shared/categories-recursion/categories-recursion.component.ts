@@ -3,12 +3,13 @@ import {Category} from "../../models/interfaces";
 import {EventMessageService} from "src/app/services/event-message.service";
 import {DatePipe, NgClass} from "@angular/common";
 import {TranslateModule} from "@ngx-translate/core";
+import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
 @Component({
     selector: 'categories-recursion',
     templateUrl: './categories-recursion.component.html',
     styleUrl: './categories-recursion.component.css',
-    standalone: false
+    imports: [LocaleDatePipe]
 })
 export class CategoriesRecursionComponent {
   @Input() child: Category;

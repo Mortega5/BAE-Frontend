@@ -21,13 +21,12 @@ describe('DefaultCatalogComponent', () => {
     api = jasmine.createSpyObj<ApiServiceService>('ApiServiceService', ['getCatalog', 'updateAdminCatalog']);
 
     await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [ReactiveFormsModule, TranslateModule.forRoot()],
-      declarations: [DefaultCatalogComponent],
-      providers: [
+    schemas: [NO_ERRORS_SCHEMA],
+    imports: [ReactiveFormsModule, TranslateModule.forRoot(), DefaultCatalogComponent],
+    providers: [
         { provide: ApiServiceService, useValue: api }
-      ]
-    }).compileComponents();
+    ]
+}).compileComponents();
 
     fixture = TestBed.createComponent(DefaultCatalogComponent);
     component = fixture.componentInstance;

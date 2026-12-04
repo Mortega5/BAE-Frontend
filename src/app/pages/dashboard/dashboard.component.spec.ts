@@ -1,7 +1,7 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
@@ -19,20 +19,22 @@ describe('DashboardComponent', () => {
 
   beforeEach(async () => {
     quoteServiceSpy = jasmine.createSpyObj<QuoteService>('QuoteService', ['getQuoteById']);
-    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate'], { events: of(), url: '/dashboard/offerings/offers' });
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    declarations: [DashboardComponent],
-    imports: [TranslateModule.forRoot()],
+    imports: [TranslateModule.forRoot(), DashboardComponent],
     providers: [
         { provide: QuoteService, useValue: quoteServiceSpy },
-        { provide: Router, useValue: routerSpy },
+        provideRouter([]),
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
     ]
 })
       .compileComponents();
+
+    routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    spyOn(routerSpy, 'navigate').and.resolveTo(true);
+    spyOnProperty(routerSpy, 'url', 'get').and.returnValue('/dashboard/offerings/offers');
 
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;

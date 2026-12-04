@@ -1,6 +1,6 @@
 import {ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
-import {TranslateModule} from "@ngx-translate/core";
+import { TranslateModule, TranslatePipe } from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
 import {NotificationService} from "../../services/notification.service";
@@ -14,7 +14,7 @@ import { faCartShopping } from "@fortawesome/sharp-solid-svg-icons";
 import {environment} from "../../../environments/environment";
 import {TYPES} from "../../models/types.const";
 import {AccountServiceService} from "../../services/account-service.service";
-import {NumberFormatStyle} from "@angular/common";
+import { NumberFormatStyle, NgClass } from "@angular/common";
 import moment from 'moment';
 import {ProductOrderService} from "../../services/product-order-service.service";
 import {BillingAddressComponent} from "./billing-address/billing-address.component";
@@ -23,13 +23,22 @@ import { PaymentService } from 'src/app/services/payment.service';
 import { v4 as uuidv4 } from 'uuid';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ContentCardComponent } from '../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { FormsModule } from '@angular/forms';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { ItemCardComponent } from '../../shared/item-card/item-card.component';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ModalComponent } from '../../shared/modal/modal.component';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
 
 
 @Component({
     selector: 'app-checkout',
     templateUrl: './checkout.component.html',
     styleUrl: './checkout.component.css',
-    standalone: false
+    imports: [ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, FaIconComponent, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
   protected readonly faCartShopping = faCartShopping;

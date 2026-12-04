@@ -66,22 +66,20 @@ const STANDALONE_IMPORTS = [
 
 
 @NgModule({
-  imports: [
-    ...SHARED_MODULES,
-    ...STANDALONE_IMPORTS
-  ],
-  declarations: [
-    ...SHARED_COMPONENTS
-  ],
-  exports: [
-    ...SHARED_MODULES,
-    ...SHARED_COMPONENTS,
-    ...STANDALONE_IMPORTS
-  ],
-  providers: [
-    DatePipe,
-    TranslateService
-  ]
+    imports: [
+        ...SHARED_MODULES,
+        ...STANDALONE_IMPORTS,
+        ...SHARED_COMPONENTS
+    ],
+    exports: [
+        ...SHARED_MODULES,
+        ...SHARED_COMPONENTS,
+        ...STANDALONE_IMPORTS
+    ],
+    providers: [
+        DatePipe,
+        TranslateService
+    ]
 })
 export class SharedModule { }
 

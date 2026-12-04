@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -15,13 +15,16 @@ import { ProductInventoryPaths } from '../product-inventory/product-inventory.pa
 import { ProductOrdersPaths } from '../product-orders/product-orders.paths';
 import { SellerOfferingsPaths } from '../seller-offerings/seller-offerings.paths';
 import { DashboardPaths } from './dashboard.paths';
+import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** Shell of the user workspace: a side menu with everything the user owns and the routed page next to it. */
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
-    standalone: false
+    imports: [SideNavComponent, RouterOutlet, ButtonComponent, TranslatePipe]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 
