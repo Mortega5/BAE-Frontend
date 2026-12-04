@@ -44,7 +44,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
         @if (deployment) {
           <section>
             <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'SOFTWARE_CONFIG._deployment' | translate }}</h4>
-            <ng-container [ngTemplateOutlet]="deploymentRows"></ng-container>
+            <ng-container *ngTemplateOutlet="deploymentRows"></ng-container>
           </section>
         } @else if (!loading) {
           <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._no_deployment' | translate }}</p>
@@ -65,7 +65,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
       <section>
         <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._software' | translate }}</h4>
         @if (deployment) {
-          <ng-container [ngTemplateOutlet]="deploymentRows"></ng-container>
+          <ng-container *ngTemplateOutlet="deploymentRows"></ng-container>
         } @else if (!loading) {
           <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._no_deployment' | translate }}</p>
         }

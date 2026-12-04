@@ -39,7 +39,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
         <app-tabs variant="underline" [activeTab]="tab" (activeTabChange)="tab = $event">
           <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
             <div class="pt-5">
-              <ng-container [ngTemplateOutlet]="general"></ng-container>
+              <ng-container *ngTemplateOutlet="general"></ng-container>
             </div>
           </ng-template>
           <ng-template appTab="USAGE_SPECS._metrics" tabId="metrics" [tabHidden]="!metrics.length" [tabCount]="metrics.length">
@@ -63,7 +63,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
           </ng-template>
         </app-tabs>
         } @else {
-          <ng-container [ngTemplateOutlet]="general"></ng-container>
+          <ng-container *ngTemplateOutlet="general"></ng-container>
         }
       </div>
 

@@ -85,7 +85,7 @@
     @if (showTabs) {
     <app-tabs variant="underline" [dense]="true" [activeTab]="tab" (activeTabChange)="tab = $event">
       <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
-          <ng-container [ngTemplateOutlet]="general"></ng-container>
+          <ng-container *ngTemplateOutlet="general"></ng-container>
       </ng-template>
       <ng-template appTab="OFFER_KIND_DETAIL._software" tabId="software" [tabHidden]="!isSoftware">
           <app-offer-kind-detail [kind]="detailKind" [spec]="spec" [full]="true"></app-offer-kind-detail>
@@ -129,7 +129,7 @@
       </ng-template>
     </app-tabs>
     } @else {
-      <ng-container [ngTemplateOutlet]="general"></ng-container>
+      <ng-container *ngTemplateOutlet="general"></ng-container>
     }
   </div>
 

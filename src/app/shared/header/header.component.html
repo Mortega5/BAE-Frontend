@@ -13,14 +13,14 @@
       <div class="hidden min-w-0 items-center justify-center flex-1"
         [ngClass]="longNav ? 'xl:flex' : 'lg:flex'">
         <ul class="flex items-center" [ngClass]="longNav ? 'gap-4 2xl:gap-12' : 'gap-5 xl:gap-12'">
-          <ng-container [ngTemplateOutlet]="navLinksTemplate" [ngTemplateOutletContext]="{ mobile: false }">
+          <ng-container *ngTemplateOutlet="navLinksTemplate; context: { mobile: false }">
           </ng-container>
         </ul>
       </div>
 
       <div class="flex items-center gap-3">
         <div class="hidden items-center gap-3" [ngClass]="longNav ? 'xl:flex' : 'lg:flex'">
-          <ng-container [ngTemplateOutlet]="headerActionsTemplate" [ngTemplateOutletContext]="{ mobile: false }">
+          <ng-container *ngTemplateOutlet="headerActionsTemplate; context: { mobile: false }">
           </ng-container>
         </div>
 
@@ -39,14 +39,14 @@
       <div
         class="mt-3 rounded-[14px] bg-white/10 backdrop-blur-md ring-1 ring-white/10 overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
         <ul class="flex flex-col p-2">
-          <ng-container [ngTemplateOutlet]="navLinksTemplate" [ngTemplateOutletContext]="{ mobile: true }">
+          <ng-container *ngTemplateOutlet="navLinksTemplate; context: { mobile: true }">
           </ng-container>
         </ul>
 
         <div class="h-px mx-2 my-2 bg-white/10"></div>
 
         <div class="flex flex-col gap-2 p-2">
-          <ng-container [ngTemplateOutlet]="headerActionsTemplate" [ngTemplateOutletContext]="{ mobile: true }">
+          <ng-container *ngTemplateOutlet="headerActionsTemplate; context: { mobile: true }">
           </ng-container>
         </div>
       </div>
