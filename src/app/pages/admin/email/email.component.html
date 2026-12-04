@@ -3,7 +3,10 @@
     <h2 class="text-2xl font-bold text-content">{{ 'ADMIN._email' | translate }}</h2>
   </div>
   <div appCardContent>
-    <app-dynamic-form class="block" [fields]="emailFormFields" [formGroup]="emailForm" />
+    <!-- A <form> around the password field: the browser warns about a password outside one. Saving is the footer button, so Enter must not submit. -->
+    <form novalidate (submit)="$event.preventDefault()">
+      <app-dynamic-form class="block" [fields]="emailFormFields" [formGroup]="emailForm" />
+    </form>
 
     <div class="mt-6 flex justify-end">
       <app-button data-cy="adminTestEmail" type="button" [disabled]="busy" (click)="testConfig()" prefixIcon="rotate">
