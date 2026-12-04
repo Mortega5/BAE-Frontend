@@ -1,7 +1,6 @@
 import {TranslateModule} from "@ngx-translate/core";
 import { Component, Input, OnInit, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from "@angular/common";
-import {SharedModule} from "../../../shared.module";
 import { MarkdownComponent } from "ngx-markdown";
 import {
   ControlValueAccessor, FormArray,
@@ -20,7 +19,6 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
     TranslateModule,
     MarkdownComponent,
     NgClass,
-    SharedModule,
     TableInputComponent
 ],
     providers: [
