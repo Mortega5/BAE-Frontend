@@ -70,15 +70,16 @@ export class YourComponent {
 </button>
 
 <!-- Modal Component -->
-<app-quote-request-modal
-  *ngIf="showQuoteModal"
-  [product]="productForQuote"
-  [customerId]="customerId"
-  [isOpen]="showQuoteModal"
-  (closeModal)="closeQuoteModal()"
-  (submitRequest)="onQuoteRequest($event)"
-  (quoteCreated)="onQuoteCreated($event)"
-></app-quote-request-modal>
+@if (showQuoteModal) {
+  <app-quote-request-modal
+    [product]="productForQuote"
+    [customerId]="customerId"
+    [isOpen]="showQuoteModal"
+    (closeModal)="closeQuoteModal()"
+    (submitRequest)="onQuoteRequest($event)"
+    (quoteCreated)="onQuoteCreated($event)"
+  ></app-quote-request-modal>
+}
 ```
 
 ## API
