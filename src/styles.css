@@ -1,12 +1,13 @@
-/* 1. DIRECTIVAS DE TAILWIND PRIMERO */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* 2. IMPORTS DE LIBRERÍAS Y TEMAS DESPUÉS */
+/* 1. IMPORTS DE LIBRERÍAS Y TEMAS: CSS exige los @import antes de cualquier otra regla; si van detrás, esbuild
+   no los resuelve y el navegador los ignora (se perderían los tokens del tema y los estilos del selector de emojis) */
 @import '@ctrl/ngx-emoji-mart/picker';
 @import 'app/themes/dome.theme.scss';
 @import 'app/themes/bae.theme.scss';
+
+/* 2. DIRECTIVAS DE TAILWIND */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* 3. CAPAS PERSONALIZADAS Y ESTILOS GLOBALES AL FINAL */
 /* You can add global styles to this file, and also import other style files */
