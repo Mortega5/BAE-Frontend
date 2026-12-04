@@ -4,7 +4,7 @@
 
   @if (savedValues.length > 0 && !isSingleValueType) {
   <app-table-input [columns]="columns" [items]="savedValues" [selectable]="!readonly && !isMetadata" [multiple]="false"
-    [readonly]="readonly" [ngModel]="defaultValue" (ngModelChange)="onDefaultChange($event)" />
+    [readonly]="readonly" [ngModel]="defaultValue" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onDefaultChange($event)" />
   }
 
   @if (isSingleValueType) {

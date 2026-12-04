@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-2">
   @if (!isReadonly) {
   <div class="flex gap-2">
-    <input [type]="inputType" [(ngModel)]="inputValue" [placeholder]="placeholder | translate"
+    <input [type]="inputType" [(ngModel)]="inputValue" [ngModelOptions]="{ standalone: true }" [placeholder]="placeholder | translate"
       [maxLength]="maxLength" (keyup.enter)="add()"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-focus focus:border-primary-100 block w-full p-2.5" />
     <app-button type="button" (click)="add()" [disabled]="!pending" size="sm" class="whitespace-nowrap">

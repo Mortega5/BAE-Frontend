@@ -214,7 +214,7 @@
 <app-modal [visible]="true" width="max-w-sm" (closed)="showExpectedDatePicker = false">
     <h3 appCardHeader class="text-lg font-bold text-content">{{ 'QUOTES.DETAILS._expected_date_title' | translate }}</h3>
     <label for="quote-expected-date" class="mb-2 block text-sm text-content-muted">{{ 'QUOTES.DETAILS._expected_date_help' | translate }}</label>
-    <input id="quote-expected-date" type="date" [(ngModel)]="selectedExpectedDate" [min]="minDate"
+    <input id="quote-expected-date" type="date" [(ngModel)]="selectedExpectedDate" [ngModelOptions]="{ standalone: true }" [min]="minDate"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
     <div appCardFooter class="flex justify-end gap-3">
       <app-button type="button" variant="ghost" (click)="showExpectedDatePicker = false">{{ 'CONFIRM_MODAL._cancel' | translate }}</app-button>
@@ -228,7 +228,7 @@
 <app-modal [visible]="true" width="max-w-md" (closed)="closeBroadcastModal()">
     <h3 appCardHeader class="text-lg font-bold text-content">{{ 'QUOTES.DETAILS._broadcast' | translate }}</h3>
     <label for="quote-broadcast" class="mb-2 block text-sm text-content-muted">{{ 'QUOTES.DETAILS._broadcast_modal_help' | translate }}</label>
-    <textarea id="quote-broadcast" rows="4" [(ngModel)]="broadcastMessage"
+    <textarea id="quote-broadcast" rows="4" [(ngModel)]="broadcastMessage" [ngModelOptions]="{ standalone: true }"
       [placeholder]="'QUOTES.DETAILS._broadcast_placeholder' | translate"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5"></textarea>
     <div appCardFooter class="flex justify-end gap-3">
