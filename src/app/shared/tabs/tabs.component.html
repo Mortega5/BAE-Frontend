@@ -28,6 +28,6 @@
   </ul>
 </div>
 @if (currentTab; as tab) {
-<ng-container [ngTemplateOutlet]="tab.templateRef" />
+<ng-container *ngTemplateOutlet="tab.templateRef" />
 }
 <ng-content />
