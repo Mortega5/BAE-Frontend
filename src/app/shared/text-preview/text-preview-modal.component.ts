@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { formatBytes, TextPreview } from './text-preview';
@@ -8,7 +8,7 @@ import { formatBytes, TextPreview } from './text-preview';
  * reading, or why it could not): the modal only shows it, and says when the file goes on past what is shown. */
 @Component({
     selector: 'app-text-preview-modal',
-    imports: [TranslateModule, ButtonComponent, ModalComponent],
+    imports: [TranslatePipe, ButtonComponent, ModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-modal [visible]="visible" width="max-w-4xl" (closed)="closed.emit()">

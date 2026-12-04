@@ -2,7 +2,7 @@ import {Component, Input, OnInit, OnDestroy, Output, EventEmitter, ChangeDetecti
 import {MarkdownTextareaComponent} from "../../markdown-textarea/markdown-textarea.component";
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {EventMessageService} from "src/app/services/event-message.service";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {FormChangeState} from "../../../../models/interfaces";
 import {Subject} from "rxjs";
 import { takeUntil } from 'rxjs/operators';
@@ -22,7 +22,7 @@ const TERMS_FILE_TERM_NAME = 'terms-file';
         MarkdownTextareaComponent,
         AttachmentUploadComponent,
         ReactiveFormsModule,
-        TranslateModule
+        TranslatePipe
     ],
     templateUrl: './license.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

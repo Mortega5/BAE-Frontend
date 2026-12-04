@@ -9,7 +9,7 @@ import {
   QueryList,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
@@ -27,7 +27,7 @@ export interface StepChangedEvent {
     templateUrl: './stepper.component.html',
     styleUrl: './stepper.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, NgTemplateOutlet, TranslateModule, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
+    imports: [NgClass, NgTemplateOutlet, TranslatePipe, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
 })
 export class StepperComponent implements AfterContentInit {
   /** If true, all steps are accessible from the start (e.g. edit mode). */

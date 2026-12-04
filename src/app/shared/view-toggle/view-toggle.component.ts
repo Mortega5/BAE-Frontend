@@ -1,14 +1,14 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faGrid2, faListUl } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type ViewMode = 'grid' | 'list';
 
 /** Grid / list switch for result listings. Two-way bindable: `[(mode)]="viewMode"`. */
 @Component({
     selector: 'app-view-toggle',
-    imports: [FontAwesomeModule, TranslateModule],
+    imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: './view-toggle.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './view-toggle.component.scss'

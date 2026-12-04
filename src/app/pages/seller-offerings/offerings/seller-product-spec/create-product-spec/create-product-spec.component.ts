@@ -5,7 +5,7 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { lastValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-icons';
@@ -93,7 +93,7 @@ export const DATASET_TEMPLATE = 'dataset';
         CommonModule,
         FormsModule,
         ReactiveFormsModule,
-        TranslateModule,
+        TranslatePipe,
         FaIconComponent,
         ButtonComponent,
         DynamicFormComponent,

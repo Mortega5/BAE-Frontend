@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * The message under a form control that is not valid. It opens with a short animation (and `prefers-reduced-motion` turns it off), and it is
@@ -8,7 +8,7 @@ import { TranslateModule } from '@ngx-translate/core';
  */
 @Component({
     selector: 'app-field-error',
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     template: `
     @if (message) {
     <p class="field-error text-sm text-danger font-medium mt-1" role="alert" [attr.data-cy]="dataCy">{{ message | translate }}</p>

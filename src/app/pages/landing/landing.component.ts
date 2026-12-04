@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext, Chang
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
 import moment from 'moment';
 import { map, Subject, takeUntil } from 'rxjs';
@@ -40,7 +40,7 @@ export interface ILandingStats {
     templateUrl: './landing.component.html',
     styleUrl: './landing.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TranslateModule, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent]
+    imports: [TranslatePipe, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent]
 })
 export class LandingComponent implements OnInit, OnDestroy {
   customersLink = environment.DOME_CUSTOMER_REGISTER_LINK;

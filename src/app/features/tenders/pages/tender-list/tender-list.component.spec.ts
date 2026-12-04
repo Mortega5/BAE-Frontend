@@ -3,7 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -33,8 +33,8 @@ describe('TenderListComponent', () => {
 
   async function setup() {
     await TestBed.configureTestingModule({
-      imports: [TenderListComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [TenderListComponent],
+      providers: [provideTranslateService(), 
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: QuoteService, useValue: quoteService },

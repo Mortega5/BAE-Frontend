@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { findButtonIcon } from 'src/app/config/popular-icons';
@@ -20,7 +20,7 @@ export interface SplitButtonAction {
  * for it and `(actionSelected)` fires with the picked entry's id. */
 @Component({
     selector: 'app-split-button',
-    imports: [ButtonComponent, DropdownPanelComponent, FaIconComponent, TranslateModule],
+    imports: [ButtonComponent, DropdownPanelComponent, FaIconComponent, TranslatePipe],
     templateUrl: './split-button.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './split-button.component.scss'

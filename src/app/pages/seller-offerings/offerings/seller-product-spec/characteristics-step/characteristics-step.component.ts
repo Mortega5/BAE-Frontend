@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem, CharacteristicsEditorComponent } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
 import { CharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
@@ -9,7 +9,7 @@ import { DATA_SPACE_CHARACTERISTIC_TYPES } from '../product-spec-characteristics
  * options step also has the table of the data space configuration, as a list of its own. */
 @Component({
     selector: 'app-characteristics-step',
-    imports: [TranslateModule, CharacteristicsEditorComponent],
+    imports: [TranslatePipe, CharacteristicsEditorComponent],
     host: { class: 'flex flex-col gap-5' },
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `

@@ -1,4 +1,4 @@
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import { Component, Input, OnInit, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
@@ -16,7 +16,7 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
 @Component({
     selector: 'usage-spec-summary',
     imports: [
-    TranslateModule,
+    TranslatePipe,
     MarkdownComponent,
     NgClass,
     TableInputComponent

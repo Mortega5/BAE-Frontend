@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -21,8 +21,8 @@ describe('CredentialConfigFormComponent', () => {
 
   const create = (mode: 'create' | 'update', platform = false) => {
     TestBed.configureTestingModule({
-      imports: [CredentialConfigFormComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [CredentialConfigFormComponent],
+      providers: [provideTranslateService(), 
         { provide: CredentialConfigService, useValue: service },
         { provide: NotificationService, useValue: notifications },
         { provide: Router, useValue: router },

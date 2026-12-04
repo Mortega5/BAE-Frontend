@@ -4,7 +4,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { provideMarkdown } from 'ngx-markdown';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
@@ -18,9 +18,9 @@ describe('OfferPreviewModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [TranslateModule.forRoot(), TabsComponent, TabDirective, OfferPreviewModalComponent],
+    imports: [TabsComponent, TabDirective, OfferPreviewModalComponent],
     schemas: [NO_ERRORS_SCHEMA],
-    providers: [provideRouter([]), provideMarkdown(), provideHttpClient(), provideHttpClientTesting()],
+    providers: [provideTranslateService(), provideRouter([]), provideMarkdown(), provideHttpClient(), provideHttpClientTesting()],
 })
     .overrideComponent(OfferPreviewModalComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
     .compileComponents();

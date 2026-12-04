@@ -1,11 +1,13 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment';
 import { CharacteristicValueSpecFormComponent, CharValueType } from './characteristic-value-spec-form.component';
 
 describe('CharacteristicValueSpecFormComponent', () => {
-  beforeEach(() => TestBed.configureTestingModule({ imports: [CharacteristicValueSpecFormComponent, TranslateModule.forRoot()] }));
+  beforeEach(() => TestBed.configureTestingModule({ imports: [CharacteristicValueSpecFormComponent],
+    providers: [provideTranslateService()]
+}));
 
   const make = (valueType: CharValueType, readonly = false) => {
     const component = TestBed.createComponent(CharacteristicValueSpecFormComponent).componentInstance;

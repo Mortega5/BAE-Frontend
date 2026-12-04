@@ -1,7 +1,7 @@
 
 import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
 import { phoneNumbers } from 'src/app/models/country.const';
 
@@ -12,7 +12,7 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
 
 @Component({
     selector: 'app-phone-number-input',
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: './phone-number-input.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
@@ -45,7 +45,7 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
   constructor(private host: ElementRef<HTMLElement>, private translate: TranslateService) {}
 
   private localizedCountry(code: string): string {
-    const language = this.translate.currentLang || this.translate.defaultLang;
+    const language = this.translate.getCurrentLang() || this.translate.getFallbackLang();
     if (!language) return '';
     if (this.regionNamesLanguage !== language) {
       this.regionNamesLanguage = language;

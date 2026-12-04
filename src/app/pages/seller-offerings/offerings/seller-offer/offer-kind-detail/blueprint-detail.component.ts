@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 
@@ -7,7 +7,7 @@ import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component'
  * with the product specification, so it needs no request. */
 @Component({
     selector: 'app-blueprint-detail',
-    imports: [TranslateModule, ShowMoreComponent],
+    imports: [TranslatePipe, ShowMoreComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section>

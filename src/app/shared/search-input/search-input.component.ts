@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faMagnifyingGlass, faSpinnerThird, faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** Shared search box: text input, a clear button shown while there's text, and a
  * submit button. The caller owns the `FormControl` and reacts to it — `search` fires
@@ -10,7 +10,7 @@ import { TranslateModule } from '@ngx-translate/core';
  * caller's own `valueChanges` subscription decides what an emptied search means. */
 @Component({
     selector: 'app-search-input',
-    imports: [ReactiveFormsModule, FontAwesomeModule, TranslateModule],
+    imports: [ReactiveFormsModule, FontAwesomeModule, TranslatePipe],
     templateUrl: './search-input.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './search-input.component.scss'

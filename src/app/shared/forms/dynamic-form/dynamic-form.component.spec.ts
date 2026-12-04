@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from './dynamic-form.component';
 
@@ -16,8 +16,9 @@ describe('DynamicFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DynamicFormComponent, TranslateModule.forRoot()]
-    }).compileComponents();
+      imports: [DynamicFormComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(DynamicFormComponent);
     component = fixture.componentInstance;

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CharacteristicItem, CharacteristicsEditorComponent } from '../characteristics-editor/characteristics-editor.component';
 import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacteristicRole, itemsToCharacteristics, METADATA_VALUE_TYPES, ofRole } from './spec-characteristics';
 
@@ -8,7 +8,7 @@ import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacte
  * so two of these, one for each role, edit the same list. */
 @Component({
     selector: 'app-spec-characteristics',
-    imports: [TranslateModule, CharacteristicsEditorComponent],
+    imports: [TranslatePipe, CharacteristicsEditorComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="flex flex-col gap-5" data-cy="specMetadata">

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
@@ -18,8 +18,8 @@ describe('FeaturesConfigComponent', () => {
     originalQuotes = environment.QUOTES_ENABLED;
 
     await TestBed.configureTestingModule({
-    imports: [TranslateModule.forRoot(), FeaturesConfigComponent],
-    providers: [
+    imports: [FeaturesConfigComponent],
+    providers: [provideTranslateService(), 
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['showSuccess', 'showError']) },

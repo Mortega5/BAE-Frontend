@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -14,7 +14,7 @@ import { environment } from 'src/environments/environment';
 /** Where the proxy sends marketplace searches (`keyword`) and how it builds the engine's query. */
 @Component({
     selector: 'search-config',
-    imports: [TranslateModule, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
+    imports: [TranslatePipe, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './search-config.component.html'
 })

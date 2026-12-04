@@ -1,6 +1,6 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { ItemCardComponent } from 'src/app/shared/item-card/item-card.component';
@@ -30,7 +30,7 @@ interface PricePlanCharacteristicSelection extends CharacteristicConstraintValue
     templateUrl: './price-plan-characteristics-drawer.component.html',
     imports: [
         NgClass,
-        TranslateModule,
+        TranslatePipe,
         ButtonComponent,
         ModalComponent,
         ItemCardComponent

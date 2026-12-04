@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialConfigTemplate, CredentialConfigTemplateForm } from 'src/app/models/credential-config.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
@@ -31,7 +31,7 @@ const buildForm = (fields: FormField[]): FormGroup => {
  */
 @Component({
     selector: 'app-credential-config-form',
-    imports: [TranslateModule, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
+    imports: [TranslatePipe, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './credential-config-form.component.html'
 })

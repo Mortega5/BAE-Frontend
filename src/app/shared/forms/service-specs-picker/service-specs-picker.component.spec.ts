@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
 import { ServiceSpecsPickerComponent } from './service-specs-picker.component';
 
@@ -12,8 +12,8 @@ describe('ServiceSpecsPickerComponent', () => {
     servSpecServiceSpy = jasmine.createSpyObj<ServiceSpecServiceService>('ServiceSpecServiceService', ['getServiceSpecByUserPaged']);
     servSpecServiceSpy.getServiceSpecByUserPaged.and.resolveTo({ items: [], total: 0 } as any);
     await TestBed.configureTestingModule({
-      imports: [ServiceSpecsPickerComponent, TranslateModule.forRoot()],
-      providers: [{ provide: ServiceSpecServiceService, useValue: servSpecServiceSpy }],
+      imports: [ServiceSpecsPickerComponent],
+      providers: [provideTranslateService(), { provide: ServiceSpecServiceService, useValue: servSpecServiceSpy }],
     }).compileComponents();
     fixture = TestBed.createComponent(ServiceSpecsPickerComponent);
     component = fixture.componentInstance;

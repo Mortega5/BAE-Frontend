@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigFieldsComponent } from './credential-config-fields.component';
 
 /** The dates are in the time zone of the machine, so what is expected of them is worked out with `Date` and not written down. */
@@ -23,7 +23,9 @@ describe('CredentialConfigFieldsComponent', () => {
   let control: FormControl<string | null>;
 
   const create = (text: string, readonly = false) => {
-    TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent],
+    providers: [provideTranslateService()]
+});
     fixture = TestBed.createComponent(CredentialConfigFieldsComponent);
     component = fixture.componentInstance;
     control = new FormControl<string | null>(text);

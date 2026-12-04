@@ -5,7 +5,7 @@ import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators, Fo
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import { UsageServiceService } from 'src/app/services/usage-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import { initFlowbite } from 'flowbite';
 import { certifications } from 'src/app/models/certification-standards.const';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -23,7 +23,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
         FormsModule,
         ReactiveFormsModule,
         MarkdownTextareaComponent,
-        TranslateModule,
+        TranslatePipe,
         ButtonComponent,
         ContentCardComponent,
         DrawerComponent,

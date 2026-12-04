@@ -1,7 +1,7 @@
 
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField, SelectOption } from '../../../models/formFields/form-field.model';
@@ -55,7 +55,7 @@ const DOCKER_FIELDS: FormField[] = [
     selector: 'app-package-deployment',
     templateUrl: './package-deployment.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [AlertComponent, ReactiveFormsModule, TranslateModule, DynamicFormComponent]
+    imports: [AlertComponent, ReactiveFormsModule, TranslatePipe, DynamicFormComponent]
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {
 

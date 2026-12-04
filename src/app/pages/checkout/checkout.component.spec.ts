@@ -3,7 +3,7 @@ import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component'
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 
@@ -85,8 +85,8 @@ describe('CheckoutComponent', () => {
     apiServiceSpy.getOfferingPrice.and.resolveTo({});
 
     await TestBed.configureTestingModule({
-    imports: [TranslateModule.forRoot(), CheckoutComponent, BillingAccountFormComponent],
-    providers: [
+    imports: [CheckoutComponent, BillingAccountFormComponent],
+    providers: [provideTranslateService(), 
         { provide: LocalStorageService, useValue: localStorageSpy },
         { provide: AccountServiceService, useValue: accountSpy },
         { provide: ProductOrderService, useValue: orderServiceSpy },

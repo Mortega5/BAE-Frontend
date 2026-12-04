@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircleQuestion, faCommentDots, faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -34,7 +34,7 @@ type QuoteRow = Quote & { otherPartyName: string; productName: string; primarySt
 
 @Component({
     selector: 'app-quote-list',
-    imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
+    imports: [TranslatePipe, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
         FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './quote-list.component.html'

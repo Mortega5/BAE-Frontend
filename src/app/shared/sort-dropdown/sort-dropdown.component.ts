@@ -2,7 +2,7 @@ import { NgClass } from '@angular/common';
 import { Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 
 export interface SortOption {
@@ -15,7 +15,7 @@ export interface SortOption {
  * results of a list (catalogs, search); the page decides what each value asks the server for. */
 @Component({
     selector: 'app-sort-dropdown',
-    imports: [NgClass, FaIconComponent, TranslateModule, DropdownPanelComponent],
+    imports: [NgClass, FaIconComponent, TranslatePipe, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './sort-dropdown.component.html'
 })

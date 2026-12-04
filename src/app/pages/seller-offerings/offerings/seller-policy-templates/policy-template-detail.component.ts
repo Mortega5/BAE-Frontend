@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -14,7 +14,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
  * is. The list has all of it, so there is no request of its own. */
 @Component({
     selector: 'app-policy-template-detail',
-    imports: [CommonModule, TranslateModule, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
+    imports: [CommonModule, TranslatePipe, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (policy) {

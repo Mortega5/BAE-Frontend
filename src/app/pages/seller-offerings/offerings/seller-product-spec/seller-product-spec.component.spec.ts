@@ -1,7 +1,7 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { ActivatedRoute, convertToParamMap, Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -19,8 +19,8 @@ describe('SellerProductSpecComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), SellerProductSpecComponent],
-    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [SellerProductSpecComponent],
+    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
       .compileComponents();
 
@@ -90,8 +90,8 @@ describe('SellerProductSpecComponent', () => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), SellerProductSpecComponent],
-    providers: [provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [SellerProductSpecComponent],
+    providers: [provideTranslateService(), provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { data: { kind: 'api' }, queryParamMap: convertToParamMap({}) }, queryParamMap: of(convertToParamMap({})) } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 });
       router = TestBed.inject(Router);
       kinded = TestBed.createComponent(SellerProductSpecComponent).componentInstance;

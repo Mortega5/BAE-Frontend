@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faCommentDots, faDownload } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -35,7 +35,7 @@ type OfferRow = Quote & { providerName: string; primaryState: string };
 /** Buyer's page for one tender: its request, its actions, and the offers of the invited providers. */
 @Component({
     selector: 'app-tender-detail',
-    imports: [LocaleDatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
+    imports: [LocaleDatePipe, TranslatePipe, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
         NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
         CreateTenderModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,

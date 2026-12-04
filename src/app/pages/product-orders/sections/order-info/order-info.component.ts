@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetec
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faStickyNote, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -23,7 +23,7 @@ import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 
 @Component({
     selector: 'app-order-info',
-    imports: [TranslateModule, FontAwesomeModule, ContentCardComponent, TabsComponent, TabDirective, FilteredPaginatedTableComponent, OrderDetailsComponent],
+    imports: [TranslatePipe, FontAwesomeModule, ContentCardComponent, TabsComponent, TabDirective, FilteredPaginatedTableComponent, OrderDetailsComponent],
     templateUrl: './order-info.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './order-info.component.css'

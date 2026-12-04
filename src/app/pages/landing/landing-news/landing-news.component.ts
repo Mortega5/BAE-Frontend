@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@
 import { Router, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { CarouselComponent } from 'src/app/shared/carousel/carousel.component';
 import { TileCardComponent } from 'src/app/shared/tile-card/tile-card.component';
@@ -18,7 +18,7 @@ export const NEWS_WIDGET_CARD_COUNT = 3;
     selector: 'app-landing-news',
     templateUrl: './landing-news.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [LocaleDatePipe, TranslateModule, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
+    imports: [LocaleDatePipe, TranslatePipe, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
 })
 export class LandingNewsComponent implements OnInit {
   protected readonly faArrowRight = faArrowRight;

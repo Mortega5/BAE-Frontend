@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
@@ -14,7 +14,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
  * measures. The list has all of it, so there is no request of its own. */
 @Component({
     selector: 'app-usage-spec-detail',
-    imports: [NewTabLinkDirective, CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    imports: [NewTabLinkDirective, CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (spec) {

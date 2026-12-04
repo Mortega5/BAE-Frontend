@@ -6,7 +6,7 @@ import {
   FormsModule,
   NG_VALUE_ACCESSOR,
 } from "@angular/forms";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
 import { FormChangeState } from "src/app/models/interfaces";
 import { PageRequest, PageResult } from "src/app/models/pagination.model";
@@ -37,7 +37,7 @@ interface ProductSpec {
     selector: 'app-prod-spec-form',
     imports: [
         AlertComponent,
-        TranslateModule,
+        TranslatePipe,
         FormsModule,
         TableInputComponent,
         PaginatedTableComponent,

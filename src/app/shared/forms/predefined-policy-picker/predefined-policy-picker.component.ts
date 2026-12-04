@@ -1,5 +1,5 @@
 import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate, PolicyUse } from 'src/app/models/policy-template.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { PolicyTemplateCatalog } from 'src/app/services/policy-template-catalog.service';
@@ -22,7 +22,7 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
 @Component({
     selector: 'app-predefined-policy-picker',
     // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
-    imports: [TranslateModule, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
+    imports: [TranslatePipe, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (all.length > 0) {

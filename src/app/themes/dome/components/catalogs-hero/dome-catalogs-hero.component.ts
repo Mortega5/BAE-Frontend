@@ -1,9 +1,9 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'dome-catalogs-hero',
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: './dome-catalogs-hero.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dome-catalogs-hero.component.css'

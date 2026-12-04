@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 
@@ -17,8 +17,8 @@ describe('FaqComponent', () => {
     domeBlogService.deleteBlogEntry.and.resolveTo({});
 
     await TestBed.configureTestingModule({
-      imports: [ TranslateModule.forRoot(), FaqComponent],
-      providers: [
+      imports: [FaqComponent],
+      providers: [provideTranslateService(), 
       provideRouter([]),
         { provide: DomeBlogServiceService, useValue: domeBlogService },
         { provide: LocalStorageService, useValue: { getObject: jasmine.createSpy('getObject').and.returnValue({}) } }

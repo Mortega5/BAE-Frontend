@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 
 import { BrowseComponent } from './browse.component';
@@ -34,8 +34,8 @@ describe('BrowseComponent', () => {
     apiSpy.getCategoriesByParentId.and.resolveTo([]);
 
     await TestBed.configureTestingModule({
-      imports: [BrowseComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [BrowseComponent],
+      providers: [provideTranslateService(), 
         { provide: ApiServiceService, useValue: apiSpy },
         { provide: Router, useValue: routerSpy },
         { provide: LocalStorageService, useValue: localStorageSpy },

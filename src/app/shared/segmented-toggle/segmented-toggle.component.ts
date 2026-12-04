@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { Component, EventEmitter, HostBinding, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export interface SegmentedToggleOption {
   value: string;
@@ -14,7 +14,7 @@ export interface SegmentedToggleOption {
  * (the overview as a seller or as a buyer), not for navigating: use `app-tabs` for sections. */
 @Component({
     selector: 'app-segmented-toggle',
-    imports: [NgClass, TranslateModule],
+    imports: [NgClass, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './segmented-toggle.component.html'
 })

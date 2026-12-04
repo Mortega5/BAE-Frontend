@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 
 /** Slide-out duration, kept in sync with the transition in the scss. */
@@ -57,7 +57,7 @@ let nextId = 0;
  * panel, unless `reserveSpace` is off, so the last rows of the page can be scrolled above it. */
 @Component({
     selector: 'app-dock',
-    imports: [TranslateModule, ButtonComponent],
+    imports: [TranslatePipe, ButtonComponent],
     templateUrl: './dock.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dock.component.scss'

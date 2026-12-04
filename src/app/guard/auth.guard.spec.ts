@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
 import moment from 'moment';
@@ -22,8 +22,8 @@ describe('AuthGuard', () => {
     routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
     TestBed.configureTestingModule({
-    imports: [ TranslateModule.forRoot()],
-    providers: [
+    imports: [],
+    providers: [provideTranslateService(), 
       provideRouter([]),
         AuthGuard,
         { provide: LocalStorageService, useValue: localStorageSpy },

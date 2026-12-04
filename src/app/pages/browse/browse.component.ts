@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight, faChevronLeft, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -22,7 +22,7 @@ interface PopularOffer {
 
 @Component({
     selector: 'app-browse',
-    imports: [FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
+    imports: [FormsModule, TranslatePipe, FontAwesomeModule, ButtonComponent],
     templateUrl: './browse.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './browse.component.css'

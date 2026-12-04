@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type AlertVariant = 'info' | 'danger' | 'warning' | 'success';
 /** md: p-4, the standalone notice. sm: p-3, for a notice inside a form or a panel. */
@@ -26,7 +26,7 @@ const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
  */
 @Component({
     selector: 'app-alert',
-    imports: [FaIconComponent, TranslateModule],
+    imports: [FaIconComponent, TranslatePipe],
     templateUrl: './alert.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './alert.component.css'

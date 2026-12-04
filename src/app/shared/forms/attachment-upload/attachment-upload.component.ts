@@ -2,7 +2,7 @@
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
 import { lastValueFrom } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
@@ -26,7 +26,7 @@ export interface UploadedAttachment {
  * configurable accept filter and drop/select label texts. */
 @Component({
     selector: 'app-attachment-upload',
-    imports: [TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
+    imports: [TranslatePipe, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
     templateUrl: './attachment-upload.component.html',
     styleUrl: './attachment-upload.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

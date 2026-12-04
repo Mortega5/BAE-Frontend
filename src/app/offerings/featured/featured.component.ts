@@ -5,7 +5,7 @@ import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from
 import {Category} from "../../models/interfaces";
 import {LocalStorageService} from "../../services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MarkdownModule } from 'ngx-markdown';
 import { ThemeService } from 'src/app/services/theme.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -15,7 +15,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     templateUrl: './featured.component.html',
     styleUrl: './featured.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TranslateModule, MarkdownModule, ButtonComponent]
+    imports: [TranslatePipe, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {
   categories:any[]=[];

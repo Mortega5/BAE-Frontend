@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type BuyOptionCard = {
   key: string;
@@ -9,7 +9,7 @@ type BuyOptionCard = {
 
 @Component({
     selector: "app-landing-customers-buy-options",
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: "./landing-customers-buy-options.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-customers-buy-options.component.css"

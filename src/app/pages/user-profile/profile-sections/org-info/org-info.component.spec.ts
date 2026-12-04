@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -18,8 +18,8 @@ describe('OrgInfoComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [FormsModule, ReactiveFormsModule, TranslateModule.forRoot(), TableInputComponent, ModalComponent, AttachmentUploadComponent, OrgInfoComponent],
-    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [FormsModule, ReactiveFormsModule, TableInputComponent, ModalComponent, AttachmentUploadComponent, OrgInfoComponent],
+    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();
     

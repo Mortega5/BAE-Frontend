@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PlatformTemplateFields, TemplateBase } from 'src/app/models/template.model';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 
@@ -10,7 +10,7 @@ import { BadgeComponent } from 'src/app/shared/badge/badge.component';
  */
 @Component({
     selector: 'app-template-origin',
-    imports: [TranslateModule, BadgeComponent],
+    imports: [TranslatePipe, BadgeComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (template) {

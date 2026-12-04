@@ -1,7 +1,7 @@
 
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -10,7 +10,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
     selector: 'app-paginated-table',
-    imports: [FormsModule, TranslateModule, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
+    imports: [FormsModule, TranslatePipe, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './paginated-table.component.html'
 })

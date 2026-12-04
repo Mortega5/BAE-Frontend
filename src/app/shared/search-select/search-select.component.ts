@@ -1,7 +1,7 @@
 
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 
 /** Single/multi-select with a text input that filters `options` by label and subtitle as the user types. Whatever is inside the element with
@@ -10,7 +10,7 @@ import { SelectOption } from 'src/app/models/formFields/form-field.model';
  * as `MultipleSelectComponent`, minus the always-open dropdown. */
 @Component({
     selector: 'app-search-select',
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: './search-select.component.html',
     styleUrl: './search-select.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

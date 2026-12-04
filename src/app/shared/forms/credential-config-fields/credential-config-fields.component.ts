@@ -1,6 +1,6 @@
 import { Component, DoCheck, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -55,7 +55,7 @@ const VIEW_OPTIONS: SegmentedToggleOption[] = [
  */
 @Component({
     selector: 'app-credential-config-fields',
-    imports: [TranslateModule, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
+    imports: [TranslatePipe, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './credential-config-fields.component.html'
 })

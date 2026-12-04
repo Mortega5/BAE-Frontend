@@ -6,7 +6,7 @@ import {Observable, Subject, catchError, map, of, switchMap, timer} from "rxjs";
 import {debounceTime, takeUntil} from "rxjs/operators";
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { UsageServiceService } from 'src/app/services/usage-service.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 
@@ -19,7 +19,7 @@ interface GeneralInfo {
     selector: 'usage-spec-general-info',
     imports: [
         DynamicFormComponent,
-        TranslateModule
+        TranslatePipe
     ],
     templateUrl: './usage-spec-general-info.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

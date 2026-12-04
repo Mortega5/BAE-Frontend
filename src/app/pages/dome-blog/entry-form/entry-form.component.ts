@@ -16,11 +16,11 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-entry-form',
-    imports: [ConfirmModalComponent, LoadingSpinnerComponent, ButtonComponent, TranslateModule,
+    imports: [ConfirmModalComponent, LoadingSpinnerComponent, ButtonComponent, TranslatePipe,
         ContentCardComponent, DynamicFormComponent, UnsavedChangesModalComponent
     ],
     templateUrl: './entry-form.component.html',

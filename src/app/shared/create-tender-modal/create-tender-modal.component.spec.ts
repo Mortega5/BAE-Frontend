@@ -1,4 +1,4 @@
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
@@ -41,8 +41,8 @@ describe('CreateTenderModalComponent', () => {
     providerService.getProvidersForTender.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
-      imports: [CreateTenderModalComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [CreateTenderModalComponent],
+      providers: [provideTranslateService(), 
         { provide: QuoteService, useValue: quoteService },
         { provide: NotificationService, useValue: notificationService },
         { provide: LocalStorageService, useValue: { getObject: () => ({}) } },

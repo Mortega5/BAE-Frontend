@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -22,7 +22,7 @@ const RESERVED = ['fileUrl', 'fileId', 'filename', 'visibility', 'datasetFormat'
 
 @Component({
     selector: 'app-resource-spec-detail',
-    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './resource-spec-detail.component.html'
 })

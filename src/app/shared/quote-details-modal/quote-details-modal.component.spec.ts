@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
 import { Quote } from 'src/app/models/quote.model';
@@ -42,8 +42,8 @@ describe('QuoteDetailsModalComponent', () => {
     quoteService.getTenderingQuotesByExternalId.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
-      imports: [QuoteDetailsModalComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [QuoteDetailsModalComponent],
+      providers: [provideTranslateService(), 
         { provide: QuoteService, useValue: quoteService },
         { provide: NotificationService, useValue: notificationService },
         {

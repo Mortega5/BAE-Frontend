@@ -2,7 +2,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
 import { environment } from 'src/environments/environment';
@@ -22,8 +22,8 @@ describe('DashboardComponent', () => {
 
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), DashboardComponent],
-    providers: [
+    imports: [DashboardComponent],
+    providers: [provideTranslateService(), 
         { provide: QuoteService, useValue: quoteServiceSpy },
         provideRouter([]),
         provideHttpClient(withInterceptorsFromDi()),

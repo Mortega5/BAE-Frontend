@@ -2,7 +2,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { EdcContractDefinitionComponent } from './edc-contract-definition.component';
@@ -27,8 +27,8 @@ describe('EdcContractDefinitionComponent', () => {
 
     await TestBed.configureTestingModule({
       schemas: [NO_ERRORS_SCHEMA],
-      imports: [NoopAnimationsModule, EdcContractDefinitionComponent, ReactiveFormsModule, TranslateModule.forRoot()],
-      providers: [{ provide: EventMessageService, useValue: eventMessageSpy }]
+      imports: [NoopAnimationsModule, EdcContractDefinitionComponent, ReactiveFormsModule],
+      providers: [provideTranslateService(), { provide: EventMessageService, useValue: eventMessageSpy }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(EdcContractDefinitionComponent);

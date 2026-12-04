@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** The "+3 more" / "Show less" link at the end of a list that is cut after its first items (see ExpandableList). Shows nothing
  * for a list that has no hidden items and is not open. */
 @Component({
     selector: 'app-show-more',
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (expanded) {

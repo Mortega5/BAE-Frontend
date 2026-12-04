@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCircleCheck, faFileLines, faGlobe, faTableCellsLarge, faThumbsUp, IconDefinition } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type ValueItem = {
   key: string;
@@ -15,7 +15,7 @@ type InfoCard = {
 
 @Component({
     selector: "app-landing-customers-trusted",
-    imports: [TranslateModule, FontAwesomeModule],
+    imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-customers-trusted.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-customers-trusted.component.css"

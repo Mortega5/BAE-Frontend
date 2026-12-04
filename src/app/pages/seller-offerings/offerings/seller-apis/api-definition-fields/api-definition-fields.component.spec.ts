@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { ApiDefinitionFieldsComponent } from './api-definition-fields.component';
 
@@ -9,7 +9,9 @@ describe('ApiDefinitionFieldsComponent', () => {
   const operations: ApiOperation[] = [{ id: 'list', action: 'read', path: '/items' }];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [ApiDefinitionFieldsComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [ApiDefinitionFieldsComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     fixture = TestBed.createComponent(ApiDefinitionFieldsComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('operations', operations);

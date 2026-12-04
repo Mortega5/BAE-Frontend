@@ -3,7 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 
 import { QUOTE_CATEGORIES } from 'src/app/models/quote.constants';
@@ -26,8 +26,8 @@ describe('TenderDetailComponent', () => {
 
   async function setup() {
     await TestBed.configureTestingModule({
-      imports: [TenderDetailComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [TenderDetailComponent],
+      providers: [provideTranslateService(), 
         // The embedded modals inject their own HTTP services
         provideHttpClient(),
         provideHttpClientTesting(),

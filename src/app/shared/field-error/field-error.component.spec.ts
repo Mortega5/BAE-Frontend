@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FieldErrorComponent } from './field-error.component';
 
 describe('FieldErrorComponent', () => {
   let fixture: ComponentFixture<FieldErrorComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [FieldErrorComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [FieldErrorComponent],
+    providers: [provideTranslateService()]
+});
     fixture = TestBed.createComponent(FieldErrorComponent);
   });
 

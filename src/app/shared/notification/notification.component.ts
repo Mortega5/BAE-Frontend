@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -15,7 +15,7 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
 
 @Component({
     selector: 'app-notification',
-    imports: [CommonModule, TranslateModule, FaIconComponent],
+    imports: [CommonModule, TranslatePipe, FaIconComponent],
     templateUrl: './notification.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './notification.component.scss'

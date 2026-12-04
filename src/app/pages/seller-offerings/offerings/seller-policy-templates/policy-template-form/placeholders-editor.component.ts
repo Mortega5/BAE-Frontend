@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
@@ -67,7 +67,7 @@ const optionsFieldsOf = (type: string): FormField[] => {
  */
 @Component({
     selector: 'app-placeholders-editor',
-    imports: [TranslateModule, DynamicFormComponent],
+    imports: [TranslatePipe, DynamicFormComponent],
     animations: [reveal],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `

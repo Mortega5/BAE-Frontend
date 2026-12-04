@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import moment from 'moment';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -34,7 +34,7 @@ const EMAIL_PATTERN = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$';
  * dashboard, and other members are only told what to ask their orgAdmin for. */
 @Component({
     selector: 'app-organization-profile-notice',
-    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
+    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './organization-profile-notice.component.html'
 })

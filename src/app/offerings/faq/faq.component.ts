@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faChevronDown, faCircleQuestion } from '@fortawesome/pro-solid-svg-icons';
@@ -13,7 +13,7 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
 
 @Component({
     selector: 'app-faq',
-    imports: [TranslateModule, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
+    imports: [TranslatePipe, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
         ContentCardComponent, EmptyStateComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './faq.component.html'

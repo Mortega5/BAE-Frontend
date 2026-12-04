@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { AbstractControl, FormControl, FormGroup, Validators } from "@angular/forms";
 import { Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -22,7 +22,7 @@ interface GeneralInfo {
 
 @Component({
     selector: 'app-general-info-form',
-    imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslateModule, CreateCatalogComponent],
+    imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslatePipe, CreateCatalogComponent],
     templateUrl: './general-info.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './general-info.component.css'

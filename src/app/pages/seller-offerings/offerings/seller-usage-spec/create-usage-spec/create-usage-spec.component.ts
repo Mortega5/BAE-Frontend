@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from "@angular/forms";
 import { Router } from '@angular/router';
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -12,7 +12,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     selector: 'create-usage-spec',
     imports: [
         UsageSpecComponent,
-        TranslateModule,
+        TranslatePipe,
         ReactiveFormsModule,
         ButtonComponent
     ],

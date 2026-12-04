@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
 type WhyJoinCard = {
   titleStartKey: string;
@@ -10,7 +10,7 @@ type WhyJoinCard = {
 
 @Component({
     selector: "app-landingpage-customers-why-join",
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./landing-customers-whyJoin.component.html"
 })

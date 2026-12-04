@@ -1,7 +1,7 @@
 import {Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChanges, OnChanges, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
 import {PriceComponentsTableComponent} from "../price-components-table/price-components-table.component";
 import {PriceComponentDrawerComponent} from "../price-component-drawer/price-component-drawer.component";
@@ -34,7 +34,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     imports: [
     AlertComponent,
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     NgClass,
     MarkdownTextareaComponent,
     PriceComponentDrawerComponent,

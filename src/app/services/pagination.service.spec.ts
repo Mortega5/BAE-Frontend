@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { PaginationService } from './pagination.service';
 import { ApiServiceService } from './product-service.service';
@@ -10,7 +10,7 @@ describe('PaginationService', () => {
   let service: PaginationService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [ TranslateModule.forRoot()], providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ imports: [], providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
     service = TestBed.inject(PaginationService);
   });
 

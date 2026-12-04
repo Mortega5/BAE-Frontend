@@ -3,11 +3,11 @@ import {NgClass} from "@angular/common";
 import { LocalStorageService } from '../services/local-storage.service';
 import { LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-chatbot-widget',
-    imports: [NgClass, TranslateModule],
+    imports: [NgClass, TranslatePipe],
     templateUrl: './chatbot-widget.component.html',
     styleUrl: './chatbot-widget.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

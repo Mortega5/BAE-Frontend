@@ -3,7 +3,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, On
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
@@ -16,7 +16,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
  * menu so that deleting is not one stray click away. Meant for the actions slot of the dock header. */
 @Component({
     selector: 'app-product-spec-actions',
-    imports: [RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (spec) {

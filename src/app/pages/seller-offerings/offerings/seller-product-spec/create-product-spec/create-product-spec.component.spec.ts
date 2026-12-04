@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { HttpResponse } from '@angular/common/http';
@@ -56,9 +56,9 @@ describe('CreateProductSpecComponent', () => {
     resSpecServiceSpy.getResourceSpecByUserPaged.and.resolveTo({ items: [], total: 0 } as any);
 
     await TestBed.configureTestingModule({
-      imports: [CreateProductSpecComponent, TranslateModule.forRoot()],
+      imports: [CreateProductSpecComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [
+      providers: [provideTranslateService(), 
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: Router, useValue: routerSpy },

@@ -2,7 +2,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { NewTabLinkDirective } from './new-tab-link.directive';
 
 @Component({
@@ -18,7 +18,7 @@ describe('NewTabLinkDirective', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])], imports: [HostComponent,  TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideTranslateService(), provideRouter([])], imports: [HostComponent] });
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
   });

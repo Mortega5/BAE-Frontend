@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { ServiceSpecFormComponent } from 'src/app/pages/seller-offerings/offerings/seller-service-spec/service-spec-form/service-spec-form.component';
@@ -14,7 +14,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
  * and a modal to make a new one without leaving the form. Shared by the product specification forms and the software offer. */
 @Component({
     selector: 'app-service-specs-picker',
-    imports: [TranslateModule, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
+    imports: [TranslatePipe, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
     templateUrl: './service-specs-picker.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [DatePipe]

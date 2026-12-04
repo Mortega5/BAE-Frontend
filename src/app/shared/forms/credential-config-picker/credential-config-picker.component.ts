@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { FormField, SelectableFormField } from 'src/app/models/formFields/form-field.model';
@@ -16,7 +16,7 @@ import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
  */
 @Component({
     selector: 'app-credential-config-picker',
-    imports: [TranslateModule, DynamicFormComponent, ConfirmModalComponent],
+    imports: [TranslatePipe, DynamicFormComponent, ConfirmModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './credential-config-picker.component.html'
 })

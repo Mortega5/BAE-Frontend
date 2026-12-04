@@ -3,7 +3,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, 
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Drawer, initFlowbite, Modal } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -43,7 +43,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 @Component({
     selector: 'app-order-details',
-    imports: [LocaleDatePipe, TranslateModule, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+    imports: [LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
     providers: [DatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './order-details.component.html'

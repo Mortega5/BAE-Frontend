@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { ApiOperationsEditorComponent } from '../api-operations-editor/api-operations-editor.component';
 
@@ -7,7 +7,7 @@ import { ApiOperationsEditorComponent } from '../api-operations-editor/api-opera
  * API is made with the offer and when the offer edits it. The parent owns the data. */
 @Component({
     selector: 'app-api-definition-fields',
-    imports: [TranslateModule, ApiOperationsEditorComponent],
+    imports: [TranslatePipe, ApiOperationsEditorComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './api-definition-fields.component.html'
 })

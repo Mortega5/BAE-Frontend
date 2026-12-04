@@ -1,9 +1,9 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: "app-landing-page-providers-grow",
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: "./landing-providers-grow.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-grow.component.css"

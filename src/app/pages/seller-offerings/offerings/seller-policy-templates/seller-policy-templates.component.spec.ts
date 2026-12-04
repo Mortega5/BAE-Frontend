@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -26,8 +26,8 @@ describe('SellerPolicyTemplatesComponent', () => {
     router = jasmine.createSpyObj('Router', ['navigate']);
     service.listPage.and.resolveTo({ items: [readOnly, apiOnly], total: 2 });
     TestBed.configureTestingModule({
-      imports: [SellerPolicyTemplatesComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [SellerPolicyTemplatesComponent],
+      providers: [provideTranslateService(), 
         { provide: PolicyTemplateService, useValue: service },
         { provide: NotificationService, useValue: notifications },
         { provide: Router, useValue: router },

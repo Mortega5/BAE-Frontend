@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
@@ -21,8 +21,8 @@ describe('PolicyTemplateFormComponent', () => {
 
   const create = (mode: 'create' | 'update', platform = false) => {
     TestBed.configureTestingModule({
-      imports: [PolicyTemplateFormComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [PolicyTemplateFormComponent],
+      providers: [provideTranslateService(), 
         { provide: PolicyTemplateService, useValue: service },
         { provide: NotificationService, useValue: notifications },
         { provide: Router, useValue: router },

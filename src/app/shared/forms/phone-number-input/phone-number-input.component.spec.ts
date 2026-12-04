@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { PhoneNumberInputComponent } from './phone-number-input.component';
 
 describe('PhoneNumberInputComponent', () => {
@@ -21,7 +21,9 @@ describe('PhoneNumberInputComponent', () => {
   };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [PhoneNumberInputComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [PhoneNumberInputComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     fixture = TestBed.createComponent(PhoneNumberInputComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

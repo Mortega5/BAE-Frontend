@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 
@@ -16,8 +16,8 @@ describe('SetCountryModalComponent', () => {
     notificationServiceSpy = jasmine.createSpyObj<NotificationService>('NotificationService', ['showSuccess', 'showError']);
 
     await TestBed.configureTestingModule({
-      imports: [SetCountryModalComponent, TranslateModule.forRoot()],
-      providers: [
+      imports: [SetCountryModalComponent],
+      providers: [provideTranslateService(), 
         { provide: AccountServiceService, useValue: accountServiceSpy },
         { provide: NotificationService, useValue: notificationServiceSpy },
       ],

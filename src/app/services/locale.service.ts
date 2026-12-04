@@ -25,7 +25,7 @@ export class LocaleService {
 
   init(): Observable<any> {
     this.translate.addLangs(AVAILABLE_LANGS);
-    this.translate.setDefaultLang(DEFAULT_LANG);
+    this.translate.setFallbackLang(DEFAULT_LANG);
 
     this.translate.onLangChange.subscribe(({ lang }) => {
       this.document.documentElement.lang = lang;

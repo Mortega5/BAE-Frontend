@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -17,7 +17,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
  * read (not a shape it knows) is shown as the JSON it is. */
 @Component({
     selector: 'app-credential-config-detail',
-    imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
+    imports: [CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (config) {

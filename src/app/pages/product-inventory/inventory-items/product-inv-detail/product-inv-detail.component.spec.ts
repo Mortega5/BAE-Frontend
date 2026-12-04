@@ -1,7 +1,7 @@
 import { provideMarkdown } from 'ngx-markdown';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { Location } from '@angular/common';
 import { ProductInventoryPaths } from '../../product-inventory.paths';
@@ -22,8 +22,8 @@ describe('ProductInvDetailComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [LocaleDatePipe, TranslateModule.forRoot(), ProductInvDetailComponent],
-    providers: [provideRouter([]), provideMarkdown(), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [LocaleDatePipe, ProductInvDetailComponent],
+    providers: [provideTranslateService(), provideRouter([]), provideMarkdown(), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .compileComponents();
     
@@ -49,8 +49,8 @@ describe('ProductInvDetailComponent as a route', () => {
     api.getProductById.and.rejectWith(new Error('stop'));
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [LocaleDatePipe, TranslateModule.forRoot(), ProductInvDetailComponent],
-    providers: [
+    imports: [LocaleDatePipe, ProductInvDetailComponent],
+    providers: [provideTranslateService(), 
         provideRouter([]),
         provideMarkdown(),
         { provide: ProductInventoryServiceService, useValue: inventory },
@@ -162,8 +162,8 @@ describe('ProductInvDetailComponent loaded', () => {
     else accounts.getOrgInfo.and.resolveTo({ tradingName: 'Acme Energy' });
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [LocaleDatePipe, TranslateModule.forRoot(), ProductInvDetailComponent],
-    providers: [
+    imports: [LocaleDatePipe, ProductInvDetailComponent],
+    providers: [provideTranslateService(), 
         provideRouter([]),
         provideMarkdown(),
         { provide: ApiServiceService, useValue: api },

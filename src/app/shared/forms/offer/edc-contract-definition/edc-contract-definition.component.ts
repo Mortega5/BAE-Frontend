@@ -1,7 +1,7 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -22,7 +22,7 @@ interface EdcContractDefinition {
     selector: 'app-edc-contract-definition-form',
     imports: [
         ReactiveFormsModule,
-        TranslateModule,
+        TranslatePipe,
         DynamicFormComponent
     ],
     templateUrl: './edc-contract-definition.component.html',

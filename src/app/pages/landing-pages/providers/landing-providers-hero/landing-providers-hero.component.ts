@@ -1,9 +1,9 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: "app-landing-page-providers-hero",
-    imports: [TranslateModule],
+    imports: [TranslatePipe],
     templateUrl: "./landing-providers-hero.component.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./landing-providers-hero.component.css"

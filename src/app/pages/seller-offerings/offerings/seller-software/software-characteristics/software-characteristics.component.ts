@@ -2,7 +2,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -30,7 +30,7 @@ const CHAR_TYPE_OPTIONS: { value: CharType; label: string }[] = [
     selector: 'app-software-characteristics',
     templateUrl: './software-characteristics.component.html',
     styleUrl: './software-characteristics.component.css',
-    imports: [AlertComponent, ReactiveFormsModule, TranslateModule, PackageDeploymentComponent, DynamicFormComponent, TableInputComponent, ButtonComponent]
+    imports: [AlertComponent, ReactiveFormsModule, TranslatePipe, PackageDeploymentComponent, DynamicFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SoftwareCharacteristicsComponent implements OnInit, OnDestroy {
   @Input() characteristics: Characteristic[] = [];

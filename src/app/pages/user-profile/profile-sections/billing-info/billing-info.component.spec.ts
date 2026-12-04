@@ -3,7 +3,7 @@ import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -25,8 +25,8 @@ describe('BillingInfoComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
-    imports: [TranslateModule.forRoot(), TableInputComponent, BillingInfoComponent, BillingAccountFormComponent],
-    providers: [provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    imports: [TableInputComponent, BillingInfoComponent, BillingAccountFormComponent],
+    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 })
     .overrideComponent(BillingInfoComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
     .compileComponents();

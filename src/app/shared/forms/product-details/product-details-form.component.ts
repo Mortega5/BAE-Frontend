@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-icons';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { MarkdownTextareaComponent } from 'src/app/shared/forms/markdown-textarea/markdown-textarea.component';
@@ -23,7 +23,7 @@ interface DetailSection {
 /** Edits the structured product details: how it works, key features, business benefits and use cases. It edits the given object in place. */
 @Component({
     selector: 'app-product-details-form',
-    imports: [CommonModule, FormsModule, TranslateModule, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
+    imports: [CommonModule, FormsModule, TranslatePipe, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './product-details-form.component.html'
 })
