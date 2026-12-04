@@ -139,7 +139,7 @@ export class EmailComponent implements OnInit {
         type: 'string', name: 'email', label: 'ADMIN._sourceEmail', placeholder: 'ADMIN._ph_sourceEmail', required: true, maxLength: 100,
         errorMessages: { invalidEmail: 'ADMIN._emailAddressInvalid' }, help: 'ADMIN._sourceEmailHelp', dataCy: 'adminSourceEmail'
       },
-      { type: 'string', name: 'emailUser', label: 'ADMIN._emailUser', placeholder: 'ADMIN._ph_emailUser', required: true, maxLength: 100, help: 'ADMIN._emailUserHelp', dataCy: 'adminEmailUser' },
+      { type: 'string', name: 'emailUser', label: 'ADMIN._emailUser', autocomplete: 'off', placeholder: 'ADMIN._ph_emailUser', required: true, maxLength: 100, help: 'ADMIN._emailUserHelp', dataCy: 'adminEmailUser' },
       {
         type: 'string', name: 'emailPassword', label: 'ADMIN._emailPass', inputType: 'password', autocomplete: 'new-password',
         required: !hasPassword, maxLength: 100, dataCy: 'adminEmailPass',
