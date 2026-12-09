@@ -33,7 +33,7 @@
             @if (!inv.product?.unavailable) {
             <bae-badge variant="plain" [label]="'V' + (inv.product?.version || 'latest')"></bae-badge>
             }
-            @if(inv.status == 'active'){
+            @if(inv.status === 'active'){
             <div class="relative">
               <button type="button" data-cy="cardMenuToggle" (click)="toggleCardMenu(idx, $event)"
                 class="w-7 h-7 flex items-center justify-center rounded-full text-content-muted hover:bg-surface-muted">

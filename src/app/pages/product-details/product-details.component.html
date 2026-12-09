@@ -498,13 +498,13 @@
             class="text-[18px] font-bold text-secondary-100 dark:text-content mb-2 break-words">{{rel.name}}</h3>
           <div class="flex items-center justify-between">
             <p class="text-[14px] pd-body-text">{{rel.relationshipType}}</p>
-            @if(rel.relationshipType == 'dependency'){
+            @if(rel.relationshipType === 'dependency'){
             <fa-icon [icon]="faArrowProgress" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
-            } @else if(rel.relationshipType == 'migration'){
+            } @else if(rel.relationshipType === 'migration'){
             <fa-icon [icon]="faArrowRightArrowLeft" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
-            } @else if(rel.relationshipType == 'exclusivity'){
+            } @else if(rel.relationshipType === 'exclusivity'){
             <fa-icon [icon]="faObjectExclude" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
-            } @else if(rel.relationshipType == 'substitution'){
+            } @else if(rel.relationshipType === 'substitution'){
             <fa-icon [icon]="faSwap" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
             }
           </div>
@@ -681,7 +681,7 @@
       @if(checkCustom){
       <div class="grid gap-4 mb-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         @for (price of productOff?.productOfferingPrice; track price.id) {
-        @if (price.priceType == 'custom') {
+        @if (price.priceType === 'custom') {
         <app-card [variant]="'accent'">
           <h3 [ngClass]="{'break-all': hasLongWord(price.name, 20), 'break-words': !hasLongWord(price.name, 20)}"
             class="text-[20px] font-bold text-secondary-100 dark:text-content mb-2 break-words">{{price.name}}</h3>
@@ -800,13 +800,13 @@
             </svg>
           </div>
           <div>
-            @if(complianceLevel=='NL'){
+            @if(complianceLevel==='NL'){
             <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._no_level' | translate }}
             </h3>
-            }@else if(complianceLevel=='BL'){
+            }@else if(complianceLevel==='BL'){
             <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._baseline' | translate }}
             </h3>
-            } @else if(complianceLevel=='P') {
+            } @else if(complianceLevel==='P') {
             <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._professional' | translate
               }}</h3>
             } @else {
@@ -860,10 +860,10 @@
     }
 
     @if(licenseTerm || termsFileAttachments.length > 0 || productOff?.serviceLevelAgreement){
-    @if((licenseTerm && licenseTerm?.description != '') || termsFileAttachments.length > 0){
+    @if((licenseTerm && licenseTerm?.description !== '') || termsFileAttachments.length > 0){
     <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'CREATE_OFFER._terms_conditions' |
       translate }}</h2>
-    @if(licenseTerm && licenseTerm?.description != ''){
+    @if(licenseTerm && licenseTerm?.description !== ''){
     <app-card [ngClass]="termsFileAttachments.length > 0 ? 'mb-4' : 'mb-8'">
       <div class="flex justify-end mb-4">
         <fa-icon [icon]="faScaleBalanced" class="text-2xl text-primary-100 dark:text-primary-50"></fa-icon>

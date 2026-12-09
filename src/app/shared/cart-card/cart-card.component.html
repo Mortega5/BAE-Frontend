@@ -45,7 +45,7 @@
                       <h5 class="text-3xl font-semibold tracking-tight text-primary-100 ">{{ 'CARD._select_price' | translate }}:</h5>
                       <div class="grid grid-flow-row lg:grid-flow-col gap-8 p-4">
                       @for (price of productOff?.productOfferingPrice; track price.id; let idx = $index) {
-                        @if (price.priceType == 'recurring') {
+                        @if (price.priceType === 'recurring') {
                           <div class="flex items-center">
                             <input checked [id]="'price-radio-'+idx" (change)="onPriceChange(price)" type="radio" value="" name="price-radio" class="hidden peer w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus ">
                             <label [for]="'price-radio-'+idx" class="inline-flex items-center justify-center w-full p-5 peer-checked:border  rounded-lg cursor-pointer peer-checked:border-primary-100">
@@ -64,7 +64,7 @@
                             </label>
                             </div>
 
-                        } @else if (price.priceType == 'usage') {
+                        } @else if (price.priceType === 'usage') {
                           <div class="flex items-center">
                             <input checked [id]="'price-radio-'+idx" (change)="onPriceChange(price)" type="radio" value="" name="price-radio" class="hidden peer items-center w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus">
                             <label [for]="'price-radio-'+idx" class="inline-flex items-center justify-center w-full p-5 peer-checked:border  rounded-lg cursor-pointer peer-checked:border-primary-100">

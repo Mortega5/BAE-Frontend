@@ -12,7 +12,7 @@
     </p>
   </div>
 
-  @if(usageSpecForm.get('generalInfo.description')?.value != ''){
+  @if(usageSpecForm.get('generalInfo.description')?.value !== ''){
     <div>
       <label class="block text-sm font-semibold text-content mb-2">{{ 'USAGE_SPECS._description' | translate }}</label>
       <div class="bg-surface-input border border-line rounded-lg p-3">

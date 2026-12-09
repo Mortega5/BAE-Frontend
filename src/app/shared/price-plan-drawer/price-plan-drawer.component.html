@@ -194,11 +194,11 @@
         <!--}-->
       </div>
       }
-      @if (form.get('selectedPricePlan')?.value && form.get('characteristics')?.valid && (tsAndCs.description!='' || termsFileAttachments.length > 0)) {
+      @if (form.get('selectedPricePlan')?.value && form.get('characteristics')?.valid && (tsAndCs.description!=='' || termsFileAttachments.length > 0)) {
       <div class="mb-6 text-sm text-content-muted">
         <h5 class="text-wrap break-words text-base font-semibold text-primary-100 dark:text-content-muted">{{
           'PRICE_PLAN_DRAWER._terms_conditions' | translate }}</h5>
-        @if (tsAndCs.description != '') {
+        @if (tsAndCs.description !== '') {
         <div class="max-h-[300px] overflow-y-auto mb-2">
           <markdown [ngClass]="{
           'break-all': hasLongWord(tsAndCs.description, 20),

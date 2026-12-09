@@ -66,7 +66,7 @@
                           <span class="font-bold text-content dark:text-primary-50 mr-3">{{ price['priceType'] }}:</span>
                           <span
                             class="text-xs text-content dark:text-primary-50">
-                            @if(price['priceType'] == 'usage'){
+                            @if(price['priceType'] === 'usage'){
                               Estimated price:
                             }
                             {{ price['price']['taxIncludedAmount']['value'] }}
