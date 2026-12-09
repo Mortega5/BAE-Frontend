@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faEye, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -27,7 +27,7 @@ export interface LifecycleExtraAction {
 @Component({
     selector: 'app-lifecycle-actions',
     imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (canPublish || canDelete || editPath || extraActions.length > 0) {
       <div class="flex items-center gap-1">
@@ -100,6 +100,7 @@ export interface LifecycleExtraAction {
 })
 export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** The namespace of the texts (the one of the edit page of the item). */
   @Input({ required: true }) textKey = '';
@@ -165,6 +166,8 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   /** A fixed menu would stay behind when the table scrolls under it. */
   private readonly closeOnScroll = (): void => {
     this.menuOpen = false;
+    // A native listener: Angular does not know it ran
+    this.cdr.markForCheck();
     document.removeEventListener('scroll', this.closeOnScroll, true);
   };
 
@@ -174,7 +177,10 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
 
   /** The link must still be in the page when the click ends, or the browser does not follow it: the menu closes a tick later. */
   protected closeMenuAfterLink() {
-    setTimeout(() => (this.menuOpen = false));
+    setTimeout(() => {
+      this.menuOpen = false;
+      this.cdr.markForCheck();
+    });
   }
 
   askDelete() {

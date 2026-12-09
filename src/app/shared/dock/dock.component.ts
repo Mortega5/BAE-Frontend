@@ -59,7 +59,7 @@ let nextId = 0;
     selector: 'app-dock',
     imports: [TranslatePipe, ButtonComponent],
     templateUrl: './dock.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './dock.component.scss'
 })
 export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {

@@ -9,7 +9,7 @@ import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from '
 @Component({
     selector: 'app-template-dock',
     imports: [DockComponent, TemplateActionsComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-dock [isOpen]="!!template" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

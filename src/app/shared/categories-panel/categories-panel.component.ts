@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import {TranslatePipe} from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -19,12 +19,13 @@ import { takeUntil } from 'rxjs/operators';
         NgClass
     ],
     templateUrl: './categories-panel.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './categories-panel.component.css'
 })
 export class CategoriesPanelComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
 
   selected: Category[] = [];
   private destroy$ = new Subject<void>();
@@ -47,6 +48,8 @@ export class CategoriesPanelComponent implements OnInit, OnDestroy {
           this.selected.splice(index,1);
         }
       }
+      // The filters change from messages sent by other components
+      this.cdr.markForCheck();
     })
   }
   ngOnInit(): void {
