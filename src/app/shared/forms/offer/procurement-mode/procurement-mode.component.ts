@@ -180,7 +180,7 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
     const existingPlaSpecId = this.data?.pricingLogicAlgorithm?.[0]?.plaSpecId ?? '';
     this.upsertControl('mode', initialValue, [Validators.required]);
     this.upsertControl('extBillingEnabled', !!existingPlaSpecId);
-    this.upsertControl('plaSpecId', existingPlaSpecId, !!existingPlaSpecId ? [Validators.required] : []);
+    this.upsertControl('plaSpecId', existingPlaSpecId, existingPlaSpecId ? [Validators.required] : []);
 
     this.formGroup.get('extBillingEnabled')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((enabled: boolean) => {
       const plaControl = this.formGroup.get('plaSpecId')!;
