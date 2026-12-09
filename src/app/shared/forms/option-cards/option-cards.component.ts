@@ -96,7 +96,7 @@ export class OptionCardsComponent implements ControlValueAccessor {
     event.preventDefault();
     // Arrow keys skip the cards that cannot be chosen
     let next = index;
-    for (const item of this.options) {
+    for (const _option of this.options) { // one try per card
       next = (next + step + this.options.length) % this.options.length;
       if (!this.options[next].disabled) {
         this.select(this.options[next]);

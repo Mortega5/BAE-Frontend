@@ -97,7 +97,7 @@ export class StepperComponent implements AfterContentInit {
     if (this.isLastStep || !this.canAdvance || this.advancing) return;
     if (this.beforeNext) {
       this.advancing = true;
-      let proceed = false;
+      let proceed: boolean;
       try {
         proceed = await this.beforeNext(this.stepTemplates.get(this.currentStep)?.stepId);
       } finally {

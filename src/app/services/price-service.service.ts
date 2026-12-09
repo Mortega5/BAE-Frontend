@@ -21,7 +21,7 @@ export class PriceServiceService {
   async formatCheapestPricePlan(prod:ProductOffering|undefined) {
     let result = {},
     pricePlan = null,
-    pricePlans = [];
+    pricePlans;
     if(prod!= undefined){
       if(prod.productOfferingPrice){
         await this.api.resolveBundledPrices(prod.productOfferingPrice);

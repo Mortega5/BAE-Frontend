@@ -1385,7 +1385,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       return '';
     }
 
-    let rawValue = '';
+    let rawValue: string;
     if (typeof value === 'string') {
       rawValue = value;
     } else {
