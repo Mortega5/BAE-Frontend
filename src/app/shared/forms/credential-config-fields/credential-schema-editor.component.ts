@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 import { CREDENTIAL_FORMATS, defaultBasePath, isValidBasePath, SchemaNode } from './credential-schema';
 import { CredentialSchemaTreeComponent } from './credential-schema-tree.component';
 
@@ -20,7 +22,7 @@ export interface CredentialDescription {
 @Component({
   selector: 'app-credential-schema-editor',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, CredentialSchemaTreeComponent],
+  imports: [TranslateModule, ButtonComponent, CredentialSchemaTreeComponent, SearchSelectComponent],
   templateUrl: './credential-schema-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -31,7 +33,15 @@ export class CredentialSchemaEditorComponent implements OnChanges {
   @Input({ required: true }) schema!: SchemaNode[];
   @Output() changed = new EventEmitter<CredentialDescription>();
 
-  readonly formats = CREDENTIAL_FORMATS;
+  /** The formats, each with what it is: the name is the one of the format and the description says what the claims of the path are. */
+  readonly formatOptions: SelectOption[] = [
+    { value: '', label: 'CREDENTIAL_CONFIGS._format_none', subtitle: 'CREDENTIAL_CONFIGS._format_none_desc' },
+    ...CREDENTIAL_FORMATS.map((format) => ({
+      value: format.id,
+      label: format.id,
+      subtitle: `CREDENTIAL_CONFIGS._format_desc_${format.id.replace(/[^a-z0-9]/gi, '_')}`,
+    })),
+  ];
   /** What is typed in the base path: it is only sent up when it is a path that can start from the claims. */
   baseDraft = '';
 

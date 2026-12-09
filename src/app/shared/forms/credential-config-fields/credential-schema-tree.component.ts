@@ -1,11 +1,22 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
+import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 import { hasRole, NodeProblem, nodeProblem, SCHEMA_NODE_TYPES, SchemaNode, SchemaNodeType, SchemaShape } from './credential-schema';
 
 /** The types a field that is not the `roles` of the credential can have: `role` is only offered at the top level, and once. */
 const PLAIN_TYPES = SCHEMA_NODE_TYPES.filter((type) => type !== 'role');
+
+/** A type to choose, with what it is: the name, and a line that says what the field holds. */
+const optionOf = (type: SchemaNodeType): SelectOption => ({
+  value: type,
+  label: `CREDENTIAL_CONFIGS._type_${type}`,
+  subtitle: `CREDENTIAL_CONFIGS._type_desc_${type}`,
+});
+const ALL_OPTIONS = SCHEMA_NODE_TYPES.map(optionOf);
+const PLAIN_OPTIONS = PLAIN_TYPES.map(optionOf);
 
 /** The name that the `role` shortcut takes: it stands for the `roles` of the credential. */
 export const ROLE_NODE_NAME = 'roles';
@@ -18,7 +29,7 @@ export const ROLE_NODE_NAME = 'roles';
 @Component({
   selector: 'app-credential-schema-tree',
   standalone: true,
-  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent],
+  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SearchSelectComponent],
   templateUrl: './credential-schema-tree.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,16 +41,12 @@ export class CredentialSchemaTreeComponent {
   @Input() topLevel = false;
   @Output() changed = new EventEmitter<void>();
 
-  readonly plainTypes = PLAIN_TYPES;
+  /** The types of the elements of a list: any but `role`. */
+  readonly plainOptions = PLAIN_OPTIONS;
 
   /** The types that a field can be changed to: `role` only at the top level, and when no other field is one. */
-  typesFor(node: SchemaNode): readonly SchemaNodeType[] {
-    return this.topLevel && (node.type === 'role' || !hasRole(this.nodes)) ? SCHEMA_NODE_TYPES : PLAIN_TYPES;
-  }
-
-  /** Whether `role` can be added: only once, and not where a field already has the name that it takes. */
-  get canAddRole(): boolean {
-    return this.topLevel && !hasRole(this.nodes) && !this.nodes.some((node) => node.name === ROLE_NODE_NAME);
+  typesFor(node: SchemaNode): SelectOption[] {
+    return this.topLevel && (node.type === 'role' || !hasRole(this.nodes)) ? ALL_OPTIONS : PLAIN_OPTIONS;
   }
 
   problem(node: SchemaNode): NodeProblem | undefined {
@@ -48,11 +55,6 @@ export class CredentialSchemaTreeComponent {
 
   add(): void {
     this.nodes.push({ name: '', type: 'string' });
-    this.changed.emit();
-  }
-
-  addRole(): void {
-    this.nodes.push({ name: ROLE_NODE_NAME, type: 'role' });
     this.changed.emit();
   }
 

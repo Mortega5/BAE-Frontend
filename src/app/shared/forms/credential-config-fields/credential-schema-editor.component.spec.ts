@@ -29,11 +29,16 @@ describe('the description of the credential, in the fields of the configuration'
     element.dispatchEvent(new Event('input'));
     fixture.detectChanges();
   };
-  const choose = (element: HTMLSelectElement, value: string) => {
-    element.value = value;
-    element.dispatchEvent(new Event('change'));
+  /** Picks an option of a selector with descriptions: opens it and clicks the one whose name has the text. */
+  const pick = (selector: HTMLElement, text: string) => {
+    selector.querySelector('input')?.click();
+    fixture.detectChanges();
+    const option = Array.from(selector.querySelectorAll('li')).find((item) => item.querySelector('span span')?.textContent?.includes(text));
+    if (!option) throw new Error(`no option ${text}`);
+    option.click();
     fixture.detectChanges();
   };
+  const shown = (selector: HTMLElement) => selector.querySelector('input')?.value ?? '';
 
   const BASE = { credentialsType: 'OperatorCredential', claims: [] };
 
@@ -48,15 +53,15 @@ describe('the description of the credential, in the fields of the configuration'
   it('shows the description that the configuration has', () => {
     create({ ...BASE, format: 'jwt_vc_json', schema: [{ name: 'email', type: 'string' }, { name: 'roles', type: 'role' }] });
 
-    expect(one<HTMLSelectElement>('credentialFormat').value).toBe('jwt_vc_json');
+    expect(shown(one('credentialFormat'))).toBe('jwt_vc_json');
     expect(all<HTMLInputElement>('credentialSchemaName').map((input) => input.value)).toEqual(['email', 'roles']);
-    expect(all<HTMLSelectElement>('credentialSchemaType').map((select) => select.value)).toEqual(['string', 'role']);
+    expect(all('credentialSchemaType').map(shown)).toEqual(['CREDENTIAL_CONFIGS._type_string', 'CREDENTIAL_CONFIGS._type_role']);
   });
 
   it('writes the format that is chosen', () => {
     create(BASE);
 
-    choose(one<HTMLSelectElement>('credentialFormat'), 'dc+sd-jwt');
+    pick(one('credentialFormat'), 'dc+sd-jwt');
 
     expect(written().format).toBe('dc+sd-jwt');
     expect(written().basePath).toBeUndefined();
@@ -95,26 +100,30 @@ describe('the description of the credential, in the fields of the configuration'
     expect(written().schema).toEqual([{ name: 'b', type: 'string' }]);
   });
 
-  it('adds the roles once, and as a field that cannot be renamed', () => {
-    create(BASE);
+  it('makes a field the roles of the credential, with a name that cannot be changed, and only one', () => {
+    create({ ...BASE, schema: [{ name: 'a', type: 'string' }, { name: 'b', type: 'string' }] });
 
-    click('credentialSchemaAddRole');
+    pick(all('credentialSchemaType')[0], '_type_role');
 
-    expect(written().schema).toEqual([{ name: 'roles', type: 'role' }]);
-    expect(one<HTMLInputElement>('credentialSchemaName').readOnly).toBeTrue();
-    expect(one<HTMLButtonElement>('credentialSchemaAddRole').disabled).toBeTrue();
+    expect(written().schema).toEqual([{ name: 'roles', type: 'role' }, { name: 'b', type: 'string' }]);
+    expect(all<HTMLInputElement>('credentialSchemaName')[0].readOnly).toBeTrue();
+    // The other field is not offered the roles any more
+    const second = all('credentialSchemaType')[1];
+    second.querySelector('input')?.click();
+    fixture.detectChanges();
+    expect(second.textContent).not.toContain('_type_role');
   });
 
-  it('does not add the roles where a field is already called roles', () => {
-    create({ ...BASE, schema: [{ name: 'roles', type: 'string' }] });
+  it('has no button for the roles: they are a type of the field', () => {
+    create(BASE);
 
-    expect(one<HTMLButtonElement>('credentialSchemaAddRole').disabled).toBeTrue();
+    expect(one('credentialSchemaAddRole')).toBeNull();
   });
 
   it('opens the fields of an object, and drops them when it stops being one', () => {
     create({ ...BASE, schema: [{ name: 'cnf', type: 'string' }] });
 
-    choose(one<HTMLSelectElement>('credentialSchemaType'), 'object');
+    pick(one('credentialSchemaType'), '_type_object');
     expect(written().schema).toEqual([{ name: 'cnf', type: 'object', children: [] }]);
 
     const nested = one('credentialSchemaTree', all('credentialSchemaNode')[0]);
@@ -123,17 +132,17 @@ describe('the description of the credential, in the fields of the configuration'
     type(all<HTMLInputElement>('credentialSchemaName')[1], 'jwk');
     expect(written().schema).toEqual([{ name: 'cnf', type: 'object', children: [{ name: 'jwk', type: 'string' }] }]);
 
-    choose(all<HTMLSelectElement>('credentialSchemaType')[0], 'string');
+    pick(all('credentialSchemaType')[0], '_type_string');
     expect(written().schema).toEqual([{ name: 'cnf', type: 'string' }]);
   });
 
   it('asks what the elements of a list are, and opens the fields of the objects', () => {
     create({ ...BASE, schema: [{ name: 'orgs', type: 'string' }] });
 
-    choose(one<HTMLSelectElement>('credentialSchemaType'), 'array');
+    pick(one('credentialSchemaType'), '_type_array');
     expect(written().schema).toEqual([{ name: 'orgs', type: 'array', items: { type: 'string' } }]);
 
-    choose(one<HTMLSelectElement>('credentialSchemaItemsType'), 'object');
+    pick(one('credentialSchemaItemsType'), '_type_object');
     expect(written().schema).toEqual([{ name: 'orgs', type: 'array', items: { type: 'object', children: [] } }]);
     expect(all('credentialSchemaAdd').length).toBe(2);
   });
