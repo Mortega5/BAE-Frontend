@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
@@ -25,7 +25,7 @@ import { SelectOption } from 'src/app/models/formFields/form-field.model';
 export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   @ViewChild('inputRow') private inputRowRef?: ElementRef<HTMLElement>;
 
-  constructor(private translate: TranslateService) { }
+  constructor(private translate: TranslateService, private cdr: ChangeDetectorRef) { }
 
   /** A label can be a translation key (the template translates it); plain names come back as they are. */
   private labelOf(option?: SelectOption): string {
@@ -168,6 +168,9 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
     const rect = this.inputRowRef?.nativeElement.getBoundingClientRect();
     if (!rect) return;
     this.dropdownPosition = { top: rect.bottom + 4, left: rect.left, width: rect.width };
+    // This runs from a scroll or resize listener, which does not mark anything as changed: under a parent that is OnPush the menu would be
+    // left where it was while its input moved
+    this.cdr.markForCheck();
   }
 
   /** Matches by reference, falling back to `.id` — options re-fetched from the server are

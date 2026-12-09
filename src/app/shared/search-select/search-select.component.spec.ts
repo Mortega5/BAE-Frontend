@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -255,6 +255,37 @@ describe('SearchSelectComponent', () => {
       component.query = 'Durian';
       await component.requestCreate();
       expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('inside a parent that is OnPush', () => {
+    @Component({
+      standalone: true,
+      imports: [SearchSelectComponent],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: '<app-search-select [options]="options" [typeable]="false" />',
+    })
+    class OnPushHostComponent {
+      options = options;
+    }
+
+    it('moves the open list with its input when the page scrolls', () => {
+      const host = TestBed.createComponent(OnPushHostComponent);
+      host.detectChanges();
+      const root = host.nativeElement as HTMLElement;
+      const row = root.querySelector('.search-select-root > div') as HTMLElement;
+      let bottom = 100;
+      spyOn(row, 'getBoundingClientRect').and.callFake(() => ({ bottom, left: 10, width: 200 }) as DOMRect);
+
+      root.querySelector('input')?.click();
+      host.detectChanges();
+      const list = () => root.querySelector('.fixed') as HTMLElement;
+      expect(list().style.top).toBe('104px');
+
+      bottom = 40;
+      document.dispatchEvent(new Event('scroll'));
+      host.detectChanges();
+      expect(list().style.top).toBe('44px');
     });
   });
 });
