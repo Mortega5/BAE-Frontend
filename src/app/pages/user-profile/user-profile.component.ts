@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { environment } from 'src/environments/environment';
@@ -15,6 +15,8 @@ import { RouterOutlet } from '@angular/router';
     imports: [SideNavComponent, RouterOutlet]
 })
 export class UserProfileComponent {
+  private http = inject(HttpClient);
+
   readonly paths = UserProfilePaths;
 
   readonly sections: SideNavSection[] = [
@@ -28,8 +30,6 @@ export class UserProfileComponent {
       ],
     },
   ];
-
-  constructor(private http: HttpClient) { }
 
   getPayment() {
     const paymentInfoUrl = `${environment.BASE_URL}/paymentInfo`;

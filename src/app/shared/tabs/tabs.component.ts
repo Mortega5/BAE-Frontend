@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
@@ -24,6 +24,8 @@ const CONTINUITY_MS = 1500;
     styleUrl: './tabs.component.scss'
 })
 export class TabsComponent implements AfterViewChecked, OnDestroy {
+  private zone = inject(NgZone);
+
   /** tabId of the active tab. Falls back to the first visible tab when unset or hidden. */
   @Input() activeTab?: string;
   @Output() activeTabChange = new EventEmitter<string>();
@@ -48,8 +50,6 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
   private observing = false;
   private lastPlacement = '';
   private placed?: IndicatorPlacement;
-
-  constructor(private zone: NgZone) {}
 
   ngAfterViewChecked(): void {
     this.placeIndicator();

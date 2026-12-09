@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import {LocalStorageService} from "../services/local-storage.service";
 import { Observable } from 'rxjs';
@@ -8,8 +8,9 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root',
 })
 export class AuthGuard implements CanActivate {
+  private localStorage = inject(LocalStorageService);
+  private router = inject(Router);
 
-  constructor(private localStorage: LocalStorageService, private router: Router) {}
 
   canActivate(
     route: ActivatedRouteSnapshot,

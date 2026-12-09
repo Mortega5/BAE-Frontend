@@ -1,4 +1,4 @@
-import {Component, HostBinding, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import { Component, HostBinding, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
 import {Category} from "./models/interfaces";
@@ -27,6 +27,13 @@ import { ChatbotWidgetComponent } from './chatbot-widget/chatbot-widget.componen
     imports: [HeaderComponent, NotificationComponent, OrganizationProfileNoticeComponent, RouterOutlet, FooterComponent, ChatbotWidgetComponent]
 })
 export class AppComponent implements OnInit {
+  private localeService = inject(LocaleService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private themeService = inject(ThemeService);
+  private refreshApi = inject(RefreshLoginServiceService);
+
   /** Turns every Angular animation off for whoever asks the system for less motion. */
   @HostBinding('@.disabled') readonly reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -38,12 +45,7 @@ export class AppComponent implements OnInit {
   isWorkspaceRoute = false;
   private workspaceRoutes = ['/dashboard'];
 
-  constructor(private localeService: LocaleService,
-              private localStorage: LocalStorageService,
-              private eventMessage: EventMessageService,
-              private router: Router,
-              private themeService: ThemeService,
-              private refreshApi: RefreshLoginServiceService) {
+  constructor() {
     this.localeService.init().subscribe();
     if(!this.localStorage.getObject('selected_categories'))
       this.localStorage.setObject('selected_categories', []);

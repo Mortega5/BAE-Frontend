@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { components } from "../models/product-catalog";
@@ -10,11 +10,12 @@ type ProductOffering = components["schemas"]["ProductOffering"];
   providedIn: 'root'
 })
 export class RevenueSharingService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
 
   public static BASE_URL: String = environment.BASE_URL;
   public static PAYMENT_URL: String = environment.PAYMENT_URL;
-
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
   getRevenue(id: any) {
     const url = `${RevenueSharingService.BASE_URL}${RevenueSharingService.PAYMENT_URL}/dashboard/${id}`;

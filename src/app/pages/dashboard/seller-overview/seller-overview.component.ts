@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -39,6 +39,11 @@ interface CreateShortcut {
     imports: [ContentCardComponent, FaIconComponent, ButtonComponent, PendingOrdersCardComponent, PaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerOverviewComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+
   partyId: any;
 
   readonly sellerRole = environment.SELLER_ROLE;
@@ -59,12 +64,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
   ];
 
-  constructor(
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-  ) {
+  constructor() {
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'ChangedSession') {
         this.initPartyInfo();

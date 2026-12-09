@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChanges, OnChanges, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChanges, OnChanges, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -52,6 +52,8 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+
 
   @Input() formGroup!: FormGroup;  // Receive the parent form
   @Input() prodSpec: any | null = null;  // Access to prodSpec
@@ -79,8 +81,6 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   get planSubType(): 'standard' | 'flex' | null {
     return this.formGroup?.get('planSubType')?.value ?? null;
   }
-
-  constructor(private fb: FormBuilder) {}
 
   ngOnInit() {
     console.log('--- PROD PROF ----')

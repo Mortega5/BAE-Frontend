@@ -1,4 +1,4 @@
-import { Directive, Input, TemplateRef } from '@angular/core';
+import { Directive, Input, TemplateRef, inject } from '@angular/core';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 
 /** One tab of an `app-tabs`. The template's content is the tab body, rendered only
@@ -9,6 +9,8 @@ import { IconName } from '@fortawesome/fontawesome-svg-core';
   standalone: true,
 })
 export class TabDirective {
+  templateRef = inject<TemplateRef<void>>(TemplateRef);
+
   /** i18n key for the tab label. */
   @Input() appTab = '';
   @Input() tabId = '';
@@ -19,6 +21,4 @@ export class TabDirective {
   @Input() dataCy?: string;
   /** Number shown in a small badge after the label (e.g. how many results the tab holds). Hidden when unset. */
   @Input() tabCount?: number | null;
-
-  constructor(public templateRef: TemplateRef<void>) {}
 }

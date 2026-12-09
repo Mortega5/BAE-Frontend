@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { catchError, lastValueFrom, Observable, of } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { Category } from '../models/interfaces';
@@ -26,14 +26,15 @@ export type ProductVisibility = 'public' | 'private';
   providedIn: 'root'
 })
 export class ApiServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static API_PRODUCT: String = environment.PRODUCT_CATALOG;
   public static API_SOFTWARE: String = environment.SOFTWARE;
   public static PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
   public static CATALOG_LIMIT: number = environment.CATALOG_LIMIT;
   public static CATEGORY_LIMIT: number = environment.CATEGORY_LIMIT;
-
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
   private getCurrentPartyId(): string | undefined {
     const aux = this.localStorage.getValidLoginInfo();

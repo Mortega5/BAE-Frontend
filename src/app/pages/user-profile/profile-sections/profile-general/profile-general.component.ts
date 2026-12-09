@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -13,14 +13,12 @@ import { OrgInfoComponent } from '../org-info/org-info.component';
     imports: [UserInfoComponent, OrgInfoComponent]
 })
 export class ProfileGeneralComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+
   loggedAsUser = true;
 
   private destroy$ = new Subject<void>();
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService
-  ) { }
 
   ngOnInit() {
     this.refreshLoggedAsUser();

@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { TranslatePipe } from "@ngx-translate/core";
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
@@ -38,6 +38,10 @@ interface ProcurementMode {
     styleUrl: './procurement-mode.component.css'
 })
 export class ProcurementModeComponent implements ControlValueAccessor, AfterViewInit, OnInit, OnChanges, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private eventMessage = inject(EventMessageService);
+  private http = inject(HttpClient);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
@@ -74,7 +78,7 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
   paymentInfoLoaded = false;
   paymentInfoError = false;
 
-  constructor(private cdr: ChangeDetectorRef, private eventMessage: EventMessageService, private http: HttpClient) {
+  constructor() {
     console.log('🔄 Initializing ProcurementModeComponent');
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))

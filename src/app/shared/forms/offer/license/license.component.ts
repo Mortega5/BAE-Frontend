@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy} from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
 import {MarkdownTextareaComponent} from "../../markdown-textarea/markdown-textarea.component";
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {EventMessageService} from "src/app/services/event-message.service";
@@ -29,14 +29,15 @@ const TERMS_FILE_TERM_NAME = 'terms-file';
     styleUrl: './license.component.css'
 })
 export class LicenseComponent implements OnInit, OnDestroy {
+  private eventMessage = inject(EventMessageService);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
   @Output() formChange = new EventEmitter<FormChangeState>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private eventMessage: EventMessageService) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {

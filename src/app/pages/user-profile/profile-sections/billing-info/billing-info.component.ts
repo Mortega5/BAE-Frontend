@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -35,6 +35,15 @@ type ProductOffering = components["schemas"]["ProductOffering"];
     imports: [LoadingSpinnerComponent, ContentCardComponent, ButtonComponent, TableInputComponent, ModalComponent, BillingAccountFormComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private accountService = inject(AccountServiceService);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+
 
   loading = false;
   orders: any[] = [];
@@ -64,16 +73,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private accountService: AccountServiceService,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

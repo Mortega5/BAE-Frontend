@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { applyRuntimeSearchFiltersConfig } from 'src/app/data/availableFilters';
@@ -21,6 +21,9 @@ type OfferFormPlacement = 'none' | 'generalInfo' | 'categorySection';
     imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class SearchFiltersConfigComponent implements OnInit {
+  private http = inject(HttpClient);
+  private notificationService = inject(NotificationService);
+
   loading = false;
   saving = false;
   providedJson = '';
@@ -30,11 +33,6 @@ export class SearchFiltersConfigComponent implements OnInit {
     primaryRootName: new FormControl<string>(''),
     filters: new FormArray<FormGroup>([])
   });
-
-  constructor(
-    private http: HttpClient,
-    private notificationService: NotificationService
-  ) {}
 
   ngOnInit(): void {
     void this.loadConfig();

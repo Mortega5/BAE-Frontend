@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, of, throwError } from 'rxjs';
 import { AttachmentRefOrValue, Quote, Quote_Create, Quote_Update, QuoteStateType } from 'src/app/models/quote.model';
@@ -13,9 +13,9 @@ interface DocumentSpecificationResponse {
   providedIn: 'root'
 })
 export class QuoteService {
-  private apiUrl = environment.quoteApi;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.quoteApi;
 
   private get documentApiUrl(): string {
     const documentApi = environment.documentApi;

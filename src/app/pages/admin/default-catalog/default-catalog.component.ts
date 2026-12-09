@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -20,6 +20,9 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class DefaultCatalogComponent implements OnInit {
+  private api = inject(ApiServiceService);
+  private notificationService = inject(NotificationService);
+
   loading = false;
   loadingDefaultCatalog = false;
   defaultCatalogId = '';
@@ -33,11 +36,6 @@ export class DefaultCatalogComponent implements OnInit {
     name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
     description: new FormControl('', [Validators.maxLength(100000)])
   });
-
-  constructor(
-    private api: ApiServiceService,
-    private notificationService: NotificationService
-  ) {}
 
   ngOnInit() {
     void this.loadDefaultCatalogInfo();

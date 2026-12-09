@@ -1,5 +1,5 @@
 
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Report } from 'src/app/models/interfaces';
@@ -19,6 +19,9 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
 })
 
 export class ProviderRevenueSharingComponent implements OnInit {
+  private localStorage = inject(LocalStorageService);
+  private revenueService = inject(RevenueSharingService);
+
   loading = false;
   subscription: any;
   billing: any;
@@ -32,13 +35,6 @@ export class ProviderRevenueSharingComponent implements OnInit {
 
   partyId: any = '';
   report: Report[] = [];
-
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private revenueService: RevenueSharingService
-  ) {
-  }
 
 
   async ngOnInit() {

@@ -1,5 +1,5 @@
 import { Location, NgClass } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faEarthAmericas } from '@fortawesome/free-solid-svg-icons';
@@ -59,6 +59,17 @@ interface DisplayContactMedium {
     imports: [NgClass, RouterLink, FaIconComponent, ContentCardComponent, ButtonComponent, DropdownPanelComponent, SearchInputComponent, CategoriesFilterComponent, TabsComponent, TabDirective, LoadingSpinnerComponent, CardComponent, ModalComponent, TranslatePipe]
 })
 export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private accService = inject(AccountServiceService);
+  private location = inject(Location);
+  private api = inject(ApiServiceService);
+  private renderer = inject(Renderer2);
+  private themeService = inject(ThemeService);
+
 
   id: any;
   mode: OrganizationDetailsMode = 'organization';
@@ -149,18 +160,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private accService: AccountServiceService,
-    private location: Location,
-    private api: ApiServiceService,
-    private renderer: Renderer2,
-    private themeService: ThemeService
-  ) {
+  constructor() {
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'FiltersCommitted') {
         this.reloadServices();

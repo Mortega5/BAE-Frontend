@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faCopy } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -22,6 +22,8 @@ import { NotificationService } from 'src/app/services/notification.service';
   `
 })
 export class CopyButtonComponent implements OnDestroy {
+  private notifications = inject(NotificationService);
+
   /** The text that goes to the clipboard. */
   @Input({ required: true }) value = '';
 
@@ -29,8 +31,6 @@ export class CopyButtonComponent implements OnDestroy {
   protected readonly faCheck = faCheck;
   protected copied = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
-
-  constructor(private notifications: NotificationService) { }
 
   protected async copy(event: Event): Promise<void> {
     // Usually sits inside a clickable row or link: copying must not trigger it.

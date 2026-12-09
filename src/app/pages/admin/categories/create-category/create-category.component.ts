@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
@@ -35,6 +35,13 @@ type Category_Create = components["schemas"]["Category_Create"];
     imports: [ButtonComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, BadgeComponent, MarkdownComponent, ConfirmModalComponent, TranslatePipe, LocaleDatePipe]
 })
 export class CreateCategoryComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private notificationService = inject(NotificationService);
+
   partyId:any='';
   categoryToCreate:Category_Create | undefined;
 
@@ -63,14 +70,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {

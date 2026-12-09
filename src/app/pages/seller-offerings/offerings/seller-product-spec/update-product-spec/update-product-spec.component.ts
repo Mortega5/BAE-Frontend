@@ -105,6 +105,21 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, FaIconComponent, TranslatePipe]
 })
 export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
+  private api = inject(ApiServiceService);
+  private prodSpecService = inject(ProductSpecServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private paginationService = inject(PaginationService);
+  private datePipe = inject(DatePipe);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  private notificationService = inject(NotificationService);
+  private datasetService = inject(DatasetService);
+  private apiAccess = inject(ApiService);
+
 
   prod: any;
 
@@ -512,22 +527,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     this.datasetPolicyForm.setValue({ policy: own.length ? JSON.stringify(own.length === 1 ? own[0] : own, null, 2) : '' });
   }
 
-  constructor(
-    private api: ApiServiceService,
-    private prodSpecService: ProductSpecServiceService,
-    private cdr: ChangeDetectorRef,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private resSpecService: ResourceSpecServiceService,
-    private paginationService: PaginationService,
-    private datePipe: DatePipe,
-    private route: ActivatedRoute,
-    private router: Router,
-    private translate: TranslateService,
-    private notificationService: NotificationService,
-    private datasetService: DatasetService,
-    private apiAccess: ApiService,
-  ) {
+  constructor() {
     for (let i = 0; i < certifications.length; i++) {
       this.availableISOS.push(certifications[i])
     }

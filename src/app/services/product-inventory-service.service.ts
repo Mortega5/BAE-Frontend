@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, map } from 'rxjs';
 import { Category, LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
@@ -13,11 +13,12 @@ import { applySort, PageRequest, PageResult } from '../models/pagination.model';
   providedIn: 'root'
 })
 export class ProductInventoryServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static API_INVENTORY: String = environment.INVENTORY;
   public static INVENTORY_LIMIT: number = environment.INVENTORY_LIMIT;
-
-  constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
 
   getInventory(page:any,id:any,filters:any[],keywords:any) {
     let url = `${ProductInventoryServiceService.BASE_URL}${ProductInventoryServiceService.API_INVENTORY}/product?limit=${ProductInventoryServiceService.INVENTORY_LIMIT}&offset=${page}&relatedParty.id=${id}`

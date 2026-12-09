@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from "@angular/forms";
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
@@ -55,6 +55,14 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
     styleUrl: './usage-spec.component.css'
 })
 export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
+  private api = inject(ApiServiceService);
+  private eventMessage = inject(EventMessageService);
+  private fb = inject(FormBuilder);
+  private usageSpecService = inject(UsageServiceService);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+  private router = inject(Router);
+
 
   @Input() formType: 'create' | 'update' = 'create';
   @Input() usageSpec: any = {};
@@ -82,13 +90,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   deleteCheck: 'checking' | 'error' | 'blocked' | 'ok' = 'checking';
   private blockingOfferNames = '';
 
-  constructor(private api: ApiServiceService,
-    private eventMessage: EventMessageService,
-    private fb: FormBuilder,
-    private usageSpecService: UsageServiceService,
-    private notificationService: NotificationService,
-    private translate: TranslateService,
-    private router: Router) {
+  constructor() {
 
     this.usageSpecForm = this.fb.group({
       generalInfo: this.fb.group({}),

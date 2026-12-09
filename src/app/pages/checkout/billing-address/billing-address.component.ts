@@ -1,4 +1,4 @@
-import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { faCheck } from '@fortawesome/pro-solid-svg-icons';
 import {billingAccountCart} from "../../../models/interfaces";
 import { TranslatePipe } from "@ngx-translate/core";
@@ -23,6 +23,10 @@ import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-mod
     imports: [ItemCardComponent, NgClass, FaIconComponent, ButtonComponent, ModalComponent, BillingAccountFormComponent, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingAddressComponent implements OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+
 
   readonly faCheck = faCheck;
 
@@ -47,11 +51,7 @@ export class BillingAddressComponent implements OnDestroy {
   @Output() deletedEvent= new EventEmitter<billingAccountCart>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService
-  ) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {

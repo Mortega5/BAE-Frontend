@@ -1,6 +1,6 @@
 
 import { HttpClient, HttpEventType } from '@angular/common/http';
-import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
@@ -39,6 +39,10 @@ export interface UploadedAttachment {
     ]
 })
 export class AttachmentUploadComponent implements ControlValueAccessor {
+  private http = inject(HttpClient);
+  private attachmentService = inject(AttachmentServiceService);
+  private notificationService = inject(NotificationService);
+
   /** File type filter passed straight to the native picker/drop zone, e.g. 'image/*', '.pdf,.docx'. */
   @Input() accept = '*/*';
   @Input() multiple = false;
@@ -79,12 +83,6 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   private onTouched: () => void = () => { };
   private errorTimeout: any;
   private readonly filenameRegex = /^[A-Za-z0-9_.-]+$/;
-
-  constructor(
-    private http: HttpClient,
-    private attachmentService: AttachmentServiceService,
-    private notificationService: NotificationService,
-  ) { }
 
   /** The tile opens the preview when the field is `previewable` and there is something to read: the local file or its `url`. */
   canPreview(att: UploadedAttachment): boolean {

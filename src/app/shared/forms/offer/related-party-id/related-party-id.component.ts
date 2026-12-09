@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -24,10 +24,8 @@ import { AccountServiceService } from "../../../../services/account-service.serv
     styleUrl: './related-party-id.component.css'
 })
 export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
-  constructor(
-    private accService: AccountServiceService,
-  ) {
-  }
+  private accService = inject(AccountServiceService);
+
   @Input() partyId: any;
   @Output() formChange = new EventEmitter<FormChangeState>();
 

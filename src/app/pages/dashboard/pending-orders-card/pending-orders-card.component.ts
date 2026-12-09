@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { faCircleCheck, faStickyNote } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
@@ -39,6 +39,11 @@ const ORDERS_LOOKED_THROUGH = 100;
     imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, PaginatedTableComponent_1, OrderDetailsComponent_1, TranslatePipe]
 })
 export class PendingOrdersCardComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private orderService = inject(ProductOrderService);
+
   /** The role the user acts as in these orders (the configured seller or buyer role). */
   @Input({ required: true }) role!: string;
   /** i18n keys of the texts of the card. */
@@ -77,12 +82,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private orderService: ProductOrderService,
-  ) {
+  constructor() {
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'ChangedSession') {
         this.init();

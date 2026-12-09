@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -34,6 +34,14 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     styleUrl: './invoices-info.component.css'
 })
 export class InvoicesInfoComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
+  private invoicesService = inject(InvoicesService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private notificationService = inject(NotificationService);
+
   readonly productInventoryPaths = ProductInventoryPaths;
 
   partyId: any = '';
@@ -66,15 +74,7 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy {
     { header: 'INVOICES._actions', type: 'icon-button', icon: faDownload, tooltip: 'INVOICES._download', dataCy: 'downloadInvoice', onClick: (item: any) => this.downloadInvoice(item), width: 'w-24' },
   ];
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private cdr: ChangeDetectorRef,
-    private invoicesService: InvoicesService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private notificationService: NotificationService,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

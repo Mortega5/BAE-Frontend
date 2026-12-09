@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faBuilding, faChevronDown, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
@@ -32,6 +32,14 @@ interface OwnerInfo { logo: string | null; name: string | null; }
     imports: [RouterLink, FaIconComponent, NgComponentOutlet, SearchInputComponent, NgClass, DropdownPanelComponent, ViewToggleComponent, LoadingSpinnerComponent, TileCardComponent, ButtonComponent, TranslatePipe]
 })
 export class CatalogsComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private accService = inject(AccountServiceService);
+  private api = inject(ApiServiceService);
+  private providerService = inject(ProviderService);
+  private cdr = inject(ChangeDetectorRef);
+  private themeService = inject(ThemeService);
+
   /** Without catalog management, sellers don't curate catalogues: the directory lists the
    * organizations with launched offerings instead, and each card opens its org page. */
   readonly directoryMode: 'catalog' | 'provider' = environment.CATALOG_MANAGEMENT_ENABLED ? 'catalog' : 'provider';
@@ -79,16 +87,6 @@ export class CatalogsComponent implements OnInit, OnDestroy {
   catalogsHeaderComponent: Type<unknown> | null = null;
 
   get sortLabel() { return this.sortOptions.find(o => o.value === this.sortOption)?.label ?? ''; }
-
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private accService: AccountServiceService,
-    private api: ApiServiceService,
-    private providerService: ProviderService,
-    private cdr: ChangeDetectorRef,
-    private themeService: ThemeService
-  ) { }
 
   ngOnInit() {
     this.themeService.currentTheme$

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -18,6 +18,10 @@ import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
     imports: [SideNavComponent, RouterOutlet]
 })
 export class AdminComponent implements OnDestroy {
+  private router = inject(Router);
+  private auth = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+
   readonly paths = AdminPaths;
 
   isListView = true;
@@ -26,7 +30,7 @@ export class AdminComponent implements OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private router: Router, private auth: AuthGuard, private eventMessage: EventMessageService) {
+  constructor() {
     this.router.events
       .pipe(
         filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),

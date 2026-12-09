@@ -1,6 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -27,6 +27,8 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
     templateUrl: './offer-detail.component.html'
 })
 export class OfferDetailComponent {
+  private api = inject(ApiServiceService);
+
   /** Asks the page to start a custom offer from the open one (only offered when its first price plan is of type custom). */
   @Output() createCustom = new EventEmitter<any>();
 
@@ -49,8 +51,6 @@ export class OfferDetailComponent {
     this.activeTab = 'general';
     this.load(offer);
   }
-
-  constructor(private api: ApiServiceService) { }
 
   get kindLabelKey(): string | null {
     const kind = offerKindOf(this.offer);

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { OFFER_KIND_API, OFFER_KIND_DATASET, OFFER_KIND_SOFTWARE, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -11,12 +11,11 @@ import { environment } from 'src/environments/environment';
  * Every method rejects with the HTTP error, so each caller tells the seller in its own way. */
 @Injectable({ providedIn: 'root' })
 export class OfferLifecycleService {
-  constructor(
-    private api: ApiServiceService,
-    private prodSpecService: ProductSpecServiceService,
-    private resSpecService: ResourceSpecServiceService,
-    private servSpecService: ServiceSpecServiceService,
-  ) { }
+  private api = inject(ApiServiceService);
+  private prodSpecService = inject(ProductSpecServiceService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private servSpecService = inject(ServiceSpecServiceService);
+
 
   /** Whether the proxy lets this draft be launched. Only asked when the launch validation is on (otherwise it always can);
    * a failed check counts as no. The proxy refuses the publish anyway, this is to say so before it is attempted. */

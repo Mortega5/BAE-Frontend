@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
@@ -38,6 +38,15 @@ type Category_Update = components["schemas"]["Category_Update"];
     imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, BadgeComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, ConfirmModalComponent, MarkdownComponent, TranslatePipe, LocaleDatePipe]
 })
 export class UpdateCategoryComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   category: any;
   loadingCategory = false;
 
@@ -91,16 +100,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     return this.category?.lifecycleStatus === 'Retired';
   }
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private notificationService: NotificationService,
-    private translate: TranslateService
-  ) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {

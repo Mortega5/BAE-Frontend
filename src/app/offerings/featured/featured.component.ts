@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import {EventMessageService} from "../../services/event-message.service";
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
@@ -18,16 +18,13 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     imports: [TranslatePipe, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {
-  categories:any[]=[];
+  private eventMessage = inject(EventMessageService);
+  private localStorage = inject(LocalStorageService);
+  private router = inject(Router);
+  private api = inject(ApiServiceService);
+  private themeService = inject(ThemeService);
 
-  constructor(
-    private eventMessage: EventMessageService,
-    private localStorage: LocalStorageService,
-    private router: Router,
-    private api: ApiServiceService,
-    private themeService: ThemeService
-    ) {
-    }
+  categories:any[]=[];
 
   get cardDefaultBgUrl(): string | undefined {
     return this.themeService.getCurrentThemeConfig()?.assets?.cardDefaultBgUrl;

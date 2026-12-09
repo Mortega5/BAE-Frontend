@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -43,6 +43,18 @@ export interface ILandingStats {
     imports: [TranslatePipe, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent]
 })
 export class LandingComponent implements OnInit, OnDestroy {
+  private productService = inject(ApiServiceService);
+  private domSanitizer = inject(DomSanitizer);
+  private route = inject(ActivatedRoute);
+  private loginService = inject(LoginServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private statsService = inject(StatsServiceService);
+  private themeService = inject(ThemeService);
+  private notificationService = inject(NotificationService);
+
   customersLink = environment.DOME_CUSTOMER_REGISTER_LINK;
   providersLink = environment.DOME_REGISTER_LINK;
 
@@ -68,20 +80,6 @@ export class LandingComponent implements OnInit, OnDestroy {
   delay = 2000;
 
   stats?: ILandingStats;
-
-  constructor(
-    private productService: ApiServiceService,
-    private domSanitizer: DomSanitizer,
-    private route: ActivatedRoute,
-    private loginService: LoginServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private statsService: StatsServiceService,
-    private themeService: ThemeService,
-    private notificationService: NotificationService,
-  ) { }
 
   ngOnInit() {
     this.themeService.currentTheme$.pipe(takeUntil(this.unSub)).subscribe((theme) => {

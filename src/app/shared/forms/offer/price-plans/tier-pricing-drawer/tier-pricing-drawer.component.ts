@@ -1,4 +1,4 @@
-import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy} from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {TranslatePipe} from "@ngx-translate/core";
 import { NgClass } from "@angular/common";
@@ -31,6 +31,11 @@ interface SubRange {
     styleUrl: './tier-pricing-drawer.component.css'
 })
 export class TierPricingDrawerComponent implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
+  private fb = inject(FormBuilder);
+  private usageService = inject(UsageServiceService);
+  private localStorage = inject(LocalStorageService);
+
   @Input() prodChars: any[] | [] = [];
   @Output() close = new EventEmitter<void>();
   @Output() saveTierPricing = new EventEmitter<any[]>(); // Emits array of configured price components
@@ -61,13 +66,6 @@ export class TierPricingDrawerComponent implements OnInit {
 
   // Validation errors
   validationErrors: string[] = [];
-
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private fb: FormBuilder,
-    private usageService: UsageServiceService,
-    private localStorage: LocalStorageService
-  ) {}
 
   ngOnInit() {
     setTimeout(() => {

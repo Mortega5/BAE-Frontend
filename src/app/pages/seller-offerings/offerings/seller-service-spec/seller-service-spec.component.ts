@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -32,6 +32,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ServiceSpecActionsComponent, ServiceSpecDockComponent, TranslatePipe]
 })
 export class SellerServiceSpecComponent implements OnInit, OnDestroy {
+  private servSpecService = inject(ServiceSpecServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
@@ -49,13 +55,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   /** The specification open in the bottom dock. */
   readonly dock = new DockSelectionState();
 
-  constructor(
-    private servSpecService: ServiceSpecServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
 
     this.servSpecColumns = [

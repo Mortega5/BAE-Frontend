@@ -1,4 +1,4 @@
-import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import {TranslatePipe} from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -23,10 +23,13 @@ import { takeUntil } from 'rxjs/operators';
     styleUrl: './categories-panel.component.css'
 })
 export class CategoriesPanelComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+
   selected: Category[] = [];
   private destroy$ = new Subject<void>();
 
-  constructor(private localStorage: LocalStorageService, private eventMessage: EventMessageService) {
+  constructor() {
     this.selected = [];
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))

@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import {AbstractControl, FormControl, FormGroup, ValidationErrors} from "@angular/forms";
 import {EventMessageService} from "../../../../services/event-message.service";
 import {FormChangeState} from "../../../../models/interfaces";
@@ -26,6 +26,9 @@ interface GeneralInfo {
     styleUrl: './usage-spec-general-info.component.css'
 })
 export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChanges {
+  private eventMessage = inject(EventMessageService);
+  private usageService = inject(UsageServiceService);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
@@ -40,9 +43,6 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
   private originalValue!: GeneralInfo;
   private isEditMode = false;
   private destroy$ = new Subject<void>();
-
-  constructor(private eventMessage: EventMessageService, private usageService: UsageServiceService) {
-  }
 
   /** The name control, once the step has built it: it is PENDING while the API is asked if the name is taken. */
   get nameControl(): AbstractControl | null {

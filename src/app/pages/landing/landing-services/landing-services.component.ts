@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, input } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, input, inject } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,11 +15,11 @@ import { getShortOfferDescription } from '../../../shared/card/offer-card-text.u
     imports: [FontAwesomeModule, TranslatePipe, CarouselComponent, RouterLink]
 })
 export class LandingServicesComponent implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
+
   faArrowRight = faArrowRight;
   productOfferings = input.required<ProductOffering[]>();
   visibleItems = 3;
-
-  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.updateVisibleItems();

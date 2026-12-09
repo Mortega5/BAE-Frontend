@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
@@ -44,6 +44,14 @@ import { previewPricesFromPlans } from '../offer-preview.util';
     styleUrl: './custom-offer.component.css'
 })
 export class CustomOfferComponent implements OnInit, LeaveConfirmable {
+  private api = inject(ApiServiceService);
+  private eventMessage = inject(EventMessageService);
+  private fb = inject(FormBuilder);
+  private quoteService = inject(QuoteService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+
   /** Submitting first shows the preview; the host calls publish()/saveDraft() once it's confirmed there. */
   @Output() submitPreviewRequested = new EventEmitter<any>();
   @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;
@@ -69,11 +77,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
   offerToCreate: ProductOffering_Create | undefined;
 
 
-  constructor(private api: ApiServiceService,
-    private eventMessage: EventMessageService,
-    private fb: FormBuilder, private quoteService: QuoteService,
-    private route: ActivatedRoute, private router: Router,
-    private notificationService: NotificationService) {
+  constructor() {
 
     this.productOfferForm = this.fb.group({
       prodSpec: new FormControl(null, [Validators.required]),

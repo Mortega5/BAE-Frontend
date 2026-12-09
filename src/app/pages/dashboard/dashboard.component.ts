@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { firstValueFrom, Subject } from 'rxjs';
@@ -29,6 +29,13 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [SideNavComponent, RouterOutlet, ButtonComponent, TranslatePipe]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private quoteService = inject(QuoteService);
+  private themeService = inject(ThemeService);
+  private authGuard = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+  private analyticsService = inject(AnalyticsDashboardsService);
+
 
   catalogManagementEnabled: boolean = environment.CATALOG_MANAGEMENT_ENABLED;
   /** False on the create/edit pages of an offering, which take the full width (the mobile menu stays). */
@@ -44,14 +51,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private router: Router,
-    private quoteService: QuoteService,
-    private themeService: ThemeService,
-    private authGuard: AuthGuard,
-    private eventMessage: EventMessageService,
-    private analyticsService: AnalyticsDashboardsService,
-  ) {
+  constructor() {
     this.router.events
       .pipe(
         filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),

@@ -1,3 +1,10 @@
+import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { Meta, Title } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { BlogEntryDetailComponent } from './blog-entry-detail.component';
 import { convertToParamMap } from '@angular/router';
 
@@ -34,15 +41,18 @@ describe('BlogEntryDetailComponent', () => {
         params ? `${key} ${Object.values(params).join(' ')}` : key)
     } as any;
 
-    const component = new BlogEntryDetailComponent(
-      route,
-      router,
-      domeBlogService,
-      localStorageService,
-      titleService,
-      metaService,
-      translateService
-    );
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: route },
+        { provide: Router, useValue: router },
+        { provide: DomeBlogServiceService, useValue: domeBlogService },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: Title, useValue: titleService },
+        { provide: Meta, useValue: metaService },
+        { provide: TranslateService, useValue: translateService }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new BlogEntryDetailComponent());
 
     return { component, router, domeBlogService, titleService, metaService };
   };

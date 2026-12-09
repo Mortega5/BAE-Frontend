@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -19,6 +19,10 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class VerificationComponent {
+  private router = inject(Router);
+  private http = inject(HttpClient);
+  private notificationService = inject(NotificationService);
+
 
   verificationFormFields: FormField[] = [
     { type: 'string', name: 'productId', label: 'ADMIN._productId', required: true, dataCy: 'adminVerificationProductId' },
@@ -29,12 +33,6 @@ export class VerificationComponent {
     productId: new FormControl('', [Validators.required]),
     vc: new FormControl('', [Validators.required]),
   });
-
-  constructor(
-    private router: Router,
-    private http: HttpClient,
-    private notificationService: NotificationService
-  ) {}
 
   goBack() {
     this.router.navigate([AdminPaths.categories.list()]);

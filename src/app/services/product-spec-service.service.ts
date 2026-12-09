@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
@@ -9,13 +9,14 @@ import { LocalStorageService } from "./local-storage.service";
   providedIn: 'root'
 })
 export class ProductSpecServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
 
   public static BASE_URL: String = environment.BASE_URL;
   public static API_PRODUCT_CATALOG: String = environment.PRODUCT_CATALOG;
   public static API_PRODUCT_SPEC: String = environment.PRODUCT_SPEC;
   public static PROD_SPEC_LIMIT: number = environment.PROD_SPEC_LIMIT;
-
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
   getProdSpecByUser(page: any, status: any[], partyId: any, sort?: any, isBundle?: any) {
     let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}?limit=${ProductSpecServiceService.PROD_SPEC_LIMIT}&offset=${page}&relatedParty.id=${partyId}`;

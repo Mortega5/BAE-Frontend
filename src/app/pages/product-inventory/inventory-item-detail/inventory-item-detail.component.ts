@@ -1,5 +1,5 @@
 import { Location, NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
@@ -30,6 +30,14 @@ export type InventoryItemKind = 'service' | 'resource';
     imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, BadgeComponent, MarkdownComponent, NgClass, TranslatePipe, LocaleDatePipe]
 })
 export class InventoryItemDetailComponent implements OnInit, OnDestroy {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private location = inject(Location);
+  private cdr = inject(ChangeDetectorRef);
+  private inventoryService = inject(ProductInventoryServiceService);
+  private notificationService = inject(NotificationService);
+  private eventMessage = inject(EventMessageService);
+
   kind: InventoryItemKind = 'service';
   id = '';
   item: any;
@@ -37,15 +45,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   notFound = false;
   idCopied = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private location: Location,
-    private cdr: ChangeDetectorRef,
-    private inventoryService: ProductInventoryServiceService,
-    private notificationService: NotificationService,
-    private eventMessage: EventMessageService,
-  ) {
+  constructor() {
     // The item belongs to the organization the user was acting as: with another one it is no longer theirs to see
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(event => {
       if (event.type === 'ChangedSession') this.router.navigate([this.listPath]);

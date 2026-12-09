@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { faComments } from '@fortawesome/pro-solid-svg-icons';
@@ -23,6 +23,10 @@ type QuoteNote = Note;
     templateUrl: './chat-modal.component.html'
 })
 export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
+  private quoteService = inject(QuoteService);
+  private localStorage = inject(LocalStorageService);
+  private notificationService = inject(NotificationService);
+
   @Input() isOpen = false;
   @Input() quoteId: string | null = null;
   @Output() close = new EventEmitter<void>();
@@ -39,12 +43,6 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   currentUserId: string | null = null;
   
   private pollingInterval: any;
-
-  constructor(
-    private quoteService: QuoteService,
-    private localStorage: LocalStorageService,
-    private notificationService: NotificationService
-  ) {}
 
   ngOnInit() {
     const aux = this.localStorage.getObject('login_items') as LoginInfo;

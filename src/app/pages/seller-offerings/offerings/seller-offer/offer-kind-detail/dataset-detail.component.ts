@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { Dataset, DatasetService, datasetFormat, datasetReferenceIds, datasetSize } from 'src/app/services/dataset.service';
@@ -66,6 +66,8 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
   `
 })
 export class DatasetDetailComponent implements OnChanges {
+  private datasets = inject(DatasetService);
+
   /** The product specification that sells the dataset. */
   @Input() spec: any;
   /** The id of the dataset itself, for whoever shows the dataset's own specification (which has no product to follow). */
@@ -79,8 +81,6 @@ export class DatasetDetailComponent implements OnChanges {
   failed = false;
   /** Discards the answer for a specification that is no longer the open one. */
   private requestId = 0;
-
-  constructor(private datasets: DatasetService) { }
 
   /** A dataset is a file the marketplace keeps when it has the id of one, and an address its seller serves otherwise. */
   isFile = (d: Dataset) => !!d.fileId;

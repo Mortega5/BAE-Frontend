@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -44,6 +44,9 @@ interface AnalyticsConfigPayload {
     imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class AnalyticsConfigComponent implements OnInit {
+  private http = inject(HttpClient);
+  private notificationService = inject(NotificationService);
+
   readonly dashboardRoles = DASHBOARD_ROLES;
 
   loading = false;
@@ -64,11 +67,6 @@ export class AnalyticsConfigComponent implements OnInit {
       })
     })
   });
-
-  constructor(
-    private http: HttpClient,
-    private notificationService: NotificationService
-  ) {}
 
   ngOnInit(): void {
     void this.loadConfig();

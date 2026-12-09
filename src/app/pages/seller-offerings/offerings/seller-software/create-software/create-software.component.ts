@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -43,6 +43,15 @@ const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
     imports: [ButtonComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, PaginatedTableComponent, SoftwareCharacteristicsComponent, TranslatePipe]
 })
 export class CreateSoftwareComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private notificationService = inject(NotificationService);
+  private datePipe = inject(DatePipe);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
 
   partyId: any = '';
   softwareToCreate: SoftwareCreate | undefined;
@@ -83,16 +92,7 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private resSpecService: ResourceSpecServiceService,
-    private notificationService: NotificationService,
-    private datePipe: DatePipe,
-    private route: ActivatedRoute,
-    private router: Router,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

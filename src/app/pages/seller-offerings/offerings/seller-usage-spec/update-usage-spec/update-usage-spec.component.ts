@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from "@ngx-translate/core";
@@ -26,6 +26,13 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     styleUrl: './update-usage-spec.component.css'
 })
 export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
+  private cdr = inject(ChangeDetectorRef);
+  private el = inject(ElementRef);
+  private localStorage = inject(LocalStorageService);
+  private usageService = inject(UsageServiceService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   @ViewChild(UsageSpecComponent) private usageSpecForm?: UsageSpecComponent;
   partyId: any = '';
   usageSpec: any;
@@ -34,15 +41,6 @@ export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
   get notFound(): boolean {
     return !this.loading && !this.usageSpec;
   }
-
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private el: ElementRef,
-    private localStorage: LocalStorageService,
-    private usageService: UsageServiceService,
-    private router: Router,
-    private route: ActivatedRoute,
-  ) { }
 
   confirmLeave(): boolean | Promise<boolean> {
     return this.usageSpecForm?.confirmLeave() ?? true;

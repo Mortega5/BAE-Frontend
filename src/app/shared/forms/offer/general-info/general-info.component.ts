@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from "@angular/forms";
 import { Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
@@ -28,6 +28,8 @@ interface GeneralInfo {
     styleUrl: './general-info.component.css'
 })
 export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
+  private eventMessage = inject(EventMessageService);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
@@ -53,10 +55,6 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
    * (created)/(cancelled) outputs: resolved on success, rejected on cancel (re-shows
    * the "Create…" prompt). */
   private pendingCatalogCreate?: { resolve: (option: SelectOption) => void; reject: (reason?: any) => void };
-
-  constructor(
-    private eventMessage: EventMessageService,
-  ) { }
 
   get formGroup(): FormGroup {
     return this.form as FormGroup;

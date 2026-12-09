@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -30,6 +30,8 @@ const MIN_FIT_HEIGHT_PX = 240;
     ]
 })
 export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit, OnDestroy {
+  private datePipe = inject(DatePipe);
+
   @Input() columns: TableColumn[] = [];
   @Input() items: any[] = [];
   @Input() multiple = false;
@@ -115,8 +117,6 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
   private isDisabled = false;
 
   protected readonly faChevronDown = faChevronDown;
-
-  constructor(private datePipe: DatePipe) { }
 
   get isReadonly(): boolean {
     return this.readonly || this.isDisabled;

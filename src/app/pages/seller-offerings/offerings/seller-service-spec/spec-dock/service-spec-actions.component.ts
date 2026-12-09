@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -21,6 +21,10 @@ import { serviceSpecKind } from '../service-spec-type';
   `
 })
 export class ServiceSpecActionsComponent {
+  private specs = inject(ServiceSpecServiceService);
+  private datasets = inject(DatasetService);
+  private notifications = inject(NotificationService);
+
   @Input() spec?: any;
   /** Only the three dots menu, for a row of a table. */
   @Input() compact = false;
@@ -28,12 +32,6 @@ export class ServiceSpecActionsComponent {
   @Output() changed = new EventEmitter<void>();
 
   acting = false;
-
-  constructor(
-    private specs: ServiceSpecServiceService,
-    private datasets: DatasetService,
-    private notifications: NotificationService,
-  ) { }
 
   editPath = (id: string) => SellerOfferingsPaths.serviceSpecs.edit(id);
 

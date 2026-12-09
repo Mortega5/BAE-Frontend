@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Inject, Injectable, Injector, PLATFORM_ID, Renderer2, RendererFactory2, DOCUMENT } from '@angular/core';
+import { Injectable, Injector, PLATFORM_ID, Renderer2, RendererFactory2, DOCUMENT, inject } from '@angular/core';
 import { TranslateService } from "@ngx-translate/core";
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AVAILABLE_THEMES, ThemeConfig } from '../themes';
@@ -16,6 +16,12 @@ export enum ThemeMode {
   providedIn: 'root'
 })
 export class ThemeService {
+  private rendererFactory = inject(RendererFactory2);
+  private document = inject<Document>(DOCUMENT);
+  private platformId = inject<Object>(PLATFORM_ID);
+  private injector = inject(Injector);
+  private localStorage = inject(LocalStorageService);
+
   private readonly themeManagedMetaAttribute = 'data-theme-managed-meta';
 
   private readonly themeModeStorageKey = 'color-theme';
@@ -37,13 +43,7 @@ export class ThemeService {
     }
   };
 
-  constructor(
-    private rendererFactory: RendererFactory2,
-    @Inject(DOCUMENT) private document: Document,
-    @Inject(PLATFORM_ID) private platformId: Object,
-    private injector: Injector,
-    private localStorage: LocalStorageService,
-  ) {
+  constructor() {
     this.renderer = this.rendererFactory.createRenderer(null, null);
     this.currentThemeSubject = new BehaviorSubject<ThemeConfig | null>(null);
     this.currentTheme$ = this.currentThemeSubject.asObservable();

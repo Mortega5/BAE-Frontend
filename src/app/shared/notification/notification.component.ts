@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -21,14 +21,14 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
     styleUrl: './notification.component.scss'
 })
 export class NotificationComponent {
+  notificationService = inject(NotificationService);
+
   protected readonly faXmark = faXmark;
 
   /** Ids of notifications whose error details are currently expanded. Purely
    * view state (not part of NotificationService's model) — expanding one also
    * pauses its auto-dismiss timer via notificationService.pauseTimer(). */
   private expandedIds = new Set<number>();
-
-  constructor(public notificationService: NotificationService) {}
 
   protected icon(type: NotificationType): IconDefinition {
     return NOTIFICATION_ICONS[type];

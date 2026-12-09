@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -99,6 +99,16 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
     templateUrl: './service-spec-form.component.html',
 })
 export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private servSpecService = inject(ServiceSpecServiceService);
+  private datasetService = inject(DatasetService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+  private attachmentService = inject(AttachmentServiceService);
+
   /** True when embedded inside another flow (e.g. the product spec form's service picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
   @Input() embedded = false;
@@ -274,17 +284,9 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private servSpecService: ServiceSpecServiceService,
-    private datasetService: DatasetService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private notificationService: NotificationService,
-    private translate: TranslateService,
-    private attachmentService: AttachmentServiceService,
-  ) {
+  constructor() {
+    const notificationService = this.notificationService;
+
     this.upload = new DatasetUploadTracker(notificationService);
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))

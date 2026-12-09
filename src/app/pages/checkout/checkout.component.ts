@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
 import { TranslatePipe } from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -42,6 +42,19 @@ import { ErrorMessageComponent } from '../../shared/error-message/error-message.
     imports: [ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, FaIconComponent, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private account = inject(AccountServiceService);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private priceService = inject(PriceServiceService);
+  private cartService = inject(ShoppingCartServiceService);
+  private paymentService = inject(PaymentService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private notificationService = inject(NotificationService);
+
   protected readonly faCartShopping = faCartShopping;
   public static BASE_URL: String = environment.BASE_URL;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
@@ -70,19 +83,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   orderNote = '';
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private account: AccountServiceService,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private priceService: PriceServiceService,
-    private cartService: ShoppingCartServiceService,
-    private paymentService: PaymentService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private route: ActivatedRoute,
-    private notificationService: NotificationService) {
+  constructor() {
     // Bind the method to preserve context
     this.orderProduct = this.orderProduct.bind(this);
     this.eventMessage.messages$

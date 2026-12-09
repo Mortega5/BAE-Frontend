@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ResourceSpecServiceService, ResourceSpecType } from 'src/app/services/resource-spec-service.service';
@@ -19,6 +19,9 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
   `
 })
 export class ResourceSpecActionsComponent {
+  private specs = inject(ResourceSpecServiceService);
+  private notifications = inject(NotificationService);
+
   @Input() spec?: any;
   /** Only the three dots menu, for a row of a table. */
   @Input() compact = false;
@@ -26,11 +29,6 @@ export class ResourceSpecActionsComponent {
   @Output() changed = new EventEmitter<void>();
 
   acting = false;
-
-  constructor(
-    private specs: ResourceSpecServiceService,
-    private notifications: NotificationService,
-  ) { }
 
   editPath = (id: string) => SellerOfferingsPaths.resourceSpecs.edit(id);
 

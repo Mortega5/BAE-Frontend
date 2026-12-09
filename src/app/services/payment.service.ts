@@ -1,16 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PaymentService {
+  private http = inject(HttpClient);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static CHARGING: String = environment.CHARGING;
   public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
-
-  constructor(private http: HttpClient) { }
 
   completePayment(params: any) {
     const {

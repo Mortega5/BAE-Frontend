@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
 import { environment } from 'src/environments/environment';
@@ -14,7 +14,9 @@ export class PolicyTemplateService extends TemplateHttpService<PolicyTemplate, P
   /** Emits after a policy is made, replaced or removed: what keeps a copy of the list (`PolicyTemplateCatalog`) knows it is out of date. */
   readonly changes = new Subject<void>();
 
-  constructor(http: HttpClient) {
+  constructor() {
+    const http = inject(HttpClient);
+
     super(http, `${environment.BASE_URL}/policyTemplates`);
   }
 

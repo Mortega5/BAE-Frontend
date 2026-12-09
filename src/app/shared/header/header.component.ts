@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   faAddressCard,
@@ -59,6 +59,19 @@ import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
     imports: [NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {
+  private translate = inject(TranslateService);
+  private localeService = inject(LocaleService);
+  private localStorage = inject(LocalStorageService);
+  private loginService = inject(LoginServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private qrVerifier = inject(QrVerifierService);
+  private themeService = inject(ThemeService);
+  private sc = inject(ShoppingCartServiceService);
+  private refreshApi = inject(RefreshLoginServiceService);
+  private notificationService = inject(NotificationService);
+
   readonly userProfilePaths = UserProfilePaths;
   readonly productInventoryPaths = ProductInventoryPaths;
   readonly adminPaths = AdminPaths;
@@ -66,21 +79,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   readonly dashboardPaths = DashboardPaths;
 
   @ViewChild('navbarbutton') navbarbutton?: ElementRef<HTMLElement>;
-
-  constructor(
-    private translate: TranslateService,
-    private localeService: LocaleService,
-    private localStorage: LocalStorageService,
-    private loginService: LoginServiceService,
-    private cdr: ChangeDetectorRef,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private qrVerifier: QrVerifierService,
-    private themeService: ThemeService,
-    private sc: ShoppingCartServiceService,
-    private refreshApi: RefreshLoginServiceService,
-    private notificationService: NotificationService
-  ) { }
 
   providerThemeName = environment.providerThemeName;
   isProduction = environment.isProduction;

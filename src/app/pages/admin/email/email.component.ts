@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import {
@@ -40,6 +40,9 @@ type ContactUsDestinationControlName =
     imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class EmailComponent implements OnInit {
+  private http = inject(HttpClient);
+  private notificationService = inject(NotificationService);
+
 
   private readonly configUrl = `${environment.BASE_URL}/charging/api/orderManagement/notify/config`;
 
@@ -105,11 +108,6 @@ export class EmailComponent implements OnInit {
     contactUsOnboardingEmail: new FormControl('', [emailAddressValidator]),
     contactUsLegalEmail: new FormControl('', [emailAddressValidator])
   });
-
-  constructor(
-    private http: HttpClient,
-    private notificationService: NotificationService
-  ) { }
 
   ngOnInit() {
     this.getConfig();

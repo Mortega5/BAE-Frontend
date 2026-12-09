@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, Inject, Input, OnDestroy, Renderer2, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, Input, OnDestroy, Renderer2, DOCUMENT, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
@@ -21,6 +21,12 @@ import { SideNavItem, SideNavSection } from './side-nav.model';
     templateUrl: './side-nav.component.html'
 })
 export class SideNavComponent implements OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private renderer = inject(Renderer2);
+  private document = inject<Document>(DOCUMENT);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   @Input() sections: SideNavSection[] = [];
   /** i18n key for the heading shown above the desktop list and inside the
    * mobile drawer (omit for no heading). */
@@ -54,14 +60,6 @@ export class SideNavComponent implements OnDestroy {
   private readonly collapsedByUser = new Map<string, boolean>();
   /** What the user left collapsed in earlier visits, by section label; read once, when first needed. */
   private savedCollapsed?: Record<string, boolean>;
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private renderer: Renderer2,
-    @Inject(DOCUMENT) private document: Document,
-    private router: Router,
-    private route: ActivatedRoute,
-  ) {}
 
   @HostListener('document:keydown.escape')
   protected onEscape() {

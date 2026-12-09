@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { embedDashboard, type EmbeddedDashboard } from '@superset-ui/embedded-sdk';
@@ -18,6 +18,10 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
+  private dashboards = inject(AnalyticsDashboardsService);
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;
 
   /** The label of the dashboard that is shown, which is the one of its tab. */
@@ -29,12 +33,6 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
   private embeddedDashboard: EmbeddedDashboard | null = null;
   private embedSequence = 0;
   private routeSub?: Subscription;
-
-  constructor(
-    private dashboards: AnalyticsDashboardsService,
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
-  ) {}
 
   ngAfterViewInit(): void {
     this.routeSub = this.route.paramMap.subscribe(params => {

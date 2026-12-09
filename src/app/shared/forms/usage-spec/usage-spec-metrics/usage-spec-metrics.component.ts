@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from "@ngx-translate/core";
@@ -27,6 +27,10 @@ import { v4 as uuidv4 } from 'uuid';
     styleUrl: './usage-spec-metrics.component.css'
 })
 export class UsageSpecMetricsComponent {
+  private eventMessage = inject(EventMessageService);
+  private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+
 
   @Input() formType!: string;
   @Input() data: any;
@@ -81,13 +85,6 @@ export class UsageSpecMetricsComponent {
       ],
     },
   ];
-
-  constructor(
-    private eventMessage: EventMessageService,
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef) {
-
-  }
 
   async ngOnInit() {
     console.log('📝 Initializing form in', this.formType, 'mode');

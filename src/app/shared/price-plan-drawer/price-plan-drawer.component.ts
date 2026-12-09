@@ -1,4 +1,4 @@
-import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import {CharacteristicComponent} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
 import {components} from "../../models/product-catalog";
@@ -54,6 +54,15 @@ import { TranslatePipe } from "@ngx-translate/core";
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {
+  private fb = inject(FormBuilder);
+  private priceService = inject(PriceServiceService);
+  private cartService = inject(ShoppingCartServiceService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
+  private pricePlanMetricsService = inject(PricePlanMetricsService);
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+
 
   protected readonly faCircleInfo = faCircleInfo;
 
@@ -130,15 +139,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   }
 
 
-  constructor(
-    private fb: FormBuilder,
-    private priceService: PriceServiceService,
-    private cartService: ShoppingCartServiceService,
-    private eventMessage: EventMessageService,
-    private cdr: ChangeDetectorRef,
-    private pricePlanMetricsService: PricePlanMetricsService,
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService) {
+  constructor() {
     // Crear el formulario padre
     this.form = this.fb.group({
       selectedPricePlan: [null, Validators.required], // Plan de precios seleccionado

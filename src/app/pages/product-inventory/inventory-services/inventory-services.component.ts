@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -25,6 +25,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, InventoryTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class InventoryServicesComponent implements OnInit, OnDestroy {
+  private inventoryService = inject(ProductInventoryServiceService);
+  private localStorage = inject(LocalStorageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private eventMessage = inject(EventMessageService);
+
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
 
@@ -60,13 +66,7 @@ export class InventoryServicesComponent implements OnInit, OnDestroy {
     { header: 'PRODUCT_INVENTORY._start_date', hideOnMobile: true, type: 'date', width: 'w-[200px]', getValue: (serv: any) => serv.startDate },
   ];
 
-  constructor(
-    private inventoryService: ProductInventoryServiceService,
-    private localStorage: LocalStorageService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private eventMessage: EventMessageService,
-  ) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {

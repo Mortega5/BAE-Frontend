@@ -1,6 +1,6 @@
 import { OptionCardsComponent } from 'src/app/shared/forms/option-cards/option-cards.component';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
-import { Component, Input, OnInit, forwardRef, ChangeDetectorRef, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, forwardRef, ChangeDetectorRef, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
   ControlValueAccessor, FormArray,
   FormBuilder,
@@ -98,6 +98,10 @@ interface PricePlanChange {
     ]
 })
 export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAccessor {
+  private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+  private eventMessage = inject(EventMessageService);
+
   @Input() form!: FormGroup;  // Recibe el formulario del padre
   @Input() prodSpec: any | null = null;  // Y con este se acceder a prodSpec
   @Input() custom = false;
@@ -127,8 +131,6 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   private originalPriceComponents: Record<string, any[]> = {};
   private lastKnownState: PricePlan[] = [];
   private destroy$ = new Subject<void>();
-
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef, private eventMessage: EventMessageService) {}
 
   ngOnInit() {
     console.log('🔄 Initializing PricePlansComponent');
