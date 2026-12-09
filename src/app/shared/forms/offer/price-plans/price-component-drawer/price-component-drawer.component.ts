@@ -29,7 +29,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
         DropdownPanelComponent,
         DynamicFormComponent
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './price-component-drawer.component.css'
 })
 export class PriceComponentDrawerComponent implements OnInit {
@@ -126,6 +126,7 @@ export class PriceComponentDrawerComponent implements OnInit {
     setTimeout(() => {
       this.isOpen = true;
       document.body.style.overflow = 'hidden';
+      this.cdr.markForCheck();
     }, 50);
 
     // @Input's `= []` default only applies when the binding is omitted entirely —
@@ -214,6 +215,7 @@ export class PriceComponentDrawerComponent implements OnInit {
       this.usageSpecs=data;
       this.selectedUsageSpec = this.usageSpecs.find(spec => spec.id == this.priceComponentForm.get('usageSpecId')?.value);
       this.refreshUsageFields();
+      this.cdr.markForCheck();
     })
   }
 
@@ -326,6 +328,7 @@ export class PriceComponentDrawerComponent implements OnInit {
   closeDrawer() {
     this.isOpen = false;
     document.body.style.overflow = '';
+    this.cdr.markForCheck();
     // If editing, do nothing; if creating, clear form
     setTimeout(() => this.closed.emit(null), 500);
   }
