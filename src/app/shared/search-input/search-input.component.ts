@@ -1,5 +1,7 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, DestroyRef, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faMagnifyingGlass, faSpinnerThird, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,11 +14,25 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-search-input',
     imports: [ReactiveFormsModule, FontAwesomeModule, TranslatePipe],
     templateUrl: './search-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './search-input.component.scss'
 })
 export class SearchInputComponent {
-  @Input({ required: true }) control!: FormControl;
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private valueSub?: Subscription;
+
+  /** The clear button shows while the control has text, and the caller can empty or fill it from outside this view,
+   * so the view is checked again on every change of the control. */
+  @Input({ required: true }) set control(control: FormControl) {
+    this._control = control;
+    this.valueSub?.unsubscribe();
+    this.valueSub = control.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.markForCheck());
+  }
+  get control(): FormControl {
+    return this._control;
+  }
+  private _control!: FormControl;
   @Input() placeholder = '';
   /** Swaps the magnifier for a spinner while a search is running. */
   @Input() loading = false;

@@ -16,7 +16,7 @@ export interface SortOption {
 @Component({
     selector: 'app-sort-dropdown',
     imports: [NgClass, FaIconComponent, TranslatePipe, DropdownPanelComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './sort-dropdown.component.html'
 })
 export class SortDropdownComponent {

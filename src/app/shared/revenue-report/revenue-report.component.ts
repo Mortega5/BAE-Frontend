@@ -4,7 +4,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     selector: 'app-revenue-report',
     imports: [],
     templateUrl: './revenue-report.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './revenue-report.component.css'
 })
 export class RevenueReportComponent {

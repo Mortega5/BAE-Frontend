@@ -14,7 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     <p class="field-error text-sm text-danger font-medium mt-1" role="alert" [attr.data-cy]="dataCy">{{ message | translate }}</p>
     }
   `,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styles: [`
     :host { display: block; }
     .field-error { animation: field-error-in 0.2s ease-out; }
