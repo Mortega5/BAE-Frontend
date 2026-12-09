@@ -24,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-cart-drawer',
     templateUrl: './cart-drawer.component.html',
     styleUrl: './cart-drawer.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DrawerComponent, FaIconComponent, ButtonComponent, LoadingSpinnerComponent, NgClass, TranslatePipe]
 })
 export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
@@ -73,6 +73,8 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
         this.loading=true;
         this.getCart();
       }
+      // Raised by the header or the cart service, outside this view
+      this.cdr.markForCheck();
     })
     console.log('Elementos en el carrito....')
     console.log(this.items)
@@ -116,7 +118,11 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
     console.error(defaultMessage, error);
     this.errorMessage = error?.error?.error ? `Error: ${error.error.error}` : defaultMessage;
     this.showError = true;
-    setTimeout(() => (this.showError = false), 3000);
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.showError = false;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
   hasKey(obj: any, key: string): boolean {
