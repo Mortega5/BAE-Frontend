@@ -63,12 +63,12 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   usageSpecForm: FormGroup;
   currentStepId = 'generalInfo';
   isFormValid = false;
-  loadingData: boolean = false;
+  loadingData = false;
 
   private formChanges: { [key: string]: FormChangeState } = {};
   private formSubscription: Subscription | null = null;
   private destroy$ = new Subject<void>();
-  hasChanges: boolean = false;
+  hasChanges = false;
 
 
   actionLoading = false;

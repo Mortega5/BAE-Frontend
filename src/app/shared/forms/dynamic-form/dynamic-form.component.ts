@@ -43,7 +43,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
 export class DynamicFormComponent {
   @Input() fields: FormField[] = [];
   @Input() formGroup!: FormGroup;
-  @Input() columns: number = 1;
+  @Input() columns = 1;
 
   readonly faEye = faEye;
   readonly faEyeSlash = faEyeSlash;

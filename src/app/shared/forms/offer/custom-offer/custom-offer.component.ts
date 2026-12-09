@@ -60,9 +60,9 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
   currentStep = 0;
   isFormValid = false;
   pricePlans: any = [];
-  loading: boolean = false;
-  loadingData: boolean = false;
-  bundleChecked: boolean = false;
+  loading = false;
+  loadingData = false;
+  bundleChecked = false;
   offersBundle: any[] = [];
 
 

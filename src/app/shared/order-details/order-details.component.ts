@@ -56,14 +56,14 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   partyId: any = '';
   currentUser!: string;
-  showOrderDetails: boolean = false;
+  showOrderDetails = false;
   orderToShow: any;
-  loadingOrderDetails: boolean = false;
-  customerName: string = '';
+  loadingOrderDetails = false;
+  customerName = '';
 
   priceSummary: { label: string; amount: number; unit: string }[] = [];
-  hasCustomPricing: boolean = false;
-  hasFreeItems: boolean = false;
+  hasCustomPricing = false;
+  hasFreeItems = false;
 
   buyerRole: string = environment.BUYER_ROLE;
   sellerRole: string = environment.SELLER_ROLE;
@@ -129,13 +129,13 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Confirm modal stuff
   @ViewChild('confirmModal') confirmModal!: ElementRef;
-  actionType: string = '';
+  actionType = '';
   selectedItem: any = null;
   private modalInstance: any;
   // Which item-card button (if any) is mid-request, so only that one swaps its
   // icon for a spinner while the rest of that item's buttons are disabled.
   loadingAction: { itemId: string; actionKey: string } | null = null;
-  confirmActionLoading: boolean = false;
+  confirmActionLoading = false;
   bulkActionLoading: string | null = null;
 
   // Note's drawer

@@ -59,7 +59,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     content: new FormControl('', [Validators.required]),
   });
 
-  loading:boolean=false;
+  loading=false;
   partyId:any='';
   name:any='';
   blogId:any=undefined;

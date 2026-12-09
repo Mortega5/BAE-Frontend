@@ -21,14 +21,14 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
 
   protected readonly faCircleCheck = faCircleCheck;
   protected readonly faCircle = faCircle;
-  checked: boolean = false;
+  checked = false;
   option: String | undefined;
   checkedCategories: any[] = [];
   simplifiedId:any;
-  labelClass: string = "inline-flex items-center justify-between w-full px-5 py-3 text-content-muted bg-surface border-2 rounded-lg cursor-pointer dark:border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
-  labelClassParentFirst: string = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
-  labelClassParentLast: string = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
-  labelClassParent: string = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border-t border-r border-l border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
+  labelClass = "inline-flex items-center justify-between w-full px-5 py-3 text-content-muted bg-surface border-2 rounded-lg cursor-pointer dark:border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
+  labelClassParentFirst = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
+  labelClassParentLast = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
+  labelClassParent = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border-t border-r border-l border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
 
   classListFirst = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3';
   classListLast  = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3';

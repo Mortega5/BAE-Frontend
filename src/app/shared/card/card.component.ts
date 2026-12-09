@@ -61,25 +61,25 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   providerThemeName = environment.providerThemeName;
   quotesEnabled = environment.QUOTES_ENABLED;
-  category: string = 'none';
+  category = 'none';
   categories: any[] | undefined  = [];
   categoriesMore: any[] | undefined  = [];
   price: any = {price:0,priceType:'X'};
   images: AttachmentRefOrValue[]  = [];
-  bgColor: string = '';
-  detailsModalVisibility: boolean = false;
+  bgColor = '';
+  detailsModalVisibility = false;
   targetModal: any;
   modal: Modal;
   prodSpec:ProductSpecification = {};
   complianceProf:any[] = certifications;
-  complianceLevel:string = 'NL';
-  showModal:boolean=false;
-  cartSelection:boolean=false;
-  check_prices:boolean=false;
+  complianceLevel = 'NL';
+  showModal=false;
+  cartSelection=false;
+  check_prices=false;
   selected_price:any;
-  check_char:boolean=false;
-  check_terms:boolean=false;
-  selected_terms:boolean=false;
+  check_char=false;
+  check_terms=false;
+  selected_terms=false;
   selected_chars:productSpecCharacteristicValueCart[]=[];
   formattedPrices:any[]=[];
   @ViewChild('myProdImage') myProdImage!: ElementRef<HTMLImageElement>;
@@ -88,14 +88,14 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   descLineClamp = 2;
   descLineClampList = 2;
   private descResizeObserver?: ResizeObserver;
-  check_logged:boolean=false;
+  check_logged=false;
   protected readonly faAtom = faAtom;
   protected readonly faClose = faClose;
   protected readonly faEllipsis = faEllipsis;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
-  checkMoreCats:boolean=false;
-  closeCats:boolean=false;
-  loadMoreCats:boolean=false;
+  checkMoreCats=false;
+  closeCats=false;
+  loadMoreCats=false;
 
   orgInfo:any=undefined;
 
@@ -107,10 +107,10 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   private destroy$ = new Subject<void>();
 
 
-  productAlreadyInCart:boolean=false;
-  showQuoteModal:boolean=false;
-  customerId:string='';
-  isCustomPrice:boolean = false;
+  productAlreadyInCart=false;
+  showQuoteModal=false;
+  customerId='';
+  isCustomPrice = false;
   cheapestPrice: any = null;
 
   constructor(

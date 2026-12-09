@@ -32,11 +32,11 @@ export class FeedbackModalComponent implements OnInit {
   @Input() type: string
   protected readonly faMessagePen = faMessagePen;
   protected readonly faHandsHoldingHeart = faHandsHoldingHeart;
-  rating: number = 0; // Current rating
-  addComment:boolean=false;
-  showThanksMessage:boolean=false;
-  checkCampaing:boolean=false;
-  wantsFeedback: boolean = false;
+  rating = 0; // Current rating
+  addComment=false;
+  showThanksMessage=false;
+  checkCampaing=false;
+  wantsFeedback = false;
 
   @HostListener('document:click')
   onClick() {

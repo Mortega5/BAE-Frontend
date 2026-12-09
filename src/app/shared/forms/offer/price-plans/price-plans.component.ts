@@ -100,7 +100,7 @@ interface PricePlanChange {
 export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAccessor {
   @Input() form!: FormGroup;  // Recibe el formulario del padre
   @Input() prodSpec: any | null = null;  // Y con este se acceder a prodSpec
-  @Input() custom:boolean = false;
+  @Input() custom = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
   /** Whether the product spec has configuration options a standard plan's profile can pick from. */
@@ -120,7 +120,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   action = 'create'; // What are we doing?
   originalValue: any;
   formSubscription: Subscription | null = null;
-  priceType:string='free';
+  priceType='free';
   showSubtypeModal = false;
 
   private originalPricePlans: PricePlan[] = [];

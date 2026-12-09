@@ -30,9 +30,9 @@ export class FooterComponent implements OnInit, OnDestroy {
   protected readonly faXTwitter = faXTwitter;
   private unSub = new Subject();
 
-  checkLogged: boolean = false;
-  feedback: boolean = false;
-  isDomeTheme: boolean = false;
+  checkLogged = false;
+  feedback = false;
+  isDomeTheme = false;
 
   socialLinks: { icon: any; url: string }[] = [];
   footerLinks: NavHeaderLink[] = [];

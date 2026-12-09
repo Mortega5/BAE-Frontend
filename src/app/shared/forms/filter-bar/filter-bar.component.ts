@@ -14,8 +14,8 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 })
 export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filters: FormField[] = [];
-  @Input() columns: number = 3;
-  @Input() debounceMs: number = 300;
+  @Input() columns = 3;
+  @Input() debounceMs = 300;
   @Output() filtersChange = new EventEmitter<Record<string, any>>();
 
   form: FormGroup = new FormGroup({});

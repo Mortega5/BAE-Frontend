@@ -135,7 +135,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   // <!--dome:details:start-->...<!--dome:details:end--> fragment appended to description):
   private readonly DETAILS_START = '<!--dome:details:start-->';
   private readonly DETAILS_END = '<!--dome:details:end-->';
-  howItWorks: string = '';
+  howItWorks = '';
   keyFeatures: { name: string, description: string, icon: string | null }[] = [];
   businessBenefits: { name: string, description: string }[] = [];
   useCases: { name: string, description: string, icon: string | null }[] = [];
@@ -218,7 +218,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   finishChars: ProductSpecificationCharacteristic[] = [];
 
   //BUNDLE INFO:
-  bundleChecked: boolean = false;
+  bundleChecked = false;
   //final selected products inside bundle
   prodSpecsBundle: BundledProductSpecification[] = [];
   readonly bundleColumns = buildBundleProductColumns();
@@ -233,13 +233,13 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   /** The compliance files that were picked and are uploaded when the product is saved. */
   private readonly pendingCompliance = new PendingFiles();
   verifiedISO: string[] = [];
-  complianceLevel: string = 'NL';
+  complianceLevel = 'NL';
   complianceVC: any = null;
-  complianceVCId: string = '';
-  showRequestValidationModal: boolean = false;
+  complianceVCId = '';
+  showRequestValidationModal = false;
   selfAtt: any;
-  checkExistingSelfAtt: boolean = false;
-  initialComplianceEvidenceSignature: string = '';
+  checkExistingSelfAtt = false;
+  initialComplianceEvidenceSignature = '';
 
   //SERVICE INFO:
   selectedServiceSpecs: any[] = [];
@@ -267,11 +267,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   ];
 
   //RELATIONSHIPS INFO:
-  showCreateRel: boolean = false;
+  showCreateRel = false;
   prodSpecRelPage = 0;
-  prodSpecRelPageCheck: boolean = false;
-  loadingprodSpecRel: boolean = false;
-  loadingprodSpecRel_more: boolean = false;
+  prodSpecRelPageCheck = false;
+  loadingprodSpecRel = false;
+  loadingprodSpecRel_more = false;
   prodSpecRels: any[] = [];
   nextProdSpecRels: any[] = [];
   //Final relationships
@@ -315,9 +315,9 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   //FINAL PRODUCT USING API CALL STRUCTURE
   productSpecToUpdate: ProductSpecification_Update | undefined;
 
-  showDeleteConfirm: boolean = false;
-  showPublishConfirm: boolean = false;
-  loading: boolean = false;
+  showDeleteConfirm = false;
+  showPublishConfirm = false;
+  loading = false;
 
   get notFound(): boolean {
     return !this.loading && !this.prod;

@@ -97,31 +97,31 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   quotesEnabled = environment.QUOTES_ENABLED;
   id: any;
   productOff: Product | undefined;
-  category: string = 'none';
+  category = 'none';
   categories: any[] | undefined = [];
-  price: string = '';
+  price = '';
   images: AttachmentRefOrValue[] = [];
   attatchments: AttachmentRefOrValue[] = [];
   termsFileAttachments: AttachmentRefOrValue[] = [];
   prodSpec: ProductSpecification = {};
   complianceProf: any[] = [];
   additionalCerts: any[] = [];
-  complianceLevel: string = 'NL';
-  complianceDescription: string = 'PRODUCT_DETAILS._compliance_no_level_desc'
+  complianceLevel = 'NL';
+  complianceDescription = 'PRODUCT_DETAILS._compliance_no_level_desc'
   serviceSpecs: any[] = [];
   resourceSpecs: any[] = [];
-  check_logged: boolean = false;
+  check_logged = false;
   customersLink: string = environment.DOME_CUSTOMER_REGISTER_LINK;
-  cartSelection: boolean = false;
-  check_prices: boolean = false;
+  cartSelection = false;
+  check_prices = false;
   selected_price: any;
-  check_char: boolean = false;
-  check_terms: boolean = false;
-  selected_terms: boolean = false;
+  check_char = false;
+  check_terms = false;
+  selected_terms = false;
   selected_chars: productSpecCharacteristicValueCart[] = [];
-  toastVisibility: boolean = false;
+  toastVisibility = false;
   lastAddedProd: any | undefined;
-  checkCustom: boolean = false;
+  checkCustom = false;
   moreOfferings: any[] = [];
   moreVisibleItems = 3;
   textDivHeight: any;
@@ -154,8 +154,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   // Structured product description, parsed out of a hidden <!--dome:details:start-->...<--end-->
   // fragment appended to prodSpec.description by the create/update-product-spec wizard.
   resolveIcon = findIconByName;
-  specOverview: string = '';
-  howItWorks: string = '';
+  specOverview = '';
+  howItWorks = '';
   keyFeatures: { name: string, description: string, icon: string | null }[] = [];
   businessBenefits: { name: string, description: string }[] = [];
   useCases: { name: string, description: string, icon: string | null }[] = [];
@@ -178,19 +178,19 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
       || (this.prodSpec.productSpecificationRelationship?.length ?? 0) > 0
       || this.faqs.length > 0;
   }
-  descMoreOpen: boolean = false;
-  howItWorksMoreOpen: boolean = false;
+  descMoreOpen = false;
+  howItWorksMoreOpen = false;
   private readonly DETAILS_START = '<!--dome:details:start-->';
   private readonly DETAILS_END = '<!--dome:details:end-->';
 
   errorMessage: any = '';
-  showError: boolean = false;
-  showTermsMore: boolean = false;
+  showError = false;
+  showTermsMore = false;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
-  showReadMoreButton: boolean = false;
-  showDescriptionReadMore: boolean = false;
-  showDescriptionModal: boolean = false;
-  customerId: string = '';
+  showReadMoreButton = false;
+  showDescriptionReadMore = false;
+  showDescriptionModal = false;
+  customerId = '';
 
   orgInfo: any = undefined;
   /** True until every piece of data the page renders (offer, spec, prices, owner,
@@ -198,12 +198,12 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
    * a single spinner while this is true, instead of each section popping in as its
    * own fetch happens to land — trades a slightly later first paint for one clean
    * reveal instead of a staggered one. */
-  pageLoading: boolean = true;
+  pageLoading = true;
   /** The offering in the URL doesn't exist (or couldn't be loaded). */
   notFound = false;
-  showQuoteModal: boolean = false;
-  productAlreadyInCart: boolean = false;
-  activeTab: string = 'overview';
+  showQuoteModal = false;
+  productAlreadyInCart = false;
+  activeTab = 'overview';
 
 
   protected readonly faScaleBalanced = faScaleBalanced;

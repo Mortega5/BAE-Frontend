@@ -59,20 +59,20 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
     labelKey: 'FORMS.PROCUREMENT_MODE._automatic'
   }];
 
-  procurementMode: string = 'manual';
-  showProcurementDropdown: boolean = false;
+  procurementMode = 'manual';
+  showProcurementDropdown = false;
   private originalValue: ProcurementMode | null = null;
-  private hasBeenModified: boolean = false;
-  private isEditMode: boolean = false;
+  private hasBeenModified = false;
+  private isEditMode = false;
   private formSub?: Subscription;
   private destroy$ = new Subject<void>();
 
-  showProcurementError: boolean = false;
-  errorMessageKey: string = '';
-  gatewayUrl: string = '';
+  showProcurementError = false;
+  errorMessageKey = '';
+  gatewayUrl = '';
   gatewayCount: number | null = null;
-  paymentInfoLoaded: boolean = false;
-  paymentInfoError: boolean = false;
+  paymentInfoLoaded = false;
+  paymentInfoError = false;
 
   constructor(private cdr: ChangeDetectorRef, private eventMessage: EventMessageService, private http: HttpClient) {
     console.log('🔄 Initializing ProcurementModeComponent');

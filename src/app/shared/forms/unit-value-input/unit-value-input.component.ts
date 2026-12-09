@@ -23,14 +23,14 @@ export interface UnitValueEntry {
     ]
 })
 export class UnitValueInputComponent implements ControlValueAccessor {
-  @Input() addLabel: string = '_add';
-  @Input() valuePlaceholder: string = '';
-  @Input() unitPlaceholder: string = '';
-  @Input() isReadonly: boolean = false;
+  @Input() addLabel = '_add';
+  @Input() valuePlaceholder = '';
+  @Input() unitPlaceholder = '';
+  @Input() isReadonly = false;
 
   entries: UnitValueEntry[] = [];
   inputValue: number | string = '';
-  inputUnit: string = '';
+  inputUnit = '';
 
   private onChange = (_: UnitValueEntry[]) => {};
   private onTouched = () => {};

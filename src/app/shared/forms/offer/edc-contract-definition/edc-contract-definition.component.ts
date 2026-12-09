@@ -67,8 +67,8 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
   }
 
   private originalValue: EdcContractDefinition | null = null;
-  private hasBeenModified: boolean = false;
-  private isEditMode: boolean = false;
+  private hasBeenModified = false;
+  private isEditMode = false;
 
   get formGroup(): FormGroup {
     return this.form as FormGroup;

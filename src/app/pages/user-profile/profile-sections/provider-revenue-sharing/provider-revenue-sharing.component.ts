@@ -19,7 +19,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
 })
 
 export class ProviderRevenueSharingComponent implements OnInit {
-  loading: boolean = false;
+  loading = false;
   subscription: any;
   billing: any;
   revenue: any;
@@ -27,7 +27,7 @@ export class ProviderRevenueSharingComponent implements OnInit {
   referral: any;
   support: any;
   errorMessage: any = '';
-  showError: boolean = false;
+  showError = false;
 
 
   partyId: any = '';

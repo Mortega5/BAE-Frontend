@@ -27,14 +27,14 @@ import { PickerComponent } from "@ctrl/ngx-emoji-mart";
 export class MarkdownTextareaComponent implements ControlValueAccessor {
   private static nextEditorId = 0;
 
-  @Input() placeholder: string = 'Write your description here...';
-  @Input() rows: number = 8;
-  @Input() maxLength: number = 100000;
+  @Input() placeholder = 'Write your description here...';
+  @Input() rows = 8;
+  @Input() maxLength = 100000;
   /** Renders a plain rendered-markdown preview box with no toolbar/textarea at all,
    * instead of the usual editor dimmed via CSS — matches how org-info's profile
    * description used to look for non-admin (read-only) org members. */
   @Input() readonly = false;
-  value: string = '';
+  value = '';
   showPreview = false;
   showEmoji = false;
   editorId = `markdown-editor-${MarkdownTextareaComponent.nextEditorId++}`;

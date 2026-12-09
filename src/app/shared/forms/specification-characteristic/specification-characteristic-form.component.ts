@@ -71,17 +71,17 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
    * "add new" again) keeps editingKey at null both times, so Angular never reports
    * it as changed - watching this transitioning to true instead catches that reopen
    * and resets the form to blank rather than leaving the previous entry's data. */
-  @Input() isOpen: boolean = false;
-  @Input() initialName: string = '';
-  @Input() initialDescription: string = '';
-  @Input() initialConfigurable: boolean = false;
+  @Input() isOpen = false;
+  @Input() initialName = '';
+  @Input() initialDescription = '';
+  @Input() initialConfigurable = false;
   /** When set, the characteristic is configurable or not by where it is edited, so the form does not ask and always writes this. */
   @Input() lockedConfigurable?: boolean;
   @Input() initialValueType: CharValueType = 'string';
   @Input() initialValues: CharacteristicValueSpecification[] = [];
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   @Input() supportedTypes: CharValueType[] = [];
-  @Input() maxObjectChars: number = 80
+  @Input() maxObjectChars = 80
   @Output() formChange = new EventEmitter<CharacteristicFormValue>();
 
   private destroy$ = new Subject<void>();

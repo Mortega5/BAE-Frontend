@@ -21,12 +21,12 @@ export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfigur
 export class CharacteristicValueSpecFormComponent implements OnInit {
   @Input() valueType!: CharValueType;
   @Input() form!: FormGroup;
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   /** Whether the owning characteristic is configurable — when it is, its value gets
    * filled in downstream, so the value field(s) below aren't mandatory here either.
    * Purely cosmetic (the "*" marker): the actual required-ness lives on `form`'s own
    * validators, set by the caller. */
-  @Input() configurable: boolean = false;
+  @Input() configurable = false;
 
   /** The advanced section is always closed to begin with, even when there is a configuration to show: the forms that sell something (an API, a dataset) keep it so. */
   @Input() startClosed = false;

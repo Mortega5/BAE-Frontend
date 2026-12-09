@@ -42,21 +42,21 @@ export class TierPricingDrawerComponent implements OnInit {
   selectedCharacteristic: any = null;
 
   // Slider and subranges
-  rangeMin: number = 0;
-  rangeMax: number = 100;
+  rangeMin = 0;
+  rangeMax = 100;
   sliderMarkers: number[] = []; // Points where the user cuts the range
   subRanges: SubRange[] = [];
 
   // Inline price form
   editingSubRangeIndex: number | null = null;
   priceForm!: FormGroup;
-  showDiscount: boolean = false;
+  showDiscount = false;
 
   // Usage specs for usage pricing
   usageSpecs: any[] = [];
   selectedUsageSpec: any = null;
   selectedMetric: any = null;
-  showMetricSelect: boolean = false;
+  showMetricSelect = false;
   partyId: any = '';
 
   // Validation errors

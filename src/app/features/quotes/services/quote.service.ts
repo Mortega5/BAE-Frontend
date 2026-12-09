@@ -626,7 +626,7 @@ export class QuoteService {
     }
 
     // Extract state from quoteItem (this is where the actual state is stored)
-    let quoteItemState: string = 'pending';
+    let quoteItemState = 'pending';
     if (quote.quoteItem && quote.quoteItem.length > 0) {
       const firstItem = quote.quoteItem[0];
       quoteItemState = (firstItem as any).state || quote.state || 'pending';

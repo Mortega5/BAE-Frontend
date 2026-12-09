@@ -33,10 +33,10 @@ export class BlogEntryDetailComponent implements OnInit {
   entry:any={};
   blogId:any='';
   partyId:any='';
-  checkAdmin:boolean=false;
+  checkAdmin=false;
   contentType: DomeBlogContentType = 'blog';
   routeBase = '/blog';
-  deleting:boolean=false;
+  deleting=false;
   showDeleteConfirm = false;
   deleteConfirmTitle = 'BLOG_ENTRY._delete_entry';
   deleteConfirmMessage = '';

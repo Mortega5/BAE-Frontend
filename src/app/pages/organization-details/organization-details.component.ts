@@ -82,10 +82,10 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   description: any = undefined;
   website: any;
   country: any;
-  email: string = '';
-  phone: string = '';
-  address: string = '';
-  servicesCount: number = 0;
+  email = '';
+  phone = '';
+  address = '';
+  servicesCount = 0;
   protected readonly faEarthAmericas = faEarthAmericas;
   protected readonly faCheck = faCheck;
   protected readonly faChevronDown = faChevronDown;

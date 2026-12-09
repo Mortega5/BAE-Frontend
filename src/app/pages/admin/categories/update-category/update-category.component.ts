@@ -39,7 +39,7 @@ type Category_Update = components["schemas"]["Category_Update"];
 })
 export class UpdateCategoryComponent implements OnInit, OnDestroy {
   category: any;
-  loadingCategory: boolean = false;
+  loadingCategory = false;
 
   get notFound(): boolean {
     return !this.loadingCategory && !this.category;
@@ -51,7 +51,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
   categories:any[]=[];
   unformattedCategories:any[]=[];
 
-  currentStepId: string = 'general';
+  currentStepId = 'general';
 
   //SERVICE GENERAL INFO:
   generalFormFields: FormField[] = [
@@ -63,12 +63,12 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
     description: new FormControl('', Validators.maxLength(100000)),
   });
-  isParent:boolean=true;
-  parentSelectionCheck:boolean=false;
-  checkDisableParent:boolean=false;
+  isParent=true;
+  parentSelectionCheck=false;
+  checkDisableParent=false;
   selectedCategory:any=undefined;
   selected:any[];
-  loading: boolean = false;
+  loading = false;
   saving = false;
   showDeleteConfirm = false;
   showPublishConfirm = false;

@@ -5,7 +5,7 @@ import { Directive, Input, TemplateRef } from '@angular/core';
   standalone: true,
 })
 export class StepperStepDirective {
-  @Input() stepperStep: string = '';
-  @Input() stepId: string = '';
+  @Input() stepperStep = '';
+  @Input() stepId = '';
   constructor(public templateRef: TemplateRef<void>) {}
 }

@@ -33,7 +33,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
   buyerRole: string = environment.BUYER_ROLE;
   sellerRole: string = environment.SELLER_ROLE;
 
-  isSeller: boolean = false;
+  isSeller = false;
   role: any = this.buyerRole
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;

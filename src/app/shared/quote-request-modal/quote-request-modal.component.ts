@@ -176,7 +176,7 @@ export class QuoteRequestModalComponent {
   @Input() productOff: Product | undefined;
   @Input() prodSpec: ProductSpecification | {};
   @Input() orgInfo: any | undefined;
-  @Input() customerId: string = '';
+  @Input() customerId = '';
   @Input() isOpen = false;
   @Output() closeModal = new EventEmitter<void>();
   @Output() submitRequest = new EventEmitter<QuoteRequestData>();

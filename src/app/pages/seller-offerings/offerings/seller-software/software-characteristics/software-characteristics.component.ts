@@ -34,7 +34,7 @@ const CHAR_TYPE_OPTIONS: { value: CharType; label: string }[] = [
 })
 export class SoftwareCharacteristicsComponent implements OnInit, OnDestroy {
   @Input() characteristics: Characteristic[] = [];
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   @Output() characteristicsChange = new EventEmitter<Characteristic[]>();
 
   showAddForm = false;

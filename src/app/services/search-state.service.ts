@@ -8,8 +8,8 @@ export class SearchStateService {
   activeCategoryName: string | null = null;
   offerTab: 'public' | 'private' = 'public';
   sort: 'recent' | 'name_asc' | 'name_desc' = 'recent';
-  publicPage: number = 1;
-  privatePage: number = 1;
+  publicPage = 1;
+  privatePage = 1;
 
   private hasStandardState = false;
 

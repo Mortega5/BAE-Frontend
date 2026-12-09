@@ -154,7 +154,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   // <!--dome:details:start-->...<!--dome:details:end--> fragment appended to description):
   private readonly DETAILS_START = '<!--dome:details:start-->';
   private readonly DETAILS_END = '<!--dome:details:end-->';
-  howItWorks: string = '';
+  howItWorks = '';
   keyFeatures: { name: string, description: string, icon: string | null }[] = [];
   businessBenefits: { name: string, description: string }[] = [];
   useCases: { name: string, description: string, icon: string | null }[] = [];
@@ -245,7 +245,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   finishChars: ProductSpecificationCharacteristic[] = [];
 
   //BUNDLE INFO:
-  bundleChecked: boolean = false;
+  bundleChecked = false;
   //final selected products inside bundle
   prodSpecsBundle: BundledProductSpecification[] = [];
   readonly bundleColumns = buildBundleProductColumns();
@@ -297,11 +297,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   //RELATIONSHIPS INFO:
   prodRelationships: any[] = [];
-  showCreateRel: boolean = false;
+  showCreateRel = false;
   prodSpecRelPage = 0;
-  prodSpecRelPageCheck: boolean = false;
-  loadingprodSpecRel: boolean = false;
-  loadingprodSpecRel_more: boolean = false;
+  prodSpecRelPageCheck = false;
+  loadingprodSpecRel = false;
+  loadingprodSpecRel_more = false;
   prodSpecRels: any[] = [];
   nextProdSpecRels: any[] = [];
   relFormFields: FormField[] = [
@@ -342,8 +342,8 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   //FINAL PRODUCT USING API CALL STRUCTURE
   productSpecToCreate: ProductSpecification_Create | undefined;
 
-  showPublishDraftModal: boolean = false;
-  loading: boolean = false;
+  showPublishDraftModal = false;
+  loading = false;
 
   blueprintConfig: BlueprintProductFormValue;
 

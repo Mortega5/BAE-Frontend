@@ -24,16 +24,16 @@ export interface RangeValueEntry {
     ]
 })
 export class RangeValueInputComponent implements ControlValueAccessor {
-  @Input() fromPlaceholder: string = '';
-  @Input() toPlaceholder: string = '';
-  @Input() unitPlaceholder: string = '';
-  @Input() setLabel: string = '_set';
-  @Input() isReadonly: boolean = false;
+  @Input() fromPlaceholder = '';
+  @Input() toPlaceholder = '';
+  @Input() unitPlaceholder = '';
+  @Input() setLabel = '_set';
+  @Input() isReadonly = false;
 
   current: RangeValueEntry | null = null;
   inputFrom: number | string = '';
   inputTo: number | string = '';
-  inputUnit: string = '';
+  inputUnit = '';
 
   private onChange = (_: RangeValueEntry | null) => {};
   private onTouched = () => {};

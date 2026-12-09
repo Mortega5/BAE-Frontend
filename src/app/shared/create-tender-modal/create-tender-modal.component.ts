@@ -50,7 +50,7 @@ import {
 })
 export class CreateTenderModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
-  @Input() customerId: string = '';
+  @Input() customerId = '';
   @Input() tenderToEdit: Tender | null = null;
   @Output() closeModal = new EventEmitter<void>();
   @Output() tenderCreated = new EventEmitter<Tender>();
@@ -124,15 +124,15 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   availableProviders: TenderProviderCandidate[] = [];
 
   // Tender form fields - Step 1: Title only
-  tenderTitle: string = '';
+  tenderTitle = '';
 
   // Step 2: Date fields and PDF upload
-  expectedCompletionDate: string = '';
-  requestedCompletionDate: string = '';
-  expectedDateSet: boolean = false;
-  requestedDateSet: boolean = false;
+  expectedCompletionDate = '';
+  requestedCompletionDate = '';
+  expectedDateSet = false;
+  requestedDateSet = false;
   selectedPdfFile: File | null = null;
-  pdfAttachmentSet: boolean = false;
+  pdfAttachmentSet = false;
 
   // Edit mode
   editingTenderId: string | null = null;
@@ -179,7 +179,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   ];
 
   // Track tender creation steps
-  tenderCreationStep: number = 1; // 1 = Title, 2 = Dates, 3 = Providers
+  tenderCreationStep = 1; // 1 = Title, 2 = Dates, 3 = Providers
 
   // Expose constant to template
 
@@ -297,7 +297,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     title: string,
     message: string,
     callback: () => void,
-    buttonText: string = 'CONFIRM_MODAL._confirm',
+    buttonText = 'CONFIRM_MODAL._confirm',
     variant: ButtonVariant = 'primary'
   ) {
     this.genericConfirmTitle = title;

@@ -9,11 +9,11 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [NgClass, TranslatePipe]
 })
 export class StatusFieldComponent {
-  @Input() label: string = '';
-  @Input() value: string = '';
-  @Input() activeClass: string = '';
-  @Input() isActive: boolean = false;
-  @Input() isLast: boolean = false;
+  @Input() label = '';
+  @Input() value = '';
+  @Input() activeClass = '';
+  @Input() isActive = false;
+  @Input() isLast = false;
   @Input() dataCy?: string;
   @Output() selected = new EventEmitter<string>();
 

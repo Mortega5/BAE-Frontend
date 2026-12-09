@@ -37,17 +37,17 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   }
 
   @Input() options: SelectOption[] = [];
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
+  @Input() multiple = false;
+  @Input() readonly = false;
   /** False turns it into a plain dropdown: the input cannot be typed in, so there is no search, and the selection cannot be cleared. */
-  @Input() typeable: boolean = true;
-  @Input() placeholder: string = '';
+  @Input() typeable = true;
+  @Input() placeholder = '';
   @Input() id?: string;
   @Input() dataCy?: string;
   @Output() selectionChange = new EventEmitter<any>();
 
   /** Shows a "Create '<query>'" row when no option matches what the user typed. */
-  @Input() allowCreate: boolean = false;
+  @Input() allowCreate = false;
   /** The field-configured creation handler — resolves to the option to select, or rejects
    * with the error to surface via `createFailed`. */
   @Input() createHandler?: (query: string) => Promise<SelectOption>;
@@ -72,7 +72,7 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
    * ancestor (e.g. a modal's own overflow-y-auto content area). */
   dropdownPosition = { top: 0, left: 0, width: 0 };
 
-  private isDisabled: boolean = false;
+  private isDisabled = false;
   private onChange: (value: any) => void = () => { };
   private onTouched: () => void = () => { };
   private readonly repositionDropdown = () => this.updateDropdownPosition();

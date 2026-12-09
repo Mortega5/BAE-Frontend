@@ -62,17 +62,17 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
   @Input() formType!: string;
   @Input() data: any;
   @Input() partyId: any;
-  @Input() bundleChecked: boolean = false;
+  @Input() bundleChecked = false;
   /** Price plans are built against the selected spec's characteristics, so switching specs asks before dropping them. */
-  @Input() hasPricePlans: boolean = false;
+  @Input() hasPricePlans = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
   @Output() pricePlansCleared = new EventEmitter<void>();
 
   selectedProdSpecInternal: ProductSpec | null = null;
   private originalValue: ProductSpec | null = null;
   private formSubscription: Subscription | null = null;
-  private hasBeenModified: boolean = false;
-  isEditMode: boolean = false;
+  private hasBeenModified = false;
+  isEditMode = false;
 
   showCreateProdSpecModal = false;
   pendingProdSpec: ProductSpec | null = null;
