@@ -25,7 +25,7 @@ type Mode = 'boolean' | 'slider' | 'select' | 'free';
         FaIconComponent,
     ],
     templateUrl: './characteristic.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './characteristic.component.css'
 })
 export class CharacteristicComponent implements OnInit, OnChanges {

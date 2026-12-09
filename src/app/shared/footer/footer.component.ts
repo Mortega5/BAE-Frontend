@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   faLinkedin,
@@ -22,7 +22,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'bae-footer',
     templateUrl: './footer.component.html',
     styleUrls: ['./footer.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, FaIconComponent, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
 })
 export class FooterComponent implements OnInit, OnDestroy {
@@ -30,6 +30,7 @@ export class FooterComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   protected readonly faLinkedin = faLinkedin;
   protected readonly faYoutube = faYoutube;
@@ -67,6 +68,8 @@ export class FooterComponent implements OnInit, OnDestroy {
         }
 
         this.checkIfLogged();
+        // Messages from other components, outside this view
+        this.cdr.markForCheck();
       })
   }
 
@@ -99,6 +102,7 @@ export class FooterComponent implements OnInit, OnDestroy {
             icon: this.faYoutube,
           });
         }
+        this.cdr.markForCheck();
       });
   }
 

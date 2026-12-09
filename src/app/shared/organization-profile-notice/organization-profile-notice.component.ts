@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -35,7 +35,7 @@ const EMAIL_PATTERN = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$';
 @Component({
     selector: 'app-organization-profile-notice',
     imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './organization-profile-notice.component.html'
 })
 export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
@@ -44,6 +44,7 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   isOpen = false;
   saving = false;
@@ -105,6 +106,8 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
     this.saving = false;
     this.fields = [];
     this.missingCountry = this.missingEmail = this.missingPaymentInfo = false;
+    // Triggered by the router and the event bus, not by an event of this view
+    this.cdr.markForCheck();
     if (!context) return;
 
     this.canEdit = context.canEdit;
@@ -124,6 +127,8 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
       if (version !== this.checkVersion) return;
       this.loadFailed = true;
       this.isOpen = true;
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -166,6 +171,7 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
       }
     } finally {
       if (version === this.checkVersion) this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 
