@@ -21,7 +21,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'cart-card',
     templateUrl: './cart-card.component.html',
     styleUrl: './cart-card.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
 })
 export class CartCardComponent implements OnInit {

@@ -13,7 +13,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     imports: [ActivateDirective, TranslatePipe],
     templateUrl: './search-select.component.html',
     styleUrl: './search-select.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -76,7 +76,11 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   private isDisabled = false;
   private onChange: (value: any) => void = () => { };
   private onTouched: () => void = () => { };
-  private readonly repositionDropdown = () => this.updateDropdownPosition();
+  // A native scroll/resize listener: Angular does not know it ran
+  private readonly repositionDropdown = () => {
+    this.updateDropdownPosition();
+    this.cdr.markForCheck();
+  };
 
   get isReadonly(): boolean {
     return this.readonly || this.isDisabled;
@@ -217,6 +221,7 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
       this.createFailed.emit({ query, error });
     } finally {
       this.isCreating = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -244,6 +249,8 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
 
   writeValue(value: any): void {
     this.selectedValues = this.normalize(value);
+    // The forms API writes from outside the view
+    this.cdr.markForCheck();
   }
 
   private normalize(value: any): any[] {
@@ -262,5 +269,6 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
 
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
+    this.cdr.markForCheck();
   }
 }
