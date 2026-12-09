@@ -9,8 +9,8 @@
 
   <div class="vertical-snap-scroll-wrapper">
     <div class="vertical-snap-scroll-indicator" [style.left.px]="indicatorLeft"
-      [style.opacity]="indicatorVisible ? '1' : '0'" [style.transform]="'translateY(' + indicatorTop + 'px)'"
-      [style.height.px]="indicatorHeight">
+      [style.opacity]="indicatorVisible() ? '1' : '0'" [style.transform]="'translateY(' + indicatorTop() + 'px)'"
+      [style.height.px]="indicatorHeight()">
     </div>
 
     @if (showFade) {
@@ -20,8 +20,8 @@
 
     <div #scrollContainer class="vertical-snap-scroll-container" [style.height.px]="height" (wheel)="onWheel($event)"
       (scroll)="onScroll()">
-      <div class="vertical-snap-scroll-stack" [style.gap.px]="gap" [style.paddingTop.px]="stackPaddingTop"
-        [style.paddingBottom.px]="stackPaddingBottom">
+      <div class="vertical-snap-scroll-stack" [style.gap.px]="gap" [style.paddingTop.px]="stackPaddingTop()"
+        [style.paddingBottom.px]="stackPaddingBottom()">
         <ng-content></ng-content>
       </div>
     </div>

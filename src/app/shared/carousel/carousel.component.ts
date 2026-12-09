@@ -61,7 +61,7 @@ import {
 @Component({
     selector: 'app-carousel',
     templateUrl: './carousel.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FontAwesomeModule]
 })
 export class CarouselComponent<T> implements OnChanges {

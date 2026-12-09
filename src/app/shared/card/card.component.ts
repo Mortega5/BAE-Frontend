@@ -37,7 +37,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'bae-off-card',
     templateUrl: './card.component.html',
     styleUrl: './card.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -136,6 +136,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
             } else {
               this.productAlreadyInCart=false;
             }
+           this.cdr.markForCheck();
           })
         } else if (ev.type == 'AddedCartItem'){
           this.cartService.getShoppingCart().then(data => {
@@ -145,6 +146,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
             } else {
               this.productAlreadyInCart=false;
             }
+           this.cdr.markForCheck();
           })
         }
       })
@@ -208,6 +210,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   async ngOnInit() {
     this.themeSubscription = this.themeService.currentTheme$.subscribe(theme => {
       this.currentTheme = theme;
+      this.cdr.markForCheck();
     });
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
@@ -489,6 +492,7 @@ async deleteProduct(product: Product | undefined){
         if(item.id.includes('organization')){
           this.accService.getOrgInfo(item.id).then(org => {
             this.orgInfo=org;
+            this.cdr.markForCheck();
             console.log('orginfo')
             console.log(this.orgInfo)
           })
