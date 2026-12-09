@@ -15,10 +15,10 @@
 
       <!-- Nombre -->
       <div class="mb-4">
-        <label class="block text-sm font-semibold text-content mb-2">
+        <label for="price-plan-drawer-name" class="block text-sm font-semibold text-content mb-2">
           {{ 'FORMS.PRICE_PLANS._name' | translate }}<span class="text-danger ml-0.5">*</span>
         </label>
-        <input data-cy="pricePlanName" formControlName="name" type="text"
+        <input id="price-plan-drawer-name" data-cy="pricePlanName" formControlName="name" type="text"
           placeholder="{{ 'CREATE_OFFER._pp_form_name_placeholder' | translate }}"
           [ngClass]="(formGroup.get('name')?.invalid === true && formGroup.value.name!=='') || (formGroup.get('name')?.touched && formGroup.value.name==='') || (formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched) ? 'border-danger' : 'border-line-input'"
           class="bg-surface-input border text-content text-sm rounded-lg block w-full p-3 focus:ring-primary-100 focus:border-primary-100">

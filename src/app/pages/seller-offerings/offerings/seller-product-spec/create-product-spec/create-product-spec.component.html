@@ -588,17 +588,17 @@
   </p>
 
   <div class="mb-4">
-    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._item_name' |
+    <label for="create-product-spec-item-name" class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._item_name' |
       translate }}</label>
-    <input type="text" [(ngModel)]="itemModal.name" [ngModelOptions]="{standalone: true}" maxLength="100"
+    <input id="create-product-spec-item-name" type="text" [(ngModel)]="itemModal.name" [ngModelOptions]="{standalone: true}" maxLength="100"
       placeholder="{{ (itemModal.type === 'feature' ? 'CREATE_PROD_SPEC._feature_name_placeholder' : itemModal.type === 'benefit' ? 'CREATE_PROD_SPEC._benefit_name_placeholder' : 'CREATE_PROD_SPEC._usecase_name_placeholder') | translate }}"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
   </div>
 
   <div class="mb-4">
-    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._description'
+    <label for="create-product-spec-description" class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._description'
       | translate }}</label>
-    <textarea [(ngModel)]="itemModal.description" [ngModelOptions]="{standalone: true}" rows="3"
+    <textarea id="create-product-spec-description" [(ngModel)]="itemModal.description" [ngModelOptions]="{standalone: true}" rows="3"
       [maxLength]="itemDescriptionLimit(itemModal.type)"
       placeholder="{{ (itemModal.type === 'feature' ? 'CREATE_PROD_SPEC._feature_desc_placeholder' : itemModal.type === 'benefit' ? 'CREATE_PROD_SPEC._benefit_desc_placeholder' : 'CREATE_PROD_SPEC._usecase_desc_placeholder') | translate }}"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 resize-none"></textarea>

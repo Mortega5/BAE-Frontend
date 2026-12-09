@@ -33,14 +33,14 @@
   </div>
   <p class="text-sm text-content-muted mb-6">{{ modalTexts[itemModal.type].desc | translate }}</p>
   <div class="mb-4">
-    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._item_name' | translate }}</label>
-    <input type="text" [(ngModel)]="itemModal.name" [ngModelOptions]="{standalone: true}" maxlength="100"
+    <label for="product-details-form-item-name" class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._item_name' | translate }}</label>
+    <input id="product-details-form-item-name" type="text" [(ngModel)]="itemModal.name" [ngModelOptions]="{standalone: true}" maxlength="100"
       [placeholder]="placeholders[itemModal.type].name | translate"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
   </div>
   <div class="mb-4">
-    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._description' | translate }}</label>
-    <textarea [(ngModel)]="itemModal.description" [ngModelOptions]="{standalone: true}" rows="3"
+    <label for="product-details-form-description" class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._description' | translate }}</label>
+    <textarea id="product-details-form-description" [(ngModel)]="itemModal.description" [ngModelOptions]="{standalone: true}" rows="3"
       [maxLength]="itemDescriptionLimit(itemModal.type)" [placeholder]="placeholders[itemModal.type].desc | translate"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 resize-none"></textarea>
     <p class="text-xs text-content-muted mt-1">{{ itemModal.description.length || 0 }}/{{ itemDescriptionLimit(itemModal.type) }}</p>

@@ -11,10 +11,10 @@
 
       <!-- Characteristic Selector -->
       <div>
-        <label class="block text-sm font-semibold text-content mb-2">
+        <label for="tier-pricing-drawer-tp-select-characteristic" class="block text-sm font-semibold text-content mb-2">
           {{ 'CREATE_OFFER._tp_select_characteristic' | translate }}
         </label>
-        <select
+        <select id="tier-pricing-drawer-tp-select-characteristic"
           (change)="onCharacteristicChange($event)"
           class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg block w-full p-3 focus:ring-primary-100 focus:border-primary-100"
           >
@@ -59,14 +59,14 @@
           <!-- Marker Inputs (for precise control) -->
           @if (sliderMarkers.length > 0) {
             <div class="mb-4">
-              <label class="block text-sm font-semibold text-content mb-2">
+              <label for="tier-pricing-drawer-tp-adjust-markers" class="block text-sm font-semibold text-content mb-2">
                 {{ 'CREATE_OFFER._tp_adjust_markers' | translate:{count: sliderMarkers.length} }}
               </label>
               <div class="grid grid-cols-2 gap-2">
                 @for (marker of sliderMarkers; track $index; let i = $index) {
                   <div class="flex items-center space-x-2">
                     <span class="text-sm text-content-muted">{{ 'CREATE_OFFER._tp_marker' | translate:{n: i + 1} }}</span>
-                    <input
+                    <input id="tier-pricing-drawer-tp-adjust-markers"
                       type="number"
                       [value]="marker"
                       [min]="rangeMin + 1"
@@ -142,8 +142,8 @@
                         <form [formGroup]="priceForm" class="space-y-3">
                           <!-- Name -->
                           <div>
-                            <label class="block text-xs font-semibold text-content">{{ 'FORMS.PRICE_PLAN_COMPONENT._name' | translate }}</label>
-                            <input
+                            <label [for]="'tier-pricing-drawer-name-' + $index" class="block text-xs font-semibold text-content">{{ 'FORMS.PRICE_PLAN_COMPONENT._name' | translate }}</label>
+                            <input [id]="'tier-pricing-drawer-name-' + $index"
                               formControlName="name"
                               type="text"
                               class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
@@ -151,8 +151,8 @@
                           </div>
                           <!-- Price -->
                           <div>
-                            <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_price' | translate }}</label>
-                            <input
+                            <label [for]="'tier-pricing-drawer-price-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_price' | translate }}</label>
+                            <input [id]="'tier-pricing-drawer-price-' + $index"
                               formControlName="price"
                               type="number"
                               step="0.01"
@@ -162,8 +162,8 @@
                           </div>
                           <!-- Description -->
                           <div>
-                            <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_description_optional' | translate }}</label>
-                            <textarea
+                            <label [for]="'tier-pricing-drawer-description-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_description_optional' | translate }}</label>
+                            <textarea [id]="'tier-pricing-drawer-description-' + $index"
                               formControlName="description"
                               rows="2"
                               class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
@@ -171,8 +171,8 @@
                           </div>
                           <!-- Price Type -->
                           <div>
-                            <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_price_type' | translate }}</label>
-                            <select
+                            <label [for]="'tier-pricing-drawer-price-type-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_price_type' | translate }}</label>
+                            <select [id]="'tier-pricing-drawer-price-type-' + $index"
                               formControlName="priceType"
                               class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                               >
@@ -185,8 +185,8 @@
                           <!-- Recurring Period (if recurring) -->
                           @if (priceForm.get('priceType')?.value === 'recurring' || priceForm.get('priceType')?.value === 'recurring-prepaid') {
                             <div>
-                              <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_recurring_period' | translate }}</label>
-                              <select
+                              <label [for]="'tier-pricing-drawer-recurring-period-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_recurring_period' | translate }}</label>
+                              <select [id]="'tier-pricing-drawer-recurring-period-' + $index"
                                 formControlName="recurringPeriod"
                                 class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                 >
@@ -201,8 +201,8 @@
                           @if (priceForm.get('priceType')?.value === 'usage') {
                             <div class="space-y-2">
                               <div>
-                                <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_usage_spec' | translate }}</label>
-                                <select
+                                <label [for]="'tier-pricing-drawer-pc-usage-spec-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_usage_spec' | translate }}</label>
+                                <select [id]="'tier-pricing-drawer-pc-usage-spec-' + $index"
                                   (change)="changePriceComponentUsageSpec($event)"
                                   class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                   >
@@ -216,8 +216,8 @@
                               </div>
                               @if (showMetricSelect) {
                                 <div>
-                                  <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_metric' | translate }}</label>
-                                  <select
+                                  <label [for]="'tier-pricing-drawer-pc-metric-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_metric' | translate }}</label>
+                                  <select [id]="'tier-pricing-drawer-pc-metric-' + $index"
                                     (change)="changePriceComponentMetric($event)"
                                     class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                     >
@@ -248,16 +248,16 @@
                             <div class="space-y-2 pl-6 border-l-2 border-info-border">
                               <div class="flex space-x-2">
                                 <div class="flex-1">
-                                  <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_discount_value' | translate }}</label>
-                                  <input
+                                  <label [for]="'tier-pricing-drawer-discount-value-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_discount_value' | translate }}</label>
+                                  <input [id]="'tier-pricing-drawer-discount-value-' + $index"
                                     formControlName="discountValue"
                                     type="number"
                                     class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                     />
                                 </div>
                                 <div class="flex-1">
-                                  <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_discount_unit' | translate }}</label>
-                                  <select
+                                  <label [for]="'tier-pricing-drawer-discount-unit-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._tp_discount_unit' | translate }}</label>
+                                  <select [id]="'tier-pricing-drawer-discount-unit-' + $index"
                                     formControlName="discountUnit"
                                     class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                     >
@@ -268,16 +268,16 @@
                               </div>
                               <div class="flex space-x-2">
                                 <div class="flex-1">
-                                  <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_duration' | translate }}</label>
-                                  <input
+                                  <label [for]="'tier-pricing-drawer-discount-duration-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_duration' | translate }}</label>
+                                  <input [id]="'tier-pricing-drawer-discount-duration-' + $index"
                                     formControlName="discountDuration"
                                     type="number"
                                     class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                     />
                                 </div>
                                 <div class="flex-1">
-                                  <label class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_duration_unit' | translate }}</label>
-                                  <select
+                                  <label [for]="'tier-pricing-drawer-discount-duration-unit-' + $index" class="block text-xs font-semibold text-content">{{ 'CREATE_OFFER._pc_duration_unit' | translate }}</label>
+                                  <select [id]="'tier-pricing-drawer-discount-duration-unit-' + $index"
                                     formControlName="discountDurationUnit"
                                     class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                     >
