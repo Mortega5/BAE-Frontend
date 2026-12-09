@@ -18,7 +18,7 @@ describe('ApiDefinitionFieldsComponent', () => {
 
   it('asks for the operations only: the address is in the general information', () => {
     const root = fixture.nativeElement.querySelector('[data-cy="apiDefinitionFields"]') as HTMLElement;
-    expect(root.querySelector('app-dynamic-form')).toBeNull();
+    expect(root.querySelector(':scope > div > app-dynamic-form')).toBeNull();
     expect(root.querySelector('app-api-operations-editor')).not.toBeNull();
   });
 

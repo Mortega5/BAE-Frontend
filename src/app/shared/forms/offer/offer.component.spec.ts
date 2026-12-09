@@ -175,7 +175,10 @@ describe('OfferComponent', () => {
 
       await (component as any).createSoftwareProduct('Active');
 
-      expect((postProd.calls.mostRecent().args[0] as any).productSpecCharacteristic).toEqual([metadata, option]);
+      const characteristics = (postProd.calls.mostRecent().args[0] as any).productSpecCharacteristic;
+      // The deployment default every software product carries comes after what the seller entered.
+      expect(characteristics.slice(0, 2)).toEqual([metadata, option]);
+      expect(characteristics.map((c: any) => c.name)).toEqual(['License', 'Seats', 'helmValuesOverride']);
     });
 
     it('keeps what was made, so saving again after the product fails does not make another resource', async () => {

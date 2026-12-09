@@ -4,7 +4,8 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
 import { OrgInfoComponent } from './org-info.component';
@@ -18,7 +19,7 @@ describe('OrgInfoComponent', () => {
       schemas: [NO_ERRORS_SCHEMA],
       declarations: [OrgInfoComponent],
       // ModalComponent is real (not stubbed by NO_ERRORS_SCHEMA): it owns the Escape-to-close listener.
-      imports: [HttpClientTestingModule, ReactiveFormsModule, RouterTestingModule, TranslateModule.forRoot(), TableInputComponent, ModalComponent]
+      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, TranslateModule.forRoot(), TableInputComponent, ModalComponent, AttachmentUploadComponent]
     })
     .compileComponents();
     

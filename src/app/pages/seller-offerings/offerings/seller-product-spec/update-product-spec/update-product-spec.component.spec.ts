@@ -3,6 +3,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
@@ -91,7 +92,7 @@ describe('UpdateProductSpecComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [UpdateProductSpecComponent],
-      imports: [RouterTestingModule, TranslateModule.forRoot()],
+      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         DatePipe,
@@ -638,24 +639,24 @@ describe('UpdateProductSpecComponent', () => {
       expect((selfAttChar as any)?.productSpecCharacteristicValue?.[0]?.value).toBe('https://self-attestation.pdf');
     });
 
-    it('updateProduct should call the update API and navigate back on success', () => {
+    it('updateProduct should call the update API and navigate back on success', async () => {
       component.prod = { ...baseProd };
       const goBackSpy = spyOn(component, 'goBack');
 
-      component.updateProduct();
+      await component.updateProduct();
 
       expect(prodSpecServiceSpy.updateProdSpec).toHaveBeenCalledWith(component.productSpecToUpdate, 'prod-1');
       expect(component.loading).toBeFalse();
       expect(goBackSpy).toHaveBeenCalled();
     });
 
-    it('updateProduct should surface an error notification when the API call fails', () => {
+    it('updateProduct should surface an error notification when the API call fails', async () => {
       const notificationService = TestBed.inject(NotificationService);
       const showErrorSpy = spyOn(notificationService, 'showError');
       component.prod = { ...baseProd };
       prodSpecServiceSpy.updateProdSpec.and.returnValue(throwError(() => ({ error: { error: 'Update failed' } })));
 
-      component.updateProduct();
+      await component.updateProduct();
 
       expect(showErrorSpy).toHaveBeenCalledWith('CREATE_PROD_SPEC._save_error', { details: 'Update failed' });
       expect(component.loading).toBeFalse();

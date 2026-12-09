@@ -1,6 +1,8 @@
 import { EntryFormComponent } from './entry-form.component';
 import { of } from 'rxjs';
 import { convertToParamMap } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('EntryFormComponent', () => {
   const buildComponent = (options?: {
@@ -43,14 +45,15 @@ describe('EntryFormComponent', () => {
       instant: jasmine.createSpy('instant').and.callFake((key: string) => key)
     } as any;
 
-    const component = new EntryFormComponent(
+    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    const component = TestBed.runInInjectionContext(() => new EntryFormComponent(
       route,
       router,
       localStorageService,
       domeBlogService,
       notificationService,
       translateService
-    );
+    ));
 
     return { component, route, router, domeBlogService, notificationService };
   };

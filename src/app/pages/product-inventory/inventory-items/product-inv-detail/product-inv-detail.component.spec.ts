@@ -67,8 +67,9 @@ describe('ProductInvDetailComponent as a route', () => {
   it('shows the item handed over by the navigation first, and reads it again meanwhile', async () => {
     const handedOver = { id: 'inv-1', productOffering: { id: 'offer-1' }, name: 'handed over' };
     const component = await create({ inv: handedOver });
-    expect(component.prod).toEqual(handedOver);
+    // The item is read again once, in the background, and what it returns replaces the copy that was handed over
     expect(inventory.getProduct).toHaveBeenCalledTimes(1);
+    expect(component.prod).toEqual({ id: 'inv-1', productOffering: { id: 'offer-1' } });
   });
 
   it('asks for the item by id when nothing was handed over (a reload, a shared link)', async () => {
@@ -76,10 +77,12 @@ describe('ProductInvDetailComponent as a route', () => {
     expect(inventory.getProduct).toHaveBeenCalledWith('inv-1', jasmine.anything());
   });
 
-  it('says so when the product cannot be read, instead of staying empty', async () => {
+  it('shows the item and flags it as unavailable when its offering cannot be read, instead of staying empty', async () => {
+    spyOn(console, 'error');
     const component = await create({ inv: { id: 'inv-1', productOffering: { id: 'offer-1' } } });
 
-    expect(component.notFound).toBeTrue();
+    expect(component.offeringUnavailable).toBeTrue();
+    expect(component.notFound).toBeFalse();
     expect(component.loading).toBeFalse();
   });
 

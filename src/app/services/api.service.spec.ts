@@ -31,7 +31,7 @@ describe('api definition', () => {
   it('reads back what it wrote', () => {
     const spec = { ...buildApiServiceSpec(definition, 'party-1'), id: 'urn:service:1' };
 
-    expect(readApiDefinition(spec)).toEqual({ ...definition, operations: [
+    expect(readApiDefinition(spec)).toEqual({ ...definition, openApiUrl: undefined, operations: [
       { id: 'list', action: 'read', path: '/items', description: 'List' },
       { id: 'get', action: 'read', path: '/items/{id}' },
     ] });
