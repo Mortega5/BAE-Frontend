@@ -10,7 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'app-offer-preview-modal',
     templateUrl: './offer-preview-modal.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ModalComponent, ButtonComponent, TabsComponent, TabDirective, ProductDetailsComponent, CardComponent, TranslatePipe]
 })
 export class OfferPreviewModalComponent {
