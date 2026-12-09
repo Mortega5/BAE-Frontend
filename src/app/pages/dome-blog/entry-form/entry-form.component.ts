@@ -147,7 +147,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       body.date = dateFromForm;
     }
     this.domeBlogService.createBlogEntry(body).subscribe({
-      next: data => {
+      next: () => {
         this.loading=false;
         this.leaveAllowed = true;
         this.notificationService.showSuccess('BLOG_ENTRY._create_success');
@@ -243,7 +243,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     try {
       const entries = await this.domeBlogService.getBlogEntries();
       this.existingEntries = Array.isArray(entries) ? entries : [];
-    } catch (error) {
+    } catch {
       this.existingEntries = [];
     }
     this.entryForm.controls['slug'].updateValueAndValidity({ emitEvent: false });

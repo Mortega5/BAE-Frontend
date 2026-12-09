@@ -10,7 +10,7 @@ import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faG
 import { initFlowbite } from 'flowbite';
 import { findIconByName } from 'src/app/config/popular-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import type { AttachmentRefOrValue, CharacteristicValueSpecification, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 type Product = ProductOffering;
 //type CharacteristicValueSpecification = CharacteristicValueSpecification;
 import { Location, NgClass, NgTemplateOutlet, CurrencyPipe } from '@angular/common';
@@ -770,7 +770,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     if (usageSpec === undefined) {
       try {
         usageSpec = await this.usageService.getUsageSpec(usageSpecId);
-      } catch (error) {
+      } catch {
         usageSpec = null;
       }
       usageSpecCache.set(usageSpecId, usageSpec);

@@ -172,7 +172,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     }
   }
 
-  isRoot(cat: Category, idx: any) {
+  isRoot(cat: Category, _idx: any) {
     const index = this.categories.indexOf(cat, 0);
     const children = this.categories[index].children;
 

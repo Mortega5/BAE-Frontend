@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ElementRef, ChangeDetectorRef, HostListener, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { PriceServiceService } from 'src/app/services/price-service.service';
 type Product = ProductOffering;
 import { LocalStorageService } from 'src/app/services/local-storage.service';

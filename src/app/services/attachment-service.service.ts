@@ -2,7 +2,6 @@ import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({

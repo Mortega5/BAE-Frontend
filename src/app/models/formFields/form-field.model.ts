@@ -174,8 +174,7 @@ export interface StatusPickerFormField extends BaseFormField {
  * some old records still carry; it's excluded from SELECTABLE_LIFECYCLE_STATUSES
  * below since it's no longer offered as a target, but a status-picker step can
  * still match it via `matchValues` (see buildLifecycleStatusOptions). */
-const LIFECYCLE_STATUSES = ['Active', 'Launched', 'Retired', 'Obsolete'] as const;
-export type LifecycleStatus = typeof LIFECYCLE_STATUSES[number];
+export type LifecycleStatus = 'Active' | 'Launched' | 'Retired' | 'Obsolete';
 
 const SELECTABLE_LIFECYCLE_STATUSES = ['Active', 'Launched', 'Retired'] as const;
 

@@ -109,7 +109,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
     this.paginatedTable?.refresh(true);
     const input = document.querySelector('[type=search]')
     if (input != undefined) {
-      input.addEventListener('input', e => {
+      input.addEventListener('input', () => {
         if (this.searchField.value == '') {
           this.filter = undefined;
           this.paginatedTable?.refresh(true);

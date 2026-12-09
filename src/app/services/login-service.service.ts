@@ -2,7 +2,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { finalize, lastValueFrom, Observable, shareReplay } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { LocalStorageService } from "./local-storage.service";
 
 @Injectable({

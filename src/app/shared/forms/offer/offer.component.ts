@@ -814,7 +814,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     // Subscribe to form validation changes
     this.productOfferForm.statusChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(status => {
+      .subscribe(_status => {
         const valid = this.productOfferForm.controls['generalInfo'].valid
           && (this.productOfferForm.get('procurementMode')?.valid ?? true)
           && (this.productOfferForm.get('edcContractDefinition')?.valid ?? true);

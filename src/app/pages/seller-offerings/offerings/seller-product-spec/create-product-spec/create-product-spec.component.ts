@@ -12,7 +12,7 @@ import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-ic
 import { FormField, SelectOption, TableFormField } from 'src/app/models/formFields/form-field.model';
 import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import type { AttachmentRefOrValue, BundledProductSpecification, CharacteristicValueSpecification, ProductSpecificationCharacteristic, ProductSpecification_Create } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, BundledProductSpecification, ProductSpecificationCharacteristic, ProductSpecification_Create } from 'src/app/models/tmf/product-catalog';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { productSpecPathsOf } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { ApiService, buildApiProductCharacteristics, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';

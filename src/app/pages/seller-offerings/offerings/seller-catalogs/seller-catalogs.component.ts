@@ -122,7 +122,7 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy, AfterViewInit
     this.paginatedTable?.refresh(true);
     const input = document.querySelector('[type=search]')
     if (input != undefined) {
-      input.addEventListener('input', e => {
+      input.addEventListener('input', () => {
         // Easy way to get the value of the element who trigger the current `e` event
         console.log(`Input updated`)
         if (this.searchField.value == '') {

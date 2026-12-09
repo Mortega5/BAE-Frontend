@@ -130,7 +130,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       } else {
         const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId
-        this.accountService.getOrgInfo(this.partyId).then(data => {
+        this.accountService.getOrgInfo(this.partyId).then(_data => {
         })
       }
       this.token = aux.token;
@@ -168,7 +168,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       "birthDate": this.userProfileForm.value.birthdate
     }
     this.accountService.updateUserInfo(this.partyId, profile).subscribe({
-      next: data => {
+      next: () => {
         this.userProfileForm.reset();
         this.getProfile();
         this.notificationService.showSuccess('PROFILE._success');

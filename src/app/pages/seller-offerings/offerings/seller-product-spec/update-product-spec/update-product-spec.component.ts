@@ -14,7 +14,7 @@ import { certifications } from 'src/app/models/certification-standards.const';
 import { FormField, SelectOption, TableFormField } from 'src/app/models/formFields/form-field.model';
 import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import type { AttachmentRefOrValue, BundledProductSpecification, CharacteristicValueSpecification, ProductSpecificationCharacteristic, ProductSpecification_Update, ResourceSpecificationRef, ServiceSpecificationRef } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, BundledProductSpecification, ProductSpecificationCharacteristic, ProductSpecification_Update } from 'src/app/models/tmf/product-catalog';
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { isSoldKindCharacteristic, productSpecKindOf } from '../product-spec-type';
@@ -1569,7 +1569,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (this.datasetMode && this.canReplace && !(await this.replaceDatasetFile())) return;
     if (this.apiMode && this.storedApi && this.apiDefinitionChanged && !(await this.saveApi())) return;
     this.prodSpecService.updateProdSpec(this.productSpecToUpdate, this.prod.id).subscribe({
-      next: data => {
+      next: () => {
         this.loading = false;
         this.notificationService.showSuccess('CREATE_PROD_SPEC._update_success');
         this.leaveAllowed = true;

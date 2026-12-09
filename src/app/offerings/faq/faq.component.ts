@@ -45,7 +45,7 @@ export class FaqComponent implements OnInit {
     try {
       const response = await this.domeBlogService.getBlogEntries({ contentType: 'faq' });
       this.faqs = this.extractEntries(response).filter((entry) => this.isFaqEntry(entry));
-    } catch (error) {
+    } catch {
       this.faqs = [];
     }
   }
