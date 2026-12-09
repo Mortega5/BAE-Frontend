@@ -7,7 +7,7 @@ import { RouterModule } from '@angular/router';
     selector: 'app-analytics',
     imports: [RouterModule],
     templateUrl: './analytics.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './analytics.component.css'
 })
 export class AnalyticsComponent {}

@@ -6,7 +6,7 @@ import { RouterOutlet } from '@angular/router';
     selector: 'app-product-inventory',
     templateUrl: './product-inventory.component.html',
     styleUrl: './product-inventory.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterOutlet]
 })
 export class ProductInventoryComponent {}
