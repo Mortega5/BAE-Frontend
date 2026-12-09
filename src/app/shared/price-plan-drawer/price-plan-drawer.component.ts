@@ -288,10 +288,6 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     await this.calculatePrice();
   }
 
-  disableChars(){
-
-  }
-
   /** Merges the base product spec's characteristics with the selected plan's
    * profile (if any) — profile entries win on name clashes, since they're the
    * plan-specific fixed values — and rebuilds the characteristics form from it. */

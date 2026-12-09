@@ -145,10 +145,6 @@ export class SellerSoftware implements OnInit, OnDestroy, AfterViewInit {
     return this.api.getSoftwareResourceByUserPaged(params, this.filter, status, this.partyId);
   }
 
-  filterInventoryByKeywords() {
-
-  }
-
   hasLongWord(str: string | undefined, threshold = 20) {
     if (str) {
       return str.split(/\s+/).some(word => word.length > threshold);
