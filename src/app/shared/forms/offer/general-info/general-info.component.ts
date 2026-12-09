@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from "@angular/forms";
 import { Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
@@ -24,11 +24,12 @@ interface GeneralInfo {
     selector: 'app-general-info-form',
     imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslatePipe, CreateCatalogComponent],
     templateUrl: './general-info.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './general-info.component.css'
 })
 export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
   private eventMessage = inject(EventMessageService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   @Input() form!: AbstractControl;
   @Input() formType!: string;
@@ -103,6 +104,7 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
       this.formGroup.addControl('version', new FormControl<string>(this.data?.version ?? '0.1', [Validators.required, Validators.pattern('^-?[0-9]\\d*(\\.\\d*(\\.\\d*)?)?$'), noWhitespaceValidator]));
       this.controlsReady = true;
       this.buildFields();
+      this.cdr.markForCheck();
     });
   }
 

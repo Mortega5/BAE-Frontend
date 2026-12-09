@@ -25,7 +25,7 @@ const TERMS_FILE_TERM_NAME = 'terms-file';
         TranslatePipe
     ],
     templateUrl: './license.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './license.component.css'
 })
 export class LicenseComponent implements OnInit, OnDestroy {

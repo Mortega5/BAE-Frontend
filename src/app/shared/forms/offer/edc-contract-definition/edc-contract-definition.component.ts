@@ -26,7 +26,7 @@ interface EdcContractDefinition {
         DynamicFormComponent
     ],
     templateUrl: './edc-contract-definition.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './edc-contract-definition.component.css'
 })
 export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
