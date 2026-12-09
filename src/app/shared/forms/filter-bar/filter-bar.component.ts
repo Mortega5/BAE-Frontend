@@ -9,7 +9,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 @Component({
     selector: 'app-filter-bar',
     imports: [DynamicFormComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './filter-bar.component.html'
 })
 export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {

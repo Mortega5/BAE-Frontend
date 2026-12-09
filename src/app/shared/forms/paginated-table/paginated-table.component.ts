@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -11,10 +11,11 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 @Component({
     selector: 'app-paginated-table',
     imports: [FormsModule, TranslatePipe, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './paginated-table.component.html'
 })
 export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() columns: TableColumn<T>[] = [];
   @Input() fetchPage!: (params: PageRequest) => Promise<PageResult<T>>;
   @Input() pageSizeOptions: number[] = [5, 10, 20, 50];
@@ -107,6 +108,8 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   async loadPage(): Promise<void> {
     this.loading = true;
     this.error = false;
+    // Also called by the parent (refresh) and after an await, not only from this view's events
+    this.cdr.markForCheck();
     try {
       const result = await this.fetchPage({
         limit: this.pageSize,
@@ -128,6 +131,7 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
       this.items = [];
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -176,6 +180,7 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
     const index = this.items.findIndex(predicate);
     if (index !== -1) {
       this.items[index] = { ...this.items[index], ...patch };
+      this.cdr.markForCheck();
     }
   }
 }

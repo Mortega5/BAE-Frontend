@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
@@ -14,7 +14,7 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
     selector: 'app-phone-number-input',
     imports: [TranslatePipe],
     templateUrl: './phone-number-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -24,6 +24,7 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
     ]
 })
 export class PhoneNumberInputComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private translate = inject(TranslateService);
 
@@ -95,6 +96,8 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
     } catch {
       // Malformed stored value — keep the defaults rather than crash the field.
     }
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: string) => void): void {
@@ -107,6 +110,7 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isReadonly = isDisabled;
+    this.cdr.markForCheck();
   }
 
   togglePrefixMenu(): void {

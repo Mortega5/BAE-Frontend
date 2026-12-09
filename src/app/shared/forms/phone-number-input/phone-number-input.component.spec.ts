@@ -31,7 +31,7 @@ describe('PhoneNumberInputComponent', () => {
 
   describe('placeholder', () => {
     it('shows the hint in the number box while it is empty', () => {
-      component.placeholder = 'Enter the phone number';
+      fixture.componentRef.setInput('placeholder', 'Enter the phone number');
       fixture.detectChanges();
 
       expect(numberBox().getAttribute('placeholder')).toBe('Enter the phone number');

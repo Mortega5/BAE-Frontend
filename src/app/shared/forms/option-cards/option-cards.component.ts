@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,10 +16,11 @@ let nextId = 0;
     imports: [FaIconComponent, TranslatePipe],
     templateUrl: './option-cards.component.html',
     styleUrl: './option-cards.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }]
 })
 export class OptionCardsComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() options: OptionCardOption[] = [];
   /** How many cards go side by side from the small breakpoint up; one column below it. */
   @Input() columns: 1 | 2 | 3 = 2;
@@ -43,6 +44,8 @@ export class OptionCardsComponent implements ControlValueAccessor {
 
   writeValue(value: unknown): void {
     this.value = value;
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: unknown) => void): void {
@@ -55,6 +58,7 @@ export class OptionCardsComponent implements ControlValueAccessor {
 
   setDisabledState(disabled: boolean): void {
     this.disabled = disabled;
+    this.cdr.markForCheck();
   }
 
   get inactive(): boolean {
