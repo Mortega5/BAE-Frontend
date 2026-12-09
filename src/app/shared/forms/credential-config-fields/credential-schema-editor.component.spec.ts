@@ -9,7 +9,7 @@ describe('the description of the credential, in the fields of the configuration'
   let control: FormControl<string | null>;
   let host: HTMLElement;
 
-  const create = (config: unknown) => {
+  const createFields = (config: unknown) => {
     TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent, TranslateModule.forRoot()] });
     fixture = TestBed.createComponent(CredentialConfigFieldsComponent);
     control = new FormControl<string | null>(JSON.stringify(config));
@@ -17,6 +17,7 @@ describe('the description of the credential, in the fields of the configuration'
     fixture.detectChanges();
     host = fixture.nativeElement;
   };
+  const create = createFields;
   const written = () => JSON.parse(control.value ?? 'null');
   const one = <T extends HTMLElement>(cy: string, from: ParentNode = host) => from.querySelector(`[data-cy="${cy}"]`) as T;
   const all = <T extends HTMLElement>(cy: string, from: ParentNode = host) => Array.from(from.querySelectorAll(`[data-cy="${cy}"]`)) as T[];
@@ -136,6 +137,24 @@ describe('the description of the credential, in the fields of the configuration'
     expect(written().schema).toEqual([{ name: 'cnf', type: 'string' }]);
   });
 
+  it('hides the fields of an object with its button, and shows them again, without changing the description', () => {
+    create({ ...BASE, schema: [{ name: 'cnf', type: 'object', children: [{ name: 'jwk', type: 'string' }] }] });
+    expect(one('credentialSchemaToggle')).toBeTruthy();
+    expect(one('credentialSchemaBody').hasAttribute('inert')).toBeFalse();
+
+    click('credentialSchemaToggle');
+    expect(one('credentialSchemaBody').hasAttribute('inert')).toBeTrue();
+
+    click('credentialSchemaToggle');
+    expect(one('credentialSchemaBody').hasAttribute('inert')).toBeFalse();
+    expect(control.dirty).toBeFalse();
+  });
+
+  it('has no button to hide the fields of a field that has none', () => {
+    create({ ...BASE, schema: [{ name: 'email', type: 'string' }] });
+    expect(one('credentialSchemaToggle')).toBeNull();
+  });
+
   it('asks what the elements of a list are, and opens the fields of the objects', () => {
     create({ ...BASE, schema: [{ name: 'orgs', type: 'string' }] });
 
@@ -148,6 +167,18 @@ describe('the description of the credential, in the fields of the configuration'
   });
 
   describe('where the paths start', () => {
+    const create = (config: unknown) => {
+      createFields(config);
+      fixture.componentRef.setInput('basePathEditable', true);
+      fixture.detectChanges();
+    };
+
+    it('is not edited unless it is turned on: the paths start where the format says', () => {
+      createFields({ ...BASE, format: 'dc+sd-jwt' });
+      expect(one('credentialBasePath')).toBeNull();
+      expect(written().basePath).toBeUndefined();
+    });
+
     it('shows the one of the format, and does not write it', () => {
       create({ ...BASE, format: 'dc+sd-jwt' });
 

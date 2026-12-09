@@ -41,12 +41,28 @@ export class CredentialSchemaTreeComponent {
   @Input() topLevel = false;
   @Output() changed = new EventEmitter<void>();
 
+  /** The fields whose children are hidden: only the view, it is not part of the description. */
+  private readonly collapsed = new Set<SchemaNode>();
+
   /** The types of the elements of a list: any but `role`. */
   readonly plainOptions = PLAIN_OPTIONS;
 
   /** The types that a field can be changed to: `role` only at the top level, and when no other field is one. */
   typesFor(node: SchemaNode): SelectOption[] {
     return this.topLevel && (node.type === 'role' || !hasRole(this.nodes)) ? ALL_OPTIONS : PLAIN_OPTIONS;
+  }
+
+  /** A field has something to hide when it is an object or a list. */
+  canCollapse(node: SchemaNode): boolean {
+    return node.type === 'object' || node.type === 'array';
+  }
+
+  isCollapsed(node: SchemaNode): boolean {
+    return this.collapsed.has(node);
+  }
+
+  toggle(node: SchemaNode): void {
+    if (!this.collapsed.delete(node)) this.collapsed.add(node);
   }
 
   problem(node: SchemaNode): NodeProblem | undefined {

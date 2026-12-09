@@ -39,10 +39,11 @@ const SD_JWT_RESERVED = ['iss', 'vct', 'nbf', 'iat', 'exp'];
 /** The formats that are offered (`mso_mdoc` is not: the verifier does not read it). The first is the one a new description starts with. */
 export const CREDENTIAL_FORMATS: CredentialFormat[] = [
   { id: 'dc+sd-jwt', basePath: '$', reserved: SD_JWT_RESERVED },
-  { id: 'vc+sd-jwt', basePath: '$', reserved: SD_JWT_RESERVED },
   { id: 'jwt_vc_json', basePath: '$', reserved: W3C_RESERVED },
   { id: 'vc+jwt', basePath: '$', reserved: W3C_RESERVED },
   { id: 'ldp_vc', basePath: '$', reserved: W3C_RESERVED },
+  // Deprecated: the earlier name of `dc+sd-jwt`, kept last so that the configurations that have it still show it
+  { id: 'vc+sd-jwt', basePath: '$', reserved: SD_JWT_RESERVED },
 ];
 
 export const formatOf = (id: string): CredentialFormat | undefined => CREDENTIAL_FORMATS.find((format) => format.id === id);
@@ -147,6 +148,21 @@ export const valueTypeOfNode = (node: SchemaShape): SchemaValueType | undefined 
       return undefined;
   }
 };
+
+/** A field of the description that a requirement can be asked of: the names that lead to it, and the field itself. */
+export interface SchemaChoice {
+  ref: string[];
+  node: SchemaNode;
+}
+
+/** Every field that holds a value, however deep (a field of an object, of the objects of a list), in the order of the description. */
+export const selectableFields = (schema: SchemaNode[], prefix: string[] = []): SchemaChoice[] =>
+  schema.flatMap((node) => {
+    if (node.name.trim() === '') return [];
+    const ref = [...prefix, node.name];
+    if (valueTypeOfNode(node) !== undefined) return [{ ref, node }];
+    return selectableFields(fieldsOf(node) ?? [], ref);
+  });
 
 /**
  * The path of a claim: where the paths start plus a step for each name of `ref`. A list is crossed with `[*]`, and `role` is written

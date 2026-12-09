@@ -1,69 +1,61 @@
 import { Component, DoCheck, Input, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidatorFn } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
-import { FormField } from 'src/app/models/formFields/form-field.model';
+import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CredentialCheckModalComponent } from 'src/app/shared/credential-validator/credential-check-modal.component';
 import { pathSyntaxError } from 'src/app/shared/credential-validator/credential-validator';
 import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
+import { CredentialClaimModalComponent } from './credential-claim-modal.component';
 import {
-  CLAIM_VALUE_TYPES, CONFIG_ERROR_MESSAGES, ClaimModel, ConfigModel, MAX_CREDENTIALS_TYPE, ParseFailure, configText,
-  credentialConfigValidator, emptyClaim, emptyConfig, isNumberText, parseConfig,
+  CONFIG_ERROR_MESSAGES, ClaimModel, ClaimProblem, ConfigModel, MAX_CREDENTIALS_TYPE, ParseFailure, claimPath, claimProblems, configText,
+  credentialConfigValidator, emptyConfig, hasClaimProblems, parseConfig,
 } from './credential-config.codec';
 import { CredentialDescription, CredentialSchemaEditorComponent } from './credential-schema-editor.component';
-import { schemaHasProblems } from './credential-schema';
-
-interface ClaimRow {
-  group: FormGroup;
-  /** What the row shows now: the values as chips, or as the choice of true and false when the claim is a boolean one. */
-  fields: FormField[];
-  textFields: FormField[];
-  booleanFields: FormField[];
-  /** Whether the row shows its fields or only its summary (name, kind of value and path). */
-  open: boolean;
-  /** The keys of the claim that the form does not know, written back as they came. */
-  rest: Record<string, unknown>;
-  /** How the claim was chosen on the description of the credential, written back as it came (the row does not edit it yet). */
-  ref: string[];
-  target: string;
-  /** The path that was last checked and what it said, so that it is not compiled again at every change detection. */
-  checkedPath?: string;
-  pathError?: string;
-  subscription?: Subscription;
-}
+import { CREDENTIAL_FORMATS, schemaHasProblems } from './credential-schema';
 
 type View = 'form' | 'json';
 
-/** Allowed values that are numbers have to be written as numbers: the check follows the kind chosen in the row, which it reads from its group. */
-const numbersCheck: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const numeric = control.parent?.get('valueType')?.value === 'number';
-  const values = Array.isArray(control.value) ? (control.value as string[]) : [];
-  return numeric && values.some((value) => !isNumberText(value)) ? { notNumber: true } : null;
-};
+/** How many of the allowed values of a requirement its row shows; the rest are counted. */
+const VALUES_SHOWN = 3;
 
 const VIEW_OPTIONS: SegmentedToggleOption[] = [
   { value: 'form', label: 'CREDENTIAL_CONFIGS._view_form', dataCy: 'credentialConfigViewForm' },
   { value: 'json', label: 'CREDENTIAL_CONFIGS._view_json', dataCy: 'credentialConfigViewJson' },
 ];
 
+/** The formats, each with what it is: the name is the one of the format and the description says what the claims of the path are. */
+const FORMAT_OPTIONS: SelectOption[] = [
+  { value: '', label: 'CREDENTIAL_CONFIGS._format_none', subtitle: 'CREDENTIAL_CONFIGS._format_none_desc' },
+  ...CREDENTIAL_FORMATS.map((format) => ({
+    value: format.id,
+    label: format.id,
+    subtitle: `CREDENTIAL_CONFIGS._format_desc_${format.id.replace(/[^a-z0-9]/gi, '_')}`,
+  })),
+];
+
 /**
- * Edits a credential configuration as fields (its type, how long it is valid and a row for each claim) instead of as the JSON, and
- * can also show the JSON for whoever knows it. It works on the control that keeps the configuration as text, so the form that holds it
- * does not change: whatever is edited here is written to the control as JSON, and whatever is written to the control (a template
- * copied in, a configuration read) is shown here.
+ * Edits a credential configuration as fields instead of as the JSON, and can also show the JSON for whoever knows it. In two blocks:
+ * the credential (its type, how long it is valid and a description of its fields) and the requirements (what the values of those
+ * fields have to be, each one made and edited in a modal, where the field is chosen from the description and its path is worked
+ * out). It works on the control that keeps the configuration as text, so the form that holds it does not change: whatever is edited
+ * here is written to the control as JSON, and whatever is written to the control (a template copied in, a configuration read) is shown here.
  *
  * What the fields do not know is kept as it came, and a configuration that they cannot show at all (values of several kinds, say)
  * stays in the JSON view, with the reason, until it is something that they can.
+ *
+ * The type and the format of the credential are the first fields. With `identityOutside` it does not draw them: whoever holds it draws
+ * `typeFields` with `topGroup` (a dynamic form, as any other), which lets a page put its own fields (the name, the description) around them.
  */
 @Component({
   selector: 'app-credential-config-fields',
   standalone: true,
   imports: [
-    TranslateModule, ButtonComponent, CredentialCheckModalComponent, CredentialSchemaEditorComponent, DynamicFormComponent,
-    SegmentedToggleComponent,
+    TranslateModule, ButtonComponent, CredentialCheckModalComponent, CredentialClaimModalComponent, CredentialSchemaEditorComponent,
+    DynamicFormComponent, SegmentedToggleComponent,
   ],
   templateUrl: './credential-config-fields.component.html',
 })
@@ -72,19 +64,35 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
   @Input({ required: true }) control!: AbstractControl;
   /** Read only: the JSON, as it is, with no way to change it. */
   @Input() readonly = false;
+  /** The type and the format are drawn by whoever holds this, with `typeFields` and `topGroup`. */
+  @Input() identityOutside = false;
+  /** Whether the base path of the paths can be edited: off, they start where the format says. See the editor of the description. */
+  @Input() basePathEditable = false;
 
   readonly viewOptions = VIEW_OPTIONS;
   view: View = 'form';
   /** Why the configuration is not shown as fields, when it is not. */
   cannotShow?: ParseFailure;
-  rows: ClaimRow[] = [];
+  /** The modal that makes or edits a requirement: whether it is open, which one it edits (none for a new one) and what it had. */
+  claimModalOpen = false;
+  editingIndex: number | null = null;
+  editingClaim?: ClaimModel;
 
-  readonly topFields: FormField[] = [
+  /** What kind of credential it is and in which format it comes: side by side, first. */
+  readonly typeFields: FormField[] = [
     {
       type: 'string', name: 'credentialsType', label: 'CREDENTIAL_CONFIGS._credentials_type', required: true,
-      maxLength: MAX_CREDENTIALS_TYPE, colSpan: 3, placeholder: 'CREDENTIAL_CONFIGS._credentials_type_placeholder',
+      maxLength: MAX_CREDENTIALS_TYPE, colSpan: 1, placeholder: 'CREDENTIAL_CONFIGS._credentials_type_placeholder',
       hint: 'CREDENTIAL_CONFIGS._credentials_type_hint', dataCy: 'credentialConfigType',
     },
+    {
+      // A plain list that says what each format is, with no search: they are few
+      type: 'select', name: 'format', label: 'CREDENTIAL_CONFIGS._format', colSpan: 1, searchable: true, showSearch: false,
+      options: FORMAT_OPTIONS, hint: 'CREDENTIAL_CONFIGS._format_hint', dataCy: 'credentialFormat',
+    },
+  ];
+  /** How long the configuration is valid: in the block of the requirements, which are what it is valid for. */
+  readonly validityFields: FormField[] = [
     {
       // The dates are in the time zone of whoever edits, and are kept in UTC
       type: 'date', inputType: 'datetime-local', name: 'validFrom', label: 'CREDENTIAL_CONFIGS._valid_from', colSpan: 1,
@@ -95,7 +103,8 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
       hint: 'CREDENTIAL_CONFIGS._valid_for_hint', dataCy: 'credentialConfigValidTo',
     },
   ];
-  readonly topGroup = buildFormGroup(this.topFields);
+  /** The fields are one group: the configuration is written from all of them, wherever each one is drawn. */
+  readonly topGroup = buildFormGroup([...this.typeFields, ...this.validityFields]);
 
   jsonFields: FormField[] = [];
   readonly jsonGroup = buildFormGroup([{ type: 'code', name: 'json', label: '', language: 'json' }]);
@@ -111,11 +120,13 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
   private model: ConfigModel = emptyConfig();
   private touchedApplied = false;
   private subscriptions: Subscription[] = [];
+  /** The paths that were checked and what each one said, so that they are not compiled again at every change detection. */
+  private readonly pathChecks = new Map<string, string | undefined>();
 
-  /** The fields are only as valid as their rows, which the control cannot see: this tells it. */
+  /** The requirements and the description are only as valid as what they hold, which the control cannot see: this tells it. */
   private readonly rowsValidator: ValidatorFn = () => {
-    if (this.view !== 'form' || this.readonly) return null;
-    if (this.rows.some((row) => row.group.invalid)) return { claimsInvalid: true };
+    if (this.readonly || this.cannotShow) return null;
+    if (hasClaimProblems(this.model)) return { claimsInvalid: true };
     return schemaHasProblems(this.model.format, this.model.schema) ? { schemaInvalid: true } : null;
   };
 
@@ -143,7 +154,6 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     if (this.control.touched && !this.touchedApplied) {
       this.touchedApplied = true;
       this.topGroup.markAllAsTouched();
-      this.rows.forEach((row) => row.group.markAllAsTouched());
     } else if (!this.control.touched) {
       this.touchedApplied = false;
     }
@@ -151,16 +161,20 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
 
   ngOnDestroy(): void {
     this.subscriptions.forEach((subscription) => subscription.unsubscribe());
-    this.rows.forEach((row) => row.subscription?.unsubscribe());
     this.control.removeValidators(this.rowsValidator);
     this.control.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /** What is not the requirements (type, format, validity, description) is edited in the fields in both views: the JSON only replaces the requirements. */
+  get showTop(): boolean {
+    return !this.readonly;
   }
 
   get showForm(): boolean {
     return this.view === 'form' && !this.readonly;
   }
 
-  /** The message of what is wrong with the configuration: in the fields only the claims (the type has its own field), in the JSON all. */
+  /** The message of what is wrong with the configuration: in the fields only the requirements and the description (the type has its own field), in the JSON all. */
   get errorKey(): string | undefined {
     if (!this.control.invalid || !(this.control.touched || this.control.dirty)) return undefined;
     const errors = Object.keys(this.control.errors ?? {});
@@ -191,7 +205,7 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     this.checking = true;
   }
 
-  /** What describes the credential, for the editor of its format, its base path and its tree of claims. */
+  /** What describes the credential, for the editor of its format, its base path and its tree of fields. */
   get description(): CredentialDescription {
     return { format: this.model.format, basePath: this.model.basePath, schema: this.model.schema };
   }
@@ -202,42 +216,63 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     this.onFormEdit();
   }
 
+  get claims(): ClaimModel[] {
+    return this.model.claims;
+  }
+
   addClaim(): void {
-    this.rows = [...this.rows, this.buildRow(emptyClaim(), true)];
+    this.editingIndex = null;
+    this.editingClaim = undefined;
+    this.claimModalOpen = true;
+  }
+
+  editClaim(index: number): void {
+    this.editingIndex = index;
+    this.editingClaim = this.model.claims[index];
+    this.claimModalOpen = true;
+  }
+
+  /** A requirement was made or changed in the modal: it takes its place in the list, which is written down. */
+  onClaimSaved(claim: ClaimModel): void {
+    const claims = [...this.model.claims];
+    if (this.editingIndex === null) claims.push(claim);
+    else claims[this.editingIndex] = claim;
+    this.model = { ...this.model, claims };
+    this.claimModalOpen = false;
     this.onFormEdit();
   }
 
   removeClaim(index: number): void {
-    this.rows[index].subscription?.unsubscribe();
-    this.rows = this.rows.filter((_, i) => i !== index);
+    this.model = { ...this.model, claims: this.model.claims.filter((_, i) => i !== index) };
     this.onFormEdit();
   }
 
-  toggle(row: ClaimRow): void {
-    // Folding a row with problems must not hide them: they show in its summary
-    if (row.open) row.group.markAllAsTouched();
-    row.open = !row.open;
+  /** The path that a requirement has now: worked out from the description when it was chosen on it, and the one it had if not. */
+  pathOfClaim(claim: ClaimModel): string {
+    return claimPath(this.model, claim) ?? claim.path;
   }
 
-  summary(row: ClaimRow): ClaimModel {
-    return this.claimOf(row);
+  problemsOf(claim: ClaimModel): ClaimProblem[] {
+    return claimProblems(this.model, claim);
   }
 
-  hasProblems(row: ClaimRow): boolean {
-    return row.group.invalid && row.group.touched;
+  /** The first values of a requirement, to show in its row, and how many are left out. */
+  valuesShown(claim: ClaimModel): string[] {
+    return claim.values.slice(0, VALUES_SHOWN);
+  }
+
+  valuesHidden(claim: ClaimModel): number {
+    return Math.max(0, claim.values.length - VALUES_SHOWN);
   }
 
   /**
-   * What is wrong with the syntax of the path of a claim, as a warning and not an error: it does not stop the configuration from being
-   * saved, because the verifier may read a path that the library of the browser does not (see `pathSyntaxError`).
+   * What is wrong with the syntax of the path of a requirement written by hand, as a warning and not an error: it does not stop the
+   * configuration from being saved, because the verifier may read a path that the library of the browser does not (see `pathSyntaxError`).
    */
-  pathWarning(row: ClaimRow): string | undefined {
-    const path = (row.group.get('path')?.value ?? '') as string;
-    if (row.checkedPath !== path) {
-      row.checkedPath = path;
-      row.pathError = pathSyntaxError(path);
-    }
-    return row.pathError;
+  pathWarning(claim: ClaimModel): string | undefined {
+    if (claim.ref.length > 0) return undefined;
+    if (!this.pathChecks.has(claim.path)) this.pathChecks.set(claim.path, pathSyntaxError(claim.path));
+    return this.pathChecks.get(claim.path);
   }
 
   private textOf(control: AbstractControl): string {
@@ -247,7 +282,8 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
   /** Shows a text in the fields, or says why they cannot and leaves it in the JSON. */
   private read(text: string): void {
     this.lastText = text;
-    this.jsonGroup.patchValue({ json: text }, { emitEvent: false });
+    // With nothing yet, the JSON shows the configuration that the fields describe: with no requirements
+    this.jsonGroup.patchValue({ json: text.trim() === '' ? configText(emptyConfig()) : text }, { emitEvent: false });
     if (text.trim() === '') {
       this.cannotShow = undefined;
       this.apply(emptyConfig());
@@ -266,11 +302,9 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
   private apply(model: ConfigModel): void {
     this.model = model;
     this.topGroup.patchValue(
-      { credentialsType: model.credentialsType, validFrom: model.validFrom, validTo: model.validTo },
+      { credentialsType: model.credentialsType, format: model.format, validFrom: model.validFrom, validTo: model.validTo },
       { emitEvent: false },
     );
-    this.rows.forEach((row) => row.subscription?.unsubscribe());
-    this.rows = model.claims.map((claim) => this.buildRow(claim, false));
     this.keptFields =
       Object.keys(model.rest).length + Object.keys(model.validForRest).length +
       model.claims.reduce((count, claim) => count + Object.keys(claim.rest).length, 0);
@@ -278,7 +312,9 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
 
   /** The fields were edited: the configuration they describe is written to the control, and to the JSON view. */
   private onFormEdit(): void {
-    const text = configText(this.currentModel());
+    // What the fields hold is part of the model too: the format reserves names of the description, say
+    this.model = this.currentModel();
+    const text = configText(this.model);
     this.lastText = text;
     this.jsonGroup.patchValue({ json: text }, { emitEvent: false });
     this.control.setValue(text);
@@ -290,6 +326,8 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     this.lastText = text;
     const parsed = parseConfig(text);
     this.cannotShow = text.trim() === '' || parsed.ok ? undefined : parsed.reason;
+    // What the JSON says is what the fields show too, as long as they can
+    if (parsed.ok) this.apply(parsed.model);
     this.control.setValue(text);
     this.control.markAsDirty();
   }
@@ -299,95 +337,9 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     return {
       ...this.model,
       credentialsType: top.credentialsType ?? '',
+      format: top.format ?? '',
       validFrom: top.validFrom ?? '',
       validTo: top.validTo ?? '',
-      claims: this.rows.map((row) => this.claimOf(row)),
     };
-  }
-
-  private claimOf(row: ClaimRow): ClaimModel {
-    const value = row.group.getRawValue();
-    const boolean = value.valueType === 'boolean';
-    return {
-      name: value.name ?? '',
-      path: value.path ?? '',
-      valueType: value.valueType,
-      values: (boolean ? value.allowedBool : value.allowedText) ?? [],
-      ref: row.ref,
-      target: row.target,
-      rest: row.rest,
-    };
-  }
-
-  private buildRow(claim: ClaimModel, open: boolean): ClaimRow {
-    const name: FormField = {
-      type: 'string', name: 'name', label: 'CREDENTIAL_CONFIGS._claim_name', required: true, colSpan: 1,
-      placeholder: 'CREDENTIAL_CONFIGS._claim_name_placeholder', dataCy: 'credentialClaimName',
-    };
-    const path: FormField = {
-      type: 'string', name: 'path', label: 'CREDENTIAL_CONFIGS._claim_path', colSpan: 2,
-      placeholder: '$.roles[*].names[*]', hint: 'CREDENTIAL_CONFIGS._claim_path_hint', dataCy: 'credentialClaimPath',
-      // The "?" beside the label: how a path is written, with the cases that are needed most
-      help: { text: 'CREDENTIAL_CONFIGS._path_help', title: 'CREDENTIAL_CONFIGS._path_help_title' },
-    };
-    const valueType: FormField = {
-      type: 'select', name: 'valueType', label: 'CREDENTIAL_CONFIGS._claim_value_type', required: true, colSpan: 1,
-      options: CLAIM_VALUE_TYPES.map((type) => ({ value: type, label: `CREDENTIAL_CONFIGS._claim_type_${type}` })),
-      dataCy: 'credentialClaimValueType',
-    };
-    const allowedText: FormField = {
-      type: 'multiValueString', name: 'allowedText', label: 'CREDENTIAL_CONFIGS._claim_values', required: true, colSpan: 2,
-      defaultValue: [], validators: [numbersCheck], errorMessages: { notNumber: 'CREDENTIAL_CONFIGS._claim_not_number' },
-      hint: 'CREDENTIAL_CONFIGS._claim_values_hint', dataCy: 'credentialClaimValues',
-    };
-    const allowedBool: FormField = {
-      type: 'select', name: 'allowedBool', label: 'CREDENTIAL_CONFIGS._claim_values', required: true, multiple: true, colSpan: 2,
-      defaultValue: [], options: [
-        { value: 'true', label: 'CREDENTIAL_CONFIGS._claim_true' },
-        { value: 'false', label: 'CREDENTIAL_CONFIGS._claim_false' },
-      ],
-      dataCy: 'credentialClaimBooleans',
-    };
-    const row: ClaimRow = {
-      open,
-      rest: claim.rest,
-      ref: claim.ref,
-      target: claim.target,
-      textFields: [name, path, valueType, allowedText],
-      booleanFields: [name, path, valueType, allowedBool],
-      fields: [],
-      group: buildFormGroup([name, path, valueType, allowedText, allowedBool]),
-    };
-    row.fields = row.textFields;
-    row.group.patchValue({
-      name: claim.name,
-      path: claim.path,
-      valueType: claim.valueType,
-      allowedText: claim.valueType === 'boolean' ? [] : claim.values,
-      allowedBool: claim.valueType === 'boolean' ? claim.values : [],
-    }, { emitEvent: false });
-    this.syncType(row);
-    row.subscription = row.group.valueChanges.subscribe(() => {
-      this.syncType(row);
-      this.onFormEdit();
-    });
-    return row;
-  }
-
-  /** The values of a boolean claim are chosen, the others typed: the field of the other kind is off, which keeps it out of the validity. */
-  private syncType(row: ClaimRow): void {
-    const boolean = row.group.get('valueType')?.value === 'boolean';
-    const text = row.group.get('allowedText')!;
-    const choice = row.group.get('allowedBool')!;
-    row.fields = boolean ? row.booleanFields : row.textFields;
-    if (boolean) {
-      text.disable({ emitEvent: false });
-      choice.enable({ emitEvent: false });
-    } else {
-      choice.disable({ emitEvent: false });
-      text.enable({ emitEvent: false });
-      // Whether the values have to be numbers depends on the kind, which may have just changed
-      text.updateValueAndValidity({ emitEvent: false });
-    }
   }
 }

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
+import { pathSyntaxError } from 'src/app/shared/credential-validator/credential-validator';
+import { emptyClaim } from './credential-config.codec';
 import { CredentialConfigFieldsComponent } from './credential-config-fields.component';
 
 /** The dates are in the time zone of the machine, so what is expected of them is worked out with `Date` and not written down. */
@@ -38,20 +40,19 @@ describe('CredentialConfigFieldsComponent', () => {
     create('');
 
     expect(component.view).toBe('form');
-    expect(component.rows).toEqual([]);
-    expect(component.topGroup.value).toEqual({ credentialsType: '', validFrom: '', validTo: '' });
+    expect(component.claims).toEqual([]);
+    expect(component.topGroup.value).toEqual({ credentialsType: '', format: '', validFrom: '', validTo: '' });
     expect(control.value).toBe('');
     expect(control.dirty).toBeFalse();
   });
 
-  it('shows a configuration as fields: the type, how long it is valid and a row for each claim', () => {
+  it('shows a configuration as fields: the type, how long it is valid and a row for each requirement', () => {
     create(text(OPERATOR));
 
-    expect(component.topGroup.value).toEqual({ credentialsType: 'OperatorCredential', validFrom: localOf('2023-07-21T17:32:28Z'), validTo: '' });
-    expect(component.rows.length).toBe(1);
-    expect(component.summary(component.rows[0])).toEqual(
+    expect(component.topGroup.value).toEqual({ credentialsType: 'OperatorCredential', format: '', validFrom: localOf('2023-07-21T17:32:28Z'), validTo: '' });
+    expect(component.claims).toEqual([
       { name: 'roles', path: '$.roles[*].names[*]', valueType: 'text', values: ['OPERATOR'], ref: [], target: '', rest: {} },
-    );
+    ]);
     expect(control.dirty).toBeFalse();
   });
 
@@ -79,118 +80,242 @@ describe('CredentialConfigFieldsComponent', () => {
     expect(written()['validFor']).toEqual({ from: original, to: utcOf('2025-03-01T10:15') });
   });
 
-  it('adds a claim, which opens to be filled, and removes one', () => {
+  it('opens the modal for a new requirement, and writes the one that is saved', () => {
     create(text(OPERATOR));
 
     component.addClaim();
-    expect(component.rows.length).toBe(2);
-    expect(component.rows[1].open).toBeTrue();
-    component.rows[1].group.patchValue({ name: 'level', path: '$.level', allowedText: ['gold'] });
+    expect(component.claimModalOpen).toBeTrue();
+    expect(component.editingClaim).toBeUndefined();
+    component.onClaimSaved({ ...emptyClaim(), name: 'level', path: '$.level', values: ['gold'] });
+
+    expect(component.claimModalOpen).toBeFalse();
     expect(written()['claims'][1]).toEqual({ name: 'level', path: '$.level', allowedValues: ['gold'] });
+    expect(control.dirty).toBeTrue();
+  });
+
+  it('opens the modal with the requirement that is edited, and puts what is saved in its place', () => {
+    create(text(OPERATOR));
+
+    component.editClaim(0);
+    expect(component.claimModalOpen).toBeTrue();
+    expect(component.editingClaim?.name).toBe('roles');
+    component.onClaimSaved({ ...component.claims[0], values: ['OPERATOR', 'ADMIN'] });
+
+    expect(written()['claims']).toEqual([{ name: 'roles', path: '$.roles[*].names[*]', allowedValues: ['OPERATOR', 'ADMIN'] }]);
+  });
+
+  it('removes a requirement', () => {
+    create(text({ credentialsType: 'T', claims: [{ name: 'a', allowedValues: ['x'] }, { name: 'b', allowedValues: ['y'] }] }));
 
     component.removeClaim(0);
-    expect(written()['claims']).toEqual([{ name: 'level', path: '$.level', allowedValues: ['gold'] }]);
+
+    expect(written()['claims']).toEqual([{ name: 'b', allowedValues: ['y'] }]);
   });
 
-  it('writes numbers as numbers and booleans as booleans, chosen by the kind of value of the claim', () => {
+  it('writes numbers as numbers and booleans as booleans, by the kind of value of the requirement', () => {
     create(text({ credentialsType: 'T' }));
-    component.addClaim();
 
-    component.rows[0].group.patchValue({ name: 'age', valueType: 'number', allowedText: ['18', '21.5'] });
+    component.onClaimSaved({ ...emptyClaim(), name: 'age', path: '$.age', valueType: 'number', values: ['18', '21.5'] });
     expect(written()['claims'][0].allowedValues).toEqual([18, 21.5]);
 
-    component.rows[0].group.patchValue({ name: 'vip', valueType: 'boolean', allowedBool: ['true'] });
-    expect(written()['claims'][0].allowedValues).toEqual([true]);
-    expect(component.rows[0].fields.map((field) => field.name)).toContain('allowedBool');
-    expect(component.rows[0].fields.map((field) => field.name)).not.toContain('allowedText');
+    component.addClaim();
+    component.onClaimSaved({ ...emptyClaim(), name: 'vip', path: '$.vip', valueType: 'boolean', values: ['true'] });
+    expect(written()['claims'][1].allowedValues).toEqual([true]);
   });
 
-  it('is invalid while a claim has no name or no allowed value, and valid once it has them', () => {
-    create(text({ credentialsType: 'T' }));
-    component.addClaim();
+  it('is invalid while a requirement has no name or no allowed value, and valid once it has them', () => {
+    create(text({ credentialsType: 'T', claims: [{ name: '', allowedValues: [] }] }));
+    expect(control.errors).toEqual({ claimsInvalid: true });
+    expect(fixture.nativeElement.querySelector('[data-cy="credentialClaimProblems"]')).not.toBeNull();
+
+    component.editClaim(0);
+    component.onClaimSaved({ ...component.claims[0], name: 'roles' });
     expect(control.errors).toEqual({ claimsInvalid: true });
 
-    component.rows[0].group.patchValue({ name: 'roles' });
-    expect(control.errors).toEqual({ claimsInvalid: true });
-
-    component.rows[0].group.patchValue({ allowedText: ['OPERATOR'] });
+    component.editClaim(0);
+    component.onClaimSaved({ ...component.claims[0], values: ['OPERATOR'] });
     expect(control.errors).toBeNull();
   });
 
-  it('puts the "?" with the basics of writing a path beside the label of the path of every claim', () => {
+  it('is invalid when the values of a number requirement are not numbers', () => {
+    create(text({ credentialsType: 'T' }));
+
+    component.onClaimSaved({ ...emptyClaim(), name: 'age', path: '$.age', valueType: 'number', values: ['18', 'old'] });
+
+    expect(control.errors).toEqual({ claimsInvalid: true });
+    component.editClaim(0);
+    component.onClaimSaved({ ...component.claims[0], values: ['18'] });
+    expect(control.errors).toBeNull();
+  });
+
+  it('draws a row for each requirement, with its name, its kind, its path and its first values', () => {
+    create(text({ credentialsType: 'T', claims: [{ name: 'level', path: '$.level', allowedValues: ['a', 'b', 'c', 'd', 'e'] }] }));
+    const host = fixture.nativeElement as HTMLElement;
+    const text_ = (cy: string) => host.querySelector(`[data-cy="${cy}"]`)?.textContent?.trim();
+
+    expect(host.querySelectorAll('[data-cy="credentialClaimRow"]').length).toBe(1);
+    expect(text_('credentialClaimSummaryName')).toBe('level');
+    expect(text_('credentialClaimSummaryType')).toContain('_claim_type_text');
+    expect(text_('credentialClaimSummaryPath')).toBe('$.level');
+    expect(text_('credentialClaimSummaryValues')).toContain('+2');
+  });
+
+  it('opens the modal from the row and from the button', () => {
     create(text(OPERATOR));
-    component.addClaim();
+    const host = fixture.nativeElement as HTMLElement;
 
-    for (const row of component.rows) {
-      const path: any = row.fields.find((field) => field.name === 'path');
-      expect(path.help).toEqual({ text: 'CREDENTIAL_CONFIGS._path_help', title: 'CREDENTIAL_CONFIGS._path_help_title' });
-    }
+    (host.querySelector('[data-cy="credentialClaimEdit"]') as HTMLElement).click();
+    expect(component.claimModalOpen).toBeTrue();
+    expect(component.editingIndex).toBe(0);
+
+    component.claimModalOpen = false;
+    (host.querySelector('[data-cy="credentialClaimAdd"]') as HTMLElement).click();
+    expect(component.editingIndex).toBeNull();
+    expect(component.claimModalOpen).toBeTrue();
   });
 
-  it('warns of a path that cannot be read, without making the configuration invalid: the verifier may read what the browser does not', () => {
-    create(text({ credentialsType: 'T' }));
-    component.addClaim();
-    component.rows[0].group.patchValue({ name: 'roles', allowedText: ['A'], path: '$[' });
+  describe('a requirement chosen on the description', () => {
+    const DESCRIBED = {
+      credentialsType: 'T',
+      format: 'dc+sd-jwt',
+      schema: [{ name: 'email', type: 'string' }, { name: 'roles', type: 'role' }],
+      claims: [{ name: 'roles', ref: ['roles'], target: 'did:web:a', allowedValues: ['seller'], path: '$.roles[?(@.target=="did:web:a")].names[*]' }],
+    };
 
-    expect(component.pathWarning(component.rows[0])).toContain('unexpected end of query');
-    expect(control.errors).toBeNull();
-    expect(written()['claims'][0].path).toBe('$[');
+    it('shows the path worked out from the description', () => {
+      create(text(DESCRIBED));
+
+      expect(component.pathOfClaim(component.claims[0])).toBe('$.roles[?(@.target=="did:web:a")].names[*]');
+      expect(component.problemsOf(component.claims[0])).toEqual([]);
+      expect(control.errors).toBeNull();
+    });
+
+    it('is broken, and makes the configuration invalid, when its field is taken out of the description', () => {
+      create(text(DESCRIBED));
+      const host = fixture.nativeElement as HTMLElement;
+
+      component.onDescriptionEdit({ format: 'dc+sd-jwt', basePath: '', schema: [{ name: 'email', type: 'string' }] });
+      fixture.detectChanges();
+
+      expect(component.problemsOf(component.claims[0])).toEqual(['broken']);
+      expect(control.errors).toEqual({ claimsInvalid: true });
+      expect(host.querySelector('[data-cy="credentialClaimBroken"]')).not.toBeNull();
+      // The path it had is not lost
+      expect(written()['claims'][0].path).toBe('$.roles[?(@.target=="did:web:a")].names[*]');
+    });
+
+    it('follows the base path of the description', () => {
+      create(text(DESCRIBED));
+
+      component.onDescriptionEdit({ format: 'dc+sd-jwt', basePath: '$.data', schema: DESCRIBED.schema as never });
+
+      expect(written()['claims'][0].path).toBe('$.data.roles[?(@.target=="did:web:a")].names[*]');
+    });
   });
 
-  it('does not warn of a path that can be read, nor of an empty one, and stops warning once it is fixed', () => {
-    create(text({ credentialsType: 'T' }));
-    component.addClaim();
-    const row = component.rows[0];
-    row.group.patchValue({ name: 'roles', allowedText: ['A'] });
-    expect(component.pathWarning(row)).toBeUndefined();
+  describe('the warning about a path written by hand', () => {
+    const BAD = '$.roles[?(';
+    const badge = () => (fixture.nativeElement as HTMLElement).querySelector('[data-cy="credentialClaimPathWarningBadge"]');
 
-    row.group.patchValue({ path: 'roles' });
-    expect(component.pathWarning(row)).toBeDefined();
+    it('is in the row for a path that cannot be read, without making the configuration invalid', () => {
+      expect(pathSyntaxError(BAD)).toBeDefined();
+      create(text({ credentialsType: 'T', claims: [{ name: 'a', path: BAD, allowedValues: ['x'] }] }));
 
-    row.group.patchValue({ path: '$.roles[*].names[*]' });
-    expect(component.pathWarning(row)).toBeUndefined();
+      expect(badge()).not.toBeNull();
+      expect(control.errors).toBeNull();
+    });
+
+    it('is not there for a path that can be read, for an empty one, nor for one worked out', () => {
+      create(text({ credentialsType: 'T', claims: [{ name: 'a', path: '$.a', allowedValues: ['x'] }, { name: 'b', allowedValues: ['y'] }] }));
+
+      expect(badge()).toBeNull();
+    });
   });
 
-  it('checks a path again only when it changes, not at every change detection', () => {
-    create(text({ credentialsType: 'T', claims: [{ name: 'a', path: '$[', allowedValues: ['x'] }] }));
-    const row = component.rows[0];
+  describe('what is asked first, and how long it is valid', () => {
+    it('asks the type and the format side by side, and how long it is valid with the requirements', () => {
+      create(text(OPERATOR));
+      const host = fixture.nativeElement as HTMLElement;
+      const requirements = host.querySelector('[data-cy="credentialClaims"]') as HTMLElement;
 
-    const first = component.pathWarning(row);
-    row.pathError = 'kept by the cache';
+      expect(host.querySelector('[data-cy="credentialConfigType"]')).not.toBeNull();
+      expect(host.querySelector('[data-cy="credentialFormat"]')).not.toBeNull();
+      expect(requirements.contains(host.querySelector('[data-cy="credentialConfigType"]'))).toBeFalse();
+      expect(requirements.contains(host.querySelector('[data-cy="credentialFormat"]'))).toBeFalse();
+      expect(requirements.querySelector('[data-cy="credentialConfigValidFrom"]')).not.toBeNull();
+      expect(requirements.querySelector('[data-cy="credentialConfigValidTo"]')).not.toBeNull();
+    });
 
-    expect(first).toContain('unexpected end of query');
-    expect(component.pathWarning(row)).toBe('kept by the cache');
+    it('writes the format that is chosen, and the names that it reserves are checked with it', () => {
+      create(text({ credentialsType: 'T', schema: [{ name: 'iss', type: 'string' }] }));
+      expect(control.errors).toBeNull();
+
+      component.topGroup.patchValue({ format: 'dc+sd-jwt' });
+
+      expect(written().format).toBe('dc+sd-jwt');
+      expect(control.errors).toEqual({ schemaInvalid: true });
+      component.topGroup.patchValue({ format: '' });
+      expect(written().format).toBeUndefined();
+      expect(control.errors).toBeNull();
+    });
+
+    it('does not draw the type and the format when the one that holds it does, with its own fields and group', () => {
+      TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent, TranslateModule.forRoot()] });
+      fixture = TestBed.createComponent(CredentialConfigFieldsComponent);
+      component = fixture.componentInstance;
+      control = new FormControl<string | null>(text(OPERATOR));
+      fixture.componentRef.setInput('control', control);
+      fixture.componentRef.setInput('identityOutside', true);
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('[data-cy="credentialConfigType"]')).toBeNull();
+      expect(host.querySelector('[data-cy="credentialFormat"]')).toBeNull();
+      expect(component.typeFields.map((field) => field.name)).toEqual(['credentialsType', 'format']);
+      // What is edited in its group is written all the same
+      component.topGroup.patchValue({ credentialsType: 'Other' });
+      expect(written().credentialsType).toBe('Other');
+    });
   });
 
-  it('draws the warning in the row, and in its summary when it is folded', () => {
-    create(text({ credentialsType: 'T', claims: [{ name: 'a', path: 'roles', allowedValues: ['x'] }] }));
-    fixture.detectChanges();
+  describe('where the way to edit it is chosen', () => {
+    it('is in the block of the requirements, and not above the credential', () => {
+      create(text(OPERATOR));
+      const host = fixture.nativeElement as HTMLElement;
+      const toggle = host.querySelector('[data-cy="credentialConfigView"]');
 
-    const host: HTMLElement = fixture.nativeElement;
-    expect(host.querySelector('[data-cy="credentialClaimPathWarning"]')?.textContent).toContain('CREDENTIAL_CONFIGS._path_warning');
-    expect(host.querySelector('[data-cy="credentialClaimPathWarningBadge"]')).not.toBeNull();
-  });
+      expect(toggle).not.toBeNull();
+      expect(host.querySelector('[data-cy="credentialClaims"]')?.contains(toggle)).toBeTrue();
+      expect(host.querySelector('[data-cy="credentialBlockCredential"]')?.contains(toggle)).toBeFalse();
+    });
 
-  it('draws no warning for a path that can be read', () => {
-    create(text(OPERATOR));
-    fixture.detectChanges();
+    it('only changes the requirements: the type, the format and the description stay when the JSON is shown', () => {
+      create(text(OPERATOR));
+      const host = fixture.nativeElement as HTMLElement;
 
-    const host: HTMLElement = fixture.nativeElement;
-    expect(host.querySelector('[data-cy="credentialClaimPathWarning"]')).toBeNull();
-    expect(host.querySelector('[data-cy="credentialClaimPathWarningBadge"]')).toBeNull();
-  });
+      component.setView('json');
+      fixture.detectChanges();
 
-  it('is invalid when the values of a number claim are not numbers', () => {
-    create(text({ credentialsType: 'T' }));
-    component.addClaim();
+      expect(host.querySelector('[data-cy="credentialBlockCredential"]')).not.toBeNull();
+      expect(host.querySelector('[data-cy="credentialConfigType"]')).not.toBeNull();
+      expect(host.querySelector('[data-cy="credentialClaimAdd"]')).toBeNull();
+      expect(host.querySelector('[data-cy="credentialClaims"] [data-cy="credentialConfigView"]')).not.toBeNull();
+    });
 
-    component.rows[0].group.patchValue({ name: 'age', valueType: 'number', allowedText: ['18', 'old'] });
+    it('has a JSON that makes sense from the start, with no requirements, and follows the type that is written above', () => {
+      create('');
+      expect(JSON.parse(component.jsonGroup.value.json)).toEqual({ credentialsType: '', claims: [] });
 
-    expect(control.errors).toEqual({ claimsInvalid: true });
-    expect(component.rows[0].group.get('allowedText')?.errors).toEqual({ notNumber: true });
+      component.topGroup.patchValue({ credentialsType: 'MyCredential' });
+      expect(JSON.parse(component.jsonGroup.value.json)).toEqual({ credentialsType: 'MyCredential', claims: [] });
+    });
 
-    component.rows[0].group.patchValue({ allowedText: ['18'] });
-    expect(control.errors).toBeNull();
+    it('shows in the fields what the JSON says', () => {
+      create(text(OPERATOR));
+      component.setView('json');
+      component.jsonGroup.patchValue({ json: text({ ...OPERATOR, credentialsType: 'Other' }) });
+      expect(component.topGroup.value.credentialsType).toBe('Other');
+    });
   });
 
   it('asks for the type of credential, as the proxy does', () => {
@@ -209,7 +334,7 @@ describe('CredentialConfigFieldsComponent', () => {
     fixture.detectChanges();
 
     expect(component.topGroup.value.credentialsType).toBe('Copied');
-    expect(component.rows.map((row) => component.summary(row).valueType)).toEqual(['number', 'boolean']);
+    expect(component.claims.map((claim) => claim.valueType)).toEqual(['number', 'boolean']);
   });
 
   it('follows a value patched without an event, as a form that loads its data does', () => {
@@ -219,7 +344,7 @@ describe('CredentialConfigFieldsComponent', () => {
     fixture.detectChanges();
 
     expect(component.topGroup.value.credentialsType).toBe('OperatorCredential');
-    expect(component.rows.length).toBe(1);
+    expect(component.claims.length).toBe(1);
   });
 
   it('keeps what it does not know and says so, and writes it back when something is edited', () => {
@@ -259,7 +384,7 @@ describe('CredentialConfigFieldsComponent', () => {
     component.setView('form');
     expect(component.view).toBe('form');
     expect(component.topGroup.value.credentialsType).toBe('OperatorCredential');
-    expect(component.rows.length).toBe(1);
+    expect(component.claims.length).toBe(1);
   });
 
   it('cannot go back to the fields from a JSON that does not parse, and says why', () => {
@@ -301,9 +426,8 @@ describe('CredentialConfigFieldsComponent', () => {
     expect(component.jsonFields[0].readonly).toBeTrue();
   });
 
-  it('stops asking about its rows once it is gone, so that it does not hold the control invalid', () => {
-    create(text({ credentialsType: 'T' }));
-    component.addClaim();
+  it('stops asking about its requirements once it is gone, so that it does not hold the control invalid', () => {
+    create(text({ credentialsType: 'T', claims: [{ name: '', allowedValues: [] }] }));
     expect(control.errors).toEqual({ claimsInvalid: true });
 
     fixture.destroy();

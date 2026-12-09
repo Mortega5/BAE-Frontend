@@ -42,6 +42,9 @@ export class CredentialConfigFormComponent extends TemplateFormPage<CredentialCo
 
   readonly fields: FormField[] = templateFormFields(this.textKey, this.dataCyPrefix);
   readonly form = buildForm(this.fields);
+  /** The name goes first, then what kind of credential it is (its fields are the ones of the configuration), then the description. */
+  readonly nameFields = this.fields.filter((field) => field.name === 'name');
+  readonly descriptionFields = this.fields.filter((field) => field.name !== 'name');
 
   protected listPath(): string {
     return this.platform ? AdminPaths.credentialConfigs.list() : SellerOfferingsPaths.credentialConfigs.list();

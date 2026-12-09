@@ -179,7 +179,7 @@ describe('isSchema', () => {
 describe('formats', () => {
   it('offers the ones the verifier reads, and not mso_mdoc', () => {
     const ids = CREDENTIAL_FORMATS.map((format) => format.id);
-    expect(ids).toEqual(['dc+sd-jwt', 'vc+sd-jwt', 'jwt_vc_json', 'vc+jwt', 'ldp_vc']);
+    expect(ids).toEqual(['dc+sd-jwt', 'jwt_vc_json', 'vc+jwt', 'ldp_vc', 'vc+sd-jwt']);
     expect(ids).not.toContain('mso_mdoc');
   });
 

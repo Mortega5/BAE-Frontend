@@ -203,6 +203,20 @@ export const claimPath = (model: ConfigModel, claim: ClaimModel): string | undef
 /** Whether a claim was chosen on the description of the credential and what it leads to is no longer there. */
 export const isBrokenClaim = (model: ConfigModel, claim: ClaimModel): boolean => claimPath(model, claim) === undefined;
 
+/** What is wrong with a claim, so that it is not written as if it were whole. */
+export type ClaimProblem = 'name' | 'values' | 'notNumber' | 'broken';
+
+export const claimProblems = (model: ConfigModel, claim: ClaimModel): ClaimProblem[] => {
+  const problems: ClaimProblem[] = [];
+  if (claim.name.trim() === '') problems.push('name');
+  if (claim.values.length === 0) problems.push('values');
+  else if (claim.valueType === 'number' && claim.values.some((value) => !isNumberText(value))) problems.push('notNumber');
+  if (isBrokenClaim(model, claim)) problems.push('broken');
+  return problems;
+};
+
+export const hasClaimProblems = (model: ConfigModel): boolean => model.claims.some((claim) => claimProblems(model, claim).length > 0);
+
 export function serializeConfig(model: ConfigModel): Record<string, unknown> {
   const out: Record<string, unknown> = { credentialsType: model.credentialsType };
   if (model.format) out['format'] = model.format;
