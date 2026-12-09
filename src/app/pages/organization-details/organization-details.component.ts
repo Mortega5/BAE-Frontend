@@ -660,10 +660,11 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.serviceTotal = 0;
       }
     } finally {
-      if (this.currentRequestKey() !== requestKey) { return; }
-      this.servicesLoading = false;
-      this.loading_more = false;
-      this.cdr.detectChanges();
+      if (this.currentRequestKey() === requestKey) {
+        this.servicesLoading = false;
+        this.loading_more = false;
+        this.cdr.detectChanges();
+      }
     }
   }
 

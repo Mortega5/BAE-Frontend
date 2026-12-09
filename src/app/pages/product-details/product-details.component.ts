@@ -260,7 +260,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
             const parent = document.getElementById("toast-add-cart")
             if (element != null && parent != null) {
               element.style.width = '0%'
-              element.offsetWidth
+              void element.offsetWidth
               element.style.width = '100%'
               setTimeout(() => {
                 this.toastVisibility = false
@@ -321,8 +321,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       }
 
     } else {
-      this.check_logged = false,
-        this.cdr.detectChanges();
+      this.check_logged = false;
+      this.cdr.detectChanges();
     }
     // Subscribed rather than read once: the "discover more" carousel links to other offers
     // on this same route, which reuses this component instead of creating a new one.
@@ -521,7 +521,9 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.businessBenefits = this.parseDetailItems(doc, 'business-benefits', false);
       this.useCases = this.parseDetailItems(doc, 'use-cases', true);
       this.faqs = this.parseFaqs(doc);
-    } catch { }
+    } catch {
+      // Malformed description: keep what was parsed before the failure
+    }
   }
 
   private parseDetailItems(doc: Document, key: string, withIcon: boolean): any[] {
@@ -1081,7 +1083,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const parent = document.getElementById('toast-add-cart');
     if (element && parent) {
       element.style.width = '0%'; // Reset width
-      element.offsetWidth; // Trigger reflow
+      void element.offsetWidth; // Trigger reflow
       element.style.width = '100%'; // Fill progress bar
       setTimeout(() => {
         this.toastVisibility = false; // Hide the toast after 3.5 seconds

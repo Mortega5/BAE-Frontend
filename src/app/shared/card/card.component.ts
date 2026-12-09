@@ -161,9 +161,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       }
       this.cdr.detectChanges();
     }
-    if(this.showQuoteModal=true){
-      this.showQuoteModal=false;
-    }
+    this.showQuoteModal=false;
     if(this.cartSelection==true){
       this.cartSelection=false;
       this.check_char=false;
@@ -225,7 +223,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       this.productAlreadyInCart=exists;
       this.cdr.detectChanges();
     } else {
-      this.check_logged=false,
+      this.check_logged=false;
       this.cdr.detectChanges();
     }
 

@@ -86,18 +86,18 @@ export class PaginationService {
 
     } catch (err) {
       console.log(err)
-    } finally {
-      const page_check = nextItems.some(item => item != null);
-
-      const info = {
-        "page": page,
-        "items": items,
-        "nextItems": nextItems,
-        "page_check": page_check
-      }
-
-      return info
     }
+
+    const page_check = nextItems.some(item => item != null);
+
+    const info = {
+      "page": page,
+      "items": items,
+      "nextItems": nextItems,
+      "page_check": page_check
+    }
+
+    return info
   }
 
   async getProducts(page: number, keywords: any, filters?: Category[], sort?: any): Promise<ProductOffering[]> {

@@ -108,6 +108,7 @@ export class BlogEntryDetailComponent implements OnInit {
       try {
         return await this.domeBlogService.getBlogEntryById(slugOrId);
       } catch {
+        // Not found by id: look it up by slug below
       }
     }
 
@@ -127,6 +128,7 @@ export class BlogEntryDetailComponent implements OnInit {
         return matchedEntry;
       }
     } catch {
+      // The entries could not be listed: try the id once more below
     }
 
     try {

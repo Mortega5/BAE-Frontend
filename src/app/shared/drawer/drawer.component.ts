@@ -52,7 +52,11 @@ export class DrawerComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen']) {
-      this.isOpen ? this.open() : this.close();
+      if (this.isOpen) {
+        this.open();
+      } else {
+        this.close();
+      }
     }
   }
 

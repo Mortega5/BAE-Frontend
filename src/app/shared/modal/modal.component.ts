@@ -35,7 +35,11 @@ export class ModalComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible']) {
-      this.visible ? this.open() : this.close();
+      if (this.visible) {
+        this.open();
+      } else {
+        this.close();
+      }
     }
   }
 

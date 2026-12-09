@@ -654,7 +654,9 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
           expanded: false
         }));
       }
-    } catch { }
+    } catch {
+      // Malformed description: return what was parsed before the failure
+    }
     return overview;
   }
 

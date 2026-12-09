@@ -1938,7 +1938,6 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       const components = plan.priceComponents || [];
 
       try {
-        let createdPriceId: string;
 
         const compRel = await Promise.all(
           components.map((comp: any) => this.createPriceComponent(comp, plan.currency))
@@ -1946,7 +1945,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         const constraintPopRelationship = await this.persistPricePlanConstraint(plan);
         const bundledPricePlan = this.createBundledPricePlan(plan, compRel, constraintPopRelationship);
         const created = await lastValueFrom(this.api.postOfferingPrice(bundledPricePlan));
-        createdPriceId = created.id;
+        const createdPriceId: string = created.id;
 
         this.productOfferForm.value.pricePlans[i].id = createdPriceId;
 
@@ -2288,7 +2287,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           })), this.offerKind);
           break;
 
-        case 'license':
+        case 'license': {
           // Actualizar términos de licencia
           const licenseTerm = basePayload.productOfferingTerm.find((term: any) => this.isLicenseTerm(term));
           if (licenseTerm) {
@@ -2313,8 +2312,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
             });
           }
           break;
+        }
 
-        case 'pricePlans':
+        case 'pricePlans': {
           // Actualizar planes de precios
           basePayload.productOfferingPrice = change.currentValue.map((plan: any) => ({
             id: plan.id,
@@ -2378,8 +2378,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
             }
           }
           break;
+        }
 
-        case 'procurement':
+        case 'procurement': {
           // Actualizar modo de adquisición
           const procurementTerm = basePayload.productOfferingTerm.find((term: any) => this.isProcurementTerm(term));
           if (procurementTerm) {
@@ -2396,6 +2397,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
             basePayload.pricingLogicAlgorithm = [];
           }
           break;
+        }
 
         case 'contractDefinition': {
           if (change.currentValue.dspCompatible) {

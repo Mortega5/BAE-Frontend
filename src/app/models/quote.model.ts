@@ -424,5 +424,4 @@ export interface Quote_Create extends Omit<Quote, 'id' | 'href' | 'quoteDate' | 
   quoteItem: QuoteItem[];
 }
 
-export interface Quote_Update extends Partial<Omit<Quote, 'id' | 'href' | 'quoteDate'>> {
-} 
+export type Quote_Update = Partial<Omit<Quote, 'id' | 'href' | 'quoteDate'>>; 

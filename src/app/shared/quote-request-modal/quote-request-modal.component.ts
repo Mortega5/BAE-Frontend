@@ -175,7 +175,7 @@ export class QuoteRequestModalComponent {
   private eventMessage = inject(EventMessageService);
 
   @Input() productOff: Product | undefined;
-  @Input() prodSpec: ProductSpecification | {};
+  @Input() prodSpec: ProductSpecification | Record<string, never>;
   @Input() orgInfo: any | undefined;
   @Input() customerId = '';
   @Input() isOpen = false;
