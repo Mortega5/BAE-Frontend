@@ -42,6 +42,24 @@ describe('TableInputComponent template columns', () => {
     expect(cells()[2].nativeElement.textContent).toContain('first');
   });
 
+  it('follows a page that adds, replaces and removes rows of the same array', () => {
+    const rows = () => fixture.debugElement.queryAll(By.css('tbody tr')).map(row => row.nativeElement.textContent);
+    const items = fixture.componentInstance.items;
+
+    items.push({ name: 'second' });
+    fixture.detectChanges();
+    expect(rows().length).toBe(2);
+
+    items[0] = { name: 'changed' };
+    fixture.detectChanges();
+    expect(rows()[0]).toContain('changed');
+
+    items.splice(0, 1);
+    fixture.detectChanges();
+    expect(rows().length).toBe(1);
+    expect(rows()[0]).toContain('second');
+  });
+
   it('keeps the header of a column of actions for the screen readers only', () => {
     const headers = fixture.debugElement.queryAll(By.css('thead th'));
     expect(headers[1].query(By.css('.sr-only'))?.nativeElement.textContent).toContain('More actions');

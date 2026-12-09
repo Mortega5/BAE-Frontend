@@ -1,8 +1,8 @@
 
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { Subject, merge } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField, SelectOption } from '../../../models/formFields/form-field.model';
 import { disjointValueChannelsValidator, yamlValidator } from '../../../validators/validators';
@@ -54,10 +54,11 @@ const DOCKER_FIELDS: FormField[] = [
 @Component({
     selector: 'app-package-deployment',
     templateUrl: './package-deployment.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AlertComponent, ReactiveFormsModule, TranslatePipe, DynamicFormComponent]
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
 
   /** Existing deployment value to edit, shaped like this component's own form.value (`{type, version, properties}`). */
   @Input() initialValue: any;
@@ -96,6 +97,10 @@ export class PackageDeploymentComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(type => this.onTypeChange(type as DeploymentType));
 
+    // The form is also driven by whoever holds it (formReady): its errors and the fields that follow the type are drawn from it
+    merge(this.form.valueChanges, this.form.statusChanges)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.cdr.markForCheck());
     this.formReady.emit(this.form);
   }
 

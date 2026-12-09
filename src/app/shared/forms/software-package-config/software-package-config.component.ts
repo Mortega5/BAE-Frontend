@@ -16,7 +16,7 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
 @Component({
     selector: 'app-software-package-config',
     imports: [TranslatePipe, PackageDeploymentComponent, DynamicFormComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="flex flex-col gap-5">
       <app-package-deployment [initialValue]="deploymentInitialValue" (formReady)="onDeploymentFormReady($event)" />

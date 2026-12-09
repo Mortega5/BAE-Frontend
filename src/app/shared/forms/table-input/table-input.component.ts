@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef, DoCheck } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -29,7 +29,7 @@ const MIN_FIT_HEIGHT_PX = 240;
         DatePipe,
     ]
 })
-export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit, OnDestroy {
+export class TableInputComponent implements ControlValueAccessor, OnChanges, DoCheck, AfterViewInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private datePipe = inject(DatePipe);
 
@@ -69,6 +69,18 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
   /** The max height in effect: the one given, or the one that fits above what `reserveBelow` keeps free. */
   get effectiveMaxHeight(): string | null {
     return this.maxHeight || (this.fittedPx != null ? `${this.fittedPx}px` : null);
+  }
+
+  private itemsSnapshot: any[] = [];
+
+  /** Pages add, remove and replace rows of the array they pass in (push, splice, items[i] = ...) without giving a new
+   * one, which an OnPush component does not see. This notices it by comparing the rows, so the table keeps up. */
+  ngDoCheck(): void {
+    const items = this.items ?? [];
+    if (items.length !== this.itemsSnapshot.length || items.some((item, i) => item !== this.itemsSnapshot[i])) {
+      this.itemsSnapshot = [...items];
+      this.cdr.markForCheck();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
