@@ -10,7 +10,7 @@ import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.comp
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
 import {LocalStorageService} from "src/app/services/local-storage.service";
 import { NotificationService } from '../../services/notification.service';
-import { Quote, Note } from '../../models/quote.model';
+import { Note } from '../../models/quote.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 

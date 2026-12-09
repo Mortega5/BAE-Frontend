@@ -14,7 +14,7 @@ import { faCartShopping } from "@fortawesome/sharp-solid-svg-icons";
 import {environment} from "../../../environments/environment";
 import {TYPES} from "../../models/types.const";
 import {AccountServiceService} from "../../services/account-service.service";
-import { NumberFormatStyle, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 import moment from 'moment';
 import {ProductOrderService} from "../../services/product-order-service.service";
 import {BillingAddressComponent} from "./billing-address/billing-address.component";

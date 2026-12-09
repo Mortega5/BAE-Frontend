@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output, OnInit, HostListener, SimpleChanges, OnChanges, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import { Component, EventEmitter, Input, Output, OnInit, HostListener, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import {TranslatePipe} from "@ngx-translate/core";
 import { NgClass } from "@angular/common";

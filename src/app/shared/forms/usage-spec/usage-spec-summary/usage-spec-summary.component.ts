@@ -2,14 +2,7 @@ import {TranslatePipe} from "@ngx-translate/core";
 import { Component, Input, OnInit, forwardRef, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
-import {
-  ControlValueAccessor, FormArray,
-  FormBuilder,
-  ReactiveFormsModule,
-  FormGroup,
-  NG_VALUE_ACCESSOR,
-  Validators
-} from '@angular/forms';
+import { FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 

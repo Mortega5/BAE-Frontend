@@ -19,7 +19,7 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { searchCategoriesConfig } from 'src/app/data/availableFilters';
-import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
+import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { Dataset, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';

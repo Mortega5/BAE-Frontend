@@ -1,8 +1,6 @@
 import { Component, Input, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import {Category} from "../../models/interfaces";
 import {EventMessageService} from "src/app/services/event-message.service";
-import {DatePipe, NgClass} from "@angular/common";
-import {TranslatePipe} from "@ngx-translate/core";
 import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
 @Component({

@@ -14,7 +14,7 @@ import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { components } from "src/app/models/product-catalog";
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
-import { productSpecPathsOf, SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
+import { productSpecPathsOf } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { ApiService, buildApiProductCharacteristics, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
 import { Dataset, datasetReference, DatasetService } from 'src/app/services/dataset.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -29,9 +29,8 @@ import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-moda
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
-import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
-import { CharacteristicRole, configurableOf, hasCharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
+import { CharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { CharacteristicsStepComponent } from '../characteristics-step/characteristics-step.component';
 import { characteristicRoleOfStep, characteristicsToItems, dataspaceCharacteristics, editableCharacteristics, replaceCharacteristics } from '../product-spec-characteristics';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';

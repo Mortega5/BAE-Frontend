@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
 import {MarkdownTextareaComponent} from "../../markdown-textarea/markdown-textarea.component";
-import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import {EventMessageService} from "src/app/services/event-message.service";
 import {TranslatePipe} from "@ngx-translate/core";
 import {FormChangeState} from "../../../../models/interfaces";

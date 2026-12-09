@@ -1,7 +1,6 @@
-import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy, OnChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import {components} from "../../models/product-catalog";
-import { FastAverageColor } from 'fast-average-color';
-import {faScaleBalanced, faArrowProgress, faArrowRightArrowLeft, faObjectExclude, faSwap, faGlobe, faBook, faShieldHalved, faAtom, faClose, faEllipsis} from "@fortawesome/pro-solid-svg-icons";
+import { faAtom, faClose, faEllipsis } from "@fortawesome/pro-solid-svg-icons";
 type Product = components["schemas"]["ProductOffering"];
 type ProductSpecification = components["schemas"]["ProductSpecification"];
 type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
@@ -16,7 +15,6 @@ import { initFlowbite } from 'flowbite';
 import { cartProduct,productSpecCharacteristicValueCart } from '../../models/interfaces';
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import { certifications } from 'src/app/models/certification-standards.const';
-import { jwtDecode } from "jwt-decode";
 import { environment } from 'src/environments/environment';
 import {ThemeConfig} from "../../themes";
 import {Subscription} from "rxjs";

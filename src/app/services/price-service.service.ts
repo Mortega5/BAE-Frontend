@@ -1,10 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import {components} from "../models/product-catalog";
 import {TYPES} from "../models/types.const"
-import {delay, Observable, of} from "rxjs";
+import { delay, of } from "rxjs";
 import {HttpClient} from "@angular/common/http";
-import { lastValueFrom, map } from 'rxjs';
-import { v4 as uuidv4 } from 'uuid';
+import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ApiServiceService } from './product-service.service';
 
