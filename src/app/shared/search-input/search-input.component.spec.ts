@@ -42,9 +42,9 @@ describe('SearchInputComponent', () => {
     expect(el('.app-search-input__clear')).toBeNull();
   });
 
-  it('should emit search on submit', () => {
-    spyOn(component.search, 'emit');
+  it('should emit searched on submit', () => {
+    spyOn(component.searched, 'emit');
     el('.app-search-input__submit')!.click();
-    expect(component.search.emit).toHaveBeenCalled();
+    expect(component.searched.emit).toHaveBeenCalled();
   });
 });

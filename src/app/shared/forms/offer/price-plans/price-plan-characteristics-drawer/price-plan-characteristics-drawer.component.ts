@@ -43,7 +43,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
   @Input() forbiddenCharacteristics: CharacteristicConstraintValueUse[] = [];
   @Input() priceComponents: any[] = [];
   @Output() save = new EventEmitter<CharacteristicConstraintValueUse[]>();
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
 
   selection: PricePlanCharacteristicSelection[] = [];
 
@@ -167,7 +167,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
       .map((characteristic) => this.buildForbiddenCharacteristic(characteristic))
       .filter((characteristic): characteristic is CharacteristicConstraintValueUse => characteristic !== null);
     this.save.emit(forbiddenCharacteristics);
-    this.close.emit();
+    this.closed.emit();
   }
 
   private buildForbiddenCharacteristic(
@@ -212,7 +212,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
   }
 
   cancel(): void {
-    this.close.emit();
+    this.closed.emit();
   }
 
   @HostListener('document:keydown.escape', ['$event'])

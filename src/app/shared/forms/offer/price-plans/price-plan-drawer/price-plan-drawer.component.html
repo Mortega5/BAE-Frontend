@@ -95,7 +95,7 @@
               <app-configuration-profile-drawer
                 [profileData]="getProfileData()"
                 (save)="updateConfigurationProfile($event)"
-                (close)="showConfigurationDrawer = false">
+                (closed)="showConfigurationDrawer = false">
               </app-configuration-profile-drawer>
             }
           </div>
@@ -177,7 +177,7 @@
     [prodChars]="prodSpecCharacteristics"
     [profileData]="planSubType !== 'standard' && checkProfileData()"
     (save)="closePriceComponentDrawer($event)"
-    (close)="closePriceComponentDrawer($event)">
+    (closed)="closePriceComponentDrawer($event)">
   </app-price-component-drawer>
 }
 
@@ -186,7 +186,7 @@
   <app-tier-pricing-drawer
     [prodChars]="prodSpecCharacteristics"
     (saveTierPricing)="closeTierPricingDrawer($event)"
-    (close)="closeTierPricingDrawer(null)">
+    (closed)="closeTierPricingDrawer(null)">
   </app-tier-pricing-drawer>
 }
 
@@ -197,6 +197,6 @@
     [forbiddenCharacteristics]="formGroup.get('forbiddenCharacteristic')?.value || []"
     [priceComponents]="formGroup.get('priceComponents')?.value || []"
     (save)="savePricePlanCharacteristics($event)"
-    (close)="closePricePlanCharacteristicsDrawer()">
+    (closed)="closePricePlanCharacteristicsDrawer()">
   </app-price-plan-characteristics-drawer>
 }

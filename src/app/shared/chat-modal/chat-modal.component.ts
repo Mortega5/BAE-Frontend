@@ -29,7 +29,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isOpen = false;
   @Input() quoteId: string | null = null;
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
 
   protected readonly faComments = faComments;
 
@@ -137,7 +137,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   closeModal() {
-    this.close.emit();
+    this.closed.emit();
   }
 
   private startPolling() {
