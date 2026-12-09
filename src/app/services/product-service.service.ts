@@ -64,7 +64,7 @@ export class ApiServiceService {
 
   getAllProducts(): Observable<ProductOfferingModel[]> {
     const productsLimit = 100;
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering?lifecycleStatus=Launched&limit=${productsLimit}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering?lifecycleStatus=Launched&limit=${productsLimit}`;
     return this.http.get<ProductOfferingModel[]>(url);
   }
 
@@ -228,7 +228,7 @@ export class ApiServiceService {
   }
 
   getProductsByCatalog(catalogId: any, page: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${catalogId}/productOffering?lifecycleStatus=Launched&limit=${ApiServiceService.PRODUCT_LIMIT}&offset=${page}`
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${catalogId}/productOffering?lifecycleStatus=Launched&limit=${ApiServiceService.PRODUCT_LIMIT}&offset=${page}`
 
     return lastValueFrom(this.http.get<any[]>(url));
   }
@@ -250,7 +250,7 @@ export class ApiServiceService {
   }
 
   catalogHasLaunchedOffers(catalogId: any): Promise<boolean> {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${catalogId}/productOffering?lifecycleStatus=Launched&limit=1`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${catalogId}/productOffering?lifecycleStatus=Launched&limit=1`;
 
     return lastValueFrom(this.http.get<any[]>(url))
       .then(res => Array.isArray(res) && res.length > 0)
@@ -266,7 +266,7 @@ export class ApiServiceService {
         id_str = id_str + ',' + ids[i].id
       }
     }
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${catalogId}/productOffering?lifecycleStatus=Launched&${id_str}&limit=${ApiServiceService.PRODUCT_LIMIT}&offset=${page}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${catalogId}/productOffering?lifecycleStatus=Launched&${id_str}&limit=${ApiServiceService.PRODUCT_LIMIT}&offset=${page}`;
 
     return lastValueFrom(this.http.get<any[]>(url));
   }
@@ -291,7 +291,7 @@ export class ApiServiceService {
   }
 
   getProductById(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
@@ -374,7 +374,7 @@ export class ApiServiceService {
     const existing = this.pendingProductSpecRequests.get(id);
     if (existing) return existing;
 
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productSpecification/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productSpecification/${id}`;
     const request = lastValueFrom(this.http.get<any>(url))
       .finally(() => this.pendingProductSpecRequests.delete(id));
 
@@ -406,7 +406,7 @@ export class ApiServiceService {
   }
 
   getProductPrice(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice/${id}`
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice/${id}`
 
     return lastValueFrom(this.http.get<any>(url));
   }
@@ -475,7 +475,7 @@ export class ApiServiceService {
   }
 
   getLaunchedCategories() {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category?limit=${ApiServiceService.CATEGORY_LIMIT}&lifecycleStatus=Launched`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category?limit=${ApiServiceService.CATEGORY_LIMIT}&lifecycleStatus=Launched`;
 
     return lastValueFrom(
       this.http.get<any[]>(url).pipe(
@@ -556,25 +556,25 @@ export class ApiServiceService {
   }
 
   getCategoryById(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
 
   getCategoriesByParentId(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category?parentId=${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category?parentId=${id}`;
 
     return lastValueFrom(this.http.get<any[]>(url));
   }
 
   postCategory(category: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category`;
 
     return this.http.post<any>(url, category);
   }
 
   updateCategory(category: any, id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/category/${id}`;
 
     return this.http.patch<any>(url, category);
   }
@@ -633,7 +633,7 @@ export class ApiServiceService {
       url = url + `&sort=${sort}`;
     }
 
-    let options: { observe: 'response', headers?: { [header: string]: string } } = { observe: 'response' };
+    const options: { observe: 'response', headers?: { [header: string]: string } } = { observe: 'response' };
     if (filteredPaginationToken && !relatedPartyId) {
       options.headers = { [tokenRequestHeader]: filteredPaginationToken };
     }
@@ -691,68 +691,68 @@ export class ApiServiceService {
   }
 
   getCatalog(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
 
   postCatalog(catalog: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog`;
 
     return this.http.post<any>(url, catalog);
   }
 
   postAdminCatalog(catalog: any) {
-    let url = `${ApiServiceService.BASE_URL}/admin/catalog/catalog`;
+    const url = `${ApiServiceService.BASE_URL}/admin/catalog/catalog`;
 
     return this.http.post<any>(url, catalog);
   }
 
   updateCatalog(catalog: any, id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
 
     return this.http.patch<any>(url, catalog);
   }
 
   deleteCatalog(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/catalog/${id}`;
 
     return this.http.delete<any>(url);
   }
 
   updateAdminCatalog(catalog: any, id: any) {
-    let url = `${ApiServiceService.BASE_URL}/admin/catalog/catalog/${id}`;
+    const url = `${ApiServiceService.BASE_URL}/admin/catalog/catalog/${id}`;
 
     return this.http.patch<any>(url, catalog);
   }
 
   getServiceSpec(id: any) {
-    let url = `${ApiServiceService.BASE_URL}/service/serviceSpecification/${id}`;
+    const url = `${ApiServiceService.BASE_URL}/service/serviceSpecification/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
 
   getResourceSpec(id: any) {
-    let url = `${ApiServiceService.BASE_URL}/resource/resourceSpecification/${id}`;
+    const url = `${ApiServiceService.BASE_URL}/resource/resourceSpecification/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
 
   postOfferingPrice(price: any) {
     //POST - El item va en el body de la petición
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice`;
     return this.http.post<any>(url, price);
   }
 
   updateOfferingPrice(price: any, id: any) {
     //POST - El item va en el body de la petición
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice/${id}`;
     return this.http.patch<any>(url, price);
   }
 
   getOfferingPrice(id: any) {
     //POST - El item va en el body de la petición
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOfferingPrice/${id}`;
     return lastValueFrom(this.http.get<any>(url));
   }
 
@@ -767,24 +767,24 @@ export class ApiServiceService {
 
   updateProductOffering(prod: any, id: any) {
     //POST - El item va en el body de la petición
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering/${id}`;
     return this.http.patch<any>(url, prod);
   }
 
   deleteProductOffering(id: any) {
-    let url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering/${id}`;
+    const url = `${ApiServiceService.BASE_URL}${ApiServiceService.API_PRODUCT}/productOffering/${id}`;
     return this.http.delete<any>(url);
   }
 
   postSLA(sla: any) {
     //POST - El item va en el body de la petición
-    let url = `${ApiServiceService.BASE_URL}/SLAManagement/sla`;
+    const url = `${ApiServiceService.BASE_URL}/SLAManagement/sla`;
     return this.http.post<any>(url, sla);
   }
 
   getSLA(id: any) {
     //POST - El item va en el body de la petición
-    let url = `${ApiServiceService.BASE_URL}/SLAManagement/sla/${id}`;
+    const url = `${ApiServiceService.BASE_URL}/SLAManagement/sla/${id}`;
     return lastValueFrom(this.http.get<any>(url));
   }
 
@@ -792,7 +792,7 @@ export class ApiServiceService {
     let level = 'NL';
 
     if (prodSpec.productSpecCharacteristic != undefined) {
-      let vcProf = prodSpec.productSpecCharacteristic.find(((p: any) => {
+      const vcProf = prodSpec.productSpecCharacteristic.find(((p: any) => {
         return p.name === `Compliance:VC`
       }));
 

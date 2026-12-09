@@ -229,11 +229,11 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       if(aux.logged_as==aux.id){
         this.customerId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.customerId = loggedOrg.partyId
       }
       this.cdr.detectChanges();
-      let cart = await this.cartService.getShoppingCart();
+      const cart = await this.cartService.getShoppingCart();
       const exists = cart.some((item: any) => item.id === this.productOff?.id);
       this.productAlreadyInCart=exists;
       this.cdr.detectChanges();
@@ -252,7 +252,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       this.checkMoreCats=false;
     }
 
-    let profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+    const profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     if(profile.length==0){
       this.images = this.productOff?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
     } else {
@@ -442,7 +442,7 @@ async deleteProduct(product: Product | undefined){
   prepareOffData() {
     if(this.prodSpec.productSpecCharacteristic != undefined){
       for(let i=0; i<this.prodSpec.productSpecCharacteristic.length; i++){
-        let charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+        const charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
         if(charvalue != undefined){
           if(charvalue?.length>1){
             this.check_char = true;
@@ -496,7 +496,7 @@ async deleteProduct(product: Product | undefined){
   }
 
   getOwner(){
-    let parties = this.prodSpec?.relatedParty;
+    const parties = this.prodSpec?.relatedParty;
     if(parties)
     for(let i=0; i<parties.length;i++){
       if(parties[i].role == environment.SELLER_ROLE){

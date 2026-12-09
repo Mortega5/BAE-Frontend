@@ -137,7 +137,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId
       }
       this.getInventory(false);
@@ -174,7 +174,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   getProductImage(prod: ProductOffering) {
     let images: any[] = []
     if (prod?.attachment) {
-      let profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+      const profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
       images = prod.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
       if (profile.length != 0) {
         images = profile;
@@ -270,15 +270,15 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   private async loadModifyData(prod: any) {
     this.selectedProduct = prod;
 
-    let spec = await this.api.getProductSpecification(this.selectedProduct.product.productSpecification.id)
+    const spec = await this.api.getProductSpecification(this.selectedProduct.product.productSpecification.id)
     this.selectedProdSpec = spec;
 
-    let prodOff = await this.api.getProductById(this.selectedProduct.productOffering.id);
-    let prodPrices: any[] | undefined = prodOff.productOfferingPrice;
-    let prices: any[] = [];
+    const prodOff = await this.api.getProductById(this.selectedProduct.productOffering.id);
+    const prodPrices: any[] | undefined = prodOff.productOfferingPrice;
+    const prices: any[] = [];
     if (prodPrices !== undefined) {
       for (let j = 0; j < prodPrices.length; j++) {
-        let price = await this.api.getProductPrice(prodPrices[j].id);
+        const price = await this.api.getProductPrice(prodPrices[j].id);
         prices.push(price);
       }
     }
@@ -312,7 +312,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   async getBilling() {
     this.selectedBillingAddress = null;
     this.billingAddresses = [];
-    let data = await this.accountService.getBillingAccount();
+    const data = await this.accountService.getBillingAccount();
     for (let i = 0; i < data.length; i++) {
       let isBillSelected = false;
       let email = '';

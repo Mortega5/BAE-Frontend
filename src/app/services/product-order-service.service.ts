@@ -19,7 +19,7 @@ export class ProductOrderService {
 
   postProductOrder(prod: any) {
     //POST - El item va en el body de la petición
-    let url = `${ProductOrderService.BASE_URL}${ProductOrderService.API_ORDERING}/productOrder`;
+    const url = `${ProductOrderService.BASE_URL}${ProductOrderService.API_ORDERING}/productOrder`;
     return this.http.post<any>(url, prod, { observe: 'response' });
   }
 
@@ -79,7 +79,7 @@ export class ProductOrderService {
     console.log(orderId);
     console.log(patchData);
 
-    let url = `${ProductOrderService.BASE_URL}${ProductOrderService.API_ORDERING}/productOrder/${orderId}`;
+    const url = `${ProductOrderService.BASE_URL}${ProductOrderService.API_ORDERING}/productOrder/${orderId}`;
     return lastValueFrom(this.http.patch(url, patchData))
   }
 

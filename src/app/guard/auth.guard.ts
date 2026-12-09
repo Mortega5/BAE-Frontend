@@ -59,13 +59,13 @@ export class AuthGuard implements CanActivate {
       return null;
     }
 
-    let userRoles: string[] = [];
+    const userRoles: string[] = [];
 
     if(aux.logged_as == aux.id){
       userRoles.push('individual')
       aux.roles.forEach((role: any) => userRoles.push(role.name.toLowerCase()))
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
       if (!loggedOrg) {
         return null;
       }

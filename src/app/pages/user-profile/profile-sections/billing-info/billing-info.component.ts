@@ -101,7 +101,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.loading = true;
-    let today = new Date();
+    const today = new Date();
     today.setMonth(today.getMonth() - 1);
     this.selectedDate = today.toISOString();
     this.initPartyInfo();
@@ -116,7 +116,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       if (aux.logged_as !== aux.id) {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId;
         console.log('loggedOrg info')
         console.log(loggedOrg)
@@ -245,7 +245,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
   }
 
   updateBilling(bill: billingAccountCart) {
-    let bill_body = {
+    const bill_body = {
       name: bill.name,
       contact: [{
         contactMedium: [

@@ -246,7 +246,7 @@ export class PriceComponentDrawerComponent implements OnInit {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId
       }
     }
@@ -267,7 +267,7 @@ export class PriceComponentDrawerComponent implements OnInit {
       return
     }
 
-    let charValue = this.prodChars.find(
+    const charValue = this.prodChars.find(
       (char: { id: any; }) => char.id === event.target.value
     );
 

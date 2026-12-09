@@ -45,7 +45,7 @@ export class ProviderRevenueSharingComponent implements OnInit {
     this.loading = true;
     this.initPartyInfo();
     try {
-      let info = await this.revenueService.getRevenue(this.partyId);
+      const info = await this.revenueService.getRevenue(this.partyId);
       this.loading = false;
       console.log('------')
       console.log(info)
@@ -74,7 +74,7 @@ export class ProviderRevenueSharingComponent implements OnInit {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
         this.partyId = loggedOrg.partyId;
       }
     }

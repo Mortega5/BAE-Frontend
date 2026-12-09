@@ -57,9 +57,9 @@ export class FeedbackModalComponent implements OnInit {
       this.eventMessage.emitCloseFeedback(true);
     }
 
-    let feedbackInfo = this.localStorage.getObject('feedback') as FeedbackInfo;
+    const feedbackInfo = this.localStorage.getObject('feedback') as FeedbackInfo;
 
-    let wantsFeedback = {
+    const wantsFeedback = {
       "approval": this.wantsFeedback,
       "expire": feedbackInfo?.expire,
     }
@@ -74,7 +74,7 @@ export class FeedbackModalComponent implements OnInit {
     if(this.addComment==false){
       this.addComment=true;
     } else {
-      let body:any = {
+      const body:any = {
         "rating": this.rating,
         "type": this.type
       }
@@ -94,9 +94,9 @@ export class FeedbackModalComponent implements OnInit {
   }
 
   hide(){
-    let feedbackInfo = this.localStorage.getObject('feedback') as FeedbackInfo;
-    let expiration = feedbackInfo?.expire ?? environment?.feedbackCampaignExpiration ?? 0;
-    let wantsFeedback : FeedbackInfo = {
+    const feedbackInfo = this.localStorage.getObject('feedback') as FeedbackInfo;
+    const expiration = feedbackInfo?.expire ?? environment?.feedbackCampaignExpiration ?? 0;
+    const wantsFeedback : FeedbackInfo = {
       "expire": expiration,
       "approval": false
     }

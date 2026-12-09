@@ -13,7 +13,7 @@ export class StatsServiceService {
   constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
 
   getStats() {
-    let url = `${StatsServiceService.BASE_URL}/stats`;
+    const url = `${StatsServiceService.BASE_URL}/stats`;
     return lastValueFrom(this.http.get<any>(url));
   }
 }

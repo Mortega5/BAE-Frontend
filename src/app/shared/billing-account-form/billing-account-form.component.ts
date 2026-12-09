@@ -128,7 +128,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
           role: environment.SELLER_ROLE
         }
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId;
         this.partyInfo = {
           id: this.partyId,
@@ -172,7 +172,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
   createBilling() {
     if (this.billingForm.invalid) return;
     this.loading = true;
-    let billacc = {
+    const billacc = {
       name: this.billingForm.value.name,
       contact: [{
         contactMedium: [
@@ -226,7 +226,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
 
   updateBilling() {
     if (this.billingForm.invalid || this.billAcc == undefined) return;
-    let bill_body = {
+    const bill_body = {
       name: this.billingForm.value.name,
       contact: [{
         contactMedium: [

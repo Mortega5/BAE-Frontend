@@ -305,7 +305,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
   private async createPriceComponent(component: any, currency: string): Promise<any> {
     console.log('component format')
     console.log(component)
-    let priceComp: ProductOfferingPrice = {
+    const priceComp: ProductOfferingPrice = {
       name: component.name,
       isBundle: false,
       description: component.description ?? component?.newValue.description,
@@ -318,7 +318,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
       prodSpecCharValueUse: undefined
     };
 
-    let priceType = component.priceType ?? component?.newValue?.priceType;
+    const priceType = component.priceType ?? component?.newValue?.priceType;
 
     if (['recurring', 'recurring-prepaid'].includes(priceType)) {
       priceComp.recurringChargePeriodType = component.recurringPeriod;

@@ -30,7 +30,7 @@ export class ShoppingCartServiceService {
   async getShoppingCart(){
     if (this.pendingCartRequest) return this.pendingCartRequest;
 
-    let url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/item/`;
+    const url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/item/`;
     this.pendingCartRequest = lastValueFrom(this.http.get<any[]>(url))
       .then(cart => {
         this.cartSubject.next(cart); // updates the Subject with the received cart
@@ -44,7 +44,7 @@ export class ShoppingCartServiceService {
     console.log('adding to cart')
     console.log(item)
     //POST - El item va en el body de la petición
-    let url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/item/`;
+    const url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/item/`;
 
     await lastValueFrom(this.http.post<any>(url, item));
     await this.refreshCart(); // Updates cart after operation
@@ -53,7 +53,7 @@ export class ShoppingCartServiceService {
 
   async removeItemShoppingCart(id:any){
     //DELETE
-    let url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/item/${id}`;
+    const url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/item/${id}`;
     await lastValueFrom(this.http.delete<any>(url));
     await this.refreshCart(); // Actualiza el carrito tras la operación
 
@@ -63,7 +63,7 @@ export class ShoppingCartServiceService {
   async emptyShoppingCart(){
     console.log('removing cart')
     //POST - El item va en el body de la petición
-    let url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/empty/`;
+    const url = `${ShoppingCartServiceService.BASE_URL}${ShoppingCartServiceService.API_CART}/empty/`;
     await lastValueFrom(this.http.post<any>(url, {}));
     await this.refreshCart(); // Actualiza el carrito tras la operación
     //return this.http.post<any>(url, {});

@@ -40,13 +40,13 @@ export class InvoicesService {
     console.log('updatingInvoice...');
     console.log(invoiceId);
     console.log(patchData);
-    let url = `${InvoicesService.BASE_URL}${InvoicesService.BASE_PATCH}${InvoicesService.API_ORDERING}/${invoiceId}`;
+    const url = `${InvoicesService.BASE_URL}${InvoicesService.BASE_PATCH}${InvoicesService.API_ORDERING}/${invoiceId}`;
     return this.http.patch(url, patchData)
   }
 
   getAppliedCustomerBillingRates(billId: string) {
     console.log('Reading applied customer billing rates for bill:', billId);
-    let url = `${InvoicesService.BASE_URL}${InvoicesService.BASE_PATCH}/appliedCustomerBillingRate?bill.id=${billId}`;
+    const url = `${InvoicesService.BASE_URL}${InvoicesService.BASE_PATCH}/appliedCustomerBillingRate?bill.id=${billId}`;
     console.log(url);
     return lastValueFrom(this.http.get<any[]>(url));
   }

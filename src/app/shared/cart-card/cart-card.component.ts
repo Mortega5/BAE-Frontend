@@ -93,7 +93,7 @@ export class CartCardComponent implements OnInit {
 
     if(this.prodSpec.productSpecCharacteristic != undefined){
       for(let i=0; i<this.prodSpec.productSpecCharacteristic.length; i++){
-        let charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+        const charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
         if(charvalue != undefined){
           if(charvalue?.length>1){
             this.check_char = true;
@@ -192,9 +192,9 @@ export class CartCardComponent implements OnInit {
   }
 
   onCharChange(idx:number,validx:number,char:any){
-    let defaultChar = { "isDefault": true, "value": char.value}
+    const defaultChar = { "isDefault": true, "value": char.value}
     this.selected_chars[idx].value=defaultChar;
-    let prodcharval = this.selected_chars[idx]['characteristic'].productSpecCharacteristicValue
+    const prodcharval = this.selected_chars[idx]['characteristic'].productSpecCharacteristicValue
     if( prodcharval != undefined){
       for(let i=0; i<prodcharval.length; i++){
         if(i==validx){
@@ -266,9 +266,9 @@ export class CartCardComponent implements OnInit {
 
   clickShowPrice(back:boolean){
     this.selectStep('step-price','circle-price','text-price')
-    let price_elem = document.getElementById('price')
-    let char_elem = document.getElementById('char')
-    let terms_elem = document.getElementById('terms')
+    const price_elem = document.getElementById('price')
+    const char_elem = document.getElementById('char')
+    const terms_elem = document.getElementById('terms')
 
     this.unselectTag(price_elem,'hidden')
     this.selectTag(char_elem,'hidden')
@@ -281,9 +281,9 @@ export class CartCardComponent implements OnInit {
 
   clickShowChar(back:boolean){
     this.selectStep('step-char','circle-char','text-char')
-    let price_elem = document.getElementById('price')
-    let char_elem = document.getElementById('char')
-    let terms_elem = document.getElementById('terms')
+    const price_elem = document.getElementById('price')
+    const char_elem = document.getElementById('char')
+    const terms_elem = document.getElementById('terms')
 
     this.unselectTag(char_elem,'hidden')
     this.selectTag(price_elem,'hidden')
@@ -296,9 +296,9 @@ export class CartCardComponent implements OnInit {
 
   clickShowTerms(back:boolean){
     this.selectStep('step-terms','circle-terms','text-terms')
-    let price_elem = document.getElementById('price')
-    let char_elem = document.getElementById('char')
-    let terms_elem = document.getElementById('terms')
+    const price_elem = document.getElementById('price')
+    const char_elem = document.getElementById('char')
+    const terms_elem = document.getElementById('terms')
 
     this.unselectTag(terms_elem,'hidden')
     this.selectTag(price_elem,'hidden')

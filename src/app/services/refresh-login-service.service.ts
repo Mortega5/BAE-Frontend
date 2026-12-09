@@ -36,7 +36,7 @@ export class RefreshLoginServiceService {
     console.debug(`Refresh token in ${delay}ms`)
 
     this.intervalSubscription = timer(delay).subscribe(() => {
-      let aux = this.localStorage.getObject('login_items') as LoginInfo;
+      const aux = this.localStorage.getObject('login_items') as LoginInfo;
       this.api.getLogin(aux['token']).then(refreshed => {
         console.debug("Token refreshed", refreshed);
         console.log(`Expire: ${new Date(refreshed.expire * 1000)}`,)

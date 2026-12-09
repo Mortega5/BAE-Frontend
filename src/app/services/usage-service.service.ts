@@ -79,13 +79,13 @@ export class UsageServiceService {
 
 
   postUsageSpec(usageSpec: any) {
-    let url = `${UsageServiceService.BASE_URL}/usage/usageSpecification`;
+    const url = `${UsageServiceService.BASE_URL}/usage/usageSpecification`;
 
     return this.http.post<any>(url, usageSpec);
   }
 
   updateUsageSpec(usageSpec: any, id: any) {
-    let url = `${UsageServiceService.BASE_URL}/usage/usageSpecification/${id}`;
+    const url = `${UsageServiceService.BASE_URL}/usage/usageSpecification/${id}`;
 
     return this.http.patch<any>(url, usageSpec);
   }

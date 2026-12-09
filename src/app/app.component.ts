@@ -73,7 +73,7 @@ export class AppComponent implements OnInit {
     this.eventMessage.messages$.subscribe(ev => {
       if(ev.type === 'LoginProcess') {
         this.refreshApi.stopInterval();
-        let info = ev.value as LoginInfo;
+        const info = ev.value as LoginInfo;
 
         // An empty payload (logout) carries no expire; just stop the
         // refresh loop instead of scheduling one with a NaN duration.

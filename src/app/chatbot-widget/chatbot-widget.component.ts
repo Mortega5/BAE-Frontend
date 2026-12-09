@@ -55,7 +55,7 @@ export class ChatbotWidgetComponent {
 
   onSendButton() {
     const textField = this.chatbox.querySelector('input');
-    let text1 = textField.value
+    const text1 = textField.value
 
     if (text1 === "") {
       return;
@@ -74,7 +74,7 @@ export class ChatbotWidgetComponent {
       name = userInfo.username
 
       if (userInfo.logged_as !== userInfo.id) {
-        let loggedOrg = userInfo.organizations.find((element: { id: any; }) => element.id == userInfo.logged_as)
+        const loggedOrg = userInfo.organizations.find((element: { id: any; }) => element.id == userInfo.logged_as)
         roles = loggedOrg.roles.map((elem: any) => {
           return elem.name
         })
@@ -89,7 +89,7 @@ export class ChatbotWidgetComponent {
       }
     }
 
-    let msg1 = { name: name, message: text1, role: role }
+    const msg1 = { name: name, message: text1, role: role }
     this.messages.push(msg1);
 
     this.updateChatText()
@@ -105,7 +105,7 @@ export class ChatbotWidgetComponent {
     })
     .then(r => r.json())
     .then(r => {
-      let msg2 = { name: "DomeGPT", message: r.answer };
+      const msg2 = { name: "DomeGPT", message: r.answer };
       this.messages.push(msg2);
       this.updateChatText()
     }).catch((error) => {

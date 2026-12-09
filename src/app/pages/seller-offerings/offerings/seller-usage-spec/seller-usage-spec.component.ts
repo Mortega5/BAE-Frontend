@@ -107,7 +107,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   initUsageSpecs() {
     this.initPartyInfo();
     this.paginatedTable?.refresh(true);
-    let input = document.querySelector('[type=search]')
+    const input = document.querySelector('[type=search]')
     if (input != undefined) {
       input.addEventListener('input', e => {
         if (this.searchField.value == '') {
@@ -124,7 +124,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId
       }
     }
