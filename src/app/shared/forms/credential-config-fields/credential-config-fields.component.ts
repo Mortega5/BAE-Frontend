@@ -24,6 +24,9 @@ interface ClaimRow {
   open: boolean;
   /** The keys of the claim that the form does not know, written back as they came. */
   rest: Record<string, unknown>;
+  /** How the claim was chosen on the description of the credential, written back as it came (the row does not edit it yet). */
+  ref: string[];
+  target: string;
   /** The path that was last checked and what it said, so that it is not compiled again at every change detection. */
   checkedPath?: string;
   pathError?: string;
@@ -291,6 +294,8 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
       path: value.path ?? '',
       valueType: value.valueType,
       values: (boolean ? value.allowedBool : value.allowedText) ?? [],
+      ref: row.ref,
+      target: row.target,
       rest: row.rest,
     };
   }
@@ -327,6 +332,8 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     const row: ClaimRow = {
       open,
       rest: claim.rest,
+      ref: claim.ref,
+      target: claim.target,
       textFields: [name, path, valueType, allowedText],
       booleanFields: [name, path, valueType, allowedBool],
       fields: [],

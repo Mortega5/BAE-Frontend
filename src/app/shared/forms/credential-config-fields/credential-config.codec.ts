@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { isSchema, isValidBasePath, pathOf, SchemaNode } from './credential-schema';
 
 /**
  * A credential configuration (what the characteristic `credentialsConfiguration` holds) as the fields of a form, and back.
@@ -22,6 +23,13 @@ export interface ClaimModel {
   valueType: ClaimValueType;
   /** The allowed values as typed: texts, numbers written out, or `true` / `false`. */
   values: string[];
+  /**
+   * The names that lead to the claim in the description of the credential (`schema`); when there are some, the `path` is worked out
+   * from them and what is in `path` is only what it was last time. Empty when the path is the seller's own.
+   */
+  ref: string[];
+  /** For a claim on a `role` node, the target (a DID) the roles are asked for; empty for any. */
+  target: string;
   /** The keys of the claim that the form does not know. */
   rest: Record<string, unknown>;
 }
@@ -39,6 +47,12 @@ export interface ConfigModel {
   validFromIso: string;
   validToIso: string;
   claims: ClaimModel[];
+  /** The format of the credential (`dc+sd-jwt`, `jwt_vc_json`...); empty when the configuration does not say. */
+  format: string;
+  /** Where the paths that are worked out start; empty when the configuration has none (it is then `$`). */
+  basePath: string;
+  /** The description of the credential: the tree of its claims. Empty when there is none, and the paths are written by hand. */
+  schema: SchemaNode[];
   /** The keys of the configuration that the form does not know. */
   rest: Record<string, unknown>;
   /** The keys of `validFor` that the form does not know. */
@@ -54,15 +68,19 @@ export type ParseFailure =
   | 'validForDate'
   | 'claimsShape'
   | 'claimShape'
-  | 'valuesShape';
+  | 'valuesShape'
+  | 'formatShape'
+  | 'basePathShape'
+  | 'schemaShape';
 
 export type Parsed = { ok: true; model: ConfigModel } | { ok: false; reason: ParseFailure };
 
 export const emptyConfig = (): ConfigModel => ({
-  credentialsType: '', validFrom: '', validTo: '', validFromIso: '', validToIso: '', claims: [], rest: {}, validForRest: {},
+  credentialsType: '', validFrom: '', validTo: '', validFromIso: '', validToIso: '', claims: [], format: '', basePath: '', schema: [],
+  rest: {}, validForRest: {},
 });
 
-export const emptyClaim = (): ClaimModel => ({ name: '', path: '', valueType: 'text', values: [], rest: {} });
+export const emptyClaim = (): ClaimModel => ({ name: '', path: '', valueType: 'text', values: [], ref: [], target: '', rest: {} });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -113,11 +131,17 @@ export function parseConfig(text: string): Parsed {
   }
   if (!isRecord(json)) return { ok: false, reason: 'notObject' };
 
-  const { credentialsType, validFor, claims, ...rest } = json;
+  const { credentialsType, validFor, claims, format, basePath, schema, ...rest } = json;
   if (credentialsType !== undefined && typeof credentialsType !== 'string') return { ok: false, reason: 'typeNotText' };
+  if (format !== undefined && typeof format !== 'string') return { ok: false, reason: 'formatShape' };
+  if (basePath !== undefined && (typeof basePath !== 'string' || !isValidBasePath(basePath))) return { ok: false, reason: 'basePathShape' };
+  if (schema !== undefined && !isSchema(schema)) return { ok: false, reason: 'schemaShape' };
 
   const model = emptyConfig();
   model.credentialsType = credentialsType ?? '';
+  model.format = format ?? '';
+  model.basePath = basePath ?? '';
+  model.schema = schema ?? [];
   model.rest = rest;
 
   if (validFor !== undefined) {
@@ -137,10 +161,12 @@ export function parseConfig(text: string): Parsed {
     if (!Array.isArray(claims)) return { ok: false, reason: 'claimsShape' };
     for (const claim of claims) {
       if (!isRecord(claim)) return { ok: false, reason: 'claimShape' };
-      const { name, path, allowedValues, ...claimRest } = claim;
+      const { name, path, allowedValues, ref, target, ...claimRest } = claim;
       if ((name !== undefined && typeof name !== 'string') || (path !== undefined && typeof path !== 'string')) {
         return { ok: false, reason: 'claimShape' };
       }
+      if (ref !== undefined && !(Array.isArray(ref) && ref.every((step) => typeof step === 'string'))) return { ok: false, reason: 'claimShape' };
+      if (target !== undefined && typeof target !== 'string') return { ok: false, reason: 'claimShape' };
       if (allowedValues !== undefined && !Array.isArray(allowedValues)) return { ok: false, reason: 'valuesShape' };
       const valueType = valueTypeOf(allowedValues ?? []);
       if (valueType === undefined) return { ok: false, reason: 'valuesShape' };
@@ -149,6 +175,8 @@ export function parseConfig(text: string): Parsed {
         path: path ?? '',
         valueType,
         values: (allowedValues ?? []).map((value) => String(value)),
+        ref: ref ?? [],
+        target: target ?? '',
         rest: claimRest,
       });
     }
@@ -165,8 +193,21 @@ const valuesOf = (claim: ClaimModel): unknown[] => {
   }
 };
 
+/**
+ * The path of a claim: worked out from the description of the credential when the claim was chosen on it, and the one it had when
+ * that cannot be done (a node that was removed or renamed), so that nothing is lost; `undefined` there is a claim that is broken.
+ */
+export const claimPath = (model: ConfigModel, claim: ClaimModel): string | undefined =>
+  claim.ref.length === 0 ? claim.path : pathOf(model.basePath || '$', model.schema, claim.ref, claim.target);
+
+/** Whether a claim was chosen on the description of the credential and what it leads to is no longer there. */
+export const isBrokenClaim = (model: ConfigModel, claim: ClaimModel): boolean => claimPath(model, claim) === undefined;
+
 export function serializeConfig(model: ConfigModel): Record<string, unknown> {
   const out: Record<string, unknown> = { credentialsType: model.credentialsType };
+  if (model.format) out['format'] = model.format;
+  if (model.basePath) out['basePath'] = model.basePath;
+  if (model.schema.length > 0) out['schema'] = model.schema;
   const from = dateToWrite(model.validFrom, model.validFromIso);
   const to = dateToWrite(model.validTo, model.validToIso);
   const validFor = {
@@ -175,12 +216,17 @@ export function serializeConfig(model: ConfigModel): Record<string, unknown> {
     ...model.validForRest,
   };
   if (Object.keys(validFor).length > 0) out['validFor'] = validFor;
-  out['claims'] = model.claims.map((claim) => ({
-    name: claim.name,
-    ...(claim.path ? { path: claim.path } : {}),
-    allowedValues: valuesOf(claim),
-    ...claim.rest,
-  }));
+  out['claims'] = model.claims.map((claim) => {
+    const path = claimPath(model, claim) ?? claim.path;
+    return {
+      name: claim.name,
+      ...(path ? { path } : {}),
+      allowedValues: valuesOf(claim),
+      ...(claim.ref.length > 0 ? { ref: claim.ref } : {}),
+      ...(claim.ref.length > 0 && claim.target ? { target: claim.target } : {}),
+      ...claim.rest,
+    };
+  });
   return { ...out, ...model.rest };
 }
 

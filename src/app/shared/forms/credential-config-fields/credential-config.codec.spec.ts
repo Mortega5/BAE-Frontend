@@ -1,8 +1,9 @@
 import { FormControl } from '@angular/forms';
 import {
-  ConfigModel, configText, credentialConfigValidator, emptyClaim, emptyConfig, isNumberText, isoToLocal, localToIso,
-  parseConfig, serializeConfig,
+  claimPath, ConfigModel, configText, credentialConfigValidator, emptyClaim, emptyConfig, isBrokenClaim, isNumberText, isoToLocal,
+  localToIso, parseConfig, serializeConfig,
 } from './credential-config.codec';
+import { toVerifierConfig } from './credential-schema';
 
 /**
  * The dates are in the time zone of the machine that runs the tests, so what is expected of them is worked out here with `Date`, and not
@@ -43,7 +44,7 @@ describe('parseConfig', () => {
     expect(model.validTo).toBe(localOf('2024-01-01T00:00:00Z'));
     expect(model.validFromIso).toBe('2023-07-21T17:32:28Z');
     expect(model.validToIso).toBe('2024-01-01T00:00:00Z');
-    expect(model.claims).toEqual([{ name: 'roles', path: '$.roles[*]', valueType: 'text', values: ['GOLD', 'STANDARD'], rest: {} }]);
+    expect(model.claims).toEqual([{ name: 'roles', path: '$.roles[*]', valueType: 'text', values: ['GOLD', 'STANDARD'], ref: [], target: '', rest: {} }]);
   });
 
   it('knows the kind of the allowed values: texts, numbers or booleans', () => {
@@ -239,5 +240,100 @@ describe('credentialConfigValidator', () => {
   it('accepts a configuration with a type, whatever else it has', () => {
     expect(errors('{"credentialsType": "T"}')).toBeNull();
     expect(errors('{"credentialsType": "T", "anything": [1, null, {"a": true}]}')).toBeNull();
+  });
+});
+
+describe('the description of the credential', () => {
+  const SCHEMA = [
+    { name: 'email', type: 'string' },
+    { name: 'roles', type: 'role' },
+    { name: 'tags', type: 'array', items: { type: 'string' } },
+  ];
+  const WITH_SCHEMA = {
+    credentialsType: 'OperatorCredential',
+    format: 'dc+sd-jwt',
+    basePath: '$',
+    schema: SCHEMA,
+    claims: [
+      { name: 'roles', path: '$.roles[?(@.target=="did:web:a")].names[*]', allowedValues: ['seller'], ref: ['roles'], target: 'did:web:a' },
+    ],
+  };
+
+  it('is read, with the way each claim was chosen', () => {
+    const model = parsed(WITH_SCHEMA);
+    expect(model.format).toBe('dc+sd-jwt');
+    expect(model.basePath).toBe('$');
+    expect(model.schema).toEqual(SCHEMA as ConfigModel['schema']);
+    expect(model.claims[0].ref).toEqual(['roles']);
+    expect(model.claims[0].target).toBe('did:web:a');
+    expect(model.rest).toEqual({});
+  });
+
+  it('is empty in a configuration that has none, and the claims are the seller\'s own', () => {
+    const model = parsed(OPERATOR);
+    expect(model.format).toBe('');
+    expect(model.basePath).toBe('');
+    expect(model.schema).toEqual([]);
+    expect(model.claims[0].ref).toEqual([]);
+    expect(serializeConfig(model)).toEqual(OPERATOR);
+  });
+
+  it('is written back as it was read', () => {
+    expect(serializeConfig(parsed(WITH_SCHEMA))).toEqual(WITH_SCHEMA);
+  });
+
+  it('works out the path of a claim from it, whatever the path said', () => {
+    const model = parsed(WITH_SCHEMA);
+    model.claims[0].target = '';
+    expect(serializeConfig(model)['claims']).toEqual([
+      { name: 'roles', path: '$.roles[*].names[*]', allowedValues: ['seller'], ref: ['roles'] },
+    ]);
+  });
+
+  it('starts the paths from the base path, and from $ when there is none', () => {
+    const model = parsed({ ...WITH_SCHEMA, basePath: '$.data', claims: [{ name: 'e', ref: ['email'], allowedValues: ['a'] }] });
+    expect((serializeConfig(model)['claims'] as { path: string }[])[0].path).toBe('$.data.email');
+    model.basePath = '';
+    expect((serializeConfig(model)['claims'] as { path: string }[])[0].path).toBe('$.email');
+    expect('basePath' in serializeConfig(model)).toBeFalse();
+  });
+
+  it('keeps the path a claim had when what it leads to is gone, and says it is broken', () => {
+    const model = parsed(WITH_SCHEMA);
+    model.schema = model.schema.filter((node) => node.name !== 'roles');
+    expect(isBrokenClaim(model, model.claims[0])).toBeTrue();
+    expect(claimPath(model, model.claims[0])).toBeUndefined();
+    expect((serializeConfig(model)['claims'] as { path: string }[])[0].path).toBe('$.roles[?(@.target=="did:web:a")].names[*]');
+  });
+
+  it('does not take a claim with a path of its own as broken', () => {
+    const model = parsed({ ...WITH_SCHEMA, claims: [{ name: 'x', path: '$.anything', allowedValues: [] }] });
+    expect(isBrokenClaim(model, model.claims[0])).toBeFalse();
+    expect(claimPath(model, model.claims[0])).toBe('$.anything');
+  });
+
+  it('is not written when it is empty', () => {
+    const out = serializeConfig(emptyConfig());
+    expect('format' in out).toBeFalse();
+    expect('basePath' in out).toBeFalse();
+    expect('schema' in out).toBeFalse();
+  });
+
+  it('is sent to the verifier as the plain configuration', () => {
+    expect(toVerifierConfig(serializeConfig(parsed(WITH_SCHEMA)))).toEqual({
+      credentialsType: 'OperatorCredential',
+      claims: [{ name: 'roles', path: '$.roles[?(@.target=="did:web:a")].names[*]', allowedValues: ['seller'] }],
+    });
+  });
+
+  it('goes to the JSON when the form cannot show it', () => {
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, format: 5 }))).toBe('formatShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, basePath: 'data' }))).toBe('basePathShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, basePath: 5 }))).toBe('basePathShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, schema: 'x' }))).toBe('schemaShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, schema: [{ name: 'a', type: 'date' }] }))).toBe('schemaShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, claims: [{ name: 'a', ref: 'roles' }] }))).toBe('claimShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, claims: [{ name: 'a', ref: [1] }] }))).toBe('claimShape');
+    expect(reason(JSON.stringify({ ...WITH_SCHEMA, claims: [{ name: 'a', target: 5 }] }))).toBe('claimShape');
   });
 });

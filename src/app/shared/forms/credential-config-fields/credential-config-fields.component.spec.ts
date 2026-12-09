@@ -50,7 +50,7 @@ describe('CredentialConfigFieldsComponent', () => {
     expect(component.topGroup.value).toEqual({ credentialsType: 'OperatorCredential', validFrom: localOf('2023-07-21T17:32:28Z'), validTo: '' });
     expect(component.rows.length).toBe(1);
     expect(component.summary(component.rows[0])).toEqual(
-      { name: 'roles', path: '$.roles[*].names[*]', valueType: 'text', values: ['OPERATOR'], rest: {} },
+      { name: 'roles', path: '$.roles[*].names[*]', valueType: 'text', values: ['OPERATOR'], ref: [], target: '', rest: {} },
     );
     expect(control.dirty).toBeFalse();
   });
