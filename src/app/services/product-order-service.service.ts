@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
@@ -11,11 +11,12 @@ type ProductOffering = components["schemas"]["ProductOffering"];
   providedIn: 'root'
 })
 export class ProductOrderService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static API_ORDERING: String = environment.PRODUCT_ORDER;
   public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
-
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
   postProductOrder(prod: any) {
     //POST - El item va en el body de la petición

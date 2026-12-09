@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
@@ -28,6 +28,14 @@ import { OfferPreviewModalComponent } from '../../../../../shared/forms/offer/of
     imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, OfferComponent_1, OfferPreviewModalComponent, TranslatePipe]
 })
 export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private api = inject(ApiServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   /** The offer being edited, when there is one */
   offer: any;
   loading = false;
@@ -38,15 +46,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private destroy$ = new Subject<void>();
   @ViewChild(OfferComponent) private offerForm?: OfferComponent;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private api: ApiServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService,
-    private translate: TranslateService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

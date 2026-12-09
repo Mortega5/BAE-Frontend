@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -20,6 +20,9 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
     templateUrl: './set-country-modal.component.html'
 })
 export class SetCountryModalComponent implements OnChanges {
+  private accountService = inject(AccountServiceService);
+  private notificationService = inject(NotificationService);
+
   @Input() visible = false;
   @Input() partyId: any;
   @Output() saved = new EventEmitter<string>();
@@ -34,11 +37,6 @@ export class SetCountryModalComponent implements OnChanges {
     },
   ];
   form = buildFormGroup(this.countryFields);
-
-  constructor(
-    private accountService: AccountServiceService,
-    private notificationService: NotificationService,
-  ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible']?.currentValue === true) {

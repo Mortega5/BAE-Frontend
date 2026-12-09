@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {components} from "../models/product-catalog";
 import {TYPES} from "../models/types.const"
 import {delay, Observable, of} from "rxjs";
@@ -14,10 +14,11 @@ type ProductOffering = components["schemas"]["ProductOffering"];
   providedIn: 'root'
 })
 export class PriceServiceService {
+  private http = inject(HttpClient);
+  private api = inject(ApiServiceService);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static API_CATALOG: String = environment.PRODUCT_CATALOG;
-
-  constructor(private http: HttpClient, private api: ApiServiceService) {}
 
   async formatCheapestPricePlan(prod:ProductOffering|undefined) {
     let result = {},

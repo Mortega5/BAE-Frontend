@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBoxOpen, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -45,6 +45,18 @@ const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
     imports: [ContentCardComponent, InventoryTabsComponent, FilterBarComponent, LoadingSpinnerComponent, TileCardComponent, BadgeComponent, DropdownPanelComponent, MarkdownComponent, EmptyStateComponent, ButtonComponent, ConfirmModalComponent, PricePlanDrawerComponent, ModalComponent, BillingAddressComponent, TranslatePipe]
 })
 export class InventoryProductsComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private paginationService = inject(PaginationService);
+  private accountService = inject(AccountServiceService);
+  private translate = inject(TranslateService);
+  private notificationService = inject(NotificationService);
+
 
 
   inventory: any[] = [];
@@ -92,19 +104,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   showBillingSelector = false;
   pendingModifyPayload: any = null;
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private route: ActivatedRoute,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private paginationService: PaginationService,
-    private accountService: AccountServiceService,
-    private translate: TranslateService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

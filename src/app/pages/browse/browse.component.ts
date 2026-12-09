@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -28,6 +28,10 @@ interface PopularOffer {
     styleUrl: './browse.component.css'
 })
 export class BrowseComponent implements OnInit {
+  private api = inject(ApiServiceService);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+
   categories: Category[] = [];
   searchQuery = '';
   loading = true;
@@ -59,12 +63,6 @@ export class BrowseComponent implements OnInit {
   get popularPageCount(): number {
     return this.popularPages.length;
   }
-
-  constructor(
-    private api: ApiServiceService,
-    private router: Router,
-    private localStorage: LocalStorageService,
-  ) {}
 
   ngOnInit(): void {
     this.loadCategories();

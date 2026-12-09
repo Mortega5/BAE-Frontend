@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -49,6 +49,15 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
     templateUrl: './order-details.component.html'
 })
 export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private accountService = inject(AccountServiceService);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private paginationService = inject(PaginationService);
+  private notificationService = inject(NotificationService);
+
   /** The role the user looks at the orders as: the provider's actions are only offered to the seller. */
   @Input() role: string = environment.BUYER_ROLE;
   /** An order changed state: its id and the new state. */
@@ -156,16 +165,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   protected readonly orderStateLabel = orderStateLabel;
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private accountService: AccountServiceService,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private paginationService: PaginationService,
-    private notificationService: NotificationService,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

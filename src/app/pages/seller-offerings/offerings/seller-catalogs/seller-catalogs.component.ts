@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faIdCard, faSort } from "@fortawesome/pro-solid-svg-icons";
@@ -31,6 +31,12 @@ type Catalog = components["schemas"]["Catalog"];
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerCatalogsComponent implements OnInit, OnDestroy {
+  private api = inject(ApiServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   protected readonly faIdCard = faIdCard;
   protected readonly faSort = faSort;
@@ -49,13 +55,7 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy {
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
 
-  constructor(
-    private api: ApiServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
 
     this.catalogColumns = [

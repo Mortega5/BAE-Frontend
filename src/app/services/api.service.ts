@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import {
   API_CHARACTERISTICS,
@@ -199,7 +199,9 @@ export function buildApiProductSpec(
   providedIn: 'root'
 })
 export class ApiService {
-  constructor(private serviceSpecs: ServiceSpecServiceService, private productSpecs: ProductSpecServiceService) { }
+  private serviceSpecs = inject(ServiceSpecServiceService);
+  private productSpecs = inject(ProductSpecServiceService);
+
 
   /** The seller's APIs, i.e. their ServiceSpecifications that have the `apiOperations` characteristic. */
   list(params: PageRequest, partyId: string, status: string[] = []): Promise<PageResult<any>> {

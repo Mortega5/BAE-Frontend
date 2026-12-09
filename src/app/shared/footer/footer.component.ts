@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   faLinkedin,
@@ -25,6 +25,11 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [FaIconComponent, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
 })
 export class FooterComponent implements OnInit, OnDestroy {
+  private themeService = inject(ThemeService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+
   protected readonly faLinkedin = faLinkedin;
   protected readonly faYoutube = faYoutube;
   protected readonly faXTwitter = faXTwitter;
@@ -38,12 +43,6 @@ export class FooterComponent implements OnInit, OnDestroy {
   footerLinks: NavHeaderLink[] = [];
   defaultFooterLinks: NavLink[] = [];
   columns: number;
-
-  constructor(
-    private themeService: ThemeService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router) { }
 
   ngOnInit() {
     this.getCurrentThemeData();

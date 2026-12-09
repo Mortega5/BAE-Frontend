@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -24,6 +24,11 @@ import { environment } from 'src/environments/environment';
     templateUrl: './offer-actions.component.html'
 })
 export class OfferActionsComponent implements OnChanges, OnDestroy {
+  private api = inject(ApiServiceService);
+  private lifecycle = inject(OfferLifecycleService);
+  private notifications = inject(NotificationService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   @Input() offer: any;
   /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the
    * window. The launch check is made when the menu is opened, not for every row. */
@@ -45,13 +50,6 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   protected menuBottom: number | null = null;
   protected menuRight = 0;
   protected readonly faMarketplace = faArrowUpRightFromSquare;
-
-  constructor(
-    private api: ApiServiceService,
-    private lifecycle: OfferLifecycleService,
-    private notifications: NotificationService,
-    private host: ElementRef<HTMLElement>,
-  ) { }
 
   get editPath(): string {
     return SellerOfferingsPaths.offers.edit(this.offer.id);

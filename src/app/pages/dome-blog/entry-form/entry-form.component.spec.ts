@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { EntryFormComponent } from './entry-form.component';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { of } from 'rxjs';
-import { convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { NotificationService } from 'src/app/services/notification.service';
 
 describe('EntryFormComponent', () => {
   const buildComponent = (options?: {
@@ -46,17 +50,18 @@ describe('EntryFormComponent', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      providers: [{ provide: AttachmentServiceService, useValue: {} }]
+      providers: [
+        { provide: AttachmentServiceService, useValue: {} },
+        { provide: ActivatedRoute, useValue: route },
+        { provide: Router, useValue: router },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: DomeBlogServiceService, useValue: domeBlogService },
+        { provide: NotificationService, useValue: notificationService },
+        { provide: TranslateService, useValue: translateService }
+      ]
     });
 
-    const component = TestBed.runInInjectionContext(() => new EntryFormComponent(
-      route,
-      router,
-      localStorageService,
-      domeBlogService,
-      notificationService,
-      translateService
-    ));
+    const component = TestBed.runInInjectionContext(() => new EntryFormComponent());
 
     return { component, route, router, domeBlogService, notificationService };
   };

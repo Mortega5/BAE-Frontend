@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
@@ -44,6 +44,16 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [RouterLink, FaIconComponent, SearchInputComponent, SearchSelectComponent, ButtonComponent, NgTemplateOutlet, ViewToggleComponent, ContentCardComponent, TabsComponent, TabDirective, SortDropdownComponent, LoadingSpinnerComponent, NgClass, CardComponent, FeedbackModalComponent, TranslatePipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private loginService = inject(LoginServiceService);
+  private state = inject(SearchStateService);
+  private themeService = inject(ThemeService);
+
 
   loading = false;
   PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
@@ -111,16 +121,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     return this.hasPrivateOfferings || this.offerTab === 'private';
   }
 
-  constructor(
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private loginService: LoginServiceService,
-    private state: SearchStateService,
-    private themeService: ThemeService) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

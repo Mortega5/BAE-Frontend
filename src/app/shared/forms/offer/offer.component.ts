@@ -123,6 +123,21 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     styleUrl: './offer.component.css'
 })
 export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfirmable {
+  private api = inject(ApiServiceService);
+  private eventMessage = inject(EventMessageService);
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private accountService = inject(AccountServiceService);
+  private localStorage = inject(LocalStorageService);
+  private notificationService = inject(NotificationService);
+  private datasetService = inject(DatasetService);
+  private prodSpecService = inject(ProductSpecServiceService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private apiAccess = inject(ApiService);
+  private offerLifecycle = inject(OfferLifecycleService);
+  private translate = inject(TranslateService);
+
 
   @Input() formType: 'create' | 'update' = 'create';
   @Input() offer: any = {};
@@ -785,20 +800,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   private readonly attachmentService = inject(AttachmentServiceService);
 
-  constructor(private api: ApiServiceService,
-    private eventMessage: EventMessageService,
-    private fb: FormBuilder,
-    private router: Router,
-    private route: ActivatedRoute,
-    private accountService: AccountServiceService,
-    private localStorage: LocalStorageService,
-    private notificationService: NotificationService,
-    private datasetService: DatasetService,
-    private prodSpecService: ProductSpecServiceService,
-    private resSpecService: ResourceSpecServiceService,
-    private apiAccess: ApiService,
-    private offerLifecycle: OfferLifecycleService,
-    private translate: TranslateService) {
+  constructor() {
 
     this.productOfferForm = this.fb.group({
       generalInfo: this.fb.group({}),

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {EventMessageService} from "src/app/services/event-message.service";
@@ -19,16 +19,16 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     styleUrl: './dome-blog.component.css'
 })
 export class DomeBlogComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private eventMessage = inject(EventMessageService);
+  private localStorage = inject(LocalStorageService);
+  private domeBlogService = inject(DomeBlogServiceService);
+  private translate = inject(TranslateService);
+  private route = inject(ActivatedRoute);
+
   private readonly pageLimit = 9;
 
-  constructor(
-    private router: Router,
-    private eventMessage: EventMessageService,
-    private localStorage: LocalStorageService,
-    private domeBlogService: DomeBlogServiceService,
-    private translate: TranslateService,
-    private route?: ActivatedRoute,
-  ) {
+  constructor() {
     this.eventMessage.messages$.subscribe(ev => {
       if(ev.type === 'ChangedSession') {
         this.initPartyInfo();

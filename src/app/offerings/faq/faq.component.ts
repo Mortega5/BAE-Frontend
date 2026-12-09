@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -19,6 +19,11 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
     templateUrl: './faq.component.html'
 })
 export class FaqComponent implements OnInit {
+  private router = inject(Router);
+  private domeBlogService = inject(DomeBlogServiceService);
+  private localStorage = inject(LocalStorageService);
+  private translate = inject(TranslateService);
+
   protected readonly faChevronDown = faChevronDown;
   protected readonly faCircleQuestion = faCircleQuestion;
   faqs: any[] = [];
@@ -30,13 +35,6 @@ export class FaqComponent implements OnInit {
   deleteConfirmTitle = 'FAQ._delete_faq';
   deleteConfirmMessage = '';
   deleteConfirmButtonText = 'BLOG_ENTRY._delete';
-
-  constructor(
-    private router: Router,
-    private domeBlogService: DomeBlogServiceService,
-    private localStorage: LocalStorageService,
-    private translate: TranslateService
-  ) {}
 
   async ngOnInit(): Promise<void> {
     this.initPartyInfo();

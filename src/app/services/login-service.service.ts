@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { finalize, lastValueFrom, Observable, shareReplay } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { components } from "../models/product-catalog";
@@ -10,11 +10,12 @@ type ProductOffering = components["schemas"]["ProductOffering"];
   providedIn: 'root'
 })
 export class LoginServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
   public static BASE_URL: String = environment.BASE_URL;
 
   private loginRequest$: Observable<any> | null = null;
-
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
   getLogin(token: any) {
     // Share the in-flight request instead of firing a duplicate one if a

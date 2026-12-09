@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 
 export interface SelectedCharacteristicValue {
@@ -10,9 +10,9 @@ export interface SelectedCharacteristicValue {
   providedIn: 'root'
 })
 export class PricePlanMetricsService {
-  private usagePriceComponentsCache = new Map<string, any[]>();
+  private api = inject(ApiServiceService);
 
-  constructor(private api: ApiServiceService) {}
+  private usagePriceComponentsCache = new Map<string, any[]>();
 
   async getAppliedMetrics(pricePlan: any, selectedCharacteristics: SelectedCharacteristicValue[]): Promise<any[]> {
     const usageComponents = await this.getUsagePriceComponents(pricePlan);

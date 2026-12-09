@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -33,6 +33,10 @@ type FeatureFlagFormGroup = FormGroup<{
     imports: [ContentCardComponent, LoadingSpinnerComponent, SearchInputComponent, FormsModule, ReactiveFormsModule, ItemCardComponent, ButtonComponent, TranslatePipe]
 })
 export class FeaturesConfigComponent implements OnInit {
+  private http = inject(HttpClient);
+  private translate = inject(TranslateService);
+  private notificationService = inject(NotificationService);
+
   readonly definitions = FEATURE_FLAG_DEFINITIONS;
   loading = false;
   saving = false;
@@ -43,12 +47,6 @@ export class FeaturesConfigComponent implements OnInit {
   featuresForm = new FormGroup({
     flags: new FormArray<FeatureFlagFormGroup>([])
   });
-
-  constructor(
-    private http: HttpClient,
-    private translate: TranslateService,
-    private notificationService: NotificationService
-  ) {}
 
   ngOnInit(): void {
     void this.loadConfig();

@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
@@ -24,6 +24,9 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
     ]
 })
 export class PhoneNumberInputComponent implements ControlValueAccessor {
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private translate = inject(TranslateService);
+
   @Input() isReadonly = false;
   /** Already translated hint for the number box while it is empty. */
   @Input() placeholder = '';
@@ -41,8 +44,6 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
   /** The names of the countries in the language of the app, to find them by the name the user knows. */
   private regionNames: { of(code: string): string | undefined } | null = null;
   private regionNamesLanguage?: string;
-
-  constructor(private host: ElementRef<HTMLElement>, private translate: TranslateService) {}
 
   private localizedCountry(code: string): string {
     const language = this.translate.getCurrentLang() || this.translate.getFallbackLang();

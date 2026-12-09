@@ -1,3 +1,9 @@
+import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { EventMessageService } from 'src/app/services/event-message.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { DomeBlogComponent } from './dome-blog.component';
 import { Subject } from 'rxjs';
 
@@ -20,7 +26,17 @@ describe('DomeBlogComponent', () => {
         params ? `${key} ${Object.values(params).join(' ')}` : key)
     } as any;
 
-    const component = new DomeBlogComponent(router, eventMessage, localStorageService, domeBlogService, translateService);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: { snapshot: { data: {} } } },
+        { provide: EventMessageService, useValue: eventMessage },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: DomeBlogServiceService, useValue: domeBlogService },
+        { provide: TranslateService, useValue: translateService }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new DomeBlogComponent());
     return { component, router, domeBlogService, messages$ };
   };
 

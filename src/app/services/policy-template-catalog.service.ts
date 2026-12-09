@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { PolicyTemplateService } from './policy-template.service';
 
@@ -10,9 +10,13 @@ import { PolicyTemplateService } from './policy-template.service';
  */
 @Injectable({ providedIn: 'root' })
 export class PolicyTemplateCatalog {
+  private readonly service = inject(PolicyTemplateService);
+
   private cached?: Promise<PolicyTemplate[]>;
 
-  constructor(private readonly service: PolicyTemplateService) {
+  constructor() {
+    const service = this.service;
+
     service.changes.subscribe(() => (this.cached = undefined));
   }
 

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
@@ -44,6 +44,8 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
   `
 })
 export class ApiDetailComponent implements OnChanges {
+  private apis = inject(ApiService);
+
   /** The product specification that sells the API. */
   @Input() spec: any;
   /** The id of the API itself (its service specification), for whoever shows that specification (which has no product to follow). */
@@ -52,8 +54,6 @@ export class ApiDetailComponent implements OnChanges {
   loading = false;
   failed = false;
   private requestId = 0;
-
-  constructor(private apis: ApiService) { }
 
   readonly vis = new ExpandableList();
 

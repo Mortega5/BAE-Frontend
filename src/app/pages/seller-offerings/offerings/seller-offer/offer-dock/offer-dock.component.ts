@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
@@ -34,6 +34,8 @@ import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
   `
 })
 export class OfferDockComponent {
+  private router = inject(Router);
+
   /** The offer to show; the dock is closed without one. */
   @Input() offer?: any;
   /** The party the custom offers are made for the seller of. */
@@ -41,8 +43,6 @@ export class OfferDockComponent {
   @Output() closed = new EventEmitter<void>();
   /** The offer was published or deleted from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
-
-  constructor(private router: Router) { }
 
   statusVariant = (offer: any) => lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
   statusLabel = (offer: any) => lifecycleStatusLabel(offer?.lifecycleStatus ?? '');

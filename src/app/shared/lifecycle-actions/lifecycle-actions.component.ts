@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { faEye, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -99,6 +99,8 @@ export interface LifecycleExtraAction {
   `
 })
 export class LifecycleActionsComponent implements OnChanges, OnDestroy {
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   /** The namespace of the texts (the one of the edit page of the item). */
   @Input({ required: true }) textKey = '';
   /** The item shown; the menu and the confirmations close when it changes. */
@@ -138,8 +140,6 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;
-
-  constructor(private host: ElementRef<HTMLElement>) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['itemId']) {

@@ -28,7 +28,7 @@ describe('AnalyticsConfigComponent', () => {
     providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 });
 
-    component = new AnalyticsConfigComponent(TestBed.inject(HttpClient), TestBed.inject(NotificationService));
+    component = TestBed.runInInjectionContext(() => new AnalyticsConfigComponent());
     httpMock = TestBed.inject(HttpTestingController);
   });
 

@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -77,6 +77,10 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
   `
 })
 export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
+  private specs = inject(ProductSpecServiceService);
+  private notifications = inject(NotificationService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   @Input() spec: any;
   /** The route of the edit page of the specification, which the menu opens in a new tab. */
   @Input() editPath = '';
@@ -95,12 +99,6 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;
-
-  constructor(
-    private specs: ProductSpecServiceService,
-    private notifications: NotificationService,
-    private host: ElementRef<HTMLElement>,
-  ) { }
 
   get isDraft(): boolean {
     return this.spec?.lifecycleStatus === 'Active';

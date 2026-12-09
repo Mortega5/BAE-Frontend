@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { ProductOrderService } from 'src/app/services/product-order-service.service';
@@ -14,15 +14,13 @@ type ProductOffering = components["schemas"]["ProductOffering"];
   providedIn: 'root'
 })
 export class PaginationService {
+  private api = inject(ApiServiceService);
+  private accountService = inject(AccountServiceService);
+  private orderService = inject(ProductOrderService);
+  private inventoryService = inject(ProductInventoryServiceService);
+
   PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
   CATALOG_LIMIT: number = environment.CATALOG_LIMIT;
-
-  constructor(
-    private api: ApiServiceService,
-    private accountService: AccountServiceService,
-    private orderService: ProductOrderService,
-    private inventoryService: ProductInventoryServiceService
-  ) { }
 
   async getItemsPaginated(page: number, pageSize: any, next: boolean, items: any[], nextItems: any[], options: any,
     handler: (...params: any[]) => Promise<any>): Promise<any> {

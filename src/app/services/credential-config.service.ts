@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CredentialConfigTemplate, CredentialConfigTemplateForm } from 'src/app/models/credential-config.model';
 import { environment } from 'src/environments/environment';
@@ -9,7 +9,9 @@ import { TemplateHttpService } from './template-http.service';
  * `credentialsType` in its filters to keep only the templates of that kind. */
 @Injectable({ providedIn: 'root' })
 export class CredentialConfigService extends TemplateHttpService<CredentialConfigTemplate, CredentialConfigTemplateForm> {
-  constructor(http: HttpClient) {
+  constructor() {
+    const http = inject(HttpClient);
+
     super(http, `${environment.BASE_URL}/credentialConfigs`);
   }
 

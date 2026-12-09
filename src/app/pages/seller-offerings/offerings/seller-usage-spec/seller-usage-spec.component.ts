@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -30,6 +30,12 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
     styleUrl: './seller-usage-spec.component.css'
 })
 export class SellerUsageSpecComponent implements OnInit, OnDestroy {
+  private usageService = inject(UsageServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
@@ -76,13 +82,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
 
-  constructor(
-    private usageService: UsageServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
 
     this.eventMessage.messages$

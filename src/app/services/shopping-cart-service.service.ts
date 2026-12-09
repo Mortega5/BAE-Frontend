@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {BehaviorSubject, lastValueFrom, map} from 'rxjs';
 import { Category, LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
@@ -12,14 +12,13 @@ import moment from 'moment';
   providedIn: 'root'
 })
 export class ShoppingCartServiceService {
+  private http = inject(HttpClient);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static API_CART: String = environment.SHOPPING_CART;
 
   private cartSubject = new BehaviorSubject<any[]>([]); // Contiene los productos del carrito
-  cart$ = this.cartSubject.asObservable(); // Observable para que otros componentes se suscriban
-
-
-  constructor(private http: HttpClient) { }
+  cart$ = this.cartSubject.asObservable();
 
   /** Every bae-off-card on a listing page checks the cart independently on mount/on
    * every cart event, all within the same tick - dedup concurrent calls into a single

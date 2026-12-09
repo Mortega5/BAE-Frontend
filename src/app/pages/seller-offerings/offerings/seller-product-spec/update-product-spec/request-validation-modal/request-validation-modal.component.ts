@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -38,6 +38,10 @@ interface OrganizationInfo {
     templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+  private prodSpecService = inject(ProductSpecServiceService);
+
   @Input() showModal = false;
   @Input() productSpec: any;
   @Input() selfAtt: any;
@@ -71,12 +75,6 @@ export class RequestValidationModalComponent implements OnChanges {
       cellClass: row => row.missing ? RequestValidationModalComponent.MISSING_CELL : 'break-all',
     },
   ];
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService,
-    private prodSpecService: ProductSpecServiceService
-  ) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['showModal']?.currentValue === true) {

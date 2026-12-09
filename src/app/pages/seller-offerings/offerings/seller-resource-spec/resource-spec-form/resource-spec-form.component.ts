@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -80,6 +80,14 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
     templateUrl: './resource-spec-form.component.html'
 })
 export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   /** True when embedded inside another flow (e.g. the product spec form's resource picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
   @Input() embedded = false;
@@ -160,15 +168,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private resSpecService: ResourceSpecServiceService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private notificationService: NotificationService,
-    private translate: TranslateService,
-  ) {
+  constructor() {
     // Known before the first render, so an update never shows the create form while loading
     this.mode = this.route.snapshot.data?.['mode'] ?? 'create';
     this.loadingRes = this.isUpdate;

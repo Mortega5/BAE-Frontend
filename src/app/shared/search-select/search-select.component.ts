@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
@@ -23,9 +23,9 @@ import { SelectOption } from 'src/app/models/formFields/form-field.model';
     ]
 })
 export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
-  @ViewChild('inputRow') private inputRowRef?: ElementRef<HTMLElement>;
+  private translate = inject(TranslateService);
 
-  constructor(private translate: TranslateService) { }
+  @ViewChild('inputRow') private inputRowRef?: ElementRef<HTMLElement>;
 
   /** A label can be a translation key (the template translates it); plain names come back as they are. */
   private labelOf(option?: SelectOption): string {

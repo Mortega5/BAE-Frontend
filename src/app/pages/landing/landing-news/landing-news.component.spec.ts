@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
@@ -8,7 +9,14 @@ describe('LandingNewsComponent', () => {
     const blog = { getBlogEntries } as unknown as DomeBlogServiceService;
     const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
     const cdr = { markForCheck: jasmine.createSpy('markForCheck') } as unknown as ChangeDetectorRef;
-    return { component: new LandingNewsComponent(blog, router, cdr), router };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: DomeBlogServiceService, useValue: blog },
+        { provide: Router, useValue: router },
+        { provide: ChangeDetectorRef, useValue: cdr }
+      ]
+    });
+    return { component: TestBed.runInInjectionContext(() => new LandingNewsComponent()), router };
   };
 
   it('should request the latest news and keep only news entries, newest first', async () => {

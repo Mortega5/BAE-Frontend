@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { faCopy, faToggleOff, faToggleOn } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { TemplateBase } from 'src/app/models/template.model';
@@ -48,6 +48,9 @@ type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
   `
 })
 export class TemplateActionsComponent implements OnChanges {
+  private notifications = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   @Input() template?: ActedTemplate;
   /** What deletes it: the service of its kind. */
   @Input({ required: true }) service!: TemplateRemover;
@@ -65,11 +68,6 @@ export class TemplateActionsComponent implements OnChanges {
   @Output() changed = new EventEmitter<void>();
   acting = false;
   extraActions: LifecycleExtraAction[] = [];
-
-  constructor(
-    private notifications: NotificationService,
-    private translate: TranslateService,
-  ) {}
 
   ngOnChanges(): void {
     const actions: LifecycleExtraAction[] = [];

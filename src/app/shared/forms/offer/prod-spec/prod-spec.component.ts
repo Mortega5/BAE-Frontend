@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   FormControl,
@@ -59,6 +59,9 @@ interface ProductSpec {
     styleUrl: './prod-spec.component.css'
 })
 export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestroy {
+  private prodSpecService = inject(ProductSpecServiceService);
+  private datePipe = inject(DatePipe);
+
   @Input() formType!: string;
   @Input() data: any;
   @Input() partyId: any;
@@ -89,11 +92,6 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
     { header: 'Status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-40', type: 'status-badge', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus), sortKey: 'lifecycleStatus' },
     { header: 'Last update', getValue: (item: any) => this.datePipe.transform(item.lastUpdate, 'EEEE, dd/MM/yy, HH:mm') ?? '-', width: 'w-52', sortKey: 'lastUpdate' },
   ];
-
-  constructor(
-    private prodSpecService: ProductSpecServiceService,
-    private datePipe: DatePipe,
-  ) { }
 
   ngOnInit() {
     console.log('📝 Initializing form in', this.formType, 'mode');

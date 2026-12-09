@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -35,6 +35,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, BadgeComponent, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerOfferComponent implements OnInit, OnDestroy {
+  private api = inject(ApiServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   @ViewChild('categories', { static: true }) private categoriesCell?: TemplateRef<{ $implicit: any }>;
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
@@ -52,13 +58,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy {
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
 
-  constructor(
-    private api: ApiServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
     this.offerColumns = [
       {

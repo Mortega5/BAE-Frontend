@@ -1,5 +1,5 @@
 import { HttpClient, HttpEvent, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, map, Observable } from 'rxjs';
 import { Category, LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
@@ -13,9 +13,9 @@ import { v4 as uuidv4 } from 'uuid';
   providedIn: 'root'
 })
 export class AttachmentServiceService {
-  public static BASE_URL: String = environment.BASE_URL;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+  public static BASE_URL: String = environment.BASE_URL;
 
   uploadFile(file:any){
     //POST - El file va en el body de la petición

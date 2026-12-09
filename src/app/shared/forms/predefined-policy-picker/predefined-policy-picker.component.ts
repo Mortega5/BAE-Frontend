@@ -1,4 +1,4 @@
-import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate, PolicyUse } from 'src/app/models/policy-template.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
@@ -58,6 +58,9 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
   `
 })
 export class PredefinedPolicyPickerComponent implements OnInit {
+  private readonly catalog = inject(PolicyTemplateCatalog);
+  private readonly translate = inject(TranslateService);
+
   /** What the field is for, or `true` when it is not for one use in particular (every policy is offered, with no "Show all"). */
   @Input() use: PolicyUse | true | undefined;
   /** Whether the field already has text, which would be replaced. */
@@ -82,8 +85,6 @@ export class PredefinedPolicyPickerComponent implements OnInit {
   asking?: PolicyTemplate;
   askValues: PlaceholderValues = {};
   editedByHand = false;
-
-  constructor(private readonly catalog: PolicyTemplateCatalog, private readonly translate: TranslateService) {}
 
   async ngOnInit(): Promise<void> {
     this.all = await this.catalog.list();

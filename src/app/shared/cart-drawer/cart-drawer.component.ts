@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, HostListener, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, HostListener, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
   faCartShopping
 } from "@fortawesome/sharp-solid-svg-icons";
@@ -32,6 +32,15 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [DrawerComponent, FaIconComponent, ButtonComponent, LoadingSpinnerComponent, NgClass, TranslatePipe]
 })
 export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private priceService = inject(PriceServiceService);
+  private cartService = inject(ShoppingCartServiceService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+
   /** Kept mounted permanently by the header (so its translate-x transition can play),
    * so the cart needs to be refetched every time it's opened, not just once on init. */
   @Input() isOpen = false;
@@ -46,18 +55,6 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   showError=false;
 
   private destroy$ = new Subject<void>();
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private priceService: PriceServiceService,
-    private cartService: ShoppingCartServiceService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private notificationService: NotificationService,) {
-
-  }
 
   /*@HostListener('document:click')
   onClick() {

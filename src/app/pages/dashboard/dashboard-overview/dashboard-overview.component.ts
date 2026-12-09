@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -26,6 +26,10 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
     imports: [SegmentedToggleComponent, SellerOverviewComponent, BuyerOverviewComponent, TranslatePipe]
 })
 export class DashboardOverviewComponent implements OnDestroy {
+  private authGuard = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+  private localStorage = inject(LocalStorageService);
+
   readonly viewOptions: SegmentedToggleOption[] = [
     { value: 'seller', label: 'WORKSPACE._view_as_seller', dataCy: 'viewAsSeller' },
     { value: 'buyer', label: 'WORKSPACE._view_as_buyer', dataCy: 'viewAsBuyer' },
@@ -40,11 +44,7 @@ export class DashboardOverviewComponent implements OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private authGuard: AuthGuard,
-    private eventMessage: EventMessageService,
-    private localStorage: LocalStorageService,
-  ) {
+  constructor() {
     this.readRoles();
     // The roles depend on the active session
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {

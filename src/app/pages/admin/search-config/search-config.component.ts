@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -19,6 +19,9 @@ import { environment } from 'src/environments/environment';
     templateUrl: './search-config.component.html'
 })
 export class SearchConfigComponent implements OnInit {
+  private http = inject(HttpClient);
+  private notificationService = inject(NotificationService);
+
   loading = false;
   saving = false;
 
@@ -32,8 +35,6 @@ export class SearchConfigComponent implements OnInit {
   readonly form = buildFormGroup(this.fields);
 
   private readonly url = `${environment.BASE_URL}/config/search`;
-
-  constructor(private http: HttpClient, private notificationService: NotificationService) {}
 
   ngOnInit(): void {
     void this.load();

@@ -1,4 +1,4 @@
-import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -65,6 +65,9 @@ const ON_FAILURE_OPTIONS = [
     templateUrl: './blueprint-product-form.component.html'
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {
+  private prodSpecService = inject(ProductSpecServiceService);
+  private localStorage = inject(LocalStorageService);
+
   @Input() mode: 'create' | 'update' = 'create';
   @Input() blueprintConfig?: Omit<BlueprintProductFormValue, 'valid'>;
   @Input() blueprintId: string
@@ -207,11 +210,6 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     this.stepForm.patchValue({ componentProductSpec: created });
     this.stepFormRevision++;
   }
-
-  constructor(
-    private prodSpecService: ProductSpecServiceService,
-    private localStorage: LocalStorageService,
-  ) { }
 
   ngOnInit(): void {
     this.initPartyInfo();

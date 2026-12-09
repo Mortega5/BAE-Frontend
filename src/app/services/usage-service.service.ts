@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { components } from "../models/product-catalog";
@@ -11,11 +11,12 @@ type ProductOffering = components["schemas"]["ProductOffering"];
   providedIn: 'root'
 })
 export class UsageServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
 
   public static BASE_URL: String = environment.BASE_URL;
   public static USAGE_SPEC_LIMIT: number = environment.USAGE_SPEC_LIMIT;
-
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
   getUsageSpec(id: string, partyId?: string) {
 

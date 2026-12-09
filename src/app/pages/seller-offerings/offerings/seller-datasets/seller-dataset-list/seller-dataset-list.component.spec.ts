@@ -1,3 +1,7 @@
+import { ApiServiceService } from 'src/app/services/product-service.service';
+import { EventMessageService } from 'src/app/services/event-message.service';
+import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { TestBed } from '@angular/core/testing';
 import { environment } from 'src/environments/environment';
 import { convertToParamMap, ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
@@ -14,8 +18,16 @@ describe('SellerDatasetListComponent', () => {
     api.getProductOfferByOwnerPaged.and.resolveTo({ items: [], total: 0 });
     router = jasmine.createSpyObj('Router', ['navigate']);
     const localStorage = { getObject: () => ({ id: 'u', logged_as: 'u', partyId: 'party-1' }) };
-    component = new SellerDatasetListComponent(api, localStorage as any, { messages$: new Subject() } as any, router,
-      { snapshot: { queryParamMap: convertToParamMap({}) } } as unknown as ActivatedRoute);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ApiServiceService, useValue: api },
+        { provide: LocalStorageService, useValue: localStorage },
+        { provide: EventMessageService, useValue: { messages$: new Subject() } },
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } }
+      ]
+    });
+    component = TestBed.runInInjectionContext(() => new SellerDatasetListComponent());
     component.ngOnInit();
   });
 

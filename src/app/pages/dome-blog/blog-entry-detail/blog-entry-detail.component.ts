@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
@@ -20,16 +20,14 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     styleUrl: './blog-entry-detail.component.css'
 })
 export class BlogEntryDetailComponent implements OnInit {
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private domeBlogService: DomeBlogServiceService,
-    private localStorage: LocalStorageService,
-    private titleService: Title,
-    private metaService: Meta,
-    private translate: TranslateService
-  ) {
-  }
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private domeBlogService = inject(DomeBlogServiceService);
+  private localStorage = inject(LocalStorageService);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
+  private translate = inject(TranslateService);
+
   entry:any={};
   blogId:any='';
   partyId:any='';

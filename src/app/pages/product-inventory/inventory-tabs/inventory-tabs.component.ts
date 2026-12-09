@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
@@ -19,12 +19,12 @@ import { ProductInventoryPaths } from '../product-inventory.paths';
   `
 })
 export class InventoryTabsComponent {
+  private router = inject(Router);
+
   /** The segment of the list the tabs are in. */
   @Input() active: string = ProductInventoryPaths.segments.products;
 
   readonly segments = ProductInventoryPaths.segments;
-
-  constructor(private router: Router) {}
 
   onTabChange(tab: string) {
     this.router.navigateByUrl(`${ProductInventoryPaths.root()}/${tab}`);

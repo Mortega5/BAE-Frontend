@@ -1,5 +1,5 @@
 
-import { Component, Inject, OnDestroy, OnInit, DOCUMENT, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, DOCUMENT, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 const REDSYS_PAYMENT_URL_PARAM = 'RedsysPaymentUrl';
@@ -20,13 +20,11 @@ const REDSYS_FIELDS = [
   `,
 })
 export class RedsysPaymentComponent implements OnInit, OnDestroy {
+  private route = inject(ActivatedRoute);
+  private document = inject<Document>(DOCUMENT);
+
   statusMessage = 'Redirecting to the secure payment gateway...';
   private paymentForm?: HTMLFormElement;
-
-  constructor(
-    private route: ActivatedRoute,
-    @Inject(DOCUMENT) private document: Document,
-  ) {}
 
   ngOnInit(): void {
     const queryParams = this.route.snapshot.queryParamMap;

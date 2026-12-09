@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormControl, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { initFlowbite } from 'flowbite';
@@ -40,6 +40,14 @@ type OrganizationUpdate = components["schemas"]["Organization_Update"];
     imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, HelpIconComponent, AttachmentUploadComponent, NgClass, ButtonComponent, TableInputComponent, ModalComponent, TranslatePipe]
 })
 export class OrgInfoComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+  private attachmentService = inject(AttachmentServiceService);
+  private notificationService = inject(NotificationService);
+
 
   readonly isDataspaceEnabled: boolean = environment.DATA_SPACE_ENABLED;
 
@@ -92,15 +100,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService,
-    private attachmentService: AttachmentServiceService,
-    private notificationService: NotificationService,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

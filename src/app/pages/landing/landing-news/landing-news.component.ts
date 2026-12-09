@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
@@ -21,18 +21,16 @@ export const NEWS_WIDGET_CARD_COUNT = 3;
     imports: [LocaleDatePipe, TranslatePipe, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
 })
 export class LandingNewsComponent implements OnInit {
+  private domeBlogService = inject(DomeBlogServiceService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   protected readonly faArrowRight = faArrowRight;
   readonly routeBase = '/news';
   entries: any[] = [];
 
   protected readonly featuredImage = blogEntryFeaturedImage;
   protected readonly excerpt = (entry: any) => blogEntryExcerpt(entry, 160);
-
-  constructor(
-    private domeBlogService: DomeBlogServiceService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) { }
 
   async ngOnInit(): Promise<void> {
     try {

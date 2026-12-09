@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpEvent, HttpEventType, HttpResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { catchError, concatMap, defer, from, lastValueFrom, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { FormField, OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages } from 'src/app/models/pagination.model';
@@ -291,12 +291,11 @@ const pathnameOf = (url: string): string => {
   providedIn: 'root'
 })
 export class DatasetService {
-  constructor(
-    private files: FileService,
-    private servSpecs: ServiceSpecServiceService,
-    private prodSpecs: ProductSpecServiceService,
-    private localStorage: LocalStorageService,
-  ) { }
+  private files = inject(FileService);
+  private servSpecs = inject(ServiceSpecServiceService);
+  private prodSpecs = inject(ProductSpecServiceService);
+  private localStorage = inject(LocalStorageService);
+
 
   /** The organization the seller is acting as. */
   private partyId(): string {

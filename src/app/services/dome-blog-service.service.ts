@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { HttpParams } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
@@ -17,9 +17,10 @@ export interface DomeBlogEntryQuery {
   providedIn: 'root'
 })
 export class DomeBlogServiceService {
-  public static BASE_URL: String = environment.BASE_URL;
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
 
-  constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
+  public static BASE_URL: String = environment.BASE_URL;
 
   createBlogEntry(feedback:any) {
     const url = `${DomeBlogServiceService.BASE_URL}/domeblog`;

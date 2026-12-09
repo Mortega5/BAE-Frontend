@@ -1,6 +1,6 @@
 
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { embedDashboard, type EmbeddedDashboard } from '@superset-ui/embedded-sdk';
@@ -38,6 +38,9 @@ const TAB_CONFIG: Record<AnalyticsTabKey, AnalyticsTabConfig> = {
     styleUrl: './analytics-dashboard.component.css'
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
+  private http = inject(HttpClient);
+  private route = inject(ActivatedRoute);
+
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;
 
   readonly tab: AnalyticsTabKey = (this.route.snapshot.data['tab'] as AnalyticsTabKey) ?? 'businessInsights';
@@ -49,11 +52,6 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
 
   private embeddedDashboard: EmbeddedDashboard | null = null;
   private embedSequence = 0;
-
-  constructor(
-    private http: HttpClient,
-    private route: ActivatedRoute,
-  ) {}
 
   ngAfterViewInit(): void {
     void this.embedSelectedDashboard();

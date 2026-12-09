@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -35,6 +35,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ProductSpecActionsComponent, ProductSpecDockComponent, TranslatePipe]
 })
 export class SellerProductSpecComponent implements OnInit, OnDestroy {
+  private prodSpecService = inject(ProductSpecServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
 
@@ -61,13 +67,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
   /** The specification open in the bottom dock. */
   readonly dock = new DockSelectionState();
 
-  constructor(
-    private prodSpecService: ProductSpecServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute,
-  ) {
+  constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
     this.kind = this.route.snapshot.data['kind'] ?? null;
     this.titleKey = this.kind ? `WORKSPACE._${this.kind}_specs_title` : 'OFFERINGS._prod_spec';

@@ -4,7 +4,7 @@ import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { soldAccessOf } from 'src/app/shared/access-info/sold-access';
 import { licenseTermOf, termsFilesOf } from 'src/app/models/offering-terms';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
 import { initFlowbite } from 'flowbite';
@@ -62,6 +62,19 @@ interface UsageMetricCard {
     imports: [LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private api = inject(ApiServiceService);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private cartService = inject(ShoppingCartServiceService);
+  private eventMessage = inject(EventMessageService);
+  private accService = inject(AccountServiceService);
+  private usageService = inject(UsageServiceService);
+  private location = inject(Location);
+  private themeService = inject(ThemeService);
+  private notificationService = inject(NotificationService);
+
 
   /** When set, the page renders this offer directly instead of fetching by route id —
    * used to preview an in-progress offer from the seller wizard before it's saved. */
@@ -231,20 +244,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   get isDomeTheme(): boolean {
     return this.themeService.getCurrentThemeConfig()?.name === 'DOME'
   }
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private api: ApiServiceService,
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private cartService: ShoppingCartServiceService,
-    private eventMessage: EventMessageService,
-    private accService: AccountServiceService,
-    private usageService: UsageServiceService,
-    private location: Location,
-    private themeService: ThemeService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.showTermsMore = false;
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))

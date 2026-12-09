@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import {Category} from "../../models/interfaces";
 import {EventMessageService} from "src/app/services/event-message.service";
 import {DatePipe, NgClass} from "@angular/common";
@@ -13,17 +13,13 @@ import { LocaleDatePipe } from '../pipes/locale-date.pipe';
     imports: [LocaleDatePipe]
 })
 export class CategoriesRecursionComponent {
+  private cdr = inject(ChangeDetectorRef);
+  private eventMessage = inject(EventMessageService);
+
   @Input() child: Category;
   @Input() parent: Category;
   @Input() selected: Category[];
   @Input() path: string;
-
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private eventMessage: EventMessageService,
-  ) {
-
-  }
 
   isCategorySelected(cat:any){
     if(this.selected!=undefined){

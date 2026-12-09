@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -74,6 +74,9 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
   `
 })
 export class SoftwareDetailComponent implements OnChanges {
+  private resSpecService = inject(ResourceSpecServiceService);
+  private translate = inject(TranslateService);
+
   /** The product specification, when it is what is shown (an offer or a product specification): its software is the one it points at. */
   @Input() spec: any;
   /** The id of the software specification itself, when it is what is shown (a resource specification). */
@@ -88,8 +91,6 @@ export class SoftwareDetailComponent implements OnChanges {
   loading = false;
   /** Discards the answer of a request made for something that is no longer the one shown. */
   private requestId = 0;
-
-  constructor(private resSpecService: ResourceSpecServiceService, private translate: TranslateService) { }
 
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!changes['spec'] && !changes['specId']) return;

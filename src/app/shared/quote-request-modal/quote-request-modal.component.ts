@@ -173,6 +173,8 @@ export interface QuoteRequestData {
   `
 })
 export class QuoteRequestModalComponent {
+  private eventMessage = inject(EventMessageService);
+
   @Input() productOff: Product | undefined;
   @Input() prodSpec: ProductSpecification | {};
   @Input() orgInfo: any | undefined;
@@ -191,7 +193,7 @@ export class QuoteRequestModalComponent {
   showErrorMessage = false;
   errorMessage = '';
 
-  constructor(private eventMessage: EventMessageService) {
+  constructor() {
     this.quoteForm = this.fb.group({
       customerMessage: ['', [Validators.required, Validators.minLength(10)]],
       requestDate: ['', [Validators.required]]

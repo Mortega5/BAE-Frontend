@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { faMessagePen, faHandsHoldingHeart } from "@fortawesome/pro-solid-svg-icons";
 import {EventMessageService} from "../../services/event-message.service";
 import { FeedbackServiceService } from "src/app/services/feedback-service.service"
@@ -21,12 +21,11 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ButtonComponent, FaIconComponent, NgClass, FormsModule, TranslatePipe]
 })
 export class FeedbackModalComponent implements OnInit {
-  constructor(
-    private eventMessage: EventMessageService,
-    private feedbackService: FeedbackServiceService,
-    private localStorage: LocalStorageService,
-    private notificationService: NotificationService,
-  ) {  }
+  private eventMessage = inject(EventMessageService);
+  private feedbackService = inject(FeedbackServiceService);
+  private localStorage = inject(LocalStorageService);
+  private notificationService = inject(NotificationService);
+
   @Input() rateMessage: string
   @Input() writeMessage: string
   @Input() type: string

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -21,6 +21,9 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
   templateUrl: './dataset-upload-form.component.html',
 })
 export class DatasetUploadFormComponent {
+  private datasetService = inject(DatasetService);
+  private notificationService = inject(NotificationService);
+
   @Output() created = new EventEmitter<Dataset>();
   @Output() cancelled = new EventEmitter<void>();
 
@@ -37,7 +40,9 @@ export class DatasetUploadFormComponent {
     return datasetVisibilityHint(this.form.value.visibility as DatasetVisibility);
   }
 
-  constructor(private datasetService: DatasetService, private notificationService: NotificationService) {
+  constructor() {
+    const notificationService = this.notificationService;
+
     this.upload = new DatasetUploadTracker(notificationService);
   }
 

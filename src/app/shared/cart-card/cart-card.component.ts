@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ElementRef, ViewChild, ChangeDetectorRef, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, ElementRef, ViewChild, ChangeDetectorRef, HostListener, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import {components} from "../../models/product-catalog";
@@ -26,6 +26,17 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
 })
 export class CartCardComponent implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private api = inject(ApiServiceService);
+  private priceService = inject(PriceServiceService);
+  private router = inject(Router);
+  private elementRef = inject(ElementRef);
+  private localStorage = inject(LocalStorageService);
+  private cartService = inject(ShoppingCartServiceService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+
 
   @Input() productOff: any;
   @Input() prodSpec: any;
@@ -40,20 +51,6 @@ export class CartCardComponent implements OnInit {
   selected_chars:productSpecCharacteristicValueCart[]=[];
   formattedPrices:any[]=[];
   lastAddedProd:cartProduct | undefined;
-
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private api: ApiServiceService,
-    private priceService: PriceServiceService,
-    private router: Router,
-    private elementRef: ElementRef,
-    private localStorage: LocalStorageService,
-    private cartService: ShoppingCartServiceService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService,
-  ) {
-  }
 
   @HostListener('document:click')
   onClick() {

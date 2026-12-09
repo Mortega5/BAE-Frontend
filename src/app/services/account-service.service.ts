@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, map, tap } from 'rxjs';
 import { Category, LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
@@ -12,10 +12,11 @@ import moment from 'moment';
   providedIn: 'root'
 })
 export class AccountServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
+
   public static BASE_URL: String = environment.BASE_URL;
   public static API_ACCOUNT: String = environment.ACCOUNT;
-
-  constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
 
   getBillingAccount(){
     const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/`;

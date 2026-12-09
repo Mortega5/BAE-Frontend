@@ -1,5 +1,5 @@
 
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faStickyNote, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
@@ -29,6 +29,13 @@ import { TabDirective } from 'src/app/shared/tabs/tab.directive';
     styleUrl: './order-info.component.css'
 })
 export class OrderInfoComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private eventMessage = inject(EventMessageService);
+  private paginationService = inject(PaginationService);
+
   partyId: any = '';
   buyerRole: string = environment.BUYER_ROLE;
   sellerRole: string = environment.SELLER_ROLE;
@@ -89,14 +96,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private route: ActivatedRoute,
-    private eventMessage: EventMessageService,
-    private paginationService: PaginationService,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

@@ -1,5 +1,5 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { TranslatePipe } from "@ngx-translate/core";
 import { Subject } from "rxjs";
@@ -30,14 +30,15 @@ interface EdcContractDefinition {
     styleUrl: './edc-contract-definition.component.css'
 })
 export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
+  private eventMessage = inject(EventMessageService);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
   @Input() data: any;
   @Output() formChange = new EventEmitter<FormChangeState>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private eventMessage: EventMessageService) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

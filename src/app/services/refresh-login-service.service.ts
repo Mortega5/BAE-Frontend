@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import moment from 'moment';
 import { Subscription, timer } from 'rxjs';
@@ -12,15 +12,13 @@ import { NotificationService } from './notification.service';
   providedIn: 'root'
 })
 export class RefreshLoginServiceService {
-  private intervalSubscription: Subscription | undefined;
+  private localStorage = inject(LocalStorageService);
+  private api = inject(LoginServiceService);
+  private router = inject(Router);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: LoginServiceService,
-    private router: Router,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService
-  ) { }
+  private intervalSubscription: Subscription | undefined;
 
   startInterval(intervalDuration: number, data: any): void {
     // Always cancel whatever was scheduled before, regardless of what the

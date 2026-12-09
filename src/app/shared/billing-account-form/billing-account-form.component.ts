@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -24,6 +24,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class BillingAccountFormComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+
 
   @Input() billAcc: billingAccountCart | undefined;
   @Input() preferred: boolean | undefined;
@@ -87,13 +93,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private cdr: ChangeDetectorRef,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

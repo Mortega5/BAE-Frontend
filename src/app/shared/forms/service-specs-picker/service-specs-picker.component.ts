@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -20,6 +20,9 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
     providers: [DatePipe]
 })
 export class ServiceSpecsPickerComponent {
+  private servSpecService = inject(ServiceSpecServiceService);
+  private datePipe = inject(DatePipe);
+
   @Input() partyId: any;
   @Input() selected: any[] = [];
   @Output() selectedChange = new EventEmitter<any[]>();
@@ -33,8 +36,6 @@ export class ServiceSpecsPickerComponent {
     { header: 'CREATE_PROD_SPEC._status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-[140px]', type: 'status-badge', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus), sortKey: 'lifecycleStatus' },
     { header: 'CREATE_PROD_SPEC._last_update', getValue: (item: any) => this.datePipe.transform(item.lastUpdate, 'EEEE, dd/MM/yy, HH:mm') ?? '-', width: 'w-[200px]', sortKey: 'lastUpdate' },
   ];
-
-  constructor(private servSpecService: ServiceSpecServiceService, private datePipe: DatePipe) {}
 
   fetchPage = (params: PageRequest): Promise<PageResult<any>> =>
     this.servSpecService.getServiceSpecByUserPaged(params, undefined, ['Active', 'Launched'], this.partyId);

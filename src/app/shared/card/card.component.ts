@@ -1,13 +1,4 @@
-import {
-  Component,
-  Input,
-  OnInit,
-  ChangeDetectorRef,
-  HostListener,
-  ElementRef, ViewChild, AfterViewInit, OnDestroy,
-  OnChanges,
-  ChangeDetectionStrategy
-} from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy, OnChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import {components} from "../../models/product-catalog";
 import { FastAverageColor } from 'fast-average-color';
 import {faScaleBalanced, faArrowProgress, faArrowRightArrowLeft, faObjectExclude, faSwap, faGlobe, faBook, faShieldHalved, faAtom, faClose, faEllipsis} from "@fortawesome/pro-solid-svg-icons";
@@ -53,6 +44,17 @@ import { LocaleDatePipe } from '../pipes/locale-date.pipe';
     imports: [NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private priceService = inject(PriceServiceService);
+  private cartService = inject(ShoppingCartServiceService);
+  private accService = inject(AccountServiceService);
+  private themeService = inject(ThemeService);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+
 
   @Input() productOff: Product | undefined;
   @Input() prodSpecInput: ProductSpecification | undefined;
@@ -113,18 +115,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   isCustomPrice = false;
   cheapestPrice: any = null;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private priceService: PriceServiceService,
-    private cartService: ShoppingCartServiceService,
-    private accService: AccountServiceService,
-    private themeService: ThemeService,
-    private router: Router,
-    private notificationService: NotificationService
-    ) {
+  constructor() {
       this.targetModal = document.getElementById('details-modal');
       this.modal = new Modal(this.targetModal);
 

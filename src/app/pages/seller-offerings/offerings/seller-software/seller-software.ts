@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
@@ -29,6 +29,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerSoftware implements OnInit, OnDestroy {
+  private api = inject(ApiServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<SoftwareResource>;
 
@@ -55,13 +61,7 @@ export class SellerSoftware implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(
-    private api: ApiServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute,
-  ) {
+  constructor() {
     this.softwareColumns = [
       {
         header: 'OFFERINGS._name',

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable, forkJoin, map, of, throwError } from 'rxjs';
 import { AttachmentRefOrValue, Quote, Quote_Create, Quote_Update, QuoteStateType } from 'src/app/models/quote.model';
@@ -16,6 +16,8 @@ interface DocumentSpecificationResponse {
   providedIn: 'root'
 })
 export class QuoteService {
+  private http = inject(HttpClient);
+
 
   // Use getter to always get the current value (in case it's updated by app-init)
   // If quoteApi is a relative path, prepend BASE_URL
@@ -46,8 +48,6 @@ export class QuoteService {
       })
     };
   }
-
-  constructor(private http: HttpClient) {}
 
   // TMF 648 Quote Management API methods
 

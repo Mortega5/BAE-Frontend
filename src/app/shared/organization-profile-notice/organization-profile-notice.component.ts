@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -39,6 +39,12 @@ const EMAIL_PATTERN = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$';
     templateUrl: './organization-profile-notice.component.html'
 })
 export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+  private router = inject(Router);
+
   isOpen = false;
   saving = false;
   canEdit = false;
@@ -55,14 +61,6 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
   /** Bumped on every (re)check, so a slow response for a previous organization is discarded. */
   private checkVersion = 0;
   private readonly destroy$ = new Subject<void>();
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService,
-    private router: Router,
-  ) { }
 
   get hasFormFields(): boolean {
     return this.fields.length > 0;

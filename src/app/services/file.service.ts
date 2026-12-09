@@ -1,5 +1,5 @@
 import { HttpClient, HttpEvent } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -27,9 +27,9 @@ export function fileContentUrl(fileId: string): string {
   providedIn: 'root'
 })
 export class FileService {
-  private readonly API = `${environment.BASE_URL}/file`;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+  private readonly API = `${environment.BASE_URL}/file`;
 
   /** The visibility goes before the file: the proxy rejects the request otherwise (FormData keeps insertion order).
    * Emits HttpEvents so the caller can show upload progress; the last one is the HttpResponse<StoredFile>. */

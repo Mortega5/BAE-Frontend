@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBox } from '@fortawesome/pro-solid-svg-icons';
@@ -48,6 +48,16 @@ const LONG_DESCRIPTION = 320;
     imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, FaIconComponent, BadgeComponent, MarkdownComponent, NgClass, AccessInfoComponent, TableInputComponent, TranslatePipe, LocaleDatePipe, AlertComponent]
 })
 export class ProductInvDetailComponent implements OnInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private api = inject(ApiServiceService);
+  private accountService = inject(AccountServiceService);
+  private localStorage = inject(LocalStorageService);
+  private inventoryServ = inject(ProductInventoryServiceService);
+  private location = inject(Location);
+  private eventMessage = inject(EventMessageService);
+
 
   id: any;
   loading = true;
@@ -89,17 +99,7 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
     { header: 'PRODUCT_DETAILS._description', hideOnMobile: true, getValue: (spec: any) => spec.description || '-' },
   ];
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private router: Router,
-    private api: ApiServiceService,
-    private accountService: AccountServiceService,
-    private localStorage: LocalStorageService,
-    private inventoryServ: ProductInventoryServiceService,
-    private location: Location,
-    private eventMessage: EventMessageService,
-  ) {
+  constructor() {
     // The product belongs to the organization the user was acting as: with another one it is no longer theirs to see
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(event => {
       if (event.type === 'ChangedSession') this.router.navigate([ProductInventoryPaths.products()]);

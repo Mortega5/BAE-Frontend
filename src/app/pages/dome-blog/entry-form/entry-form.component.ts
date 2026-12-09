@@ -28,19 +28,16 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
     styleUrl: './entry-form.component.css'
 })
 export class EntryFormComponent implements OnInit, LeaveConfirmable {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private domeBlogService = inject(DomeBlogServiceService);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   private readonly slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
   private readonly attachmentService = inject(AttachmentServiceService);
-
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private domeBlogService: DomeBlogServiceService,
-    private notificationService: NotificationService,
-    private translate: TranslateService
-  ) {
-  }
 
   /** Slugs are unique per content type, so the check depends on the form's own content type too. */
   private readonly slugTakenValidator: ValidatorFn = control =>

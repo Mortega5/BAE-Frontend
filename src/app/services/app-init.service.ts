@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import moment from "moment";
 import { Observer } from "rxjs";
 import { applyRuntimeSearchFiltersConfig } from "src/app/data/availableFilters";
@@ -10,7 +10,8 @@ import { environment } from "src/environments/environment";
   providedIn: 'root'
 })
 export class AppInitService {
-  constructor(private http: HttpClient) { }
+  private http = inject(HttpClient);
+
 
   init(): Promise<any> {
     return new Promise((resolve, reject) => {

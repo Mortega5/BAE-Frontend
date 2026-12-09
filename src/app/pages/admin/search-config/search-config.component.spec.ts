@@ -13,9 +13,9 @@ describe('SearchConfigComponent', () => {
   const url = `${environment.BASE_URL}/config/search`;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [], providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()] });
     notifications = jasmine.createSpyObj<NotificationService>('NotificationService', ['showSuccess', 'showError']);
-    component = new SearchConfigComponent(TestBed.inject(HttpClient), notifications);
+    TestBed.configureTestingModule({ imports: [], providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), { provide: NotificationService, useValue: notifications }] });
+    component = TestBed.runInInjectionContext(() => new SearchConfigComponent());
     httpMock = TestBed.inject(HttpTestingController);
   });
 

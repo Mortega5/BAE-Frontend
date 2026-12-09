@@ -1,6 +1,6 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, Optional, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -122,6 +122,20 @@ export const DATASET_TEMPLATE = 'dataset';
     providers: [DatePipe]
 })
 export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
+  private prodSpecService = inject(ProductSpecServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private paginationService = inject(PaginationService);
+  private datePipe = inject(DatePipe);
+  private router = inject(Router);
+  private translate = inject(TranslateService);
+  private notificationService = inject(NotificationService);
+  private datasetService = inject(DatasetService);
+  private apiService = inject(ApiService);
+  private route = inject(ActivatedRoute, { optional: true });
+
   /** True when embedded inside another flow (e.g. the offer form's product spec picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
   @Input() embedded = false;
@@ -528,21 +542,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     return this.generalForm.get('baseTemplate')?.value || '';
   }
 
-  constructor(
-    private prodSpecService: ProductSpecServiceService,
-    private cdr: ChangeDetectorRef,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private resSpecService: ResourceSpecServiceService,
-    private paginationService: PaginationService,
-    private datePipe: DatePipe,
-    private router: Router,
-    private translate: TranslateService,
-    private notificationService: NotificationService,
-    private datasetService: DatasetService,
-    private apiService: ApiService,
-    @Optional() private route?: ActivatedRoute,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
@@ -32,6 +32,12 @@ type CategoryRow = Category & { parentName: string };
     imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TranslatePipe]
 })
 export class CategoriesComponent implements OnDestroy {
+  private router = inject(Router);
+  private api = inject(ApiServiceService);
+  private auth = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+  private translate = inject(TranslateService);
+
   categoryFilters: FormField[] = [
     {
       name: 'status',
@@ -86,13 +92,7 @@ export class CategoriesComponent implements OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private router: Router,
-    private api: ApiServiceService,
-    private auth: AuthGuard,
-    private eventMessage: EventMessageService,
-    private translate: TranslateService,
-  ) {
+  constructor() {
     this.canManage = canManageCategories(this.auth);
     this.eventMessage.messages$
       .pipe(

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { faCircle } from "@fortawesome/pro-regular-svg-icons";
 import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from "rxjs";
@@ -18,6 +18,10 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
     imports: [FormsModule, NgClass, FaIconComponent]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
+
 
   protected readonly faCircleCheck = faCircleCheck;
   protected readonly faCircle = faCircle;
@@ -45,7 +49,7 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private localStorage: LocalStorageService, private eventMessage: EventMessageService, private cdr: ChangeDetectorRef) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {

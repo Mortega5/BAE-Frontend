@@ -1,6 +1,6 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { swap } from 'src/app/shared/animations/swap.animation';
-import {Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy} from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl} from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import { UsageServiceService } from 'src/app/services/usage-service.service';
@@ -34,6 +34,11 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
     styleUrl: './price-component-drawer.component.css'
 })
 export class PriceComponentDrawerComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+  private usageService = inject(UsageServiceService);
+  private localStorage = inject(LocalStorageService);
+
   @Input() component: any | null = null;
   @Input() prodChars: any[] | [] = [];
   @Input() profileData = false;
@@ -117,13 +122,6 @@ export class PriceComponentDrawerComponent implements OnInit {
     },
   ];
   showPopover = false;
-
-  constructor(
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private usageService: UsageServiceService,
-    private localStorage: LocalStorageService
-  ) {}
 
   ngOnInit() {
     setTimeout(() => {

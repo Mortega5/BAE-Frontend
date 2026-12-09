@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -23,6 +23,11 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
   `
 })
 export class UsageSpecActionsComponent {
+  private usage = inject(UsageServiceService);
+  private api = inject(ApiServiceService);
+  private notifications = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   @Input() spec?: any;
   /** Only the three dots menu, for a row of a table. */
   @Input() compact = false;
@@ -32,13 +37,6 @@ export class UsageSpecActionsComponent {
   acting = false;
   deleteCheck: 'idle' | 'checking' | 'ok' | 'blocked' | 'error' = 'idle';
   private blockingOfferNames = '';
-
-  constructor(
-    private usage: UsageServiceService,
-    private api: ApiServiceService,
-    private notifications: NotificationService,
-    private translate: TranslateService,
-  ) { }
 
   editPath = (id: string) => SellerOfferingsPaths.usageSpecs.edit(id);
 
