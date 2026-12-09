@@ -3,7 +3,6 @@ import { Injectable, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { LocalStorageService } from "./local-storage.service";
 
 @Injectable({

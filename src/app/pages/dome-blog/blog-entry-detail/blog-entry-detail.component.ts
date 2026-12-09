@@ -107,7 +107,7 @@ export class BlogEntryDetailComponent implements OnInit {
     if (this.isObjectId(slugOrId)) {
       try {
         return await this.domeBlogService.getBlogEntryById(slugOrId);
-      } catch (error) {
+      } catch {
       }
     }
 
@@ -118,7 +118,7 @@ export class BlogEntryDetailComponent implements OnInit {
       if (matchedEntry?._id) {
         try {
           return await this.domeBlogService.getBlogEntryById(matchedEntry._id);
-        } catch (error) {
+        } catch {
           return matchedEntry;
         }
       }
@@ -126,12 +126,12 @@ export class BlogEntryDetailComponent implements OnInit {
       if (matchedEntry) {
         return matchedEntry;
       }
-    } catch (error) {
+    } catch {
     }
 
     try {
       return await this.domeBlogService.getBlogEntryById(slugOrId);
-    } catch (error) {
+    } catch {
       return {};
     }
   }

@@ -315,17 +315,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     this.disabledCharacteristics = [];
     this.canBeDisabledChars = [];
 
-    // Set disabled prefixes
-    const disabledPrefixes = this.characteristics
-      .filter(c => c.name?.endsWith(' - enabled'))
-      .filter(c => {
-        const val = c.productSpecCharacteristicValue?.[0]?.value;
-        const valueStr = String(val).toLowerCase();
-        return valueStr === 'false';
-      })
-      .map(c => c.name?.replace(/ - enabled$/, '').trim());
-
-    // Filter out certifications, self-att, and disabled prefixes
+    // Filter out certifications and self-att
     this.filteredCharacteristics = this.characteristics.filter(char => {
       const isCertification = certifications.some(cert => cert.name === char.name);
       const iscredentialConfig = char.valueType === 'credentialsConfiguration';
@@ -981,7 +971,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       }));
       this.isLoading = false; // Hides spinner
       return
-    } catch (error) {
+    } catch {
       this.isLoading = false; // Manejo de errores
       console.error('Error al calcular el precio');
       return

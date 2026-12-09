@@ -18,7 +18,6 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
-import type { Organization_Update } from 'src/app/models/tmf/party-catalog';
 import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
 import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
 import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
@@ -30,7 +29,6 @@ import { TableInputComponent } from '../../../../shared/forms/table-input/table-
 import { ModalComponent } from '../../../../shared/modal/modal.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type OrganizationUpdate = Organization_Update;
 
 @Component({
     selector: 'org-info',
@@ -314,7 +312,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       "partyCharacteristic": chars
     }
     this.accountService.updateOrgInfo(this.partyId, profile).subscribe({
-      next: data => {
+      next: () => {
         this.profileForm.reset();
         this.getProfile();
         this.mediumForm.reset();
@@ -451,7 +449,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
             this.toastVisibility = false;
           }
         }
-      } catch (e: any) {
+      } catch {
         this.mediumForm.controls['telephoneNumber'].setErrors({ 'invalidPhoneNumber': true });
         this.toastVisibility = true;
         setTimeout(() => {
@@ -586,7 +584,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
             }
           }
         }
-        catch (error) {
+        catch {
           this.mediumForm.controls['telephoneNumber'].setErrors({ 'invalidPhoneNumber': true });
           this.toastVisibility = true;
           setTimeout(() => {

@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
 @Injectable({
   providedIn: 'root'

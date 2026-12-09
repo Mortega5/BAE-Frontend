@@ -114,7 +114,7 @@ export class ChatbotWidgetComponent implements OnInit {
 
   updateChatText() {
     let html = '';
-    this.messages.slice().reverse().forEach(function(item, index) {
+    this.messages.slice().reverse().forEach(function(item) {
       if (item.name === "DomeGPT") {
         html += '<div class="messages__item messages__item--visitor">' + item.message + '</div>'
       } else {

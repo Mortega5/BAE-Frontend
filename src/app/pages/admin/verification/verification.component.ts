@@ -46,7 +46,7 @@ export class VerificationComponent {
     }
 
     return this.http.patch<any>(url, body).subscribe({
-      next: data => {
+      next: () => {
         this.notificationService.showSuccess('ADMIN._verificationSuccess');
         this.goBack();
       },

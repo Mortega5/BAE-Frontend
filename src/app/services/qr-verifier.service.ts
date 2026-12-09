@@ -35,7 +35,7 @@ export class QrVerifierService {
         thePopup.close()
         handler(response)
       })
-      .catch((error) => {
+      .catch(() => {
         this.stopChecking(thePopup)
       })
   }
@@ -53,35 +53,14 @@ export class QrVerifierService {
     window.setTimeout((popup:Window)=>{this.stopChecking(popup)}, 45000, qrWindow)
   }
 
-  launchPopup(url:string, title:string, w:number, h:number) {
-    // Fixes dual-screen position                             Most browsers        Firefox
-    const dualScreenLeft = window.screenLeft !== undefined ? window.screenLeft : window.screenX;
-    const dualScreenTop = window.screenTop !== undefined ? window.screenTop : window.screenY;
-    
-    const width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
-    const height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
-    
-    const systemZoom = width / window.screen.availWidth;
-    const left = (width - w) / 2 / systemZoom + dualScreenLeft
-    const top = (height - h) / 2 / systemZoom + dualScreenTop
-    // const newWindow = window.open(url, title,
-    //   `
-    //   popup=yes,
-    //   scrollbars=yes,
-    //   width=${w / systemZoom},
-    //   height=${h / systemZoom},
-    //   top=${top},
-    //   left=${left}
-    //   `
-    // )
-
+  launchPopup(url:string, _title:string, _w:number, _h:number) {
     const newWindow = window.open(url, '_blank')
     newWindow?.focus()
     return newWindow;
   }
 
   pollCertCredential(qrWindow: Window | null, state: string): Promise<any> {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       this.poll(qrWindow, state, environment.SIOP_INFO.pollCertPath, async (resp: any) => {
         const data = await resp.json()
         resolve(data)

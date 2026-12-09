@@ -8,7 +8,6 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
 import { billingAccountCart } from 'src/app/models/interfaces';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -286,7 +285,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     // user for what is a single logical action from their perspective — only the
     // failure case is surfaced here.
     this.accountService.updateBillingAccount(bill.id, bill_body).subscribe({
-      next: data => {
+      next: () => {
         this.eventMessage.emitBillAccChange(false);
       },
       error: error => {
@@ -296,7 +295,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDeletedBill(baddr: billingAccountCart) {
+  onDeletedBill(_baddr: billingAccountCart) {
     console.log('--- DELETE BILLING ADDRESS ---')
     //this.accountService.deleteBillingAccount(baddr.id).subscribe(() => this.getBilling());
     this.deleteBill = false;
@@ -356,10 +355,10 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
         header: 'BILLING._title', getValue: bill => bill.name,
         cellClass: bill => `${this.hasLongWord(bill.name, 20) ? 'break-all' : 'break-words'}`,
       },
-      { header: 'BILLING._email', getValue: bill => bill.email, cellClass: bill => `break-all` },
+      { header: 'BILLING._email', getValue: bill => bill.email, cellClass: () => `break-all` },
       {
         header: 'BILLING._postalAddress', getValue: bill => this.formatBillingAddress(bill),
-        cellClass: bill => `break-all`,
+        cellClass: () => `break-all`,
       },
       { header: 'BILLING._phone', getValue: bill => `(${bill.telephoneType}) ${bill.telephoneNumber}` },
       ...(!this.isReadOnly ? [{

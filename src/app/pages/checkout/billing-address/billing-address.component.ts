@@ -95,7 +95,7 @@ export class BillingAddressComponent implements OnDestroy {
   showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
 
-  selectBillingAddress($event:Event){
+  selectBillingAddress(_$event:Event){
     this.selectedEvent.emit(this.data)
     this.data.selected = true;
   }
@@ -105,7 +105,7 @@ export class BillingAddressComponent implements OnDestroy {
     this.deletedEvent.emit(this.data)
   }
 
-  onDeletedBill(baddr: billingAccountCart) {
+  onDeletedBill(_baddr: billingAccountCart) {
     console.log('--- DELETE BILLING ADDRESS ---')
     /*this.accountService.deleteBillingAccount(baddr.id).subscribe(() => {
       this.eventMessage.emitBillAccChange(true);

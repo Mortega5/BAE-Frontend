@@ -625,7 +625,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     return result;
   }
 
-  onDeleted(baddr: billingAccountCart) {
+  onDeleted(_baddr: billingAccountCart) {
     console.log('Deleting billing account')
     /*this.account.deleteBillingAccount(baddr).subscribe({
         next: result => {
@@ -659,7 +659,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.loadingItems=false;
       this.cdr.detectChanges();
       this.getTotalPrice();
-    } catch (error) {
+    } catch {
       this.notificationService.showError('SHOPPING_CART._remove_item_error');
     }
   }

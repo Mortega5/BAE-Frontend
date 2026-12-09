@@ -97,7 +97,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     this.router.navigate(['/blog-entry/', id]);
   }
 
-  canManageEntry(entry: any): boolean {
+  canManageEntry(_entry: any): boolean {
     return this.checkAdmin;
   }
 
@@ -149,7 +149,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
       const { entries, hasMore } = this.normalizeEntryResponse(response, this.currentPage);
       this.entries = entries;
       this.hasMoreEntries = hasMore;
-    } catch (error) {
+    } catch {
       this.entries = [];
       this.hasMoreEntries = false;
     }
@@ -172,7 +172,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
       this.entries = [...this.entries, ...entries];
       this.currentPage = nextPage;
       this.hasMoreEntries = hasMore;
-    } catch (error) {
+    } catch {
       this.hasMoreEntries = false;
     } finally {
       this.loadingMore = false;

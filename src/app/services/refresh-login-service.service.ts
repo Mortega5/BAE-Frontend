@@ -20,7 +20,7 @@ export class RefreshLoginServiceService {
 
   private intervalSubscription: Subscription | undefined;
 
-  startInterval(intervalDuration: number, data: any): void {
+  startInterval(intervalDuration: number, _data: any): void {
     // Always cancel whatever was scheduled before, regardless of what the
     // caller already did — makes concurrent/overlapping calls (e.g. a
     // LoginProcess reaction racing this service's own reschedule) safe

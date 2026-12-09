@@ -393,7 +393,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     const formattedDate = this.formatDateForAPI(this.expectedCompletionDate);
 
     this.quoteService.updateQuoteDate(this.createdQuoteId, formattedDate, 'effective').subscribe({
-      next: (updatedTender: any) => {
+      next: () => {
         this.expectedDateSet = true;
         this.notificationService.showSuccess('TENDERS.CREATE._end_date_saved');
         this.tenderLoading = false;
@@ -421,7 +421,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     const formattedDate = this.formatDateForAPI(this.requestedCompletionDate);
 
     this.quoteService.updateQuoteDate(this.createdQuoteId, formattedDate, 'expectedFulfillment').subscribe({
-      next: (updatedTender: any) => {
+      next: () => {
         this.requestedDateSet = true;
         this.notificationService.showSuccess('TENDERS.CREATE._start_date_saved');
         this.tenderLoading = false;
@@ -1176,7 +1176,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
     // Get the coordinator quote to extract the dates
     this.quoteService.getQuoteById(this.createdQuoteId!).pipe(
-      switchMap(coordinatorQuote => {
+      switchMap(_coordinatorQuote => {
 
         const formattedEffectiveDate = this.formatDateForAPI(this.expectedCompletionDate);
         const formattedExpectedFulfillmentDate = this.formatDateForAPI(this.requestedCompletionDate);
@@ -1198,7 +1198,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
         return forkJoin(dateUpdateObservables);
       }),
-      switchMap(dateUpdateResults => {
+      switchMap(_dateUpdateResults => {
 
         // Update coordinator quote status to "inProgress"
         return this.quoteService.updateQuoteStatus(this.createdQuoteId!, 'inProgress');

@@ -391,7 +391,6 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
         );
       })
       .map(comp => {
-        const originalComp = originalComponents['find'](o => o['id'] === comp['id']);
         const lastKnownComp = lastKnownComponents['find'](l => l['id'] === comp['id']);
         return {
           id: comp['id'],

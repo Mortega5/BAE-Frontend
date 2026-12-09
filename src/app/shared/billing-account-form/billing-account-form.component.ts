@@ -210,7 +210,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
       state: "Defined"
     }
     this.accountService.postBillingAccount(billacc).subscribe({
-      next: data => {
+      next: () => {
         this.eventMessage.emitBillAccChange(true);
         this.resetBillingForm();
         this.loading = false;
@@ -264,7 +264,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
       state: "Defined"
     }
     this.accountService.updateBillingAccount(this.billAcc.id, bill_body).subscribe({
-      next: data => {
+      next: () => {
         this.eventMessage.emitBillAccChange(false);
         this.resetBillingForm();
         this.notificationService.showSuccess('BILLING._save_success');

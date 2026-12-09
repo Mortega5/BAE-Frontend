@@ -101,7 +101,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnChanges(_changes: SimpleChanges) {
     if (this.isOpen && this.quoteId) {
       this.loadQuote(this.quoteId);
     } else if (!this.isOpen) {
@@ -155,7 +155,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
           this.enrichQuoteData();
         }
       },
-      error: (error: Error) => {
+      error: () => {
         this.error = 'QUOTES.DETAILS._load_error';
         this.isLoading = false;
         this.notificationService.showError(this.error);
@@ -501,7 +501,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         }
         this.quoteUpdated.emit(this.quote!);
       },
-      error: (error) => {
+      error: () => {
         this.isUploading = false;
         this.notificationService.showError('QUOTES.DETAILS._upload_error');
       }
@@ -530,7 +530,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
           this.notificationService.showSuccess('QUOTES.DETAILS._request_accepted');
           this.quoteUpdated.emit(this.quote!);
         },
-        error: (error) => {
+        error: () => {
           this.isProcessing = false;
           this.notificationService.showError('QUOTES.DETAILS._accept_error');
         }
@@ -600,7 +600,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
             this.quoteUpdated.emit(this.quote!);
           }
         },
-        error: (error) => {
+        error: () => {
           this.isProcessing = false;
           this.notificationService.showError('QUOTES.DETAILS._accept_proposal_error');
         }
@@ -712,7 +712,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         this.notificationService.showSuccess('QUOTES.DETAILS._expected_date_updated');
         this.quoteUpdated.emit(updatedQuote);
       },
-      error: (error) => {
+      error: () => {
         this.notificationService.showError('QUOTES.DETAILS._expected_date_error');
       }
     });

@@ -300,7 +300,7 @@ export class CarouselComponent<T> implements OnChanges {
    * when inputs change.
    */
   ngOnChanges(
-    changes: SimpleChanges
+    _changes: SimpleChanges
   ): void {
 
     this.index = Math.min(
