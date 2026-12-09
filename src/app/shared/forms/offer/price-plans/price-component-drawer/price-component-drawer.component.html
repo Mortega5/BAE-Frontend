@@ -83,7 +83,7 @@
             } @else {
               <option  value="{{selectedCharacteristic.id}}">{{selectedCharacteristic.name}}</option>
               @for(char of filteredChars; track char){
-                @if(selectedCharacteristic.id != char.id){
+                @if(selectedCharacteristic.id !== char.id){
                   <option  value="{{char.id}}">{{char.name}}</option>
                 }
               }

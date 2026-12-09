@@ -707,7 +707,7 @@
         </app-card>
         }
         }
-        @if(productOff?.productOfferingPrice?.length==0){
+        @if(productOff?.productOfferingPrice?.length===0){
         <app-card>
           <div class="text-center">
             <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content mb-2">{{ 'SHOPPING_CART._free' |
@@ -754,7 +754,7 @@
           }
         </app-card>
         }
-        @if(productOff?.productOfferingPrice?.length==0){
+        @if(productOff?.productOfferingPrice?.length===0){
         <div
           class="rounded-2xl bg-[color:var(--card-bg)] border border-[color:var(--card-border)] overflow-hidden text-center p-6">
           <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content mb-2">{{ 'SHOPPING_CART._free' |

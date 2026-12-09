@@ -35,7 +35,7 @@
           </div>
 
           @if(parentSelectionCheck){
-          @if(categories.length==0){
+          @if(categories.length===0){
           <div
             class="rounded-2xl border border-dashed border-line-input flex flex-col items-center justify-center px-6 py-10 text-center text-sm text-content-muted">
             {{ 'OFFERINGS._no_categories' | translate }}
@@ -119,7 +119,7 @@
         </div>
         }
 
-        @if(isParent==false){
+        @if(isParent===false){
         <div>
           <label class="font-bold text-sm text-content">{{ 'CREATE_CATEGORIES._parent' | translate }}</label>
           <p class="mt-1 text-content text-wrap break-all">{{selectedCategory.name}}</p>
