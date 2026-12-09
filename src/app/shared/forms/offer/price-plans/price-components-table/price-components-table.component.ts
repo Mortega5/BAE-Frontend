@@ -63,7 +63,7 @@ export class PriceComponentsTableComponent {
   }
 
   getPriceTypeLabelKey(priceType: string): string {
-    const keys: { [key: string]: string } = {
+    const keys: Record<string, string> = {
       'one time': 'FORMS.PRICE_PLAN_COMPONENT._one_time',
       'recurring': 'FORMS.PRICE_PLAN_COMPONENT._recurring',
       'recurring-prepaid': 'FORMS.PRICE_PLAN_COMPONENT._recurring_prepaid',

@@ -633,7 +633,7 @@ export class ApiServiceService {
       url = url + `&sort=${sort}`;
     }
 
-    const options: { observe: 'response', headers?: { [header: string]: string } } = { observe: 'response' };
+    const options: { observe: 'response', headers?: Record<string, string> } = { observe: 'response' };
     if (filteredPaginationToken && !relatedPartyId) {
       options.headers = { [tokenRequestHeader]: filteredPaginationToken };
     }

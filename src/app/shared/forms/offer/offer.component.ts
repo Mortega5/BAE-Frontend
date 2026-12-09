@@ -774,7 +774,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
   offerToCreate: ProductOffering_Create | undefined;
 
-  private formChanges: { [key: string]: FormChangeState } = {};
+  private formChanges: Record<string, FormChangeState> = {};
   private formSubscription: Subscription | null = null;
   private destroy$ = new Subject<void>();
   hasChanges = false;
@@ -2177,7 +2177,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   addToISOString(duration: number, unit: string): string {
     // Mapping between custom units and Moment.js valid units
-    const unitMapping: { [key: string]: moment.unitOfTime.DurationConstructor } = {
+    const unitMapping: Record<string, moment.unitOfTime.DurationConstructor> = {
       day: 'days',
       week: 'weeks',
       month: 'months',

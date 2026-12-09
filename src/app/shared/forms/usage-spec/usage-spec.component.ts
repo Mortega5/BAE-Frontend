@@ -65,7 +65,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   isFormValid = false;
   loadingData = false;
 
-  private formChanges: { [key: string]: FormChangeState } = {};
+  private formChanges: Record<string, FormChangeState> = {};
   private formSubscription: Subscription | null = null;
   private destroy$ = new Subject<void>();
   hasChanges = false;
