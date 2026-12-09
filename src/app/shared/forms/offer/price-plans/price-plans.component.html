@@ -39,7 +39,7 @@
 
 <!-- Standard/Flex Choice Modal -->
 @if (showSubtypeModal) {
-<app-plan-subtype-modal [standardAvailable]="hasConfigurationOptions" (select)="onSubtypeSelected($event)"
+<app-plan-subtype-modal [standardAvailable]="hasConfigurationOptions" (selected)="onSubtypeSelected($event)"
   (closed)="closeSubtypeModal()">
 </app-plan-subtype-modal>
 }
@@ -47,6 +47,6 @@
 <!-- Price Plan Drawer -->
 @if (showDrawer) {
 <app-price-plan-drawer data-cy="pricePlanDrawer" [formGroup]="selectedPricePlan" [prodSpec]="prodSpec" [action]="action"
-  (save)="savePricePlan($event)" (close)="closeDrawer()">
+  (save)="savePricePlan($event)" (closed)="closeDrawer()">
 </app-price-plan-drawer>
 }

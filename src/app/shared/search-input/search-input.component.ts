@@ -20,7 +20,7 @@ export class SearchInputComponent {
   @Input() placeholder = '';
   /** Swaps the magnifier for a spinner while a search is running. */
   @Input() loading = false;
-  @Output() search = new EventEmitter<void>();
+  @Output() searched = new EventEmitter<void>();
 
   protected readonly faMagnifyingGlass = faMagnifyingGlass;
   protected readonly faSpinnerThird = faSpinnerThird;
@@ -30,7 +30,7 @@ export class SearchInputComponent {
    * the browser would do a native, page-reloading submit. */
   onSubmit(event: Event): void {
     event.preventDefault();
-    this.search.emit();
+    this.searched.emit();
   }
 
   clear(): void {

@@ -37,7 +37,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
   @Input() quoteId: string | null = null;
   @Input() currentUserRole: 'customer' | 'seller' = 'customer';
   @Input() currentUserId = '';
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
   @Output() quoteUpdated = new EventEmitter<Quote>();
 
   quote: Quote | null = null;
@@ -798,7 +798,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
   }
 
   closeModal() {
-    this.close.emit();
+    this.closed.emit();
   }
 
   openChat() {

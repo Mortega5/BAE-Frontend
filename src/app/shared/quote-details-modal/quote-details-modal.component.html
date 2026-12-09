@@ -207,7 +207,7 @@
 </app-modal>
 }
 
-<app-chat-modal [isOpen]="showChatModal" [quoteId]="quoteId" (close)="closeChatModal()"></app-chat-modal>
+<app-chat-modal [isOpen]="showChatModal" [quoteId]="quoteId" (closed)="closeChatModal()"></app-chat-modal>
 
 <!-- Expected date -->
 @if (showExpectedDatePicker) {

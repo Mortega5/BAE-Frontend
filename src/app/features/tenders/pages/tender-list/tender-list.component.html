@@ -44,10 +44,10 @@
 </div>
 
 <app-quote-details-modal [isOpen]="showQuoteDetailsModal" [quoteId]="selectedQuoteId" currentUserRole="seller"
-  [currentUserId]="currentUserId || ''" (close)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
+  [currentUserId]="currentUserId || ''" (closed)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
 </app-quote-details-modal>
 
-<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (close)="closeChatModal()"></app-chat-modal>
+<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (closed)="closeChatModal()"></app-chat-modal>
 
 <app-create-tender-modal [isOpen]="showCreateTenderModal" [customerId]="currentUserId || ''"
   (closeModal)="closeCreateTenderModal()" (tenderCreated)="onTenderCreated()">

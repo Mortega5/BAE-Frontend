@@ -15,7 +15,7 @@ export class PlanSubtypeModalComponent {
 
   /** Standard plans price a configuration profile, so they need a product spec with configuration options. */
   @Input() standardAvailable = true;
-  @Output() select = new EventEmitter<'standard' | 'flex'>();
+  @Output() selected = new EventEmitter<'standard' | 'flex'>();
   @Output() closed = new EventEmitter<void>();
 
   selectedType: 'standard' | 'flex' | null = null;
@@ -44,7 +44,7 @@ export class PlanSubtypeModalComponent {
 
   confirm(): void {
     if (!this.selectedType) return;
-    this.select.emit(this.selectedType);
+    this.selected.emit(this.selectedType);
   }
 
   cancel(): void {

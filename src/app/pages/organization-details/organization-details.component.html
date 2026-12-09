@@ -183,7 +183,7 @@
           }
         </div>
         <app-search-input [control]="serviceSearch" [placeholder]="'ORGANIZATION._search_keywords' | translate"
-          (search)="filterServices()"></app-search-input>
+          (searched)="filterServices()"></app-search-input>
       </div>
 
       <!-- Configured search facets (Admin > Search filters); nothing to show when none are configured -->

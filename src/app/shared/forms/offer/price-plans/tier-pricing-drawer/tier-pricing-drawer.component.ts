@@ -37,7 +37,7 @@ export class TierPricingDrawerComponent implements OnInit {
   private localStorage = inject(LocalStorageService);
 
   @Input() prodChars: any[] | [] = [];
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
   @Output() saveTierPricing = new EventEmitter<any[]>(); // Emits array of configured price components
 
   isOpen = false;
@@ -392,7 +392,7 @@ export class TierPricingDrawerComponent implements OnInit {
   closeDrawer() {
     this.isOpen = false;
     document.body.style.overflow = '';
-    setTimeout(() => this.close.emit(), 500);
+    setTimeout(() => this.closed.emit(), 500);
   }
 
   @HostListener('document:keydown.escape', ['$event'])

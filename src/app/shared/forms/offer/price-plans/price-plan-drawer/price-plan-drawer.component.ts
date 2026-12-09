@@ -60,7 +60,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 
   @Input() action = 'create';
   @Output() save = new EventEmitter<any>();
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
 
   isOpen = false;
   showPriceComponentDrawer = false;
@@ -319,7 +319,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     this.isOpen = false;
     document.body.style.overflow = '';
     // If editing, do nothing; if creating, clear form
-    setTimeout(() => this.close.emit(), 500);
+    setTimeout(() => this.closed.emit(), 500);
   }
 
   @HostListener('document:keydown.escape', ['$event'])

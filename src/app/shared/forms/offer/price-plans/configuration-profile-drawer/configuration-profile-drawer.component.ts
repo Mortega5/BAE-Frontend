@@ -26,7 +26,7 @@ export class ConfigurationProfileDrawerComponent implements OnInit {
 
   @Input() profileData: any[] = []; // Array of prodSpecCharValueUse
   @Output() save = new EventEmitter<any>();
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
 
   form = new FormGroup<Record<string, FormControl<string>>>({});
   fields: FormField[] = [];
@@ -86,6 +86,6 @@ export class ConfigurationProfileDrawerComponent implements OnInit {
   }
 
   cancel() {
-    this.close.emit();
+    this.closed.emit();
   }
 }

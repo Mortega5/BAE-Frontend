@@ -41,7 +41,7 @@ export class PriceComponentDrawerComponent implements OnInit {
   @Input() component: any | null = null;
   @Input() prodChars: any[] | [] = [];
   @Input() profileData = false;
-  @Output() close = new EventEmitter<any | null>();
+  @Output() closed = new EventEmitter<any | null>();
   @Output() save = new EventEmitter<any>();
 
   isOpen = false;
@@ -327,7 +327,7 @@ export class PriceComponentDrawerComponent implements OnInit {
     this.isOpen = false;
     document.body.style.overflow = '';
     // If editing, do nothing; if creating, clear form
-    setTimeout(() => this.close.emit(null), 500);
+    setTimeout(() => this.closed.emit(null), 500);
   }
 
   @HostListener('document:keydown.escape', ['$event'])

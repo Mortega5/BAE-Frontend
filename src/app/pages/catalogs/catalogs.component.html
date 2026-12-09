@@ -18,7 +18,7 @@
       <h2 class="text-[20px] leading-[24px] sm:text-[30px] font-bold sm:leading-[36px] text-content">{{ (directoryMode === 'provider' ? 'CATALOGS._providers_title' : 'CATALOGS._all_providers') | translate }}</h2>
       @if (searchAvailable) {
       <app-search-input [control]="searchField" [placeholder]="'CATALOGS._search_placeholder' | translate"
-        (search)="filterProviders()"></app-search-input>
+        (searched)="filterProviders()"></app-search-input>
       }
     </div>
 

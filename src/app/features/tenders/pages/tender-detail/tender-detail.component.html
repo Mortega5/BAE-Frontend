@@ -87,10 +87,10 @@
 </div>
 
 <app-quote-details-modal [isOpen]="showQuoteDetailsModal" [quoteId]="selectedQuoteId" currentUserRole="customer"
-  [currentUserId]="currentUserId || ''" (close)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
+  [currentUserId]="currentUserId || ''" (closed)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
 </app-quote-details-modal>
 
-<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (close)="closeChatModal()"></app-chat-modal>
+<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (closed)="closeChatModal()"></app-chat-modal>
 
 <app-create-tender-modal [isOpen]="showEditModal" [customerId]="currentUserId || ''" [tenderToEdit]="tenderToEdit"
   (closeModal)="closeEditModal()" (tenderUpdated)="loadTender()">
