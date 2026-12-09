@@ -29,7 +29,7 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
   @Input() preferred: boolean | undefined;
   /** Hide the built-in submit button when the caller drives create/update from its own
    * modal footer (e.g. billing-info's app-card footer) via a template reference instead. */
-  @Input() showActions: boolean = true;
+  @Input() showActions = true;
 
   readonly billingFields: FormField[] = [
     {
@@ -82,8 +82,8 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
     name: '',
     href: ''
   }
-  loading: boolean = false;
-  is_create: boolean = false;
+  loading = false;
+  is_create = false;
 
   private destroy$ = new Subject<void>();
 

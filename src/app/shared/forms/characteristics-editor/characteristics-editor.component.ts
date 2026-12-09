@@ -27,7 +27,7 @@ export interface CharacteristicItem extends CharacteristicFormValue {
 export class CharacteristicsEditorComponent {
   @Input() characteristics: CharacteristicItem[] = [];
   @Input() supportedTypes: CharValueType[] = [];
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   /** Which of the two lists of a product specification this edits. Set, it decides if what is written is configurable, so the seller is not asked
    * and the column is not shown; left out, the seller says it for each characteristic. */
   @Input() role?: CharacteristicRole;

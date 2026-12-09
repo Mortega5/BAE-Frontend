@@ -57,11 +57,11 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 
   protected readonly faCircleInfo = faCircleInfo;
 
-  @Input() drawerId: string = 'drawer-default'; // ID
+  @Input() drawerId = 'drawer-default'; // ID
   @Input() productOff: Product | undefined;
   @Input() prodSpec:ProductSpecification = {};
-  @Input() isOpen: boolean = false; // drawer status
-  @Input() width: string = 'w-80'; // manages width
+  @Input() isOpen = false; // drawer status
+  @Input() width = 'w-80'; // manages width
   @Input() mode: 'cart' | 'modify' = 'cart';
   @Input() inventoryProductId: string | null = null;
   @Input() existingCharacteristics: any[] = [];
@@ -77,11 +77,11 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   /** Uploaded T&C files (offer's `terms-file` productOfferingTerm entries) — reviewing
    * and accepting either this or the license text (tsAndCs) is required to check out. */
   termsFileAttachments: { id: string; name: string; url: string }[] = [];
-  hasProfile: boolean = false;
-  isCustom: boolean = false;
-  isFree: boolean = false;
+  hasProfile = false;
+  isCustom = false;
+  isFree = false;
   images: AttachmentRefOrValue[]  = [];
-  toastVisibility: boolean = false;
+  toastVisibility = false;
   orderChars:any[]=[];
   selectedPriceComponents:any[]=[];
   selectedMetric:any;

@@ -186,7 +186,7 @@ const LIFECYCLE_STATUS_ACTIVE_CLASSES: Record<LifecycleStatus, string> = {
   Obsolete: 'text-content-secondary',
 };
 
-export function buildLifecycleStatusOptions(dataCyPrefix: string = '', disabledStatuses: string[] = []): StatusPickerOption[] {
+export function buildLifecycleStatusOptions(dataCyPrefix = '', disabledStatuses: string[] = []): StatusPickerOption[] {
   return SELECTABLE_LIFECYCLE_STATUSES
     .filter(status => !disabledStatuses.includes(status))
     .map(status => ({

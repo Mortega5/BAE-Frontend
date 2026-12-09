@@ -14,7 +14,7 @@ export interface PageResult<T> {
  * Maps `orderBy`/`orderDirection` onto `queryParams[key]` using the API's `-field` for
  * descending convention. No-op when `orderBy` isn't set.
  */
-export function applySort(params: PageRequest, queryParams: Record<string, any>, key: string = 'sort'): void {
+export function applySort(params: PageRequest, queryParams: Record<string, any>, key = 'sort'): void {
   if (params.orderBy) {
     const desc = params.orderDirection === 'desc';
     queryParams[key] = `${desc ? '-' : ''}${params.orderBy}`;
@@ -48,7 +48,7 @@ export function nameEqualsPattern(text: string): string {
  */
 export async function fetchAllPages<T>(
   fetchPage: (params: PageRequest) => Promise<PageResult<T>>,
-  pageSize: number = 200
+  pageSize = 200
 ): Promise<T[]> {
   const items: T[] = [];
   let offset = 0;

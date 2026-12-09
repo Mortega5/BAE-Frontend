@@ -37,19 +37,19 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy {
   readonly productInventoryPaths = ProductInventoryPaths;
 
   partyId: any = '';
-  showInvoiceDetails: boolean = false;
+  showInvoiceDetails = false;
   invoiceToShow: any;
   appliedCustomerBillingRates: any[] = [];
-  loadingACBRs: boolean = false;
+  loadingACBRs = false;
 
   sellerRole: string = environment.SELLER_ROLE;
   buyerRole: string = environment.BUYER_ROLE;
 
-  isSeller: boolean = false;
+  isSeller = false;
   role: any = this.buyerRole;
 
   isEditingBillNo = false;
-  editableInvoiceName: string = '';
+  editableInvoiceName = '';
 
   @ViewChild(PaginatedTableComponent) paginatedTable?: PaginatedTableComponent<any>;
 

@@ -34,11 +34,11 @@ export class UsageSpecMetricsComponent {
   @Output() formChange = new EventEmitter<FormChangeState>();
 
   metrics: any[] = [];
-  showCreateMetric: boolean = false;
+  showCreateMetric = false;
 
   private originalValue: any[] = [];
-  private hasBeenModified: boolean = false;
-  private isEditMode: boolean = false;
+  private hasBeenModified = false;
+  private isEditMode = false;
 
   onChange: (value: any) => void = () => { };
   onTouched: () => void = () => { };

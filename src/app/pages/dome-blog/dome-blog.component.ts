@@ -37,7 +37,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
   }
 
   partyId:any='';
-  checkAdmin:boolean=false;
+  checkAdmin=false;
   private destroy$ = new Subject<void>();
   deletingEntryId: string | null = null;
   showDeleteConfirm = false;

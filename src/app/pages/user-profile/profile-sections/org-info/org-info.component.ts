@@ -43,14 +43,14 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
 
   readonly isDataspaceEnabled: boolean = environment.DATA_SPACE_ENABLED;
 
-  loading: boolean = false;
+  loading = false;
   orders: any[] = [];
   profile: any;
   partyId: any = '';
-  token: string = '';
-  email: string = '';
+  token = '';
+  email = '';
   selectedDate: any;
-  isReadOnly: boolean = false;
+  isReadOnly = false;
 
   orgFields: FormField[] = this.buildOrgFields();
   profileForm = buildFormGroup(this.orgFields);
@@ -76,9 +76,9 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   contactmediums: any[] = [];
   contactMediumColumns: TableColumn[] = this.buildContactMediumColumns();
   countries: any[] = countries;
-  showMediumModal: boolean = false;
+  showMediumModal = false;
   selectedMedium: any;
-  toastVisibility: boolean = false;
+  toastVisibility = false;
 
   /** The logo of the organization: the one it has, or the one the seller picked, which is uploaded when the profile is saved. */
   logo: UploadedAttachment | null = null;
@@ -86,7 +86,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
   attImageName = new FormControl('', [Validators.required, Validators.pattern('^https?:\\/\\/.*\\.(?:png|jpg|jpeg|gif|bmp|webp|svg)$')])
   MAX_FILE_SIZE: number = environment.MAX_FILE_SIZE;
 
-  selectedCountry: string = ''; // Stores the selected country code
+  selectedCountry = ''; // Stores the selected country code
 
   @ViewChild('imgURL') imgURL!: ElementRef;
 
@@ -414,7 +414,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     return '';
   }
 
-  getMediumContactType(medium: any, fallback: string = ''): string {
+  getMediumContactType(medium: any, fallback = ''): string {
     const contactType = medium?.characteristic?.contactType;
 
     if (typeof contactType === 'string' && contactType.trim() !== '') {

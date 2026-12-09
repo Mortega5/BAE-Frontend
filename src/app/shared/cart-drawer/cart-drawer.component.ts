@@ -39,11 +39,11 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   protected readonly faCartShopping = faCartShopping;
   items: any[] = [];
   totalPrice:any;
-  showBackDrop:boolean=true;
-  check_custom:boolean=false;
-  loading:boolean=false;
-  errorMessage:string='';
-  showError:boolean=false;
+  showBackDrop=true;
+  check_custom=false;
+  loading=false;
+  errorMessage='';
+  showError=false;
 
   private destroy$ = new Subject<void>();
 

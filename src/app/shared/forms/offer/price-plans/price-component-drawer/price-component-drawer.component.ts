@@ -36,7 +36,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 export class PriceComponentDrawerComponent implements OnInit {
   @Input() component: any | null = null;
   @Input() prodChars: any[] | [] = [];
-  @Input() profileData: boolean = false;
+  @Input() profileData = false;
   @Output() close = new EventEmitter<any | null>();
   @Output() save = new EventEmitter<any>();
 
@@ -55,11 +55,11 @@ export class PriceComponentDrawerComponent implements OnInit {
     { id: 'month', labelKey: 'CREATE_OFFER._pc_recurring_monthly' },
     { id: 'year', labelKey: 'CREATE_OFFER._pc_recurring_yearly' }
   ];
-  showValueSelect:boolean=false;
+  showValueSelect=false;
   selectedCharacteristic:any=undefined;
-  touchedCharCheck:boolean=false;
+  touchedCharCheck=false;
   selectedCharacteristicVal:any;
-  showDiscount:boolean=false;
+  showDiscount=false;
   filteredChars:any[]=[];
   usageSpecs:any[]=[];
   selectedUsageSpec:any;

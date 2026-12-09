@@ -49,8 +49,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
 
   inventory: any[] = [];
   partyId: any = '';
-  loading: boolean = false;
-  unsubscribeModal: boolean = false;
+  loading = false;
+  unsubscribeModal = false;
   prodToUnsubscribe: any;
   filters: string[] = ['active', 'created'];
   protected readonly faBoxOpen = faBoxOpen;
@@ -71,10 +71,10 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       ],
     },
   ];
-  loading_more: boolean = false;
+  loading_more = false;
   /** 5 per page, not 6, so a 6th grid cell is free for the "load more" tile when there's more. */
-  pageSize: number = 5;
-  total: number = 0;
+  pageSize = 5;
+  total = 0;
 
   get hasMore(): boolean {
     return this.inventory.length < this.total;
@@ -85,11 +85,11 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  isModifyDrawerOpen: boolean = false;
+  isModifyDrawerOpen = false;
   selectedProdSpec: any;
   billingAddresses: billingAccountCart[] = [];
   selectedBillingAddress: any = null;
-  showBillingSelector: boolean = false;
+  showBillingSelector = false;
   pendingModifyPayload: any = null;
 
   constructor(

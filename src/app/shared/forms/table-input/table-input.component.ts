@@ -32,10 +32,10 @@ const MIN_FIT_HEIGHT_PX = 240;
 export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit, OnDestroy {
   @Input() columns: TableColumn[] = [];
   @Input() items: any[] = [];
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
-  @Input() selectable: boolean = true;
-  @Input() clickable: boolean = false;
+  @Input() multiple = false;
+  @Input() readonly = false;
+  @Input() selectable = true;
+  @Input() clickable = false;
   /** `xs` is for a table inside something small (the dock of a list): every cell has less padding, and nothing else changes. */
   @Input() size: 'md' | 'xs' = 'md';
   /** When provided, rows for which this returns false are disabled (no toggle, no row click). */
@@ -112,7 +112,7 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
   selected: any[] = [];
   tooltipText: string | null = null;
   tooltipPosition = { top: 0, left: 0 };
-  private isDisabled: boolean = false;
+  private isDisabled = false;
 
   protected readonly faChevronDown = faChevronDown;
 

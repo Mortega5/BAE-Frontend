@@ -15,18 +15,18 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 export class FilteredPaginatedTableComponent<T = any> implements OnInit {
   // Filter-bar inputs
   @Input() filters: FormField[] = [];
-  @Input() filterColumns: number = 3;
-  @Input() debounceMs: number = 300;
+  @Input() filterColumns = 3;
+  @Input() debounceMs = 300;
 
   // Paginated-table inputs
   @Input() columns: TableColumn<T>[] = [];
   @Input() fetchPage!: (params: PageRequest, filters: Record<string, any>) => Promise<PageResult<T>>;
   @Input() pageSizeOptions: number[] = [10, 20, 50];
-  @Input() pageSizeSelected: number = 0;
-  @Input() selectable: boolean = false;
-  @Input() clickable: boolean = false;
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
+  @Input() pageSizeSelected = 0;
+  @Input() selectable = false;
+  @Input() clickable = false;
+  @Input() multiple = false;
+  @Input() readonly = false;
   @Input() selected: any;
   @Input() isSelectable?: (item: T) => boolean;
   @Input() defaultSort?: TableSort;
@@ -74,7 +74,7 @@ export class FilteredPaginatedTableComponent<T = any> implements OnInit {
     this.selectedChange.emit(value);
   }
 
-  refresh(resetToFirstPage: boolean = false): void {
+  refresh(resetToFirstPage = false): void {
     this.paginatedTable?.refresh(resetToFirstPage);
   }
 

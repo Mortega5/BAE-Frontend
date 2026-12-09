@@ -120,7 +120,7 @@ export class PriceServiceService {
   }
 
   async isCustomOffering(offering: ProductOffering | undefined): Promise<boolean> {
-    let isCustom: boolean  = false;
+    let isCustom  = false;
     // Check if the first POP is a custom one
     if (offering?.productOfferingPrice && offering?.productOfferingPrice.length > 0) {
       let pop: any = offering.productOfferingPrice[0];

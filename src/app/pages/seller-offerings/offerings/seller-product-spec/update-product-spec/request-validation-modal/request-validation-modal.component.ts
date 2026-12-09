@@ -38,13 +38,13 @@ type OrganizationInfo = {
     templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {
-  @Input() showModal: boolean = false;
+  @Input() showModal = false;
   @Input() productSpec: any;
   @Input() selfAtt: any;
   @Input() selectedISOS: any[] = [];
   @Input() additionalISOS: any[] = [];
-  requestValidationLoading: boolean = false;
-  requestValidationError: string = '';
+  requestValidationLoading = false;
+  requestValidationError = '';
   organizationInfo: OrganizationInfo = this.getEmptyOrganizationInfo();
 
   @Output() closeModal = new EventEmitter<void>();

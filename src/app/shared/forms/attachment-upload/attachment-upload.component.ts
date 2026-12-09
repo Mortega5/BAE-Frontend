@@ -40,12 +40,12 @@ export interface UploadedAttachment {
 })
 export class AttachmentUploadComponent implements ControlValueAccessor {
   /** File type filter passed straight to the native picker/drop zone, e.g. 'image/*', '.pdf,.docx'. */
-  @Input() accept: string = '*/*';
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
+  @Input() accept = '*/*';
+  @Input() multiple = false;
+  @Input() readonly = false;
   @Input() maxFileSize: number = environment.MAX_FILE_SIZE;
-  @Input() dropLabel: string = 'FORMS.ATTACHMENT._drop_label';
-  @Input() selectLabel: string = 'FORMS.ATTACHMENT._select_label';
+  @Input() dropLabel = 'FORMS.ATTACHMENT._drop_label';
+  @Input() selectLabel = 'FORMS.ATTACHMENT._select_label';
   @Input() dataCy?: string;
   /** Keep picked files local instead of uploading them to the media service right away: the
    * value carries the `File` (and a local preview URL) so the caller uploads it on save. */
@@ -68,13 +68,13 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   preview: TextPreview | null = null;
   previewError: string | null = null;
   downloading = false;
-  uploading: boolean = false;
+  uploading = false;
   /** True while a picked image is being decoded to check it is a real image. */
   private checking = false;
   uploadProgress: number | null = null;
   errorMessage: string | null = null;
 
-  private isDisabled: boolean = false;
+  private isDisabled = false;
   private onChange: (value: any) => void = () => { };
   private onTouched: () => void = () => { };
   private errorTimeout: any;

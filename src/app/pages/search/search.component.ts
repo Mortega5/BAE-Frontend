@@ -45,13 +45,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class SearchComponent implements OnInit, OnDestroy {
 
-  loading: boolean = false;
+  loading = false;
   PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
   DFT_CATALOG: String = environment.DFT_CATALOG_ID;
-  showDrawer: boolean = false;
+  showDrawer = false;
   keywords: any = undefined;
   searchField = new FormControl();
-  feedback: boolean = false;
+  feedback = false;
   providerThemeName = environment.providerThemeName;
   private navigatingToDetail = false;
   private destroy$ = new Subject<void>();

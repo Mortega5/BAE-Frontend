@@ -36,7 +36,7 @@ type ProductOffering = components["schemas"]["ProductOffering"];
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {
 
-  loading: boolean = false;
+  loading = false;
   orders: any[] = [];
   profile: any;
   partyId: any = '';
@@ -49,17 +49,17 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
   selectedBilling: any;
   billToDelete: any;
   billToUpdate: any;
-  showBillingModal: boolean = false;
-  showDiscardConfirm: boolean = false;
+  showBillingModal = false;
+  showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
-  deleteBill: boolean = false;
-  showOrderDetails: boolean = false;
+  deleteBill = false;
+  showOrderDetails = false;
   orderToShow: any;
   dateRange = new FormControl();
   selectedDate: any;
   countries: any[] = countries;
-  preferred: boolean = false;
-  isReadOnly: boolean = false;
+  preferred = false;
+  isReadOnly = false;
   billingColumns: TableColumn[] = this.buildBillingColumns();
 
   private destroy$ = new Subject<void>();

@@ -9,6 +9,6 @@ import { TranslatePipe } from '@ngx-translate/core';
     styleUrl: './loading-spinner.component.css'
 })
 export class LoadingSpinnerComponent {
-  @Input() containerClass: string = 'w-full h-full flex justify-center align-middle';
-  @Input() label: string = "Loading..."
+  @Input() containerClass = 'w-full h-full flex justify-center align-middle';
+  @Input() label = "Loading..."
 }

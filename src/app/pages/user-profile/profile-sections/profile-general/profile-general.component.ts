@@ -13,7 +13,7 @@ import { OrgInfoComponent } from '../org-info/org-info.component';
     imports: [UserInfoComponent, OrgInfoComponent]
 })
 export class ProfileGeneralComponent implements OnInit, OnDestroy {
-  loggedAsUser: boolean = true;
+  loggedAsUser = true;
 
   private destroy$ = new Subject<void>();
 

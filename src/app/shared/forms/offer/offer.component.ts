@@ -702,10 +702,10 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;
   /** Set once the offer is saved, so the navigation back to the list isn't asked about. */
   private leaveAllowed = false;
-  showDeleteConfirm: boolean = false;
-  showPublishConfirm: boolean = false;
-  loading: boolean = false;
-  bundleChecked: boolean = false;
+  showDeleteConfirm = false;
+  showPublishConfirm = false;
+  loading = false;
+  bundleChecked = false;
   offersBundle: any[] = [];
 
   get isDraft(): boolean {
@@ -741,7 +741,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     // The offer may have changed while the proxy was answering
     if (this.offer?.id === id) this.launchCheck = result;
   }
-  loadingData: boolean = false;
+  loadingData = false;
 
   // Auto-catalogue: the seller no longer picks a catalogue manually — we reuse
   // their existing one or create a default one on the fly (see ensureCatalogue()).
@@ -751,12 +751,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   // Loaded in full (fetchAllPages) so it can be filtered client-side via app-search-select.
   catalogManagementEnabled: boolean = environment.CATALOG_MANAGEMENT_ENABLED;
   availableCatalogs: SelectOption[] = [];
-  loadingCatalogs: boolean = false;
+  loadingCatalogs = false;
 
   // Category: single root + subcategory pick, each rendered as a search-select.
   availableRootCategories: any[] = [];
   availableSubcategories: any[] = [];
-  loadingCategories: boolean = false;
+  loadingCategories = false;
   selectedRootCategory: any = null;
   selectedSubcategory: any = null;
   private originalCategoryValue: any[] = [];
@@ -777,7 +777,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private formChanges: { [key: string]: FormChangeState } = {};
   private formSubscription: Subscription | null = null;
   private destroy$ = new Subject<void>();
-  hasChanges: boolean = false;
+  hasChanges = false;
 
   get dspEnable(): boolean {
     return environment.DSP_ENABLED && environment.DATA_SPACE_ENABLED

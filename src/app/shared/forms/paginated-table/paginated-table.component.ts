@@ -18,11 +18,11 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   @Input() columns: TableColumn<T>[] = [];
   @Input() fetchPage!: (params: PageRequest) => Promise<PageResult<T>>;
   @Input() pageSizeOptions: number[] = [5, 10, 20, 50];
-  @Input() pageSizeSelected: number = 0;
-  @Input() selectable: boolean = false;
-  @Input() clickable: boolean = false;
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
+  @Input() pageSizeSelected = 0;
+  @Input() selectable = false;
+  @Input() clickable = false;
+  @Input() multiple = false;
+  @Input() readonly = false;
   @Input() selected: any;
   @Input() isSelectable?: (item: T) => boolean;
   @Input() defaultSort?: TableSort;
@@ -38,10 +38,10 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   @Output() rowClick = new EventEmitter<T>();
 
   items: T[] = [];
-  total: number = 0;
-  currentPage: number = 1;
-  loading: boolean = false;
-  error: boolean = false;
+  total = 0;
+  currentPage = 1;
+  loading = false;
+  error = false;
   sort?: TableSort;
 
   private _pageSize?: number;
@@ -164,7 +164,7 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
     this.rowClick.emit(item);
   }
 
-  refresh(resetToFirstPage: boolean = false): void {
+  refresh(resetToFirstPage = false): void {
     if (resetToFirstPage) {
       this.currentPage = 1;
     }

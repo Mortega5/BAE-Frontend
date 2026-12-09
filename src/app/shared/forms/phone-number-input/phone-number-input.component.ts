@@ -24,14 +24,14 @@ const normalize = (text: string): string => text.normalize('NFD').replace(/[\u03
     ]
 })
 export class PhoneNumberInputComponent implements ControlValueAccessor {
-  @Input() isReadonly: boolean = false;
+  @Input() isReadonly = false;
   /** Already translated hint for the number box while it is empty. */
-  @Input() placeholder: string = '';
+  @Input() placeholder = '';
 
   readonly prefixes: PhonePrefix[] = phoneNumbers;
 
   prefix: PhonePrefix = phoneNumbers[0];
-  nationalNumber: string = '';
+  nationalNumber = '';
   prefixMenuOpen = false;
   /** What was typed in the search box of the prefixes. */
   prefixQuery = '';

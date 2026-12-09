@@ -24,12 +24,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
-  loading: boolean = false;
+  loading = false;
   orders: any[] = [];
   profile: any;
   partyId: any = '';
-  token: string = '';
-  email: string = '';
+  token = '';
+  email = '';
   countries: any[] = countries;
 
   readonly accountFields: FormField[] = [
@@ -88,7 +88,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   dateRange = new FormControl();
   selectedDate: any;
-  preferred: boolean = false;
+  preferred = false;
 
   private destroy$ = new Subject<void>();
 

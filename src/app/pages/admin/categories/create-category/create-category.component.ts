@@ -41,7 +41,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
   categories:any[]=[];
   unformattedCategories:any[]=[];
 
-  currentStepId: string = 'general';
+  currentStepId = 'general';
 
   //SERVICE GENERAL INFO:
   generalFormFields: FormField[] = [
@@ -53,11 +53,11 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
     name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
     description: new FormControl('', Validators.maxLength(100000)),
   });
-  isParent:boolean=true;
-  parentSelectionCheck:boolean=false;
+  isParent=true;
+  parentSelectionCheck=false;
   selectedCategory:any=undefined;
   selected:any[];
-  loading: boolean = false;
+  loading = false;
   saving = false;
   showPublishDraftModal = false;
 

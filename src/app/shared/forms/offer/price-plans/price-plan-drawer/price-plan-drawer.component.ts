@@ -56,7 +56,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   @Input() formGroup!: FormGroup;  // Receive the parent form
   @Input() prodSpec: any | null = null;  // Access to prodSpec
 
-  @Input() action: string = 'create';
+  @Input() action = 'create';
   @Output() save = new EventEmitter<any>();
   @Output() close = new EventEmitter<void>();
 

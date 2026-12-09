@@ -46,7 +46,7 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
 
   partyId: any = '';
   softwareToCreate: SoftwareCreate | undefined;
-  currentStepId: string = 'general';
+  currentStepId = 'general';
   loading = false;
 
   steps = [

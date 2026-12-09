@@ -30,13 +30,13 @@ export class CartCardComponent implements OnInit {
   @Input() productOff: any;
   @Input() prodSpec: any;
   @Input() images: AttachmentRefOrValue[]  = [];
-  @Input() cartSelection: boolean  = true;
+  @Input() cartSelection  = true;
 
-  check_prices:boolean=false;
+  check_prices=false;
   selected_price:any;
-  check_char:boolean=false;
-  check_terms:boolean=false;
-  selected_terms:boolean=false;
+  check_char=false;
+  check_terms=false;
+  selected_terms=false;
   selected_chars:productSpecCharacteristicValueCart[]=[];
   formattedPrices:any[]=[];
   lastAddedProd:cartProduct | undefined;

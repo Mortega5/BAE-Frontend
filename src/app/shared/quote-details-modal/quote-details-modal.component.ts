@@ -36,7 +36,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
   @Input() quoteId: string | null = null;
   @Input() currentUserRole: 'customer' | 'seller' = 'customer';
-  @Input() currentUserId: string = '';
+  @Input() currentUserId = '';
   @Output() close = new EventEmitter<void>();
   @Output() quoteUpdated = new EventEmitter<Quote>();
 
@@ -176,7 +176,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
   private fetchPartyName(
     partyId: string | undefined,
     onSuccess: (name: string) => void,
-    fallbackValue: string = '-'
+    fallbackValue = '-'
   ) {
     if (!partyId) {
       onSuccess(fallbackValue);

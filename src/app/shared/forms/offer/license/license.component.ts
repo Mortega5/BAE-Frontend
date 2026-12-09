@@ -69,10 +69,10 @@ export class LicenseComponent implements OnInit, OnDestroy {
     })
   } 
 
-  freeLicenseSelected: boolean = false;
+  freeLicenseSelected = false;
   private originalValue: License | null = null;
-  private hasBeenModified: boolean = false;
-  private isEditMode: boolean = false;
+  private hasBeenModified = false;
+  private isEditMode = false;
 
   get formGroup(): FormGroup {
     return this.form as FormGroup;  // Lo convierte en FormGroup

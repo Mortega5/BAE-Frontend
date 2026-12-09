@@ -33,9 +33,9 @@ export class CharacteristicComponent implements OnInit, OnChanges {
   protected readonly faLock = faLock;
 
   @Input() characteristic!: ProductSpecificationCharacteristic;
-  @Input() readOnly: boolean = false;
-  @Input() isDisabled: boolean = false;
-  @Input() canBeDisabled: boolean = false;
+  @Input() readOnly = false;
+  @Input() isDisabled = false;
+  @Input() canBeDisabled = false;
   @Output() valueChange = new EventEmitter<any>();
 
   /** Holds the scalar value for boolean/slider/select and for the 'string'/'object'

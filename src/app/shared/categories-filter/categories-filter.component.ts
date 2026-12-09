@@ -31,7 +31,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   classListLastChecked = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-2 border-primary-50 focus:ring-4 focus:ring-focus dark:border-primary-50 hover:bg-surface-muted gap-3';
   classListChecked = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-2 border-primary-50 focus:ring-4 focus:ring-focus dark:border-primary-50 hover:bg-surface-muted gap-3';
 
-  labelClass: string = "text-content-muted bg-surface border-2 rounded-lg cursor-pointer border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
+  labelClass = "text-content-muted bg-surface border-2 rounded-lg cursor-pointer border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
   categories: Category[] = [];
   checkedCategories: any[] = [];
   selected: Category[] = [];
@@ -40,8 +40,8 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   cs: Category[] = [];
   @Output() selectedCategories = new EventEmitter<Category[]>();
   @Input() catalogId: any = undefined;
-  @Input() showTitle: boolean = true;
-  @Input() simpleMode: boolean = false;
+  @Input() showTitle = true;
+  @Input() simpleMode = false;
   @Input() selectedRootId: string | null | undefined = undefined;
   @Input() selectedRootName: string | null | undefined = undefined;
 

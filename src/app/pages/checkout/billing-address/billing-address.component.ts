@@ -26,7 +26,7 @@ export class BillingAddressComponent implements OnDestroy {
 
   readonly faCheck = faCheck;
 
-  @Input() position: number = 0;
+  @Input() position = 0;
   @Input() data: billingAccountCart = {
     id: '',
     href: '',
@@ -90,9 +90,9 @@ export class BillingAddressComponent implements OnDestroy {
     this.showDiscardConfirm = false;
   }
 
-  editBill: boolean = false;
-  deleteBill: boolean = false;
-  showDiscardConfirm: boolean = false;
+  editBill = false;
+  deleteBill = false;
+  showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
 
   selectBillingAddress($event:Event){
