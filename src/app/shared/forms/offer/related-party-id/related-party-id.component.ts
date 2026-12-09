@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -20,10 +20,11 @@ import { AccountServiceService } from "../../../../services/account-service.serv
         }
     ],
     templateUrl: './related-party-id.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './related-party-id.component.css'
 })
 export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   private accService = inject(AccountServiceService);
 
   @Input() partyId: any;
@@ -53,6 +54,8 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     } else if (this.incomingValue?.id) {
       this.selectedParty = this.incomingValue;
     }
+    // The party arrives after an await
+    this.cdr.markForCheck();
   }
 
   private getAllParties(): Promise<any[]> {
@@ -90,6 +93,8 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     if (value) {
       this.selectedParty = value;
     }
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: any): void {

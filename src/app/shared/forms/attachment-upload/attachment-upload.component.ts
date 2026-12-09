@@ -1,6 +1,6 @@
 
 import { HttpClient, HttpEventType } from '@angular/common/http';
-import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
@@ -29,7 +29,7 @@ export interface UploadedAttachment {
     imports: [TranslatePipe, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
     templateUrl: './attachment-upload.component.html',
     styleUrl: './attachment-upload.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -39,6 +39,7 @@ export interface UploadedAttachment {
     ]
 })
 export class AttachmentUploadComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   private http = inject(HttpClient);
   private attachmentService = inject(AttachmentServiceService);
   private notificationService = inject(NotificationService);
@@ -103,6 +104,8 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       if (this.previewing === att) this.preview = preview;
     } catch {
       if (this.previewing === att) this.previewError = 'FORMS.TEXT_PREVIEW._error';
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -132,6 +135,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       this.notificationService.showError('FORMS.TEXT_PREVIEW._download_error');
     } finally {
       this.downloading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -164,7 +168,11 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     for (const droppedFile of files) {
       if (!droppedFile.fileEntry.isFile) continue;
       const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-      fileEntry.file(file => this.handleFile(file));
+      fileEntry.file(file => {
+        this.handleFile(file);
+        // The file system callback runs outside any event of this view
+        this.cdr.markForCheck();
+      });
     }
   }
 
@@ -186,6 +194,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       this.checking = false;
       if (valid) this.processFile(file);
       else this.showInlineUploadError('FORMS.ATTACHMENT._invalid_image');
+      this.cdr.markForCheck();
     });
   }
 
@@ -226,6 +235,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       };
       this.uploading = true;
       this.uploadProgress = 0;
+      this.cdr.markForCheck();
       this.attachmentService.uploadFileWithProgress(fileBody).subscribe({
         next: (event) => {
           if (event.type === HttpEventType.UploadProgress && event.total) {
@@ -239,6 +249,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
             this.emitChange();
             this.notificationService.showSuccess('FORMS.ATTACHMENT._upload_success');
           }
+          this.cdr.markForCheck();
         },
         error: (error: any) => {
           this.uploading = false;
@@ -247,6 +258,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
             this.isSizeError(error) ? 'FORMS.ATTACHMENT._too_large' : 'FORMS.ATTACHMENT._upload_error',
             { details: error?.error?.error || error?.error?.message || error?.message }
           );
+          this.cdr.markForCheck();
         },
       });
     };
@@ -284,8 +296,12 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
 
   private showInlineUploadError(key: string): void {
     this.errorMessage = key;
+    this.cdr.markForCheck();
     if (this.errorTimeout) clearTimeout(this.errorTimeout);
-    this.errorTimeout = setTimeout(() => { this.errorMessage = null; }, 3000);
+    this.errorTimeout = setTimeout(() => {
+      this.errorMessage = null;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
   private emitChange(): void {
@@ -297,6 +313,8 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
 
   writeValue(value: any): void {
     this.attachments = this.normalize(value);
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   private normalize(value: any): UploadedAttachment[] {
@@ -314,5 +332,6 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
+    this.cdr.markForCheck();
   }
 }
