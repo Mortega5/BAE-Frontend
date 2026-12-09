@@ -6,7 +6,7 @@
 
   <!-- Price tier picker -->
   <div class="flex flex-col">
-    @if (pricePlans.length == 0) {
+    @if (pricePlans.length === 0) {
     <app-option-cards [options]="priceTierOptions" [columns]="3" [selected]="priceType" (selectedChange)="selectPriceTier($any($event))"
       [label]="'CREATE_OFFER._price_plans' | translate" />
     } @else {

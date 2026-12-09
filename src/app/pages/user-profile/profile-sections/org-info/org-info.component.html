@@ -134,13 +134,13 @@
     </svg>
   </div>
   <div>
-    @if(mediumForm.get('telephoneNumber')?.errors?.['invalidPhoneNumber'] == true){
+    @if(mediumForm.get('telephoneNumber')?.errors?.['invalidPhoneNumber'] === true){
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_phone' | translate }}</div>
     }
-    @if(this.mediumForm.get('email')?.invalid == true){
+    @if(this.mediumForm.get('email')?.invalid === true){
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_email' | translate }}</div>
     }
-    @if(this.mediumForm.get('contactTitle')?.invalid == true){
+    @if(this.mediumForm.get('contactTitle')?.invalid === true){
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_contact_title' | translate }}</div>
     }
   </div>

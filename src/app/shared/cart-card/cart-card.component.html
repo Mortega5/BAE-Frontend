@@ -146,7 +146,7 @@
                           <h5 class="text-xl font-semibold tracking-tight text-primary-100">{{char.name}}:</h5>
                           @for (val of char?.productSpecCharacteristicValue; track val.value; let validx = $index) {
                             <div class="flex">
-                            @if (val?.isDefault == true) {
+                            @if (val?.isDefault === true) {
                             <div class="flex items-center mb-4">
                               <input checked [id]="'char-radio-'+charidx+validx" (change)="onCharChange(charidx,validx,val)" type="radio" value="" [name]="'char-radio-'+charidx"
                               class="w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus">
@@ -175,7 +175,7 @@
                       </div>
                   </div>
                   <div class="hidden pl-4 md:pl-8 pt-2 md:pt-4 pb-2 md:pb-4" id="terms">
-                  @if(check_terms == true){                 
+                  @if(check_terms === true){                 
                       <h5 class="text-3xl font-semibold tracking-tight text-primary-100">{{ 'CARD._terms' | translate }}:</h5>
                       @for (term of productOff?.productOfferingTerm; track term.name){
                       @if(!isTermsFile(term)){

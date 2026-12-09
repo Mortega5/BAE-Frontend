@@ -130,7 +130,7 @@
     class="hidden absolute right-[296px] top-[88px] z-50 w-[260px] p-2">
     <ul class="flex flex-col">
       @for (org of orgs; track org.id; let idx = $index) {
-      @if (org.id != loginInfo?.logged_as || loginInfo?.logged_as == loginInfo?.id) {
+      @if (org.id !== loginInfo?.logged_as || loginInfo?.logged_as === loginInfo?.id) {
       <li>
         <button type="button" class="dropdown-item" (click)="changeSession(idx,false); hideDropdown('orgs-dropdown')">
           <fa-icon [icon]="faUsers" class="mr-2"></fa-icon>{{ org.name }}

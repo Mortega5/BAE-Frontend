@@ -3,7 +3,7 @@
     <h2 class="text-2xl font-bold text-content mb-1">{{ 'USAGE_SPECS._metrics' | translate }}</h2>
     <p class="text-sm text-content-muted max-w-2xl">{{ 'USAGE_SPECS._metrics_desc' | translate }}</p>
   </div>
-  @if(metrics.length > 0 && showCreateMetric == false){
+  @if(metrics.length > 0 && showCreateMetric === false){
     <app-button data-cy="btnNewMetric" type="button" (click)="showCreateMetric=!showCreateMetric" variant="secondary" prefixIcon="plus" class="shrink-0">
       {{ 'USAGE_SPECS._create_metric' | translate }}
     </app-button>
@@ -16,7 +16,7 @@
   </div>
 }
 
-@if(showCreateMetric == false){
+@if(showCreateMetric === false){
   @if(metrics.length === 0){
     <div class="rounded-2xl flex-1 dashed-pane mt-4">
       <div class="flex-1 flex flex-col items-center justify-center px-6 py-12 text-center">

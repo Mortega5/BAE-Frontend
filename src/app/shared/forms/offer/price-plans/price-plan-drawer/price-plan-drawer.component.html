@@ -20,7 +20,7 @@
         </label>
         <input data-cy="pricePlanName" formControlName="name" type="text"
           placeholder="{{ 'CREATE_OFFER._pp_form_name_placeholder' | translate }}"
-          [ngClass]="(formGroup.get('name')?.invalid == true && formGroup.value.name!=='') || (formGroup.get('name')?.touched && formGroup.value.name==='') || (formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched) ? 'border-danger' : 'border-line-input'"
+          [ngClass]="(formGroup.get('name')?.invalid === true && formGroup.value.name!=='') || (formGroup.get('name')?.touched && formGroup.value.name==='') || (formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched) ? 'border-danger' : 'border-line-input'"
           class="bg-surface-input border text-content text-sm rounded-lg block w-full p-3 focus:ring-primary-100 focus:border-primary-100">
         @if(formGroup.hasError('nonUniqueName') && formGroup.get('name')?.touched){
           <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._unique' | translate }}</span></p>

@@ -100,7 +100,7 @@
           <!-- go to shopping cart per provider -->
           <div class="mt-4">
             <app-button data-cy="cartPurchase" (click)="goToShoppingCart(getSellerId(providerItems.at(0)))" type="button"
-              [disabled]="providerItems.length==0" suffixIcon="arrow-right" class="w-full">
+              [disabled]="providerItems.length===0" suffixIcon="arrow-right" class="w-full">
               {{ 'CART_DRAWER._purchase' | translate }}
             </app-button>
           </div>
