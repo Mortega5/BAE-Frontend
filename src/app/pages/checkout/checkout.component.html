@@ -41,7 +41,7 @@
         </div>
 
         <div id="billing-addresses" role="radiogroup" aria-labelledby="billing-addresses">
-          <label class="sr-only" id="billing-addresses-label" role="none">{{ 'SHOPPING_CART._billingAddress' | translate }}</label>
+          <span class="sr-only" id="billing-addresses-label" role="none">{{ 'SHOPPING_CART._billingAddress' | translate }}</span>
           @if (billingAddresses.length > 0) {
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" role="none">
               @for(baddr of billingAddresses; track baddr.id; let pos = $index) {

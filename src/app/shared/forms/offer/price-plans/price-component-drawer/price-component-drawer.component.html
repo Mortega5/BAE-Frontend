@@ -25,19 +25,19 @@
 
       <!-- Descripción -->
       <div data-cy="priceComponentDescription">
-        <label class="block text-sm font-semibold text-content mb-2">
+        <span id="price-component-drawer-label" class="block text-sm font-semibold text-content mb-2">
           {{ (profileData ? 'CREATE_OFFER._pc_description_configuration' : 'FORMS.PRICE_PLAN_COMPONENT._description') | translate }}
-        </label>
-        <app-markdown-textarea formControlName="description" [placeholder]="'CREATE_OFFER._pc_description_placeholder' | translate"></app-markdown-textarea>
+        </span>
+        <app-markdown-textarea role="group" aria-labelledby="price-component-drawer-label" formControlName="description" [placeholder]="'CREATE_OFFER._pc_description_placeholder' | translate"></app-markdown-textarea>
       </div>
 
       @if(profileData){
       <div class="relative w-full">
         <div class="flex items-center space-x-2">
           <!-- Label -->
-          <label class="font-semibold text-base leading-none text-content">
+          <span class="font-semibold text-base leading-none text-content">
             {{ 'FORMS.PRICE_PLAN_COMPONENT._apply_to_char' | translate }}
-          </label>
+          </span>
 
           <!-- Info Icon + Popover -->
           <div class="relative"
@@ -107,10 +107,10 @@
           hasKey(selectedCharacteristic.productSpecCharacteristicValue[0], 'valueFrom') &&
           hasKey(selectedCharacteristic.productSpecCharacteristicValue[0], 'valueTo')){
         <div class="bg-info-soft p-4 rounded-lg border border-info-border mb-4">
-          <label class="block text-xs font-medium text-content-secondary mb-2">
+          <span class="block text-xs font-medium text-content-secondary mb-2">
             Selected Range: [{{ selectedCharacteristic.productSpecCharacteristicValue[0].valueFrom }},{{ selectedCharacteristic.productSpecCharacteristicValue[0].valueTo }}].
             Not modifiable, in case you want Tiering range prices go to price plan modal and click on Tier Pricing button
-          </label>
+          </span>
           <div class="relative w-full h-12 bg-skeleton dark:bg-secondary-100 rounded-lg px-4">
             <div class="absolute top-1/2 left-4 right-4 h-2 bg-primary-100 rounded transform -translate-y-1/2"></div>
 

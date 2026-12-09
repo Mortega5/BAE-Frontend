@@ -22,8 +22,8 @@
       <app-help-icon class="ml-2" [heading]="'PROFILE._logo_requirements' | translate"
         [text]="'PROFILE._logo_requirements_desc' | translate" dataCy="logoHelp" />
     </div>
-    <label class="font-bold text-content block">{{ 'PROFILE._logo_file_label' | translate }}</label>
-    <app-attachment-upload [(ngModel)]="logo" [ngModelOptions]="{standalone: true}" data-cy="orgLogo"
+    <span id="org-info-logo-file-label" class="font-bold text-content block">{{ 'PROFILE._logo_file_label' | translate }}</span>
+    <app-attachment-upload role="group" aria-labelledby="org-info-logo-file-label" [(ngModel)]="logo" [ngModelOptions]="{standalone: true}" data-cy="orgLogo"
       accept="image/svg+xml,image/png" [multiple]="false" [validateImage]="true" [deferUpload]="true"
       [maxFileSize]="MAX_FILE_SIZE" />
     @if (!logo) {

@@ -5,11 +5,11 @@
 }-->
 
 @if (descControl) {
-  <label class="font-bold text-lg col-span-2 text-content">{{ 'CREATE_OFFER._terms_conditions' | translate }}</label>
-  <app-markdown-textarea [formControl]="descControl" [placeholder]="'CREATE_OFFER._tc_placeholder' | translate"></app-markdown-textarea>
+  <span id="license-terms-conditions-label" class="font-bold text-lg col-span-2 text-content">{{ 'CREATE_OFFER._terms_conditions' | translate }}</span>
+  <app-markdown-textarea role="group" aria-labelledby="license-terms-conditions-label" [formControl]="descControl" [placeholder]="'CREATE_OFFER._tc_placeholder' | translate"></app-markdown-textarea>
 }
 
 @if (termsFileControl) {
-  <label class="font-bold text-lg col-span-2 text-content mt-2">{{ 'CREATE_OFFER._or_upload_documents' | translate }}</label>
-  <app-attachment-upload [formControl]="termsFileControl" accept=".pdf,.doc,.docx" [deferUpload]="true" data-cy="termsFile" />
+  <span id="license-or-upload-documents-label" class="font-bold text-lg col-span-2 text-content mt-2">{{ 'CREATE_OFFER._or_upload_documents' | translate }}</span>
+  <app-attachment-upload role="group" aria-labelledby="license-or-upload-documents-label" [formControl]="termsFileControl" accept=".pdf,.doc,.docx" [deferUpload]="true" data-cy="termsFile" />
 }

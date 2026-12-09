@@ -47,16 +47,16 @@
         }
 
         <div>
-          <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate
-            }}</label>
-          <app-attachment-upload [(ngModel)]="prodImage" [ngModelOptions]="{standalone: true}" data-cy="prodSpecImage"
+          <span id="create-product-spec-product-image-label" class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate
+            }}</span>
+          <app-attachment-upload role="group" aria-labelledby="create-product-spec-product-image-label" [(ngModel)]="prodImage" [ngModelOptions]="{standalone: true}" data-cy="prodSpecImage"
             accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" [deferUpload]="true" />
         </div>
 
         <div>
-          <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate
-            }}</label>
-          <app-attachment-upload [(ngModel)]="prodAttachments" [ngModelOptions]="{standalone: true}"
+          <span id="create-product-spec-attachments-label" class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate
+            }}</span>
+          <app-attachment-upload role="group" aria-labelledby="create-product-spec-attachments-label" [(ngModel)]="prodAttachments" [ngModelOptions]="{standalone: true}"
             data-cy="prodSpecAttachments" accept=".pdf,.doc,.docx" [multiple]="true" [deferUpload]="true" />
         </div>
       </div>
@@ -72,9 +72,9 @@
         </div>
 
         <div>
-          <label class="block text-sm font-semibold text-content mb-2">{{
-            'CREATE_PROD_SPEC._how_it_works' | translate }}</label>
-          <app-markdown-textarea data-cy="prodSpecHowItWorks" [(ngModel)]="howItWorks"
+          <span id="create-product-spec-how-it-works-label" class="block text-sm font-semibold text-content mb-2">{{
+            'CREATE_PROD_SPEC._how_it_works' | translate }}</span>
+          <app-markdown-textarea role="group" aria-labelledby="create-product-spec-how-it-works-label" data-cy="prodSpecHowItWorks" [(ngModel)]="howItWorks"
             [ngModelOptions]="{standalone: true}" [rows]="5" [maxLength]="2000"
             [placeholder]="'CREATE_PROD_SPEC._how_it_works_placeholder' | translate"></app-markdown-textarea>
         </div>
@@ -608,8 +608,8 @@
 
   @if(itemModal.type === 'feature'){
   <div class="mb-6">
-    <label class="block text-sm font-semibold text-content mb-1">{{ 'CREATE_PROD_SPEC._icon' |
-      translate }}</label>
+    <span class="block text-sm font-semibold text-content mb-1">{{ 'CREATE_PROD_SPEC._icon' |
+      translate }}</span>
     <p class="text-sm text-content-muted mb-3">{{ 'CREATE_PROD_SPEC._icon_hint' | translate }}</p>
     <div class="rounded-2xl p-5 flex flex-col gap-5 bg-surface-muted border border-line">
       @for(cat of iconCategories; track cat.labelKey){

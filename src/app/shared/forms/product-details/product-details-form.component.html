@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-5">
   <div>
-    <label class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._how_it_works' | translate }}</label>
-    <app-markdown-textarea data-cy="detailsHowItWorks" [ngModel]="details.howItWorks"
+    <span id="product-details-form-how-it-works-label" class="block text-sm font-semibold text-content mb-2">{{ 'CREATE_PROD_SPEC._how_it_works' | translate }}</span>
+    <app-markdown-textarea role="group" aria-labelledby="product-details-form-how-it-works-label" data-cy="detailsHowItWorks" [ngModel]="details.howItWorks"
       (ngModelChange)="details.howItWorks = $event; changed.emit()" [ngModelOptions]="{standalone: true}" [rows]="5"
       [maxLength]="2000" [placeholder]="'CREATE_PROD_SPEC._how_it_works_placeholder' | translate"></app-markdown-textarea>
   </div>
@@ -47,7 +47,7 @@
   </div>
   @if (itemModal.type === 'feature') {
   <div class="mb-6">
-    <label class="block text-sm font-semibold text-content mb-1">{{ 'CREATE_PROD_SPEC._icon' | translate }}</label>
+    <span class="block text-sm font-semibold text-content mb-1">{{ 'CREATE_PROD_SPEC._icon' | translate }}</span>
     <p class="text-sm text-content-muted mb-3">{{ 'CREATE_PROD_SPEC._icon_hint' | translate }}</p>
     <div class="rounded-2xl p-5 flex flex-col gap-5 bg-surface-muted border border-line">
       @for (cat of iconCategories; track cat.labelKey) {
