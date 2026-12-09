@@ -88,7 +88,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   selectedUsageSpecId: string | null = null;
   selectedUnitOfMeasure: string | null = null;
   metrics:any[]=[];
-  groupedMetrics: { [usageSpecId: string]: { usageSpecId: string; name: string; unitOfMeasure: string }[] } = {};
+  groupedMetrics: Record<string, { usageSpecId: string; name: string; unitOfMeasure: string }[]> = {};
 
   characteristics: ProductSpecificationCharacteristic[] = []; // Características dinámicas
   /** A "flexible" price plan can be a bundle wrapper (isBundle: true) whose

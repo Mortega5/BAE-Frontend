@@ -124,7 +124,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   showSubtypeModal = false;
 
   private originalPricePlans: PricePlan[] = [];
-  private originalPriceComponents: { [key: string]: any[] } = {};
+  private originalPriceComponents: Record<string, any[]> = {};
   private lastKnownState: PricePlan[] = [];
   private destroy$ = new Subject<void>();
 
