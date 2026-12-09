@@ -16,14 +16,14 @@ export interface Provider {
   id?: string;
   href?: string;
   tradingName?: string;
-  partyCharacteristic?: Array<{
+  partyCharacteristic?: {
     name?: string;
     value?: string;
-  }>;
-  externalReference?: Array<{
+  }[];
+  externalReference?: {
     externalReferenceType?: string;
     name?: string;
-  }>;
+  }[];
 }
 
 @Injectable({

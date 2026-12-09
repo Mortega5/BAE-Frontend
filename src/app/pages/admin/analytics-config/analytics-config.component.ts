@@ -29,7 +29,7 @@ interface AnalyticsConfigPayload {
     imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class AnalyticsConfigComponent implements OnInit {
-  readonly dashboardSections: Array<{ key: AnalyticsDashboardKey; labelKey: string }> = [
+  readonly dashboardSections: { key: AnalyticsDashboardKey; labelKey: string }[] = [
     { key: 'businessInsightsNonLear', labelKey: 'ADMIN.ANALYTICS_CONFIG._dashboard_business_insights_non_lear' },
     { key: 'businessInsightsLear', labelKey: 'ADMIN.ANALYTICS_CONFIG._dashboard_business_insights_lear' },
     { key: 'usageMonitor', labelKey: 'ADMIN.ANALYTICS_CONFIG._dashboard_usage_monitor' }
