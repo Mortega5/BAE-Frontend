@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -21,10 +21,11 @@ export interface CharacteristicItem extends CharacteristicFormValue {
 @Component({
     selector: 'app-characteristics-editor',
     imports: [AlertComponent, TranslatePipe, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './characteristics-editor.component.html'
 })
 export class CharacteristicsEditorComponent {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() characteristics: CharacteristicItem[] = [];
   @Input() supportedTypes: CharValueType[] = [];
   @Input() readonly = false;
@@ -125,7 +126,11 @@ export class CharacteristicsEditorComponent {
     if (duplicate) {
       this.errorMessage = 'CHAR_SPEC._duplicate_name';
       this.showError = true;
-      setTimeout(() => { this.showError = false; }, 3000);
+      this.cdr.markForCheck();
+      setTimeout(() => {
+        this.showError = false;
+        this.cdr.markForCheck();
+      }, 3000);
       return;
     }
 

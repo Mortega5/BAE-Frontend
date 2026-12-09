@@ -179,7 +179,8 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   patchItem(predicate: (item: T) => boolean, patch: Partial<T>): void {
     const index = this.items.findIndex(predicate);
     if (index !== -1) {
-      this.items[index] = { ...this.items[index], ...patch };
+      // A new array: the table below is OnPush and only looks at the reference
+      this.items = this.items.map((item, i) => (i === index ? { ...item, ...patch } : item));
       this.cdr.markForCheck();
     }
   }
