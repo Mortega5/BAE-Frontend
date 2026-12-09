@@ -186,7 +186,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   getTotalPrice() {
     this.totalPrice = [];
-    let insertCheck = false;
+    let insertCheck: boolean;
     this.check_custom = false;
     this.cdr.detectChanges();
     let priceInfo: any = {};
@@ -215,7 +215,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }
         if (insertCheck == false && priceInfo != null) {
           this.totalPrice.push(priceInfo);
-          insertCheck = true;
           console.log('añade segundo')
         }
       }
@@ -471,7 +470,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async getBilling() {
     this.selectedBillingAddress=null;
-    let isBillSelected = false;
+    let isBillSelected: boolean;
     this.billingAddresses = [];
     const data = await this.account.getBillingAccount();
     //this.account.getBillingAccount().then(data => {

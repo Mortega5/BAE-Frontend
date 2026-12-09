@@ -18,7 +18,7 @@ export const apiPolicyUid = (serviceSpecId: string, operationId: string): string
 
 /** The path the buyer calls for an operation: the path of the address of the API, then the path of the operation. */
 export function operationFullPath(apiUrl: string, operationPath: string): string {
-  let base = '';
+  let base: string;
   try {
     base = new URL(apiUrl).pathname.replace(/\/+$/, '');
   } catch {

@@ -27,6 +27,9 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {}
+    rules: {
+      // `x != null` is the way to say "neither null nor undefined"
+      '@angular-eslint/template/eqeqeq': ['error', { allowNullOrUndefined: true }]
+    }
   }
 ]);

@@ -67,7 +67,7 @@ export class ChatbotWidgetComponent implements OnInit {
 
     // The user is logged in
     if (userInfo.id) {
-      let roles = []
+      let roles: string[]
       role = environment.BUYER_ROLE;
       name = userInfo.username
 

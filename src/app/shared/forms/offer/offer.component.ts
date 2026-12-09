@@ -1302,12 +1302,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         const pricePlan = await this.api.getOfferingPrice(pop.id);
         console.log('-- price plan ----')
         console.log(pricePlan)
-        let configProfileCheck = false;
-        if (pricePlan?.prodSpecCharValueUse && pricePlan?.prodSpecCharValueUse.length > 0) {
-          configProfileCheck = true
-        } else {
-          configProfileCheck = false
-        }
+        const configProfileCheck = !!(pricePlan?.prodSpecCharValueUse && pricePlan?.prodSpecCharValueUse.length > 0);
 
         const constraintPrice = await this.getRelatedOfferingPriceByType(pricePlan, CONSTRAINT_PRICE_TYPE);
 
