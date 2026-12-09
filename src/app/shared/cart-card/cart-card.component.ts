@@ -16,12 +16,13 @@ import { NgClass } from '@angular/common';
 import { AlertComponent } from '../alert/alert.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'cart-card',
     templateUrl: './cart-card.component.html',
     styleUrl: './cart-card.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
+    imports: [ActivateDirective, ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
 })
 export class CartCardComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);

@@ -8,6 +8,7 @@ import { findButtonIcon } from 'src/app/config/popular-icons';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SideNavItem, SideNavSection } from './side-nav.model';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 /** Shared sidebar-nav + content shell, consolidating the near-identical
  * "desktop sidebar list + mobile off-canvas drawer + router-outlet" layout
  * duplicated across seller-offerings, product-orders, product-inventory,
@@ -16,7 +17,7 @@ import { SideNavItem, SideNavSection } from './side-nav.model';
  * is projected in, not owned by this component. */
 @Component({
     selector: 'app-side-nav',
-    imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslatePipe],
+    imports: [ActivateDirective, NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './side-nav.component.html'
 })

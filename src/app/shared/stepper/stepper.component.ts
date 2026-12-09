@@ -15,6 +15,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { StepperStepDirective } from './stepper-step.directive';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 export interface StepChangedEvent {
   step: number;
   isLastStep: boolean;
@@ -27,7 +28,7 @@ export interface StepChangedEvent {
     templateUrl: './stepper.component.html',
     styleUrl: './stepper.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, NgTemplateOutlet, TranslatePipe, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
+    imports: [ActivateDirective, NgClass, NgTemplateOutlet, TranslatePipe, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
 })
 export class StepperComponent implements AfterContentInit {
   /** If true, all steps are accessible from the start (e.g. edit mode). */

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 /** Shared visual shell for a media-first tile — a full-bleed cover image plus
  * freeform projected content (name, description, badges, actions...) below or
  * beside it. Supports a vertical `grid` tile (image on top) and a horizontal
@@ -15,7 +16,7 @@ import { RouterLink } from '@angular/router';
  * usable by raising itself over the link (`relative z-10`). */
 @Component({
     selector: 'app-tile-card',
-    imports: [RouterLink],
+    imports: [ActivateDirective, RouterLink],
     templateUrl: './tile-card.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './tile-card.component.scss'

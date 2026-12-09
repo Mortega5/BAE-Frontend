@@ -51,12 +51,13 @@ import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.compone
 import { ButtonComponent } from '../button/button.component';
 import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'bae-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
+    imports: [ActivateDirective, NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {
   private translate = inject(TranslateService);

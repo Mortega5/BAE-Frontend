@@ -27,7 +27,7 @@
       (click)="onInputClick()" [placeholder]="(multiple && selectedOptions.length > 0 ? '' : placeholder) | translate" [readonly]="isReadonly || !typeable" />
     @if (selectedSubtitle) {
     <span data-cy="selectedSubtitle" class="flex-1 min-w-0 truncate text-xs text-content-muted cursor-pointer"
-      [title]="selectedSubtitle | translate" (click)="textInput.focus(); onInputClick()">{{ selectedSubtitle | translate }}</span>
+      [title]="selectedSubtitle | translate" appActivate (activated)="textInput.focus(); onInputClick()">{{ selectedSubtitle | translate }}</span>
     }
     @if (!multiple && typeable && selectedOptions.length > 0) {
     <button type="button" class="mr-2.5 text-content-muted hover:text-content-secondary"
@@ -52,7 +52,7 @@
     [style.width.px]="dropdownPosition.width">
     <ul class="max-h-48 overflow-y-auto">
       @for (option of filteredOptions; track option.value) {
-      <li (click)="selectOption(option)"
+      <li appActivate (activated)="selectOption(option)"
         class="cursor-pointer px-3 py-2 hover:bg-surface-muted flex items-center gap-2">
         @if (multiple) {
         <input type="checkbox" [checked]="isSelected(option)"
@@ -71,7 +71,7 @@
       }
       }
       @if (showCreateOption) {
-      <li (click)="requestCreate()" [class.pointer-events-none]="isCreating" [class.opacity-60]="isCreating"
+      <li appActivate (activated)="requestCreate()" [class.pointer-events-none]="isCreating" [class.opacity-60]="isCreating"
         class="cursor-pointer px-3 py-2 text-primary-100 dark:text-primary-50 font-medium hover:bg-surface-muted">
         @if (isCreating) {
         {{ 'COMMON._loading' | translate }}

@@ -32,12 +32,13 @@ import { QuoteRequestModalComponent } from '../quote-request-modal/quote-request
 import { TranslatePipe } from '@ngx-translate/core';
 import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'bae-off-card',
     templateUrl: './card.component.html',
     styleUrl: './card.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
+    imports: [ActivateDirective, NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   private cdr = inject(ChangeDetectorRef);

@@ -14,12 +14,13 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CategoryItemComponent } from '../category-item/category-item.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'bae-categories-filter',
     templateUrl: './categories-filter.component.html',
     styleUrl: './categories-filter.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, FaIconComponent, CategoryItemComponent, TranslatePipe]
+    imports: [ActivateDirective, NgClass, FaIconComponent, CategoryItemComponent, TranslatePipe]
 })
 export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   private localStorage = inject(LocalStorageService);

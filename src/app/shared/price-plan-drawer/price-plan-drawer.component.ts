@@ -28,9 +28,10 @@ import { DrawerComponent } from "../drawer/drawer.component";
 import { TranslatePipe } from "@ngx-translate/core";
 
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-price-plan-drawer',
-    imports: [
+    imports: [ActivateDirective, 
         CharacteristicComponent,
         MarkdownComponent,
         NgClass,

@@ -18,7 +18,7 @@
       </button>
 
       @if(showProcurementDropdown){
-        <div class="fixed inset-0 z-10" (click)="showProcurementDropdown = false"></div>
+        <div class="fixed inset-0 z-10" appActivate (activated)="showProcurementDropdown = false"></div>
         <ul class="absolute left-0 right-0 top-full mt-1 z-20 bg-surface-input border border-line-input rounded-lg py-1 overflow-hidden shadow-lg">
           @for(mode of visibleProcurementModes; track mode.id){
             <li>

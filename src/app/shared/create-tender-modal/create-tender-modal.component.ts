@@ -40,9 +40,10 @@ import {
   buildStableProviderCandidates,
 } from './tender-provider-selection.model';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-create-tender-modal',
-    imports: [NgClass, FormsModule, TranslatePipe, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
+    imports: [ActivateDirective, NgClass, FormsModule, TranslatePipe, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
         ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
     templateUrl: './create-tender-modal.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,

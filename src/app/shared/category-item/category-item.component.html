@@ -1,7 +1,7 @@
 @if (data?.children) {
   @if (data?.children?.length === 0) {
     <input [(ngModel)]="checked" [ngModelOptions]="{ standalone: true }" type="checkbox" [id]="option" value="" class="hidden peer" #optioninput>
-    <label [for]="option" [ngClass]="isParent && isFirst ? labelClassParentFirst : isParent && isLast ? labelClassParentLast : isParent ? labelClassParent : labelClass" (click)="onClick(optioninput.checked)">
+    <label [for]="option" [ngClass]="isParent && isFirst ? labelClassParentFirst : isParent && isLast ? labelClassParentLast : isParent ? labelClassParent : labelClass" appActivate (activated)="onClick(optioninput.checked)">
       <div class="flex w-full justify-between items-center">
         <div data-cy="searchCategoryName" [ngClass]="{
           'break-all': hasLongWord(data?.name, 20),
@@ -28,7 +28,7 @@
             }
           </span>
           <div class="justify-end inline-flex">
-            <div data-cy="searchCategorySelect" class="justify-end" (click)="onClickCategory(data)">
+            <div data-cy="searchCategorySelect" class="justify-end" appActivate (activated)="onClickCategory(data)">
               <input [checked]="isCheckedCategory(data)" type="checkbox" value="" class="hidden peer">
               <fa-icon [icon]="isCheckedCategory(data) ? faCircleCheck : faCircle" class="text-2xl"></fa-icon>
             </div>

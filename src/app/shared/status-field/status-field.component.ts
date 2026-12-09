@@ -2,11 +2,12 @@ import { Component, EventEmitter, HostBinding, Input, Output, ChangeDetectionStr
 import { NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-status-field',
     templateUrl: './status-field.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, TranslatePipe]
+    imports: [ActivateDirective, NgClass, TranslatePipe]
 })
 export class StatusFieldComponent {
   @Input() label = '';
