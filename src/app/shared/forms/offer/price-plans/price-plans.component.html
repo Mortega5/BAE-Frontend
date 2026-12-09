@@ -24,7 +24,7 @@
 
   </div>
 
-  @if(priceType!='free'){
+  @if(priceType!=='free'){
   <!-- Price Plans Table -->
   <app-price-plans-table [pricePlans]="pricePlans" (edit)="editPricePlan($event)" (delete)="removePricePlan($event)">
   </app-price-plans-table>

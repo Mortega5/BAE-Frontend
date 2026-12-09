@@ -246,15 +246,15 @@
             </div>
 
             <div class="h-fit overflow-x-hidden flex items-center flex-wrap">
-              @if(complianceLevel=='NL'){
+              @if(complianceLevel==='NL'){
               <a class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-md mb-2 mr-2 bg-danger-soft text-danger">
                 <fa-icon [icon]="faAtom" class="mr-2 text-danger"></fa-icon>
                 {{ 'CARD._no_level' | translate }}
               </a>
-              }@else if(complianceLevel=='BL'){
+              }@else if(complianceLevel==='BL'){
               <img class="z-10 text-content rounded-md mb-2 mr-2 max-h-[1.2rem] align-middle"
                 src="assets/logos/baseline.png">
-              } @else if(complianceLevel=='P') {
+              } @else if(complianceLevel==='P') {
               <img class="z-10 text-content rounded-md mb-2 mr-2 max-h-[1.2rem] align-middle"
                 src="assets/logos/prof.png">
               } @else {
@@ -343,7 +343,7 @@
                 | localeDate:'dd/MM/yy, HH:mm'}}</li>
               <li class="text-wrap break-all line-clamp-1">{{ 'CARD._product_version' | translate }}:
                 v{{prodSpec.version}}</li>
-              @if(prodSpec.productNumber != ''){
+              @if(prodSpec.productNumber !== ''){
               <li class="text-wrap break-all line-clamp-1">{{ 'CARD._id_number' | translate }}:
                 {{prodSpec.productNumber}}
               </li>
