@@ -194,15 +194,13 @@ export class PaginationService {
         }
         return result;
       } catch (error) {
+        // The order is what was bought: an item whose offering cannot be read stays in it, flagged, with what the order has
         console.error(`Error fetching product details for ${productOrderItem.id}:`, error);
-        return null; // Manejo de errores sin detener toda la ejecución
+        return { id: productOrderItem.id, name: productOrderItem.productOffering?.name, unavailable: true, productOrderItem };
       }
     }));
 
-    return {
-      ...order,
-      productOrderItems: items.filter(Boolean) // Filtra productos nulos en caso de error
-    };
+    return { ...order, productOrderItems: items };
   }
 
   private async enrichOrders(orders: any[]): Promise<any[]> {
@@ -210,38 +208,48 @@ export class PaginationService {
     return Promise.all(withBillingAccounts.map(order => this.enrichOrderItems(order)));
   }
 
+  /**
+   * Gives each inventory item the data of its offering. The inventory is what the user owns, the offering is only read to
+   * show it: when the offering (or its specification) cannot be read the item is still returned, with what the inventory
+   * has and `product.unavailable` set, so the page can show it as incomplete instead of not showing anything.
+   */
   async getOffers(inventory: any[]): Promise<any[]> {
-    try {
-      // Process inventory items concurrently
-      const processedInventory = await Promise.all(
-        inventory.map(async (item) => {
-          const offering = await this.api.getProductById(item.productOffering.id);
-          const productSpec = await this.api.getProductSpecification(offering.productSpecification.id);
-
-          // Attachments
-          const attachments = productSpec?.attachment ?? [];
-
-          // Construct product object
-          item['product'] = {
-            id: item.id,
-            name: offering.name,
-            category: offering.category,
-            description: offering.description,
-            lastUpdate: offering.lastUpdate,
-            attachment: attachments,
-            productSpecification: offering.productSpecification,
-            productOfferingTerm: offering.productOfferingTerm,
-            version: offering.version
-          };
+    return Promise.all(
+      inventory.map(async (item) => {
+        let offering: any;
+        try {
+          offering = await this.api.getProductById(item.productOffering.id);
+        } catch (error) {
+          console.error(`Error fetching the offering of the inventory item ${item.id}:`, error);
+          item['product'] = { id: item.id, name: item.name, unavailable: true };
           return item;
-        })
-      );
+        }
 
-      return processedInventory;
-    } catch (error) {
-      console.error("Error fetching offers:", error);
-      throw error;
-    }
+        let attachments: any[] = [];
+        let specUnavailable = false;
+        try {
+          const productSpec = await this.api.getProductSpecification(offering.productSpecification.id);
+          attachments = productSpec?.attachment ?? [];
+        } catch (error) {
+          console.error(`Error fetching the specification of the inventory item ${item.id}:`, error);
+          specUnavailable = true;
+        }
+
+        item['product'] = {
+          id: item.id,
+          name: offering.name,
+          category: offering.category,
+          description: offering.description,
+          lastUpdate: offering.lastUpdate,
+          attachment: attachments,
+          productSpecification: offering.productSpecification,
+          productOfferingTerm: offering.productOfferingTerm,
+          version: offering.version,
+          ...(specUnavailable ? { unavailable: true } : {})
+        };
+        return item;
+      })
+    );
   }
 
   async getInventory(page: number, keywords: any, filters: Category[], partyId: any): Promise<any[]> {

@@ -542,8 +542,10 @@ export class ApiServiceService {
       const catalog = await this.getCatalog(environment.DFT_CATALOG_ID);
       if (catalog.category) {
         categories = await Promise.all(catalog.category.map(async (category: any) => {
-          return this.getCategoryById(category.id)
+          // A category of the catalog that no longer exists is left out, it does not take the others with it
+          return this.getCategoryById(category.id).catch(() => null);
         }));
+        categories = categories.filter(category => category != null);
       }
     } else {
       // Return all the launched categories

@@ -63,6 +63,9 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
 
   descriptionOpen = false;
 
+  /** The offering (or its specification) of the item could not be read: the page shows what the inventory has. */
+  offeringUnavailable = false;
+
   readonly faBox = faBox;
   readonly statusBadgeVariant = inventoryStatusBadgeVariant;
   readonly statusLabel = inventoryStatusLabel;
@@ -115,26 +118,42 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
       // first, and the item is read again meanwhile
       const fresh = usingHandedOver ? this.inventoryServ.getProduct(this.id, this.partyId).catch(() => null) : undefined;
 
-      const offering = await this.api.getProductById(this.prod.productOffering.id);
-      this.prodSpec = await this.api.getProductSpecification(offering.productSpecification.id);
+      // The item is the user's even when its offering is gone: what cannot be read is left out and flagged, not hidden
+      // behind a "not found"
+      let offering: any;
+      try {
+        offering = await this.api.getProductById(this.prod.productOffering.id);
+      } catch (error) {
+        console.error('Error fetching the offering of the inventory item:', error);
+        this.offeringUnavailable = true;
+      }
 
-      this.productOff = {
-        id: offering.id,
-        name: offering.name,
-        category: offering.category,
-        description: offering.description,
-        lastUpdate: offering.lastUpdate,
-        attachment: this.prodSpec?.attachment ?? [],
-        productOfferingTerm: offering.productOfferingTerm,
-        serviceLevelAgreement: offering.serviceLevelAgreement,
-        version: offering.version
-      };
+      if (offering) {
+        try {
+          this.prodSpec = await this.api.getProductSpecification(offering.productSpecification.id);
+        } catch (error) {
+          console.error('Error fetching the specification of the inventory item:', error);
+          this.offeringUnavailable = true;
+        }
 
-      this.organizeAttachments();
+        this.productOff = {
+          id: offering.id,
+          name: offering.name,
+          category: offering.category,
+          description: offering.description,
+          lastUpdate: offering.lastUpdate,
+          attachment: this.prodSpec?.attachment ?? [],
+          productOfferingTerm: offering.productOfferingTerm,
+          serviceLevelAgreement: offering.serviceLevelAgreement,
+          version: offering.version
+        };
+
+        this.organizeAttachments();
+        this.licenseTerm = licenseTermOf(offering.productOfferingTerm);
+        this.termsFiles = termsFilesOf(offering.productOfferingTerm);
+        this.sla = offering.serviceLevelAgreement?.name;
+      }
       this.features = characteristicGroupsOf(this.prod.productCharacteristic, this.prodSpec?.productSpecCharacteristic);
-      this.licenseTerm = licenseTermOf(offering.productOfferingTerm);
-      this.termsFiles = termsFilesOf(offering.productOfferingTerm);
-      this.sla = offering.serviceLevelAgreement?.name;
 
       // Fetch service & resource specs concurrently
       await this.fetchSpecifications();
@@ -181,17 +200,25 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   }
 
   private async fetchSpecifications() {
+    // A specification that cannot be read is left out and flagged, the rest of the page is still shown
+    const read = (request: Promise<any>) => request.catch(error => {
+      console.error('Error fetching a specification of the inventory item:', error);
+      this.offeringUnavailable = true;
+      return null;
+    });
     const serviceSpecRequests = this.prodSpec?.serviceSpecification?.map((spec: any) =>
-      this.api.getServiceSpec(spec.id)
+      read(this.api.getServiceSpec(spec.id))
     ) ?? [];
     const resourceSpecRequests = this.prodSpec?.resourceSpecification?.map((spec: any) =>
-      this.api.getResourceSpec(spec.id)
+      read(this.api.getResourceSpec(spec.id))
     ) ?? [];
 
-    const [serviceSpecs, resourceSpecs] = await Promise.all([
+    const [allServiceSpecs, allResourceSpecs] = await Promise.all([
       Promise.all(serviceSpecRequests),
       Promise.all(resourceSpecRequests)
     ]);
+    const serviceSpecs = allServiceSpecs.filter(spec => spec != null);
+    const resourceSpecs = allResourceSpecs.filter(spec => spec != null);
 
     this.serviceSpecs = serviceSpecs;
     this.resourceSpecs = resourceSpecs;

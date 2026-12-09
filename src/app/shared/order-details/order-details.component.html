@@ -126,6 +126,11 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
                     <p class="text-sm font-semibold text-content truncate">{{ item.name }}</p>
+                    @if (item.unavailable) {
+                    <bae-badge variant="status" status="danger" data-cy="offeringUnavailable"
+                      [label]="'PRODUCT_INVENTORY._offering_unavailable' | translate"
+                      [title]="'PRODUCT_INVENTORY._offering_unavailable_desc' | translate"></bae-badge>
+                    }
                     <bae-badge variant="status" [status]="orderStateBadgeVariant(item.productOrderItem.state)"
                       [label]="orderStateLabel(item.productOrderItem.state) | translate"></bae-badge>
                   </div>

@@ -408,6 +408,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getPricePlanLabel(item: any): string {
+    if (item.unavailable) return 'PRODUCT_INVENTORY._unavailable_value';
     const price = item.productOfferingPrice;
     if (!price) return 'SHOPPING_CART._free';
 
@@ -447,6 +448,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.hasFreeItems = false;
 
     for (const item of items ?? []) {
+      // Its price is not known, which is not the same as free
+      if (item.unavailable) continue;
       const price = item.productOfferingPrice;
       if (!price) {
         this.hasFreeItems = true;

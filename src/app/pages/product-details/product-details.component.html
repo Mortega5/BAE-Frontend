@@ -604,7 +604,11 @@
           <app-card>
             <div class="flex items-center justify-between gap-2 mb-4">
               <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content break-words">{{product.name}}</h3>
-              @if (product.lifecycleStatus) {
+              @if (product.unavailable) {
+              <bae-badge variant="status" status="danger" data-cy="offeringUnavailable"
+                [label]="'PRODUCT_INVENTORY._offering_unavailable' | translate"
+                [title]="'PRODUCT_INVENTORY._offering_unavailable_desc' | translate"></bae-badge>
+              } @else if (product.lifecycleStatus) {
               <bae-badge variant="status" [status]="lifecycleStatusBadgeVariant(product.lifecycleStatus)"
                 [label]="lifecycleStatusLabel(product.lifecycleStatus) | translate"></bae-badge>
               }
@@ -627,7 +631,7 @@
               }
             </div>
             }
-            @if (product.configurableChars.length === 0 && product.fixedChars.length === 0) {
+            @if (!product.unavailable && product.configurableChars.length === 0 && product.fixedChars.length === 0) {
             <p class="text-sm pd-body-text">{{ 'PRODUCT_DETAILS._no_chars' | translate }}</p>
             }
           </app-card>

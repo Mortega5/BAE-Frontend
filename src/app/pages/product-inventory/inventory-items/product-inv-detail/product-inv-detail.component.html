@@ -16,6 +16,12 @@
   </app-card>
   } @else {
   <div class="flex flex-col gap-6">
+    @if (offeringUnavailable) {
+    <app-alert variant="danger" data-cy="offeringUnavailable">
+      <strong>{{ 'PRODUCT_INVENTORY._offering_unavailable' | translate }}.</strong>
+      {{ 'PRODUCT_INVENTORY._offering_unavailable_desc' | translate }}
+    </app-alert>
+    }
     <!-- What it is: a small thumbnail, never a banner -->
     <app-card>
       <div class="flex flex-col gap-5 sm:flex-row sm:items-start" data-cy="inventoryHeader">
@@ -32,7 +38,7 @@
         <div class="flex min-w-0 flex-1 flex-col gap-3">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h1 class="min-w-0 break-words text-2xl font-bold text-content md:text-3xl" data-cy="inventoryName">{{
-              productOff?.name }}</h1>
+              productOff?.name ?? prod.name }}</h1>
             @if (prod.status) {
             <bae-badge variant="status" [status]="statusBadgeVariant(prod.status)"
               [label]="statusLabel(prod.status) | translate"></bae-badge>

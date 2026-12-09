@@ -126,6 +126,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     name: string;
     version?: string;
     lifecycleStatus?: string;
+    /** The offering of this member of the bundle could not be read: only what the bundle itself says about it is known. */
+    unavailable?: boolean;
     configurableChars: any[];
     fixedChars: any[];
   }[] = [];
@@ -637,6 +639,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
         });
       } catch (error) {
         console.error('Error loading bundled product', ref.id, error);
+        this.bundledProducts.push({ id: ref.id ?? '', name: ref.name ?? '', unavailable: true, configurableChars: [], fixedChars: [] });
       }
     }
   }

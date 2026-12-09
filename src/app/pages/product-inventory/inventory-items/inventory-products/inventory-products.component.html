@@ -19,11 +19,20 @@
         <div tileCardMediaOverlay class="absolute top-2 left-2">
           <bae-badge variant="status" [solid]="true" [status]="statusBadgeVariant(inv.status)" [label]="statusLabel(inv.status) | translate"></bae-badge>
         </div>
+        @if (inv.product?.unavailable) {
+        <div tileCardMediaOverlay class="absolute top-2 right-2">
+          <bae-badge variant="status" [solid]="true" status="danger" data-cy="offeringUnavailable"
+            [label]="'PRODUCT_INVENTORY._offering_unavailable' | translate"
+            [title]="'PRODUCT_INVENTORY._offering_unavailable_desc' | translate"></bae-badge>
+        </div>
+        }
 
         <div class="flex items-start justify-between gap-2">
           <h5 class="min-w-0 text-lg font-semibold text-content truncate" [title]="inv.product?.name ?? ''">{{inv.product?.name}}</h5>
           <div class="relative z-10 flex items-center gap-1.5 shrink-0">
+            @if (!inv.product?.unavailable) {
             <bae-badge variant="plain" [label]="'V' + (inv.product?.version || 'latest')"></bae-badge>
+            }
             @if(inv.status == 'active'){
             <div class="relative">
               <button type="button" data-cy="cardMenuToggle" (click)="toggleCardMenu(idx, $event)"
