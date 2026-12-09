@@ -115,7 +115,7 @@ export class ChatbotWidgetComponent {
   }
 
   updateChatText() {
-    var html = '';
+    let html = '';
     this.messages.slice().reverse().forEach(function(item, index) {
       if (item.name === "DomeGPT") {
         html += '<div class="messages__item messages__item--visitor">' + item.message + '</div>'

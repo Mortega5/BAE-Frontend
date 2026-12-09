@@ -20,7 +20,7 @@ export class PriceServiceService {
   constructor(private http: HttpClient, private api: ApiServiceService) {}
 
   async formatCheapestPricePlan(prod:ProductOffering|undefined) {
-    var result = {},
+    let result = {},
     pricePlan = null,
     pricePlans = [];
     if(prod!= undefined){
@@ -39,7 +39,7 @@ export class PriceServiceService {
 
           if (pricePlans.length > 0) {
             //One time price plans
-              for (var i = 0; i < pricePlans.length; i++) {
+              for (let i = 0; i < pricePlans.length; i++) {
                   if (pricePlan == null || Number(pricePlan.price?.value) > Number(pricePlans[i].price?.value)){
                     pricePlan = pricePlans[i];
                   }

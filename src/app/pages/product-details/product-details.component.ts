@@ -1161,7 +1161,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   }
 
   removeClass(elem: HTMLElement, cls: string) {
-    var str = " " + elem.className + " ";
+    let str = " " + elem.className + " ";
     elem.className = str.replace(" " + cls + " ", " ").replace(/^\s+|\s+$/g, "");
   }
 
