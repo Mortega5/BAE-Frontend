@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -17,12 +17,13 @@ import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 @Component({
     selector: 'app-credential-config-picker',
     imports: [TranslatePipe, DynamicFormComponent, ConfirmModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './credential-config-picker.component.html'
 })
 export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
   private service = inject(CredentialConfigService);
   private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** The form of the value of the characteristic: its `value` control holds the JSON text. */
   @Input({ required: true }) target!: FormGroup;
@@ -57,6 +58,8 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
     }
     this.loaded = true;
     field.options = this.templates.map((template) => ({ value: template.id, label: template.name, subtitle: this.subtitleOf(template) }));
+    // The templates arrive after an await
+    this.cdr.markForCheck();
   }
 
   /** The description, preceded by "Global" when the configuration is the platform's. */
