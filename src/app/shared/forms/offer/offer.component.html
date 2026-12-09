@@ -162,8 +162,14 @@
       </div>
     </ng-template>
 
+    @if (hasCharacteristicsStep && (apiOffer || apiProduct)) {
+    <ng-template stepperStep="SPEC_STEPS._metadata" stepId="metadata">
+      <app-spec-characteristics role="metadata" [characteristics]="characteristics" (characteristicsChange)="onCharacteristicsChange($event)" />
+    </ng-template>
+    }
+
     @if (apiOffer || apiProduct) {
-    <ng-template stepperStep="SPEC_STEPS._apis" stepId="api">
+    <ng-template stepperStep="SPEC_STEPS._policy" stepId="api">
       <div class="flex flex-col gap-5">
         <div>
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
@@ -252,9 +258,11 @@
     }
 
     @if (hasCharacteristicsStep) {
+    @if (!(apiOffer || apiProduct)) {
     <ng-template stepperStep="SPEC_STEPS._metadata" stepId="metadata">
       <app-spec-characteristics role="metadata" [characteristics]="characteristics" (characteristicsChange)="onCharacteristicsChange($event)" />
     </ng-template>
+    }
     <ng-template stepperStep="SPEC_STEPS._configuration_options" stepId="options">
       <app-spec-characteristics role="options" [characteristics]="characteristics" (characteristicsChange)="onCharacteristicsChange($event)" />
     </ng-template>
