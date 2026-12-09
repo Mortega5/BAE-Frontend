@@ -8,7 +8,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 @Component({
     selector: 'app-confirm-modal',
     imports: [TranslatePipe, ButtonComponent, ModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './confirm-modal.component.html'
 })
 export class ConfirmModalComponent {

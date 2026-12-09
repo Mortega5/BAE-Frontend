@@ -15,7 +15,7 @@ export interface SegmentedToggleOption {
 @Component({
     selector: 'app-segmented-toggle',
     imports: [NgClass, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './segmented-toggle.component.html'
 })
 export class SegmentedToggleComponent {

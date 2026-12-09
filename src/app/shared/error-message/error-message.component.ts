@@ -5,7 +5,7 @@ import { AlertComponent } from '../alert/alert.component';
     selector: 'error-message',
     templateUrl: './error-message.component.html',
     styleUrl: './error-message.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [AlertComponent]
 })
 export class ErrorMessageComponent {

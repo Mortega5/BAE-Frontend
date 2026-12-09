@@ -10,7 +10,7 @@ interface Step { num: string; title: string; desc: string }
     selector: "app-landing-providers",
     imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: "./landing-providers.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers.component.css"
 })
 export class LandingProvidersComponent {

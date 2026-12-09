@@ -9,7 +9,7 @@ import { formatBytes, TextPreview } from './text-preview';
 @Component({
     selector: 'app-text-preview-modal',
     imports: [TranslatePipe, ButtonComponent, ModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-modal [visible]="visible" width="max-w-4xl" (closed)="closed.emit()">
       <div appCardHeader class="flex items-center justify-between gap-3">

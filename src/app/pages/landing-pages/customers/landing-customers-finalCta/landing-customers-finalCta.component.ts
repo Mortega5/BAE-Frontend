@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: "app-landing-customers-finalCta",
     imports: [TranslatePipe],
     templateUrl: "./landing-customers-finalCta.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-finalCta.component.css"
 })
 export class LandingCustomersFinalCtaComponent {

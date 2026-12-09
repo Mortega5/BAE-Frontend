@@ -154,7 +154,7 @@ export function orderItemActionBadgeVariant(action: string): BadgeStatus {
     selector: 'bae-badge',
     imports: [FaIconComponent],
     templateUrl: './badge.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './badge.component.css'
 })
 export class BadgeComponent {

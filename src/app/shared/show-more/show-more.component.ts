@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'app-show-more',
     imports: [TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (expanded) {
       <button type="button" class="text-xs font-medium text-primary-100 hover:underline dark:text-primary-50"

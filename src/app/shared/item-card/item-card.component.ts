@@ -10,7 +10,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
   selector: 'app-item-card',
   standalone: true,
   templateUrl: './item-card.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './item-card.component.scss',
 })
 export class ItemCardComponent {

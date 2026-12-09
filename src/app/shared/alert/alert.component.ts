@@ -28,7 +28,7 @@ const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
     selector: 'app-alert',
     imports: [FaIconComponent, TranslatePipe],
     templateUrl: './alert.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './alert.component.css'
 })
 export class AlertComponent {
