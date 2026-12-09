@@ -1,5 +1,5 @@
 
-import { Component, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, forwardRef, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -14,7 +14,7 @@ export interface RangeValueEntry {
     selector: 'app-range-value-input',
     imports: [FormsModule, TranslatePipe, ButtonComponent],
     templateUrl: './range-value-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -24,6 +24,7 @@ export interface RangeValueEntry {
     ]
 })
 export class RangeValueInputComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() fromPlaceholder = '';
   @Input() toPlaceholder = '';
   @Input() unitPlaceholder = '';
@@ -46,6 +47,8 @@ export class RangeValueInputComponent implements ControlValueAccessor {
 
   writeValue(value: RangeValueEntry | null): void {
     this.current = value ?? null;
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: RangeValueEntry | null) => void): void {
@@ -58,6 +61,7 @@ export class RangeValueInputComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isReadonly = isDisabled;
+    this.cdr.markForCheck();
   }
 
   set(): void {

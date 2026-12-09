@@ -1,5 +1,5 @@
 
-import { Component, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, forwardRef, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -13,7 +13,7 @@ export interface UnitValueEntry {
     selector: 'app-unit-value-input',
     imports: [FormsModule, TranslatePipe, ButtonComponent],
     templateUrl: './unit-value-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -23,6 +23,7 @@ export interface UnitValueEntry {
     ]
 })
 export class UnitValueInputComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() addLabel = '_add';
   @Input() valuePlaceholder = '';
   @Input() unitPlaceholder = '';
@@ -41,6 +42,8 @@ export class UnitValueInputComponent implements ControlValueAccessor {
 
   writeValue(value: UnitValueEntry[]): void {
     this.entries = Array.isArray(value) ? value : [];
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: UnitValueEntry[]) => void): void {
@@ -53,6 +56,7 @@ export class UnitValueInputComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isReadonly = isDisabled;
+    this.cdr.markForCheck();
   }
 
   add(): void {

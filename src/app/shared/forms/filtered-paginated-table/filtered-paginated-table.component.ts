@@ -9,7 +9,7 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 @Component({
     selector: 'app-filtered-paginated-table',
     imports: [FilterBarComponent, PaginatedTableComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './filtered-paginated-table.component.html'
 })
 export class FilteredPaginatedTableComponent<T = any> implements OnInit {

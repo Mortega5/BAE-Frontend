@@ -1,5 +1,5 @@
 
-import { Component, forwardRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, forwardRef, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -8,7 +8,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     selector: 'app-multi-value-input',
     imports: [FormsModule, TranslatePipe, ButtonComponent],
     templateUrl: './multi-value-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -18,6 +18,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     ]
 })
 export class MultiValueInputComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() placeholder = '';
   @Input() addLabel = '_add';
   @Input() maxLength = 524288;
@@ -33,6 +34,8 @@ export class MultiValueInputComponent implements ControlValueAccessor {
 
   writeValue(value: string[]): void {
     this.values = Array.isArray(value) ? value : [];
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: string[]) => void): void {
@@ -45,6 +48,7 @@ export class MultiValueInputComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isReadonly = isDisabled;
+    this.cdr.markForCheck();
   }
 
   /** What is typed, as text and trimmed. */
