@@ -243,6 +243,7 @@ export const CONFIG_ERROR_MESSAGES: Record<string, string> = {
   missingType: 'CREDENTIAL_CONFIGS._config_missing_type',
   typeTooLong: 'CREDENTIAL_CONFIGS._config_type_too_long',
   claimsInvalid: 'CREDENTIAL_CONFIGS._claims_invalid',
+  schemaInvalid: 'CREDENTIAL_CONFIGS._schema_invalid',
 };
 
 /**

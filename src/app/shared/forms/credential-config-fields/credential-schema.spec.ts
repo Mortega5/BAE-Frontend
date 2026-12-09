@@ -1,7 +1,7 @@
 import { compile, JSONValue } from 'json-p3';
 import {
-  CREDENTIAL_FORMATS, defaultBasePath, isReservedName, isSchema, isValidBasePath, nodeAt, pathOf, SchemaNode, toVerifierConfig,
-  valueTypeOfNode,
+  CREDENTIAL_FORMATS, defaultBasePath, hasRole, isReservedName, isSchema, isValidBasePath, nodeAt, nodeProblem, pathOf, SchemaNode,
+  schemaHasProblems, toVerifierConfig, valueTypeOfNode,
 } from './credential-schema';
 
 /** The claims of a credential, as the verifier evaluates a path on them. Synthetic values. */
@@ -168,7 +168,6 @@ describe('isSchema', () => {
     expect(isSchema('x')).toBeFalse();
     expect(isSchema({})).toBeFalse();
     expect(isSchema([{ type: 'string' }])).toBeFalse();
-    expect(isSchema([{ name: '', type: 'string' }])).toBeFalse();
     expect(isSchema([{ name: 'a', type: 'date' }])).toBeFalse();
     expect(isSchema([{ name: 'a', type: 'object' }])).toBeFalse();
     expect(isSchema([{ name: 'a', type: 'array' }])).toBeFalse();
@@ -232,5 +231,42 @@ describe('toVerifierConfig', () => {
       credentialsType: 'X',
       claims: [{ name: 'a', allowedValues: [] }],
     });
+  });
+});
+
+describe('the names of the description', () => {
+  const field = (name: string, type: SchemaNode['type'] = 'string'): SchemaNode => ({ name, type });
+
+  it('says that a name is empty', () => {
+    const nodes = [field(''), field('  ')];
+    expect(nodeProblem('', nodes, nodes[0], true)).toBe('empty');
+    expect(nodeProblem('', nodes, nodes[1], true)).toBe('empty');
+  });
+
+  it('says that a name is taken by another field of the same level', () => {
+    const nodes = [field('a'), field('a'), field('b')];
+    expect(nodeProblem('', nodes, nodes[0], true)).toBe('duplicate');
+    expect(nodeProblem('', nodes, nodes[2], true)).toBeUndefined();
+  });
+
+  it('says that the format does not let a path reach a name, only at the top level', () => {
+    const nodes = [field('iss')];
+    expect(nodeProblem('dc+sd-jwt', nodes, nodes[0], true)).toBe('reserved');
+    expect(nodeProblem('dc+sd-jwt', nodes, nodes[0], false)).toBeUndefined();
+    expect(nodeProblem('jwt_vc_json', nodes, nodes[0], true)).toBeUndefined();
+  });
+
+  it('looks into objects and the objects of lists', () => {
+    expect(schemaHasProblems('', SCHEMA)).toBeFalse();
+    const inObject: SchemaNode[] = [{ name: 'o', type: 'object', children: [field('x'), field('x')] }];
+    expect(schemaHasProblems('', inObject)).toBeTrue();
+    const inList: SchemaNode[] = [{ name: 'l', type: 'array', items: { type: 'object', children: [field('')] } }];
+    expect(schemaHasProblems('', inList)).toBeTrue();
+    expect(schemaHasProblems('dc+sd-jwt', [field('exp')])).toBeTrue();
+  });
+
+  it('knows whether the description has the role shortcut', () => {
+    expect(hasRole(SCHEMA)).toBeTrue();
+    expect(hasRole([field('a')])).toBeFalse();
   });
 });

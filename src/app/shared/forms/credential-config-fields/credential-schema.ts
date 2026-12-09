@@ -66,7 +66,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isShape = (value: unknown, named: boolean): value is SchemaShape => {
   if (!isRecord(value)) return false;
   const { name, type, children, items } = value;
-  if (named && (typeof name !== 'string' || name === '')) return false;
+  // An empty name is something the form can show (a field just added): it is a problem of the description, not of its shape
+  if (named && typeof name !== 'string') return false;
   if (typeof type !== 'string' || !(SCHEMA_NODE_TYPES as readonly string[]).includes(type)) return false;
   if (type === 'object') return Array.isArray(children) && children.every((child) => isShape(child, true));
   if (type === 'array') return isShape(items, false);
@@ -76,6 +77,31 @@ const isShape = (value: unknown, named: boolean): value is SchemaShape => {
 /** Whether a stored value is a description that the form can show: a list of nodes with a name, a type and what the type asks for. */
 export const isSchema = (value: unknown): value is SchemaNode[] =>
   Array.isArray(value) && value.every((node) => isShape(node, true));
+
+/** What is wrong with the name of a field of the description. */
+export type NodeProblem = 'empty' | 'duplicate' | 'reserved';
+
+/**
+ * What is wrong with the name of a field, or undefined when nothing is: it is empty, another field of the same level has it, or (at the
+ * top level, which is where the claims of the credential are) the format does not let a path reach it.
+ */
+export const nodeProblem = (formatId: string, siblings: SchemaNode[], node: SchemaNode, topLevel: boolean): NodeProblem | undefined => {
+  if (node.name.trim() === '') return 'empty';
+  if (siblings.some((sibling) => sibling !== node && sibling.name === node.name)) return 'duplicate';
+  return topLevel && isReservedName(formatId, node.name) ? 'reserved' : undefined;
+};
+
+const shapeHasProblem = (formatId: string, shape: SchemaShape): boolean =>
+  (shape.children ? hasProblems(formatId, shape.children, false) : false) || (shape.items ? shapeHasProblem(formatId, shape.items) : false);
+
+const hasProblems = (formatId: string, nodes: SchemaNode[], topLevel: boolean): boolean =>
+  nodes.some((node) => nodeProblem(formatId, nodes, node, topLevel) !== undefined || shapeHasProblem(formatId, node));
+
+/** Whether any field of the description has a name that is wrong. */
+export const schemaHasProblems = (formatId: string, schema: SchemaNode[]): boolean => hasProblems(formatId, schema, true);
+
+/** Whether the description has the `role` shortcut: there can be only one, since it stands for the `roles` of the credential. */
+export const hasRole = (schema: SchemaNode[]): boolean => schema.some((node) => node.type === 'role');
 
 /** A name as a step of a path: `.name`, or `['name']` when it is not a plain identifier. */
 const stepOf = (name: string): string =>

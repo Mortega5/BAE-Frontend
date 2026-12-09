@@ -13,6 +13,8 @@ import {
   CLAIM_VALUE_TYPES, CONFIG_ERROR_MESSAGES, ClaimModel, ConfigModel, MAX_CREDENTIALS_TYPE, ParseFailure, configText,
   credentialConfigValidator, emptyClaim, emptyConfig, isNumberText, parseConfig,
 } from './credential-config.codec';
+import { CredentialDescription, CredentialSchemaEditorComponent } from './credential-schema-editor.component';
+import { schemaHasProblems } from './credential-schema';
 
 interface ClaimRow {
   group: FormGroup;
@@ -59,7 +61,10 @@ const VIEW_OPTIONS: SegmentedToggleOption[] = [
 @Component({
   selector: 'app-credential-config-fields',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
+  imports: [
+    TranslateModule, ButtonComponent, CredentialCheckModalComponent, CredentialSchemaEditorComponent, DynamicFormComponent,
+    SegmentedToggleComponent,
+  ],
   templateUrl: './credential-config-fields.component.html',
 })
 export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestroy {
@@ -108,8 +113,11 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
   private subscriptions: Subscription[] = [];
 
   /** The fields are only as valid as their rows, which the control cannot see: this tells it. */
-  private readonly rowsValidator: ValidatorFn = () =>
-    this.view === 'form' && !this.readonly && this.rows.some((row) => row.group.invalid) ? { claimsInvalid: true } : null;
+  private readonly rowsValidator: ValidatorFn = () => {
+    if (this.view !== 'form' || this.readonly) return null;
+    if (this.rows.some((row) => row.group.invalid)) return { claimsInvalid: true };
+    return schemaHasProblems(this.model.format, this.model.schema) ? { schemaInvalid: true } : null;
+  };
 
   ngOnInit(): void {
     this.jsonFields = [{
@@ -156,7 +164,7 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
   get errorKey(): string | undefined {
     if (!this.control.invalid || !(this.control.touched || this.control.dirty)) return undefined;
     const errors = Object.keys(this.control.errors ?? {});
-    const wanted = this.showForm ? errors.filter((error) => error === 'claimsInvalid') : errors;
+    const wanted = this.showForm ? errors.filter((error) => error === 'claimsInvalid' || error === 'schemaInvalid') : errors;
     const found = wanted.find((error) => CONFIG_ERROR_MESSAGES[error]);
     return found ? CONFIG_ERROR_MESSAGES[found] : undefined;
   }
@@ -181,6 +189,17 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
       this.checkConfig = undefined;
     }
     this.checking = true;
+  }
+
+  /** What describes the credential, for the editor of its format, its base path and its tree of claims. */
+  get description(): CredentialDescription {
+    return { format: this.model.format, basePath: this.model.basePath, schema: this.model.schema };
+  }
+
+  /** The description was edited (its tree in place, so it can be the same list): it is written down with the rest of the fields. */
+  onDescriptionEdit(description: CredentialDescription): void {
+    this.model = { ...this.model, ...description };
+    this.onFormEdit();
   }
 
   addClaim(): void {
