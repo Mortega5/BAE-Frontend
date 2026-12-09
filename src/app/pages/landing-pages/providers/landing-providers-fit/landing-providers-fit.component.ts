@@ -16,7 +16,7 @@ interface ProviderGoodFitCard {
     selector: "app-landing-page-providers-fit",
     imports: [TranslatePipe, FontAwesomeModule, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
     templateUrl: "./landing-providers-fit.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-fit.component.css"
 })
 export class LandingPageProvidersFitComponent {

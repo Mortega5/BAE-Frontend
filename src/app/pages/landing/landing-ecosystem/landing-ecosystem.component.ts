@@ -12,7 +12,7 @@ interface Milestone {
 @Component({
     selector: "app-landing-ecosystem",
     templateUrl: "./landing-ecosystem.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, RouterLink]
 })
 export class LandingEcosystemComponent {

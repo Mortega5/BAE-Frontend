@@ -13,7 +13,7 @@ import { LandingPageProvidersWhyComponent } from './landing-providers-why/landin
     selector: "app-landing-page-providers",
     imports: [LandingPageProvidersHeroComponent, LandingPageProvidersTrustComponent, LandingPageProvidersWhyComponent, LandingPageProvidersFitComponent, LandingPageProvidersIncludedComponent, LandingPageProvidersProcureComponent, LandingPageProvidersFaqsComponent, LandingPageProvidersGrowComponent],
     templateUrl: "./landing-page-providers.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-page-providers.component.css"
 })
 export class LandingPageProvidersComponent {

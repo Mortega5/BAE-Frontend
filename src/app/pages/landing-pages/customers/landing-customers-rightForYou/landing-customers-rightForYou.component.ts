@@ -27,7 +27,7 @@ interface RightForYouCard {
     VerticalScrollCardsDirective
 ],
     templateUrl: "./landing-customers-rightForYou.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-rightForYou.component.css"
 })
 export class LandingpageCustomersRightForYouComponent {

@@ -11,7 +11,7 @@ interface BuyOptionCard {
     selector: "app-landing-customers-buy-options",
     imports: [TranslatePipe],
     templateUrl: "./landing-customers-buy-options.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-buy-options.component.css"
 })
 export class LandingCustomersBuyOptionsComponent {

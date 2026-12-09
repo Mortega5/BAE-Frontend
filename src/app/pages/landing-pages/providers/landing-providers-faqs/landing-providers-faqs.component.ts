@@ -14,7 +14,7 @@ interface FaqItem {
     selector: "app-landing-page-providers-faqs",
     imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-providers-faqs.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-faqs.component.css"
 })
 export class LandingPageProvidersFaqsComponent {

@@ -11,7 +11,7 @@ interface WhyJoinCard {
 @Component({
     selector: "app-landingpage-customers-why-join",
     imports: [TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: "./landing-customers-whyJoin.component.html"
 })
 export class LandingpageCustomersWhyJoinComponent {

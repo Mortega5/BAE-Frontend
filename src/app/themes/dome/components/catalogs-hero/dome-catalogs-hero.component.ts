@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'dome-catalogs-hero',
     imports: [TranslatePipe],
     templateUrl: './dome-catalogs-hero.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './dome-catalogs-hero.component.css'
 })
 export class DomeCatalogsHeroComponent {}

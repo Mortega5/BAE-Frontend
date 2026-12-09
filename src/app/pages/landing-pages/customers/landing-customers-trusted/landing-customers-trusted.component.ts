@@ -17,7 +17,7 @@ interface InfoCard {
     selector: "app-landing-customers-trusted",
     imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-customers-trusted.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-trusted.component.css"
 })
 export class LandingCustomersTrustedComponent {
