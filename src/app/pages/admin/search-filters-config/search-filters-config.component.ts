@@ -206,7 +206,7 @@ export class SearchFiltersConfigComponent implements OnInit {
     source: 'configured' | 'categoryRoot';
     rootName: string;
     offerFormPlacement: OfferFormPlacement;
-    options: Array<{ name: string; label: string }>;
+    options: { name: string; label: string }[];
   } {
     const source: 'configured' | 'categoryRoot' = raw?.source === 'categoryRoot' ? 'categoryRoot' : 'configured';
     const offerFormPlacement: OfferFormPlacement = source === 'categoryRoot' && (
@@ -239,7 +239,7 @@ export class SearchFiltersConfigComponent implements OnInit {
     source: 'configured' | 'categoryRoot';
     rootName: string;
     offerFormPlacement: OfferFormPlacement;
-    options: Array<{ name: string; label: string }>;
+    options: { name: string; label: string }[];
   }): FormGroup {
     return new FormGroup({
       name: new FormControl<string>(filter?.name ?? '', [Validators.required]),

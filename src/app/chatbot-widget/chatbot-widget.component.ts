@@ -17,7 +17,7 @@ export class ChatbotWidgetComponent {
 
   args: any;
   state: Boolean;
-  messages: Array<any>;
+  messages: any[];
   chatbox: any;
 
   constructor(

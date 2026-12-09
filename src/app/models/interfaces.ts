@@ -270,7 +270,7 @@ export interface PricePlanChangeState extends FormChangeState {
     isNew: boolean;
     modifiedFields: string[];
     priceComponents: {
-      added: Array<{
+      added: {
         id: string;
         name: string;
         price: number;
@@ -281,8 +281,8 @@ export interface PricePlanChangeState extends FormChangeState {
         discountUnit?: string;
         discountDuration?: number|null;
         discountDurationUnit?: string;
-      }>;
-      modified: Array<{
+      }[];
+      modified: {
         id: string;
         name: string;
         price: number;
@@ -294,7 +294,7 @@ export interface PricePlanChangeState extends FormChangeState {
         discountUnit?: string;
         discountDuration?: number|null;
         discountDurationUnit?: string;
-      }>;
+      }[];
       deleted: string[]; // IDs de los componentes eliminados
     };
   }[];

@@ -15,7 +15,7 @@ export class AuthGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): Observable<boolean> | Promise<boolean> | boolean {
-    const requiredRoles = route.data['roles'] as Array<string>;
+    const requiredRoles = route.data['roles'] as string[];
 
     if (!this.hasAnyRole(requiredRoles)) {
       this.router.navigate(['/']);  // Navigate to an access denied page or login page

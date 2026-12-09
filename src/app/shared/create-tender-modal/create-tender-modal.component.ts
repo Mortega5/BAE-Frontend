@@ -67,7 +67,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   // Properties for tender creation modal
   tenderProviders: Provider[] = [];
   selectedProviders: Set<string> = new Set();
-  invitedProviders: Array<{ provider: Provider; quoteId: string }> = [];
+  invitedProviders: { provider: Provider; quoteId: string }[] = [];
   tenderLoading = false;
   providerSearchLoading = false;
   providerInviteSaving = false;
