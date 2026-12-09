@@ -22,7 +22,7 @@ export interface SplitButtonAction {
     selector: 'app-split-button',
     imports: [ButtonComponent, DropdownPanelComponent, FaIconComponent, TranslatePipe],
     templateUrl: './split-button.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './split-button.component.scss'
 })
 export class SplitButtonComponent {

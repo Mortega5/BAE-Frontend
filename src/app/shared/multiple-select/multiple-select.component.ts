@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, HostListener, Input, Output, forwardRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, EventEmitter, HostListener, Input, Output, forwardRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -14,7 +14,7 @@ export interface MultipleSelectOption {
     imports: [ActivateDirective, TranslatePipe],
     templateUrl: './multiple-select.component.html',
     styleUrl: './multiple-select.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -34,6 +34,7 @@ export class MultipleSelectComponent implements ControlValueAccessor {
   @Input() placeholder = 'FORMS.MULTIPLE_SELECT._add_items';
   @Output() selectedItemsChange = new EventEmitter<any[]>();
 
+  private readonly cdr = inject(ChangeDetectorRef);
   isOpen = false;
   selectedValues: any[] = [];
   private isDisabled = false;
@@ -92,6 +93,8 @@ export class MultipleSelectComponent implements ControlValueAccessor {
 
   writeValue(value: any[]): void {
     this.selectedValues = Array.isArray(value) ? value : [];
+    // The forms API writes from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: any): void {
@@ -104,5 +107,6 @@ export class MultipleSelectComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
+    this.cdr.markForCheck();
   }
 }

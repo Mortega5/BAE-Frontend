@@ -17,7 +17,7 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
     selector: 'app-notification',
     imports: [CommonModule, TranslatePipe, FaIconComponent],
     templateUrl: './notification.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './notification.component.scss'
 })
 export class NotificationComponent {
