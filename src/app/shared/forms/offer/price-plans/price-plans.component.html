@@ -10,7 +10,7 @@
     <app-option-cards [options]="priceTierOptions" [columns]="3" [selected]="priceType" (selectedChange)="selectPriceTier($any($event))"
       [label]="'CREATE_OFFER._price_plans' | translate" />
     } @else {
-    <label class="text-sm text-content-muted">
+    <span id="price-plans-price-tier-free-label" class="text-sm text-content-muted">
       <span class="font-semibold text-content">
         {{
         priceType === 'free' ? ('CREATE_OFFER._price_tier_free' | translate) :
@@ -19,14 +19,14 @@
         }}
       </span>
       &mdash; {{ 'FORMS.PRICE_PLANS._locked_after_first_plan' | translate }}
-    </label>
+    </span>
     }
 
   </div>
 
   @if(priceType!=='free'){
   <!-- Price Plans Table -->
-  <app-price-plans-table [pricePlans]="pricePlans" (edit)="editPricePlan($event)" (delete)="removePricePlan($event)">
+  <app-price-plans-table role="group" aria-labelledby="price-plans-price-tier-free-label" [pricePlans]="pricePlans" (edit)="editPricePlan($event)" (delete)="removePricePlan($event)">
   </app-price-plans-table>
 
   <!-- Add Price Plan Button -->

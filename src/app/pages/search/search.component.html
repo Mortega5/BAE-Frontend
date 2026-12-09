@@ -20,17 +20,17 @@
 
   <ng-template #sidebarFilters>
     <div>
-      <label class="block text-[14px] font-medium text-content mb-1.5">{{ 'DASHBOARD._category_label' |
-        translate }}</label>
-      <app-search-select data-cy="searchCategoryFilter" [options]="categoryOptions" [multiple]="false"
+      <span id="search-category-label" class="block text-[14px] font-medium text-content mb-1.5">{{ 'DASHBOARD._category_label' |
+        translate }}</span>
+      <app-search-select role="group" aria-labelledby="search-category-label" data-cy="searchCategoryFilter" [options]="categoryOptions" [multiple]="false"
         [placeholder]="'DASHBOARD._categories' | translate" [selected]="selectedCategoryId"
         (selectionChange)="onCategoryChange($event)" />
     </div>
     @if (catalogFilterEnabled) {
     <div class="mt-4">
-      <label class="block text-[14px] font-medium text-content mb-1.5">{{ 'DASHBOARD._catalog_label' |
-        translate }}</label>
-      <app-search-select data-cy="searchCatalogFilter" [options]="catalogOptions" [multiple]="false"
+      <span id="search-catalog-label" class="block text-[14px] font-medium text-content mb-1.5">{{ 'DASHBOARD._catalog_label' |
+        translate }}</span>
+      <app-search-select role="group" aria-labelledby="search-catalog-label" data-cy="searchCatalogFilter" [options]="catalogOptions" [multiple]="false"
         [placeholder]="'DASHBOARD._all_catalogs' | translate" [selected]="selectedCatalogId"
         (selectionChange)="onCatalogChange($event)" />
     </div>

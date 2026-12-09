@@ -32,10 +32,10 @@
 
       <!-- Descripción -->
       <div class="mb-4">
-        <label class="block text-sm font-semibold text-content mb-2">
+        <span id="price-plan-drawer-description-label" class="block text-sm font-semibold text-content mb-2">
           {{ 'FORMS.PRICE_PLANS._description' | translate }}<span class="text-danger ml-0.5">*</span>
-        </label>
-        <app-markdown-textarea formControlName="description" [placeholder]="'CREATE_OFFER._pp_form_description_placeholder' | translate"></app-markdown-textarea>
+        </span>
+        <app-markdown-textarea role="group" aria-labelledby="price-plan-drawer-description-label" formControlName="description" [placeholder]="'CREATE_OFFER._pp_form_description_placeholder' | translate"></app-markdown-textarea>
         @if(formGroup.get('description')?.invalid && formGroup.get('description')?.errors?.['required'] && (formGroup.get('description')?.touched && formGroup.value.description==='')){
           <p class="mt-1 text-xs text-danger"><span class="font-medium">{{ 'FORMS.PRICE_PLANS._mandatory' | translate }}</span></p>
         }
@@ -106,10 +106,10 @@
             {{ 'FORMS.PRICE_PLANS._price_components' | translate }}
           </h3>
           <div class="mb-4">
-            <label class="block text-sm font-semibold text-content mb-2">
+            <span id="price-plan-drawer-currency-label" class="block text-sm font-semibold text-content mb-2">
               {{ 'FORMS.PRICE_PLANS._currency' | translate }}
-            </label>
-            <app-search-select formControlName="currency" [options]="currencyOptions" data-cy="pricePlanCurrency" />
+            </span>
+            <app-search-select role="group" aria-labelledby="price-plan-drawer-currency-label" formControlName="currency" [options]="currencyOptions" data-cy="pricePlanCurrency" />
           </div>
           <div>
             <app-price-components-table [priceComponents]="formGroup.get('priceComponents')?.value"

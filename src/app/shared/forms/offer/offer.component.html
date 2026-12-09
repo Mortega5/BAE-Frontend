@@ -76,8 +76,8 @@
         </app-general-info-form>
         @if ((dataset || apiOffer || blueprintOffer || softwareOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div>
-          <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
-          <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
+          <span id="offer-product-image-label" class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</span>
+          <app-attachment-upload role="group" aria-labelledby="offer-product-image-label" [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
             data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" [deferUpload]="true" />
         </div>
         @if ((dataset || apiOffer || datasetProduct || apiProduct) && !reusesProduct) {
@@ -100,8 +100,8 @@
               <div class="p-5 pt-0 flex flex-col gap-5">
                 <p class="text-sm text-content-muted">{{ 'CREATE_OFFER._advanced_config_desc' | translate }}</p>
                 <div>
-                  <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate }}</label>
-                  <app-attachment-upload [(ngModel)]="soldAttachments" [ngModelOptions]="{standalone: true}"
+                  <span id="offer-attachments-label" class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate }}</span>
+                  <app-attachment-upload role="group" aria-labelledby="offer-attachments-label" [(ngModel)]="soldAttachments" [ngModelOptions]="{standalone: true}"
                     data-cy="soldAttachments" accept=".pdf,.doc,.docx" [multiple]="true" [deferUpload]="true" />
                 </div>
                 <div>
@@ -131,9 +131,9 @@
         <div class="grid grid-cols-4 gap-4">
           <div class="col-span-2">
             <div class="flex items-center gap-2 mb-2">
-              <label class="block text-sm font-semibold text-content">
+              <span class="block text-sm font-semibold text-content">
                 {{ 'CREATE_OFFER._category' | translate }}@if (rootCategoryRequired) {<span class="text-danger ml-0.5">*</span>}
-              </label>
+              </span>
               @if (rootCategoryRequired && !selectedRootCategory?.id) {
               <p class="text-xs text-content-muted">{{ 'CREATE_OFFER._mandatory_field' | translate }}</p>
               }
@@ -143,11 +143,11 @@
               (selectionChange)="onRootCategoryChange($event)" />
           </div>
           <div class="col-span-2">
-            <label class="block text-sm font-semibold text-content mb-2">
+            <span id="offer-subcategory-label" class="block text-sm font-semibold text-content mb-2">
               {{ 'CREATE_OFFER._subcategory' | translate }}
-            </label>
+            </span>
             @if (selectedRootCategory?.id) {
-            <app-search-select data-cy="offerSubcategorySelect" [options]="subcategoryOptions" [multiple]="false"
+            <app-search-select role="group" aria-labelledby="offer-subcategory-label" data-cy="offerSubcategorySelect" [options]="subcategoryOptions" [multiple]="false"
               [placeholder]="'CREATE_OFFER._select'" [selected]="selectedSubcategory"
               (selectionChange)="onSubcategoryChange($event)" />
             } @else {

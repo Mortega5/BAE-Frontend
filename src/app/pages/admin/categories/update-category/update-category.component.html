@@ -56,7 +56,7 @@
         @if (!isSystem) {
         <div class="flex flex-col gap-4">
           <div>
-            <label class="font-bold text-sm text-content block mb-2">{{ 'UPDATE_CATEGORIES._choose_parent' | translate }}</label>
+            <span class="font-bold text-sm text-content block mb-2">{{ 'UPDATE_CATEGORIES._choose_parent' | translate }}</span>
             <label class="inline-flex items-center cursor-pointer">
               <input data-cy="adminToggleParentCategory" type="checkbox" (change)="toggleParent()"
                 [disabled]="checkDisableParent" [checked]="parentSelectionCheck" class="sr-only peer">
@@ -143,19 +143,19 @@
         </div>
 
         <div>
-          <label class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._name' | translate }}</label>
+          <span class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._name' | translate }}</span>
           <p class="mt-1 text-content text-wrap break-all">{{ isSystem ? category.name + ' ' + ('UPDATE_CATEGORIES._system_suffix' | translate) : categoryToUpdate?.name }}</p>
         </div>
 
         <div>
-          <label class="font-bold text-sm text-content block mb-1">{{ 'UPDATE_CATEGORIES._status' | translate }}</label>
+          <span class="font-bold text-sm text-content block mb-1">{{ 'UPDATE_CATEGORIES._status' | translate }}</span>
           <bae-badge variant="status" [status]="statusBadgeVariant(category?.lifecycleStatus ?? '')"
             [label]="statusLabel(category?.lifecycleStatus ?? '') | translate"></bae-badge>
         </div>
 
         @if(categoryToUpdate?.description !==''){
         <div>
-          <label class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._description' | translate }}</label>
+          <span class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._description' | translate }}</span>
           <div class="mt-1 px-4 py-2 bg-surface-input border border-line rounded-lg">
             <markdown class="text-content text-wrap break-all" [data]="categoryToUpdate?.description"></markdown>
           </div>
@@ -164,7 +164,7 @@
 
         @if(isParent===false){
         <div>
-          <label class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._parent' | translate }}</label>
+          <span class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._parent' | translate }}</span>
           <p class="mt-1 text-content text-wrap break-all">{{selectedCategory.name}}</p>
         </div>
         }
