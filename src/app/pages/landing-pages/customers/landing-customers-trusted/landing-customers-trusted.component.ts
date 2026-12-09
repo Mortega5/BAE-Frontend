@@ -3,15 +3,15 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCircleCheck, faFileLines, faGlobe, faTableCellsLarge, faThumbsUp, IconDefinition } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type ValueItem = {
+interface ValueItem {
   key: string;
-};
+}
 
-type InfoCard = {
+interface InfoCard {
   titleKey: string;
   descKey: string;
   icon: IconDefinition;
-};
+}
 
 @Component({
     selector: "app-landing-customers-trusted",

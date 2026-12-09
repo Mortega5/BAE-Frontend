@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { TranslatePipe } from '@ngx-translate/core';
 
-type BuyOptionCard = {
+interface BuyOptionCard {
   key: string;
   featured?: boolean;
   badgeKey?: string;
-};
+}
 
 @Component({
     selector: "app-landing-customers-buy-options",

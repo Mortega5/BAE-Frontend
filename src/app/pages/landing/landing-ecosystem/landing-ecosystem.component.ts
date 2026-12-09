@@ -3,11 +3,11 @@ import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { TranslatePipe } from '@ngx-translate/core';
 
-type Milestone = {
+interface Milestone {
   title: string;
   desc: string;
   active: boolean;
-};
+}
 
 @Component({
     selector: "app-landing-ecosystem",

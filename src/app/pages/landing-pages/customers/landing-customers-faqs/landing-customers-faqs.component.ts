@@ -3,11 +3,11 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type FaqItem = {
+interface FaqItem {
   id: string;
   questionKey: string;
   answerKey: string;
-};
+}
 
 @Component({
     selector: "app-landing-customers-faqs",

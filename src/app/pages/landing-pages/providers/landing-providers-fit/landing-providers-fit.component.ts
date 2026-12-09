@@ -6,11 +6,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { VerticalScrollCardsComponent } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards.component';
 import { VerticalScrollCardsDirective } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards-directive';
 
-type ProviderGoodFitCard = {
+interface ProviderGoodFitCard {
   titleKey: string;
   descKey: string;
   icon: any;
-};
+}
 
 @Component({
     selector: "app-landing-page-providers-fit",

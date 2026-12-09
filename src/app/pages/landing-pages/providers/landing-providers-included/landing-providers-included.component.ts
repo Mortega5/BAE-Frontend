@@ -14,11 +14,11 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { CarouselComponent } from '../../../../shared/carousel/carousel.component';
 
-type ProviderIncludedCard = {
+interface ProviderIncludedCard {
   titleKey: string;
   descriptionKey: string;
   icon: any;
-};
+}
 
 @Component({
     selector: 'app-landing-page-providers-included',

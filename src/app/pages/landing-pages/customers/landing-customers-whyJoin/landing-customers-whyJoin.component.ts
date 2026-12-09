@@ -1,12 +1,12 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { TranslatePipe } from "@ngx-translate/core";
 
-type WhyJoinCard = {
+interface WhyJoinCard {
   titleStartKey: string;
   titleAccentKey: string;
   titleEndKey?: string;
   descKey: string;
-};
+}
 
 @Component({
     selector: "app-landingpage-customers-why-join",
