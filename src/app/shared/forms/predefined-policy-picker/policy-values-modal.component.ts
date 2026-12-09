@@ -34,7 +34,7 @@ export function fieldOfPlaceholder(placeholder: PolicyPlaceholder): FormField {
     selector: 'app-policy-values-modal',
     // The dynamic form draws the policy field, whose picker uses this modal: the reference is resolved when the component is used
     imports: [TranslatePipe, ModalComponent, ButtonComponent, forwardRef(() => DynamicFormComponent)],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (template) {
     <app-modal [visible]="true" width="max-w-xl" (closed)="cancelled.emit()">

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate, PolicyUse } from 'src/app/models/policy-template.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
@@ -23,7 +23,7 @@ import { policiesFor, renewPolicyIds } from './predefined-policies';
     selector: 'app-predefined-policy-picker',
     // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
     imports: [TranslatePipe, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (all.length > 0) {
     <div class="flex items-center gap-1.5" data-cy="predefinedPolicyPicker">
@@ -60,6 +60,7 @@ import { policiesFor, renewPolicyIds } from './predefined-policies';
 export class PredefinedPolicyPickerComponent implements OnInit {
   private readonly catalog = inject(PolicyTemplateCatalog);
   private readonly translate = inject(TranslateService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   /** What the field is for, or `true` when it is not for one use in particular (every policy is offered, with no "Show all"). */
   @Input() use: PolicyUse | true | undefined;
@@ -88,6 +89,7 @@ export class PredefinedPolicyPickerComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.all = await this.catalog.list();
+    this.cdr.markForCheck();
   }
 
   private get usage(): PolicyUse | undefined {

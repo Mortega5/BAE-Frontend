@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpEventType, HttpResponse, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
@@ -52,8 +52,8 @@ describe('AttachmentUploadComponent', () => {
     const spy = spyOn(attachmentService, 'uploadFileWithProgress');
     const changes: any[] = [];
     component.filesChange.subscribe(value => changes.push(value));
-    component.deferUpload = true;
-    component.accept = '.pdf';
+    fixture.componentRef.setInput('deferUpload', true);
+    fixture.componentRef.setInput('accept', '.pdf');
 
     const file = makeFile('request.pdf', 'application/pdf', 20);
     (component as any).handleFile(file);
@@ -66,10 +66,12 @@ describe('AttachmentUploadComponent', () => {
 
   describe('preview of a picked file', () => {
     const pick = (name = 'consumo.csv') => {
-      component.dataCy = 'file';
-      component.deferUpload = true;
-      component.accept = '.csv';
+      fixture.componentRef.setInput('dataCy', 'file');
+      fixture.componentRef.setInput('deferUpload', true);
+      fixture.componentRef.setInput('accept', '.csv');
       (component as any).handleFile(new File(['a,b\n1,2\n'], name, { type: 'text/csv' }));
+      // In the app the drop callback marks the view; here the file is handed in directly
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
       fixture.detectChanges();
     };
     const previewTile = () => fixture.nativeElement.querySelector('[data-cy$="Preview"]');
@@ -78,14 +80,14 @@ describe('AttachmentUploadComponent', () => {
       pick();
       expect(previewTile()).toBeNull();
 
-      component.previewable = true;
+      fixture.componentRef.setInput('previewable', true);
       fixture.detectChanges();
       expect(previewTile()).not.toBeNull();
     });
 
     it('opens the preview when the tile is clicked, and not when it is removed', async () => {
       pick();
-      component.previewable = true;
+      fixture.componentRef.setInput('previewable', true);
       fixture.detectChanges();
 
       fixture.nativeElement.querySelector('[data-cy="fileRemove"]').click();
@@ -94,7 +96,7 @@ describe('AttachmentUploadComponent', () => {
       expect(component.attachments.length).toBe(0);
 
       pick();
-      component.previewable = true;
+      fixture.componentRef.setInput('previewable', true);
       fixture.detectChanges();
       previewTile().click();
       await fixture.whenStable();
@@ -102,8 +104,8 @@ describe('AttachmentUploadComponent', () => {
     });
 
     it('opens the preview from the tile of a file that is already stored', () => {
-      component.dataCy = 'file';
-      component.previewable = true;
+      fixture.componentRef.setInput('dataCy', 'file');
+      fixture.componentRef.setInput('previewable', true);
       component.files = [{ name: 'a.csv', url: 'https://x/a.csv', attachmentType: 'text/csv' }];
       fixture.detectChanges();
 
@@ -172,7 +174,7 @@ describe('AttachmentUploadComponent', () => {
   });
 
   it('still validates type and size in deferUpload mode', () => {
-    component.deferUpload = true;
+    fixture.componentRef.setInput('deferUpload', true);
     component.maxFileSize = 10;
     (component as any).handleFile(makeFile('big.pdf', 'application/pdf', 20));
 
@@ -182,7 +184,7 @@ describe('AttachmentUploadComponent', () => {
 
   it('should reject a file whose type is not in accept', () => {
     const spy = spyOn(attachmentService, 'uploadFileWithProgress');
-    component.accept = 'image/*';
+    fixture.componentRef.setInput('accept', 'image/*');
     (component as any).handleFile(makeFile('doc.pdf', 'application/pdf', 5));
 
     expect(spy).not.toHaveBeenCalled();
@@ -191,7 +193,7 @@ describe('AttachmentUploadComponent', () => {
 
   it('should accept a matching extension pattern', (done) => {
     spyOn(attachmentService, 'uploadFileWithProgress').and.returnValue(of(new HttpResponse({ body: { content: 'https://uploaded.file' } })));
-    component.accept = '.pdf,.doc';
+    fixture.componentRef.setInput('accept', '.pdf,.doc');
 
     (component as any).handleFile(makeFile('doc.pdf', 'application/pdf', 5));
 
