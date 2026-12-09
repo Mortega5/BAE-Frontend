@@ -1,12 +1,10 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { lastValueFrom, map } from 'rxjs';
-import { Category, LoginInfo } from '../models/interfaces';
+import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {components} from "../models/product-catalog";
 type ProductOffering = components["schemas"]["ProductOffering"];
 import {LocalStorageService} from "./local-storage.service";
-import moment from 'moment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
 
 @Injectable({

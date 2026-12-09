@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf } from 'src/app/models/offer-kind.model';
+import { OfferKind, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiDetailComponent } from './api-detail.component';
 import { BlueprintDetailComponent } from './blueprint-detail.component';
 import { SoftwareDetailComponent } from './software-detail.component';

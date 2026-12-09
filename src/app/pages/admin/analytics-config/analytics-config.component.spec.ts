@@ -1,8 +1,7 @@
-import { HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AnalyticsConfigComponent } from './analytics-config.component';
-import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
 
 describe('AnalyticsConfigComponent', () => {

@@ -1,7 +1,6 @@
 import { Component, HostBinding, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
-import {Category} from "./models/interfaces";
 import {EventMessageService} from "./services/event-message.service";
 import { NavigationEnd, RouterOutlet } from '@angular/router';
 import { Router } from '@angular/router';

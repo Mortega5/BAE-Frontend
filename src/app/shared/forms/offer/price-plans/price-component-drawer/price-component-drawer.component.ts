@@ -1,12 +1,11 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { swap } from 'src/app/shared/animations/swap.animation';
 import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
-import {FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl} from '@angular/forms';
+import { FormsModule, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import { UsageServiceService } from 'src/app/services/usage-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {TranslatePipe} from "@ngx-translate/core";
-import { initFlowbite } from 'flowbite';
 import { certifications } from 'src/app/models/certification-standards.const';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';

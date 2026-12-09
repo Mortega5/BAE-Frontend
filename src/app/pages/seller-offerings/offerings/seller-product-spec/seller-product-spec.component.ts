@@ -15,7 +15,7 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
 import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 import { SplitButtonAction } from 'src/app/shared/split-button/split-button.component';
 import { environment } from 'src/environments/environment';
-import { productSpecPathsOf, SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { productSpecPathsOf } from '../../seller-offerings.paths';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type';
 import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';

@@ -8,7 +8,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 import { fillPlaceholders, PlaceholderValues } from './policy-placeholders';
 import { PolicyValuesModalComponent } from './policy-values-modal.component';
-import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
+import { policiesFor, renewPolicyIds } from './predefined-policies';
 
 /**
  * Loads a predefined ODRL policy into a policy field: a searchable list of the organisation's predefined policies. It COPIES: it tells the

@@ -1,18 +1,14 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, HostListener, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
   faCartShopping
 } from "@fortawesome/sharp-solid-svg-icons";
-import {components} from "../../models/product-catalog";
 import {LocalStorageService} from "../../services/local-storage.service";
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import {EventMessageService} from "../../services/event-message.service";
 import { NotificationService } from '../../services/notification.service';
-import { Drawer } from 'flowbite';
 import { PriceServiceService } from 'src/app/services/price-service.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { AccountServiceService } from 'src/app/services/account-service.service'
 import { cartProduct } from '../../models/interfaces';
-import { TYPES } from 'src/app/models/types.const';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
 import { Subject } from 'rxjs';

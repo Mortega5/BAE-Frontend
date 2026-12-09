@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
-import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import { TableColumn } from 'src/app/models/table-column.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';

@@ -1,12 +1,9 @@
-import { HttpClient, HttpEvent, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { lastValueFrom, map, Observable } from 'rxjs';
-import { Category, LoginInfo } from '../models/interfaces';
+import { lastValueFrom, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {components} from "../models/product-catalog";
 type ProductOffering = components["schemas"]["ProductOffering"];
-import {LocalStorageService} from "./local-storage.service";
-import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({
