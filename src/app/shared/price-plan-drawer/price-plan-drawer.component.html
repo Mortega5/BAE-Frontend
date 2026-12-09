@@ -50,7 +50,7 @@
         [ngClass]="{
                     'border-primary-100 text-wrap border': pp.id !== form.get('selectedPricePlan')?.value?.id,
                     'border-transparent outline outline-2 outline-primary-100 bg-surface-selected ring-1 ring-primary-100': pp.id === form.get('selectedPricePlan')?.value?.id
-              }" (click)="onPricePlanSelected(pp)">
+              }" appActivate (activated)="onPricePlanSelected(pp)">
         <div
           class="text-base font-semibold text-primary-100 dark:text-content-muted flex justify-between content-center text-wrap break-words">
           <span class="flex items-center gap-1.5">

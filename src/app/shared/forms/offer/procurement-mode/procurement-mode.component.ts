@@ -10,6 +10,7 @@ import { environment } from 'src/environments/environment';
 import { FormChangeState } from "../../../../models/interfaces";
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 interface ProcurementMode {
   id: string;
   name: string;
@@ -20,7 +21,7 @@ interface ProcurementMode {
 
 @Component({
     selector: 'app-procurement-mode',
-    imports: [
+    imports: [ActivateDirective, 
         AlertComponent,
         TranslatePipe,
         ReactiveFormsModule,

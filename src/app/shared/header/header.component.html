@@ -3,7 +3,7 @@
   <div class="mx-auto" [ngClass]="longNav ? 'max-w-[1280px]' : 'max-w-[1180px]'">
     <!-- 87px + the nav's 1px bottom border = the 88px the rest of the app subtracts from the viewport. -->
     <div class="flex h-[87px] items-center justify-between gap-6">
-      <a (click)="goTo('/')" class="flex shrink-0 items-center gap-4 cursor-pointer select-none">
+      <a appActivate (activated)="goTo('/')" class="flex shrink-0 items-center gap-4 cursor-pointer select-none">
         @if (currentTheme?.assets?.logoUrl) {
         <img [src]="currentTheme?.assets?.logoUrl" class="h-[51.7px] w-auto"
           alt="{{ currentTheme?.displayName }} Logo" />
@@ -191,7 +191,7 @@
         {{ childLink.label | translate }}
       </a>
       } @else {
-      <a class="mobile-nav-item" (click)="goTo(childLink.url!, link.url!)">
+      <a class="mobile-nav-item" appActivate (activated)="goTo(childLink.url!, link.url!)">
         {{ childLink.label | translate }}
       </a>
       }
@@ -218,7 +218,7 @@
         {{ link.label | translate }}
       </a>
       } @else {
-      <a class="mobile-nav-item" (click)="goTo(link.url!)">
+      <a class="mobile-nav-item" appActivate (activated)="goTo(link.url!)">
         {{ link.label | translate }}
       </a>
       }

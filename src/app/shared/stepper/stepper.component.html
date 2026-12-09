@@ -1,7 +1,7 @@
 <div class="w-full flex-1 flex flex-col lg:flex-row lg:gap-10 lg:items-start">
   <div class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 pt-2">
     @for (step of stepTemplates; track i; let i = $index; let last = $last) {
-    <div (click)="handleStepClick(i)" [class.cursor-not-allowed]="!canNavigate(i)" [class.opacity-50]="!canNavigate(i)"
+    <div appActivate (activated)="handleStepClick(i)" [class.cursor-not-allowed]="!canNavigate(i)" [class.opacity-50]="!canNavigate(i)"
       class="flex items-start gap-3 cursor-pointer animate-stepIn">
       <div class="flex flex-col items-center">
         <span

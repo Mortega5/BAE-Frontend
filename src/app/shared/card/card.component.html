@@ -1,5 +1,5 @@
 @if (viewMode === 'grid') {
-<div (click)="goToProductDetails(productOff)"
+<div appActivate (activated)="goToProductDetails(productOff)"
   class="group flex flex-col w-full h-[460px] bg-surface-input rounded-[16px] border oc-border hover:border-primary-100 dark:hover:border-primary-50 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer font-[Blinker]">
 
   <div class="px-2 pt-2">
@@ -93,7 +93,7 @@
 }
 
 @if (viewMode === 'list') {
-<div (click)="goToProductDetails(productOff)"
+<div appActivate (activated)="goToProductDetails(productOff)"
   class="group flex w-full bg-surface-input rounded-[16px] border oc-border hover:border-primary-100 dark:hover:border-primary-50 hover:shadow-md transition-all cursor-pointer font-[Blinker]">
 
   <div class="p-2 pr-0 shrink-0">

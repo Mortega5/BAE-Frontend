@@ -48,7 +48,7 @@
                 </p>
               </div>
             </div>
-            <a class="mt-3 inline-block cursor-pointer text-sm text-info" (click)="goToCustomerDeatils()">
+            <a class="mt-3 inline-block cursor-pointer text-sm text-info" appActivate (activated)="goToCustomerDeatils()">
               {{ 'PRODUCT_ORDERS._show_customer_details' | translate }}
             </a>
           </div>
@@ -220,7 +220,7 @@
 
   <!-- Backdrop (se muestra cuando el menú está abierto) -->
   @if (isDrawerOpen) {
-    <div class="fixed inset-0 top-0 left-0 right-0 h-screen bg-overlay z-40" (click)="closeDrawer()"></div>
+    <div class="fixed inset-0 top-0 left-0 right-0 h-screen bg-overlay z-40" appActivate (activated)="closeDrawer()"></div>
 
     <!-- Drawer for Notes -->
     <div id="drawer-notes"

@@ -5,9 +5,10 @@ import { LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-chatbot-widget',
-    imports: [NgClass, TranslatePipe],
+    imports: [ActivateDirective, NgClass, TranslatePipe],
     templateUrl: './chatbot-widget.component.html',
     styleUrl: './chatbot-widget.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

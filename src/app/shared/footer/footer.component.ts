@@ -17,12 +17,13 @@ import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.compone
 import { TranslatePipe } from '@ngx-translate/core';
 
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'bae-footer',
     templateUrl: './footer.component.html',
     styleUrls: ['./footer.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FaIconComponent, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
+    imports: [ActivateDirective, FaIconComponent, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
 })
 export class FooterComponent implements OnInit, OnDestroy {
   private themeService = inject(ThemeService);

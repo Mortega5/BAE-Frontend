@@ -10,12 +10,13 @@ import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'bae-category-item',
     templateUrl: './category-item.component.html',
     styleUrl: './category-item.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, NgClass, FaIconComponent]
+    imports: [ActivateDirective, FormsModule, NgClass, FaIconComponent]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);

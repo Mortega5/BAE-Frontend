@@ -6,7 +6,7 @@
 <ul class="flex flex-col">
   @for (cat of allFilterItems; track cat.id) {
   <li data-cy="searchSubcategoryItem" class="flex items-center gap-3 cursor-pointer rounded-lg py-3 pl-4 pr-2 hover:bg-secondary-50/70 transition-colors"
-    (click)="onClick(cat)">
+    appActivate (activated)="onClick(cat)">
     <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2" [ngClass]="isCheckedCategory(cat)
             ? 'bg-primary-100 border-primary-100 text-on-primary'
             : 'border-line-input bg-surface-input'">
@@ -37,7 +37,7 @@
         <span>{{ category?.name }}</span>
       </span>
       <div class="justify-end inline-flex">
-        <div class="justify-end" (click)="onClick(category)">
+        <div class="justify-end" appActivate (activated)="onClick(category)">
           <input [checked]="isCheckedCategory(category)" type="checkbox" value="" class="hidden peer">
           <fa-icon [icon]="isCheckedCategory(category) ? faCircleCheck : faCircle" class="text-2xl"></fa-icon>
         </div>

@@ -36,7 +36,7 @@
                 <li>
 
                   @if(navLink.label === 'Feedback') {
-                  <a (click)="feedback = !feedback; $event.stopPropagation()" target="_blank" rel="noopener noreferrer"
+                  <a appActivate (activated)="feedback = !feedback; $event.stopPropagation()" target="_blank" rel="noopener noreferrer"
                     class="block text-[14px] leading-[1.6] text-white/65 hover:text-on-primary transition cursor-pointer">
                     {{ navLink.label | translate }}
                   </a>
@@ -47,7 +47,7 @@
                     {{ navLink.label | translate }}
                   </a>
                   } @else {
-                  <a (click)="goToRoute(navLink.url!)"
+                  <a appActivate (activated)="goToRoute(navLink.url!)"
                     class="block text-[14px] leading-[1.6] text-white/65 hover:text-on-primary transition cursor-pointer">
                     {{ navLink.label | translate }}
                   </a>
@@ -98,7 +98,7 @@
           {{ link.label | translate }}
         </a>
         } @else {
-        <a (click)="goToRoute(link.url!)" class="mr-4 hover:underline md:mr-6 cursor-pointer">
+        <a appActivate (activated)="goToRoute(link.url!)" class="mr-4 hover:underline md:mr-6 cursor-pointer">
           {{ link.label | translate }}
         </a>
         }

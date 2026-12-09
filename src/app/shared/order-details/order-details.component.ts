@@ -40,9 +40,10 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-order-details',
-    imports: [LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+    imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
     providers: [DatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './order-details.component.html'

@@ -45,6 +45,7 @@ import { PricePlanDrawerComponent } from '../../shared/price-plan-drawer/price-p
 import { TranslatePipe } from '@ngx-translate/core';
 import { LocaleDatePipe } from '../../shared/pipes/locale-date.pipe';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 interface UsageMetricCard {
   id: string;
   usageSpecId: string;
@@ -57,7 +58,7 @@ interface UsageMetricCard {
     templateUrl: './product-details.component.html',
     styleUrl: './product-details.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
+    imports: [ActivateDirective, LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChecked {
   private cdr = inject(ChangeDetectorRef);

@@ -4,13 +4,14 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 /** Single/multi-select with a text input that filters `options` by label and subtitle as the user types. Whatever is inside the element with
  * the attribute `searchSelectFooter` is shown at the foot of the dropdown (a toggle that changes the options, for example).
  * Selected values, in multi mode, are shown as removable chips above the input — same pattern
  * as `MultipleSelectComponent`, minus the always-open dropdown. */
 @Component({
     selector: 'app-search-select',
-    imports: [TranslatePipe],
+    imports: [ActivateDirective, TranslatePipe],
     templateUrl: './search-select.component.html',
     styleUrl: './search-select.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,

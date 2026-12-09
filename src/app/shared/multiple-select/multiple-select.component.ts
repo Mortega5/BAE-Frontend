@@ -3,6 +3,7 @@ import { Component, EventEmitter, HostListener, Input, Output, forwardRef, Chang
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 export interface MultipleSelectOption {
   value: any;
   label: string;
@@ -10,7 +11,7 @@ export interface MultipleSelectOption {
 
 @Component({
     selector: 'multiple-select',
-    imports: [TranslatePipe],
+    imports: [ActivateDirective, TranslatePipe],
     templateUrl: './multiple-select.component.html',
     styleUrl: './multiple-select.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
