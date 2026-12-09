@@ -15,7 +15,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'bae-category-item',
     templateUrl: './category-item.component.html',
     styleUrl: './category-item.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, FormsModule, NgClass, FaIconComponent]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
@@ -71,6 +71,8 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
         }
         console.log(this.isCheckedCategory(cat))
       }
+      // Filters are added and removed by messages from other components
+      this.cdr.markForCheck();
     })
   }
 

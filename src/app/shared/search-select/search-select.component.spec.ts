@@ -65,15 +65,16 @@ describe('SearchSelectComponent', () => {
 
     expect(host.nativeElement.querySelector('[data-cy="footerButton"]')).toBeNull();
 
-    select.isOpen = true;
+    // A real focus: it opens the dropdown through the template's own listener, which OnPush notices
+    host.nativeElement.querySelector('input[type="text"]').dispatchEvent(new Event('focus'));
     host.detectChanges();
 
     expect(host.nativeElement.querySelector('[data-cy="footerButton"]')).not.toBeNull();
   });
 
   it('should show the placeholder of a multiple select only while nothing is selected', () => {
-    component.multiple = true;
-    component.placeholder = 'All of them';
+    fixture.componentRef.setInput('multiple', true);
+    fixture.componentRef.setInput('placeholder', 'All of them');
     const input = () => fixture.nativeElement.querySelector('input[type="text"]') as HTMLInputElement;
 
     fixture.detectChanges();
