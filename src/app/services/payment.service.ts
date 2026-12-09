@@ -8,9 +8,9 @@ import { environment } from 'src/environments/environment';
 export class PaymentService {
   private http = inject(HttpClient);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static CHARGING: String = environment.CHARGING;
-  public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static CHARGING: string = environment.CHARGING;
+  public static ORDER_LIMIT: number = environment.ORDER_LIMIT;
 
   completePayment(params: any) {
     const {

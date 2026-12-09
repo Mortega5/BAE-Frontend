@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from "@ngx-translate/core";
@@ -26,7 +26,7 @@ import { v4 as uuidv4 } from 'uuid';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usage-spec-metrics.component.css'
 })
-export class UsageSpecMetricsComponent {
+export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);

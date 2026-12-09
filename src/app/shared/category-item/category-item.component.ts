@@ -26,7 +26,7 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   protected readonly faCircleCheck = faCircleCheck;
   protected readonly faCircle = faCircle;
   checked = false;
-  option: String | undefined;
+  option: string | undefined;
   checkedCategories: any[] = [];
   simplifiedId:any;
   labelClass = "inline-flex items-center justify-between w-full px-5 py-3 text-content-muted bg-surface border-2 rounded-lg cursor-pointer dark:border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";

@@ -29,9 +29,9 @@ export class ApiServiceService {
   private http = inject(HttpClient);
   private localStorage = inject(LocalStorageService);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_PRODUCT: String = environment.PRODUCT_CATALOG;
-  public static API_SOFTWARE: String = environment.SOFTWARE;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_PRODUCT: string = environment.PRODUCT_CATALOG;
+  public static API_SOFTWARE: string = environment.SOFTWARE;
   public static PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
   public static CATALOG_LIMIT: number = environment.CATALOG_LIMIT;
   public static CATEGORY_LIMIT: number = environment.CATEGORY_LIMIT;

@@ -14,9 +14,9 @@ export class ProductOrderService {
   private http = inject(HttpClient);
   private localStorage = inject(LocalStorageService);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_ORDERING: String = environment.PRODUCT_ORDER;
-  public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_ORDERING: string = environment.PRODUCT_ORDER;
+  public static ORDER_LIMIT: number = environment.ORDER_LIMIT;
 
   postProductOrder(prod: any) {
     //POST - El item va en el body de la petición

@@ -208,7 +208,7 @@ export class CartCardComponent implements OnInit {
   }
 
   removeClass(elem: HTMLElement, cls:string) {
-    let str = " " + elem.className + " ";
+    const str = " " + elem.className + " ";
     elem.className = str.replace(" " + cls + " ", " ").replace(/^\s+|\s+$/g, "");
   }
 

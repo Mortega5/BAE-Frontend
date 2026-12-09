@@ -15,7 +15,7 @@ export class UsageServiceService {
   private localStorage = inject(LocalStorageService);
 
 
-  public static BASE_URL: String = environment.BASE_URL;
+  public static BASE_URL: string = environment.BASE_URL;
   public static USAGE_SPEC_LIMIT: number = environment.USAGE_SPEC_LIMIT;
 
   getUsageSpec(id: string, partyId?: string) {

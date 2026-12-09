@@ -17,8 +17,8 @@ export class PriceServiceService {
   private http = inject(HttpClient);
   private api = inject(ApiServiceService);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_CATALOG: String = environment.PRODUCT_CATALOG;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_CATALOG: string = environment.PRODUCT_CATALOG;
 
   async formatCheapestPricePlan(prod:ProductOffering|undefined) {
     let result = {},

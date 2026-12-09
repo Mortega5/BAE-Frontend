@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy, inject, OnChanges } from '@angular/core';
 import {CharacteristicComponent} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
 import {components} from "../../models/product-catalog";
@@ -53,7 +53,7 @@ import { TranslatePipe } from "@ngx-translate/core";
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './price-plan-drawer.component.css'
 })
-export class PricePlanDrawerComponent implements OnInit, OnDestroy {
+export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   private fb = inject(FormBuilder);
   private priceService = inject(PriceServiceService);
   private cartService = inject(ShoppingCartServiceService);
@@ -902,7 +902,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   }
 
   // Método para calcular el precio usando el servicio
-  async calculatePrice(checkout: Boolean = false): Promise<void> {
+  async calculatePrice(checkout = false): Promise<void> {
     this.updateOrderChars();
 
     if (this.isFree) {

@@ -57,7 +57,7 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   loading = false;
   PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
-  DFT_CATALOG: String = environment.DFT_CATALOG_ID;
+  DFT_CATALOG: string = environment.DFT_CATALOG_ID;
   showDrawer = false;
   keywords: any = undefined;
   searchField = new FormControl();

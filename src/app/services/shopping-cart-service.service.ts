@@ -14,8 +14,8 @@ import moment from 'moment';
 export class ShoppingCartServiceService {
   private http = inject(HttpClient);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_CART: String = environment.SHOPPING_CART;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_CART: string = environment.SHOPPING_CART;
 
   private cartSubject = new BehaviorSubject<any[]>([]); // Contiene los productos del carrito
   cart$ = this.cartSubject.asObservable();

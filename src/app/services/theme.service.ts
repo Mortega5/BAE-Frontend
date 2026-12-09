@@ -18,7 +18,7 @@ export enum ThemeMode {
 export class ThemeService {
   private rendererFactory = inject(RendererFactory2);
   private document = inject<Document>(DOCUMENT);
-  private platformId = inject<Object>(PLATFORM_ID);
+  private platformId = inject<object>(PLATFORM_ID);
   private injector = inject(Injector);
   private localStorage = inject(LocalStorageService);
 

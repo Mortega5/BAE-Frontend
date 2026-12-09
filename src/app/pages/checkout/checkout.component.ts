@@ -56,7 +56,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
 
   protected readonly faCartShopping = faCartShopping;
-  public static BASE_URL: String = environment.BASE_URL;
+  public static BASE_URL: string = environment.BASE_URL;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
   TAX_RATE: number = environment.TAX_RATE;
   items: any[] = [];

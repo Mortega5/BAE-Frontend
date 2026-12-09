@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -33,7 +33,7 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './invoices-info.component.css'
 })
-export class InvoicesInfoComponent implements OnInit, OnDestroy {
+export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
   private localStorage = inject(LocalStorageService);
   private cdr = inject(ChangeDetectorRef);
   private invoicesService = inject(InvoicesService);

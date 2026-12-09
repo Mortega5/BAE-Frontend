@@ -29,7 +29,7 @@ export interface ManagedFileUpload {
 export class AttachmentServiceService {
   private http = inject(HttpClient);
 
-  public static BASE_URL: String = environment.BASE_URL;
+  public static BASE_URL: string = environment.BASE_URL;
 
   uploadFile(file:any){
     //POST - El file va en el body de la petición
