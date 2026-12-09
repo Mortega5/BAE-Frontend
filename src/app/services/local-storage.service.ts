@@ -8,8 +8,6 @@ import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 })
 export class LocalStorageService {
 
-  constructor() { }
-
   // Set a value in local storage
   setItem(key: string, value: string): void {
     localStorage.setItem(key, value);

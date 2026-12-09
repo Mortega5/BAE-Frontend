@@ -19,5 +19,4 @@ import { LandingPageProvidersWhyComponent } from './landing-providers-why/landin
 export class LandingPageProvidersComponent {
   ONBOARDING_PROVIDERS_LINK = environment.DOME_REGISTER_LINK;
 
-  constructor() { }
 }

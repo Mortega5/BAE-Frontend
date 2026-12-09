@@ -6,7 +6,6 @@ import { environment } from 'src/environments/environment';
 })
 export class QrVerifierService {
 
-  constructor() { }
   private _intervalId: number | undefined;
 
   public get intervalId(): number | undefined {

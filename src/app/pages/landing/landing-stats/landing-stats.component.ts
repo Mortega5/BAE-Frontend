@@ -12,6 +12,4 @@ import { ILandingStats } from '../landing.component';
 export class LandingStatsComponent {
   stats = input.required<ILandingStats>();
 
-  constructor() { }
-
 }

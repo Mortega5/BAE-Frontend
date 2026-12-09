@@ -24,5 +24,4 @@ import { TranslatePipe } from '@ngx-translate/core';
     imports: [TranslatePipe]
 })
 export class EuropeTrademarkComponent {
-  constructor() { }
 }
