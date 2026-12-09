@@ -52,8 +52,8 @@
                     <p class="mt-1 text-xs text-content-muted">{{ 'CREATE_OFFER._allowed_range_hint' | translate }}</p>
                     <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label class="mb-1 block text-xs font-medium text-content-muted">{{ 'CREATE_OFFER._range_from' | translate }}</label>
-                        <input
+                        <label [for]="'price-plan-characteristics-drawer-range-from-' + $index" class="mb-1 block text-xs font-medium text-content-muted">{{ 'CREATE_OFFER._range_from' | translate }}</label>
+                        <input [id]="'price-plan-characteristics-drawer-range-from-' + $index"
                           [attr.data-cy]="'pricePlanCharacteristicRangeFrom-' + i"
                           type="number"
                           [min]="getSourceRange(characteristic).valueFrom"
@@ -63,8 +63,8 @@
                           class="block w-full rounded-lg border border-line-input bg-surface p-2.5 text-sm text-content focus:border-primary-100 focus:ring-primary-100"/>
                       </div>
                       <div>
-                        <label class="mb-1 block text-xs font-medium text-content-muted">{{ 'CREATE_OFFER._range_to' | translate }}</label>
-                        <input
+                        <label [for]="'price-plan-characteristics-drawer-range-to-' + $index" class="mb-1 block text-xs font-medium text-content-muted">{{ 'CREATE_OFFER._range_to' | translate }}</label>
+                        <input [id]="'price-plan-characteristics-drawer-range-to-' + $index"
                           [attr.data-cy]="'pricePlanCharacteristicRangeTo-' + i"
                           type="number"
                           [min]="getSourceRange(characteristic).valueFrom"

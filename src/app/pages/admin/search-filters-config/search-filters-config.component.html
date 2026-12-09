@@ -57,18 +57,18 @@
           <div appCardContent class="flex flex-col gap-4">
             <div class="grid md:grid-cols-2 gap-4">
               <div>
-                <label class="font-semibold text-sm text-content">{{ 'ADMIN._name' | translate }}</label>
-                <input formControlName="name" type="text"
+                <label [for]="'search-filters-config-name-' + $index" class="font-semibold text-sm text-content">{{ 'ADMIN._name' | translate }}</label>
+                <input [id]="'search-filters-config-name-' + $index" formControlName="name" type="text"
                   class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
               </div>
               <div>
-                <label class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._label' | translate }}</label>
-                <input formControlName="label" type="text"
+                <label [for]="'search-filters-config-label-' + $index" class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._label' | translate }}</label>
+                <input [id]="'search-filters-config-label-' + $index" formControlName="label" type="text"
                   class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
               </div>
               <div>
-                <label class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._source' | translate }}</label>
-                <select formControlName="source" (change)="onFilterSourceChange(i)"
+                <label [for]="'search-filters-config-source-' + $index" class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._source' | translate }}</label>
+                <select [id]="'search-filters-config-source-' + $index" formControlName="source" (change)="onFilterSourceChange(i)"
                   class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5">
                   <option value="configured">configured</option>
                   <option value="categoryRoot">categoryRoot</option>
@@ -76,13 +76,13 @@
               </div>
               @if(filtersArray.at(i).get('source')?.value === 'categoryRoot'){
               <div>
-                <label class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._root_name' | translate }}</label>
-                <input formControlName="rootName" type="text"
+                <label [for]="'search-filters-config-root-name-' + $index" class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._root_name' | translate }}</label>
+                <input [id]="'search-filters-config-root-name-' + $index" formControlName="rootName" type="text"
                   class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
               </div>
               <div>
-                <label class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._offer_form_placement' | translate }}</label>
-                <select formControlName="offerFormPlacement"
+                <label [for]="'search-filters-config-offer-form-placement-' + $index" class="font-semibold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._offer_form_placement' | translate }}</label>
+                <select [id]="'search-filters-config-offer-form-placement-' + $index" formControlName="offerFormPlacement"
                   class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5">
                   <option value="none">none</option>
                   <option value="generalInfo">generalInfo</option>

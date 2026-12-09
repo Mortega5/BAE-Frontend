@@ -27,7 +27,7 @@
       accept="image/svg+xml,image/png" [multiple]="false" [validateImage]="true" [deferUpload]="true"
       [maxFileSize]="MAX_FILE_SIZE" />
     @if (!logo) {
-    <label class="font-bold text-content">{{ 'PROFILE._logo_url_label' | translate }}</label>
+    <label for="att-name" class="font-bold text-content">{{ 'PROFILE._logo_url_label' | translate }}</label>
     <div class="relative w-full mt-2 mb-2">
       <div class="flex items-center h-fit w-full justify-between">
         <!-- Input Field -->

@@ -34,12 +34,12 @@
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="flex flex-col gap-6">
         <div class="contact-field">
-          <label class="contact-label">
+          <label for="contact-us-form-support-type" class="contact-label">
             {{ "ContactUs.fields.supportType.label" | translate }}
           </label>
 
           <div class="contact-select-wrap">
-            <select formControlName="supportType" class="contact-select"
+            <select id="contact-us-form-support-type" formControlName="supportType" class="contact-select"
               [class.contact-input-error]="hasError('supportType')"
               [class.contact-select-placeholder]="!f.supportType.value">
               <option value="" disabled>
@@ -63,11 +63,11 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="contact-field">
-            <label class="contact-label">
+            <label for="contact-us-form-first-name" class="contact-label">
               {{ "ContactUs.fields.firstName.label" | translate }}
             </label>
 
-            <input type="text" formControlName="firstName" class="contact-input"
+            <input id="contact-us-form-first-name" type="text" formControlName="firstName" class="contact-input"
               [class.contact-input-error]="hasError('firstName')"
               [placeholder]="'ContactUs.fields.firstName.placeholder' | translate" />
 
@@ -79,11 +79,11 @@
           </div>
 
           <div class="contact-field">
-            <label class="contact-label">
+            <label for="contact-us-form-last-name" class="contact-label">
               {{ "ContactUs.fields.lastName.label" | translate }}
             </label>
 
-            <input type="text" formControlName="lastName" class="contact-input"
+            <input id="contact-us-form-last-name" type="text" formControlName="lastName" class="contact-input"
               [class.contact-input-error]="hasError('lastName')"
               [placeholder]="'ContactUs.fields.lastName.placeholder' | translate" />
 
@@ -96,11 +96,11 @@
         </div>
 
         <div class="contact-field">
-          <label class="contact-label">
+          <label for="contact-us-form-email" class="contact-label">
             {{ "ContactUs.fields.email.label" | translate }}
           </label>
 
-          <input type="email" formControlName="email" class="contact-input"
+          <input id="contact-us-form-email" type="email" formControlName="email" class="contact-input"
             [class.contact-input-error]="hasError('email')"
             [placeholder]="'ContactUs.fields.email.placeholder' | translate" />
 
@@ -117,11 +117,11 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="contact-field">
-            <label class="contact-label">
+            <label for="contact-us-form-organization" class="contact-label">
               {{ "ContactUs.fields.organization.label" | translate }}
             </label>
 
-            <input type="text" formControlName="organization" class="contact-input"
+            <input id="contact-us-form-organization" type="text" formControlName="organization" class="contact-input"
               [class.contact-input-error]="hasError('organization')"
               [placeholder]="'ContactUs.fields.organization.placeholder' | translate" />
 
@@ -133,11 +133,11 @@
           </div>
 
           <div class="contact-field">
-            <label class="contact-label">
+            <label for="contact-us-form-role-in-organization" class="contact-label">
               {{ "ContactUs.fields.roleInOrganization.label" | translate }}
             </label>
 
-            <input type="text" formControlName="roleInOrganization" class="contact-input"
+            <input id="contact-us-form-role-in-organization" type="text" formControlName="roleInOrganization" class="contact-input"
               [class.contact-input-error]="hasError('roleInOrganization')"
               [placeholder]="'ContactUs.fields.roleInOrganization.placeholder' | translate" />
 
@@ -150,11 +150,11 @@
         </div>
 
         <div class="contact-field">
-          <label class="contact-label">
+          <label for="contact-us-form-message" class="contact-label">
             {{ "ContactUs.fields.message.label" | translate }}
           </label>
 
-          <textarea rows="6" formControlName="message" class="contact-textarea"
+          <textarea id="contact-us-form-message" rows="6" formControlName="message" class="contact-textarea"
             [class.contact-input-error]="hasError('message')"
             [placeholder]="'ContactUs.fields.message.placeholder' | translate"></textarea>
 
