@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation, ChangeDetectionStrategy, inject, OnInit } from '@angular/core';
 import {NgClass} from "@angular/common";
 import { LocalStorageService } from '../services/local-storage.service';
 import { LoginInfo } from '../models/interfaces';
@@ -13,14 +13,14 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None
 })
-export class ChatbotWidgetComponent {
+export class ChatbotWidgetComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private el = inject(ElementRef);
   private localStorage = inject(LocalStorageService);
 
 
   args: any;
-  state: Boolean;
+  state: boolean;
   messages: any[];
   chatbox: any;
 

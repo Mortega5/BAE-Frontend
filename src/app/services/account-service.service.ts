@@ -15,8 +15,8 @@ export class AccountServiceService {
   private http = inject(HttpClient);
   private localStorage = inject(LocalStorageService);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_ACCOUNT: String = environment.ACCOUNT;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_ACCOUNT: string = environment.ACCOUNT;
 
   getBillingAccount(){
     const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/`;

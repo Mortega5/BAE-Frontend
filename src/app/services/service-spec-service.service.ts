@@ -15,9 +15,9 @@ export class ServiceSpecServiceService {
   private localStorage = inject(LocalStorageService);
 
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static SERVICE: String = environment.SERVICE;
-  public static API_SERVICE_SPEC: String = environment.SERVICE_SPEC;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static SERVICE: string = environment.SERVICE;
+  public static API_SERVICE_SPEC: string = environment.SERVICE_SPEC;
   public static SERV_SPEC_LIMIT: number = environment.SERV_SPEC_LIMIT;
 
   getServiceSpecByUser(page: any, status: any[], partyId: any, sort: any) {

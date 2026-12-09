@@ -13,7 +13,7 @@ export class LoginServiceService {
   private http = inject(HttpClient);
   private localStorage = inject(LocalStorageService);
 
-  public static BASE_URL: String = environment.BASE_URL;
+  public static BASE_URL: string = environment.BASE_URL;
 
   private loginRequest$: Observable<any> | null = null;
 

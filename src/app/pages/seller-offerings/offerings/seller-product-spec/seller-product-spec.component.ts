@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -34,7 +34,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ProductSpecActionsComponent, ProductSpecDockComponent, TranslatePipe]
 })
-export class SellerProductSpecComponent implements OnInit, OnDestroy {
+export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewInit {
   private prodSpecService = inject(ProductSpecServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);

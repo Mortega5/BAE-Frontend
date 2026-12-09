@@ -13,9 +13,9 @@ export class ProductSpecServiceService {
   private localStorage = inject(LocalStorageService);
 
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_PRODUCT_CATALOG: String = environment.PRODUCT_CATALOG;
-  public static API_PRODUCT_SPEC: String = environment.PRODUCT_SPEC;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_PRODUCT_CATALOG: string = environment.PRODUCT_CATALOG;
+  public static API_PRODUCT_SPEC: string = environment.PRODUCT_SPEC;
   public static PROD_SPEC_LIMIT: number = environment.PROD_SPEC_LIMIT;
 
   getProdSpecByUser(page: any, status: any[], partyId: any, sort?: any, isBundle?: any) {

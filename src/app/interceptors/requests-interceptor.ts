@@ -26,9 +26,9 @@ export class RequestInterceptor implements HttpInterceptor {
     private eventMessage = inject(EventMessageService);
 
 
-    public static BASE_URL: String = environment.BASE_URL;
-    public static API_ORDERING: String = environment.PRODUCT_ORDER;
-    public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
+    public static BASE_URL: string = environment.BASE_URL;
+    public static API_ORDERING: string = environment.PRODUCT_ORDER;
+    public static ORDER_LIMIT: number = environment.ORDER_LIMIT;
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         const aux = this.localStorage.getValidLoginInfo();

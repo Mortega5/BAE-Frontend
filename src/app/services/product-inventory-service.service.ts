@@ -16,8 +16,8 @@ export class ProductInventoryServiceService {
   private http = inject(HttpClient);
   private localStorage = inject(LocalStorageService);
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static API_INVENTORY: String = environment.INVENTORY;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static API_INVENTORY: string = environment.INVENTORY;
   public static INVENTORY_LIMIT: number = environment.INVENTORY_LIMIT;
 
   getInventory(page:any,id:any,filters:any[],keywords:any) {

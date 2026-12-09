@@ -14,8 +14,8 @@ export class RevenueSharingService {
   private localStorage = inject(LocalStorageService);
 
 
-  public static BASE_URL: String = environment.BASE_URL;
-  public static PAYMENT_URL: String = environment.PAYMENT_URL;
+  public static BASE_URL: string = environment.BASE_URL;
+  public static PAYMENT_URL: string = environment.PAYMENT_URL;
 
   getRevenue(id: any) {
     const url = `${RevenueSharingService.BASE_URL}${RevenueSharingService.PAYMENT_URL}/dashboard/${id}`;
