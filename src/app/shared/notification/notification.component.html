@@ -11,7 +11,7 @@
           <fa-icon [icon]="icon(notification.type)"></fa-icon>
         </div>
         <div class="app-toast-body">
-          <p class="app-toast-message">{{ notification.message | translate }}</p>
+          <p class="app-toast-message">{{ notification.message | translate: notification.params }}</p>
           @if (notification.details) {
             <button
               type="button"

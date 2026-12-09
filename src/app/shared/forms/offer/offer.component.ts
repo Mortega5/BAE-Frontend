@@ -25,6 +25,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 import { Dataset, datasetReference, datasetReferenceIds, DatasetReplacement, DatasetService, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
 import { DatasetSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.component';
 import { DatasetSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-source/dataset-source.model';
+import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { DATASET_REPLACE_FIELDS, DatasetFilePanelComponent, datasetReplacement, showStoredDataset } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
@@ -106,6 +107,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     DynamicFormComponent,
     DatasetUploadProgressComponent,
     DatasetFilePanelComponent,
+    CopyButtonComponent,
     DatasetSourceComponent,
     ApiSourceComponent,
     CredentialsConfigSectionComponent,
@@ -2053,7 +2055,13 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         console.log('product offer created:');
         console.log(data);
         this.loading = false;
-        this.notificationService.showSuccess(this.formType === 'create' ? 'CREATE_OFFER._create_success' : 'UPDATE_OFFER._update_success');
+        const fileUrl = this.formType === 'create' && this.createdDataset?.fileId ? this.createdDataset.url : undefined;
+        if (fileUrl) {
+          // The seller needs to know where the file is served from, so the alert stays until it has been read
+          this.notificationService.showSuccess('CREATE_OFFER._create_success_file', { params: { url: fileUrl }, duration: 10000 });
+        } else {
+          this.notificationService.showSuccess(this.formType === 'create' ? 'CREATE_OFFER._create_success' : 'UPDATE_OFFER._update_success');
+        }
         this.leaveAllowed = true;
         this.goBack(offer.lifecycleStatus ?? this.offer?.lifecycleStatus);
       },

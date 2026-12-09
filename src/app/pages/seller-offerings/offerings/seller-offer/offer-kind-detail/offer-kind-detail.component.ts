@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DATASET, OfferKind, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiDetailComponent } from './api-detail.component';
 import { BlueprintDetailComponent } from './blueprint-detail.component';
@@ -16,7 +16,7 @@ import { DatasetDetailComponent } from './dataset-detail.component';
   template: `
     @if (spec || specId) {
       @switch (resolvedKind) {
-        @case ('dataset') { <app-dataset-detail [spec]="spec" [specId]="specId" /> }
+        @case ('dataset') { <app-dataset-detail [spec]="spec" [specId]="specId" [urlInAside]="fileUrlInAside" (loadedDataset)="datasetLoaded.emit($event)" /> }
         @case ('api') { <app-api-detail [spec]="spec" [specId]="specId" /> }
         @case ('blueprint') { <app-blueprint-detail [spec]="spec" /> }
         @case ('software') { <app-software-detail [spec]="spec" [specId]="specId" [full]="full" /> }
@@ -34,6 +34,10 @@ export class OfferKindDetailComponent {
   @Input() specId?: string;
   /** For a software, everything about it (its tab) instead of the basics of its deployment. */
   @Input() full = false;
+  /** For a dataset, whoever hosts this shows the address of its file, so it is left out here. */
+  @Input() fileUrlInAside = false;
+  /** The dataset a dataset kind has read. */
+  @Output() datasetLoaded = new EventEmitter<any>();
 
   protected get resolvedKind(): OfferKind | null {
     return this.kind ?? offerKindOf(this.offer);

@@ -64,6 +64,15 @@
           @if ((apiOffer || apiProduct) && !apiExisting) {
           <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
           }
+          @if (datasetProduct && storedDataset?.fileId && storedDataset?.url; as fileUrl) {
+          <div data-cy="datasetFileUrl">
+            <span class="block text-sm font-semibold text-content mb-1">{{ 'OFFER_KIND_DETAIL._file_url' | translate }}</span>
+            <div class="flex min-w-0 items-center gap-1.5">
+              <app-copy-button [value]="fileUrl" />
+              <span class="truncate font-mono text-xs text-content-secondary" [attr.title]="fileUrl">{{ fileUrl }}</span>
+            </div>
+          </div>
+          }
         </app-general-info-form>
         @if ((dataset || apiOffer || blueprintOffer || softwareOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div>

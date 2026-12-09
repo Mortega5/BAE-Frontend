@@ -34,6 +34,8 @@ export class OfferDetailComponent {
   /** Which long lists are open past their first items. */
   readonly vis = new ExpandableList();
   spec: any;
+  /** The address of the file of a dataset offer, once the dataset is read. */
+  fileUrl?: string;
   /** The open tab of the detail; each offer starts on the general one. */
   activeTab = 'general';
   prices: any[] = [];
@@ -110,6 +112,7 @@ export class OfferDetailComponent {
   private async load(offer: any) {
     const request = ++this.requestId;
     this.spec = undefined;
+    this.fileUrl = undefined;
     this.prices = [];
     if (!offer) return;
     this.loading = true;

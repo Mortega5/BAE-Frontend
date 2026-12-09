@@ -89,7 +89,7 @@
         </section>
 
         @if (!isApi) {
-        <app-offer-kind-detail [offer]="offer" [spec]="spec"></app-offer-kind-detail>
+        <app-offer-kind-detail [offer]="offer" [spec]="spec" [fileUrlInAside]="true" (datasetLoaded)="fileUrl = $event?.fileId ? $event?.url : undefined"></app-offer-kind-detail>
         }
 
         </div>
@@ -133,6 +133,14 @@
       @if (kindLabelKey) {
       <dt class="text-content-muted">{{ 'OFFERINGS._detail_type' | translate }}</dt>
       <dd class="text-content">{{ kindLabelKey | translate }}</dd>
+      }
+
+      @if (fileUrl) {
+      <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._file_url' | translate }}</dt>
+      <dd class="flex min-w-0 items-center gap-1.5 text-xs">
+        <app-copy-button [value]="fileUrl"></app-copy-button>
+        <a [href]="fileUrl" target="_blank" rel="noopener noreferrer" class="truncate font-mono text-primary-100 hover:underline dark:text-primary-50" [attr.title]="fileUrl">{{ fileUrl }}</a>
+      </dd>
       }
 
       <dt class="text-content-muted">{{ 'OFFERINGS._detail_version' | translate }}</dt>

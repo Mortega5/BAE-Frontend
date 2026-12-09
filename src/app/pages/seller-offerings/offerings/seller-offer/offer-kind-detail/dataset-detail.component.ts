@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { Dataset, DatasetService, datasetFormat, datasetReferenceIds, datasetSize } from 'src/app/services/dataset.service';
@@ -21,6 +21,13 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
             @if (d.originalName || d.filename) {
               <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._file' | translate }}</dt>
               <dd class="truncate text-content" [attr.title]="d.originalName || d.filename">{{ d.originalName || d.filename }}</dd>
+            }
+            @if (d.url && !urlInAside) {
+              <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._file_url' | translate }}</dt>
+              <dd class="flex min-w-0 items-center gap-1.5">
+                <app-copy-button [value]="d.url"></app-copy-button>
+                <a [href]="d.url" target="_blank" rel="noopener noreferrer" class="truncate font-mono text-xs text-primary-100 hover:underline dark:text-primary-50" [attr.title]="d.url">{{ d.url }}</a>
+              </dd>
             }
           } @else {
             <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._url' | translate }}</dt>
@@ -63,6 +70,10 @@ export class DatasetDetailComponent implements OnChanges {
   @Input() spec: any;
   /** The id of the dataset itself, for whoever shows the dataset's own specification (which has no product to follow). */
   @Input() specId?: string;
+  /** The address of a file is shown by whoever hosts this component (e.g. beside the offer's other facts), not in this section. */
+  @Input() urlInAside = false;
+  /** The dataset once read, or undefined while it is not known. */
+  @Output() loadedDataset = new EventEmitter<Dataset | undefined>();
   dataset?: Dataset;
   loading = false;
   failed = false;
@@ -85,6 +96,7 @@ export class DatasetDetailComponent implements OnChanges {
   private async load(): Promise<void> {
     const request = ++this.requestId;
     this.dataset = undefined;
+    this.loadedDataset.emit(undefined);
     this.failed = false;
     this.loading = false;
     const ids = this.specId ? [this.specId] : datasetReferenceIds(this.spec);
@@ -96,6 +108,7 @@ export class DatasetDetailComponent implements OnChanges {
         const dataset = await lastValueFrom(this.datasets.get(id));
         if (request !== this.requestId) return;
         this.dataset = dataset;
+        this.loadedDataset.emit(dataset);
         break;
       } catch (error: any) {
         if (error?.status === 404) continue;

@@ -16,6 +16,8 @@ export interface Notification {
    * when present. Not translated — it's dynamic content from the server/exception,
    * not static UI copy. */
   details?: string;
+  /** Values for the placeholders of the translated message. */
+  params?: Record<string, string>;
   /** True once this notification is playing its exit animation. It's kept in the
    * array (rather than removed immediately) so notification.component's `@for`
    * doesn't destroy the DOM node before the CSS slide-out finishes — see
@@ -28,6 +30,8 @@ export interface NotificationOptions {
   duration?: number;
   /** Raw error/backend detail text — see Notification.details. */
   details?: string;
+  /** Values for the placeholders of the translated message, e.g. `{{url}}`. */
+  params?: Record<string, string>;
 }
 
 /** Default auto-dismiss delay, and what notification.component.scss's progress bar
@@ -79,7 +83,7 @@ export class NotificationService {
     const duration = notification.duration ?? NOTIFICATION_DURATION_MS;
     this.notificationsSubject.next([
       ...this.notificationsSubject.value,
-      { type: notification.type, message: notification.message, details: notification.details, id, duration }
+      { type: notification.type, message: notification.message, details: notification.details, params: notification.params, id, duration }
     ]);
     this.timers.set(id, setTimeout(() => this.dismiss(id), duration));
   }
