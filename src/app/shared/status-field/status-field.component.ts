@@ -6,7 +6,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-status-field',
     templateUrl: './status-field.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, NgClass, TranslatePipe]
 })
 export class StatusFieldComponent {

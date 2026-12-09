@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: "app-landing-customers-hero",
     imports: [TranslatePipe],
     templateUrl: "./landing-customers-hero.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-hero.component.css"
 })
 export class LandingCustomersHeroComponent {

@@ -25,14 +25,14 @@ describe('ConfirmModalComponent', () => {
   });
 
   it('should render nothing when not visible', () => {
-    component.visible = false;
+    fixture.componentRef.setInput('visible', false);
     fixture.detectChanges();
 
     expect(document.querySelector('.cdk-overlay-container app-card')).toBeNull();
   });
 
   it('should render the card when visible', () => {
-    component.visible = true;
+    fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
 
     expect(document.querySelector('.cdk-overlay-container app-card')).toBeTruthy();
@@ -40,7 +40,7 @@ describe('ConfirmModalComponent', () => {
 
   it('should emit resolved(true) when confirm is clicked', () => {
     spyOn(component.resolved, 'emit');
-    component.visible = true;
+    fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
 
     // buttons order: close (X), cancel, confirm
@@ -52,7 +52,7 @@ describe('ConfirmModalComponent', () => {
 
   it('should emit resolved(false) when cancel is clicked', () => {
     spyOn(component.resolved, 'emit');
-    component.visible = true;
+    fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
 
     const buttons = document.querySelectorAll('.cdk-overlay-container app-button');
@@ -63,7 +63,7 @@ describe('ConfirmModalComponent', () => {
 
   it('should emit closed when the close (X) button is clicked', () => {
     spyOn(component.closed, 'emit');
-    component.visible = true;
+    fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
 
     const buttons = document.querySelectorAll('.cdk-overlay-container app-button');
@@ -74,8 +74,8 @@ describe('ConfirmModalComponent', () => {
 
   it('should render a dismiss button that emits closed when dismissLabel is set', () => {
     spyOn(component.closed, 'emit');
-    component.visible = true;
-    component.dismissLabel = 'Keep editing';
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('dismissLabel', 'Keep editing');
     fixture.detectChanges();
 
     // buttons order: close (X), cancel (pushed left), dismiss, confirm
@@ -88,8 +88,8 @@ describe('ConfirmModalComponent', () => {
   });
 
   it('should disable the confirm button when confirmDisabled is set', () => {
-    component.visible = true;
-    component.confirmDisabled = true;
+    fixture.componentRef.setInput('visible', true);
+    fixture.componentRef.setInput('confirmDisabled', true);
     fixture.detectChanges();
 
     const buttons = document.querySelectorAll<HTMLButtonElement>('.cdk-overlay-container app-button button');
@@ -98,13 +98,13 @@ describe('ConfirmModalComponent', () => {
 
   it('Escape key should emit closed only when visible', () => {
     spyOn(component.closed, 'emit');
-    component.visible = false;
+    fixture.componentRef.setInput('visible', false);
     fixture.detectChanges();
 
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(component.closed.emit).not.toHaveBeenCalled();
 
-    component.visible = true;
+    fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(component.closed.emit).toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe('ConfirmModalComponent', () => {
 
   it('should emit closed when the backdrop is clicked', () => {
     spyOn(component.closed, 'emit');
-    component.visible = true;
+    fixture.componentRef.setInput('visible', true);
     fixture.detectChanges();
 
     (document.querySelector('.cdk-overlay-backdrop') as HTMLElement).click();

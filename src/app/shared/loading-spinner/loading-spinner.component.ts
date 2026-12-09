@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-loading-spinner',
     imports: [TranslatePipe],
     templateUrl: './loading-spinner.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './loading-spinner.component.css'
 })
 export class LoadingSpinnerComponent {

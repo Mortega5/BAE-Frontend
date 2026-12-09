@@ -10,7 +10,7 @@ export type ViewMode = 'grid' | 'list';
     selector: 'app-view-toggle',
     imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: './view-toggle.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './view-toggle.component.scss'
 })
 export class ViewToggleComponent {

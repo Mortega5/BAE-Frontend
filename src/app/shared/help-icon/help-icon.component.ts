@@ -14,7 +14,7 @@ import { TooltipDirective } from '../tooltip/tooltip.directive';
       class="ms-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-current bg-transparent text-content-muted hover:text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-100">
       <fa-icon [icon]="faQuestion" class="text-[0.5rem] leading-none"></fa-icon>
     </button>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styles: [':host { display: inline-flex; align-items: center; }']
 })
 export class HelpIconComponent {

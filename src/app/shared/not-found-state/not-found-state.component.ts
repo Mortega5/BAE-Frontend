@@ -7,7 +7,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 @Component({
     selector: 'app-not-found-state',
     imports: [ButtonComponent, FontAwesomeModule, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './not-found-state.component.html'
 })
 export class NotFoundStateComponent {

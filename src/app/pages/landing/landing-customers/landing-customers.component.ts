@@ -11,7 +11,7 @@ interface Step { num: string; title: string; desc: string }
     selector: "app-landing-customers",
     imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: "./landing-customers.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers.component.css"
 })
 export class LandingCustomersComponent {

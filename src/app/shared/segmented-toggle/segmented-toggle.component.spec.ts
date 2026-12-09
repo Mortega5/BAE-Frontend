@@ -6,7 +6,7 @@ import { SegmentedToggleComponent, SegmentedToggleOption } from './segmented-tog
 @Component({
     imports: [SegmentedToggleComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
-    template: `<app-segmented-toggle [options]="options" [value]="value" label="NS._group" (valueChange)="changed($event)" />`
+    template: `<app-segmented-toggle [options]="options" [value]="value" [fullWidth]="fullWidth" label="NS._group" (valueChange)="changed($event)" />`
 })
 class HostComponent {
   options: SegmentedToggleOption[] = [
@@ -14,6 +14,7 @@ class HostComponent {
     { value: 'b', label: 'NS._b', dataCy: 'optionB' },
   ];
   value = 'a';
+  fullWidth = false;
   changed = jasmine.createSpy('changed');
 }
 
@@ -55,11 +56,10 @@ describe('SegmentedToggleComponent', () => {
 
   it('is only as wide as its texts by default, and fills the width when asked, the segments sharing it', () => {
     const group = () => fixture.nativeElement.querySelector('[role="group"]') as HTMLElement;
-    const toggle = fixture.debugElement.children[0].componentInstance as SegmentedToggleComponent;
     expect(group().classList).toContain('inline-grid');
     expect(group().classList).not.toContain('w-full');
 
-    toggle.fullWidth = true;
+    fixture.componentInstance.fullWidth = true;
     fixture.detectChanges();
 
     expect(group().classList).toContain('w-full');

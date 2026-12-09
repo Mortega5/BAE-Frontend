@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: "app-landing-page-providers-grow",
     imports: [TranslatePipe],
     templateUrl: "./landing-providers-grow.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-grow.component.css"
 })
 export class LandingPageProvidersGrowComponent {

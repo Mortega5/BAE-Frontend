@@ -32,9 +32,9 @@ describe('BadgeComponent', () => {
     const pill = () => fixture.nativeElement.querySelector('.bae-badge-status');
 
     beforeEach(() => {
-      component.variant = 'status';
-      component.status = 'info';
-      component.label = 'Active';
+      fixture.componentRef.setInput('variant', 'status');
+      fixture.componentRef.setInput('status', 'info');
+      fixture.componentRef.setInput('label', 'Active');
     });
 
     it('is the translucent tint by default', () => {
@@ -44,7 +44,7 @@ describe('BadgeComponent', () => {
     });
 
     it('is marked solid when it is laid over a picture', () => {
-      component.solid = true;
+      fixture.componentRef.setInput('solid', true);
       fixture.detectChanges();
 
       expect(pill().hasAttribute('data-solid')).toBeTrue();

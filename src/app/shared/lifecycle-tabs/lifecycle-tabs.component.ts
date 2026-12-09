@@ -9,7 +9,7 @@ import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 @Component({
     selector: 'app-lifecycle-tabs',
     imports: [TabsComponent, TabDirective],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-tabs [activeTab]="activeTab" (activeTabChange)="activeTabChange.emit($event)" [fullWidth]="true">
       <ng-template appTab="OFFERINGS._launched" tabId="Launched" [dataCy]="dataCyPrefix + 'PublishedTab'"></ng-template>

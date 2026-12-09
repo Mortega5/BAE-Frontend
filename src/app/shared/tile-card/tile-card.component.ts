@@ -18,7 +18,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'app-tile-card',
     imports: [ActivateDirective, RouterLink],
     templateUrl: './tile-card.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './tile-card.component.scss'
 })
 export class TileCardComponent {

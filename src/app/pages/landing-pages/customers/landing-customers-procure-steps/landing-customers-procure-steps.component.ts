@@ -13,7 +13,7 @@ interface ProcureStep {
     selector: "app-landing-customers-procure-steps",
     imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-customers-procure-steps.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-procure-steps.component.css"
 })
 export class LandingCustomersProcureStepsComponent {

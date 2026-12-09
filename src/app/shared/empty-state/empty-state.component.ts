@@ -11,7 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-empty-state',
     imports: [FontAwesomeModule, TranslatePipe],
     templateUrl: './empty-state.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './empty-state.component.scss'
 })
 export class EmptyStateComponent {

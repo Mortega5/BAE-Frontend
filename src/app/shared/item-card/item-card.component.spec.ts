@@ -27,7 +27,7 @@ describe('ItemCardComponent', () => {
   });
 
   it('should set data-selected when selected is true', () => {
-    component.selected = true;
+    fixture.componentRef.setInput('selected', true);
     fixture.detectChanges();
 
     const el = fixture.nativeElement.querySelector('.app-item-card');
@@ -35,7 +35,7 @@ describe('ItemCardComponent', () => {
   });
 
   it('should set data-clickable when clickable is true', () => {
-    component.clickable = true;
+    fixture.componentRef.setInput('clickable', true);
     fixture.detectChanges();
 
     const el = fixture.nativeElement.querySelector('.app-item-card');

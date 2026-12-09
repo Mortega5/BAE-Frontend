@@ -10,7 +10,7 @@ export type ContentCardVariant = 'panel' | 'modal' | 'inset' | 'accent';
   selector: 'app-card',
   standalone: true,
   templateUrl: './content-card.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './content-card.component.scss',
 })
 export class ContentCardComponent {

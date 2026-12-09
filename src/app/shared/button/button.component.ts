@@ -17,7 +17,7 @@ export type ButtonJoin = 'start' | 'end';
     selector: 'app-button',
     imports: [FaIconComponent],
     templateUrl: './button.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './button.component.scss'
 })
 export class ButtonComponent {
