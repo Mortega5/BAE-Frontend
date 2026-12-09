@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faCopy } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,14 +10,14 @@ import { NotificationService } from 'src/app/services/notification.service';
 @Component({
     selector: 'app-copy-button',
     imports: [FaIconComponent, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <button type="button" class="inline-flex shrink-0 items-center text-xs leading-none"
-      [class]="copied ? 'text-success' : 'text-content-muted hover:text-content'"
-      [attr.aria-label]="(copied ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
-      [attr.title]="(copied ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
+      [class]="copied() ? 'text-success' : 'text-content-muted hover:text-content'"
+      [attr.aria-label]="(copied() ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
+      [attr.title]="(copied() ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
       (click)="copy($event)">
-      <fa-icon [icon]="copied ? faCheck : faCopy"></fa-icon>
+      <fa-icon [icon]="copied() ? faCheck : faCopy"></fa-icon>
     </button>
   `
 })
@@ -29,7 +29,8 @@ export class CopyButtonComponent implements OnDestroy {
 
   protected readonly faCopy = faCopy;
   protected readonly faCheck = faCheck;
-  protected copied = false;
+  /** A signal: it is set after the clipboard answers and cleared by a timer. */
+  protected readonly copied = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected async copy(event: Event): Promise<void> {
@@ -38,10 +39,10 @@ export class CopyButtonComponent implements OnDestroy {
     event.preventDefault();
     try {
       await navigator.clipboard.writeText(this.value);
-      this.copied = true;
+      this.copied.set(true);
       this.notifications.showSuccess('COPY_BUTTON._copied_notification');
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => this.copied = false, 1500);
+      this.timer = setTimeout(() => this.copied.set(false), 1500);
     } catch {
       this.notifications.showError('COPY_BUTTON._error');
     }

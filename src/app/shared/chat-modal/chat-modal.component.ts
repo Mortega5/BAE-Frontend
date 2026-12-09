@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { faComments } from '@fortawesome/pro-solid-svg-icons';
@@ -19,13 +19,14 @@ type QuoteNote = Note;
 @Component({
     selector: 'app-chat-modal',
     imports: [NgClass, LocaleDatePipe, FormsModule, TranslatePipe, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './chat-modal.component.html'
 })
 export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   private quoteService = inject(QuoteService);
   private localStorage = inject(LocalStorageService);
   private notificationService = inject(NotificationService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() isOpen = false;
   @Input() quoteId: string | null = null;
@@ -99,6 +100,8 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
       this.error = true;
     } finally {
       this.isLoading = false;
+      // Set after an await (or by the polling timer): OnPush does not notice it by itself
+      this.cdr.markForCheck();
     }
   }
 
@@ -119,6 +122,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
       this.notificationService.showError('CHAT_MODAL._send_error', { details: err?.error?.error || err?.error?.message || err?.message });
     } finally {
       this.isSending = false;
+      this.cdr.markForCheck();
     }
   }
 

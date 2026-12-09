@@ -9,7 +9,7 @@
 
   <div appCardFooter class="flex justify-end gap-3">
     <app-button type="button" (click)="close()" variant="ghost">{{ 'PROFILE._cancel' | translate }}</app-button>
-    <app-button data-cy="saveBuyerCountry" type="button" (click)="save()" [disabled]="form.invalid || saving">
+    <app-button data-cy="saveBuyerCountry" type="button" (click)="save()" [disabled]="form.invalid || saving()">
       {{ 'PROFILE._save' | translate }}
     </app-button>
   </div>

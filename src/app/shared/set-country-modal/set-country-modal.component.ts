@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -16,7 +16,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 @Component({
     selector: 'app-set-country-modal',
     imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './set-country-modal.component.html'
 })
 export class SetCountryModalComponent implements OnChanges {
@@ -28,7 +28,8 @@ export class SetCountryModalComponent implements OnChanges {
   @Output() saved = new EventEmitter<string>();
   @Output() closed = new EventEmitter<void>();
 
-  saving = false;
+  /** A signal: it is cleared after an await, where OnPush would not notice a plain field. */
+  readonly saving = signal(false);
   countryFields: FormField[] = [
     {
       type: 'select', name: 'country', label: 'PROFILE._country', required: true,
@@ -49,11 +50,11 @@ export class SetCountryModalComponent implements OnChanges {
   }
 
   async save(): Promise<void> {
-    if (this.form.invalid || this.saving || !this.partyId) {
+    if (this.form.invalid || this.saving() || !this.partyId) {
       this.form.markAllAsTouched();
       return;
     }
-    this.saving = true;
+    this.saving.set(true);
     try {
       await this.accountService.updateOrgCountry(this.partyId, this.form.value.country);
       this.notificationService.showSuccess('PROFILE._success');
@@ -63,7 +64,7 @@ export class SetCountryModalComponent implements OnChanges {
         details: error?.error?.error || error?.error?.message || error?.message
       });
     } finally {
-      this.saving = false;
+      this.saving.set(false);
     }
   }
 }

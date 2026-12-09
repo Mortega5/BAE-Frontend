@@ -15,7 +15,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 @Component({
     selector: 'app-modal',
     imports: [ContentCardComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './modal.component.html'
 })
 export class ModalComponent implements OnChanges, OnDestroy {

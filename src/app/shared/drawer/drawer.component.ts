@@ -21,7 +21,7 @@ const SLIDE_MS = 300;
     selector: 'app-drawer',
     imports: [NgClass],
     templateUrl: './drawer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './drawer.component.scss'
 })
 export class DrawerComponent implements OnChanges, OnDestroy {

@@ -50,7 +50,7 @@ describe('SetCountryModalComponent', () => {
     expect(accountServiceSpy.updateOrgCountry).toHaveBeenCalledWith('party-1', 'ES');
     expect(notificationServiceSpy.showSuccess).toHaveBeenCalledWith('PROFILE._success');
     expect(savedSpy).toHaveBeenCalledWith('ES');
-    expect(component.saving).toBeFalse();
+    expect(component.saving()).toBeFalse();
   });
 
   it('save should show an error notification when the update fails', async () => {
@@ -63,7 +63,7 @@ describe('SetCountryModalComponent', () => {
 
     expect(notificationServiceSpy.showError).toHaveBeenCalledWith('PROFILE._update_error', { details: 'boom' });
     expect(savedSpy).not.toHaveBeenCalled();
-    expect(component.saving).toBeFalse();
+    expect(component.saving()).toBeFalse();
   });
 
   it('close should emit closed', () => {

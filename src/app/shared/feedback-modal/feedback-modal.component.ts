@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, HostListener, Input, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { faMessagePen, faHandsHoldingHeart } from "@fortawesome/pro-solid-svg-icons";
 import {EventMessageService} from "../../services/event-message.service";
 import { FeedbackServiceService } from "src/app/services/feedback-service.service"
@@ -17,7 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'feedback-modal',
     templateUrl: './feedback-modal.component.html',
     styleUrl: './feedback-modal.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ButtonComponent, FaIconComponent, NgClass, FormsModule, TranslatePipe]
 })
 export class FeedbackModalComponent implements OnInit {
@@ -33,7 +33,8 @@ export class FeedbackModalComponent implements OnInit {
   protected readonly faHandsHoldingHeart = faHandsHoldingHeart;
   rating = 0; // Current rating
   addComment=false;
-  showThanksMessage=false;
+  /** A signal: it is set after the request answers, where OnPush would not notice a plain field. */
+  protected readonly showThanksMessage = signal(false);
   checkCampaing=false;
   wantsFeedback = false;
 
@@ -83,7 +84,7 @@ export class FeedbackModalComponent implements OnInit {
 
       try {
         await lastValueFrom(this.feedbackService.sendFeedback(body))
-        this.showThanksMessage=true;
+        this.showThanksMessage.set(true);
       } catch (error: any) {
         console.error('There was an error while sending feedback!', error);
         this.notificationService.showError('FEEDBACK._error', { details: error?.error?.error || error?.error?.message || error?.message });
