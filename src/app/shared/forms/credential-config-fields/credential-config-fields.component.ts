@@ -1,4 +1,4 @@
-import { Component, DoCheck, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -56,10 +56,13 @@ const VIEW_OPTIONS: SegmentedToggleOption[] = [
 @Component({
     selector: 'app-credential-config-fields',
     imports: [TranslatePipe, ButtonComponent, CredentialCheckModalComponent, DynamicFormComponent, SegmentedToggleComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './credential-config-fields.component.html'
 })
 export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private lastSignature = '';
+
   /** The control that keeps the configuration as JSON text. */
   @Input({ required: true }) control!: AbstractControl;
   /** Read only: the JSON, as it is, with no way to change it. */
@@ -128,6 +131,12 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     // What the control has changed from outside (a template copied in, the configuration read, a reset), with or without an event
     const text = this.textOf(this.control);
     if (text !== this.lastText) this.read(text);
+    // OnPush: what is drawn comes from the control, so the view is checked again when its text or state changes
+    const signature = `${text}|${this.control.status}|${this.control.touched}|${this.control.dirty}`;
+    if (signature !== this.lastSignature) {
+      this.lastSignature = signature;
+      this.cdr.markForCheck();
+    }
     // A save that finds the configuration invalid touches the control: the fields show what is wrong in them too
     if (this.control.touched && !this.touchedApplied) {
       this.touchedApplied = true;
