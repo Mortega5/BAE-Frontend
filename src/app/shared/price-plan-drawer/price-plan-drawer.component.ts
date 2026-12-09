@@ -250,7 +250,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   private fileNameFromUrl(value: string): string {
     const last = value.split('/').pop() || value;
     let decoded = last;
-    try { decoded = decodeURIComponent(last); } catch { }
+    try { decoded = decodeURIComponent(last); } catch { /* malformed escape: keep the raw value */ }
     const underscore = decoded.indexOf('_');
     return underscore > -1 ? decoded.slice(underscore + 1) : decoded;
   }

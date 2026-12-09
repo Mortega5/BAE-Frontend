@@ -213,14 +213,13 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
       const components = plan.priceComponents || [];
 
       try {
-        let createdPriceId: string;
 
         const compRel = await Promise.all(
           components.map((comp: any) => this.createPriceComponent(comp, plan.currency))
         );
         const bundledPricePlan = this.createBundledPricePlan(plan, compRel);
         const created = await lastValueFrom(this.api.postOfferingPrice(bundledPricePlan));
-        createdPriceId = created.id;
+        const createdPriceId: string = created.id;
 
         this.productOfferForm.value.pricePlans[i].id = createdPriceId;
 
@@ -460,9 +459,10 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
     console.log('--- party')
     console.log(this.productOfferForm.get('partyInfo')?.value)
     switch (this.currentStep) {
-      case 0: // Party Info
+      case 0: { // Party Info
         const value = this.productOfferForm.get('partyInfo')?.value;
         return value && Object.keys(value).length != 0;
+      }
       case 1: // Price Plans
         return true;
       case 2: // Procurement Mode

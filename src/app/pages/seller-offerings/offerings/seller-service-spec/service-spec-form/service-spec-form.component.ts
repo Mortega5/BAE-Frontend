@@ -441,7 +441,11 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   save(): void {
     if (this.datasetMode) {
-      this.isUpdate ? this.updateDataset() : this.createDataset();
+      if (this.isUpdate) {
+        this.updateDataset();
+      } else {
+        this.createDataset();
+      }
       return;
     }
     this.setServiceData();

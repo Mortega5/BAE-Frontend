@@ -183,7 +183,7 @@ export class CartCardComponent implements OnInit {
     this.selected_price=price;
     console.log('change price')
     console.log(this.selected_price)
-    this.cdr.detectChanges;
+    this.cdr.detectChanges();
   }
 
   onCharChange(idx:number,validx:number,char:any){
@@ -320,7 +320,7 @@ export class CartCardComponent implements OnInit {
   fileNameFromUrl(value: string): string {
     const last = value.split('/').pop() || value;
     let decoded = last;
-    try { decoded = decodeURIComponent(last); } catch { }
+    try { decoded = decodeURIComponent(last); } catch { /* malformed escape: keep the raw value */ }
     const underscore = decoded.indexOf('_');
     return underscore > -1 ? decoded.slice(underscore + 1) : decoded;
   }

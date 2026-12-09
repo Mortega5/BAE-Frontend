@@ -91,6 +91,8 @@ export function parseDescription(raw: string | undefined): ParsedDescription {
     details.businessBenefits = parseItems(doc, 'business-benefits', false);
     details.useCases = parseItems(doc, 'use-cases', true);
     faqsHtml = doc.querySelector('[data-dome-section="faqs"]')?.outerHTML ?? '';
-  } catch { }
+  } catch {
+    // Malformed description: return what was parsed before the failure
+  }
   return { overview, details, faqsHtml };
 }
