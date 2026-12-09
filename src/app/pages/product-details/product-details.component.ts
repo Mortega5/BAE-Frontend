@@ -461,22 +461,22 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const normalizeName = (name?: string): string =>
       name?.replace(/compliance:/i, '').trim() ?? '';
 
-    for (let i = 0; i < certifications.length; i++) {
+    for (const entry of certifications) {
 
       // Buscar característica quitando el prefijo "Compliance:"
       const compProf = this.prodSpec.productSpecCharacteristic.find(p => {
-        return normalizeName(p.name) === certifications[i].name;
+        return normalizeName(p.name) === entry.name;
       });
 
       if (compProf) {
-        const cert: any = certifications[i];
+        const cert: any = entry;
         cert.href = compProf.productSpecCharacteristicValue?.at(0)?.value;
         this.complianceProf.push(cert);
       }
 
       // Eliminar certificaciones del array de características
       const index = this.prodChars.findIndex(item =>
-        normalizeName(item.name) === certifications[i].name
+        normalizeName(item.name) === entry.name
       );
 
       if (index !== -1) {
@@ -562,14 +562,14 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.resourceSpecs = [];
 
     if (this.prodSpec.serviceSpecification != undefined) {
-      for (let j = 0; j < this.prodSpec.serviceSpecification.length; j++) {
-        const serv = await this.api.getServiceSpec(this.prodSpec.serviceSpecification[j].id);
+      for (const item of this.prodSpec.serviceSpecification) {
+        const serv = await this.api.getServiceSpec(item.id);
         this.serviceSpecs.push(serv);
       }
     }
     if (this.prodSpec.resourceSpecification != undefined) {
-      for (let j = 0; j < this.prodSpec.resourceSpecification.length; j++) {
-        const res = await this.api.getResourceSpec(this.prodSpec.resourceSpecification[j].id);
+      for (const item of this.prodSpec.resourceSpecification) {
+        const res = await this.api.getResourceSpec(item.id);
         this.resourceSpecs.push(res);
       }
     }
@@ -891,18 +891,18 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
 
     if (this.prodSpec.productSpecCharacteristic != undefined) {
-      for (let i = 0; i < this.prodSpec.productSpecCharacteristic.length; i++) {
-        const charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+      for (const entry of this.prodSpec.productSpecCharacteristic) {
+        const charvalue = entry.productSpecCharacteristicValue;
         if (charvalue != undefined) {
           if (charvalue?.length > 1) {
             this.check_char = true;
           }
-          for (let j = 0; j < charvalue.length; j++) {
-            if (charvalue[j]?.isDefault == true) {
+          for (const item of charvalue) {
+            if (item?.isDefault == true) {
               this.selected_chars.push(
                 {
-                  "characteristic": this.prodSpec.productSpecCharacteristic[i],
-                  "value": charvalue[j]
+                  "characteristic": entry,
+                  "value": item
                 });
             }
           }

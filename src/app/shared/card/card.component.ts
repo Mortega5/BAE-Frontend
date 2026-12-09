@@ -428,18 +428,18 @@ async deleteProduct(product: Product | undefined){
 
   prepareOffData() {
     if(this.prodSpec.productSpecCharacteristic != undefined){
-      for(let i=0; i<this.prodSpec.productSpecCharacteristic.length; i++){
-        const charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+      for (const current of this.prodSpec.productSpecCharacteristic) {
+        const charvalue = current.productSpecCharacteristicValue;
         if(charvalue != undefined){
           if(charvalue?.length>1){
             this.check_char = true;
           }
-          for(let j=0; j<charvalue.length;j++){
-            if(charvalue[j]?.isDefault == true){
+          for (const entry of charvalue) {
+            if(entry?.isDefault == true){
               this.selected_chars.push(
                 {
-                  "characteristic": this.prodSpec.productSpecCharacteristic[i],
-                  "value": charvalue[j]
+                  "characteristic": current,
+                  "value": entry
                 });
             }
           }
@@ -485,10 +485,10 @@ async deleteProduct(product: Product | undefined){
   getOwner(){
     const parties = this.prodSpec?.relatedParty;
     if(parties)
-    for(let i=0; i<parties.length;i++){
-      if(parties[i].role == environment.SELLER_ROLE){
-        if(parties[i].id.includes('organization')){
-          this.accService.getOrgInfo(parties[i].id).then(org => {
+    for (const item of parties) {
+      if(item.role == environment.SELLER_ROLE){
+        if(item.id.includes('organization')){
+          this.accService.getOrgInfo(item.id).then(org => {
             this.orgInfo=org;
             console.log('orginfo')
             console.log(this.orgInfo)

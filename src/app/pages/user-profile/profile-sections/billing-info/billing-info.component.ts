@@ -153,7 +153,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     let isBillSelected = false;
     this.accountService.getBillingAccount().then(data => {
       this.billing_accounts = [];
-      for (let i = 0; i < data.length; i++) {
+      for (const entry of data) {
         isBillSelected = false;
         let email = ''
         let phone = ''
@@ -165,30 +165,30 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
           "stateOrProvince": '',
           "street": ''
         }
-        for (let j = 0; j < data[i].contact[0].contactMedium.length; j++) {
-          if (data[i].contact[0].contactMedium[j].mediumType == 'Email') {
-            email = data[i].contact[0].contactMedium[j].characteristic.emailAddress
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'PostalAddress') {
+        for (const item of entry.contact[0].contactMedium) {
+          if (item.mediumType == 'Email') {
+            email = item.characteristic.emailAddress
+          } else if (item.mediumType == 'PostalAddress') {
             address = {
-              "city": data[i].contact[0].contactMedium[j].characteristic.city,
-              "country": data[i].contact[0].contactMedium[j].characteristic.country,
-              "postCode": data[i].contact[0].contactMedium[j].characteristic.postCode,
-              "stateOrProvince": data[i].contact[0].contactMedium[j].characteristic.stateOrProvince,
-              "street": data[i].contact[0].contactMedium[j].characteristic.street1
+              "city": item.characteristic.city,
+              "country": item.characteristic.country,
+              "postCode": item.characteristic.postCode,
+              "stateOrProvince": item.characteristic.stateOrProvince,
+              "street": item.characteristic.street1
             }
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'TelephoneNumber') {
-            phone = data[i].contact[0].contactMedium[j].characteristic.phoneNumber
-            phoneType = data[i].contact[0].contactMedium[j].characteristic.contactType
+          } else if (item.mediumType == 'TelephoneNumber') {
+            phone = item.characteristic.phoneNumber
+            phoneType = item.characteristic.contactType
           }
-          if (data[i].contact[0].contactMedium[j].preferred == true) {
+          if (item.preferred == true) {
             isBillSelected = true;
           }
         }
-        console.log(data[i])
+        console.log(entry)
         this.billing_accounts.push({
-          "id": data[i].id,
-          "href": data[i].href,
-          "name": data[i].name,
+          "id": entry.id,
+          "href": entry.href,
+          "name": entry.name,
           "email": email,
           "postalAddress": address,
           "telephoneNumber": phone,
@@ -197,9 +197,9 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
         })
         if (isBillSelected) {
           this.selectedBilling = {
-            "id": data[i].id,
-            "href": data[i].href,
-            "name": data[i].name,
+            "id": entry.id,
+            "href": entry.href,
+            "name": entry.name,
             "email": email,
             "postalAddress": address,
             "telephoneNumber": phone,
@@ -234,9 +234,9 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
         this.updateBilling(this.billing_accounts[i])
       }
     }
-    for (let i = 0; i < this.billing_accounts.length; i++) {
-      if (this.billing_accounts[i].selected == true) {
-        this.updateBilling(this.billing_accounts[i])
+    for (const entry of this.billing_accounts) {
+      if (entry.selected == true) {
+        this.updateBilling(entry)
       }
     }
     this.cdr.detectChanges();

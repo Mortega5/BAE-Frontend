@@ -92,8 +92,8 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
 
   async ngOnInit() {
     this.selected = this.localStorage.getObject('selected_categories') as Category[] || [];
-    for (let i = 0; i < this.selected.length; i++) {
-      this.checkedCategories.push(this.selected[i].id)
+    for (const entry of this.selected) {
+      this.checkedCategories.push(entry.id)
     }
 
     await this.loadCatalogCategories();
@@ -119,21 +119,21 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
       this.saveChildren(this.categories, parent)
     }
     if (childs.length != 0) {
-      for (let i = 0; i < childs.length; i++) {
-        this.findChildren(childs[i], data)
+      for (const entry of childs) {
+        this.findChildren(entry, data)
       }
     }
   }
 
   saveChildren(superCategories: any[], parent: any) {
-    for (let i = 0; i < superCategories.length; i++) {
-      const children = superCategories[i].children;
+    for (const entry of superCategories) {
+      const children = entry.children;
       if (children != undefined) {
         const check = children.find((element: { id: any; }) => element.id == parent.id)
         if (check != undefined) {
           const idx = children.findIndex((element: { id: any; }) => element.id == parent.id)
           children[idx] = parent
-          superCategories[i].children = children
+          entry.children = children
         }
         this.saveChildren(children, parent)
       }
@@ -248,12 +248,12 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
   isChildsChecked(childs: Category[] | undefined): boolean {
     let check = false
     if (childs != undefined) {
-      for (let i = 0; i < childs.length; i++) {
-        if (this.isCheckedCategory(childs[i])) {
+      for (const entry of childs) {
+        if (this.isCheckedCategory(entry)) {
           check = true
           return check;
         } else {
-          check = this.isChildsChecked(childs[i].children)
+          check = this.isChildsChecked(entry.children)
           if (check == true) {
             return check;
           }

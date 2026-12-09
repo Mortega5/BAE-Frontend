@@ -38,9 +38,9 @@ export class PriceServiceService {
 
           if (pricePlans.length > 0) {
             //One time price plans
-              for (let i = 0; i < pricePlans.length; i++) {
-                  if (pricePlan == null || Number(pricePlan.price?.value) > Number(pricePlans[i].price?.value)){
-                    pricePlan = pricePlans[i];
+              for (const item of pricePlans) {
+                  if (pricePlan == null || Number(pricePlan.price?.value) > Number(item.price?.value)){
+                    pricePlan = item;
                   }
               }
               result = {

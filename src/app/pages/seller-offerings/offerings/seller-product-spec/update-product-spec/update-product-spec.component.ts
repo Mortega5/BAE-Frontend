@@ -520,8 +520,8 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   constructor() {
-    for (let i = 0; i < certifications.length; i++) {
-      this.availableISOS.push(certifications[i])
+    for (const item of certifications) {
+      this.availableISOS.push(item)
     }
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
@@ -869,11 +869,11 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       console.log(certifications)
       console.log('--')
       console.log(this.prod.productSpecCharacteristic)
-      for (let i = 0; i < this.prod.productSpecCharacteristic.length; i++) {
+      for (const entry of this.prod.productSpecCharacteristic) {
         // Check if this is a VC
-        if (this.prod.productSpecCharacteristic[i].name == 'Compliance:VC') {
-          this.complianceVCId = this.prod.productSpecCharacteristic[i].id || '';
-          this.complianceVC = this.prod.productSpecCharacteristic[i].productSpecCharacteristicValue?.[0]?.value ?? null;
+        if (entry.name == 'Compliance:VC') {
+          this.complianceVCId = entry.id || '';
+          this.complianceVC = entry.productSpecCharacteristicValue?.[0]?.value ?? null;
           // Decode the token
           try {
             this.applyComplianceDataFromVcToken(this.complianceVC);
@@ -883,17 +883,17 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
           // Add verified certifcates
 
-          //let cert = certifications.find(item => `${item.name}:VC` === this.prod.productSpecCharacteristic[i].name)
+          //let cert = certifications.find(item => `${item.name}:VC` === entry.name)
           //if (cert) {
-          //  const val = this.prod.productSpecCharacteristic[i].productSpecCharacteristicValue[0].value
+          //  const val = entry.productSpecCharacteristicValue[0].value
           //this.verifiedISO[cert.name] = val
           //}
           continue
         }
 
 
-        //const index = this.availableISOS.findIndex(item => item.name === this.prod.productSpecCharacteristic[i].name);
-        const cleanedName = this.prod.productSpecCharacteristic[i].name
+        //const index = this.availableISOS.findIndex(item => item.name === entry.name);
+        const cleanedName = entry.name
           .replace('Compliance:', '')
           .trim();
 
@@ -904,23 +904,23 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         if (index !== -1) {
           console.log('adding sel iso')
           this.selectedISOS.push({
-            id: this.prod.productSpecCharacteristic[i].id,
-            name: this.prod.productSpecCharacteristic[i].name,
-            url: this.prod.productSpecCharacteristic[i].productSpecCharacteristicValue[0].value,
+            id: entry.id,
+            name: entry.name,
+            url: entry.productSpecCharacteristicValue[0].value,
             mandatory: this.availableISOS[index].mandatory,
             domesupported: this.availableISOS[index].domesupported
           });
           this.availableISOS.splice(index, 1);
-        } else if (this.prod.productSpecCharacteristic[i].name == 'Compliance:SelfAtt') {
-          this.selfAtt = JSON.parse(JSON.stringify(this.prod.productSpecCharacteristic[i]));
+        } else if (entry.name == 'Compliance:SelfAtt') {
+          this.selfAtt = JSON.parse(JSON.stringify(entry));
           this.checkExistingSelfAtt = true;
-        } else if (this.prod.productSpecCharacteristic[i].name.startsWith('Compliance:')) {
+        } else if (entry.name.startsWith('Compliance:')) {
           console.log('--- additional isos')
-          console.log(this.prod.productSpecCharacteristic[i])
+          console.log(entry)
           this.additionalISOS.push({
-            id: this.prod.productSpecCharacteristic[i].id,
-            name: this.prod.productSpecCharacteristic[i].name,
-            url: this.prod.productSpecCharacteristic[i].productSpecCharacteristicValue[0].value
+            id: entry.id,
+            name: entry.name,
+            url: entry.productSpecCharacteristicValue[0].value
           })
         }
       }
@@ -977,15 +977,15 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     console.log('----- RELACIONES')
     console.log(this.prod.productSpecificationRelationship)
     if (this.prod.productSpecificationRelationship) {
-      for (let i = 0; i < this.prod.productSpecificationRelationship.length; i++) {
-        this.prodSpecService.getResSpecById(this.prod.productSpecificationRelationship[i].id).then(data => {
+      for (const entry of this.prod.productSpecificationRelationship) {
+        this.prodSpecService.getResSpecById(entry.id).then(data => {
 
           this.prodRelationships.push({
-            id: this.prod.productSpecificationRelationship[i].id,
-            href: this.prod.productSpecificationRelationship[i].id,
+            id: entry.id,
+            href: entry.id,
             //Que tipo de relacion le pongo? no viene en el prodspec
-            relationshipType: this.prod.productSpecificationRelationship[i].relationshipType ?? 'migration',
-            name: this.prod.productSpecificationRelationship[i].name,
+            relationshipType: entry.relationshipType ?? 'migration',
+            name: entry.name,
             productSpec: data
           });
         })
@@ -1315,10 +1315,10 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     this.finishChars = [];
     console.log('--- set product data')
     console.log(this.prodChars)
-    for (let i = 0; i < this.prodChars.length; i++) {
-      const index = this.finishChars.findIndex(item => item.name === this.prodChars[i].name);
+    for (const entry of this.prodChars) {
+      const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
-        const cleanedName = this.prodChars[i]?.name
+        const cleanedName = entry?.name
           ?.replace('Compliance:', '')
           .trim();
 
@@ -1326,55 +1326,55 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
           item => item.name === cleanedName
         );
         if (checkIso == -1) {
-          if (this.prodChars[i].name != 'Compliance:SelfAtt') {
+          if (entry.name != 'Compliance:SelfAtt') {
             console.log('--- check if deleted additional cert')
-            console.log(this.prodChars[i].name)
+            console.log(entry.name)
             const checkAdditional = this.additionalISOS.findIndex(
               item => item.name === cleanedName
             );
             if (checkAdditional != -1) {
-              this.finishChars.push(this.prodChars[i])
+              this.finishChars.push(entry)
             }
-            if (!this.prodChars[i].name?.startsWith('Compliance:')) {
-              this.finishChars.push(this.prodChars[i])
+            if (!entry.name?.startsWith('Compliance:')) {
+              this.finishChars.push(entry)
             }
           } else {
-            this.finishChars.push(this.prodChars[i])
+            this.finishChars.push(entry)
           }
         } else {
-          this.finishChars.push(this.prodChars[i])
+          this.finishChars.push(entry)
         }
 
       }
     }
     // Load compliance profile
-    for (let i = 0; i < this.selectedISOS.length; i++) {
-      const index = this.finishChars.findIndex(item => item.name === this.selectedISOS[i].name);
+    for (const entry of this.selectedISOS) {
+      const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
         this.finishChars.push({
-          id: this.selectedISOS[i].id ? this.selectedISOS[i].id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
-          name: this.selectedISOS[i].name,
+          id: entry.id ? entry.id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
+          name: entry.name,
           productSpecCharacteristicValue: [{
             isDefault: true,
-            value: this.selectedISOS[i].url
+            value: entry.url
           }]
         })
       }
     }
 
-    for (let i = 0; i < this.additionalISOS.length; i++) {
+    for (const entry of this.additionalISOS) {
       console.log('- finish chars antes')
       console.log(this.finishChars)
       console.log('añadiendo additional a finish chars')
       console.log(this.additionalISOS)
-      const index = this.finishChars.findIndex(item => item.name === this.additionalISOS[i].name);
+      const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
         this.finishChars.push({
-          id: this.additionalISOS[i].id ? this.additionalISOS[i].id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
-          name: this.additionalISOS[i].name,
+          id: entry.id ? entry.id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
+          name: entry.name,
           productSpecCharacteristicValue: [{
             isDefault: true,
-            value: this.additionalISOS[i].url
+            value: entry.url
           }]
         })
       }
@@ -1499,12 +1499,12 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
     if (this.generalForm.value.name != null && this.generalForm.value.version != null && this.generalForm.value.brand != null) {
       const rels = [];
-      for (let i = 0; i < this.prodRelationships.length; i++) {
+      for (const item of this.prodRelationships) {
         rels.push({
-          id: this.prodRelationships[i].id,
-          href: this.prodRelationships[i].href,
-          name: this.prodRelationships[i].name,
-          relationshipType: this.prodRelationships[i].relationshipType
+          id: item.id,
+          href: item.href,
+          name: item.name,
+          relationshipType: item.relationshipType
         })
       }
       this.productSpecToUpdate = {

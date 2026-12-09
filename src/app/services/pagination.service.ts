@@ -74,8 +74,8 @@ export class PaginationService {
         page = page + pageSize;
 
       } else {
-        for (let i = 0; i < nextItems.length; i++) {
-          items.push(nextItems[i])
+        for (const item of nextItems) {
+          items.push(item)
         }
       }
 
