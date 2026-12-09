@@ -9,7 +9,7 @@ import { SoldAccess } from './sold-access';
 @Component({
     selector: 'app-access-info',
     imports: [TranslatePipe, ButtonComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (access) {
     <section class="flex flex-col gap-3" data-cy="accessInfo">

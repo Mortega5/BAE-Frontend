@@ -50,7 +50,7 @@ describe('TemplateActionsComponent', () => {
     expect(service.remove).toHaveBeenCalledWith('1');
     expect(notifications.showSuccess).toHaveBeenCalledWith('CREDENTIAL_CONFIGS._delete_success');
     expect(changed).toBe(1);
-    expect(component.acting).toBeFalse();
+    expect(component.acting()).toBeFalse();
   });
 
   it('tells it when the template could not be removed, and does not reload', async () => {

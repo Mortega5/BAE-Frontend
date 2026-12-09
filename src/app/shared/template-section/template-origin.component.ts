@@ -11,7 +11,7 @@ import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 @Component({
     selector: 'app-template-origin',
     imports: [TranslatePipe, BadgeComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (template) {
       <div class="flex flex-wrap items-center gap-1.5" [attr.data-cy]="dataCy">

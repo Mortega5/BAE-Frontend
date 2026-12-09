@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { faCopy, faToggleOff, faToggleOn } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { TemplateBase } from 'src/app/models/template.model';
@@ -40,10 +40,10 @@ type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
 @Component({
     selector: 'app-template-actions',
     imports: [LifecycleActionsComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-lifecycle-actions [textKey]="textKey" [itemId]="template?.id" [editPath]="template ? editPath(template.id) : undefined" [editLabel]="template?.editable === false ? textKey + '._view' : undefined"
-      [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting" [deleteMessage]="deleteMessage"
+      [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting()" [deleteMessage]="deleteMessage"
       [extraActions]="extraActions" (extra)="onExtra($event)" (delete)="remove()"></app-lifecycle-actions>
   `
 })
@@ -66,7 +66,8 @@ export class TemplateActionsComponent implements OnChanges {
   @Input() switcher?: TemplateSwitcher;
   /** The template was deleted, copied or switched from here: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
-  acting = false;
+  /** A signal: it is cleared after an await, where OnPush would not notice a plain field. */
+  readonly acting = signal(false);
   extraActions: LifecycleExtraAction[] = [];
 
   ngOnChanges(): void {
@@ -129,14 +130,14 @@ export class TemplateActionsComponent implements OnChanges {
 
   /** Runs an action with the menu busy; what it did is told to the user, and the list reloads. A failure is told with what the proxy said. */
   private async act(action: () => Promise<void>, errorKey: string): Promise<void> {
-    this.acting = true;
+    this.acting.set(true);
     try {
       await action();
       this.changed.emit();
     } catch (error: any) {
       this.notifications.showError(errorKey, { details: error?.error?.error || error?.error?.message || error?.message });
     } finally {
-      this.acting = false;
+      this.acting.set(false);
     }
   }
 }
