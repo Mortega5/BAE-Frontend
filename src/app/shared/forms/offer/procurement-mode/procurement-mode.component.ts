@@ -35,7 +35,7 @@ interface ProcurementMode {
         }
     ],
     templateUrl: './procurement-mode.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './procurement-mode.component.css'
 })
 export class ProcurementModeComponent implements ControlValueAccessor, AfterViewInit, OnInit, OnChanges, OnDestroy {
@@ -120,6 +120,7 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
       const selectedMode = pmode.id || pmode;
       console.log('📝 writeValue - Selected mode:', selectedMode);
       this.procurementMode = selectedMode;
+      this.cdr.markForCheck();
       console.log('📝 writeValue - Updated procurementMode:', this.procurementMode);
 
       // Actualizar el FormGroup si existe
@@ -214,7 +215,11 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
 
     this.formSub = this.form.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.hasBeenModified = true);
+      .subscribe(() => {
+        this.hasBeenModified = true;
+        // The mode and the validity are drawn from the form, which the page also patches
+        this.cdr.markForCheck();
+      });
 
     this.loadPaymentInfo();
   }
@@ -284,11 +289,13 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
       this.paymentInfoLoaded = true;
       this.paymentInfoError = false;
       this.resolvePendingPaymentError();
+      this.cdr.markForCheck();
     }).catch(() => {
       this.gatewayCount = null;
       this.paymentInfoLoaded = true;
       this.paymentInfoError = true;
       this.resolvePendingPaymentError();
+      this.cdr.markForCheck();
     });
   }
 
