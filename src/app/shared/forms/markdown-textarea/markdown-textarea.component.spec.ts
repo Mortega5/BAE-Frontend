@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { MarkdownModule } from 'ngx-markdown';
@@ -59,6 +59,8 @@ describe('MarkdownTextareaComponent', () => {
     };
     // As in the app: the view takes the new value first, and then the cursor is put where the action wants it
     const flush = () => {
+      // In the app the toolbar click is what marks the view as changed; here the action is called directly
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
       fixture.detectChanges();
       return new Promise(resolve => setTimeout(resolve));
     };

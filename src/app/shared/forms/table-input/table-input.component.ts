@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, ElementRef, EventEmitter, forwardRef, HostListener, Input, OnChanges, Output, SimpleChanges, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -19,7 +19,7 @@ const MIN_FIT_HEIGHT_PX = 240;
     imports: [CommonModule, TranslatePipe, FaIconComponent, BadgeComponent, RouterLink],
     templateUrl: './table-input.component.html',
     styleUrl: './table-input.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -30,6 +30,7 @@ const MIN_FIT_HEIGHT_PX = 240;
     ]
 })
 export class TableInputComponent implements ControlValueAccessor, OnChanges, AfterViewInit, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
   private datePipe = inject(DatePipe);
 
   @Input() columns: TableColumn[] = [];
@@ -72,7 +73,10 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
 
   ngOnChanges(changes: SimpleChanges): void {
     // The table is laid out by the time this runs, but where it starts can still move as the page settles
-    if (changes['reserveBelow']) setTimeout(() => this.fit());
+    if (changes['reserveBelow']) setTimeout(() => {
+      this.fit();
+      this.cdr.markForCheck();
+    });
   }
 
   private headerObserver?: ResizeObserver;
@@ -131,6 +135,8 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
     } else {
       this.selected = value != null ? [value] : [];
     }
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: any): void {
@@ -143,6 +149,7 @@ export class TableInputComponent implements ControlValueAccessor, OnChanges, Aft
 
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
+    this.cdr.markForCheck();
   }
 
   isSelected(item: any): boolean {

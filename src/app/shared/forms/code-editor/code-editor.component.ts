@@ -89,7 +89,7 @@ const INPUT_THEME = EditorView.theme({
     templateUrl: './code-editor.component.html',
     styleUrl: './code-editor.component.scss',
     host: { class: 'block min-w-0 max-w-full' },
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CodeEditorComponent), multi: true },
     ]
@@ -158,6 +158,8 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
           this.placeholderCompartment.of(this.placeholderExtensions()),
           this.completions ? EditorState.languageData.of(() => [{ autocomplete: this.completions }]) : [],
           EditorView.updateListener.of(update => {
+            // CodeMirror edits the document on its own events: the Format button follows what is typed
+            if (update.docChanged) this.changeDetector.markForCheck();
             if (!update.docChanged || this.skipNextEmit) {
               this.skipNextEmit = false;
               return;
@@ -244,6 +246,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
   setDisabledState(disabled: boolean): void {
     this.isDisabled = disabled;
     this.applyLock();
+    this.changeDetector.markForCheck();
   }
 
   /**

@@ -33,7 +33,7 @@ import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component'
     imports: [FormsModule, TranslatePipe, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     templateUrl: './odrl-policy-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OdrlPolicyInputComponent), multi: true },
     ]
@@ -118,7 +118,10 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
 
   registerOnChange(fn: (v: string) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-  setDisabledState(disabled: boolean): void { this.isDisabled = disabled; }
+  setDisabledState(disabled: boolean): void {
+    this.isDisabled = disabled;
+    this.cdr.markForCheck();
+  }
 
   onInput(text: string): void {
     this.value = text;
