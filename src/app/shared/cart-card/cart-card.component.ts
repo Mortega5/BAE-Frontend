@@ -87,18 +87,18 @@ export class CartCardComponent implements OnInit {
     }
 
     if(this.prodSpec.productSpecCharacteristic != undefined){
-      for(let i=0; i<this.prodSpec.productSpecCharacteristic.length; i++){
-        const charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+      for (const entry of this.prodSpec.productSpecCharacteristic) {
+        const charvalue = entry.productSpecCharacteristicValue;
         if(charvalue != undefined){
           if(charvalue?.length>1){
             this.check_char = true;
           }
-          for(let j=0; j<charvalue.length;j++){
-            if(charvalue[j]?.isDefault == true){
+          for (const item of charvalue) {
+            if(item?.isDefault == true){
               this.selected_chars.push(
                 {
-                "characteristic": this.prodSpec.productSpecCharacteristic[i],
-                "value": charvalue[j]
+                "characteristic": entry,
+                "value": item
               });
             }
           }

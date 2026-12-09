@@ -190,22 +190,22 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.check_custom = false;
     this.cdr.detectChanges();
     let priceInfo: any = {};
-    for (let i = 0; i < this.items.length; i++) {
+    for (const element of this.items) {
       console.log('totalprice')
-      console.log(this.items[i])
+      console.log(element)
       insertCheck = false;
       if (this.totalPrice.length == 0) {
-        priceInfo = this.getPrice(this.items[i]);
+        priceInfo = this.getPrice(element);
         if (priceInfo != null) {
           this.totalPrice.push(priceInfo);
           console.log('Añade primero')
         }
       } else {
-        for (let j = 0; j < this.totalPrice.length; j++) {
-          priceInfo = this.getPrice(this.items[i]);
+        for (const entry of this.totalPrice) {
+          priceInfo = this.getPrice(element);
           if (priceInfo != null) {
-            if (priceInfo.priceType == this.totalPrice[j].priceType && priceInfo.unit == this.totalPrice[j].unit && priceInfo.text == this.totalPrice[j].text) {
-              this.totalPrice[j].price = this.totalPrice[j].price + priceInfo.price;
+            if (priceInfo.priceType == entry.priceType && priceInfo.unit == entry.unit && priceInfo.text == entry.text) {
+              entry.price = entry.price + priceInfo.price;
               insertCheck = true;
               console.log('suma')
             }
@@ -450,11 +450,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   async getProviderInfo(){
-    for(let i=0; i < this.items.length; i++){
-      const offer = await this.api.getProductById(this.items[i].id);
+    for (const item of this.items) {
+      const offer = await this.api.getProductById(item.id);
       const product = await this.api.getProductSpecification(offer.productSpecification.id)
       console.log(product)
-      this.items[i]['relatedParty']=product.relatedParty
+      item['relatedParty']=product.relatedParty
     }
   }
 
@@ -475,7 +475,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.billingAddresses = [];
     const data = await this.account.getBillingAccount();
     //this.account.getBillingAccount().then(data => {
-      for (let i = 0; i < data.length; i++) {
+      for (const current of data) {
         isBillSelected = false;
         let email = ''
         let phone = ''
@@ -487,31 +487,31 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           "stateOrProvince": '',
           "street": ''
         }
-        if (data[i].contact) {
-          for (let j = 0; j < data[i].contact[0].contactMedium.length; j++) {
-            if (data[i].contact[0].contactMedium[j].mediumType == 'Email') {
-              email = data[i].contact[0].contactMedium[j].characteristic.emailAddress
-            } else if (data[i].contact[0].contactMedium[j].mediumType == 'PostalAddress') {
+        if (current.contact) {
+          for (const entry of current.contact[0].contactMedium) {
+            if (entry.mediumType == 'Email') {
+              email = entry.characteristic.emailAddress
+            } else if (entry.mediumType == 'PostalAddress') {
               address = {
-                "city": data[i].contact[0].contactMedium[j].characteristic.city,
-                "country": data[i].contact[0].contactMedium[j].characteristic.country,
-                "postCode": data[i].contact[0].contactMedium[j].characteristic.postCode,
-                "stateOrProvince": data[i].contact[0].contactMedium[j].characteristic.stateOrProvince,
-                "street": data[i].contact[0].contactMedium[j].characteristic.street1
+                "city": entry.characteristic.city,
+                "country": entry.characteristic.country,
+                "postCode": entry.characteristic.postCode,
+                "stateOrProvince": entry.characteristic.stateOrProvince,
+                "street": entry.characteristic.street1
               }
-            } else if (data[i].contact[0].contactMedium[j].mediumType == 'TelephoneNumber') {
-              phone = data[i].contact[0].contactMedium[j].characteristic.phoneNumber
-              phoneType = data[i].contact[0].contactMedium[j].characteristic.contactType
+            } else if (entry.mediumType == 'TelephoneNumber') {
+              phone = entry.characteristic.phoneNumber
+              phoneType = entry.characteristic.contactType
             }
-            if (data[i].contact[0].contactMedium[j].preferred == true) {
+            if (entry.preferred == true) {
               isBillSelected = true;
             }
           }
         }
         const baddr = {
-          "id": data[i].id,
-          "href": data[i].href,
-          "name": data[i].name,
+          "id": current.id,
+          "href": current.href,
+          "name": current.name,
           "email": email ?? '',
           "postalAddress": address ?? {},
           "telephoneNumber": phone ?? '',

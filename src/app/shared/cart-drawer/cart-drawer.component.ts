@@ -158,18 +158,18 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   async getProviderInfo(){
-    for(let i=0; i < this.items.length; i++){
+    for (const entry of this.items) {
       try {  
-        const offer = await this.api.getProductById(this.items[i].id);      
+        const offer = await this.api.getProductById(entry.id);      
         const product = await this.api.getProductSpecification(offer.productSpecification.id)
-        this.items[i]['relatedParty']=product.relatedParty
+        entry['relatedParty']=product.relatedParty
       } catch (error) {
         console.log('--- not found?')
         console.log(error)
         if((error as any).status==404){
-          await this.cartService.removeItemShoppingCart(this.items[i].id);
+          await this.cartService.removeItemShoppingCart(entry.id);
           console.log('deleted');
-          this.eventMessage.emitRemovedCartItem(this.items[i] as cartProduct);
+          this.eventMessage.emitRemovedCartItem(entry as cartProduct);
         }
         this.loading=false;
         this.handleError(error, "There was an error while retrieving cart's product information!");

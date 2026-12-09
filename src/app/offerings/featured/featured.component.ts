@@ -32,9 +32,9 @@ export class FeaturedComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.getDefaultCategories().then(data => {
-      for(let i=0; i < data.length; i++){
-        if(data[i].isRoot==true){
-          this.categories.push(data[i])
+      for (const item of data) {
+        if(item.isRoot==true){
+          this.categories.push(item)
         }
       }
     })

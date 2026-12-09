@@ -133,19 +133,19 @@ export class PriceComponentDrawerComponent implements OnInit {
     // product spec not being loaded yet) overrides it, so normalize defensively.
     this.prodChars = this.prodChars ?? [];
 
-    for(let i=0;i<this.prodChars.length;i++){
-      const isConfigurableWithoutValue = this.prodChars[i].configurable !== false
-          && !this.prodChars[i].productSpecCharacteristicValue?.length;
+    for (const item of this.prodChars) {
+      const isConfigurableWithoutValue = item.configurable !== false
+          && !item.productSpecCharacteristicValue?.length;
 
-      if (!certifications.some(certification => certification.name === this.prodChars[i].name)
-          && !this.prodChars[i].name.startsWith('Compliance:')
-          && !this.prodChars[i].name.endsWith(' - enabled')
-          && this.prodChars[i].valueType != 'credentialsConfiguration'
-          && this.prodChars[i].valueType != 'authorizationPolicy'
+      if (!certifications.some(certification => certification.name === item.name)
+          && !item.name.startsWith('Compliance:')
+          && !item.name.endsWith(' - enabled')
+          && item.valueType != 'credentialsConfiguration'
+          && item.valueType != 'authorizationPolicy'
           // Nothing predefined to price against — the customer fills this in at order time.
           && !isConfigurableWithoutValue) {
 
-        this.filteredChars.push(this.prodChars[i]);
+        this.filteredChars.push(item);
       }
     }
 

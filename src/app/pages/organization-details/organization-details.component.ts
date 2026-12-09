@@ -302,15 +302,15 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.orgInfo = org;
       console.log(this.orgInfo)
       const chars = this.orgInfo?.partyCharacteristic ?? [];
-      for (let i = 0; i < chars.length; i++) {
-        if (chars[i].name == 'logo') {
-          this.logo = chars[i].value
+      for (const item of chars) {
+        if (item.name == 'logo') {
+          this.logo = item.value
         }
-        if (chars[i].name == 'website') {
-          this.website = chars[i].value
+        if (item.name == 'website') {
+          this.website = item.value
         }
-        if (chars[i].name == 'description') {
-          this.description = chars[i].value
+        if (item.name == 'description') {
+          this.description = item.value
         }
       }
       if (!this.logo) {

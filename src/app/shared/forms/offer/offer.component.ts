@@ -1325,8 +1325,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
         //Now every pricePlan is set as bundle even with only one price component
         if (pricePlan.bundledPopRelationship) {
-          for (let i = 0; i < pricePlan.bundledPopRelationship.length; i++) {
-            const data = await this.api.getOfferingPrice(pricePlan.bundledPopRelationship[i].id)
+          for (const item of pricePlan.bundledPopRelationship) {
+            const data = await this.api.getOfferingPrice(item.id)
             const priceComp: any = {
               id: data.id,
               href: data.href,
@@ -2324,52 +2324,52 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           console.log(basePayload.productOfferingPrice)
           console.log((change as PricePlanChangeState).modifiedPricePlans)
           const pricePlanChangeInfo = (change as PricePlanChangeState).modifiedPricePlans;
-          for (let i = 0; i < pricePlanChangeInfo.length; i++) {
+          for (const entry of pricePlanChangeInfo) {
             const finalPriceComps: any[] = [];
-            if (pricePlanChangeInfo[i].priceComponents.added.length > 0) {
+            if (entry.priceComponents.added.length > 0) {
               //Crear price comp
-              for (let j = 0; j < pricePlanChangeInfo[i].priceComponents.added.length; j++) {
-                //finalPriceComps.push(this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.added[j],change.currentValue.currency))
-                const compCreated = await this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.added[j], pricePlanChangeInfo[i]?.newValue.currency)
+              for (const item of entry.priceComponents.added) {
+                //finalPriceComps.push(this.createPriceComponent(item,change.currentValue.currency))
+                const compCreated = await this.createPriceComponent(item, entry?.newValue.currency)
                 finalPriceComps.push(compCreated)
               }
               console.log('The following price comps has been created:')
               console.log(finalPriceComps)
             }
-            if (pricePlanChangeInfo[i].priceComponents.modified.length > 0) {
+            if (entry.priceComponents.modified.length > 0) {
               //Modificar price comp
-              for (let j = 0; j < pricePlanChangeInfo[i].priceComponents.modified.length; j++) {
+              for (const item of entry.priceComponents.modified) {
                 //Revisar que en el caso de actualizar un componente que tenga el mismo id que el price plan (que antes no fuese bundle) ahora hay que crear el componente
                 console.log('antes del check')
-                console.log(pricePlanChangeInfo[i])
-                console.log(pricePlanChangeInfo[i]?.oldValue.isBundle)
-                console.log((!pricePlanChangeInfo[i]?.oldValue.isBundle && pricePlanChangeInfo[i].priceComponents.added.length > 0))
-                console.log(pricePlanChangeInfo[i].priceComponents.modified[j].id == pricePlanChangeInfo[i].id)
-                if ((pricePlanChangeInfo[i].priceComponents.modified[j].id == pricePlanChangeInfo[i].id) && (!pricePlanChangeInfo[i]?.oldValue.isBundle && pricePlanChangeInfo[i].priceComponents.added.length > 0)) {
+                console.log(entry)
+                console.log(entry?.oldValue.isBundle)
+                console.log((!entry?.oldValue.isBundle && entry.priceComponents.added.length > 0))
+                console.log(item.id == entry.id)
+                if ((item.id == entry.id) && (!entry?.oldValue.isBundle && entry.priceComponents.added.length > 0)) {
                   console.log('Si entra en el check')
-                  const compUpdated = await this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.modified[j], pricePlanChangeInfo[i]?.newValue.currency)
+                  const compUpdated = await this.createPriceComponent(item, entry?.newValue.currency)
                   finalPriceComps.push(compUpdated)
-                } else if (pricePlanChangeInfo[i].priceComponents.modified[j].id != pricePlanChangeInfo[i].id) {
-                  const compUpdated = await this.updatePriceComponent(pricePlanChangeInfo[i].priceComponents.modified[j], pricePlanChangeInfo[i]?.newValue.currency)
+                } else if (item.id != entry.id) {
+                  const compUpdated = await this.updatePriceComponent(item, entry?.newValue.currency)
                   finalPriceComps.push(compUpdated)
                 }
 
                 console.log('The following price comp has been updated:')
-                console.log(pricePlanChangeInfo[i].priceComponents.modified[j])
+                console.log(item)
               }
             }
             //Modificar el plan
-            if (!pricePlanChangeInfo[i].id.startsWith('temp-id')) {
-              const updatedPricePlan = await this.updatePricePlan(pricePlanChangeInfo[i], finalPriceComps, pricePlanChangeInfo[i].modifiedFields);
+            if (!entry.id.startsWith('temp-id')) {
+              const updatedPricePlan = await this.updatePricePlan(entry, finalPriceComps, entry.modifiedFields);
 
               console.log('Modified price plan')
               console.log(updatedPricePlan)
             } else {
-              const constraintPopRelationship = await this.persistPricePlanConstraint(pricePlanChangeInfo[i]);
-              const createdPricePlan = await this.createBundledPricePlan(pricePlanChangeInfo[i], finalPriceComps, constraintPopRelationship);
+              const constraintPopRelationship = await this.persistPricePlanConstraint(entry);
+              const createdPricePlan = await this.createBundledPricePlan(entry, finalPriceComps, constraintPopRelationship);
               const created = await lastValueFrom(this.api.postOfferingPrice(createdPricePlan));
               const index = basePayload.productOfferingPrice.findIndex(
-                (plan: any) => plan.id === pricePlanChangeInfo[i].id
+                (plan: any) => plan.id === entry.id
               );
               basePayload.productOfferingPrice[index].id = created.id;
               basePayload.productOfferingPrice[index].href = created.id;

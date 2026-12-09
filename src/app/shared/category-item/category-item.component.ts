@@ -148,12 +148,12 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   isChildsChecked(childs:Category[]|undefined):boolean {
     let check = false
     if (childs != undefined){
-        for(let i=0; i<childs.length;i++){
-          if(this.isCheckedCategory(childs[i])){
+        for (const entry of childs) {
+          if(this.isCheckedCategory(entry)){
             check = true
             return check;
           } else {
-            check = this.isChildsChecked(childs[i].children)
+            check = this.isChildsChecked(entry.children)
             if(check==true){
               return check;
             }

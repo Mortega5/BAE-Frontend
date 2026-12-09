@@ -276,8 +276,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     const prodPrices: any[] | undefined = prodOff.productOfferingPrice;
     const prices: any[] = [];
     if (prodPrices !== undefined) {
-      for (let j = 0; j < prodPrices.length; j++) {
-        const price = await this.api.getProductPrice(prodPrices[j].id);
+      for (const entry of prodPrices) {
+        const price = await this.api.getProductPrice(entry.id);
         prices.push(price);
       }
     }
@@ -312,7 +312,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     this.selectedBillingAddress = null;
     this.billingAddresses = [];
     const data = await this.accountService.getBillingAccount();
-    for (let i = 0; i < data.length; i++) {
+    for (const element of data) {
       let isBillSelected = false;
       let email = '';
       let phone = '';
@@ -324,31 +324,31 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
         stateOrProvince: '',
         street: ''
       };
-      if (data[i].contact) {
-        for (let j = 0; j < data[i].contact[0].contactMedium.length; j++) {
-          if (data[i].contact[0].contactMedium[j].mediumType == 'Email') {
-            email = data[i].contact[0].contactMedium[j].characteristic.emailAddress;
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'PostalAddress') {
+      if (element.contact) {
+        for (const item of element.contact[0].contactMedium) {
+          if (item.mediumType == 'Email') {
+            email = item.characteristic.emailAddress;
+          } else if (item.mediumType == 'PostalAddress') {
             address = {
-              city: data[i].contact[0].contactMedium[j].characteristic.city,
-              country: data[i].contact[0].contactMedium[j].characteristic.country,
-              postCode: data[i].contact[0].contactMedium[j].characteristic.postCode,
-              stateOrProvince: data[i].contact[0].contactMedium[j].characteristic.stateOrProvince,
-              street: data[i].contact[0].contactMedium[j].characteristic.street1
+              city: item.characteristic.city,
+              country: item.characteristic.country,
+              postCode: item.characteristic.postCode,
+              stateOrProvince: item.characteristic.stateOrProvince,
+              street: item.characteristic.street1
             };
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'TelephoneNumber') {
-            phone = data[i].contact[0].contactMedium[j].characteristic.phoneNumber;
-            phoneType = data[i].contact[0].contactMedium[j].characteristic.contactType;
+          } else if (item.mediumType == 'TelephoneNumber') {
+            phone = item.characteristic.phoneNumber;
+            phoneType = item.characteristic.contactType;
           }
-          if (data[i].contact[0].contactMedium[j].preferred == true) {
+          if (item.preferred == true) {
             isBillSelected = true;
           }
         }
       }
       const baddr: billingAccountCart = {
-        id: data[i].id,
-        href: data[i].href,
-        name: data[i].name,
+        id: element.id,
+        href: element.href,
+        name: element.name,
         email: email ?? '',
         postalAddress: address ?? {},
         telephoneNumber: phone ?? '',

@@ -271,36 +271,36 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
         }
       })
     }
-    for (let i = 0; i < this.contactmediums.length; i++) {
-      if (this.contactmediums[i].mediumType == 'Email') {
+    for (const item of this.contactmediums) {
+      if (item.mediumType == 'Email') {
         mediums.push({
           mediumType: 'Email',
-          preferred: this.contactmediums[i].preferred,
+          preferred: item.preferred,
           characteristic: {
-            contactType: this.getMediumContactType(this.contactmediums[i], 'Email'),
-            emailAddress: this.contactmediums[i].characteristic.emailAddress
+            contactType: this.getMediumContactType(item, 'Email'),
+            emailAddress: item.characteristic.emailAddress
           }
         })
-      } else if (this.contactmediums[i].mediumType == 'PostalAddress') {
+      } else if (item.mediumType == 'PostalAddress') {
         mediums.push({
-          mediumType: this.contactmediums[i].mediumType,
-          preferred: this.contactmediums[i].preferred,
+          mediumType: item.mediumType,
+          preferred: item.preferred,
           characteristic: {
-            contactType: this.getMediumContactType(this.contactmediums[i], 'PostalAddress'),
-            city: this.contactmediums[i].characteristic.city,
-            country: this.contactmediums[i].characteristic.country,
-            postCode: this.contactmediums[i].characteristic.postCode,
-            stateOrProvince: this.contactmediums[i].characteristic.stateOrProvince,
-            street1: this.contactmediums[i].characteristic.street1
+            contactType: this.getMediumContactType(item, 'PostalAddress'),
+            city: item.characteristic.city,
+            country: item.characteristic.country,
+            postCode: item.characteristic.postCode,
+            stateOrProvince: item.characteristic.stateOrProvince,
+            street1: item.characteristic.street1
           }
         })
       } else {
         mediums.push({
-          mediumType: this.contactmediums[i].mediumType,
-          preferred: this.contactmediums[i].preferred,
+          mediumType: item.mediumType,
+          preferred: item.preferred,
           characteristic: {
-            contactType: this.getMediumContactType(this.contactmediums[i], 'Phone'),
-            phoneNumber: this.contactmediums[i].characteristic.phoneNumber
+            contactType: this.getMediumContactType(item, 'Phone'),
+            phoneNumber: item.characteristic.phoneNumber
           }
         })
       }
@@ -368,17 +368,17 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       }
     }
     if (profile.partyCharacteristic) {
-      for (let i = 0; i < profile.partyCharacteristic.length; i++) {
-        if (profile.partyCharacteristic[i].name == 'logo') {
-          this.logo = this.logoFromUrl(profile.partyCharacteristic[i].value);
-        } else if (profile.partyCharacteristic[i].name == 'description') {
-          this.profileForm.controls['description'].setValue(profile.partyCharacteristic[i].value);
-        } else if (profile.partyCharacteristic[i].name == 'website') {
-          this.profileForm.controls['website'].setValue(profile.partyCharacteristic[i].value);
-        } else if (profile.partyCharacteristic[i].name == 'country') {
-          this.profileForm.controls['country'].setValue(profile.partyCharacteristic[i].value);
-        } else if (profile.partyCharacteristic[i].name == 'contractManagement') {
-          const contractManagement = profile.partyCharacteristic[i].value ?? {};
+      for (const item of profile.partyCharacteristic) {
+        if (item.name == 'logo') {
+          this.logo = this.logoFromUrl(item.value);
+        } else if (item.name == 'description') {
+          this.profileForm.controls['description'].setValue(item.value);
+        } else if (item.name == 'website') {
+          this.profileForm.controls['website'].setValue(item.value);
+        } else if (item.name == 'country') {
+          this.profileForm.controls['country'].setValue(item.value);
+        } else if (item.name == 'contractManagement') {
+          const contractManagement = item.value ?? {};
           this.profileForm.controls['contractManagementAddress'].setValue(contractManagement.address ?? '');
           this.profileForm.controls['contractManagementClientId'].setValue(contractManagement.clientId ?? '');
           this.profileForm.controls['contractManagementScopes'].setValue(this.formatContractManagementScopes(contractManagement.scope));

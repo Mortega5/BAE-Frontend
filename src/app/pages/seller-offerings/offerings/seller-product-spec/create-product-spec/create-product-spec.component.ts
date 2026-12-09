@@ -1049,26 +1049,26 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     console.log(this.prodChars)
     // A dataset or API product's mark and policy are added below, next to the characteristics the seller edited.
     const editedChars = this.prodChars;
-    for (let i = 0; i < editedChars.length; i++) {
-      const index = this.finishChars.findIndex(item => item.name === editedChars[i].name);
+    for (const entry of editedChars) {
+      const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
-        this.finishChars.push(editedChars[i])
+        this.finishChars.push(entry)
       }
     }
 
-    for (let i = 0; i < this.additionalISOS.length; i++) {
+    for (const entry of this.additionalISOS) {
       console.log('- finish chars antes')
       console.log(this.finishChars)
       console.log('añadiendo additional a finish chars')
       console.log(this.additionalISOS)
-      const index = this.finishChars.findIndex(item => item.name === this.additionalISOS[i].name);
+      const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
         this.finishChars.push({
           id: 'urn:ngsi-ld:characteristic:' + uuidv4(),
-          name: this.additionalISOS[i].name,
+          name: entry.name,
           productSpecCharacteristicValue: [{
             isDefault: true,
-            value: this.additionalISOS[i].url
+            value: entry.url
           }]
         })
       }
@@ -1103,12 +1103,12 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     }
 
     const rels = [];
-    for (let i = 0; i < this.prodRelationships.length; i++) {
+    for (const entry of this.prodRelationships) {
       rels.push({
-        id: this.prodRelationships[i].id,
-        href: this.prodRelationships[i].href,
-        name: this.prodRelationships[i].name,
-        relationshipType: this.prodRelationships[i].relationshipType
+        id: entry.id,
+        href: entry.href,
+        name: entry.name,
+        relationshipType: entry.relationshipType
       })
     }
     console.log('rels')
