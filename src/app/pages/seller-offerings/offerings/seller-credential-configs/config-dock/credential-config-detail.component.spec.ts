@@ -38,6 +38,34 @@ describe('CredentialConfigDetailComponent', () => {
     expect(headers).toEqual(['CREDENTIAL_CONFIGS._claim_name', 'CREDENTIAL_CONFIGS._claim_path', 'CREDENTIAL_CONFIGS._claim_values']);
   });
 
+  it('shows the format and the description of the credential, with its fields indented under the objects and the lists', () => {
+    const fixture = create(withConfig({
+      credentialsType: 'OperatorCredential',
+      format: 'dc+sd-jwt',
+      schema: [
+        { name: 'email', type: 'string' },
+        { name: 'cnf', type: 'object', children: [{ name: 'jwk', type: 'object', children: [{ name: 'crv', type: 'string' }] }] },
+        { name: 'orgs', type: 'array', items: { type: 'object', children: [{ name: 'id', type: 'string' }] } },
+      ],
+      claims: [],
+    }));
+    const host: HTMLElement = fixture.nativeElement;
+
+    expect(host.querySelector('[data-cy="credentialConfigFormat"]')?.textContent?.trim()).toBe('dc+sd-jwt');
+    const lines = Array.from(host.querySelectorAll('[data-cy="credentialConfigSchema"] li')).map(li =>
+      Array.from(li.querySelectorAll('span')).map(span => span.textContent?.trim()).join(' '));
+    expect(lines).toEqual(['email string', 'cnf object', 'jwk object', 'crv string', 'orgs array<object>', 'id string']);
+    const depth = (index: number) => (host.querySelectorAll('[data-cy="credentialConfigSchema"] li')[index] as HTMLElement).style.paddingLeft;
+    expect(depth(0)).toBe('0rem');
+    expect(depth(3)).toBe('2.5rem');
+  });
+
+  it('shows no description nor format when the configuration has none', () => {
+    const fixture = create(withConfig({ credentialsType: 'OperatorCredential', claims: [] }));
+    expect(fixture.nativeElement.querySelector('[data-cy="credentialConfigSchema"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-cy="credentialConfigFormat"]')).toBeNull();
+  });
+
   it('says there are no claims when the configuration has none', () => {
     const fixture = create(withConfig({ credentialsType: 'OperatorCredential' }));
 

@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
+import { SchemaNode, SchemaShape } from 'src/app/shared/forms/credential-config-fields/credential-schema';
 import { ClaimModel, ConfigModel, parseConfig } from 'src/app/shared/forms/credential-config-fields/credential-config.codec';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -32,8 +33,22 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
           }
         </section>
 
+        @if (schemaLines.length > 0) {
+        <section data-cy="credentialConfigSchema">
+          <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'CREDENTIAL_CONFIGS._schema' | translate }}</h4>
+          <ul class="flex flex-col gap-0.5 rounded-lg border border-line p-3 text-sm">
+            @for (line of schemaLines; track $index) {
+            <li class="flex min-w-0 items-baseline gap-2" [style.padding-left.rem]="line.depth * 1.25">
+              <span class="break-all font-medium text-content">{{ line.name }}</span>
+              <span class="shrink-0 font-mono text-xs text-content-muted">{{ line.type }}</span>
+            </li>
+            }
+          </ul>
+        </section>
+        }
+
         <section>
-          <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'CREDENTIAL_CONFIGS._claims' | translate }}</h4>
+          <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'CREDENTIAL_CONFIGS._block_requirements' | translate }}</h4>
           @if (model) {
             @if (model.claims.length > 0) {
             <app-table-input size="xs" data-cy="credentialConfigClaims" [columns]="claimColumns" [items]="vis.visible('claims', model.claims, 6)"
@@ -54,6 +69,11 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
         <dl class="grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
           <dt class="text-content-muted">{{ 'CREDENTIAL_CONFIGS._credential_type' | translate }}</dt>
           <dd class="break-all font-mono text-xs text-content">{{ config.credentialsType || '-' }}</dd>
+
+          @if (model?.format) {
+          <dt class="text-content-muted">{{ 'CREDENTIAL_CONFIGS._format' | translate }}</dt>
+          <dd class="break-all font-mono text-xs text-content" data-cy="credentialConfigFormat">{{ model?.format }}</dd>
+          }
 
           @if (model?.validFromIso || model?.validToIso) {
           <dt class="text-content-muted">{{ 'CREDENTIAL_CONFIGS._valid_from' | translate }}</dt>
@@ -90,6 +110,8 @@ export class CredentialConfigDetailComponent implements OnChanges {
   /** The configuration as the builder reads it, when it can. */
   model?: ConfigModel;
   readonly vis = new ExpandableList();
+  /** The fields of the description of the credential, one line each and indented by how deep they are; none when it has no description. */
+  schemaLines: { name: string; type: string; depth: number }[] = [];
 
   /** The claims, as the other tables show them: what it is called, where it is in the credential, and the values it allows. */
   readonly claimColumns: TableColumn<ClaimModel>[] = [
@@ -102,6 +124,7 @@ export class CredentialConfigDetailComponent implements OnChanges {
     this.vis.reset();
     const parsed = this.config ? parseConfig(JSON.stringify(this.config.config)) : undefined;
     this.model = parsed?.ok ? parsed.model : undefined;
+    this.schemaLines = this.model ? linesOf(this.model.schema, 0) : [];
   }
 
   get json(): string {
@@ -111,4 +134,16 @@ export class CredentialConfigDetailComponent implements OnChanges {
   get editPath(): string {
     return SellerOfferingsPaths.credentialConfigs.edit(this.config!.id);
   }
+}
+
+/** The type of a field as it is written: `array<string>`, `array<object>`... */
+const typeText = (shape: SchemaShape): string => (shape.type === 'array' && shape.items ? `array<${typeText(shape.items)}>` : shape.type);
+
+/** The fields of a description in reading order, with how deep each is: the fields of an object, or of the objects that a list holds, go under it. */
+function linesOf(nodes: SchemaNode[], depth: number): { name: string; type: string; depth: number }[] {
+  return nodes.flatMap((node) => {
+    let inner: SchemaShape | undefined = node;
+    while (inner?.type === 'array') inner = inner.items;
+    return [{ name: node.name, type: typeText(node), depth }, ...(inner?.type === 'object' && inner.children ? linesOf(inner.children, depth + 1) : [])];
+  });
 }
