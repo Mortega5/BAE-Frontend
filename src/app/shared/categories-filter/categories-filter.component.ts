@@ -35,7 +35,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   categories: Category[] = [];
   checkedCategories: any[] = [];
   selected: Category[] = [];
-  dismissSubject: Subject<any> = new Subject();
+  dismissSubject = new Subject<any>();
   catalog: any;
   cs: Category[] = [];
   @Output() selectedCategories = new EventEmitter<Category[]>();
