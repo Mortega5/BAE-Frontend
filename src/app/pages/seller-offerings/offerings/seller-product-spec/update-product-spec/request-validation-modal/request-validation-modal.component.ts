@@ -11,25 +11,25 @@ import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
-type ValidationEvidenceRow = {
+interface ValidationEvidenceRow {
   type: string;
   name: string;
   value: string;
   missing: boolean;
-};
-type OrganizationInfoRow = {
+}
+interface OrganizationInfoRow {
   label: string;
   value: string;
   missing: boolean;
-};
-type OrganizationInfo = {
+}
+interface OrganizationInfo {
   organizationName: string;
   organizationVat: string;
   organizationAddress: string;
   organizationCountry: string;
   organizationWebsite: string;
   organizationEmail: string;
-};
+}
 
 @Component({
     selector: 'request-validation-modal',

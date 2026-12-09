@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type HeroLogo = { name: string; file: string; height: number };
+interface HeroLogo { name: string; file: string; height: number }
 
 @Component({
     selector: 'app-landing-hero',

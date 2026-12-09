@@ -3,11 +3,11 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faBagShopping, faHandshake, faMagnifyingGlass, faUser } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type ProcureStep = {
+interface ProcureStep {
   number: number;
   textKey: string;
   icon: any;
-};
+}
 
 @Component({
     selector: "app-landing-page-providers-procure",

@@ -28,7 +28,7 @@ import { CardComponent } from '../../shared/card/card.component';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type ToolbarFilter = {
+interface ToolbarFilter {
   key: string;
   label: string;
   source: 'configured' | 'categoryRoot';
@@ -37,7 +37,7 @@ type ToolbarFilter = {
   selectedIds: string[];
   open: boolean;
   dropTop?: number | null;
-};
+}
 
 type OrganizationDetailsMode = 'catalog' | 'organization';
 type ContactMediumKind = 'email' | 'phone' | 'address' | 'website';

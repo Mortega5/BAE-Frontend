@@ -1,9 +1,9 @@
-export type FilterOption = {
+export interface FilterOption {
   name: string
   label?: string
 }
 
-export type Filter = {
+export interface Filter {
   name: string
   label?: string
   source?: 'configured' | 'categoryRoot'
@@ -36,7 +36,7 @@ export const availableFilters: Filter[] = cloneFilters(DEFAULT_AVAILABLE_FILTERS
 
 export const SEARCH_ACTIVE_CATEGORY_STORAGE_KEY = 'search_active_category_id'
 
-type RuntimeSearchFiltersConfig = {
+interface RuntimeSearchFiltersConfig {
   primaryCategoriesMode?: unknown
   primaryRootName?: unknown
   filters?: unknown

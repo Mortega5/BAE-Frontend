@@ -4,8 +4,8 @@ import { faCircleCheck, faEye } from "@fortawesome/free-regular-svg-icons";
 import { faBoltLightning, faDiagramProject } from "@fortawesome/free-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
 
-type FeatureCard = { html: string; hoverText: string; icon: any };
-type Step = { num: string; title: string; desc: string };
+interface FeatureCard { html: string; hoverText: string; icon: any }
+interface Step { num: string; title: string; desc: string }
 
 @Component({
     selector: "app-landing-customers",
