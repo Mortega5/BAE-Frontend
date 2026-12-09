@@ -13,7 +13,7 @@ interface FaqItem {
     selector: "app-landing-customers-faqs",
     imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-customers-faqs.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-faqs.component.css"
 })
 export class LandingCustomersFaqsComponent {

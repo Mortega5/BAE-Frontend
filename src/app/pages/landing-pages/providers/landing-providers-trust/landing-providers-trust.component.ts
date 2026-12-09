@@ -14,7 +14,7 @@ interface TrustCard {
     selector: "app-landing-page-providers-trust",
     imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-providers-trust.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-trust.component.css"
 })
 export class LandingPageProvidersTrustComponent {

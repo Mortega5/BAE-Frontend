@@ -15,7 +15,7 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   selector: 'app-dropdown-panel',
   standalone: true,
   templateUrl: './dropdown-panel.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './dropdown-panel.component.scss',
 })
 export class DropdownPanelComponent {}

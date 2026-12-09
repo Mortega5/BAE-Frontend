@@ -20,7 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   </div>
 </div>
   `,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe]
 })
 export class EuropeTrademarkComponent {

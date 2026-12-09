@@ -13,7 +13,7 @@ import { LandingpageCustomersWhyJoinComponent } from "./landing-customers-whyJoi
     selector: "app-landing-page-customers",
     imports: [LandingCustomersHeroComponent, LandingCustomersTrustedComponent, LandingpageCustomersWhyJoinComponent, LandingpageCustomersRightForYouComponent, LandingCustomersBuyOptionsComponent, LandingCustomersProcureStepsComponent, LandingCustomersFaqsComponent, LandingCustomersFinalCtaComponent],
     templateUrl: "./landing-page-customers.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-page-customers.component.css"
 })
 export class LandingPageCustomersComponent {

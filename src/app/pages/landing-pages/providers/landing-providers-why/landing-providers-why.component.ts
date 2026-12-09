@@ -12,7 +12,7 @@ interface WhyJoinCard {
     selector: "app-landing-page-providers-why",
     imports: [TranslatePipe, FontAwesomeModule],
     templateUrl: "./landing-providers-why.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-why.component.css"
 })
 export class LandingPageProvidersWhyComponent {

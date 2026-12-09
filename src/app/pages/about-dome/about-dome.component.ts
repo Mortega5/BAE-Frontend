@@ -11,7 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
         TranslatePipe
     ],
     templateUrl: './about-dome.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './about-dome.component.css'
 })
 export class AboutDomeComponent {
