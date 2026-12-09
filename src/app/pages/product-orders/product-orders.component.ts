@@ -7,7 +7,7 @@ import { RouterModule } from '@angular/router';
     selector: 'app-product-orders',
     imports: [RouterModule],
     templateUrl: './product-orders.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './product-orders.component.css'
 })
 export class ProductOrdersComponent {}
