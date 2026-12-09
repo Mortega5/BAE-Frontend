@@ -8,7 +8,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 @Component({
     selector: 'app-plan-subtype-modal',
     templateUrl: './plan-subtype-modal.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, ButtonComponent, ModalComponent, OptionCardsComponent]
 })
 export class PlanSubtypeModalComponent {

@@ -12,7 +12,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
     selector: 'app-configuration-profile-drawer',
     templateUrl: './configuration-profile-drawer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         AlertComponent,
         TranslatePipe,

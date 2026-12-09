@@ -35,7 +35,7 @@ interface PricePlanCharacteristicSelection extends CharacteristicConstraintValue
         ModalComponent,
         ItemCardComponent
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './price-plan-characteristics-drawer.component.css'
 })
 export class PricePlanCharacteristicsDrawerComponent implements OnInit {

@@ -27,7 +27,7 @@ interface SubRange {
     ButtonComponent,
     DrawerComponent
 ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './tier-pricing-drawer.component.css'
 })
 export class TierPricingDrawerComponent implements OnInit {
@@ -71,6 +71,7 @@ export class TierPricingDrawerComponent implements OnInit {
     setTimeout(() => {
       this.isOpen = true;
       document.body.style.overflow = 'hidden';
+      this.cdr.markForCheck();
     }, 50);
 
     // Filter only range characteristics (those with valueFrom/valueTo)
@@ -84,6 +85,7 @@ export class TierPricingDrawerComponent implements OnInit {
     // Only published metrics can be priced; drafts and deleted ones stay out.
     this.usageService.getAllUsageSpecsOfParty(this.partyId, ['Launched']).then(data => {
       this.usageSpecs = data;
+      this.cdr.markForCheck();
     });
   }
 
@@ -392,6 +394,7 @@ export class TierPricingDrawerComponent implements OnInit {
   closeDrawer() {
     this.isOpen = false;
     document.body.style.overflow = '';
+    this.cdr.markForCheck();
     setTimeout(() => this.closed.emit(), 500);
   }
 
