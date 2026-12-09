@@ -160,7 +160,7 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   }
 
   checkClasses(first:boolean,last:boolean,cat:Category){
-    let categoryCheck=this.isChildsChecked(cat.children);
+    const categoryCheck=this.isChildsChecked(cat.children);
     if(first==true){
       if(categoryCheck){
         return this.classListFirstChecked

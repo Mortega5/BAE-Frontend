@@ -165,7 +165,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     }
     this.applyCharacteristicsSource();
 
-    let profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+    const profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     console.log('profile...')
     console.log(profile)
     if(profile.length==0){
@@ -199,7 +199,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
       }
       this.applyCharacteristicsSource();
 
-      let profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+      const profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
       if(profile.length==0){
         this.images = this.productOff?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
       } else {
@@ -487,7 +487,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   async onToggleChange(event: Event, charName: any): Promise<void> {
     const inputElement = event.target as HTMLInputElement;
     const isChecked = inputElement.checked;
-    let char = this.filteredCharacteristics.find(char => char.name == charName+' - enabled')
+    const char = this.filteredCharacteristics.find(char => char.name == charName+' - enabled')
     const characteristicsGroup = this.form.get('characteristics') as FormGroup;
     if(char && char.id)
     characteristicsGroup.get(char.id)?.setValue(isChecked)
@@ -834,7 +834,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 
     this.orderChars = [];
     for(let i=0; i<this.getKeys(selectedCharacteristics).length;i++){
-      let idx = this.filteredCharacteristics.findIndex(item => item.id === this.getKeys(selectedCharacteristics)[i]);
+      const idx = this.filteredCharacteristics.findIndex(item => item.id === this.getKeys(selectedCharacteristics)[i]);
       console.log(this.filteredCharacteristics[idx])
       if(!this.disabledCharacteristics.includes(this.filteredCharacteristics[idx].id)){
         let value = this.getValues(selectedCharacteristics)[i]
@@ -917,7 +917,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     if (!selectedPricePlan) return;
 
     //PROD is an OrderItem
-    let prod : any = {
+    const prod : any = {
       "id": this.productOff?.id,
       "action": this.mode === 'modify' ? "modify" : "add",
       "quantity": "1",
@@ -954,10 +954,10 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
       }));
     }
 
-    let orderItems = [];
+    const orderItems = [];
     orderItems.push(prod);
 
-    let prodOrder = {
+    const prodOrder = {
       "id": uuidv4(),
       "productOrderItem": orderItems
     }

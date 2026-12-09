@@ -19,8 +19,8 @@ export class QrVerifierService {
 
   private fetchServer(thePopup:Window, state:string, path:string, handler:any):void {
     // Ask for a dynamic callback validation
-    let newUrl = new URL(window.location.href);
-    let callback = newUrl.origin
+    const newUrl = new URL(window.location.href);
+    const callback = newUrl.origin
 
     fetch(`${environment.BASE_URL}${path}?state=${state}&callback_url=${callback}`).then(
       (response) =>{
@@ -83,7 +83,7 @@ export class QrVerifierService {
   pollCertCredential(qrWindow: Window | null, state: string): Promise<any> {
     return new Promise((resolve, reject) => {
       this.poll(qrWindow, state, environment.SIOP_INFO.pollCertPath, async (resp: any) => {
-        let data = await resp.json()
+        const data = await resp.json()
         resolve(data)
       })
     })

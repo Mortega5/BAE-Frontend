@@ -20,7 +20,7 @@ export class LoginServiceService {
     // Share the in-flight request instead of firing a duplicate one if a
     // call is already pending; the cache is cleared once it settles.
     if (!this.loginRequest$) {
-      let url = `${LoginServiceService.BASE_URL}/logintoken`;
+      const url = `${LoginServiceService.BASE_URL}/logintoken`;
 
       let header = {}
 
@@ -43,7 +43,7 @@ export class LoginServiceService {
   }
 
   doLogin() {
-    let url = `${LoginServiceService.BASE_URL}/login`;
+    const url = `${LoginServiceService.BASE_URL}/login`;
     console.log('-- login --')
     this.http
       .get<any>(url, { observe: "response" })
@@ -56,7 +56,7 @@ export class LoginServiceService {
   }
 
   logout() {
-    let url = `${LoginServiceService.BASE_URL}/logout`;
+    const url = `${LoginServiceService.BASE_URL}/logout`;
     console.log('-- logout --')
     return lastValueFrom(this.http.get<any>(url));
   }

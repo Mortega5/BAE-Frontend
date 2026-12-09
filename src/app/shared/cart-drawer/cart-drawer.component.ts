@@ -153,7 +153,7 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getSellerId(providerItem: any) {
-    let partyRef = providerItem.relatedParty.find((party: any) => {
+    const partyRef = providerItem.relatedParty.find((party: any) => {
       return party.role === environment.SELLER_ROLE
     });
     return partyRef.id;
@@ -167,8 +167,8 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   async getProviderInfo(){
     for(let i=0; i < this.items.length; i++){
       try {  
-        let offer = await this.api.getProductById(this.items[i].id);      
-        let product = await this.api.getProductSpecification(offer.productSpecification.id)
+        const offer = await this.api.getProductById(this.items[i].id);      
+        const product = await this.api.getProductSpecification(offer.productSpecification.id)
         this.items[i]['relatedParty']=product.relatedParty
       } catch (error) {
         console.log('--- not found?')

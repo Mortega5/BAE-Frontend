@@ -61,7 +61,7 @@ export class ProductInventoryServiceService {
   }
 
   updateProduct(product:any,id:any){
-    let url = `${ProductInventoryServiceService.BASE_URL}${ProductInventoryServiceService.API_INVENTORY}/product/${id}`;   
+    const url = `${ProductInventoryServiceService.BASE_URL}${ProductInventoryServiceService.API_INVENTORY}/product/${id}`;   
     return this.http.patch<any>(url, product);
   }
 

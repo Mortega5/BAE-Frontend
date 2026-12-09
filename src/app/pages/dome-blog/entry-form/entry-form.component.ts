@@ -86,7 +86,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     this.blogId = this.route.snapshot.paramMap.get('id')!;
     await this.loadExistingEntries();
     if(this.blogId){
-      let blogInfo = await this.domeBlogService.getBlogEntryById(this.blogId);
+      const blogInfo = await this.domeBlogService.getBlogEntryById(this.blogId);
       this.entryForm.controls['contentType'].setValue(this.normalizeContentType(blogInfo.contentType || this.entryForm.controls['contentType'].value), { emitEvent: false });
       this.applyContentTypeRules();
       this.entryForm.controls['title'].setValue(blogInfo.title);
@@ -142,7 +142,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
 
     const authorFromForm = this.normalizeOptionalText(this.entryForm.controls['author'].value);
     const dateFromForm = this.normalizeOptionalText(this.entryForm.controls['date'].value);
-    let body:any=this.buildEntryBody({
+    const body:any=this.buildEntryBody({
       partyId: this.partyId,
       author: authorFromForm || this.name
     });
@@ -174,7 +174,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
 
     const authorFromForm = this.normalizeOptionalText(this.entryForm.controls['author'].value);
     const dateFromForm = this.normalizeOptionalText(this.entryForm.controls['date'].value);
-    let body:any=this.buildEntryBody();
+    const body:any=this.buildEntryBody();
     if (authorFromForm) {
       body.author = authorFromForm;
     }
@@ -235,7 +235,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
         this.partyId = aux.partyId;
         this.name = aux.user;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId;
         this.name = loggedOrg.name;
       }

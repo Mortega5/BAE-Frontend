@@ -31,7 +31,7 @@ export class PaginationService {
     console.log(options)
 
     try {
-      let params: any[] = [page];
+      const params: any[] = [page];
       if ("keywords" in options) {
         params.push(options.keywords)
       }
@@ -72,7 +72,7 @@ export class PaginationService {
 
         console.log('------ Calling handler')
         console.log(params)
-        let data = await handler(...params)
+        const data = await handler(...params)
         items = data;
         page = page + pageSize;
 
@@ -83,16 +83,16 @@ export class PaginationService {
       }
 
       params[0] = page;
-      let data = await handler(...params)
+      const data = await handler(...params)
       nextItems = data;
       page = page + pageSize;
 
     } catch (err) {
       console.log(err)
     } finally {
-      let page_check = nextItems.some(item => item != null);
+      const page_check = nextItems.some(item => item != null);
 
-      let info = {
+      const info = {
         "page": page,
         "items": items,
         "nextItems": nextItems,
@@ -174,7 +174,7 @@ export class PaginationService {
         const offer = await this.api.getProductById(productOrderItem.productOffering.id);
         const spec = await this.api.getProductSpecification(offer.productSpecification.id);
 
-        let result: any = {
+        const result: any = {
           id: offer.id,
           name: offer.name,
           category: offer.category,

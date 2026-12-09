@@ -164,16 +164,16 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy {
   }
 
   initProdSpecs() {
-    let aux = this.localStorage.getObject('login_items') as LoginInfo;
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
       this.partyId = loggedOrg.partyId
     }
 
     this.paginatedTable?.refresh(true);
-    let input = document.querySelector('[type=search]')
+    const input = document.querySelector('[type=search]')
     if (input != undefined) {
       input.addEventListener('input', e => {
         // Easy way to get the value of the element who trigger the current `e` event

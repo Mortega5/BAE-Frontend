@@ -121,16 +121,16 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
     if (aux) {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
-        let userRoles = aux.roles.map((elem: any) => {
+        const userRoles = aux.roles.map((elem: any) => {
           return elem.name
         })
         if (userRoles.includes(this.sellerRole)) {
           this.isSeller = true;
         }
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
         this.partyId = loggedOrg.partyId;
-        let orgRoles = loggedOrg.roles.map((elem: any) => {
+        const orgRoles = loggedOrg.roles.map((elem: any) => {
           return elem.name
         })
         if (orgRoles.includes(this.sellerRole)) {

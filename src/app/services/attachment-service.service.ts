@@ -19,7 +19,7 @@ export class AttachmentServiceService {
 
   uploadFile(file:any){
     //POST - El file va en el body de la petición
-    let url = `${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/uploadJob`;
+    const url = `${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/uploadJob`;
     return this.http.post<any>(url, file);
   }
 

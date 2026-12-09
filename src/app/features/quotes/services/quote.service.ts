@@ -546,7 +546,7 @@ export class QuoteService {
    */
   getTenderingQuotesByExternalId(userId: string, externalId: string, role: ApiRole): Observable<Quote[]> {
     const encodedUserId = encodeURIComponent(userId);
-    let params = new HttpParams()
+    const params = new HttpParams()
       .set('role', role)
       .set('externalId', externalId);
 

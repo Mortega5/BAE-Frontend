@@ -13,7 +13,7 @@ export class FeedbackServiceService {
   constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
 
   sendFeedback(feedback:any) {
-    let url = `${FeedbackServiceService.BASE_URL}/feedback`;
+    const url = `${FeedbackServiceService.BASE_URL}/feedback`;
     return this.http.post<any>(url, feedback);
   }
 }

@@ -258,8 +258,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
             this.cdr.detectChanges();
             //document.getElementById("progress-bar")?.classList.toggle("hover:w-100");
-            let element = document.getElementById("progress-bar")
-            let parent = document.getElementById("toast-add-cart")
+            const element = document.getElementById("progress-bar")
+            const parent = document.getElementById("toast-add-cart")
             if (element != null && parent != null) {
               element.style.width = '0%'
               element.offsetWidth
@@ -318,7 +318,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.customerId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.customerId = loggedOrg.partyId
       }
 
@@ -360,11 +360,11 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
       this.pageLoading = false;
       return;
     }
-    let spec = await this.api.getProductSpecification(prod.productSpecification.id);
+    const spec = await this.api.getProductSpecification(prod.productSpecification.id);
     this.prodSpec = spec;
     this.parseProductDetails(this.prodSpec.description);
     await this.getOwner();
-    let prodPrices: any[] | undefined = prod.productOfferingPrice;
+    const prodPrices: any[] | undefined = prod.productOfferingPrice;
     let prices: any[] = [];
     if (prodPrices !== undefined) {
       // Fetch all prices in one bulk request instead of one-by-one
@@ -403,7 +403,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     await this.loadBundledProducts();
 
     if (this.check_logged) {
-      let cart = await this.cartService.getShoppingCart();
+      const cart = await this.cartService.getShoppingCart();
       const exists = cart.some((item: any) => item.id === this.productOff?.id);
       this.productAlreadyInCart = exists;
     }
@@ -466,12 +466,12 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     for (let i = 0; i < certifications.length; i++) {
 
       // Buscar característica quitando el prefijo "Compliance:"
-      let compProf = this.prodSpec.productSpecCharacteristic.find(p => {
+      const compProf = this.prodSpec.productSpecCharacteristic.find(p => {
         return normalizeName(p.name) === certifications[i].name;
       });
 
       if (compProf) {
-        let cert: any = certifications[i];
+        const cert: any = certifications[i];
         cert.href = compProf.productSpecCharacteristicValue?.at(0)?.value;
         this.complianceProf.push(cert);
       }
@@ -487,7 +487,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     }
 
     // Find if there is a self attestation
-    let selfAttObj = this.prodSpec.productSpecCharacteristic.find((p => {
+    const selfAttObj = this.prodSpec.productSpecCharacteristic.find((p => {
       return p.name === `Compliance:SelfAtt`
     }));
 
@@ -565,13 +565,13 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
     if (this.prodSpec.serviceSpecification != undefined) {
       for (let j = 0; j < this.prodSpec.serviceSpecification.length; j++) {
-        let serv = await this.api.getServiceSpec(this.prodSpec.serviceSpecification[j].id);
+        const serv = await this.api.getServiceSpec(this.prodSpec.serviceSpecification[j].id);
         this.serviceSpecs.push(serv);
       }
     }
     if (this.prodSpec.resourceSpecification != undefined) {
       for (let j = 0; j < this.prodSpec.resourceSpecification.length; j++) {
-        let res = await this.api.getResourceSpec(this.prodSpec.resourceSpecification[j].id);
+        const res = await this.api.getResourceSpec(this.prodSpec.resourceSpecification[j].id);
         this.resourceSpecs.push(res);
       }
     }
@@ -672,7 +672,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     const firstPrice = this.productOff?.productOfferingPrice?.at(0)?.price;
     this.price = firstPrice ? firstPrice.value + ' ' + firstPrice.unit : 'n/a';
 
-    let profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+    const profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     if (profile.length == 0) {
       this.images = this.productOff?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
       this.attatchments = this.productOff?.attachment?.filter(item => item.attachmentType != 'Picture') ?? [];
@@ -894,7 +894,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
     if (this.prodSpec.productSpecCharacteristic != undefined) {
       for (let i = 0; i < this.prodSpec.productSpecCharacteristic.length; i++) {
-        let charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+        const charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
         if (charvalue != undefined) {
           if (charvalue?.length > 1) {
             this.check_char = true;

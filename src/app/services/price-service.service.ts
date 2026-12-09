@@ -99,7 +99,7 @@ export class PriceServiceService {
   }
 
   getFormattedPriceList(prod:ProductOffering|undefined){
-    let result = [];
+    const result = [];
     if(prod != undefined && prod.productOfferingPrice != undefined) {
       for(let i = 0; i< prod.productOfferingPrice?.length; i++){
         result.push({
@@ -114,7 +114,7 @@ export class PriceServiceService {
   }
 
   getProductPrice(id:any) {
-    let url = `${PriceServiceService.BASE_URL}${PriceServiceService.API_CATALOG}/productOfferingPrice/${id}`
+    const url = `${PriceServiceService.BASE_URL}${PriceServiceService.API_CATALOG}/productOfferingPrice/${id}`
 
     return lastValueFrom(this.http.get<any>(url));
   }
@@ -141,7 +141,7 @@ export class PriceServiceService {
 
   calculatePrice(prod: any) {
     console.log('Simulating HTTP call with payload:', prod);
-    let url = `${PriceServiceService.BASE_URL}/billing/order/`;
+    const url = `${PriceServiceService.BASE_URL}/billing/order/`;
 
     return this.http.post<any>(url,prod);
 

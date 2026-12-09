@@ -103,7 +103,7 @@ export class ResourceSpecServiceService {
 
     const resource = this.RESOURCE_API[type].resource;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
@@ -112,21 +112,21 @@ export class ResourceSpecServiceService {
 
     const resource = this.RESOURCE_API[type]?.resource || type;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}`;
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}`;
     return this.http.post<any>(url, body);
   }
 
   updateResSpec(body: any, id: any, type: ResourceSpecType = 'ResourceSpecification') {
     const resource = this.RESOURCE_API[type].resource;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
     return this.http.patch<any>(url, body);
   }
 
   deleteResSpec(id: any, type: ResourceSpecType = 'ResourceSpecification') {
     const resource = this.RESOURCE_API[type].resource;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
     return this.http.delete<any>(url);
   }
 

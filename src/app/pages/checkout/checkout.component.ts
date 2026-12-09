@@ -299,7 +299,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   private createProductOrder(products: any[]) {
 
-      let po:any = {
+      const po:any = {
         productOrderItem: products,
         relatedParty: [
           {
@@ -369,10 +369,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (qParams.client && qParams.action && qParams.ref) {
       // All the payment basic params are here
 
-      let params = {...qParams}
+      const params = {...qParams}
       // They are adding the jwt incorrect within the ref, so check for it
       if (params.ref.includes('?jwt')) {
-        let ref = params.ref.split('?jwt');
+        const ref = params.ref.split('?jwt');
         params.ref = ref[0];
         params.jwt = ref[1];
       }
@@ -412,7 +412,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async initCheckoutData() {
     this.providerId = this.route.snapshot.paramMap.get('id');
-    let aux = this.localStorage.getObject('login_items') as LoginInfo;
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
     if (aux) {
       this.contact.email = aux.email;
       this.contact.username = aux.username;
@@ -420,14 +420,14 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (aux.logged_as == aux.id) {
       this.relatedParty = aux.partyId;
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
       this.relatedParty = loggedOrg.partyId
     }
 
     console.log('--- Login Info ---')
     console.log(aux)
 
-    let data = await this.cartService.getShoppingCart();
+    const data = await this.cartService.getShoppingCart();
     //this.cartService.getShoppingCart().then(async data => {
       console.log('---CARRITO API---')
       console.log(data)
@@ -450,8 +450,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async getProviderInfo(){
     for(let i=0; i < this.items.length; i++){
-      let offer = await this.api.getProductById(this.items[i].id);
-      let product = await this.api.getProductSpecification(offer.productSpecification.id)
+      const offer = await this.api.getProductById(this.items[i].id);
+      const product = await this.api.getProductSpecification(offer.productSpecification.id)
       console.log(product)
       this.items[i]['relatedParty']=product.relatedParty
     }
@@ -472,7 +472,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.selectedBillingAddress=null;
     let isBillSelected = false;
     this.billingAddresses = [];
-    let data = await this.account.getBillingAccount();
+    const data = await this.account.getBillingAccount();
     //this.account.getBillingAccount().then(data => {
       for (let i = 0; i < data.length; i++) {
         isBillSelected = false;
@@ -540,7 +540,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   async onSelected(baddr: billingAccountCart) {
     try{
       this.validBillAddr = true
-      for (let ba of this.billingAddresses) {
+      for (const ba of this.billingAddresses) {
         ba.selected = false;
       }
       this.selectedBillingAddress = baddr;
@@ -599,7 +599,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return [];
     }
 
-    let result: any[] = []
+    const result: any[] = []
 
     const prodOffPrice = await this.api.getOfferingPrice(cartItem.options.pricing[0].id);
     if(prodOffPrice.isBundle){

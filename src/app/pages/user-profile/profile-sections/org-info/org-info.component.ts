@@ -122,7 +122,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     this.applyMediumTypeValidators(this.mediumForm.value.type);
 
     this.loading = true;
-    let today = new Date();
+    const today = new Date();
     today.setMonth(today.getMonth() - 1);
     this.selectedDate = today.toISOString();
     this.initPartyInfo();
@@ -140,7 +140,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       if (aux.logged_as !== aux.id) {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId;
 
         // Check if user has orgAdmin role for edit permission
@@ -233,8 +233,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
         { details: error?.error?.error || error?.error?.message || error?.message });
       return;
     }
-    let mediums = [];
-    let chars = [];
+    const mediums = [];
+    const chars = [];
     if (this.logo?.url) {
       chars.push({
         name: 'logo',
@@ -308,7 +308,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       }
     }
 
-    let profile = {
+    const profile = {
       "tradingName": this.profileForm.value.name,
       "contactMedium": mediums,
       "partyCharacteristic": chars
@@ -544,7 +544,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
           }
         }
       } else if (this.selectedMedium.mediumType == 'PostalAddress') {
-        let fieldsToCheck = ['country', 'city', 'stateOrProvince', 'street'];
+        const fieldsToCheck = ['country', 'city', 'stateOrProvince', 'street'];
 
         fieldsToCheck.forEach(fieldName => {
           const control = this.mediumForm.get(fieldName);

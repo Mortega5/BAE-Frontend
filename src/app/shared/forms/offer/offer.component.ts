@@ -1297,8 +1297,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
     // Price Plans
     if (Array.isArray(this.offer.productOfferingPrice) && this.offer.productOfferingPrice.length > 0) {
-      for (let pop of this.offer.productOfferingPrice) {
-        let relatedPrices: any[] = [];
+      for (const pop of this.offer.productOfferingPrice) {
+        const relatedPrices: any[] = [];
         const pricePlan = await this.api.getOfferingPrice(pop.id);
         console.log('-- price plan ----')
         console.log(pricePlan)
@@ -1311,7 +1311,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
         const constraintPrice = await this.getRelatedOfferingPriceByType(pricePlan, CONSTRAINT_PRICE_TYPE);
 
-        let priceInfo: any = {
+        const priceInfo: any = {
           id: pricePlan.id,
           isBundle: pricePlan.isBundle,
           name: pricePlan.name,
@@ -1326,8 +1326,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         //Now every pricePlan is set as bundle even with only one price component
         if (pricePlan.bundledPopRelationship) {
           for (let i = 0; i < pricePlan.bundledPopRelationship.length; i++) {
-            let data = await this.api.getOfferingPrice(pricePlan.bundledPopRelationship[i].id)
-            let priceComp: any = {
+            const data = await this.api.getOfferingPrice(pricePlan.bundledPopRelationship[i].id)
+            const priceComp: any = {
               id: data.id,
               href: data.href,
               name: data?.name,
@@ -1528,7 +1528,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async createPriceComponent(component: any, currency: string): Promise<any> {
     console.log('component format')
     console.log(component)
-    let priceComp: ProductOfferingPrice = {
+    const priceComp: ProductOfferingPrice = {
       name: component.name,
       isBundle: false,
       description: component.description ?? component?.newValue.description,
@@ -1541,7 +1541,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       prodSpecCharValueUse: undefined
     };
 
-    let priceType = component.priceType ?? component?.newValue?.priceType;
+    const priceType = component.priceType ?? component?.newValue?.priceType;
 
     if (['recurring', 'recurring-prepaid'].includes(priceType)) {
       priceComp.recurringChargePeriodType = component.recurringPeriod;
@@ -1586,7 +1586,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     console.log(component)
     console.log(currency)
     console.log('------')
-    let priceComp: ProductOfferingPrice = {
+    const priceComp: ProductOfferingPrice = {
       name: component.newValue.name,
       isBundle: false,
       description: component.newValue.description,
@@ -1622,7 +1622,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
 
     if (component.newValue.discountValue != null) {
-      let discountMock: any = {
+      const discountMock: any = {
         discountValue: component.newValue.discountValue
       }
       if (component.newValue.discountUnit) {
@@ -1707,7 +1707,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     console.log(compRel)
     // Keep the plan's bundle kind: a non-bundle plan has no bundled components to send.
     const isBundle = plan?.oldValue?.isBundle ?? plan?.newValue?.isBundle;
-    let price: ProductOfferingPrice = {
+    const price: ProductOfferingPrice = {
       name: plan.newValue.name,
       isBundle,
       ...(isBundle ? { bundledPopRelationship: compRel } : {})
@@ -1726,7 +1726,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       // characteristic actually clears the stale link to the old constraint price.
       price.popRelationship = await this.persistPricePlanConstraint(plan);
     }
-    let updatedPrice = await lastValueFrom(this.api.updateOfferingPrice(price, plan.id))
+    const updatedPrice = await lastValueFrom(this.api.updateOfferingPrice(price, plan.id))
     return updatedPrice;
   }
 
@@ -2323,14 +2323,14 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           console.log('Cambio en el plan de precios')
           console.log(basePayload.productOfferingPrice)
           console.log((change as PricePlanChangeState).modifiedPricePlans)
-          let pricePlanChangeInfo = (change as PricePlanChangeState).modifiedPricePlans;
+          const pricePlanChangeInfo = (change as PricePlanChangeState).modifiedPricePlans;
           for (let i = 0; i < pricePlanChangeInfo.length; i++) {
-            let finalPriceComps: any[] = [];
+            const finalPriceComps: any[] = [];
             if (pricePlanChangeInfo[i].priceComponents.added.length > 0) {
               //Crear price comp
               for (let j = 0; j < pricePlanChangeInfo[i].priceComponents.added.length; j++) {
                 //finalPriceComps.push(this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.added[j],change.currentValue.currency))
-                let compCreated = await this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.added[j], pricePlanChangeInfo[i]?.newValue.currency)
+                const compCreated = await this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.added[j], pricePlanChangeInfo[i]?.newValue.currency)
                 finalPriceComps.push(compCreated)
               }
               console.log('The following price comps has been created:')
@@ -2347,10 +2347,10 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
                 console.log(pricePlanChangeInfo[i].priceComponents.modified[j].id == pricePlanChangeInfo[i].id)
                 if ((pricePlanChangeInfo[i].priceComponents.modified[j].id == pricePlanChangeInfo[i].id) && (!pricePlanChangeInfo[i]?.oldValue.isBundle && pricePlanChangeInfo[i].priceComponents.added.length > 0)) {
                   console.log('Si entra en el check')
-                  let compUpdated = await this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.modified[j], pricePlanChangeInfo[i]?.newValue.currency)
+                  const compUpdated = await this.createPriceComponent(pricePlanChangeInfo[i].priceComponents.modified[j], pricePlanChangeInfo[i]?.newValue.currency)
                   finalPriceComps.push(compUpdated)
                 } else if (pricePlanChangeInfo[i].priceComponents.modified[j].id != pricePlanChangeInfo[i].id) {
-                  let compUpdated = await this.updatePriceComponent(pricePlanChangeInfo[i].priceComponents.modified[j], pricePlanChangeInfo[i]?.newValue.currency)
+                  const compUpdated = await this.updatePriceComponent(pricePlanChangeInfo[i].priceComponents.modified[j], pricePlanChangeInfo[i]?.newValue.currency)
                   finalPriceComps.push(compUpdated)
                 }
 
@@ -2360,15 +2360,15 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
             }
             //Modificar el plan
             if (!pricePlanChangeInfo[i].id.startsWith('temp-id')) {
-              let updatedPricePlan = await this.updatePricePlan(pricePlanChangeInfo[i], finalPriceComps, pricePlanChangeInfo[i].modifiedFields);
+              const updatedPricePlan = await this.updatePricePlan(pricePlanChangeInfo[i], finalPriceComps, pricePlanChangeInfo[i].modifiedFields);
 
               console.log('Modified price plan')
               console.log(updatedPricePlan)
             } else {
               const constraintPopRelationship = await this.persistPricePlanConstraint(pricePlanChangeInfo[i]);
-              let createdPricePlan = await this.createBundledPricePlan(pricePlanChangeInfo[i], finalPriceComps, constraintPopRelationship);
+              const createdPricePlan = await this.createBundledPricePlan(pricePlanChangeInfo[i], finalPriceComps, constraintPopRelationship);
               const created = await lastValueFrom(this.api.postOfferingPrice(createdPricePlan));
-              let index = basePayload.productOfferingPrice.findIndex(
+              const index = basePayload.productOfferingPrice.findIndex(
                 (plan: any) => plan.id === pricePlanChangeInfo[i].id
               );
               basePayload.productOfferingPrice[index].id = created.id;

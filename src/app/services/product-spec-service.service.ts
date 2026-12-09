@@ -85,28 +85,28 @@ export class ProductSpecServiceService {
   }
 
   getResSpecById(id: any) {
-    let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
+    const url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
   }
 
   postProdSpec(body: any) {
-    let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}`;
+    const url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}`;
     return this.http.post<any>(url, body);
   }
 
   updateProdSpec(body: any, id: any) {
-    let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
+    const url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
     return this.http.patch<any>(url, body);
   }
 
   deleteProdSpec(id: any) {
-    let url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
+    const url = `${ProductSpecServiceService.BASE_URL}${ProductSpecServiceService.API_PRODUCT_CATALOG}${ProductSpecServiceService.API_PRODUCT_SPEC}/${id}`;
     return this.http.delete<any>(url);
   }
 
   requestComplianceCertificate(productSpecification: any) {
-    let url = `${ProductSpecServiceService.BASE_URL}/compliance/certificate`;
+    const url = `${ProductSpecServiceService.BASE_URL}/compliance/certificate`;
     return this.http.post<any>(url, productSpecification);
   }
 }

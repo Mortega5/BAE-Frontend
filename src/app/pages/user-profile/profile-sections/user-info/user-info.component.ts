@@ -111,7 +111,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.loading = true;
-    let today = new Date();
+    const today = new Date();
     today.setMonth(today.getMonth() - 1);
     this.selectedDate = today.toISOString();
     this.initPartyInfo();
@@ -128,7 +128,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId
         this.accountService.getOrgInfo(this.partyId).then(data => {
         })
@@ -154,7 +154,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   }
 
   updateProfile() {
-    let profile = {
+    const profile = {
       "id": this.partyId,
       "href": this.partyId,
       "countryOfBirth": this.userProfileForm.value.country,

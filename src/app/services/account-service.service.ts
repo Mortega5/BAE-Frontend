@@ -18,7 +18,7 @@ export class AccountServiceService {
   constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
 
   getBillingAccount(){
-    let url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/`;
+    const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/`;
     return lastValueFrom(this.http.get<any[]>(url));
   }
 
@@ -42,7 +42,7 @@ export class AccountServiceService {
     const existing = this.pendingBillingAccountRequests.get(key);
     if (existing) return existing;
 
-    let url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/${id}`;
+    const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/${id}`;
     const request = lastValueFrom(this.http.get<any>(url))
       .then(account => {
         this.billingAccountCache.set(key, { value: account, expiresAt: Date.now() + AccountServiceService.BILLING_ACCOUNT_CACHE_TTL_MS });
@@ -55,22 +55,22 @@ export class AccountServiceService {
   }
 
   postBillingAccount(item:any){
-    let url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/`;
+    const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/`;
     return this.http.post<any>(url, item);
   }
 
   updateBillingAccount(id:any,item:any){
-    let url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/${id}`;
+    const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/${id}`;
     return this.http.patch<any>(url, item).pipe(tap(() => this.billingAccountCache.delete(String(id))));
   }
 
   deleteBillingAccount(id:any){
-    let url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/${id}`;
+    const url = `${AccountServiceService.BASE_URL}${AccountServiceService.API_ACCOUNT}/billingAccount/${id}`;
     return this.http.delete<any>(url).pipe(tap(() => this.billingAccountCache.delete(String(id))));
   }
 
   getUserInfo(partyId:any){
-    let url = `${AccountServiceService.BASE_URL}/party/individual/${partyId}`;
+    const url = `${AccountServiceService.BASE_URL}/party/individual/${partyId}`;
     return lastValueFrom(this.http.get<any>(url));
   }
 
@@ -92,7 +92,7 @@ export class AccountServiceService {
   private static ORG_INFO_CACHE_TTL_MS = 10_000;
 
   getOrgInfo(partyId:any){
-    let url = `${AccountServiceService.BASE_URL}/party/organization/${partyId}`;
+    const url = `${AccountServiceService.BASE_URL}/party/organization/${partyId}`;
 
     const cached = this.orgInfoCache.get(url);
     if (cached && cached.expiresAt > Date.now()) {
@@ -114,17 +114,17 @@ export class AccountServiceService {
   }
 
   getOrgList(){
-    let url = `${AccountServiceService.BASE_URL}/party/organization`;
+    const url = `${AccountServiceService.BASE_URL}/party/organization`;
     return lastValueFrom(this.http.get<any[]>(url));
   }
 
   updateUserInfo(partyId:any,profile:any){
-    let url = `${AccountServiceService.BASE_URL}/party/individual/${partyId}`;   
+    const url = `${AccountServiceService.BASE_URL}/party/individual/${partyId}`;   
     return this.http.patch<any>(url, profile);
   }
 
   updateOrgInfo(partyId:any,profile:any){
-    let url = `${AccountServiceService.BASE_URL}/party/organization/${partyId}`;
+    const url = `${AccountServiceService.BASE_URL}/party/organization/${partyId}`;
     this.orgInfoCache.delete(url);
     return this.http.patch<any>(url, profile);
   }

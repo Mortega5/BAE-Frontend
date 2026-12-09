@@ -403,7 +403,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getProductImage(prod: ProductOffering) {
-    let profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+    const profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     let images = prod.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
     if (profile.length != 0) {
       images = profile;

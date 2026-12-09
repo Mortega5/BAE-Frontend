@@ -29,7 +29,7 @@ export class PaymentService {
       signature: sig
     }
 
-    let url = `${PaymentService.BASE_URL}${PaymentService.CHARGING}/api/orderManagement/orders/confirm/`;
+    const url = `${PaymentService.BASE_URL}${PaymentService.CHARGING}/api/orderManagement/orders/confirm/`;
     return this.http.post<any>(url, body, { observe: 'response' });
   }
 

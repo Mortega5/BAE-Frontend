@@ -111,7 +111,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   findChildren(parent: any, data: any[]) {
-    let childs = data.filter((p => p.parentId === parent.id));
+    const childs = data.filter((p => p.parentId === parent.id));
     parent["children"] = childs;
     if (parent.isRoot == true) {
       this.categories.push(parent)
@@ -127,11 +127,11 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
 
   saveChildren(superCategories: any[], parent: any) {
     for (let i = 0; i < superCategories.length; i++) {
-      let children = superCategories[i].children;
+      const children = superCategories[i].children;
       if (children != undefined) {
-        let check = children.find((element: { id: any; }) => element.id == parent.id)
+        const check = children.find((element: { id: any; }) => element.id == parent.id)
         if (check != undefined) {
-          let idx = children.findIndex((element: { id: any; }) => element.id == parent.id)
+          const idx = children.findIndex((element: { id: any; }) => element.id == parent.id)
           children[idx] = parent
           superCategories[i].children = children
         }
@@ -174,7 +174,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
 
   isRoot(cat: Category, idx: any) {
     const index = this.categories.indexOf(cat, 0);
-    let children = this.categories[index].children;
+    const children = this.categories[index].children;
 
     if (children != undefined && children.length > 0) {
       return children
@@ -264,7 +264,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   checkClasses(first: boolean, last: boolean, cat: Category) {
-    let categoryCheck = this.isChildsChecked(cat.children);
+    const categoryCheck = this.isChildsChecked(cat.children);
     if (last == true) {
       if (categoryCheck) {
         return this.classListLastChecked

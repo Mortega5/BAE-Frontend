@@ -763,7 +763,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
         this.partyId = loggedOrg.partyId
       }
     }
@@ -883,7 +883,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       this.loadingprodSpecRel = true;
     }
 
-    let options = {
+    const options = {
       "filters": ['Active', 'Launched'],
       "partyId": this.partyId,
       //"sort": undefined,
@@ -1108,7 +1108,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       }
     }
 
-    let rels = [];
+    const rels = [];
     for (let i = 0; i < this.prodRelationships.length; i++) {
       rels.push({
         id: this.prodRelationships[i].id,

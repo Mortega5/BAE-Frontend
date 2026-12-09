@@ -198,19 +198,19 @@ export class SearchComponent implements OnInit, OnDestroy {
       // The user is logged in
       if (userInfo) {
         if (environment.feedbackCampaign) {
-          let feedbackInfo = this.localStorage.getObject('feedback') as FeedbackInfo;
+          const feedbackInfo = this.localStorage.getObject('feedback') as FeedbackInfo;
 
           if (JSON.stringify(feedbackInfo) === '{}') {
-            let wantsFeedback = {
+            const wantsFeedback = {
               "expire": environment?.feedbackCampaignExpiration ?? moment().add(1, 'week').unix(),
             }
             this.localStorage.setObject('feedback', wantsFeedback);
             this.feedback = true;
           } else {
             if ("expire" in feedbackInfo) {
-              let expiration = feedbackInfo?.expire ?? 0
+              const expiration = feedbackInfo?.expire ?? 0
               if (((expiration - moment().unix()) - 4) < 0 && ((environment.feedbackCampaignExpiration - moment().unix()) - 4) > 0) {
-                let wantsFeedback: FeedbackInfo = {
+                const wantsFeedback: FeedbackInfo = {
                   "expire": environment?.feedbackCampaignExpiration,
                 }
                 if ("approval" in feedbackInfo) {
@@ -219,7 +219,7 @@ export class SearchComponent implements OnInit, OnDestroy {
                 this.localStorage.setObject('feedback', wantsFeedback)
               }
             } else {
-              let wantsFeedback: FeedbackInfo = {
+              const wantsFeedback: FeedbackInfo = {
                 "expire": environment?.feedbackCampaignExpiration,
               }
               if ("approval" in feedbackInfo) {

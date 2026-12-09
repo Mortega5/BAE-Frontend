@@ -22,12 +22,12 @@ export class DomeBlogServiceService {
   constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
 
   createBlogEntry(feedback:any) {
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
     return this.http.post<any>(url, feedback);
   }
 
   getBlogEntries(query?: DomeBlogEntryQuery){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
     let params = new HttpParams();
     if (query?.contentType) {
       params = params.set('contentType', query.contentType);
@@ -43,19 +43,19 @@ export class DomeBlogServiceService {
   }
 
   getBlogEntryById(id:any){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
  
     return lastValueFrom(this.http.get<any>(url));
   }
 
   updateBlogEntry(body:any,id:any){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
  
     return lastValueFrom(this.http.patch(url, body))
   }
 
   deleteBlogEntry(id:any){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
 
     return lastValueFrom(this.http.delete(url));
   }
