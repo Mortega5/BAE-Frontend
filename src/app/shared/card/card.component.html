@@ -253,13 +253,13 @@
               </a>
               }@else if(complianceLevel==='BL'){
               <img class="z-10 text-content rounded-md mb-2 mr-2 max-h-[1.2rem] align-middle"
-                src="assets/logos/baseline.png">
+                src="assets/logos/baseline.png" [alt]="'CARD._baseline' | translate">
               } @else if(complianceLevel==='P') {
               <img class="z-10 text-content rounded-md mb-2 mr-2 max-h-[1.2rem] align-middle"
-                src="assets/logos/prof.png">
+                src="assets/logos/prof.png" [alt]="'CARD._professional' | translate">
               } @else {
               <img class="z-10 text-content rounded-md mb-2 mr-2 max-h-[1.2rem] align-middle"
-                src="assets/logos/profplus.png">
+                src="assets/logos/profplus.png" [alt]="'CARD._professional_plus' | translate">
               }
               @for (cat of categories; track cat.id) {
               <bae-badge class="mr-2" [category]=cat></bae-badge>
