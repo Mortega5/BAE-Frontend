@@ -10,7 +10,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { AssetTypeDetailsComponent } from 'src/app/shared/forms/asset-type-details/asset-type-details.component';
 import { AssetTypeDetails, RESOURCE_ASSET_KIND } from 'src/app/shared/forms/asset-type-details/asset-type-details.model';
-import { components } from 'src/app/models/resource-catalog';
+import type { CharacteristicValueSpecification, ResourceSpecificationCharacteristic, ResourceSpecification_Create, ResourceSpecification_Update } from 'src/app/models/tmf/resource-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -38,10 +38,6 @@ import { SoftwareCharacteristic, SoftwareDeploymentDefinition, SoftwareSpecifica
 import { CharValueType } from '../../../../../shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
-type ResourceSpecification_Create = components['schemas']['ResourceSpecification_Create'];
-type ResourceSpecification_Update = components['schemas']['ResourceSpecification_Update'];
-type CharacteristicValueSpecification = components['schemas']['ResourceSpecificationCharacteristicValue'];
-type ResourceSpecificationCharacteristic = components['schemas']['ResourceSpecificationCharacteristic'];
 
 /** The options of the plugins are told apart from the TMF types by this prefix, followed by the id of the plugin. */
 const PLUGIN_PREFIX = 'plugin:';

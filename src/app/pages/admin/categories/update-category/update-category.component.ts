@@ -16,7 +16,7 @@ import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from '
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
-import {components} from "src/app/models/product-catalog";
+import type { Category_Update } from 'src/app/models/tmf/product-catalog';
 import { ButtonComponent } from '../../../../shared/button/button.component';
 import { NotFoundStateComponent } from '../../../../shared/not-found-state/not-found-state.component';
 import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
@@ -28,7 +28,6 @@ import { CategoriesRecursionComponent } from '../../../../shared/categories-recu
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
 import { MarkdownComponent } from 'ngx-markdown';
 import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
-type Category_Update = components["schemas"]["Category_Update"];
 
 @Component({
     selector: 'update-category',

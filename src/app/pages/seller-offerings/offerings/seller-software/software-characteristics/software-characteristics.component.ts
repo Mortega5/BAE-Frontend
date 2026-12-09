@@ -6,7 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from 'src/app/models/software-catalog';
+import type { Characteristic } from 'src/app/models/tmf/software-catalog';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -16,7 +16,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { PackageDeploymentComponent } from '../../../../../shared/forms/package-deployment/package-deployment';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
-type Characteristic = components['schemas']['Characteristic'];
 type CharType = 'string' | 'number' | 'range' | 'deployment';
 
 const CHAR_TYPE_OPTIONS: { value: CharType; label: string }[] = [

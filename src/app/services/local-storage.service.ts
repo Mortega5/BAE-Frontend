@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment';
 import {Category, LoginInfo} from "../models/interfaces";
-import {components} from "../models/product-catalog";
-type ProductOffering = components["schemas"]["ProductOffering"];
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
 @Injectable({
   providedIn: 'root'

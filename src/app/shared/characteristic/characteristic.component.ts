@@ -3,12 +3,11 @@ import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChange
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MarkdownComponent } from "ngx-markdown";
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from "../../models/product-catalog";
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { DynamicFormComponent } from '../forms/dynamic-form/dynamic-form.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faLock } from '@fortawesome/pro-solid-svg-icons';
 
-type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
 type CharacteristicValue = NonNullable<ProductSpecificationCharacteristic["productSpecCharacteristicValue"]>[number];
 
 /** What kind of widget this characteristic renders as, decided once in ngOnInit

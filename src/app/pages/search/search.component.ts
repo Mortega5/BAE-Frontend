@@ -11,11 +11,10 @@ import { LoginServiceService } from "src/app/services/login-service.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
 import { Category } from "../../models/interfaces";
-import { components } from "../../models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
 import { SearchStateService } from "../../services/search-state.service";
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 import { fetchAllPages } from 'src/app/models/pagination.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';

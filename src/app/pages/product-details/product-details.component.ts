@@ -10,11 +10,9 @@ import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faG
 import { initFlowbite } from 'flowbite';
 import { findIconByName } from 'src/app/config/popular-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { components } from "../../models/product-catalog";
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
-//type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
+import type { AttachmentRefOrValue, CharacteristicValueSpecification, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+type Product = ProductOffering;
+//type CharacteristicValueSpecification = CharacteristicValueSpecification;
 import { Location, NgClass, NgTemplateOutlet, CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from "rxjs";

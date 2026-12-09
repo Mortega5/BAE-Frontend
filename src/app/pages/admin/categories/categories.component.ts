@@ -8,7 +8,7 @@ import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { environment } from 'src/environments/environment';
-import { components } from "src/app/models/product-catalog";
+import type { Category } from 'src/app/models/tmf/product-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages, PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -19,7 +19,6 @@ import { AdminPaths } from '../admin.paths';
 import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { FilteredPaginatedTableComponent } from '../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
-type Category = components["schemas"]["Category"];
 
 /** A category row: parentName names its direct parent, since the table has no nested rows. */
 type CategoryRow = Category & { parentName: string };

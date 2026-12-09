@@ -4,12 +4,11 @@ import { catchError, lastValueFrom, Observable, of } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { Category } from '../models/interfaces';
 import { applySort, fetchAllPages, nameContainsPattern, PageRequest, PageResult } from '../models/pagination.model';
-import { components } from "../models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { ProductOffering as ProductOfferingModel } from '../models/product.model';
 import { ResourceStatusType, SoftwareResource } from '../models/software.model';
 import { extractComplianceLevelFromVcToken } from '../shared/compliance-credential.utils';
 import { LocalStorageService } from "./local-storage.service";
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 export interface CatalogPageResponse {
   items: any[];

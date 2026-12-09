@@ -5,7 +5,7 @@ import { TranslatePipe } from "@ngx-translate/core";
 import moment from 'moment';
 import { lastValueFrom } from 'rxjs';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
-import { components } from "src/app/models/product-catalog";
+import type { ProductOfferingPrice, ProductOffering_Create } from 'src/app/models/tmf/product-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { NotificationService } from "src/app/services/notification.service";
@@ -21,8 +21,6 @@ import { PricePlansComponent } from "../price-plans/price-plans.component";
 import { ProcurementModeComponent } from "../procurement-mode/procurement-mode.component";
 import { RelatedPartyIdComponent } from "../related-party-id/related-party-id.component";
 
-type ProductOffering_Create = components["schemas"]["ProductOffering_Create"];
-type ProductOfferingPrice = components["schemas"]["ProductOfferingPrice"]
 
 import { previewPricesFromPlans } from '../offer-preview.util';
 @Component({

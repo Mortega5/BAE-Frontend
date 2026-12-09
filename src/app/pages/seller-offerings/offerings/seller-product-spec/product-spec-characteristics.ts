@@ -1,10 +1,8 @@
 import { CharValueType } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CharacteristicItem } from 'src/app/shared/forms/characteristics-editor/characteristics-editor.component';
 import { CharacteristicRole, configurableOf, hasCharacteristicRole } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
-import { components } from 'src/app/models/product-catalog';
+import type { CharacteristicValueSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 
-type CharacteristicValueSpecification = components['schemas']['CharacteristicValueSpecification'];
-type ProductSpecificationCharacteristic = components['schemas']['ProductSpecificationCharacteristic'];
 
 /** The value types of the data space configuration: they have their own table in the configuration options step. */
 export const DATA_SPACE_CHARACTERISTIC_TYPES: readonly string[] = ['credentialsConfiguration', 'authorizationPolicy'];

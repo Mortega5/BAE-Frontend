@@ -8,7 +8,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
 import { billingAccountCart } from 'src/app/models/interfaces';
-import { components } from "src/app/models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -25,7 +25,6 @@ import { ModalComponent } from '../../../../shared/modal/modal.component';
 import { BillingAccountFormComponent as BillingAccountFormComponent_1 } from '../../../../shared/billing-account-form/billing-account-form.component';
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
 import { TranslatePipe } from '@ngx-translate/core';
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 @Component({
     selector: 'billing-info',

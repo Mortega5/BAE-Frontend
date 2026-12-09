@@ -197,6 +197,12 @@ export class HeaderComponent {
 }
 ```
 
+## TMForum types
+
+The types of the TMForum APIs are generated from their OpenAPI specs and the app imports them by name from
+`src/app/models/tmf/`. See [docs/tmforum-types.md](docs/tmforum-types.md) for how to use them, add one, correct
+one and regenerate the files.
+
 ## Translations (i18n)
 The theming system is integrated with `ngx-translate` for internationalization. Notice that link labels in the theme 
 configuration file are translation keys (e.g., ). `HEADER._home`

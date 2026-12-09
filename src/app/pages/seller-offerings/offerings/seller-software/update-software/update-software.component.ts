@@ -11,7 +11,7 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
-import { components } from 'src/app/models/software-catalog';
+import type { Characteristic, SoftwareResource } from 'src/app/models/tmf/software-catalog';
 import { FormField, SelectOption, TableFormField } from '../../../../../models/formFields/form-field.model';
 import { RESOURCE_STATUS_TYPES } from '../../../../../models/software.model';
 import { NotificationService } from '../../../../../services/notification.service';
@@ -24,8 +24,8 @@ import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step
 import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/dynamic-form.component';
 import { SoftwareCharacteristicsComponent } from '../software-characteristics/software-characteristics.component';
 
-type SoftwareSupportPackage = components['schemas']['SoftwareResource'];
-type CharacteristicValueSpecification = components['schemas']['Characteristic'];
+type SoftwareSupportPackage = SoftwareResource;
+type CharacteristicValueSpecification = Characteristic;
 
 const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
   value,

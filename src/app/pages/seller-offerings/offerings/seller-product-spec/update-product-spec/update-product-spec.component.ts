@@ -14,7 +14,7 @@ import { certifications } from 'src/app/models/certification-standards.const';
 import { FormField, SelectOption, TableFormField } from 'src/app/models/formFields/form-field.model';
 import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { components } from "src/app/models/product-catalog";
+import type { AttachmentRefOrValue, BundledProductSpecification, CharacteristicValueSpecification, ProductSpecificationCharacteristic, ProductSpecification_Update, ResourceSpecificationRef, ServiceSpecificationRef } from 'src/app/models/tmf/product-catalog';
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { isSoldKindCharacteristic, productSpecKindOf } from '../product-spec-type';
@@ -53,13 +53,6 @@ import { AttachmentServiceService } from 'src/app/services/attachment-service.se
 import { buildSpecContentItemColumns, SpecContentItem, SpecContentItemType } from '../spec-content-item-columns';
 
 
-type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
-type ProductSpecification_Update = components["schemas"]["ProductSpecification_Update"];
-type BundledProductSpecification = components["schemas"]["BundledProductSpecification"];
-type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
-type ServiceSpecificationRef = components["schemas"]["ServiceSpecificationRef"];
-type ResourceSpecificationRef = components["schemas"]["ResourceSpecificationRef"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
 type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'resource' | 'service' | 'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
 
 const DSP_CHARS: string[] = ['endpointUrl', 'upstreamAddress', 'targetSpecification', 'serviceConfiguration', 'credentialsConfig', 'authorizationPolicy', 'transferPath', 'transferType'];

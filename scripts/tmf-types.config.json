@@ -1,0 +1,16 @@
+{
+  "repository": "FIWARE/tmforum-api",
+  "ref": "3.0.1",
+  "rawBaseUrl": "https://raw.githubusercontent.com",
+  "specsPath": "api/tm-forum",
+  "specFile": "api.json",
+  "outputDir": "src/app/models",
+  "specs": {
+    "product-catalog": "product-catalog",
+    "product-order": "product-ordering-management",
+    "party-catalog": "party-catalog",
+    "resource-catalog": "resource-catalog",
+    "service-catalog": "service-catalog",
+    "software-catalog": "software-management"
+  }
+}

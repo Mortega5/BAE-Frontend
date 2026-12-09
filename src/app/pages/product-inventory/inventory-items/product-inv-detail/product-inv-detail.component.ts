@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrateg
 import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBox } from '@fortawesome/pro-solid-svg-icons';
-import { components } from 'src/app/models/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { licenseTermOf, TermsFile, termsFilesOf } from 'src/app/models/offering-terms';
 import { CharacteristicGroups, characteristicGroupsOf } from 'src/app/models/product-characteristics';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -29,9 +29,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
 import { AlertComponent } from '../../../../shared/alert/alert.component';
 
-type Product = components['schemas']['ProductOffering'];
-type ProductSpecification = components['schemas']['ProductSpecification'];
-type AttachmentRefOrValue = components['schemas']['AttachmentRefOrValue'];
+type Product = ProductOffering;
 
 /** A description longer than this is shown cut, with a button to read the rest. */
 const LONG_DESCRIPTION = 320;

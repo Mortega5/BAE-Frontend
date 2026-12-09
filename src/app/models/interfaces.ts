@@ -1,7 +1,4 @@
-import {components} from "./product-catalog";
-type ProductOfferingPrice = components["schemas"]["ProductOfferingPrice"];
-type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
-type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
+import type { CharacteristicValueSpecification, ProductOfferingPrice, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 
 export interface Category {
   id?: string,

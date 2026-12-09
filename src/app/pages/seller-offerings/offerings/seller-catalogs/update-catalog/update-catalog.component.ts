@@ -15,7 +15,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { noWhitespaceValidator, reservedCatalogNameValidator } from 'src/app/validators/validators';
 
-import { components } from 'src/app/models/product-catalog';
+import type { Catalog_Update } from 'src/app/models/tmf/product-catalog';
 import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
@@ -27,7 +27,6 @@ import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/d
 import { UnsavedChangesModalComponent as UnsavedChangesModalComponent_1 } from '../../../../../shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { ConfirmModalComponent } from '../../../../../shared/confirm-modal/confirm-modal.component';
 
-type Catalog_Update = components['schemas']['Catalog_Update'];
 
 @Component({
     selector: 'update-catalog',

@@ -2,10 +2,9 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { components } from "../models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { applySort, fetchAllPages, nameEqualsPattern, PageRequest, PageResult } from '../models/pagination.model';
 import { LocalStorageService } from "./local-storage.service";
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 @Injectable({
   providedIn: 'root'

@@ -2,8 +2,7 @@ import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faAddressCard} from "@fortawesome/sharp-solid-svg-icons";
 import {faCloud} from "@fortawesome/pro-solid-svg-icons";
-import {components} from "../../models/product-catalog";
-type Category = components["schemas"]["Category"];
+import type { Category } from 'src/app/models/tmf/product-catalog';
 
 export type BadgeStatus = 'success' | 'info' | 'warning' | 'danger' | 'neutral';
 
