@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { lastValueFrom, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import {components} from "../models/product-catalog";
-type ProductOffering = components["schemas"]["ProductOffering"];
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import {LocalStorageService} from "./local-storage.service";
 
 @Injectable({

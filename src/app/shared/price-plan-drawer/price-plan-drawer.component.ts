@@ -1,7 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy, inject, OnChanges } from '@angular/core';
 import {CharacteristicComponent} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
-import {components} from "../../models/product-catalog";
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { NgClass } from "@angular/common";
 import {PriceServiceService} from "../../services/price-service.service";
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
@@ -17,11 +17,7 @@ import { applyCharacteristicConstraints, CharacteristicConstraintValueUse } from
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SetCountryModalComponent } from '../set-country-modal/set-country-modal.component';
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type ProductOfferingTerm = components["schemas"]["ProductOfferingTerm"];
-type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
+type Product = ProductOffering;
 import { FormsModule } from '@angular/forms';
 import { lastValueFrom } from 'rxjs';
 import { LoadingSpinnerComponent } from "../loading-spinner/loading-spinner.component";

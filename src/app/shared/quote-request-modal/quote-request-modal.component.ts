@@ -2,9 +2,8 @@ import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy
 
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs/operators';
-import { components } from "../../models/product-catalog";
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
+import type { ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+type Product = ProductOffering;
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { EventMessageService } from 'src/app/services/event-message.service';

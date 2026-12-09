@@ -6,7 +6,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CREDENTIALS_SCHEMA_LOCATION } from 'src/app/models/product-characteristics';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from 'src/app/models/product-catalog';
+import type { CharacteristicValueSpecification } from 'src/app/models/tmf/product-catalog';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validators';
 import { CharacteristicValueSpecFormComponent, CharValueType, JSON_VALUE_TYPES } from '../characteristic-value-spec/characteristic-value-spec-form.component';
@@ -15,7 +15,6 @@ import { TableInputComponent } from '../table-input/table-input.component';
 import { ButtonComponent } from '../../button/button.component';
 import { TruncateValuePipe } from '../../pipes/truncate-value.pipe';
 
-type CharacteristicValueSpecification = components['schemas']['CharacteristicValueSpecification'];
 
 export interface CharacteristicFormValue {
   name: string;

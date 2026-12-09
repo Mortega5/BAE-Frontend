@@ -1,11 +1,7 @@
-import { components } from './software-catalog';
+import type { Characteristic, ResourceStatusType, SoftwareResource, SoftwareSpecification, SoftwareSupportPackage, SoftwareSupportPackageRef, SoftwareSupportPackageSpecification } from 'src/app/models/tmf/software-catalog';
+export type { ResourceStatusType, SoftwareResource, SoftwareSpecification, SoftwareSupportPackage, SoftwareSupportPackageRef, SoftwareSupportPackageSpecification };
 
-export type SoftwareSupportPackage = components['schemas']['SoftwareSupportPackage'];
-export type SoftwareSupportPackageRef = components['schemas']['SoftwareSupportPackageRef'];
-export type SoftwareSupportPackageSpecification = components['schemas']['SoftwareSupportPackageSpecification'];
-export type SoftwareResource = components['schemas']['SoftwareResource'];
-export type SoftwareSpecification = components['schemas']['SoftwareSpecification'];
-export type SoftwareCharacteristic = components['schemas']['Characteristic'];
+export type SoftwareCharacteristic = Characteristic;
 
 export interface HelmDeploymentProperties {
   repository: string;
@@ -38,5 +34,4 @@ export interface DockerDeploymentDefinition {
 
 export type SoftwareDeploymentDefinition = HelmDeploymentDefinition | DockerDeploymentDefinition;
 
-export type ResourceStatusType = components['schemas']['ResourceStatusType'];
 export const RESOURCE_STATUS_TYPES: ResourceStatusType[] = ['standby', 'alarm', 'available', 'reserved', 'unknown', 'suspended'];

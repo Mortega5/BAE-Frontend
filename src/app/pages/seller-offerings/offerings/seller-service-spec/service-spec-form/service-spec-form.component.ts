@@ -33,14 +33,11 @@ import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { StepperComponent, StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
 
-import { components } from 'src/app/models/service-catalog';
+import type { CharacteristicSpecification, CharacteristicValueSpecification, ServiceSpecification_Create, ServiceSpecification_Update } from 'src/app/models/tmf/service-catalog';
 import { environment } from 'src/environments/environment';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
-type ServiceSpecification_Create = components['schemas']['ServiceSpecification_Create'];
-type ServiceSpecification_Update = components['schemas']['ServiceSpecification_Update'];
-type CharacteristicValueSpecification = components['schemas']['CharacteristicValueSpecification'];
-type ServiceSpecificationCharacteristic = components['schemas']['CharacteristicSpecification'];
+type ServiceSpecificationCharacteristic = CharacteristicSpecification;
 
 /** Not a TMF @type: it only switches the form to dataset mode (a dataset served by the seller is a service specification with the address of the data). */
 export const DATASET_TEMPLATE = 'dataset';

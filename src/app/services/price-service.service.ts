@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import {components} from "../models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import {TYPES} from "../models/types.const"
 import { delay, of } from "rxjs";
 import {HttpClient} from "@angular/common/http";
@@ -7,7 +7,6 @@ import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ApiServiceService } from './product-service.service';
 
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 @Injectable({
   providedIn: 'root'

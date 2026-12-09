@@ -6,7 +6,7 @@ import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from 'src/app/models/resource-catalog';
+import type { CharacteristicValueSpecification, ResourceSpecificationCharacteristic, ResourceSpecification_Create, ResourceSpecification_Update } from 'src/app/models/tmf/resource-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -34,10 +34,6 @@ import { SoftwareCharacteristic, SoftwareDeploymentDefinition, SoftwareSpecifica
 import { CharValueType } from '../../../../../shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
-type ResourceSpecification_Create = components['schemas']['ResourceSpecification_Create'];
-type ResourceSpecification_Update = components['schemas']['ResourceSpecification_Update'];
-type CharacteristicValueSpecification = components['schemas']['ResourceSpecificationCharacteristicValue'];
-type ResourceSpecificationCharacteristic = components['schemas']['ResourceSpecificationCharacteristic'];
 
 const BASE_TEMPLATE_OPTIONS = [
   { value: '', label: 'None' },

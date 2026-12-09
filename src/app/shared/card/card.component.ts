@@ -1,9 +1,7 @@
 import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import {components} from "../../models/product-catalog";
+import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { faAtom, faClose, faEllipsis } from "@fortawesome/pro-solid-svg-icons";
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
+type Product = ProductOffering;
 import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';

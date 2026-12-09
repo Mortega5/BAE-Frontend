@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { components } from "src/app/models/product-catalog";
+import type { Catalog } from 'src/app/models/tmf/product-catalog';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
@@ -21,7 +21,6 @@ import { ButtonComponent } from '../../../../shared/button/button.component';
 import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
 import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { TranslatePipe } from '@ngx-translate/core';
-type Catalog = components["schemas"]["Catalog"];
 
 @Component({
     selector: 'seller-catalogs',

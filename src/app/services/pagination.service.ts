@@ -6,9 +6,8 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
 import { Category } from '../models/interfaces';
 import { PageRequest, PageResult } from '../models/pagination.model';
-import { components } from "../models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 @Injectable({
   providedIn: 'root'

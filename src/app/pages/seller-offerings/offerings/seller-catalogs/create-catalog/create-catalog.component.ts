@@ -20,11 +20,10 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 import { StepperComponent } from 'src/app/shared/stepper/stepper.component';
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 
-import { components } from 'src/app/models/product-catalog';
+import type { Catalog_Create } from 'src/app/models/tmf/product-catalog';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
-type Catalog_Create = components['schemas']['Catalog_Create'];
 
 @Component({
     selector: 'create-catalog',

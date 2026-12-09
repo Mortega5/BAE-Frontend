@@ -1,6 +1,5 @@
-import { components } from './product-catalog';
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 
-type ProductSpecificationCharacteristic = components['schemas']['ProductSpecificationCharacteristic'];
 
 /** Characteristics auto-added to a product spec when a selected SoftwareSpecification's
  * deployment definition is of type 'helm'. Kept only while relevant — see

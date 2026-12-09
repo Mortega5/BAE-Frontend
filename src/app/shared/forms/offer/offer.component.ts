@@ -43,7 +43,7 @@ import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-
 import { buildDatasetProductCharacteristics } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
-import { components } from "src/app/models/product-catalog";
+import type { ProductOfferingPrice, ProductOffering_Create } from 'src/app/models/tmf/product-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -70,8 +70,6 @@ import { ProcurementModeComponent } from "./procurement-mode/procurement-mode.co
 import { ProdSpecComponent } from "./prod-spec/prod-spec.component";
 import { CharacteristicConstraintValueUse } from "../../price-plan-constraint.utils";
 
-type ProductOffering_Create = components["schemas"]["ProductOffering_Create"];
-type ProductOfferingPrice = components["schemas"]["ProductOfferingPrice"]
 
 const CONSTRAINT_PRICE_TYPE = 'constraint';
 const DISCOUNT_PRICE_TYPE = 'discount';

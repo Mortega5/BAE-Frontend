@@ -3,11 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
-import { components } from "../models/resource-catalog";
+import type { ResourceSpecification_Create } from 'src/app/models/tmf/resource-catalog';
 import { SoftwareSupportPackage, SoftwareSupportPackageSpecification } from "../models/software.model";
 import { LocalStorageService } from "./local-storage.service";
 
-type ResourceSpecification_Create = components["schemas"]["ResourceSpecification_Create"];
 
 export type ResourceSpecType = 'ResourceSpecification' | 'SoftwareSpecification' | 'SoftwareSupportPackageSpecification';
 

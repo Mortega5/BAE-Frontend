@@ -7,7 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Drawer, initFlowbite, Modal } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { components } from 'src/app/models/product-catalog';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { TableColumnAction } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -21,7 +21,6 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
-type ProductOffering = components['schemas']['ProductOffering'];
 
 interface OrderItemAction extends TableColumnAction {
   /** Order-item lifecycle state this action transitions to. */

@@ -18,7 +18,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
-import { components } from "../../../../models/party-catalog";
+import type { Organization_Update } from 'src/app/models/tmf/party-catalog';
 import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
 import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
 import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
@@ -30,7 +30,7 @@ import { TableInputComponent } from '../../../../shared/forms/table-input/table-
 import { ModalComponent } from '../../../../shared/modal/modal.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
-type OrganizationUpdate = components["schemas"]["Organization_Update"];
+type OrganizationUpdate = Organization_Update;
 
 @Component({
     selector: 'org-info',

@@ -6,7 +6,7 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { billingAccountCart } from 'src/app/models/interfaces';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from "src/app/models/product-catalog";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
 import { ProductOrdersPaths } from 'src/app/pages/product-orders/product-orders.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -32,7 +32,6 @@ import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-
 import { PricePlanDrawerComponent } from '../../../../shared/price-plan-drawer/price-plan-drawer.component';
 import { ModalComponent } from '../../../../shared/modal/modal.component';
 import { BillingAddressComponent } from '../../../checkout/billing-address/billing-address.component';
-type ProductOffering = components["schemas"]["ProductOffering"];
 
 /** The states a product of the inventory can be filtered by. */
 const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];

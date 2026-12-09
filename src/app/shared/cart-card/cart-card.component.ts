@@ -1,11 +1,9 @@
 import { Component, Input, OnInit, ElementRef, ChangeDetectorRef, HostListener, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import {components} from "../../models/product-catalog";
+import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { PriceServiceService } from 'src/app/services/price-service.service';
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
+type Product = ProductOffering;
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { cartProduct, productSpecCharacteristicValueCart } from '../../models/interfaces';
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';

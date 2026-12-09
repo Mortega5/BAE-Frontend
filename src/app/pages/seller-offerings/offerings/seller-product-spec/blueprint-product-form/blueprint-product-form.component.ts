@@ -18,7 +18,8 @@ import type { CreateProductSpecComponent } from '../create-product-spec/create-p
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { yamlValidator } from 'src/app/validators/validators';
 import { v4 as uuidv4 } from 'uuid';
-import { components } from '../../../../../models/product-catalog';
+import type { ProductSpecificationRelationship } from 'src/app/models/tmf/product-catalog';
+export type { ProductSpecificationRelationship };
 
 /** A TMF Characteristic as the orchestration plan carries it. The `name` discriminates the deployment
  * type, the same convention installedSoftwareTemplate.resourceCharacteristic uses, so a docker step
@@ -43,7 +44,6 @@ export interface OrchestrationStep {
   enforcedCharacteristic?: StepCharacteristic[] | null;
 }
 
-export type ProductSpecificationRelationship = components["schemas"]["ProductSpecificationRelationship"]
 export type OrchestrationStepEmit = Omit<OrchestrationStep, 'dependsOn'> & { dependsOn: string[] };
 
 export interface BlueprintProductFormValue {

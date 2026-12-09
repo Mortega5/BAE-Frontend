@@ -12,7 +12,7 @@ import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-ic
 import { FormField, SelectOption, TableFormField } from 'src/app/models/formFields/form-field.model';
 import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { components } from "src/app/models/product-catalog";
+import type { AttachmentRefOrValue, BundledProductSpecification, CharacteristicValueSpecification, ProductSpecificationCharacteristic, ProductSpecification_Create } from 'src/app/models/tmf/product-catalog';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { productSpecPathsOf } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { ApiService, buildApiProductCharacteristics, readApiDefinition, withCredentialsConfiguration } from 'src/app/services/api.service';
@@ -69,11 +69,6 @@ import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
-type CharacteristicValueSpecification = components["schemas"]["CharacteristicValueSpecification"];
-type ProductSpecification_Create = components["schemas"]["ProductSpecification_Create"];
-type BundledProductSpecification = components["schemas"]["BundledProductSpecification"];
-type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
 type ProductSpecFormStep = 'general' | 'productDetails' | 'bundle' | 'compliance' | 'characteristics' | 'resource' | 'service' |
   'relationships' | 'faqs' | 'orchestrationPlan' | 'dsp_config' | 'datasets' | 'apis' | 'metadata';
 
