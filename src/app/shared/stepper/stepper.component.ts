@@ -1,13 +1,15 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {
   AfterContentInit,
+  ChangeDetectorRef,
   Component,
   ContentChildren,
   EventEmitter,
   Input,
   Output,
   QueryList,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  inject
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
@@ -27,7 +29,7 @@ export interface StepChangedEvent {
     selector: 'app-stepper',
     templateUrl: './stepper.component.html',
     styleUrl: './stepper.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, NgClass, NgTemplateOutlet, TranslatePipe, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
 })
 export class StepperComponent implements AfterContentInit {
@@ -58,6 +60,7 @@ export class StepperComponent implements AfterContentInit {
   animateContent = true;
   /** True while beforeNext is running. */
   advancing = false;
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngAfterContentInit(): void {
     if (this.startAt > 0) {
@@ -103,6 +106,8 @@ export class StepperComponent implements AfterContentInit {
         proceed = await this.beforeNext(this.stepTemplates.get(this.currentStep)?.stepId);
       } finally {
         this.advancing = false;
+        // Cleared after an await: OnPush would not notice it
+        this.cdr.markForCheck();
       }
       if (!proceed) return;
     }
@@ -128,6 +133,7 @@ export class StepperComponent implements AfterContentInit {
     this.animateContent = false;
     requestAnimationFrame(() => {
       this.animateContent = true;
+      this.cdr.markForCheck();
     });
   }
 }

@@ -20,7 +20,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'app-billing-account-form',
     templateUrl: './billing-account-form.component.html',
     styleUrl: './billing-account-form.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class BillingAccountFormComponent implements OnInit, OnDestroy {
@@ -167,6 +167,8 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
       control.markAsUntouched();
       control.updateValueAndValidity({ onlySelf: true, emitEvent: false });
     });
+    // Called from the HTTP callbacks, outside any event of this view
+    this.cdr.markForCheck();
   }
 
   createBilling() {
@@ -215,9 +217,11 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
         this.resetBillingForm();
         this.loading = false;
         this.notificationService.showSuccess('BILLING._save_success');
+        this.cdr.markForCheck();
       },
       error: error => {
         this.loading = false;
+        this.cdr.markForCheck();
         console.error('There was an error while creating!', error);
         this.notificationService.showError('BILLING._save_error', { details: error?.error?.error || error?.error?.message || error?.message });
       }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -38,7 +38,7 @@ const SOURCE_OPTIONS: SegmentedToggleOption[] = [
 @Component({
     selector: 'app-credential-check-modal',
     imports: [TranslatePipe, ModalComponent, ButtonComponent, AlertComponent, BadgeComponent, DynamicFormComponent, SegmentedToggleComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './credential-check-modal.component.html'
 })
 export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestroy {
@@ -66,11 +66,16 @@ export class CredentialCheckModalComponent implements OnInit, OnChanges, OnDestr
   usingSession = false;
 
   private readonly localStorage = inject(LocalStorageService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   private subscription?: Subscription;
 
   ngOnInit(): void {
-    this.subscription = this.form.controls['credential'].valueChanges.subscribe(() => this.evaluate());
+    this.subscription = this.form.controls['credential'].valueChanges.subscribe(() => {
+      this.evaluate();
+      // The result is derived from the control: draw it whoever changed the value
+      this.cdr.markForCheck();
+    });
     this.evaluate();
   }
 
