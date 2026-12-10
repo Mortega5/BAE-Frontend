@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { environment } from 'src/environments/environment';
@@ -11,7 +11,6 @@ import { RouterOutlet } from '@angular/router';
     selector: 'app-user-profile',
     templateUrl: './user-profile.component.html',
     styleUrl: './user-profile.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SideNavComponent, RouterOutlet]
 })
 export class UserProfileComponent {

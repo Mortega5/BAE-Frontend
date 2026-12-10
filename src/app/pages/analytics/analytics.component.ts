@@ -1,5 +1,5 @@
 
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 /** Card around the routed page. The menu lives in the dashboard shell, which mounts these routes. */
@@ -7,7 +7,6 @@ import { RouterModule } from '@angular/router';
     selector: 'app-analytics',
     imports: [RouterModule],
     templateUrl: './analytics.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './analytics.component.css'
 })
 export class AnalyticsComponent {}

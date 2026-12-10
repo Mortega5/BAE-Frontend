@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -14,10 +14,10 @@ import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
     selector: 'app-admin',
     templateUrl: './admin.component.html',
     styleUrl: './admin.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [SideNavComponent, RouterOutlet]
 })
 export class AdminComponent implements OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private auth = inject(AuthGuard);
   private eventMessage = inject(EventMessageService);
@@ -36,7 +36,10 @@ export class AdminComponent implements OnDestroy {
         filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),
         takeUntil(this.destroy$),
       )
-      .subscribe(() => this.updateIsListView());
+      .subscribe(() => {
+        this.updateIsListView();
+        this.cdr.markForCheck();
+      });
     this.updateIsListView();
 
     this.sections = this.buildSections();
@@ -49,6 +52,7 @@ export class AdminComponent implements OnDestroy {
       )
       .subscribe(() => {
         this.sections = this.buildSections();
+        this.cdr.markForCheck();
         if (!this.canOpenCurrentSection()) {
           this.router.navigateByUrl(this.paths.root());
         } else if (this.onForbiddenCategoryWrite()) {

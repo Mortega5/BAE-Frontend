@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   faAddressCard,
@@ -56,7 +56,6 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'bae-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ActivateDirective, NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
 export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {
@@ -218,7 +217,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   onClick() {
     if (this.showCart) {
       this.showCart = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
     if (this.isNavBarOpen) {
       this.isNavBarOpen = false;
@@ -254,6 +253,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     this.defaultLang = this.localeService.currentLang;
     this.localeService.currentLang$.pipe(takeUntil(this.destroy$)).subscribe(lang => {
       this.defaultLang = lang;
+      this.cdr.markForCheck();
     });
 
     if (!this.isProduction) {
@@ -266,6 +266,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
 
       const links = theme?.links?.headerLinks || [];
       this.headerLinks = this.resolveLinksEnv(links);
+      this.cdr.markForCheck();
 
       if (theme?.links) {
         theme.links.headerLinks = this.headerLinks;
@@ -274,19 +275,20 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
 
     this.themeService.themeMode$.pipe(takeUntil(this.destroy$)).subscribe(mode => {
       this.themeMode = mode;
+      this.cdr.markForCheck();
     });
 
     this.hydrateLoginFromStorage();
 
     this.sc.cart$.pipe(takeUntil(this.destroy$)).subscribe(cart => {
       this.cartCount = cart.length;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
 
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'ToggleCartDrawer') {
         this.showCart = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
 
       if (ev.type === 'LoginProcess') {
@@ -357,7 +359,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       this.roles = (loggedOrg?.roles ?? []).map((r) => r.name);
     }
 
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   private resetLoginState() {
@@ -370,7 +372,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     this.username = '';
     this.email = '';
     this.usercharacters = '';
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   goToCatalogSearch(id: string) {
@@ -389,7 +391,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
 
   toggleCartDrawer() {
     this.showCart = !this.showCart;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   toggleNavBar() {
@@ -414,8 +416,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       this.router.navigate(['/']);
     }
 
-    await this.loginService.logout();
-    this.cdr.detectChanges();
+    try {
+      await this.loginService.logout();
+    } finally {
+      this.cdr.markForCheck();
+    }
   }
 
   changeSession(idx: number, exitOrgLogin: boolean) {

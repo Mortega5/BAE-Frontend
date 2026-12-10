@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, HostBinding, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
 import {EventMessageService} from "./services/event-message.service";
@@ -22,13 +22,13 @@ import { ChatbotWidgetComponent } from './chatbot-widget/chatbot-widget.componen
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [HeaderComponent, NotificationComponent, OrganizationProfileNoticeComponent, RouterOutlet, FooterComponent, ChatbotWidgetComponent]
 })
 export class AppComponent implements OnInit {
   private localeService = inject(LocaleService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private themeService = inject(ThemeService);
   private refreshApi = inject(RefreshLoginServiceService);
@@ -109,6 +109,7 @@ export class AppComponent implements OnInit {
       )
       .subscribe((ev: NavigationEnd) => {
         this.isWorkspaceRoute = this.workspaceRoutes.some(r => ev.urlAfterRedirects.startsWith(r));
+        this.cdr.markForCheck();
         window.scrollTo({ top: 0, behavior: 'smooth' }); // or just window.scrollTo(0, 0);
       });
 
