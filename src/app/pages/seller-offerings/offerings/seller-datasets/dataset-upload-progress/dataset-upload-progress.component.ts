@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'app-dataset-upload-progress',
     imports: [TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="w-full" data-cy="datasetUploadProgress">
       <div class="flex justify-between text-sm text-content-muted mb-1">

@@ -24,7 +24,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
     selector: 'app-product-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './product-spec-detail.component.html'
 })
 export class ProductSpecDetailComponent implements OnChanges {

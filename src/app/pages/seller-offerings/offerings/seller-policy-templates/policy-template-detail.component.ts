@@ -15,7 +15,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 @Component({
     selector: 'app-policy-template-detail',
     imports: [CommonModule, TranslatePipe, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">

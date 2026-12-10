@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -14,7 +14,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
 @Component({
     selector: 'app-usage-spec-actions',
     imports: [LifecycleActionsComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id ?? '') : undefined" textKey="USAGE_SPECS" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="isDraft" [canDelete]="isDraft || isPublished"
@@ -24,6 +24,7 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
 })
 export class UsageSpecActionsComponent {
   private usage = inject(UsageServiceService);
+  private cdr = inject(ChangeDetectorRef);
   private api = inject(ApiServiceService);
   private notifications = inject(NotificationService);
   private translate = inject(TranslateService);
@@ -70,6 +71,9 @@ export class UsageSpecActionsComponent {
     } catch (error) {
       console.error('Could not check which offerings use this usage spec', error);
       if (this.spec?.id === id) this.deleteCheck = 'error';
+    } finally {
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 
@@ -96,6 +100,8 @@ export class UsageSpecActionsComponent {
       this.notifications.showError(errorKey, { details: e?.error?.error || e?.error?.message || e?.message });
     } finally {
       this.acting = false;
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 }

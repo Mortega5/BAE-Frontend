@@ -20,7 +20,7 @@ type BlueprintSpecification = ProductSpecification & { orchestrationPlan?: { ste
 @Component({
     selector: 'app-blueprint-detail',
     imports: [TranslatePipe, ShowMoreComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._blueprint' | translate }}</h4>

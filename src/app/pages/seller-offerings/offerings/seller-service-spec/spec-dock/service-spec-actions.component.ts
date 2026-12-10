@@ -1,5 +1,5 @@
 import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -14,7 +14,7 @@ import { serviceSpecKind } from '../service-spec-type';
 @Component({
     selector: 'app-service-spec-actions',
     imports: [LifecycleActionsComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-lifecycle-actions [editPath]="spec ? editPath(spec.id ?? '') : undefined" textKey="UPDATE_SERV_SPEC" [itemId]="spec?.id" [busy]="acting" [compact]="compact"
       [canPublish]="spec?.lifecycleStatus === 'Active'"
@@ -24,6 +24,7 @@ import { serviceSpecKind } from '../service-spec-type';
 })
 export class ServiceSpecActionsComponent {
   private specs = inject(ServiceSpecServiceService);
+  private cdr = inject(ChangeDetectorRef);
   private datasets = inject(DatasetService);
   private notifications = inject(NotificationService);
 
@@ -63,6 +64,8 @@ export class ServiceSpecActionsComponent {
       this.notifications.showError(errorKey, { details: errorDetail(error) });
     } finally {
       this.acting = false;
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 }

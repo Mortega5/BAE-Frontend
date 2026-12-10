@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
 import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
@@ -14,7 +14,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 @Component({
     selector: 'app-api-detail',
     imports: [TranslatePipe, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>
@@ -46,6 +46,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 })
 export class ApiDetailComponent implements OnChanges {
   private apis = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** The product specification that sells the API. */
   @Input() spec?: ProductSpecification;
@@ -89,5 +90,7 @@ export class ApiDetailComponent implements OnChanges {
       if (request === this.requestId) this.failed = true;
     }
     if (request === this.requestId) this.loading = false;
+    // What was read above comes after an await, outside any event of this view
+    this.cdr.markForCheck();
   }
 }

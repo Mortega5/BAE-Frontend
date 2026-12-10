@@ -11,7 +11,7 @@ import { ResourceSpecDetailComponent } from './resource-spec-detail.component';
 @Component({
     selector: 'app-resource-spec-dock',
     imports: [TranslatePipe, BadgeComponent, DockComponent, ResourceSpecActionsComponent, ResourceSpecDetailComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

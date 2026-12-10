@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { Dataset, DatasetService, datasetFormat, datasetReferenceIds, datasetSize } from 'src/app/services/dataset.service';
@@ -12,7 +12,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
 @Component({
     selector: 'app-dataset-detail',
     imports: [TranslatePipe, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._dataset' | translate }}</h4>
@@ -68,6 +68,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
 })
 export class DatasetDetailComponent implements OnChanges {
   private datasets = inject(DatasetService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** The product specification that sells the dataset. */
   @Input() spec?: ProductSpecification;
@@ -119,5 +120,7 @@ export class DatasetDetailComponent implements OnChanges {
       }
     }
     if (request === this.requestId) this.loading = false;
+    // What was read above comes after an await, outside any event of this view
+    this.cdr.markForCheck();
   }
 }

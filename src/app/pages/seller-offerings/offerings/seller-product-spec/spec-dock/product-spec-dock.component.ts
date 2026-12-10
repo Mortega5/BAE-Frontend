@@ -13,7 +13,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
 @Component({
     selector: 'app-product-spec-dock',
     imports: [TranslatePipe, BadgeComponent, DockComponent, ProductSpecActionsComponent, ProductSpecDetailComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-dock [isOpen]="!!spec" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

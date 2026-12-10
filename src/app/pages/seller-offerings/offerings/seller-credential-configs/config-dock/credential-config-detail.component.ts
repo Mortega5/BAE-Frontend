@@ -19,7 +19,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 @Component({
     selector: 'app-credential-config-detail',
     imports: [CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (config) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="credentialConfigDetail">

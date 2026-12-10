@@ -21,7 +21,7 @@ import { isReservedServiceCharacteristic, serviceSpecKind, serviceSpecTypeLabel 
 @Component({
     selector: 'app-service-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './service-spec-detail.component.html'
 })
 export class ServiceSpecDetailComponent implements OnChanges {

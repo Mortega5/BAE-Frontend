@@ -24,7 +24,7 @@ const RESERVED = ['fileUrl', 'fileId', 'filename', 'visibility', 'datasetFormat'
 @Component({
     selector: 'app-resource-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './resource-spec-detail.component.html'
 })
 export class ResourceSpecDetailComponent implements OnChanges {

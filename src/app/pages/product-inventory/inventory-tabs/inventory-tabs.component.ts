@@ -9,7 +9,7 @@ import { ProductInventoryPaths } from '../product-inventory.paths';
 @Component({
     selector: 'app-inventory-tabs',
     imports: [TabsComponent, TabDirective],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-tabs [activeTab]="active" (activeTabChange)="onTabChange($event)" [fullWidth]="true" continuityKey="inventory">
       <ng-template appTab="PRODUCT_INVENTORY._products" [tabId]="segments.products" dataCy="inventoryProducts"></ng-template>

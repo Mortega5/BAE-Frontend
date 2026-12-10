@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -19,7 +19,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 @Component({
     selector: 'app-product-spec-actions',
     imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (spec) {
       <div class="flex items-center gap-1">
@@ -82,6 +82,7 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   private specs = inject(ProductSpecServiceService);
   private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() spec: ProductSpecification | null | undefined;
   /** The route of the edit page of the specification, which the menu opens in a new tab. */
@@ -134,6 +135,8 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   private readonly closeOnScroll = (): void => {
     this.menuOpen = false;
     document.removeEventListener('scroll', this.closeOnScroll, true);
+    // A listener added by hand, not one of the template: nothing marks this view
+    this.cdr.markForCheck();
   };
 
   ngOnDestroy(): void {
@@ -170,6 +173,8 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
       this.notifications.showError('UPDATE_PROD_SPEC._publish_error', { details: errorDetail(error) });
     } finally {
       this.acting = false;
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 
@@ -186,6 +191,8 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
       this.notifications.showError('UPDATE_PROD_SPEC._delete_error', { details: errorDetail(error) });
     } finally {
       this.acting = false;
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 }

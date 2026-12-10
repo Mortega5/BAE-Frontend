@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
@@ -17,7 +17,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
 @Component({
     selector: 'app-software-detail',
     imports: [TranslatePipe, NgTemplateOutlet],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <ng-template #deploymentRows>
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
@@ -78,6 +78,7 @@ import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-ty
 export class SoftwareDetailComponent implements OnChanges {
   private resSpecService = inject(ResourceSpecServiceService);
   private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** The product specification, when it is what is shown (an offer or a product specification): its software is the one it points at. */
   @Input() spec?: ProductSpecification;
@@ -118,6 +119,8 @@ export class SoftwareDetailComponent implements OnChanges {
       // Nothing to show: the detail says the deployment could not be read
     } finally {
       if (request === this.requestId) this.loading = false;
+      // What was read above comes after an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 

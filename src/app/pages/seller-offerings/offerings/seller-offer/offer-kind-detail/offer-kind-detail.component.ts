@@ -14,7 +14,7 @@ import { DatasetDetailComponent } from './dataset-detail.component';
     // Empty for most items: with no box of its own it does not take a slot (and its gap) in the column it is placed in
     host: { class: 'contents' },
     imports: [DatasetDetailComponent, ApiDetailComponent, BlueprintDetailComponent, SoftwareDetailComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (spec || specId) {
       @switch (resolvedKind) {

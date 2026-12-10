@@ -23,7 +23,7 @@ export interface UsageSpecDetail extends UsageSpecification {
 @Component({
     selector: 'app-usage-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (spec) {
     <div class="grid gap-8 md:grid-cols-3">
