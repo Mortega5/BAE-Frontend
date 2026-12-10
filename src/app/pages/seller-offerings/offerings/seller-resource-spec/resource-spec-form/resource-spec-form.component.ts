@@ -6,7 +6,7 @@ import { initFlowbite } from 'flowbite';
 import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AssetType } from 'src/app/models/asset-type.model';
-import { FormField, SelectableFormField } from 'src/app/models/formFields/form-field.model';
+import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { AssetTypeDetailsComponent } from 'src/app/shared/forms/asset-type-details/asset-type-details.component';
 import { AssetTypeDetails, RESOURCE_ASSET_KIND } from 'src/app/shared/forms/asset-type-details/asset-type-details.model';
@@ -44,6 +44,9 @@ type ResourceSpecification_Update = components['schemas']['ResourceSpecification
 type CharacteristicValueSpecification = components['schemas']['ResourceSpecificationCharacteristicValue'];
 type ResourceSpecificationCharacteristic = components['schemas']['ResourceSpecificationCharacteristic'];
 
+/** The options of the plugins are told apart from the TMF types by this prefix, followed by the id of the plugin. */
+const PLUGIN_PREFIX = 'plugin:';
+
 const BASE_TEMPLATE_OPTIONS = [
   { value: '', label: 'None' },
   { value: 'SoftwareSpecification', label: 'Software Specification' },
@@ -55,16 +58,13 @@ const BASE_TEMPLATE_OPTIONS = [
 
 const GENERAL_FORM_FIELDS_CREATE: FormField[] = [
   { type: 'string', name: 'name', label: 'CREATE_RES_SPEC._name', required: true, maxLength: 100, dataCy: 'resSpecName', placeholder: 'CREATE_RES_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._base_template', options: BASE_TEMPLATE_OPTIONS },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._resource_type', options: BASE_TEMPLATE_OPTIONS },
   { type: 'markdownTextarea', name: 'description', label: 'CREATE_RES_SPEC._description', placeholder: 'CREATE_RES_SPEC._description_placeholder' },
 ];
 
-/** The type of asset (plugin) the resource is of, when the platform has any: it is made with the options that are installed. */
-const RESOURCE_TYPE_FIELD: SelectableFormField = { type: 'select', name: 'resourceType', label: 'CREATE_RES_SPEC._resource_type', options: [], dataCy: 'resSpecType' };
-
 const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
   { type: 'string', name: 'name', label: 'UPDATE_RES_SPEC._name', required: true, maxLength: 100, dataCy: 'resSpecName', placeholder: 'CREATE_RES_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._base_template', readonly: true, options: BASE_TEMPLATE_OPTIONS },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._resource_type', readonly: true, options: BASE_TEMPLATE_OPTIONS },
   { type: 'markdownTextarea', name: 'description', label: 'UPDATE_RES_SPEC._description', placeholder: 'CREATE_RES_SPEC._description_placeholder' },
 ];
 
@@ -116,28 +116,14 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   currentStepId = 'general'
   get generalFormFields(): FormField[] {
     const fields = this.isUpdate ? GENERAL_FORM_FIELDS_UPDATE : GENERAL_FORM_FIELDS_CREATE;
-    const options = this.templateOptions;
-    const typeAvailable = this.typeSelectAvailable;
-    const key = `${this.isUpdate}|${options.length}|${typeAvailable}|${this.assetTypesVersion}`;
+    const key = `${this.isUpdate}|${this.assetTypesVersion}`;
     if (this.generalFieldsKey !== key) {
       this.generalFieldsKey = key;
-      const base = fields.map(field => field.name === 'baseTemplate' ? { ...field, options } as FormField : field);
-      // The type goes before the description, which is the last of the fields
-      const typeField: SelectableFormField = {
-        ...RESOURCE_TYPE_FIELD,
-        readonly: this.isUpdate,
-        options: [{ value: '', label: 'CREATE_RES_SPEC._resource_type_none' }, ...this.assetTypes.filter(type => !!type.categoryId).map(type => ({ value: type.id, label: type.name }))],
-      };
-      this.generalFieldsCache = typeAvailable
-        ? [...base.filter(field => field.name !== 'description'), typeField, ...base.filter(field => field.name === 'description')]
-        : base;
+      // One list of types: the ones of TMF that the form knows and the ones that a plugin brings
+      const options = [...BASE_TEMPLATE_OPTIONS, ...this.assetTypes.filter(type => !!type.categoryId).map(type => ({ value: PLUGIN_PREFIX + type.id, label: type.name }))];
+      this.generalFieldsCache = fields.map(field => field.name === 'baseTemplate' ? { ...field, options } as FormField : field);
     }
     return this.generalFieldsCache;
-  }
-
-  /** The type of asset is chosen for a plain resource: a software has its own package to deploy. */
-  private get typeSelectAvailable(): boolean {
-    return this.assetTypes.some(type => !!type.categoryId) && !this.requiresPackageDeployment;
   }
 
   /** What the plugin the resource is of asks for (a file, fields), once a type is chosen. */
@@ -154,8 +140,15 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private generalFieldsKey = '';
   private generalFieldsCache: FormField[] = [];
 
-  private get templateOptions() {
-    return BASE_TEMPLATE_OPTIONS;
+  /** The TMF type that the form picked, which is none when what it picked is a plugin. */
+  private get templateType(): string {
+    const value: string = this.generalForm.value.baseTemplate ?? '';
+    return value.startsWith(PLUGIN_PREFIX) ? '' : value;
+  }
+
+  /** The id of the plugin that the option picked stands for, or nothing when it is a TMF type. */
+  private pluginIdOf(value: string | null | undefined): string | null {
+    return value?.startsWith(PLUGIN_PREFIX) ? value.slice(PLUGIN_PREFIX.length) : null;
   }
   get generalValid(): boolean {
     return this.generalForm.valid;
@@ -169,14 +162,13 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private originalDeploymentChar: SoftwareCharacteristic | null = null;
 
   get requiresPackageDeployment(): boolean {
-    const type = this.isUpdate ? this.res?.['@type'] : this.generalForm.value.baseTemplate;
+    const type = this.isUpdate ? this.res?.['@type'] : this.templateType;
     return type === 'SoftwareSpecification';
   }
 
   generalForm = new FormGroup({
     name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
     baseTemplate: new FormControl(''),
-    resourceType: new FormControl(''),
     lifecycleStatus: new FormControl('Active'),
     description: new FormControl('', Validators.maxLength(100000)),
   });
@@ -228,7 +220,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   async ngOnInit(): Promise<void> {
     this.initPartyInfo();
     this.mode = this.route.snapshot.data['mode'] ?? 'create';
-    this.generalForm.controls.resourceType.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => this.onResourceTypeChange(id));
+    this.generalForm.controls.baseTemplate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => this.onResourceTypeChange(this.pluginIdOf(value)));
     this.loadAssetTypes();
     if (this.isUpdate) {
       const id = this.route.snapshot.paramMap.get('id')!;
@@ -265,7 +257,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     const category = saved.find(item => item.name?.toLowerCase() === RESOURCE_ASSET_KIND.typeCharacteristic.toLowerCase())?.resourceSpecCharacteristicValue?.[0]?.value;
     const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
     if (!type) return;
-    this.generalForm.controls.resourceType.setValue(type.id, { emitEvent: false });
+    this.generalForm.controls.baseTemplate.setValue(PLUGIN_PREFIX + type.id, { emitEvent: false });
     this.assetDetails.select(type, saved);
     this.prodChars = this.withoutManaged(saved);
     this.characteristicItems = this.buildCharacteristicItems();
@@ -274,6 +266,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   /** The type is chosen: what the plugin asks for starts again, and the characteristics that it manages leave the editor. */
   private onResourceTypeChange(id: string | null): void {
+    if ((this.assetDetails.type?.id ?? null) === id) return;
     this.assetDetails.select(this.assetTypes.find(type => type.id === id));
     this.prodChars = this.withoutManaged(this.prodChars);
     this.characteristicItems = this.buildCharacteristicItems();
@@ -510,7 +503,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
     const type = this.isUpdate
       ? this.res?.['@type']
-      : this.generalForm.value.baseTemplate;
+      : this.templateType;
 
     const baseType = this.isUpdate
       ? this.res?.['@baseType']

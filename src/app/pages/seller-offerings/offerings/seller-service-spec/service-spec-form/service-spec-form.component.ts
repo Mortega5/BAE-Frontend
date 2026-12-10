@@ -8,7 +8,7 @@ import { AssetType } from 'src/app/models/asset-type.model';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { AssetTypeDetailsComponent } from 'src/app/shared/forms/asset-type-details/asset-type-details.component';
 import { AssetTypeDetails, SERVICE_ASSET_KIND } from 'src/app/shared/forms/asset-type-details/asset-type-details.model';
-import { FormField, SelectableFormField } from 'src/app/models/formFields/form-field.model';
+import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -52,22 +52,22 @@ export const DATASET_TEMPLATE = 'dataset';
 export const API_TEMPLATE = 'api';
 const SERVICE_TEMPLATE = '';
 
+/** The options of the plugins are told apart from the local ones by this prefix, followed by the id of the plugin. */
+const PLUGIN_PREFIX = 'plugin:';
+
 const TEMPLATE_NONE = { value: SERVICE_TEMPLATE, label: 'CREATE_SERV_SPEC._template_none' };
 const TEMPLATE_DATASET = { value: DATASET_TEMPLATE, label: 'Dataset' };
 const TEMPLATE_API = { value: API_TEMPLATE, label: 'API' };
 
 const GENERAL_FORM_FIELDS_CREATE: FormField[] = [
   { type: 'string', name: 'name', label: 'CREATE_SERV_SPEC._name', required: true, maxLength: 100, dataCy: 'servSpecName', placeholder: 'CREATE_SERV_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._base_template', options: [], dataCy: 'servSpecTemplate' },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._service_type', options: [], dataCy: 'servSpecTemplate' },
   { type: 'markdownTextarea', name: 'description', label: 'CREATE_SERV_SPEC._description', placeholder: 'CREATE_SERV_SPEC._description_placeholder' },
 ];
 
-/** The type of asset (plugin) the service is of, when the platform has any: it is made with the options that are installed. */
-const SERVICE_TYPE_FIELD: SelectableFormField = { type: 'select', name: 'serviceType', label: 'CREATE_SERV_SPEC._service_type', options: [], dataCy: 'servSpecType' };
-
 const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
   { type: 'string', name: 'name', label: 'UPDATE_SERV_SPEC._name', required: true, maxLength: 100, dataCy: 'servSpecName', placeholder: 'CREATE_SERV_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._base_template', options: [], readonly: true, dataCy: 'servSpecTemplate' },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._service_type', options: [], readonly: true, dataCy: 'servSpecTemplate' },
   { type: 'markdownTextarea', name: 'description', label: 'UPDATE_SERV_SPEC._description', placeholder: 'CREATE_SERV_SPEC._description_placeholder' },
 ];
 
@@ -130,30 +130,18 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   get generalFormFields(): FormField[] {
     const fields = this.isUpdate ? GENERAL_FORM_FIELDS_UPDATE : GENERAL_FORM_FIELDS_CREATE;
-    const available = !this.embedded && this.templateAvailable;
-    const typeAvailable = this.typeSelectAvailable;
-    const key = `${this.isUpdate}|${available}|${this.datasetTemplateAvailable}|${this.apiTemplateAvailable}|${typeAvailable}|${this.assetTypesVersion}`;
+    const plugins = this.assetTypes.filter(type => !!type.categoryId);
+    const available = (!this.embedded && this.templateAvailable) || plugins.length > 0;
+    const key = `${this.isUpdate}|${this.embedded}|${this.datasetTemplateAvailable}|${this.apiTemplateAvailable}|${this.assetTypesVersion}`;
     if (this.generalFieldsKey !== key) {
       this.generalFieldsKey = key;
-      const options = [TEMPLATE_NONE, ...(this.datasetTemplateAvailable ? [TEMPLATE_DATASET] : []), ...(this.apiTemplateAvailable ? [TEMPLATE_API] : [])];
-      const base = (available ? fields : fields.filter(field => field.name !== 'baseTemplate'))
+      // One list of types: the local ones (a dataset, an API) and the ones that a plugin brings
+      const local = this.embedded ? [] : [...(this.datasetTemplateAvailable ? [TEMPLATE_DATASET] : []), ...(this.apiTemplateAvailable ? [TEMPLATE_API] : [])];
+      const options = [TEMPLATE_NONE, ...local, ...plugins.map(type => ({ value: PLUGIN_PREFIX + type.id, label: type.name }))];
+      this.generalFieldsCache = (available ? fields : fields.filter(field => field.name !== 'baseTemplate'))
         .map((field): FormField => field.name === 'baseTemplate' ? ({ ...field, options } as FormField) : field);
-      // The type goes before the description, which is the last of the fields
-      const typeField: SelectableFormField = {
-        ...SERVICE_TYPE_FIELD,
-        readonly: this.isUpdate,
-        options: [{ value: '', label: 'CREATE_SERV_SPEC._service_type_none' }, ...this.assetTypes.filter(type => !!type.categoryId).map(type => ({ value: type.id, label: type.name }))],
-      };
-      this.generalFieldsCache = typeAvailable
-        ? [...base.filter(field => field.name !== 'description'), typeField, ...base.filter(field => field.name === 'description')]
-        : base;
     }
     return this.generalFieldsCache;
-  }
-
-  /** The type of asset is chosen for a plain service: a dataset or an API is not of one. */
-  private get typeSelectAvailable(): boolean {
-    return this.assetTypes.some(type => !!type.categoryId) && !this.datasetMode && !this.apiMode;
   }
 
   /** What the plugin the service is of asks for (a file, fields), once a type is chosen. */
@@ -267,7 +255,6 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     name: new FormControl('', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]),
     lifecycleStatus: new FormControl('Active'),
     baseTemplate: new FormControl(SERVICE_TEMPLATE),
-    serviceType: new FormControl(''),
     description: new FormControl('', Validators.maxLength(100000)),
   });
 
@@ -316,7 +303,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   async ngOnInit(): Promise<void> {
     this.mode = this.route.snapshot.data['mode'] ?? 'create';
     this.initPartyInfo();
-    this.generalForm.controls.serviceType.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(id => this.onServiceTypeChange(id));
+    this.generalForm.controls.baseTemplate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => this.onServiceTypeChange(this.pluginIdOf(value)));
     this.loadAssetTypes();
     if (this.isUpdate) {
       this.loading = true;
@@ -352,7 +339,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     const category = saved.find(item => item.name?.toLowerCase() === SERVICE_ASSET_KIND.typeCharacteristic.toLowerCase())?.characteristicValueSpecification?.[0]?.value;
     const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
     if (!type) return;
-    this.generalForm.controls.serviceType.setValue(type.id, { emitEvent: false });
+    this.generalForm.controls.baseTemplate.setValue(PLUGIN_PREFIX + type.id, { emitEvent: false });
     this.assetDetails.select(type, saved);
     this.prodChars = this.withoutManaged(saved);
     this.characteristicItems = this.buildCharacteristicItems();
@@ -361,9 +348,15 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   /** The type is chosen: what the plugin asks for starts again, and the characteristics that it manages leave the editor. */
   private onServiceTypeChange(id: string | null): void {
+    if ((this.assetDetails.type?.id ?? null) === id) return;
     this.assetDetails.select(this.assetTypes.find(type => type.id === id));
     this.prodChars = this.withoutManaged(this.prodChars);
     this.characteristicItems = this.buildCharacteristicItems();
+  }
+
+  /** The id of the plugin that an option of the type stands for, or nothing when it is a local one. */
+  private pluginIdOf(value: string | null | undefined): string | null {
+    return value?.startsWith(PLUGIN_PREFIX) ? value.slice(PLUGIN_PREFIX.length) : null;
   }
 
   private withoutManaged(chars: ServiceSpecificationCharacteristic[]): ServiceSpecificationCharacteristic[] {
