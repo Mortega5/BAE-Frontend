@@ -102,6 +102,7 @@ export const environment = {
   googleTagManagerId: '',
   analytics: '',
   analyticsGuestTokenEndpoint: '/analytics/guest-token',
+  analyticsDashboardsEndpoint: '/analytics/dashboards',
   feedbackCampaign: false,
   feedbackCampaignExpiration: 0,
   DEPLOYMENT_SCHEMA_LOCATION: 'https://gist.githubusercontent.com/vramperez/e50df47dde789a05e0a4bdca39cf7349/raw/057beb0c9cd8aae6e5d5fbd8841c8035b5304996/deployment-definition.json',

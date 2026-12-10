@@ -1,7 +1,7 @@
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 
 export interface SideNavItem {
-  /** i18n key, resolved via `| translate` in the template. */
+  /** i18n key, resolved via `| translate` in the template; a text that is not a key is shown as it is (the dashboards of analytics are named by the admin). */
   label: string;
   /** Required unless `onClick` is set instead. */
   routerLink?: string | string[];

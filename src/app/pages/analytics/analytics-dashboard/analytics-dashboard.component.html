@@ -1,8 +1,7 @@
 <app-card>
 <div appCardHeader class="flex w-full flex-wrap items-center justify-between gap-3">
   <div>
-    <h2 class="text-2xl font-bold text-content">{{ tabConfig.label | translate }}</h2>
-    <p class="mt-1 text-sm text-content-muted">{{ tabConfig.description | translate }}</p>
+    <h2 class="text-2xl font-bold text-content">{{ title || ('ANALYTICS._analytics' | translate) }}</h2>
   </div>
   @if (hasDashboardConfig) {
   <a [href]="supersetDomain" target="_blank" rel="noopener noreferrer"

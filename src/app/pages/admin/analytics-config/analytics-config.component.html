@@ -43,17 +43,47 @@
         </div>
       </section>
 
-      <section formGroupName="analyticsDashboards" class="flex flex-col gap-4">
-        <h3 class="text-lg font-bold text-content">{{ 'ADMIN.ANALYTICS_CONFIG._dashboard_ids' | translate }}</h3>
-        <div class="grid gap-4 xl:grid-cols-3">
-          @for(section of dashboardSections; track section.key){
-          <div>
-            <label [for]="'dashboard-' + section.key" class="font-semibold text-sm text-content">{{ section.labelKey | translate }}</label>
-            <input [id]="'dashboard-' + section.key" [formControlName]="section.key" type="text"
-              class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
-          </div>
-          }
+      <section class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-lg font-bold text-content">{{ 'ADMIN.ANALYTICS_CONFIG._dashboards' | translate }}</h3>
+          <app-button data-cy="adminAddAnalyticsDashboard" type="button" variant="secondary" prefixIcon="plus" (click)="addDashboard()">
+            {{ 'ADMIN.ANALYTICS_CONFIG._add_dashboard' | translate }}
+          </app-button>
         </div>
+        <p class="text-sm text-content-muted">{{ 'ADMIN.ANALYTICS_CONFIG._dashboards_help' | translate }}</p>
+
+        @for (dashboard of dashboards.controls; track dashboard; let i = $index) {
+        <div [formGroup]="dashboard" class="flex flex-col gap-3 rounded-lg border border-line bg-surface-input p-4" [attr.data-cy]="'adminAnalyticsDashboard' + i">
+          <div class="grid gap-4 md:grid-cols-2">
+            <div>
+              <label [for]="'dashboard-label-' + i" class="font-semibold text-sm text-content">{{ 'ADMIN.ANALYTICS_CONFIG._dashboard_label' | translate }}</label>
+              <input [id]="'dashboard-label-' + i" formControlName="label" type="text"
+                class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
+            </div>
+            <div>
+              <label [for]="'dashboard-id-' + i" class="font-semibold text-sm text-content">{{ 'ADMIN.ANALYTICS_CONFIG._dashboard_id' | translate }}</label>
+              <input [id]="'dashboard-id-' + i" formControlName="dashboardId" type="text"
+                class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <fieldset class="flex flex-wrap items-center gap-4">
+              <legend class="mb-1 font-semibold text-sm text-content">{{ 'ADMIN.ANALYTICS_CONFIG._dashboard_roles' | translate }}</legend>
+              @for (role of dashboardRoles; track role) {
+              <label class="inline-flex items-center gap-2 text-sm text-content">
+                <input type="checkbox" [checked]="hasRole(i, role)" (change)="toggleRole(i, role)" />
+                {{ 'ADMIN.ANALYTICS_CONFIG._role_' + role | translate }}
+              </label>
+              }
+            </fieldset>
+            <app-button type="button" variant="danger" [outline]="true" prefixIcon="trash" (click)="removeDashboard(i)">
+              {{ 'COMMON._delete' | translate }}
+            </app-button>
+          </div>
+        </div>
+        } @empty {
+        <p class="text-sm text-content-muted">{{ 'ADMIN.ANALYTICS_CONFIG._no_dashboards' | translate }}</p>
+        }
       </section>
 
       <section formGroupName="analyticsSuperset" class="flex flex-col gap-4">

@@ -9,14 +9,13 @@ describe('AnalyticsConfigComponent', () => {
   let component: AnalyticsConfigComponent;
   let httpMock: HttpTestingController;
 
-  const analyticsConfig = {
+  const analyticsConfig: any = {
     analytics: 'https://superset.example.com',
     analyticsEnabled: true,
-    analyticsDashboards: {
-      businessInsightsNonLear: 'business-non-lear-dashboard',
-      businessInsightsLear: 'business-lear-dashboard',
-      usageMonitor: 'usage-monitor-dashboard'
-    },
+    analyticsDashboards: [
+      { label: 'Traffic Analysis', dashboardId: 'traffic-dashboard', roles: ['seller'] },
+      { label: 'Usage Monitor', dashboardId: 'usage-monitor-dashboard', roles: ['admin', 'orgAdmin'] }
+    ],
     analyticsSuperset: {
       guestTokenPath: '/api/v1/dome/guest_token/'
     }
@@ -44,12 +43,13 @@ describe('AnalyticsConfigComponent', () => {
 
     await promise;
 
-    expect(component.analyticsForm.value).toEqual(analyticsConfig);
+    expect(component.analyticsForm.getRawValue()).toEqual(analyticsConfig);
     expect(JSON.parse(component.providedJson)).toEqual(analyticsConfig);
   });
 
   it('sends exactly the new analytics config shape when saving the form', async () => {
-    component.analyticsForm.setValue(analyticsConfig);
+    component.providedJson = JSON.stringify(analyticsConfig);
+    component.loadProvidedJsonIntoForm();
 
     const promise = component.saveConfig();
 
@@ -79,7 +79,7 @@ describe('AnalyticsConfigComponent', () => {
         provider: 'db',
         passwordConfigured: true,
         rls: {
-          businessInsightsNonLear: [
+          traffic: [
             {
               datasets: [1],
               clauseTemplate: 'party_id = {{ partyId }}'
@@ -102,6 +102,32 @@ describe('AnalyticsConfigComponent', () => {
     getReq.flush(analyticsConfig);
 
     await promise;
+  });
+
+  it('adds, edits and removes dashboards, and a role of all leaves it alone', () => {
+    component.addDashboard();
+    expect(component.dashboards.length).toBe(1);
+    expect(component.hasRole(0, 'all')).toBe(true);
+
+    component.toggleRole(0, 'seller');
+    expect(component.dashboards.at(0).controls.roles.value).toEqual(['seller']);
+    component.toggleRole(0, 'admin');
+    expect(component.dashboards.at(0).controls.roles.value).toEqual(['seller', 'admin']);
+    component.toggleRole(0, 'all');
+    expect(component.dashboards.at(0).controls.roles.value).toEqual(['all']);
+
+    component.removeDashboard(0);
+    expect(component.dashboards.length).toBe(0);
+  });
+
+  it('does not save a dashboard with no id nor role', async () => {
+    component.providedJson = JSON.stringify({ ...analyticsConfig, analyticsDashboards: [{ label: 'A', dashboardId: '', roles: ['all'] }] });
+    await component.saveProvidedJson();
+    httpMock.expectNone(`${environment.BASE_URL}/config/analytics`);
+
+    component.providedJson = JSON.stringify({ ...analyticsConfig, analyticsDashboards: [{ label: 'A', dashboardId: 'x', roles: [] }] });
+    await component.saveProvidedJson();
+    httpMock.expectNone(`${environment.BASE_URL}/config/analytics`);
   });
 });
 
