@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CredentialsConfigModel } from './credentials-config.model';
 
@@ -8,10 +8,9 @@ import { CredentialsConfigModel } from './credentials-config.model';
  * selector of saved configurations and the editor of the configuration, which is the one of the characteristics. The texts are the form's. */
 @Component({
     selector: 'app-credentials-config-section',
-    imports: [TranslatePipe, CharacteristicValueSpecFormComponent],
-    animations: [reveal],
+    imports: [TranslatePipe, CharacteristicValueSpecFormComponent, RevealComponent],
     template: `
-    <div @reveal class="flex flex-col gap-3" [attr.data-cy]="dataCy">
+    <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out"><div class="flex flex-col gap-3" [attr.data-cy]="dataCy">
       <div>
         <h3 class="text-xl font-bold text-content">{{ titleKey | translate }}
           @if (model.required) {
@@ -24,7 +23,7 @@ import { CredentialsConfigModel } from './credentials-config.model';
       <p class="text-xs text-danger" role="alert" data-cy="credentialsRequired">{{ requiredKey | translate }}</p>
       }
       <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="model.form" [configurable]="true" [startClosed]="true" />
-    </div>
+    </div></app-reveal>
   `
 })
 export class CredentialsConfigSectionComponent implements DoCheck {

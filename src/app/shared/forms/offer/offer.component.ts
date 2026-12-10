@@ -1,5 +1,4 @@
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { characteristicsChanged } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characteristics/spec-characteristics.component';
 import { ApiDefinition } from 'src/app/models/api-access.model';
@@ -85,7 +84,6 @@ import { ProductDetails, composeDescription, emptyProductDetails, hasProductDeta
 import { previewPricesFromPlans } from './offer-preview.util';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 @Component({
-    animations: [reveal],
     selector: 'app-offer-form',
     imports: [
         AlertComponent,

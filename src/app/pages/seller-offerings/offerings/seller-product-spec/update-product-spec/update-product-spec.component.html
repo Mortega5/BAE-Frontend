@@ -194,7 +194,7 @@
         <app-dataset-upload-progress [progress]="uploadProgress" />
         }
         @if (showDatasetPolicy) {
-        <app-dynamic-form @reveal class="block" [fields]="datasetPolicyFields" [formGroup]="datasetPolicyForm" />
+        <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out"><app-dynamic-form class="block" [fields]="datasetPolicyFields" [formGroup]="datasetPolicyForm" /></app-reveal>
         }
       </div>
     </ng-template>

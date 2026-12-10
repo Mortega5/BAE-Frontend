@@ -3,6 +3,7 @@
 @import '@ctrl/ngx-emoji-mart/picker';
 @import 'app/themes/dome.theme.scss';
 @import 'app/themes/bae.theme.scss';
+@import 'app/shared/animations/animations.css';
 
 /* 2. DIRECTIVAS DE TAILWIND */
 @tailwind base;

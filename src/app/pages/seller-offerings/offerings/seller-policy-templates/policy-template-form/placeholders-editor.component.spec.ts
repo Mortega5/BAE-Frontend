@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { FormControl } from '@angular/forms';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PolicyPlaceholder } from 'src/app/models/policy-template.model';
@@ -19,7 +18,7 @@ describe('PlaceholdersEditorComponent', () => {
     fixture.detectChanges();
   };
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent, NoopAnimationsModule],
+  beforeEach(() => TestBed.configureTestingModule({ imports: [PlaceholdersEditorComponent],
     providers: [provideTranslateService()]
 }));
 

@@ -4,7 +4,6 @@ import { takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { slideIn } from 'src/app/shared/animations/slide-in.animation';
 import { SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { SegmentedToggleComponent } from '../../../shared/segmented-toggle/segmented-toggle.component';
 import { SellerOverviewComponent } from '../seller-overview/seller-overview.component';
@@ -21,7 +20,6 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
 @Component({
     selector: 'app-dashboard-overview',
     templateUrl: './dashboard-overview.component.html',
-    animations: [slideIn],
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SegmentedToggleComponent, SellerOverviewComponent, BuyerOverviewComponent, TranslatePipe]
 })
@@ -37,7 +35,6 @@ export class DashboardOverviewComponent implements OnDestroy {
   ];
   /** The views only animate when the user switches, not when the page opens (or for who prefers reduced motion). */
   switched = false;
-  readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   hasSellerRole = false;
   hasBuyerRole = false;
   /** What a user with both roles chose to look at. */

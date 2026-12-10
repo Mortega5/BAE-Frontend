@@ -1,5 +1,5 @@
-import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { TranslatePipe } from "@ngx-translate/core";
 import { Subject } from "rxjs";
@@ -20,13 +20,12 @@ interface EdcContractDefinition {
 }
 
 @Component({
-    animations: [reveal],
     selector: 'app-edc-contract-definition-form',
     imports: [
         ReactiveFormsModule,
         TranslatePipe,
         DynamicFormComponent
-    ],
+    , RevealComponent],
     templateUrl: './edc-contract-definition.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './edc-contract-definition.component.css'

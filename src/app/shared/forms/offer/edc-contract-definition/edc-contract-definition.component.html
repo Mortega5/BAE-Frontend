@@ -14,6 +14,6 @@
     </span>
   </label>
   @if(dspCompatible) {
-  <app-dynamic-form @reveal class="block" [fields]="policyFormFields" [formGroup]="formGroup" [columns]="1" />
+  <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out"><app-dynamic-form class="block" [fields]="policyFormFields" [formGroup]="formGroup" [columns]="1" /></app-reveal>
   }
 </div>

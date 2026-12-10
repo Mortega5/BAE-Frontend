@@ -1,4 +1,4 @@
-import { Component, HostBinding, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
 import {EventMessageService} from "./services/event-message.service";
@@ -33,8 +33,6 @@ export class AppComponent implements OnInit {
   private themeService = inject(ThemeService);
   private refreshApi = inject(RefreshLoginServiceService);
 
-  /** Turns every Angular animation off for whoever asks the system for less motion. */
-  @HostBinding('@.disabled') readonly reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   title = 'BAE Marketplace';
   showPanel = false;

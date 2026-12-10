@@ -2,7 +2,6 @@ import { DatePipe, registerLocaleData } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import localeEs from '@angular/common/locales/es';
 import { ApplicationConfig, LOCALE_ID, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { provideMarkdown } from 'ngx-markdown';
@@ -31,7 +30,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // XHR kept on purpose: the default backend is fetch from Angular 22. Moving to fetch is a separate, checked step.
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
-    provideAnimations(),
     provideMarkdown(),
     provideTranslateService({
       loader: {

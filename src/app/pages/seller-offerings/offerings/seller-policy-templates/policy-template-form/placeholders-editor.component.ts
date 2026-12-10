@@ -3,7 +3,7 @@ import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { PLACEHOLDER_KEY, PLACEHOLDER_TYPES, PlaceholderType, PolicyPlaceholder } from 'src/app/models/policy-template.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -67,11 +67,10 @@ const optionsFieldsOf = (type: string): FormField[] => {
  */
 @Component({
     selector: 'app-placeholders-editor',
-    imports: [TranslatePipe, DynamicFormComponent],
-    animations: [reveal],
+    imports: [TranslatePipe, DynamicFormComponent, RevealComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <section class="flex flex-col gap-3" data-cy="placeholdersEditor" [@.disabled]="animationsOff">
+    <section class="flex flex-col gap-3" data-cy="placeholdersEditor">
       <div>
         <h3 class="text-sm font-medium text-content">{{ 'POLICY_TEMPLATES._ph_title' | translate }}</h3>
         <p class="text-xs text-content-muted">{{ 'POLICY_TEMPLATES._ph_hint' | translate: { example: example } }}</p>
@@ -102,9 +101,9 @@ const optionsFieldsOf = (type: string): FormField[] => {
               <app-dynamic-form [fields]="fields" [formGroup]="row.group" [columns]="5" />
               @if (row.optionsFields.length > 0) {
               <!-- The space above is inside the animated block (it is the gap of the form above), so it grows with it instead of jumping -->
-              <div class="block" @reveal>
+              <app-reveal [animate.enter]="animationsOn ? 'anim-reveal-in' : ''" [animate.leave]="animationsOn ? 'anim-reveal-out' : ''">
                 <div class="pt-4"><app-dynamic-form [fields]="row.optionsFields" [formGroup]="row.group" [columns]="5" /></div>
-              </div>
+              </app-reveal>
               }
               @if (row.badOptions.length > 0) {
               <p class="mt-2 text-sm text-danger" role="alert" data-cy="placeholderBadOptions">{{ 'POLICY_TEMPLATES._ph_bad_options' | translate: { type: (typeLabel(row.group.get('type')?.value) | translate), values: row.badOptions.join(', ') } }}</p>
@@ -131,7 +130,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
   /** The fields the group is made from: the base ones and the allowed values. */
   private readonly allFields = [...baseFields(), ...optionsFieldsOf('string')];
   /** The animations are off until the first view is there, so the rows of a template that was loaded do not all open one by one. */
-  animationsOff = true;
+  animationsOn = false;
 
   typeLabel(type: string): string {
     return `POLICY_TEMPLATES._ph_type_${String(type).replace(':', '_')}`;
@@ -158,7 +157,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
   ngAfterViewInit(): void {
     // After the first pass: from then on a block that comes or goes animates
     setTimeout(() => {
-      this.animationsOff = false;
+      this.animationsOn = true;
       this.cdr.markForCheck();
     });
   }

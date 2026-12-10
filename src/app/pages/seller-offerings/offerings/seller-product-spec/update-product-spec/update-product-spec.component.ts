@@ -1,5 +1,5 @@
 import { DSP_ACCESS_FIELDS, DSP_DATA_FIELDS, DSP_PROVISIONING_FIELDS, dspFieldsNamed, withDspContext } from '../dsp-field-context';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { DatePipe, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -111,13 +111,12 @@ import { ConfirmModalComponent } from '../../../../../shared/confirm-modal/confi
 import { ComplianceEvidence, RequestValidationModalComponent } from './request-validation-modal/request-validation-modal.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 @Component({
-    animations: [reveal],
     selector: 'update-product-spec',
     templateUrl: './update-product-spec.component.html',
     styleUrl: './update-product-spec.component.css',
     providers: [DatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, FaIconComponent, TranslatePipe]
+    imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, FaIconComponent, TranslatePipe, RevealComponent]
 })
 export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
   private api = inject(ApiServiceService);

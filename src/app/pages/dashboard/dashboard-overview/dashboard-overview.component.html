@@ -12,14 +12,14 @@
   }
 </div>
 
-<div class="block" [@.disabled]="!switched || reducedMotion">
+<div class="block">
   @if (showingSeller) {
   <!-- The seller view comes in from the left, the buyer one from the right, like the toggle moves -->
-  <div class="block" [@slideIn]="{ value: 'seller', params: { from: '-16px' } }">
+  <div class="block" [animate.enter]="switched ? 'anim-slide-in' : ''" style="--anim-from: -16px">
     <app-seller-overview></app-seller-overview>
   </div>
   } @else {
-  <div class="block" [@slideIn]="{ value: 'buyer', params: { from: '16px' } }">
+  <div class="block" [animate.enter]="switched ? 'anim-slide-in' : ''" style="--anim-from: 16px">
     <app-buyer-overview></app-buyer-overview>
   </div>
   }
