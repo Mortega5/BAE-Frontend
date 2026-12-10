@@ -30,6 +30,7 @@ export interface RuntimeConfig {
   analyticsEnabled?: boolean;
   analytics?: string | { link?: string; url?: string; domain?: string };
   feedbackCampaign?: boolean;
+  feedbackCampaignExpiration?: number;
   documentApi?: string;
   googleTagManagerId?: string;
   theme?: string;
@@ -78,7 +79,7 @@ export class AppInitService {
           environment.analyticsEnabled = config.analyticsEnabled ?? false;
           environment.analytics = this.getAnalyticsUrl(config);
           environment.feedbackCampaign = config.feedbackCampaign ?? false;
-          environment.feedbackCampaignExpiration = (config.feedbackCampaign ?? moment().add(1, 'week').unix()) as number;
+          environment.feedbackCampaignExpiration = config.feedbackCampaignExpiration ?? moment().add(1, 'week').unix();
           environment.documentApi = config.documentApi ?? environment.documentApi;
           environment.googleTagManagerId = config.googleTagManagerId ?? '';
           environment.providerThemeName = config.theme ?? 'default';

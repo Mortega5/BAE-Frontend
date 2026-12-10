@@ -29,6 +29,16 @@ describe('PricePlansComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('checkProfileChanges is false until a plan profile is touched or dirty, then true', () => {
+    const profile = new FormGroup({ selectedValues: new FormControl([]) });
+    component.pricePlansForm.push(new FormGroup({ productProfile: profile }));
+
+    expect((component as any).checkProfileChanges()).toBeFalse();
+
+    profile.markAsDirty();
+    expect((component as any).checkProfileChanges()).toBeTrue();
+  });
+
   it('mapProductProfile should keep boolean false selectedValue', () => {
     const mapped = (component as any).mapProductProfile([
       {

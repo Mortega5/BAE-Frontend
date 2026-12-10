@@ -192,15 +192,32 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
       dirtyFields.push('name');
     }
 
-    if (currentValue.accessPolicy !== this.originalValue.accessPolicy) {
+    if (!this.samePolicy(currentValue.accessPolicy, this.originalValue.accessPolicy)) {
       dirtyFields.push('accessPolicy');
     }
 
-    if (currentValue.contractPolicy !== this.originalValue.contractPolicy) {
+    if (!this.samePolicy(currentValue.contractPolicy, this.originalValue.contractPolicy)) {
       dirtyFields.push('contractPolicy');
     }
 
     return dirtyFields;
+  }
+
+  /** The stored policy is an object and the form holds its text, so they are compared as JSON, not by reference. */
+  private samePolicy(a: unknown, b: unknown): boolean {
+    return this.canonicalPolicy(a) === this.canonicalPolicy(b);
+  }
+
+  private canonicalPolicy(policy: unknown): string {
+    if (typeof policy === 'string') {
+      if (policy.trim() === '') return '';
+      try {
+        return JSON.stringify(JSON.parse(policy));
+      } catch {
+        return policy;
+      }
+    }
+    return policy == null ? '' : JSON.stringify(policy);
   }
 
   private jsonToString(json: unknown) {

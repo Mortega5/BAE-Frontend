@@ -327,10 +327,10 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
     const priceComp: StoredProductOfferingPrice = {
       name: component.name,
       isBundle: false,
-      description: component.description ?? component?.newValue!.description,
+      description: component.description ?? component?.newValue?.description,
       lifecycleStatus: component?.lifecycleStatus ?? component?.newValue?.lifecycleStatus ?? 'Active',
       priceType: component.priceType ?? component?.newValue?.priceType,
-      price: { unit: currency, value: component?.price ?? component?.newValue!.price },
+      price: { unit: currency, value: component?.price ?? component?.newValue?.price },
       recurringChargePeriodType: undefined,
       recurringChargePeriodLength: undefined,
       unitOfMeasure: undefined,
@@ -348,7 +348,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
       console.log(component.newValue)
       priceComp.unitOfMeasure = {
         amount: 1,
-        units: component.usageUnit ?? component.newValue!.usageUnit
+        units: component.usageUnit ?? component.newValue?.usageUnit
       }
       priceComp['@baseType'] = "ProductOfferingPrice";
       priceComp['@schemaLocation'] = "https://raw.githubusercontent.com/laraminones/tmf-new-schemas/main/UsageSpecId.json";
@@ -360,7 +360,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
     }
 
     if (component?.selectedCharacteristic || component?.newValue?.selectedCharacteristic) {
-      priceComp.prodSpecCharValueUse = component.selectedCharacteristic ?? component.newValue!.selectedCharacteristic ?? undefined;
+      priceComp.prodSpecCharValueUse = component.selectedCharacteristic ?? component.newValue?.selectedCharacteristic ?? undefined;
     }
 
     if (component?.discountValue != null) {

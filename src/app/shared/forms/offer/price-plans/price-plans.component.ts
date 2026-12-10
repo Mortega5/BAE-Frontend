@@ -386,10 +386,11 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   }
 
   private checkProfileChanges(): boolean {
-    const pricePlans: { productProfile?: { dirty?: boolean; touched?: boolean } }[] = this.pricePlansForm.get('pricePlans')?.value || [];
-    return pricePlans.some(plan => 
-      plan.productProfile?.dirty || plan.productProfile?.touched
-    );
+    // `pricePlansForm` is the FormArray itself and each plan holds `productProfile` as a control: the flags are the control's, not the value's.
+    return this.pricePlansForm.controls.some(plan => {
+      const profile = plan.get('productProfile');
+      return !!(profile?.dirty || profile?.touched);
+    });
   }
 
   private tierOptions?: { custom: boolean; options: OptionCardOption[] };

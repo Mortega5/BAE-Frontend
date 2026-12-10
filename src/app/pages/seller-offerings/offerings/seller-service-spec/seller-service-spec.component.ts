@@ -145,7 +145,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
       this.partyId = aux.partyId;
     } else {
       const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)
-      this.partyId = loggedOrg!.partyId
+      this.partyId = loggedOrg?.partyId ?? ''
     }
 
     this.paginatedTable?.refresh(true);
