@@ -184,118 +184,107 @@
     </app-modal>
   }
 
-  <!-- Confirm Modal -->
-  <div #confirmModal id="confirmModal" tabindex="-1" aria-hidden="true"
-    class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full bg-overlay">
-    <app-card variant="modal" class="relative w-full max-w-md">
-      <div appCardHeader class="flex items-start justify-between">
-        <h3 class="text-xl font-semibold text-content">
-          {{ 'PRODUCT_ORDERS._confirm_action' | translate }}
-        </h3>
-        <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="closeModal()" />
-      </div>
-      <p class="text-content-muted text-center">
-        {{ 'PRODUCT_ORDERS._confirm_update_prefix' | translate }} <strong>{{ actionType }}</strong>{{ 'PRODUCT_ORDERS._confirm_update_suffix' | translate }}
-      </p>
-      <div appCardFooter class="flex gap-3">
-        <app-button data-cy="cancelActionBtn" type="button" (click)="closeModal()" variant="ghost" size="sm">
-          {{ 'CONFIRM_MODAL._cancel' | translate }}
-        </app-button>
-        <app-button data-cy="confirmActionBtn" type="button" (click)="confirmAction()" variant="danger" size="sm"
-          [disabled]="confirmActionLoading">
-          @if (confirmActionLoading) {
-            <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-              </path>
-            </svg>
-          }
-          {{ 'PRODUCT_ORDERS._yes_confirm' | translate }}
-        </app-button>
-      </div>
-    </app-card>
-  </div>
-
-
-  <!-- Backdrop (se muestra cuando el menú está abierto) -->
-  @if (isDrawerOpen) {
-    <div class="fixed inset-0 top-0 left-0 right-0 h-screen bg-overlay z-40" appActivate (activated)="closeDrawer()"></div>
-
-    <!-- Drawer for Notes -->
-    <div id="drawer-notes"
-      class="fixed top-0 right-0 z-50 h-screen p-4 overflow-y-auto transition-transform bg-secondary-50 w-5/12 dark:bg-primary-100 flex flex-col"
-      [ngClass]="{'translate-x-0': isDrawerOpen, 'translate-x-full': !isDrawerOpen}" tabindex="-1"
-      aria-labelledby="drawer-notes-label">
-
-      <!-- Header -->
-      <div class="flex justify-between items-center border-b pb-3">
-        <h5 id="drawer-notes-label" class="flex items-center text-base font-semibold text-content-muted">
-          <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
-            viewBox="0 0 448 512">
-            <path
-              d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l224 0 0-112c0-26.5 21.5-48 48-48l112 0 0-224c0-35.3-28.7-64-64-64L64 32zM448 352l-45.3 0L336 352c-8.8 0-16 7.2-16 16l0 66.7 0 45.3 32-32 64-64 32-32z" />
-          </svg>
-          {{ 'PRODUCT_ORDERS._order_notes' | translate }}
-        </h5>
-
-        <app-button type="button" (click)="closeDrawer()" variant="ghost" size="sm" prefixIcon="xmark" />
-      </div>
-
-
-      <!-- Loading Spinner (visible for 1s) -->
-      @if (isLoading) {
-        <div class="flex flex-col items-center justify-center flex-1">
-          <div class="animate-spin rounded-full h-8 w-8 border-t-4 border-primary-100"></div>
-          <p class="text-content-muted mt-2">{{ 'PRODUCT_ORDERS._loading_notes' | translate }}</p>
-        </div>
-      }
-
-      <!-- Notes Container -->
-      @if (!isLoading) {
-        <div id="note-dialog" class="flex flex-col space-y-3 mt-4 overflow-y-auto flex-1 p-2"
-          #noteContainer>
-          <!-- Message when there are no notes -->
-          @if (selectedOrder?.note!.length === 0) {
-            <div class="text-center text-content-muted">
-              <p>{{ 'PRODUCT_ORDERS._no_notes' | translate }}</p>
-            </div>
-          }
-          <!-- Display notes when available -->
-          @for (note of selectedOrder?.note; track note) {
-            <div data-cy="orderNotesMessages" class="flex"
-              [ngClass]="{'justify-end': note.author === partyId, 'justify-start': note.author !== partyId}">
-              <div class="max-w-xs p-3 rounded-lg shadow-md"
-                [ngClass]="{'bg-primary-100 text-on-primary': note.author === partyId, 'bg-skeleton text-content': note.author !== partyId}">
-                <p class="text-sm">{{ note.text }}</p>
-                <span class="text-xs block mt-1 text-content-muted">
-                  <!-- Si el usuario está en caché, mostrarlo. Si no, mostrar "Loading..." mientras se obtiene el nombre -->
-                  {{ note.author === partyId
-                  ? currentUser
-                  : (userCache.get(note.author!) || ('COMMON._loading' | translate) )
-                  }} - {{note.date | localeDate:'EEEE, dd/MM/yy, HH:mm'}}
-                  <!-- Forzar la obtención del nombre de usuario si no está en caché -->
-                  @if (!userCache.has(note.author!)) {
-                    {{ getUsername(note.author!) | async }}
-                  }
-                </span>
-              </div>
-            </div>
-          }
-        </div>
-      }
-
-      <!-- Input for adding new notes (fixed at the bottom) -->
-      <div class="border-t pt-3">
-        <div class="flex flex-col">
-          <textarea data-cy="orderNotesTextField" [(ngModel)]="newNoteText" [ngModelOptions]="{ standalone: true }"
-            class="w-full p-2 text-sm border rounded-lg resize-none h-20" [attr.placeholder]="'PRODUCT_ORDERS._write_note_placeholder' | translate"
-          (keyup.enter)="addNote()"></textarea>
-          <app-button data-cy="orderNotesSendButton" (click)="addNote()" class="mt-2">
-            {{ isUpdating ? ('PRODUCT_ORDERS._saving' | translate) : ('PRODUCT_ORDERS._send' | translate) }}
-          </app-button>
-        </div>
-      </div>
-
+  <!-- Confirm modal -->
+  <app-modal [visible]="confirmModalOpen" width="max-w-md" (closed)="closeModal()">
+    <div appCardHeader class="flex items-start justify-between">
+      <h3 class="text-xl font-semibold text-content">
+        {{ 'PRODUCT_ORDERS._confirm_action' | translate }}
+      </h3>
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="closeModal()" />
     </div>
-  }
+    <p class="text-content-muted text-center">
+      {{ 'PRODUCT_ORDERS._confirm_update_prefix' | translate }} <strong>{{ actionType }}</strong>{{ 'PRODUCT_ORDERS._confirm_update_suffix' | translate }}
+    </p>
+    <div appCardFooter class="flex gap-3">
+      <app-button data-cy="cancelActionBtn" type="button" (click)="closeModal()" variant="ghost" size="sm">
+        {{ 'CONFIRM_MODAL._cancel' | translate }}
+      </app-button>
+      <app-button data-cy="confirmActionBtn" type="button" (click)="confirmAction()" variant="danger" size="sm"
+        [disabled]="confirmActionLoading">
+        @if (confirmActionLoading) {
+          <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+        }
+        {{ 'PRODUCT_ORDERS._yes_confirm' | translate }}
+      </app-button>
+    </div>
+  </app-modal>
+
+  <!-- Drawer for notes -->
+  <app-drawer [isOpen]="isDrawerOpen" widthClass="w-full md:w-5/12" zIndexClass="z-50"
+    panelClass="p-4 overflow-y-auto flex flex-col" (closed)="closeDrawer()">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center border-b pb-3">
+      <h5 id="drawer-notes-label" class="flex items-center text-base font-semibold text-content-muted">
+        <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+          viewBox="0 0 448 512">
+          <path
+            d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l224 0 0-112c0-26.5 21.5-48 48-48l112 0 0-224c0-35.3-28.7-64-64-64L64 32zM448 352l-45.3 0L336 352c-8.8 0-16 7.2-16 16l0 66.7 0 45.3 32-32 64-64 32-32z" />
+        </svg>
+        {{ 'PRODUCT_ORDERS._order_notes' | translate }}
+      </h5>
+
+      <app-button type="button" (click)="closeDrawer()" variant="ghost" size="sm" prefixIcon="xmark" />
+    </div>
+
+
+    <!-- Loading Spinner (visible for 1s) -->
+    @if (isLoading) {
+      <div class="flex flex-col items-center justify-center flex-1">
+        <div class="animate-spin rounded-full h-8 w-8 border-t-4 border-primary-100"></div>
+        <p class="text-content-muted mt-2">{{ 'PRODUCT_ORDERS._loading_notes' | translate }}</p>
+      </div>
+    }
+
+    <!-- Notes Container -->
+    @if (!isLoading) {
+      <div id="note-dialog" class="flex flex-col space-y-3 mt-4 overflow-y-auto flex-1 p-2"
+        #noteContainer>
+        <!-- Message when there are no notes -->
+        @if (selectedOrder?.note!.length === 0) {
+          <div class="text-center text-content-muted">
+            <p>{{ 'PRODUCT_ORDERS._no_notes' | translate }}</p>
+          </div>
+        }
+        <!-- Display notes when available -->
+        @for (note of selectedOrder?.note; track note) {
+          <div data-cy="orderNotesMessages" class="flex"
+            [ngClass]="{'justify-end': note.author === partyId, 'justify-start': note.author !== partyId}">
+            <div class="max-w-xs p-3 rounded-lg shadow-md"
+              [ngClass]="{'bg-primary-100 text-on-primary': note.author === partyId, 'bg-skeleton text-content': note.author !== partyId}">
+              <p class="text-sm">{{ note.text }}</p>
+              <span class="text-xs block mt-1 text-content-muted">
+                <!-- Si el usuario está en caché, mostrarlo. Si no, mostrar "Loading..." mientras se obtiene el nombre -->
+                {{ note.author === partyId
+                ? currentUser
+                : (userCache.get(note.author!) || ('COMMON._loading' | translate) )
+                }} - {{note.date | localeDate:'EEEE, dd/MM/yy, HH:mm'}}
+                <!-- Forzar la obtención del nombre de usuario si no está en caché -->
+                @if (!userCache.has(note.author!)) {
+                  {{ getUsername(note.author!) | async }}
+                }
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Input for adding new notes (fixed at the bottom) -->
+    <div class="border-t pt-3">
+      <div class="flex flex-col">
+        <textarea data-cy="orderNotesTextField" [(ngModel)]="newNoteText" [ngModelOptions]="{ standalone: true }"
+          class="w-full p-2 text-sm border rounded-lg resize-none h-20" [attr.placeholder]="'PRODUCT_ORDERS._write_note_placeholder' | translate"
+        (keyup.enter)="addNote()"></textarea>
+        <app-button data-cy="orderNotesSendButton" (click)="addNote()" class="mt-2">
+          {{ isUpdating ? ('PRODUCT_ORDERS._saving' | translate) : ('PRODUCT_ORDERS._send' | translate) }}
+        </app-button>
+      </div>
+    </div>
+
+  </app-drawer>

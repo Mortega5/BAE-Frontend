@@ -1,11 +1,10 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Drawer, initFlowbite, Modal } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import type { ProductOffering, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
@@ -50,16 +49,17 @@ import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-order-details',
-    imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+    imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, DrawerComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
     providers: [DatePipe],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './order-details.component.html'
 })
-export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class OrderDetailsComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
@@ -149,10 +149,9 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Confirm modal stuff
-  @ViewChild('confirmModal') confirmModal!: ElementRef;
+  confirmModalOpen = false;
   actionType = '';
   selectedItem: EnrichedOrderItem | null = null;
-  private modalInstance: Modal | undefined;
   // Which item-card button (if any) is mid-request, so only that one swaps its
   // icon for a spinner while the rest of that item's buttons are disabled.
   loadingAction: { itemId: string; actionKey: string } | null = null;
@@ -161,7 +160,6 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Note's drawer
   isDrawerOpen = false;
-  drawerInstance: Drawer | null = null;
   selectedOrder: OrderLike | null = null;
   newNoteText = '';
   isLoading = false;
@@ -213,17 +211,13 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   openModal(action: string, item: EnrichedOrderItem) {
     this.actionType = action;
     this.selectedItem = item;
-    if (this.modalInstance) {
-      this.modalInstance.show();
-    } else {
-      console.error("Modal instance is not initialized!");
-    }
+    this.confirmModalOpen = true;
+    this.cdr.markForCheck();
   }
 
   closeModal() {
-    if (this.modalInstance) {
-      this.modalInstance.hide();
-    }
+    this.confirmModalOpen = false;
+    this.cdr.markForCheck();
   }
 
   async confirmAction() {
@@ -340,19 +334,6 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  ngAfterViewInit(): void {
-    initFlowbite();
-    const drawerElement = document.getElementById('drawer-notes');
-    if (drawerElement) {
-      this.drawerInstance = new Drawer(drawerElement, { placement: 'right', backdrop: false });
-    }
-    setTimeout(() => {
-      if (this.confirmModal) {
-        this.modalInstance = new Modal(this.confirmModal.nativeElement);
-      }
-    }, 100);
-  }
-
   /** Adds a note to an order without touching the ones it already has. The server refuses a list that changes or drops
    * an existing note, so the list sent is the one the server has right now plus the new note, never the one this
    * screen kept from earlier (the order may have been changed since, from here or by the other party). */
@@ -379,40 +360,29 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Note's drawer functionality
   openNotes(order: OrderLike): void {
     this.selectedOrder = order;
-    if (this.drawerInstance) {
-      this.isLoading = true;
-      this.drawerInstance.show();
-      // 1s before showing notes
-      setTimeout(() => {
-        this.isLoading = false;
+    this.isLoading = true;
+    // 1s before showing notes
+    setTimeout(() => {
+      this.isLoading = false;
 
-        // Sorts notes (older before)
-        if (this.selectedOrder?.note?.length) {
-          this.selectedOrder.note.sort((a, b) => new Date(a.date!).getTime() - new Date(b.date!).getTime());
-        }
+      // Sorts notes (older before)
+      if (this.selectedOrder?.note?.length) {
+        this.selectedOrder.note.sort((a, b) => new Date(a.date!).getTime() - new Date(b.date!).getTime());
+      }
 
-        this.scrollToBottom();
-        this.cdr.markForCheck();
-      }, 1000);
-    }
+      this.scrollToBottom();
+      this.cdr.markForCheck();
+    }, 1000);
     this.isDrawerOpen = true;
     this.cdr.markForCheck();
     void this.refreshNotes(order);
   }
 
   closeDrawer(): void {
-    if (this.drawerInstance) {
-      this.drawerInstance.hide();
-      //Clear note's textarea
-      this.newNoteText = '';
-    }
+    // Clear the note's textarea
+    this.newNoteText = '';
     this.isDrawerOpen = false;
     this.cdr.markForCheck();
-  }
-
-  @HostListener('document:keydown.escape')
-  handleEscapeKey(): void {
-    this.closeDrawer();
   }
 
   private scrollToBottom(): void {

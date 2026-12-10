@@ -8,10 +8,8 @@ import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AccountServiceService } from 'src/app/services/account-service.service';
-import { Modal } from 'flowbite';
 import { Router } from '@angular/router';
 import { PriceServiceService } from 'src/app/services/price-service.service';
-import { initFlowbite } from 'flowbite';
 import { cartProduct,productSpecCharacteristicValueCart } from '../../models/interfaces';
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import { certifications } from 'src/app/models/certification-standards.const';
@@ -68,9 +66,6 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   price = {price:0,priceType:'X'};
   images: AttachmentRefOrValue[]  = [];
   bgColor = '';
-  detailsModalVisibility = false;
-  targetModal: HTMLElement | null;
-  modal: Modal;
   prodSpec:ProductSpecification = {};
   complianceProf = certifications;
   complianceLevel = 'NL';
@@ -116,9 +111,6 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   cheapestPrice: { priceType?: string; price?: number; unit?: string; text?: string } | null = null;
 
   constructor() {
-      this.targetModal = document.getElementById('details-modal');
-      this.modal = new Modal(this.targetModal);
-
       this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -304,16 +296,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    initFlowbite();
     this.setupDescriptionClamp();
-    /*const fac = new FastAverageColor();
-    fac.getColorAsync(this.myProdImage.nativeElement)
-      .then(color => {
-        this.bgColor = color.rgba;
-      })
-      .catch(e => {
-        console.error(e);
-      });*/
   }
 
   async addProductToCart(productOff: Product | undefined, options: boolean) {
@@ -391,13 +374,6 @@ async deleteProduct(product: Product | undefined){
   toggleDetailsModal(){
     this.showModal=true;
     this.cdr.detectChanges();
-    /*initFlowbite();
-    this.targetModal = document.getElementById('details-modal');
-    this.modal = new Modal(this.targetModal);
-    this.cdr.detectChanges();
-    this.modal.toggle();
-    this.cdr.detectChanges();
-    initFlowbite();*/
   }
 
   toggleCartSelection(){
@@ -474,18 +450,13 @@ async deleteProduct(product: Product | undefined){
     this.loadMoreCats=false;
     this.checkMoreCats=true;
     this.cdr.detectChanges();
-    /*this.targetModal = document.getElementById('details-modal');
-    this.modal = new Modal(this.targetModal);
-    this.modal.hide();*/
   }
 
   goToProductDetails(productOff:Product| undefined) {
-    document.querySelector("body > div[modal-backdrop]")?.remove()
     this.router.navigate(['/search', productOff?.id]);
   }
 
   goToOrgDetails(id: string | undefined) {
-    document.querySelector("body > div[modal-backdrop]")?.remove()
     this.router.navigate(['/org-details', id]);
   }
 
