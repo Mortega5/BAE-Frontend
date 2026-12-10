@@ -16,7 +16,11 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { environment } from 'src/environments/environment';
+import type { ProductOffering_Create } from 'src/app/models/tmf/product-catalog';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+
+type OfferBody = ProductOffering_Create & { offerKind?: string; externalId?: string; pricingLogicAlgorithm?: unknown; productOfferingTerm: NonNullable<ProductOffering_Create['productOfferingTerm']> };
+interface PlanBody { isBundle?: boolean; bundledPopRelationship?: unknown }
 
 describe('OfferComponent', () => {
   let component: OfferComponent;
@@ -528,7 +532,7 @@ describe('OfferComponent', () => {
     });
 
     it('should do nothing without a resolved partyId', async () => {
-      component.partyId = undefined;
+      component.partyId = undefined as unknown as string;
       const result = await component.ensureCatalogue();
 
       expect(result).toBeNull();
@@ -569,7 +573,7 @@ describe('OfferComponent', () => {
       component.partyId = 'party-1';
       spyOn(api, 'getCatalogsByUser').and.returnValue(Promise.resolve([]));
       spyOn(localStorage, 'getObject').and.returnValue({});
-      spyOn(accountService, 'getUserInfo').and.returnValue(Promise.resolve({}));
+      spyOn(accountService, 'getUserInfo').and.returnValue(Promise.resolve({} as Awaited<ReturnType<AccountServiceService['getUserInfo']>>));
       const postCatalogSpy = spyOn(api, 'postCatalog');
 
       const result = await component.ensureCatalogue();
@@ -620,7 +624,7 @@ describe('OfferComponent', () => {
 
   describe('loadAvailableCatalogs', () => {
     it('should do nothing without a resolved partyId', async () => {
-      component.partyId = undefined;
+      component.partyId = undefined as unknown as string;
       const spy = spyOn(api, 'getCatalogsByUserPaged');
 
       await component.loadAvailableCatalogs();
@@ -863,7 +867,7 @@ describe('OfferComponent', () => {
       component.saveOfferInfo();
 
       expect(component.offerKind).toBeNull();
-      expect(postSpy.calls.mostRecent().args[0].offerKind).toBeUndefined();
+      expect((postSpy.calls.mostRecent().args[0] as OfferBody).offerKind).toBeUndefined();
     });
 
     it('should know whether the offer sells a dataset or an API', () => {
@@ -949,8 +953,8 @@ describe('OfferComponent', () => {
 
         component.saveOfferInfo();
 
-        const body = updateSpy.calls.mostRecent().args[0];
-        expect(body.category.map((category: any) => category.id)).toEqual(['cat-1', SYSTEM.dataset]);
+        const body = updateSpy.calls.mostRecent().args[0] as OfferBody;
+        expect(body.category!.map((category: any) => category.id)).toEqual(['cat-1', SYSTEM.dataset]);
         expect(body.offerKind).toBeUndefined();
       });
 
@@ -964,7 +968,7 @@ describe('OfferComponent', () => {
         component.saveOfferInfo();
 
         expect(component.offerKind).toBe('api');
-        expect(updateSpy.calls.mostRecent().args[0].category.map((category: any) => category.id)).toEqual(['cat-1', SYSTEM.api]);
+        expect((updateSpy.calls.mostRecent().args[0] as OfferBody).category!.map((category: any) => category.id)).toEqual(['cat-1', SYSTEM.api]);
       });
     });
 
@@ -1058,7 +1062,7 @@ describe('OfferComponent', () => {
 
       component.saveOfferInfo();
 
-      const payload = postSpy.calls.mostRecent().args[0];
+      const payload = postSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm.some((term: any) => term.name === 'edc:contractDefinition')).toBeFalse();
       expect(payload.externalId).toBeUndefined();
 
@@ -1083,7 +1087,7 @@ describe('OfferComponent', () => {
 
       component.saveOfferInfo();
 
-      const payload = postSpy.calls.mostRecent().args[0];
+      const payload = postSpy.calls.mostRecent().args[0] as OfferBody;
       const edcTerm = payload.productOfferingTerm.find((term: any) => term.name === 'edc:contractDefinition');
       expect(edcTerm).toEqual(jasmine.objectContaining({
         contractPolicy: { policy: 'contract' },
@@ -1223,7 +1227,7 @@ describe('OfferComponent', () => {
 
       await component.updatePricePlan({ id: 'plan-1', oldValue: { isBundle: false }, newValue: { name: 'Plan' } }, [], ['name']);
 
-      const sent = updateSpy.calls.mostRecent().args[0];
+      const sent = updateSpy.calls.mostRecent().args[0] as PlanBody;
       expect(sent.isBundle).toBeFalse();
       expect(sent.bundledPopRelationship).toBeUndefined();
     });
@@ -1234,7 +1238,7 @@ describe('OfferComponent', () => {
 
       await component.updatePricePlan({ id: 'plan-1', oldValue: { isBundle: true }, newValue: { name: 'Plan' } }, compRel, ['name']);
 
-      const sent = updateSpy.calls.mostRecent().args[0];
+      const sent = updateSpy.calls.mostRecent().args[0] as PlanBody;
       expect(sent.isBundle).toBeTrue();
       expect(sent.bundledPopRelationship).toEqual(compRel);
     });
@@ -1303,7 +1307,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm).toContain(jasmine.objectContaining({ name: 'License', description: 'New terms' }));
     });
 
@@ -1317,7 +1321,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm[0]).toEqual({ name: 'License', description: 'New terms' });
     });
 
@@ -1331,7 +1335,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       const licenseTerms = payload.productOfferingTerm.filter((t: any) => t.name.toLowerCase() === 'license');
       expect(licenseTerms).toEqual([{ name: 'license', description: 'New terms' }]);
     });
@@ -1346,7 +1350,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       const procurementTerms = payload.productOfferingTerm.filter((t: any) => t.name.toLowerCase() === 'procurement');
       expect(procurementTerms).toEqual([{ name: 'Procurement', description: 'automatic' }]);
     });
@@ -1365,7 +1369,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm).toEqual([
         { name: 'License', description: 'Terms' },
         { name: 'procurement', description: 'manual' }
@@ -1396,7 +1400,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm).toContain(jasmine.objectContaining({ name: 'terms-file', description: 'https://uploaded.file/terms.pdf' }));
     });
 
@@ -1417,7 +1421,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm.map((t: any) => t.name)).not.toContain('terms-file');
     });
 
@@ -1432,7 +1436,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm).toContain(jasmine.objectContaining({ name: 'procurement', description: 'automatic' }));
       expect(payload.pricingLogicAlgorithm).toEqual([{ name: 'external billing', plaSpecId: 'pla-1' }]);
     });
@@ -1447,7 +1451,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.category).toEqual([{ id: 'cat-2', href: 'cat-2' }]);
     });
 
@@ -1461,7 +1465,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm.some((term: any) => term.name === 'edc:contractDefinition')).toBeTrue();
     });
 
@@ -1478,7 +1482,7 @@ describe('OfferComponent', () => {
 
       await component.updateOffer();
 
-      const payload = updateSpy.calls.mostRecent().args[0];
+      const payload = updateSpy.calls.mostRecent().args[0] as OfferBody;
       expect(payload.productOfferingTerm.some((term: any) => term.name === 'edc:contractDefinition')).toBeFalse();
     });
 

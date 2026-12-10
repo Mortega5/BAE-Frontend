@@ -6,13 +6,15 @@ import { UsageServiceService } from 'src/app/services/usage-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { PriceComponent, UsageSpecWithMetrics } from '../price-plan.model';
 
 interface SubRange {
   id: string;
   valueFrom: number;
   valueTo: number;
   name: string;
-  priceComponent: any | null; // Stores the configured price component for this subrange
+  priceComponent: PriceComponent | null; // Stores the configured price component for this subrange
   isEditing?: boolean; // Track if this subrange form is open
 }
 
@@ -36,15 +38,15 @@ export class TierPricingDrawerComponent implements OnInit {
   private usageService = inject(UsageServiceService);
   private localStorage = inject(LocalStorageService);
 
-  @Input() prodChars: any[] | [] = [];
+  @Input() prodChars: ProductSpecificationCharacteristic[] = [];
   @Output() closed = new EventEmitter<void>();
-  @Output() saveTierPricing = new EventEmitter<any[]>(); // Emits array of configured price components
+  @Output() saveTierPricing = new EventEmitter<PriceComponent[]>(); // Emits array of configured price components
 
   isOpen = false;
 
   // Range characteristics (filtered)
-  rangeCharacteristics: any[] = [];
-  selectedCharacteristic: any = null;
+  rangeCharacteristics: ProductSpecificationCharacteristic[] = [];
+  selectedCharacteristic: ProductSpecificationCharacteristic | null | undefined = null;
 
   // Slider and subranges
   rangeMin = 0;
@@ -58,11 +60,11 @@ export class TierPricingDrawerComponent implements OnInit {
   showDiscount = false;
 
   // Usage specs for usage pricing
-  usageSpecs: any[] = [];
-  selectedUsageSpec: any = null;
-  selectedMetric: any = null;
+  usageSpecs: UsageSpecWithMetrics[] = [];
+  selectedUsageSpec: UsageSpecWithMetrics | null | undefined = null;
+  selectedMetric: string | null = null;
   showMetricSelect = false;
-  partyId: any = '';
+  partyId = '';
 
   // Validation errors
   validationErrors: string[] = [];
@@ -84,7 +86,7 @@ export class TierPricingDrawerComponent implements OnInit {
     this.initPartyInfo();
     // Only published metrics can be priced; drafts and deleted ones stay out.
     this.usageService.getAllUsageSpecsOfParty(this.partyId, ['Launched']).then(data => {
-      this.usageSpecs = data;
+      this.usageSpecs = data as UsageSpecWithMetrics[];
       this.cdr.markForCheck();
     });
   }
@@ -95,28 +97,26 @@ export class TierPricingDrawerComponent implements OnInit {
       if(aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!;
         this.partyId = loggedOrg.partyId;
       }
     }
   }
 
-  onCharacteristicChange(event: any) {
-    const charId = event.target.value;
+  onCharacteristicChange(event: Event) {
+    const charId = (event.target as HTMLSelectElement).value;
     if (!charId) {
       this.selectedCharacteristic = null;
       this.resetSlider();
       return;
     }
 
-    this.selectedCharacteristic = this.rangeCharacteristics.find(
-      (char: { id: any; }) => char.id === charId
-    );
+    this.selectedCharacteristic = this.rangeCharacteristics.find(char => char.id === charId);
 
     if (this.selectedCharacteristic) {
-      const firstValue = this.selectedCharacteristic.productSpecCharacteristicValue[0];
-      this.rangeMin = parseInt(firstValue.valueFrom, 10);
-      this.rangeMax = parseInt(firstValue.valueTo, 10);
+      const firstValue = this.selectedCharacteristic.productSpecCharacteristicValue![0];
+      this.rangeMin = parseInt(String(firstValue.valueFrom), 10);
+      this.rangeMax = parseInt(String(firstValue.valueTo), 10);
       this.resetSlider();
     }
   }
@@ -158,8 +158,8 @@ export class TierPricingDrawerComponent implements OnInit {
     this.updateSubRanges();
   }
 
-  onMarkerChange(index: number, event: any) {
-    const value = parseInt(event.target.value, 10);
+  onMarkerChange(index: number, event: Event) {
+    const value = parseInt((event.target as HTMLInputElement).value, 10);
     this.sliderMarkers[index] = value;
     this.updateSubRanges();
   }
@@ -274,8 +274,8 @@ export class TierPricingDrawerComponent implements OnInit {
 
     // If editing and has usage spec, pre-populate
     if (existingComponent?.usageSpecId) {
-      this.selectedUsageSpec = this.usageSpecs.find((element: { id: any; }) => element.id == existingComponent.usageSpecId);
-      this.selectedMetric = existingComponent.usageUnit;
+      this.selectedUsageSpec = this.usageSpecs.find(element => element.id == existingComponent.usageSpecId);
+      this.selectedMetric = existingComponent.usageUnit ?? null;
       this.showMetricSelect = true;
     } else {
       this.selectedUsageSpec = null;
@@ -297,26 +297,27 @@ export class TierPricingDrawerComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  changePriceComponentUsageSpec(event: any) {
-    if(event.target.value == '') {
+  changePriceComponentUsageSpec(event: Event) {
+    const selectedId = (event.target as HTMLSelectElement).value;
+    if(selectedId == '') {
       this.showMetricSelect = false;
       return;
     }
-    this.selectedUsageSpec = this.usageSpecs.find((element: { id: any; }) => element.id == event.target.value);
-    if(this.selectedUsageSpec.specCharacteristic.length > 0) {
-      this.selectedMetric = this.selectedUsageSpec.specCharacteristic[0].name;
+    this.selectedUsageSpec = this.usageSpecs.find(element => element.id == selectedId);
+    if(this.selectedUsageSpec!.specCharacteristic!.length > 0) {
+      this.selectedMetric = this.selectedUsageSpec!.specCharacteristic![0].name;
     } else {
       this.selectedMetric = '';
     }
     this.priceForm.patchValue({
       usageUnit: this.selectedMetric,
-      usageSpecId: this.selectedUsageSpec.id
+      usageSpecId: this.selectedUsageSpec!.id
     });
     this.showMetricSelect = true;
   }
 
-  changePriceComponentMetric(event: any) {
-    this.selectedMetric = event.target.value;
+  changePriceComponentMetric(event: Event) {
+    this.selectedMetric = (event.target as HTMLSelectElement).value;
     this.priceForm.patchValue({
       usageUnit: this.selectedMetric
     });
@@ -331,7 +332,7 @@ export class TierPricingDrawerComponent implements OnInit {
     const formValue = this.priceForm.value;
 
     // Create price component with correct structure including range characteristic
-    const priceComponent: any = {
+    const priceComponent: PriceComponent = {
       id: subRange.priceComponent?.id || `temp-tier-${Date.now()}-${this.editingSubRangeIndex}`,
       name: formValue.name,
       price: formValue.price,
@@ -343,9 +344,9 @@ export class TierPricingDrawerComponent implements OnInit {
       discountDuration: this.showDiscount ? formValue.discountDuration : null,
       discountDurationUnit: this.showDiscount ? formValue.discountDurationUnit : null,
       selectedCharacteristic: [{
-        id: this.selectedCharacteristic.id,
-        name: this.selectedCharacteristic.name,
-        description: this.selectedCharacteristic.description || '',
+        id: this.selectedCharacteristic!.id,
+        name: this.selectedCharacteristic!.name,
+        description: this.selectedCharacteristic!.description || '',
         productSpecCharacteristicValue: [{
           valueFrom: subRange.valueFrom,
           valueTo: subRange.valueTo,
@@ -383,7 +384,7 @@ export class TierPricingDrawerComponent implements OnInit {
     // Extract all configured price components
     const priceComponents = this.subRanges
       .filter(sr => sr.priceComponent !== null)
-      .map(sr => sr.priceComponent);
+      .map(sr => sr.priceComponent!);
 
     // Emit the array of price components to parent
     this.saveTierPricing.emit(priceComponents);

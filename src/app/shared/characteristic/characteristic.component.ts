@@ -15,6 +15,12 @@ type CharacteristicValue = NonNullable<ProductSpecificationCharacteristic["produ
  * `formGroup`, rendered through a single <app-dynamic-form>. */
 type Mode = 'boolean' | 'slider' | 'select' | 'free';
 
+/** What the component emits: the characteristic and the value picked/typed for it (a scalar, or `{value|valueFrom/valueTo, unitOfMeasure}` for the free inputs). */
+export interface CharacteristicChange {
+  characteristicId?: string;
+  selectedValue: unknown;
+}
+
 @Component({
     selector: 'app-characteristic',
     imports: [
@@ -35,7 +41,7 @@ export class CharacteristicComponent implements OnInit, OnChanges {
   @Input() readOnly = false;
   @Input() isDisabled = false;
   @Input() canBeDisabled = false;
-  @Output() valueChange = new EventEmitter<any>();
+  @Output() valueChange = new EventEmitter<CharacteristicChange>();
 
   /** Holds the scalar value for boolean/slider/select and for the 'string'/'object'
    * free-input case — always the FormGroup's 'value' control, so `{{ control.value }}`
@@ -100,7 +106,7 @@ export class CharacteristicComponent implements OnInit, OnChanges {
     return this.values.some((val) => val.valueFrom !== undefined && val.valueTo !== undefined);
   }
 
-  private defaultValue(): any {
+  private defaultValue(): unknown {
     const defaultVal = this.values.find((val) => val.isDefault);
     return defaultVal?.value ?? defaultVal?.valueFrom;
   }
@@ -200,7 +206,7 @@ export class CharacteristicComponent implements OnInit, OnChanges {
     // on the event — so it's part of what the characteristics FormGroup control (in
     // price-plan-drawer) actually validates as a whole.
     const raw = this.formGroup.value;
-    let selectedValue: any;
+    let selectedValue: unknown;
     if ('valueFrom' in raw) {
       selectedValue = { valueFrom: raw.valueFrom, valueTo: raw.valueTo, unitOfMeasure: raw.unitOfMeasure };
     } else if ('unitOfMeasure' in raw) {

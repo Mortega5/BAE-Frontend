@@ -6,12 +6,13 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {FormChangeState} from "../../../../models/interfaces";
 import {Subject} from "rxjs";
 import { takeUntil } from 'rxjs/operators';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { AttachmentUploadComponent } from '../../attachment-upload/attachment-upload.component';
 
 interface License {
-  treatment: string;
-  description: string;
-  termsFile: any;
+  treatment?: string;
+  description?: string;
+  termsFile: { name: string; url: string; attachmentType: string } | null;
 }
 
 const TERMS_FILE_TERM_NAME = 'terms-file';
@@ -33,7 +34,7 @@ export class LicenseComponent implements OnInit, OnDestroy {
 
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data: ProductOffering | null | undefined;
   @Output() formChange = new EventEmitter<FormChangeState>();
   private destroy$ = new Subject<void>();
 
@@ -98,15 +99,15 @@ export class LicenseComponent implements OnInit, OnDestroy {
       console.log('📝 Data received:', this.data);
       //LICENSE
       const terms = Array.isArray(this.data.productOfferingTerm) ? this.data.productOfferingTerm : [];
-      const license = terms.find((element: { name: any; }) => element.name == 'License');
-      const termsFileTerm = terms.find((element: { name: any; }) => element.name === TERMS_FILE_TERM_NAME);
+      const license = terms.find(element => element.name == 'License');
+      const termsFileTerm = terms.find(element => element.name === TERMS_FILE_TERM_NAME);
       const termsFileValue = termsFileTerm?.description
         ? { name: this.filenameFromTermsFileUrl(termsFileTerm.description), url: termsFileTerm.description, attachmentType: '' }
         : null;
 
       this.formGroup.addControl('treatment', new FormControl<string>('License'));
       this.formGroup.addControl('description', new FormControl<string>(license?.description ?? ''));
-      this.formGroup.addControl('termsFile', new FormControl<any>(termsFileValue));
+      this.formGroup.addControl('termsFile', new FormControl<License['termsFile']>(termsFileValue));
 
       if (license) {
         // Store original value only in edit mode
@@ -120,7 +121,7 @@ export class LicenseComponent implements OnInit, OnDestroy {
     } else {
       this.formGroup.addControl('treatment', new FormControl<string>('License'));
       this.formGroup.addControl('description', new FormControl<string>(''));
-      this.formGroup.addControl('termsFile', new FormControl<any>(null));
+      this.formGroup.addControl('termsFile', new FormControl<License['termsFile']>(null));
     }
 
     // Subscribe to form changes only in edit mode

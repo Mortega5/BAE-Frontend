@@ -4,6 +4,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { ItemCardComponent } from 'src/app/shared/item-card/item-card.component';
+import type { CharacteristicValueSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { PriceComponent } from '../price-plan.model';
 import {
   applyCharacteristicConstraints,
   characteristicValuesOverlap,
@@ -14,11 +16,9 @@ import {
 } from '../../../../price-plan-constraint.utils';
 
 interface PricePlanCharacteristicSelection extends CharacteristicConstraintValueUse {
-  id: string;
-  name: string;
   allowed: boolean;
-  sourceValues: any[];
-  allowedValues: any[];
+  sourceValues: CharacteristicValueSpecification[];
+  allowedValues: CharacteristicValueSpecification[];
 }
 
 /** Seller-side picker for which of the price plan's characteristics (and, for range
@@ -39,9 +39,9 @@ interface PricePlanCharacteristicSelection extends CharacteristicConstraintValue
     styleUrl: './price-plan-characteristics-drawer.component.css'
 })
 export class PricePlanCharacteristicsDrawerComponent implements OnInit {
-  @Input() characteristics: any[] = [];
+  @Input() characteristics: ProductSpecificationCharacteristic[] = [];
   @Input() forbiddenCharacteristics: CharacteristicConstraintValueUse[] = [];
-  @Input() priceComponents: any[] = [];
+  @Input() priceComponents: PriceComponent[] = [];
   @Output() save = new EventEmitter<CharacteristicConstraintValueUse[]>();
   @Output() closed = new EventEmitter<void>();
 
@@ -50,7 +50,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
   ngOnInit(): void {
     this.selection = (this.characteristics || [])
       .filter(isChoosableCharacteristic)
-      .map((characteristic: any) => {
+      .map(characteristic => {
         const matchingConstraints = (this.forbiddenCharacteristics || []).filter((constraint) =>
           constraint.name === characteristic.name
         );
@@ -60,7 +60,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
           matchingConstraints
         )[0];
         const sourceValues = (characteristic.productSpecCharacteristicValue || [])
-          .map((value: any) => ({ ...value }));
+          .map((value: CharacteristicValueSpecification) => ({ ...value }));
 
         return {
           id: characteristic.id,
@@ -68,9 +68,9 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
           allowed: !fullyForbidden,
           sourceValues,
           allowedValues: fullyForbidden
-            ? sourceValues.map((value: any) => ({ ...value }))
+            ? sourceValues.map(value => ({ ...value }))
             : (effectiveCharacteristic?.productSpecCharacteristicValue || [])
-              .map((value: any) => ({ ...value }))
+              .map((value: CharacteristicValueSpecification) => ({ ...value }))
         };
       });
   }
@@ -86,7 +86,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
     return characteristic.sourceValues.some(isRangeCharacteristicValue);
   }
 
-  isValueAllowed(characteristic: PricePlanCharacteristicSelection, value: any): boolean {
+  isValueAllowed(characteristic: PricePlanCharacteristicSelection, value: CharacteristicValueSpecification): boolean {
     return characteristic.allowedValues.some((allowedValue) =>
       characteristicValuesOverlap(allowedValue, value)
     );
@@ -105,11 +105,11 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
       : [...characteristic.allowedValues, { ...value }];
   }
 
-  getSourceRange(characteristic: PricePlanCharacteristicSelection): any {
+  getSourceRange(characteristic: PricePlanCharacteristicSelection): CharacteristicValueSpecification {
     return characteristic.sourceValues.find(isRangeCharacteristicValue) || {};
   }
 
-  getAllowedRange(characteristic: PricePlanCharacteristicSelection): any {
+  getAllowedRange(characteristic: PricePlanCharacteristicSelection): CharacteristicValueSpecification {
     return characteristic.allowedValues.find(isRangeCharacteristicValue) ||
       this.getSourceRange(characteristic);
   }
@@ -140,24 +140,24 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
       }
 
       const forbiddenCharacteristic = this.buildForbiddenCharacteristic(characteristic);
-      return (forbiddenCharacteristic?.productSpecCharacteristicValue || []).some((forbiddenValue: any) =>
+      return (forbiddenCharacteristic?.productSpecCharacteristicValue || []).some(forbiddenValue =>
         this.isValueUsed(characteristic, forbiddenValue)
       );
     });
   }
 
   isCharacteristicUsed(characteristic: CharacteristicConstraintValueUse): boolean {
-    return (this.priceComponents || []).some((component: any) =>
-      (component?.selectedCharacteristic || []).some((used: any) => used?.name === characteristic.name)
+    return (this.priceComponents || []).some(component =>
+      (component?.selectedCharacteristic || []).some(used => used?.name === characteristic.name)
     );
   }
 
-  isValueUsed(characteristic: CharacteristicConstraintValueUse, value: any): boolean {
-    return (this.priceComponents || []).some((component: any) =>
+  isValueUsed(characteristic: CharacteristicConstraintValueUse, value: CharacteristicValueSpecification): boolean {
+    return (this.priceComponents || []).some(component =>
       (component?.selectedCharacteristic || [])
-        .filter((used: any) => used?.name === characteristic.name)
-        .flatMap((used: any) => used.productSpecCharacteristicValue || [])
-        .some((usedValue: any) => characteristicValuesOverlap(usedValue, value))
+        .filter(used => used?.name === characteristic.name)
+        .flatMap(used => used.productSpecCharacteristicValue || [])
+        .some(usedValue => characteristicValuesOverlap(usedValue, value))
     );
   }
 
@@ -176,7 +176,7 @@ export class PricePlanCharacteristicsDrawerComponent implements OnInit {
     const base = { id: characteristic.id, name: characteristic.name };
     if (!characteristic.allowed) return base;
 
-    let forbiddenValues: any[];
+    let forbiddenValues: CharacteristicValueSpecification[];
     if (this.isCharacteristicRange(characteristic)) {
       const sourceRange = this.getSourceRange(characteristic);
       const allowedRange = this.getAllowedRange(characteristic);

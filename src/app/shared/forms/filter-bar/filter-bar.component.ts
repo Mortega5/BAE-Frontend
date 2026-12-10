@@ -16,7 +16,7 @@ export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filters: FormField[] = [];
   @Input() columns = 3;
   @Input() debounceMs = 300;
-  @Output() filtersChange = new EventEmitter<Record<string, any>>();
+  @Output() filtersChange = new EventEmitter<Record<string, unknown>>();
 
   form: FormGroup = new FormGroup({});
   private valueChangesSub?: Subscription;
@@ -51,7 +51,7 @@ export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {
     this.filtersChange.emit(this.form.value);
   }
 
-  get value(): Record<string, any> {
+  get value(): Record<string, unknown> {
     return this.form.value;
   }
 }

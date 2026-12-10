@@ -82,8 +82,8 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
   ];
   billingForm = buildFormGroup(this.billingFields);
 
-  partyId: any;
-  partyInfo: any = {
+  partyId: string | undefined;
+  partyInfo: { id: string; name?: string; href: string; role?: string } = {
     id: '',
     name: '',
     href: ''
@@ -122,18 +122,18 @@ export class BillingAccountFormComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
         this.partyInfo = {
-          id: this.partyId,
+          id: aux.partyId,
           name: aux.user,
-          href: this.partyId,
+          href: aux.partyId,
           role: environment.SELLER_ROLE
         }
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
         this.partyInfo = {
-          id: this.partyId,
+          id: loggedOrg.partyId,
           name: loggedOrg.name,
-          href: this.partyId,
+          href: loggedOrg.partyId,
           role: environment.SELLER_ROLE
         }
       }

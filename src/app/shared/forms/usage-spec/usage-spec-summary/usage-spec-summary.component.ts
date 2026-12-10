@@ -6,6 +6,8 @@ import { FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
+import { UsageMetric } from '../usage-spec-metrics/usage-spec-metrics.component';
+
 @Component({
     selector: 'usage-spec-summary',
     imports: [
@@ -28,17 +30,17 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
 export class UsageSpecSummaryComponent implements OnInit {
   @Input() usageSpecForm!: FormGroup;
 
-  metricColumns: TableColumn[] = [
+  metricColumns: TableColumn<UsageMetric>[] = [
     {
       header: 'USAGE_SPECS._name',
-      getValue: (metric: any) => metric.name,
-      cellClass: (metric: any) => this.hasLongWord(metric.name, 20) ? 'break-all' : 'break-words',
+      getValue: (metric: UsageMetric) => metric.name,
+      cellClass: (metric: UsageMetric) => this.hasLongWord(metric.name, 20) ? 'break-all' : 'break-words',
     },
     {
       header: 'USAGE_SPECS._description',
       hideOnMobile: true,
-      getValue: (metric: any) => metric.description,
-      cellClass: (metric: any) => this.hasLongWord(metric.description, 20) ? 'break-all' : 'break-words',
+      getValue: (metric: UsageMetric) => metric.description,
+      cellClass: (metric: UsageMetric) => this.hasLongWord(metric.description, 20) ? 'break-all' : 'break-words',
     },
   ];
 
@@ -49,7 +51,7 @@ export class UsageSpecSummaryComponent implements OnInit {
     console.log(this.usageSpecForm.get('metrics')?.value)
   }
 
-  hasLongWord(str: string | undefined, threshold = 20) {
+  hasLongWord(str: string | null | undefined, threshold = 20) {
     if(str){
       return str.split(/\s+/).some(word => word.length > threshold);
     } else {

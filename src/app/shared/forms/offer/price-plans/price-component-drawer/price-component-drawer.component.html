@@ -92,7 +92,7 @@
         @if(showValueSelect){
             <select data-cy="selectPriceSpecCharValue" id="price-component-drawer-characteristic-value" (change)="changePriceComponentCharValue($event)"
             class="mb-2 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-3">
-                @for(val of selectedCharacteristic.productSpecCharacteristicValue; track val){
+                @for(val of selectedCharacteristic?.productSpecCharacteristicValue ?? []; track val){
                     @if(hasKey(val, 'unitOfMeasure')){
                         <option value="{{val.value}}">{{val.value}} ({{val.unitOfMeasure}})</option>
                     } @else {

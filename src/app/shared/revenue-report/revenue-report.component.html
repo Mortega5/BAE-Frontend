@@ -24,7 +24,7 @@
     </div>
   
     <!-- CHILDREN (indented) -->
-    @if(node.items?.length > 0) {
+    @if((node.items?.length ?? 0) > 0) {
       <div class="ml-6 mt-1">
         @for (child of node.items; track child) {
           <app-revenue-report [node]="child"></app-revenue-report>

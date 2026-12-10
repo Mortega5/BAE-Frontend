@@ -23,8 +23,8 @@
   <!-- items per provider -->
   <div class="flex-1 w-full grid grid-flow-row auto-rows-max overflow-y-auto p-2">
 
-    @if(items.length > 0){
-      @for (providerItems of items; track providerItems) {
+    @if(groupedItems.length > 0){
+      @for (providerItems of groupedItems; track providerItems) {
         <div class="mb-6 border border-line-input rounded-lg p-3">
           <!--<h4 class="font-semibold text-content mb-2">
             {{ 'CART_DRAWER._provider' | translate }}
@@ -69,8 +69,8 @@
                             @if(price['priceType'] === 'usage'){
                               Estimated price:
                             }
-                            {{ price['price']['taxIncludedAmount']['value'] }}
-                            {{ price['price']['taxIncludedAmount']['unit'] }}
+                            {{ price['price']!['taxIncludedAmount']['value'] }}
+                            {{ price['price']!['taxIncludedAmount']['unit'] }}
                             @if(hasKey(price, 'recurringChargePeriod')){
                               / {{ price['recurringChargePeriod'] }}
                             }

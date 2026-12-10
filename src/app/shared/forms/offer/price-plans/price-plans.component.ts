@@ -22,58 +22,8 @@ import { FormChangeState, PricePlanChangeState } from "src/app/models/interfaces
 import { Subscription, debounceTime, distinctUntilChanged, filter, Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
-
-interface PriceComponent {
-  id: string;
-  name: string;
-  price: number;
-  currency: string;
-  recurringPeriod?: string;
-  usageUnit?: string;
-}
-
-interface PricePlan {
-  id: string;
-  name: string;
-  description: string;
-  isBundle: boolean;
-  lastUpdate: string | null;
-  lifecycleStatus: string;
-  paymentOnline: boolean;
-  priceType: string;
-  planSubType: 'standard' | 'flex' | null;
-  currency: string;
-  unitOfMeasure: string | null;
-  validFor: any | null;
-  priceComponents: PriceComponent[];
-  forbiddenCharacteristic: any[];
-  constraintPriceId: string | null;
-}
-
-interface PriceComponentChange {
-  id: string;
-  name: string;
-  price: number;
-  currency: string;
-  recurringPeriod?: string;
-  usageUnit?: string;
-  modifiedFields: string[];
-  oldValue?: PriceComponent;
-  newValue?: PriceComponent;
-}
-
-interface PricePlanChange {
-  id: string;
-  isNew: boolean;
-  modifiedFields: string[];
-  oldValue?: PricePlan;
-  newValue?: PricePlan;
-  priceComponents: {
-    added: PriceComponentChange[];
-    modified: PriceComponentChange[];
-    deleted: string[];
-  };
-}
+import type { ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { PlanSubType, PriceComponent, PriceComponentChange, PricePlan, PricePlanChange } from './price-plan.model';
 
 @Component({
     selector: 'app-price-plans-form',
@@ -103,7 +53,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   private eventMessage = inject(EventMessageService);
 
   @Input() form!: FormGroup;  // Recibe el formulario del padre
-  @Input() prodSpec: any | null = null;  // Y con este se acceder a prodSpec
+  @Input() prodSpec: ProductSpecification | null = null;  // Y con este se acceder a prodSpec
   @Input() custom = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
@@ -116,19 +66,19 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   paymentOnline = false;  // Estado global del checkbox
   paymentOnlineControl = new FormControl({ value: false, disabled: false });
 
-  pricePlans: any[] = [];
+  pricePlans: PricePlan[] = [];
   existingPlanNames: string[] = [];
-  selectedPricePlan: any | null = null;
+  selectedPricePlan: FormGroup | null = null;
   showDrawer = false;
   pricePlanForm!: FormGroup;  // This will be passed to the drawer
   action = 'create'; // What are we doing?
-  originalValue: any;
+  originalValue: unknown;
   formSubscription: Subscription | null = null;
   priceType='free';
   showSubtypeModal = false;
 
   private originalPricePlans: PricePlan[] = [];
-  private originalPriceComponents: Record<string, any[]> = {};
+  private originalPriceComponents: Record<string, PriceComponent[]> = {};
   private lastKnownState: PricePlan[] = [];
   private destroy$ = new Subject<void>();
 
@@ -417,13 +367,13 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
         return false;
       }
 
-      const originalValue = (original as any)[key];
-      const currentValue = (current as any)[key];
+      const originalValue = (original as object as Record<string, unknown>)[key];
+      const currentValue = (current as object as Record<string, unknown>)[key];
 
       // Si alguno de los valores es un FormGroup o FormArray, comparar sus valores
       if (originalValue instanceof FormGroup || currentValue instanceof FormGroup ||
           originalValue instanceof FormArray || currentValue instanceof FormArray) {
-        return JSON.stringify(originalValue?.value) !== JSON.stringify(currentValue?.value);
+        return JSON.stringify(this.valueOf(originalValue)) !== JSON.stringify(this.valueOf(currentValue));
       }
 
       // Para otros tipos de valores, comparar directamente
@@ -431,9 +381,13 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     });
   }
 
+  private valueOf(value: unknown): unknown {
+    return (value as { value?: unknown } | null | undefined)?.value;
+  }
+
   private checkProfileChanges(): boolean {
-    const pricePlans = this.pricePlansForm.get('pricePlans')?.value || [];
-    return pricePlans.some((plan: any) => 
+    const pricePlans: { productProfile?: { dirty?: boolean; touched?: boolean } }[] = this.pricePlansForm.get('pricePlans')?.value || [];
+    return pricePlans.some(plan => 
       plan.productProfile?.dirty || plan.productProfile?.touched
     );
   }
@@ -461,14 +415,14 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   }
 
   /** Frontend-only field: the backend doesn't persist it, so it must be re-derived for plans loaded from an existing offer. */
-  private inferPlanSubType(plan: any): 'standard' | 'flex' | null {
+  private inferPlanSubType(plan: Partial<PricePlan> | null): PlanSubType | null {
     if (!plan?.paymentOnline) return null;
     if (plan?.planSubType === 'standard' || plan?.planSubType === 'flex') return plan.planSubType;
-    const hasProfile = (plan?.prodSpecCharValueUse?.length > 0) || (plan?.productProfile?.selectedValues?.length > 0);
+    const hasProfile = ((plan?.prodSpecCharValueUse?.length ?? 0) > 0) || ((plan?.productProfile?.selectedValues?.length ?? 0) > 0);
     return hasProfile ? 'standard' : 'flex';
   }
 
-  private createPricePlanForm(plan: any = null): FormGroup {
+  private createPricePlanForm(plan: Partial<PricePlan> | null = null): FormGroup {
     return this.fb.group(
       {
         id: [plan?.id || this.generateId()],
@@ -500,7 +454,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     );
   }
 
-  private mapProductProfile(prodSpecCharValueUse: any[]): FormGroup {
+  private mapProductProfile(prodSpecCharValueUse: ProductSpecificationCharacteristic[]): FormGroup {
     return this.fb.group({
       selectedValues: this.fb.array(
         prodSpecCharValueUse.map(spec =>
@@ -508,7 +462,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
             id: [spec.id],
             name: [spec.name],
             selectedValue: [
-              spec.productSpecCharacteristicValue.find((v: { isDefault: boolean }) => v.isDefault)?.value ?? null,
+              spec.productSpecCharacteristicValue?.find(v => v.isDefault)?.value ?? null,
               Validators.required
             ]
           })
@@ -517,7 +471,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     });
   }
 
-  addPricePlan(plan?: any) {
+  addPricePlan(plan?: Partial<PricePlan>) {
     console.log('add plan')
     // Determinar el valor correcto de paymentOnline
     const paymentOnlineValue = plan?.paymentOnline ?? this.paymentOnline;
@@ -553,7 +507,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     }
   }
 
-  savePricePlan(plan: any) {
+  savePricePlan(plan: Partial<PricePlan>) {
     const index = this.pricePlansForm.controls.findIndex(p => p.getRawValue().id === this.selectedPricePlan?.getRawValue().id);
 
     // Determinar el valor correcto de paymentOnline
@@ -582,7 +536,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     return `temp-id:${uuidv4()}`; // Generates a random ID
   }
 
-  openPricePlanDrawer(plan: any = null) {
+  openPricePlanDrawer(plan: PricePlan | null = null) {
     if (plan) {
       console.log('📝 Editing existing price plan:', plan);
 
@@ -594,8 +548,9 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
       } else {
         // Si no lo encuentra, creamos un nuevo FormGroup con los datos del plan
         this.selectedPricePlan = this.createPricePlanForm(plan);
+        const editedId = this.selectedPricePlan.value.id;
         this.existingPlanNames = this.pricePlans
-        .filter((p: PricePlan) => p.id !== this.selectedPricePlan.value.id) // exclude the one being edited
+        .filter((p: PricePlan) => p.id !== editedId) // exclude the one being edited
         .map(p => p.name)
         .filter(name => !!name);
         this.form.updateValueAndValidity();
@@ -648,7 +603,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     }
   }
 
-  editPricePlan(plan: any) {
+  editPricePlan(plan: PricePlan | null) {
     console.log('Editing Price Plan:', plan);
 
     if (plan) {
@@ -659,8 +614,9 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
         paymentOnline: plan.paymentOnline // Asegurarse de mantener el valor original
       });
 
+      const editedId = this.selectedPricePlan.value.id;
       this.existingPlanNames = this.pricePlans
-      .filter((p: PricePlan) => p.id !== this.selectedPricePlan.value.id) // exclude the one being edited
+      .filter((p: PricePlan) => p.id !== editedId) // exclude the one being edited
       .map(p => p.name)
       .filter(name => !!name);
       this.form.updateValueAndValidity();
@@ -697,19 +653,19 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   }
 
   // Métodos del ControlValueAccessor para conectar con `formControlName`
-  onChange: (value: any) => void = () => {};
+  onChange: (value: PricePlan[]) => void = () => {};
   onTouched: () => void = () => {};
 
-  writeValue(value: any): void {
+  writeValue(value: Partial<PricePlan>[] | null): void {
     this.pricePlansForm.clear();
-    value?.forEach((plan: any) => this.addPricePlan(plan));
+    value?.forEach(plan => this.addPricePlan(plan));
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: PricePlan[]) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 }

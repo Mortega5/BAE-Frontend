@@ -1,14 +1,16 @@
+import type { CharacteristicValueSpecification } from 'src/app/models/tmf/product-catalog';
+
 export interface CharacteristicConstraintValueUse {
   id?: string;
   name?: string;
-  productSpecCharacteristicValue?: any[];
+  productSpecCharacteristicValue?: CharacteristicValueSpecification[];
 }
 
-export function isRangeCharacteristicValue(value: any): boolean {
+export function isRangeCharacteristicValue(value: CharacteristicValueSpecification | null | undefined): boolean {
   return value?.valueFrom !== undefined && value?.valueTo !== undefined;
 }
 
-export function characteristicValuesOverlap(left: any, right: any): boolean {
+export function characteristicValuesOverlap(left: CharacteristicValueSpecification, right: CharacteristicValueSpecification): boolean {
   if (isRangeCharacteristicValue(left) && isRangeCharacteristicValue(right)) {
     const leftFrom = Number(left.valueFrom);
     const leftTo = Number(left.valueTo);
@@ -30,15 +32,15 @@ export function hasConstraintValues(constraint: CharacteristicConstraintValueUse
 
 /** The characteristics a seller can choose from when restricting a price plan: the ones with an id and a name. The ones that make a product a
  * dataset or an API (its mark and its policy) have none, so they are not offered, and must not be counted either. */
-export function isChoosableCharacteristic(characteristic: any): boolean {
+export function isChoosableCharacteristic(characteristic: { id?: string; name?: string } | null | undefined): boolean {
   return !!(characteristic?.id && characteristic?.name);
 }
 
-export function applyCharacteristicConstraints(
-  characteristics: any[],
+export function applyCharacteristicConstraints<T extends { name?: string; productSpecCharacteristicValue?: CharacteristicValueSpecification[] }>(
+  characteristics: T[],
   constraintValueUses: CharacteristicConstraintValueUse[]
-): any[] {
-  return characteristics.flatMap((characteristic: any) => {
+): T[] {
+  return characteristics.flatMap((characteristic) => {
     const matchingConstraints = constraintValueUses.filter((constraint) =>
       constraint?.name === characteristic?.name
     );
@@ -55,7 +57,7 @@ export function applyCharacteristicConstraints(
     const forbiddenValues = matchingConstraints.flatMap((constraint) =>
       constraint.productSpecCharacteristicValue || []
     );
-    const allowedValues = sourceValues.flatMap((sourceValue: any) =>
+    const allowedValues = sourceValues.flatMap((sourceValue) =>
       subtractForbiddenValues(sourceValue, forbiddenValues)
     );
 
@@ -70,7 +72,7 @@ export function applyCharacteristicConstraints(
   });
 }
 
-function subtractForbiddenValues(sourceValue: any, forbiddenValues: any[]): any[] {
+function subtractForbiddenValues(sourceValue: CharacteristicValueSpecification, forbiddenValues: CharacteristicValueSpecification[]): CharacteristicValueSpecification[] {
   if (!isRangeCharacteristicValue(sourceValue)) {
     return forbiddenValues.some((forbiddenValue) => characteristicValuesOverlap(sourceValue, forbiddenValue))
       ? []
@@ -79,7 +81,7 @@ function subtractForbiddenValues(sourceValue: any, forbiddenValues: any[]): any[
 
   return forbiddenValues
     .filter(isRangeCharacteristicValue)
-    .reduce((segments: any[], forbiddenValue: any) => {
+    .reduce((segments: CharacteristicValueSpecification[], forbiddenValue) => {
       const forbiddenFrom = Number(forbiddenValue.valueFrom);
       const forbiddenTo = Number(forbiddenValue.valueTo);
       if (!Number.isFinite(forbiddenFrom) || !Number.isFinite(forbiddenTo)) {
@@ -93,7 +95,7 @@ function subtractForbiddenValues(sourceValue: any, forbiddenValues: any[]): any[
           return [segment];
         }
 
-        const remainingSegments: any[] = [];
+        const remainingSegments: CharacteristicValueSpecification[] = [];
         if (forbiddenFrom > segmentFrom) {
           remainingSegments.push({ ...segment, valueTo: forbiddenFrom - 1 });
         }
@@ -105,7 +107,7 @@ function subtractForbiddenValues(sourceValue: any, forbiddenValues: any[]): any[
     }, [{ ...sourceValue }]);
 }
 
-function normalizeDefaultValue(values: any[]): any[] {
+function normalizeDefaultValue(values: CharacteristicValueSpecification[]): CharacteristicValueSpecification[] {
   if (values.length === 0) return values;
   const defaultIndex = values.findIndex((value) => value?.isDefault);
   return values.map((value, index) => ({

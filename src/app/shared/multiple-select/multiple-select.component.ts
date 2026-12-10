@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 export interface MultipleSelectOption {
-  value: any;
+  value: unknown;
   label: string;
 }
 
@@ -32,13 +32,13 @@ export class MultipleSelectComponent implements ControlValueAccessor {
    * generic "Add..." wording so it reads fine both for filters ("add a filter")
    * and regular multi-select form fields. */
   @Input() placeholder = 'FORMS.MULTIPLE_SELECT._add_items';
-  @Output() selectedItemsChange = new EventEmitter<any[]>();
+  @Output() selectedItemsChange = new EventEmitter<unknown[]>();
 
   private readonly cdr = inject(ChangeDetectorRef);
   isOpen = false;
-  selectedValues: any[] = [];
+  selectedValues: unknown[] = [];
   private isDisabled = false;
-  private onChange: (value: any[]) => void = () => { };
+  private onChange: (value: unknown[]) => void = () => { };
   private onTouched: () => void = () => { };
 
   get isReadonly(): boolean {
@@ -91,17 +91,17 @@ export class MultipleSelectComponent implements ControlValueAccessor {
     this.selectedItemsChange.emit(this.selectedValues);
   }
 
-  writeValue(value: any[]): void {
+  writeValue(value: unknown[] | null): void {
     this.selectedValues = Array.isArray(value) ? value : [];
     // The forms API writes from outside the view: OnPush does not notice it
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: unknown[]) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 

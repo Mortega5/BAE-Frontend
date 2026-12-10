@@ -52,7 +52,7 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
     if (this.regionNamesLanguage !== language) {
       this.regionNamesLanguage = language;
       try {
-        this.regionNames = new (Intl as any).DisplayNames([language], { type: 'region' });
+        this.regionNames = new Intl.DisplayNames([language], { type: 'region' });
       } catch {
         this.regionNames = null; // an old browser: only the names of the list are searched
       }

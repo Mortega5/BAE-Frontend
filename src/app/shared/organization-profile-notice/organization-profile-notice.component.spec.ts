@@ -103,7 +103,7 @@ describe('OrganizationProfileNoticeComponent', () => {
 
   it('saves the missing fields, closes when only payment is left, and tells the profile page', async () => {
     await setup({ partyCharacteristic: [], contactMedium: [] }, 1);
-    const save = spyOn(accountService, 'completeOrgProfile').and.resolveTo({});
+    const save = spyOn(accountService, 'completeOrgProfile').and.resolveTo({ id: 'org-1' });
     const emitted = spyOn(eventMessage, 'emitOrganizationProfileUpdated');
     spyOn(TestBed.inject(NotificationService), 'showSuccess');
 

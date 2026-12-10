@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from "@angular/forms";
 import { Router } from '@angular/router';
@@ -6,7 +7,7 @@ import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from "src/app/services/event-message.service";
-import { UsageServiceService } from 'src/app/services/usage-service.service';
+import { UsageServiceService, UsageSpecification } from 'src/app/services/usage-service.service';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
@@ -21,7 +22,7 @@ import { FormChangeState } from "../../../models/interfaces";
 import { NotificationService } from '../../../services/notification.service';
 import { ApiServiceService } from "../../../services/product-service.service";
 import { UsageSpecGeneralInfoComponent } from './usage-spec-general-info/usage-spec-general-info.component';
-import { UsageSpecMetricsComponent } from './usage-spec-metrics/usage-spec-metrics.component';
+import { UsageMetric, UsageSpecMetricsComponent } from './usage-spec-metrics/usage-spec-metrics.component';
 import { UsageSpecSummaryComponent } from './usage-spec-summary/usage-spec-summary.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
@@ -65,8 +66,8 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
 
   @Input() formType: 'create' | 'update' = 'create';
-  @Input() usageSpec: any = {};
-  @Input() partyId: any;
+  @Input() usageSpec: UsageSpecification = {};
+  @Input() partyId = '';
 
   usageSpecForm: FormGroup;
   currentStepId = 'generalInfo';
@@ -155,7 +156,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }
 
   get isDeleted(): boolean {
-    return DELETED_STATUSES.includes(this.usageSpec?.lifecycleStatus);
+    return DELETED_STATUSES.includes(this.usageSpec?.lifecycleStatus ?? '');
   }
 
   get statusBadgeVariant() {
@@ -208,7 +209,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
   loadUsageSpecData() {
     if (this.usageSpec) {
-      const metrics = this.usageSpec.specCharacteristic = (this.usageSpec.specCharacteristic || []).map((item: any) => ({
+      const metrics = this.usageSpec['specCharacteristic'] = ((this.usageSpec['specCharacteristic'] as UsageMetric[] | undefined) || []).map(item => ({
         ...item,
         id: uuidv4()
       }));
@@ -238,7 +239,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     const generalInfo = formValue.generalInfo;
     const metrics = this.metricsForPayload();
 
-    const usageSpec: any = {
+    const usageSpec: UsageSpecification = {
       name: generalInfo.name?.trim(),
       description: generalInfo.description || '',
       lifecycleStatus,
@@ -270,15 +271,15 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   }
 
   /** Metrics without the local id; the rest of each metric is kept as is (usage prices reference its exact name). */
-  private metricsForPayload(): any[] {
-    return (this.usageSpecForm.get('metrics')!.value as any[]).map(({ id, ...metric }) => metric);
+  private metricsForPayload(): Omit<UsageMetric, 'id'>[] {
+    return (this.usageSpecForm.get('metrics')!.value as UsageMetric[]).map(({ id, ...metric }) => metric);
   }
 
   async updateUsageSpec() {
     if (!this.usageSpecForm.valid) return;
 
     // The form already holds the current value of every step, so build the payload from it.
-    const basePayload: any = {
+    const basePayload: UsageSpecification = {
       name: (this.usageSpecForm.get('generalInfo.name')?.value ?? this.usageSpec.name)?.trim(),
       description: this.usageSpecForm.get('generalInfo.description')?.value ?? this.usageSpec.description,
       specCharacteristic: this.metricsForPayload()
@@ -288,14 +289,15 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
 
     try {
       // Llamar a la API para actualizar la oferta
-      await lastValueFrom(this.usageSpecService.updateUsageSpec(basePayload, this.usageSpec.id));
+      await lastValueFrom(this.usageSpecService.updateUsageSpec(basePayload, this.usageSpec.id!));
       console.log('✅ Usage Spec updated successfully');
       this.notificationService.showSuccess('USAGE_SPECS._update_success');
       this.leaveAllowed = true;
       this.goBack(this.usageSpec?.lifecycleStatus);
-    } catch (error: any) {
+    } catch (error) {
       console.error('❌ Error updating Usage Spec:', error);
-      this.notificationService.showError('USAGE_SPECS._update_error', { details: error?.error?.error || error?.error?.message || error?.message });
+      const failure = error as HttpErrorResponse;
+      this.notificationService.showError('USAGE_SPECS._update_error', { details: failure?.error?.error || failure?.error?.message || failure?.message });
     }
   }
 
@@ -308,8 +310,8 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private async checkDeletable(): Promise<void> {
     this.deleteCheck = 'checking';
     try {
-      const offers = await this.api.getOfferingsUsingUsageSpec(this.usageSpec.id);
-      const blocking = offers.filter(offer => !DELETED_STATUSES.includes(offer?.lifecycleStatus));
+      const offers = await this.api.getOfferingsUsingUsageSpec(this.usageSpec.id!);
+      const blocking = offers.filter(offer => !DELETED_STATUSES.includes(offer?.lifecycleStatus ?? ''));
       this.blockingOfferNames = blocking.map(offer => offer.name || offer.id).join(', ');
       this.deleteCheck = blocking.length > 0 ? 'blocked' : 'ok';
     } catch (error) {
@@ -337,7 +339,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.actionLoading = true;
     // The list is opened on the tab the spec was in, also when it is the one it leaves (deleting it)
     const previousStatus = this.usageSpec.lifecycleStatus;
-    this.usageSpecService.updateUsageSpec({ lifecycleStatus }, this.usageSpec.id).subscribe({
+    this.usageSpecService.updateUsageSpec({ lifecycleStatus }, this.usageSpec.id!).subscribe({
       next: () => {
         this.actionLoading = false;
         this.usageSpec.lifecycleStatus = lifecycleStatus;

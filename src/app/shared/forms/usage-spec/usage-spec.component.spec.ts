@@ -123,10 +123,10 @@ describe('UsageSpecComponent', () => {
     component.usageSpecForm.patchValue({ metrics: [{ id: 'm1', name: 'cpu' }] });
 
     component.publish();
-    expect(postSpy.calls.mostRecent().args[0].lifecycleStatus).toBe('Launched');
+    expect((postSpy.calls.mostRecent().args[0] as { lifecycleStatus?: string }).lifecycleStatus).toBe('Launched');
 
     component.saveDraft();
-    expect(postSpy.calls.mostRecent().args[0].lifecycleStatus).toBe('Active');
+    expect((postSpy.calls.mostRecent().args[0] as { lifecycleStatus?: string }).lifecycleStatus).toBe('Active');
   });
 
   it('should publish a draft and keep the page open', () => {

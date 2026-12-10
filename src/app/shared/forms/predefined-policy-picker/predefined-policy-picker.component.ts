@@ -115,7 +115,8 @@ export class PredefinedPolicyPickerComponent implements OnInit {
     return this.usage !== undefined && (this.hiddenCount > 0 || this.showAll);
   }
 
-  onPick(id: string | null): void {
+  onPick(value: unknown): void {
+    const id = value as string | null;
     const template = this.all.find((candidate) => candidate.id === id);
     if (!template) return;
     if (this.hasContent) {

@@ -46,7 +46,7 @@
 
 <!-- Price Plan Drawer -->
 @if (showDrawer) {
-<app-price-plan-drawer data-cy="pricePlanDrawer" [formGroup]="selectedPricePlan" [prodSpec]="prodSpec" [action]="action"
+<app-price-plan-drawer data-cy="pricePlanDrawer" [formGroup]="selectedPricePlan!" [prodSpec]="prodSpec" [action]="action"
   (save)="savePricePlan($event)" (closed)="closeDrawer()">
 </app-price-plan-drawer>
 }

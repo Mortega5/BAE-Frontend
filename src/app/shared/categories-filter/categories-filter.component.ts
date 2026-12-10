@@ -39,13 +39,12 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
 
   labelClass = "text-content-muted bg-surface border-2 rounded-lg cursor-pointer border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
   categories: Category[] = [];
-  checkedCategories: any[] = [];
+  checkedCategories: (string | undefined)[] = [];
   selected: Category[] = [];
-  dismissSubject = new Subject<any>();
-  catalog: any;
+  dismissSubject = new Subject<Category>();
   cs: Category[] = [];
   @Output() selectedCategories = new EventEmitter<Category[]>();
-  @Input() catalogId: any = undefined;
+  @Input() catalogId: string | null | undefined = undefined;
   @Input() showTitle = true;
   @Input() simpleMode = false;
   @Input() selectedRootId: string | null | undefined = undefined;
@@ -111,7 +110,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     this.destroy$.complete();
   }
 
-  findChildren(parent: any, data: any[]) {
+  findChildren(parent: Category, data: Category[]) {
     const childs = data.filter((p => p.parentId === parent.id));
     parent["children"] = childs;
     if (parent.isRoot == true) {
@@ -126,13 +125,13 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     }
   }
 
-  saveChildren(superCategories: any[], parent: any) {
+  saveChildren(superCategories: Category[], parent: Category) {
     for (const entry of superCategories) {
       const children = entry.children;
       if (children != undefined) {
-        const check = children.find((element: { id: any; }) => element.id == parent.id)
+        const check = children.find((element) => element.id == parent.id)
         if (check != undefined) {
-          const idx = children.findIndex((element: { id: any; }) => element.id == parent.id)
+          const idx = children.findIndex((element) => element.id == parent.id)
           children[idx] = parent
           entry.children = children
         }
@@ -173,7 +172,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     }
   }
 
-  isRoot(cat: Category, _idx: any) {
+  isRoot(cat: Category, _idx: number) {
     const index = this.categories.indexOf(cat, 0);
     const children = this.categories[index].children;
 
@@ -307,11 +306,11 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     const hasCatalogId = this.catalogId !== undefined && this.catalogId !== null && String(this.catalogId).trim() !== '';
 
     if (hasCatalogId) {
-      const data = await this.api.getCatalog(this.catalogId).catch(() => null);
-      const catalogCategoryRefs: any[] = Array.isArray(data?.category) ? data.category : [];
+      const data = await this.api.getCatalog(this.catalogId!).catch(() => null);
+      const catalogCategoryRefs = Array.isArray(data?.category) ? data.category : [];
       if (catalogCategoryRefs.length > 0) {
         const rootTrees = await Promise.all(
-          catalogCategoryRefs.map(async (categoryRef: any) => {
+          catalogCategoryRefs.map(async (categoryRef) => {
             if (!categoryRef?.id) {
               return null;
             }
@@ -345,11 +344,11 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     }
   }
 
-  private async loadCategorySubtree(parent: any): Promise<Category> {
-    const children = await this.api.getCategoriesByParentId(parent.id).catch(() => []);
+  private async loadCategorySubtree(parent: Category): Promise<Category> {
+    const children = await this.api.getCategoriesByParentId(parent.id!).catch(() => []);
     const childList = Array.isArray(children) ? children : [];
     const resolvedChildren = await Promise.all(
-      childList.map((child: any) => this.loadCategorySubtree(child))
+      childList.map((child) => this.loadCategorySubtree(child))
     );
 
     return {

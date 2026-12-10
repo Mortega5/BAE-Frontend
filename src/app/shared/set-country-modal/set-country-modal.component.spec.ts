@@ -42,7 +42,7 @@ describe('SetCountryModalComponent', () => {
   it('save should update the org country and emit saved on success', async () => {
     component.partyId = 'party-1';
     component.form.patchValue({ country: 'ES' });
-    accountServiceSpy.updateOrgCountry.and.resolveTo({});
+    accountServiceSpy.updateOrgCountry.and.resolveTo({ id: 'org-1' });
     const savedSpy = spyOn(component.saved, 'emit');
 
     await component.save();

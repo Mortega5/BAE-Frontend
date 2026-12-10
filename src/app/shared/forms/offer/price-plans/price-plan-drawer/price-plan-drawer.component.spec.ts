@@ -45,8 +45,8 @@ describe('PricePlanDrawerComponent', () => {
 
     const updated = component.updateIsDefault(profileData, selectedValues);
 
-    expect(updated[0].productSpecCharacteristicValue[0].isDefault).toBeFalse();
-    expect(updated[0].productSpecCharacteristicValue[1].isDefault).toBeTrue();
+    expect(updated[0].productSpecCharacteristicValue![0].isDefault).toBeFalse();
+    expect(updated[0].productSpecCharacteristicValue![1].isDefault).toBeTrue();
   });
 
   it('should ignore - enabled characteristics in processed and paginated profile data', async () => {

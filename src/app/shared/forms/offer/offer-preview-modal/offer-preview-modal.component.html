@@ -94,7 +94,7 @@
                   </div>
                 </div>
                 <div class="grid grid-cols-3 gap-4">
-                  <bae-off-card [productOff]="previewProductOff" [cardId]="0" [viewMode]="'grid'" class="w-full h-full" />
+                  <bae-off-card [productOff]="previewProductOff ?? undefined" [cardId]="0" [viewMode]="'grid'" class="w-full h-full" />
                   @for (sk of [1, 2, 3, 4, 5]; track sk) {
                   <div class="flex flex-col w-full h-[430px] bg-surface rounded-[16px] border border-line font-[Blinker]">
                     <div class="px-2 pt-2">

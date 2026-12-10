@@ -47,7 +47,7 @@ export class MarkdownTextareaComponent implements ControlValueAccessor {
     }
   }
 
-  onChange = (_: any) => {};
+  onChange: (value: string) => void = () => {};
   onTouched = () => {};
 
   writeValue(value: string): void {
@@ -56,11 +56,11 @@ export class MarkdownTextareaComponent implements ControlValueAccessor {
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: string) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
@@ -100,7 +100,7 @@ export class MarkdownTextareaComponent implements ControlValueAccessor {
       this.value += '\n| Syntax | Description |\n| ----------- | ----------- |\n| Header | Title |\n| Paragraph | Text |'
   }
 
-  addEmoji(event:any){
+  addEmoji(event: { emoji: { native: string } }){
       this.showEmoji=false;
       this.value += event.emoji.native
       this.onChange(this.value);

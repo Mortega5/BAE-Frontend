@@ -7,7 +7,7 @@ import { yaml } from '@codemirror/lang-yaml';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { Diagnostic, lintGutter, linter } from '@codemirror/lint';
-import { Compartment, EditorState, Text } from '@codemirror/state';
+import { Compartment, EditorState, Extension, Text } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { placeholder as placeholderExtension } from '@codemirror/view';
 import { basicSetup, EditorView } from 'codemirror';
@@ -27,27 +27,28 @@ function yamlParseLinter() {
     try {
       yamlParser.load(doc);
       return [];
-    } catch (error: any) {
-      const mark = error?.mark;
+    } catch (error: unknown) {
+      const err = error as { mark?: { position?: number }; reason?: string; message?: string } | null;
+      const mark = err?.mark;
       const pos = mark?.position != null ? Math.min(mark.position, doc.length) : 0;
       return [{
         from: pos,
         to: pos,
         severity: 'error',
-        message: error?.reason ?? error?.message ?? 'Invalid YAML',
+        message: err?.reason ?? err?.message ?? 'Invalid YAML',
       }];
     }
   };
 }
 
-const LANG_EXTENSIONS: Record<CodeLanguage, () => any> = {
+const LANG_EXTENSIONS: Record<CodeLanguage, () => Extension> = {
   json: () => json(),
   yaml: () => yaml(),
   typescript: () => javascript({ typescript: true }),
   javascript: () => javascript(),
 };
 
-const LANG_LINTERS: Partial<Record<CodeLanguage, () => any>> = {
+const LANG_LINTERS: Partial<Record<CodeLanguage, () => Extension>> = {
   json: () => [linter(jsonLinter()), lintGutter()],
   yaml: () => [linter(yamlParseLinter()), lintGutter()],
 };
@@ -138,7 +139,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
     }
   }
 
-  private placeholderExtensions(): any {
+  private placeholderExtensions(): Extension {
     return this.placeholder ? placeholderExtension(this.placeholder) : [];
   }
 
@@ -221,7 +222,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
     return true;
   }
 
-  private resolveTheme(): any {
+  private resolveTheme(): Extension {
     if (this.theme === 'oneDark') return oneDark;
     if (this.theme === 'auto') return document.documentElement.classList.contains('dark') ? oneDark : [];
     return [];
@@ -253,7 +254,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
    * What makes the editor impossible to change: not only refusing the edits (`readOnly`), which leaves a caret in the text and a focus ring
    * and so looks as if it could be typed in, but also not being editable at all (no caret, nothing to focus). The text can still be selected and copied.
    */
-  private lockExtensions(): any {
+  private lockExtensions(): Extension {
     const locked = this.readonly || this.isDisabled;
     return [EditorState.readOnly.of(locked), EditorView.editable.of(!locked)];
   }

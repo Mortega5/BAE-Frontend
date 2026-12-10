@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import type { Organization } from 'src/app/models/tmf/party-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -27,15 +28,15 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
   private readonly cdr = inject(ChangeDetectorRef);
   private accService = inject(AccountServiceService);
 
-  @Input() partyId: any;
+  @Input() partyId: string | undefined;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
-  selectedParty: any = null;
-  private incomingValue: any = null;
-  private allPartiesPromise?: Promise<any[]>;
+  selectedParty: Organization | null = null;
+  private incomingValue: Organization | null = null;
+  private allPartiesPromise?: Promise<Organization[]>;
 
-  partyColumns: TableColumn<any>[] = [
-    { header: 'OFFERINGS._name', getValue: (item: any) => item.tradingName ?? '-' },
+  partyColumns: TableColumn<Organization>[] = [
+    { header: 'OFFERINGS._name', getValue: (item: Organization) => item.tradingName ?? '-' },
   ];
 
   partyFilters: FormField[] = [
@@ -58,14 +59,14 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     this.cdr.markForCheck();
   }
 
-  private getAllParties(): Promise<any[]> {
+  private getAllParties(): Promise<Organization[]> {
     if (!this.allPartiesPromise) {
       this.allPartiesPromise = this.accService.getOrgList();
     }
     return this.allPartiesPromise;
   }
 
-  fetchParties = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
+  fetchParties = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<Organization>> => {
     const parties = await this.getAllParties();
     const term = (filters['search'] ?? '').toString().toLowerCase().trim();
     const filtered = term
@@ -78,17 +79,17 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     };
   }
 
-  onSelectedChange(value: any): void {
+  onSelectedChange(value: Organization | null): void {
     this.selectedParty = value;
     this.onChange(value);
     this.onTouched();
   }
 
   // As ControlValueAccessor
-  onChange: (value: any) => void = () => { };
+  onChange: (value: Organization | null) => void = () => { };
   onTouched: () => void = () => { };
 
-  writeValue(value: any): void {
+  writeValue(value: Organization | null): void {
     this.incomingValue = value;
     if (value) {
       this.selectedParty = value;
@@ -97,11 +98,11 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: Organization | null) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 }

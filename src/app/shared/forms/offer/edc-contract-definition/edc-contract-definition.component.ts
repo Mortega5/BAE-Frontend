@@ -4,6 +4,7 @@ import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validator
 import { TranslatePipe } from "@ngx-translate/core";
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
+import type { ProductOffering, StoredProductOfferingTerm } from 'src/app/models/tmf/product-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -12,8 +13,9 @@ import { FormChangeState } from "../../../../models/interfaces";
 
 interface EdcContractDefinition {
   name: 'edc:contractDefinition';
-  accessPolicy: string;
-  contractPolicy: string;
+  // A string while editing; the stored term holds the parsed policy object (see StoredProductOfferingTerm).
+  accessPolicy: unknown;
+  contractPolicy: unknown;
   dspCompatible: boolean
 }
 
@@ -34,7 +36,7 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
 
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data: ProductOffering | null | undefined;
   @Output() formChange = new EventEmitter<FormChangeState>();
   private destroy$ = new Subject<void>();
 
@@ -117,9 +119,9 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
     const alreadyInitialized = this.formGroup.contains('accessPolicy');
 
     if (!alreadyInitialized) {
-      let contractDefinition = null;
+      let contractDefinition: StoredProductOfferingTerm | undefined;
       if (this.isEditMode && this.data?.productOfferingTerm && Array.isArray(this.data.productOfferingTerm)) {
-        contractDefinition = this.data.productOfferingTerm.find((el: { name: any }) => el.name === 'edc:contractDefinition');
+        contractDefinition = this.data.productOfferingTerm.find((el: StoredProductOfferingTerm) => el.name === 'edc:contractDefinition');
       }
 
       if (contractDefinition) {
@@ -128,7 +130,7 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
         this.formGroup.addControl('accessPolicy', new FormControl<string>(this.jsonToString(contractDefinition.accessPolicy), [Validators.required, jsonValidator]));
         this.formGroup.addControl('contractPolicy', new FormControl<string>(this.jsonToString(contractDefinition.contractPolicy), [Validators.required, jsonValidator]));
         this.originalValue = {
-          name: contractDefinition.name,
+          name: 'edc:contractDefinition',
           accessPolicy: contractDefinition.accessPolicy,
           contractPolicy: contractDefinition.contractPolicy,
           dspCompatible: true
@@ -202,7 +204,7 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
     return dirtyFields;
   }
 
-  private jsonToString(json: any) {
+  private jsonToString(json: unknown) {
     try {
       return JSON.stringify(json, null, 2);
     } catch (err) {

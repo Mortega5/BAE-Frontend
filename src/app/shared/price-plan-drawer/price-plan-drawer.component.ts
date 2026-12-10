@@ -1,16 +1,16 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy, inject, OnChanges } from '@angular/core';
-import {CharacteristicComponent} from "../characteristic/characteristic.component";
+import {CharacteristicComponent, CharacteristicChange} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
-import type { AttachmentRefOrValue, ProductOffering, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { CharacteristicLike } from 'src/app/models/product-characteristics';
 import { NgClass } from "@angular/common";
 import {PriceServiceService} from "../../services/price-service.service";
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import {EventMessageService} from "../../services/event-message.service";
-import { cartProduct } from 'src/app/models/interfaces';
 import { v4 as uuidv4 } from 'uuid';
 import { certifications } from 'src/app/models/certification-standards.const';
-import { PricePlanMetricsService } from 'src/app/services/price-plan-metrics.service';
+import { AppliedMetric, PricePlanMetricsService, SelectedCharacteristicValue } from 'src/app/services/price-plan-metrics.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCircleInfo } from '@fortawesome/pro-solid-svg-icons';
 import { applyCharacteristicConstraints, CharacteristicConstraintValueUse } from '../price-plan-constraint.utils';
@@ -18,6 +18,37 @@ import { AccountServiceService } from 'src/app/services/account-service.service'
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SetCountryModalComponent } from '../set-country-modal/set-country-modal.component';
 type Product = ProductOffering;
+
+/** A price plan as the drawer works with it: the schema does not declare `forbiddenCharacteristic`, which a plan can carry directly. */
+type PricePlan = ProductOfferingPrice & { forbiddenCharacteristic?: CharacteristicConstraintValueUse[] };
+
+/** A characteristic as sent to the price calculation and the cart. */
+interface OrderCharacteristic {
+  name?: string;
+  value: unknown;
+  valueType?: string;
+  valueFrom?: number;
+  valueTo?: number;
+  unitOfMeasure?: string;
+}
+
+/** A line of the price the billing service calculates. */
+export interface PriceLine {
+  id?: string;
+  priceType?: string;
+  recurringChargePeriod?: string;
+  price?: { taxIncludedAmount: { value: number; unit: string } };
+}
+
+/** The order item the drawer builds, for the price preview and for the modification of a product of the inventory. */
+export interface ModifyOrderItem {
+  id: string;
+  action: string;
+  quantity: string;
+  productOffering: { id: string; href: string };
+  itemTotalPrice: { productOfferingPrice: { id?: string; href?: string; name?: string } }[];
+  product: { id?: string; productCharacteristic: OrderCharacteristic[] };
+}
 import { FormsModule } from '@angular/forms';
 import { lastValueFrom } from 'rxjs';
 import { LoadingSpinnerComponent } from "../loading-spinner/loading-spinner.component";
@@ -70,15 +101,15 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   @Input() width = 'w-80'; // manages width
   @Input() mode: 'cart' | 'modify' = 'cart';
   @Input() inventoryProductId: string | null = null;
-  @Input() existingCharacteristics: any[] = [];
+  @Input() existingCharacteristics: CharacteristicLike[] = [];
   @Output() closeDrawer = new EventEmitter<void>(); // Event to notify the closing of the drawer
-  @Output() modifySubmit = new EventEmitter<any>();
+  @Output() modifySubmit = new EventEmitter<ModifyOrderItem>();
 
   form: FormGroup;
 
-  selectedPricePlan:any = null;
+  selectedPricePlan: PricePlan | null = null;
   isLoading = false; // Loading prices or not
-  price: any[] = []; // Object with multiple types of prices (MOCK)
+  price: PriceLine[] = []; // Object with multiple types of prices (MOCK)
   tsAndCs: ProductOfferingTerm;
   /** Uploaded T&C files (offer's `terms-file` productOfferingTerm entries) — reviewing
    * and accepting either this or the license text (tsAndCs) is required to check out. */
@@ -88,12 +119,12 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   isFree = false;
   images: AttachmentRefOrValue[]  = [];
   toastVisibility = false;
-  orderChars:any[]=[];
-  selectedPriceComponents:any[]=[];
-  selectedMetric:any;
+  orderChars: OrderCharacteristic[]=[];
+  selectedPriceComponents: unknown[]=[];
+  selectedMetric: unknown;
   selectedUsageSpecId: string | null = null;
   selectedUnitOfMeasure: string | null = null;
-  metrics:any[]=[];
+  metrics: AppliedMetric[]=[];
   groupedMetrics: Record<string, { usageSpecId: string; name: string; unitOfMeasure: string }[]> = {};
 
   characteristics: ProductSpecificationCharacteristic[] = []; // Características dinámicas
@@ -106,7 +137,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   bundleChoiceCharacteristics: ProductSpecificationCharacteristic[] = [];
   /** `"<characteristic name>::<value>" -> the bundled component that value maps to`,
    * so picking a value can swap in that component as the real selected price plan. */
-  private bundleOptionByValue: Record<string, any> = {};
+  private bundleOptionByValue: Record<string, PricePlan> = {};
   /** Fixed characteristics coming from the selected price plan's profile
    * (prodSpecCharValueUse), if any — shown read-only, separate from the
    * configurable ones the customer can still pick. */
@@ -118,8 +149,8 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   booleanCharacteristics: ProductSpecificationCharacteristic[] = [];
   choiceCharacteristics: ProductSpecificationCharacteristic[] = [];
   rangeCharacteristics: ProductSpecificationCharacteristic[] = [];
-  disabledCharacteristics: any[] = [];
-  canBeDisabledChars: any[]=[];
+  disabledCharacteristics: (string | undefined)[] = [];
+  canBeDisabledChars: (string | undefined)[]=[];
   private readonly boundHandleEscape = (event: KeyboardEvent) => this.handleEscape(event);
 
   /** True when the logged-in buyer is acting as an organization with no country set on
@@ -228,7 +259,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
    * auto-accepts tsAccepted only when there's genuinely nothing to review. */
   private setTermsAcceptance(): void {
     const licenseTerm = this.productOff?.productOfferingTerm?.find(
-      (element: any) => element.name === 'License'
+      (element) => element.name === 'License'
     );
     this.tsAndCs = licenseTerm ? { description: licenseTerm.description } : { description: '' };
     this.termsFileAttachments = this.extractTermsFileAttachments(this.productOff?.productOfferingTerm);
@@ -238,13 +269,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     this.cdr.detectChanges();
   }
 
-  private extractTermsFileAttachments(terms: any[] | undefined): { id: string; name: string; url: string }[] {
+  private extractTermsFileAttachments(terms: (ProductOfferingTerm & { id?: string })[] | undefined): { id: string; name: string; url: string }[] {
     return (terms || [])
-      .filter((term: any) => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description)
-      .map((term: any, index: number) => ({
+      .filter((term) => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description)
+      .map((term, index) => ({
         id: term.id || `terms-file-${index}`,
-        name: this.fileNameFromUrl(term.description),
-        url: term.description
+        name: this.fileNameFromUrl(term.description!),
+        url: term.description!
       }));
   }
 
@@ -268,13 +299,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       return;
     }
 
-    const loggedOrg = aux.organizations?.find((org: any) => org.id === aux.logged_as);
+    const loggedOrg = aux.organizations?.find((org) => org.id === aux.logged_as);
     if (!loggedOrg?.partyId) {
       return;
     }
 
     this.buyerOrgPartyId = loggedOrg.partyId;
-    const country = await this.accountService.getOrgCountry(this.buyerOrgPartyId);
+    const country = await this.accountService.getOrgCountry(loggedOrg.partyId);
     this.missingBuyerCountry = !country;
     this.cdr.detectChanges();
   }
@@ -384,12 +415,12 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     if (!values || values.length === 0) {
       return false;
     }
-    return values.every((val: any) => typeof val?.value === 'boolean');
+    return values.every((val) => typeof val?.value === 'boolean');
   }
 
   isRangeCharacteristic(characteristic: ProductSpecificationCharacteristic): boolean {
     return characteristic.productSpecCharacteristicValue?.some(
-      (val: any) => val?.valueFrom !== undefined && val?.valueTo !== undefined
+      (val) => val?.valueFrom !== undefined && val?.valueTo !== undefined
     ) ?? false;
   }
 
@@ -468,7 +499,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     );
   }
 
-  async onToggleChange(event: Event, charName: any): Promise<void> {
+  async onToggleChange(event: Event, charName: string | undefined): Promise<void> {
     const inputElement = event.target as HTMLInputElement;
     const isChecked = inputElement.checked;
     const char = this.filteredCharacteristics.find(char => char.name == charName+' - enabled')
@@ -501,7 +532,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   /** A bundle wrapper (isBundle: true) with more than one bundled component isn't a
    * single price plan with a value of its own - it's a group of purchase options (e.g.
    * one per value of a characteristic), each with its own prodSpecCharValueUse. */
-  private isBundleWithOptions(pp: any): boolean {
+  private isBundleWithOptions(pp: PricePlan | null | undefined): boolean {
     return !!pp?.isBundle && (pp?.bundledPopRelationship?.length ?? 0) > 1;
   }
 
@@ -510,7 +541,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
    * distinct characteristic name across the bundle, with every component's value as an
    * option - so they render in the normal "select characteristics" section below instead
    * of a list nested under the plan itself. */
-  private async loadBundleChoiceCharacteristics(pricePlan: any): Promise<void> {
+  private async loadBundleChoiceCharacteristics(pricePlan: PricePlan): Promise<void> {
     this.bundleChoiceCharacteristics = [];
     this.bundleOptionByValue = {};
     if (!this.isBundleWithOptions(pricePlan)) {
@@ -518,13 +549,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     const components = await Promise.all(
-      (pricePlan.bundledPopRelationship || []).map((ref: any) => this.priceService.getProductPrice(ref.id))
+      (pricePlan.bundledPopRelationship || []).map((ref) => this.priceService.getProductPrice(ref.id!))
     );
 
     // Each bundled component can carry more than one characteristic (a profile isn't
     // limited to a single configurable characteristic) - collect every entry across
     // every component, grouped by characteristic name.
-    const byName = new Map<string, { id: string; values: { value: any; isDefault: boolean }[] }>();
+    const byName = new Map<string, { id: string; values: { value: unknown; isDefault: boolean }[] }>();
     for (const component of components) {
       for (const charUse of component?.prodSpecCharValueUse ?? []) {
         const value = charUse?.productSpecCharacteristicValue?.[0];
@@ -544,22 +575,22 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       valueType: 'string',
       configurable: true,
       productSpecCharacteristicValue: entry.values,
-    })) as any;
+    }));
   }
 
   /** Re-marks every bundle-derived characteristic's default value to match the given
    * component, and replaces each affected characteristic with a new object (never
    * mutated in place) so downstream consumers - <app-characteristic> in particular -
    * see a changed input and re-render with the new default. */
-  private applyComponentAsDefaults(component: any): void {
+  private applyComponentAsDefaults(component: PricePlan): void {
     this.bundleChoiceCharacteristics = this.bundleChoiceCharacteristics.map(bundleChar => {
-      const matchingValue = component.prodSpecCharValueUse?.find((c: any) => c.name === bundleChar.name)
+      const matchingValue = component.prodSpecCharValueUse?.find((c) => c.name === bundleChar.name)
         ?.productSpecCharacteristicValue?.[0]?.value;
       if (matchingValue === undefined) return bundleChar;
 
       return {
         ...bundleChar,
-        productSpecCharacteristicValue: bundleChar.productSpecCharacteristicValue?.map((v: any) => ({
+        productSpecCharacteristicValue: bundleChar.productSpecCharacteristicValue?.map((v) => ({
           ...v,
           isDefault: v.value === matchingValue,
         })),
@@ -568,7 +599,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   // Handle price plan selection
-  async onPricePlanSelected(pricePlan: any) {
+  async onPricePlanSelected(pricePlan: PricePlan) {
     if (this.selectedPricePlan && pricePlan?.id === this.selectedPricePlan?.id) {
       return;
     }
@@ -607,7 +638,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   /** Resolves which characteristics/values the plan forbids — either set directly
    * on it (`forbiddenCharacteristic`), or via a linked "constraint"-type
    * ProductOfferingPrice referenced through `popRelationship`. */
-  private async loadConstraintValueUses(pricePlan: any): Promise<CharacteristicConstraintValueUse[]> {
+  private async loadConstraintValueUses(pricePlan: PricePlan): Promise<CharacteristicConstraintValueUse[]> {
     const localForbiddenCharacteristics = Array.isArray(pricePlan?.forbiddenCharacteristic)
       ? pricePlan.forbiddenCharacteristic
       : [];
@@ -616,12 +647,12 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     const constraintRefs = (Array.isArray(pricePlan?.popRelationship) ? pricePlan.popRelationship : [])
-      .filter((relationship: any) =>
+      .filter((relationship) =>
         relationship?.id && String(relationship.relationshipType || '').toLowerCase() === 'constraint'
       );
 
     for (const constraintRef of constraintRefs) {
-      const constraintPrice = await this.priceService.getProductPrice(constraintRef.id);
+      const constraintPrice = await this.priceService.getProductPrice(constraintRef.id!);
       if (String(constraintPrice?.priceType || '').toLowerCase() !== 'constraint') continue;
       const characteristicUses = Array.isArray(constraintPrice?.prodSpecCharValueUse)
         ? constraintPrice.prodSpecCharValueUse
@@ -638,7 +669,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     this.selectedUnitOfMeasure = null;
   }
 
-  onMetricChange(event: Event, metric: any) {
+  onMetricChange(event: Event, metric: AppliedMetric) {
     const input = event.target as HTMLInputElement;
     metric.value = input.valueAsNumber; // update the metric's value with the new input
     console.log('Metric changed:', metric.unitOfMeasure, 'Value:', metric.value);
@@ -652,9 +683,9 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
 
 
   // Handle characteristic value changes
-  async onValueChange(event: { characteristicId: string; selectedValue: any }): Promise<void> {
+  async onValueChange(event: CharacteristicChange): Promise<void> {
     const characteristicsGroup = this.form.get('characteristics') as FormGroup;
-    const control = characteristicsGroup.get(event.characteristicId);
+    const control = characteristicsGroup.get(event.characteristicId!);
     if (control && control.value === event.selectedValue) {
       return;
     }
@@ -711,16 +742,16 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     await this.calculatePrice();
   }
 
-  private metricKey(metric: any): string {
+  private metricKey(metric: Partial<AppliedMetric> | undefined): string {
     if (!metric?.usageSpecId || !metric?.unitOfMeasure) {
       return '';
     }
     return `${metric.usageSpecId}:${metric.unitOfMeasure}`;
   }
 
-  private getSelectedCharacteristicsForMetrics(): { id: string; value: any }[] {
+  private getSelectedCharacteristicsForMetrics(): SelectedCharacteristicValue[] {
     const selectedCharacteristics = this.form.get('characteristics')?.value || {};
-    const selectedCharacteristicValues: { id: string; value: any }[] = [];
+    const selectedCharacteristicValues: SelectedCharacteristicValue[] = [];
 
     for (const characteristicId of this.getKeys(selectedCharacteristics)) {
       if (this.disabledCharacteristics.includes(characteristicId)) {
@@ -755,14 +786,14 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
         this.selectedPricePlan,
         selectedCharacteristicValues
       );
-      this.metrics = (Array.isArray(appliedMetrics) ? appliedMetrics : []).map((metric: any) => {
+      this.metrics = (Array.isArray(appliedMetrics) ? appliedMetrics : []).map((metric) => {
         const metricKey = this.metricKey(metric);
         if (!metricKey) {
           return metric;
         }
         return {
           ...metric,
-          value: previousMetricValues.has(metricKey) ? previousMetricValues.get(metricKey) : (metric.value ?? 0),
+          value: previousMetricValues.has(metricKey) ? previousMetricValues.get(metricKey)! : (metric.value ?? 0),
         };
       });
     } catch (error) {
@@ -786,13 +817,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   get objectKeys() {
     return Object.keys;
   }
-  hasKey(obj: any, key: string): boolean {
+  hasKey(obj: object, key: string): boolean {
     return key in obj;
   }
-  getKeys(obj: any): string[] {
+  getKeys(obj: object): string[] {
     return Object.keys(obj);
   }
-  getValues(obj: any): any[] {
+  getValues(obj: object): unknown[] {
     return Object.values(obj);
   }
 
@@ -831,19 +862,20 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
         let valueTo: number | undefined;
         let unitOfMeasure: string | undefined;
         if (value && typeof value === 'object') {
-          if ('valueFrom' in value) {
-            valueFrom = value.valueFrom;
-            valueTo = value.valueTo;
-            unitOfMeasure = value.unitOfMeasure;
+          const free = value as { valueFrom?: number; valueTo?: number; value?: unknown; unitOfMeasure?: string };
+          if ('valueFrom' in free) {
+            valueFrom = free.valueFrom;
+            valueTo = free.valueTo;
+            unitOfMeasure = free.unitOfMeasure;
             value = undefined;
-          } else if ('value' in value) {
-            unitOfMeasure = value.unitOfMeasure;
-            value = value.value;
+          } else if ('value' in free) {
+            unitOfMeasure = free.unitOfMeasure;
+            value = free.value;
           }
         }
 
         const hasBooleanValues = characteristic.productSpecCharacteristicValue?.some(
-          (charValue: any) => typeof charValue?.value === 'boolean'
+          (charValue) => typeof charValue?.value === 'boolean'
         ) ?? false;
 
         // Defensive conversion for boolean selects serialized as "true"/"false".
@@ -901,13 +933,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     if (!selectedPricePlan) return;
 
     //PROD is an OrderItem
-    const prod : any = {
-      "id": this.productOff?.id,
+    const prod: ModifyOrderItem = {
+      "id": this.productOff?.id as string,
       "action": this.mode === 'modify' ? "modify" : "add",
       "quantity": "1",
       "productOffering": {
-        "id": this.productOff?.id,
-        "href": this.productOff?.id
+        "id": this.productOff?.id as string,
+        "href": this.productOff?.id as string
       },
       "itemTotalPrice": [{
         "productOfferingPrice": {
@@ -925,7 +957,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       prod.product.id = this.inventoryProductId;
     }
 
-    let usage: any = [];
+    let usage: { usageSpecification: { id?: string }; usageCharacteristic: { name: string; value: number }[] }[] = [];
     if(this.metrics.length > 0){
       usage = this.metrics.map(metric => ({
         usageSpecification: {
@@ -938,7 +970,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       }));
     }
 
-    const orderItems = [];
+    const orderItems: ModifyOrderItem[] = [];
     orderItems.push(prod);
 
     const prodOrder = {
@@ -961,10 +993,10 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       const response = await lastValueFrom(this.priceService.calculatePrice(previewReq));
       console.log('calculate price...')
       console.log(response.orderTotalPrice)
-      this.price = response.orderTotalPrice; // Updates the price
+      this.price = response.orderTotalPrice as PriceLine[]; // Updates the price
       this.price = this.price.map((item) => ({
         ...item,
-        id: this.selectedPricePlan.id, //Adds price plan id to the price info
+        id: this.selectedPricePlan!.id, //Adds price plan id to the price info
       }));
       this.isLoading = false; // Hides spinner
       return
@@ -1005,13 +1037,13 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
 
     if (this.mode === 'modify') {
       const selectedPricePlan = formValues.selectedPricePlan;
-      const orderItem: any = {
-        id: this.productOff?.id,
+      const orderItem: ModifyOrderItem = {
+        id: this.productOff?.id as string,
         action: 'modify',
         quantity: '1',
         productOffering: {
-          id: this.productOff?.id,
-          href: this.productOff?.id
+          id: this.productOff?.id as string,
+          href: this.productOff?.id as string
         },
         itemTotalPrice: [{
           productOfferingPrice: {
@@ -1021,7 +1053,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
           }
         }],
         product: {
-          id: this.inventoryProductId,
+          id: this.inventoryProductId!,
           productCharacteristic: this.orderChars
         }
       };
@@ -1044,7 +1076,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       console.log('Update successful');
 
       // Emitir eventos
-      this.eventMessage.emitAddedCartItem(prodOptions as cartProduct);
+      this.eventMessage.emitAddedCartItem(prodOptions);
 
       console.log('Order Payload:', orderPayload);
     } catch (error) {

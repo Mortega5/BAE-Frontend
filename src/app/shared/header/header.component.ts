@@ -29,7 +29,7 @@ import { takeUntil } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import * as uuid from 'uuid';
 
-import { LoginInfo } from 'src/app/models/interfaces';
+import { LoginInfo, LoginOrganization } from 'src/app/models/interfaces';
 import { LoginServiceService } from 'src/app/services/login-service.service';
 import { QrVerifierService } from 'src/app/services/qr-verifier.service';
 import { LocaleService } from 'src/app/services/locale.service';
@@ -107,8 +107,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   orgAdminRole = environment.ORG_ADMIN_ROLE;
   certifierRole = environment.CERTIFIER_ROLE;
 
-  langs: any[] = [];
-  defaultLang: any;
+  langs: string[] = [];
+  defaultLang: string | undefined;
 
   showCart = false;
   is_logged = false;
@@ -117,8 +117,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   loggedAsOrg = false;
   isAdmin = false;
 
-  loginInfo: any;
-  orgs: any[] = [];
+  loginInfo: LoginInfo | null = null;
+  orgs: LoginOrganization[] = [];
 
   username = '';
   email = '';
@@ -316,8 +316,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     const walk = (arr: NavLink[]): NavLink[] =>
       arr.map(link => {
         const out: NavLink = { ...link };
-        if ((link as any).environmentName) {
-          out.url = (environment as any)[(link as any).environmentName] || '';
+        if (link.environmentName) {
+          out.url = ((environment as Record<string, unknown>)[link.environmentName] as string) || '';
         }
         if (link.children?.length) {
           out.children = walk(link.children);
@@ -349,12 +349,12 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       this.email = aux.email;
       this.roles = (aux.roles ?? []).map(r => r.name);
     } else {
-      const loggedOrg = this.orgs.find((o: any) => o.id === aux.logged_as);
+      const loggedOrg = this.orgs.find((o) => o.id === aux.logged_as);
       this.loggedAsOrg = true;
       this.username = loggedOrg?.name ?? '';
       this.usercharacters = (this.username.slice(0, 2) || '').toUpperCase();
       this.email = loggedOrg?.description ?? '';
-      this.roles = (loggedOrg?.roles ?? []).map((r: any) => r.name);
+      this.roles = (loggedOrg?.roles ?? []).map((r) => r.name);
     }
 
     this.cdr.detectChanges();
@@ -373,7 +373,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     this.cdr.detectChanges();
   }
 
-  goToCatalogSearch(id: any) {
+  goToCatalogSearch(id: string) {
     this.router.navigate(['/search/catalogue', id]);
   }
 
@@ -435,7 +435,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
         roles: aux.roles,
         organizations: aux.organizations,
         logged_as: aux.id
-      };
+      } as LoginInfo;
 
       this.localStorage.setObject('login_items', this.loginInfo);
       this.eventMessage.emitChangedSession(this.loginInfo);
@@ -458,7 +458,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       roles: aux.roles,
       organizations: aux.organizations,
       logged_as: org.id
-    };
+    } as LoginInfo;
 
     this.localStorage.setObject('login_items', this.loginInfo);
     this.eventMessage.emitChangedSession(this.loginInfo);

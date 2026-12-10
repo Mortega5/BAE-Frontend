@@ -1,3 +1,4 @@
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CharacteristicItem, CharacteristicsEditorComponent } from '../characteristics-editor/characteristics-editor.component';
@@ -25,10 +26,10 @@ export class SpecCharacteristicsComponent {
   readonly valueTypes = METADATA_VALUE_TYPES;
   items: CharacteristicItem[] = [];
   otherNames: string[] = [];
-  private all: any[] = [];
+  private all: ProductSpecificationCharacteristic[] = [];
   private _role: CharacteristicRole = 'metadata';
   /** What this component last said: the parent gives it back, and it is not read again. */
-  private lastEmitted?: any[];
+  private lastEmitted?: ProductSpecificationCharacteristic[];
 
   @Input() set role(value: CharacteristicRole) {
     this._role = value;
@@ -38,11 +39,11 @@ export class SpecCharacteristicsComponent {
     return this._role;
   }
 
-  @Input() set characteristics(value: any[] | undefined) {
+  @Input() set characteristics(value: ProductSpecificationCharacteristic[] | undefined) {
     if (value === this.lastEmitted) return;
     this.load(value ?? []);
   }
-  @Output() characteristicsChange = new EventEmitter<any[]>();
+  @Output() characteristicsChange = new EventEmitter<ProductSpecificationCharacteristic[]>();
 
   get titleKey(): string {
     return this._role === 'metadata' ? 'CHAR_SPEC._metadata_step_title' : 'CHAR_SPEC._step_title';
@@ -52,11 +53,11 @@ export class SpecCharacteristicsComponent {
     return this._role === 'metadata' ? 'CHAR_SPEC._metadata_step_subtitle' : 'CHAR_SPEC._step_subtitle';
   }
 
-  private load(all: any[]): void {
+  private load(all: ProductSpecificationCharacteristic[]): void {
     this.all = all;
     const role = this._role;
     this.items = characteristicsToItems(ofRole(all, role)).map(item => ({ ...item, configurable: configurableOf(role) }));
-    this.otherNames = all.filter(c => !hasCharacteristicRole(c, role)).map(c => c?.name);
+    this.otherNames = all.filter(c => !hasCharacteristicRole(c, role)).map(c => c.name!);
   }
 
   onChange(items: CharacteristicItem[]): void {

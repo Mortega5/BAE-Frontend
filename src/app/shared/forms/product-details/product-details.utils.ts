@@ -66,7 +66,7 @@ export function composeDescription(overview: string, details: ProductDetails, fa
 function parseItems(doc: Document, key: string, withIcon: boolean): ProductDetailItem[] {
   const section = doc.querySelector(`[data-dome-section="${key}"]`);
   if (!section) return [];
-  return Array.from(section.querySelectorAll('li')).map((li: any) => {
+  return Array.from(section.querySelectorAll('li')).map(li => {
     const name = li.getAttribute('data-name') || li.querySelector('strong')?.textContent || '';
     const description = li.getAttribute('data-desc') || '';
     return withIcon ? { name, description, icon: li.getAttribute('data-icon') || null } : { name, description };

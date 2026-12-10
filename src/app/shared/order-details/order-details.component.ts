@@ -1,5 +1,6 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
@@ -7,13 +8,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Drawer, initFlowbite, Modal } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { ProductOffering, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
+import type { Note, ProductOrder } from 'src/app/models/tmf/product-order';
 import { TableColumnAction } from 'src/app/models/table-column.model';
-import { AccountServiceService } from 'src/app/services/account-service.service';
+import { AccountServiceService, BillingAccount, BillingContactMedium } from 'src/app/services/account-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
-import { PaginationService } from 'src/app/services/pagination.service';
+import { EnrichedOrder, EnrichedOrderItem, PaginationService } from 'src/app/services/pagination.service';
 import { ProductOrderService } from 'src/app/services/product-order-service.service';
 import { BadgeComponent, orderStateBadgeVariant, orderStateLabel } from 'src/app/shared/badge/badge.component';
 import { ItemCardComponent } from 'src/app/shared/item-card/item-card.component';
@@ -22,7 +24,10 @@ import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
-interface OrderItemAction extends TableColumnAction {
+/** An order as a list gives it (billing account still a reference) or after it is enriched. */
+type OrderLike = ProductOrder | EnrichedOrder;
+
+interface OrderItemAction extends TableColumnAction<EnrichedOrderItem> {
   /** Order-item lifecycle state this action transitions to. */
   state: string;
   /** i18n key for the bulk ("apply to all") variant of this button, when bulkable. */
@@ -30,6 +35,12 @@ interface OrderItemAction extends TableColumnAction {
   /** Whether this action can be offered as a single "do it for all items" button
    * when every item in the order currently qualifies for it. */
   bulkable: boolean;
+}
+
+/** The detail of an error answer of the API, if it carries one. */
+function errorDetail(error: unknown): string | undefined {
+  const err = error as HttpErrorResponse;
+  return err?.error?.error || err?.error?.message || err?.message;
 }
 
 /** The detail of a product order in a modal (customer, financial summary, items with the provider's actions to move
@@ -63,10 +74,11 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   /** An order changed state: its id and the new state. */
   @Output() orderUpdated = new EventEmitter<{ id: string; state: string }>();
 
-  partyId: any = '';
+  partyId = '';
   currentUser!: string;
   showOrderDetails = false;
-  orderToShow: any;
+  // Undefined until a detail is opened; the modal that reads it is only shown then.
+  orderToShow!: EnrichedOrder;
   loadingOrderDetails = false;
   customerName = '';
 
@@ -85,8 +97,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     {
       state: 'cancelled', icon: faXmark, tooltip: 'PRODUCT_ORDERS._reject_order', dataCy: 'rejectOrder',
       buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
-      onClick: (item: any) => this.openModal('cancelled', item),
-      showIf: (item: any) => this.canAcknowledgeOrReject(item),
+      onClick: (item: EnrichedOrderItem) => this.openModal('cancelled', item),
+      showIf: (item: EnrichedOrderItem) => this.canAcknowledgeOrReject(item),
       // Goes through the confirm modal (see onClick above), so it's excluded from
       // bulkItemActions instead of being wired up as a second, modal-less bulk path.
       bulkable: false,
@@ -95,32 +107,32 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       state: 'acknowledged', icon: faCheck, tooltip: 'PRODUCT_ORDERS._acknowledge_order', dataCy: 'acknowledgeOrder',
       bulkTooltip: 'PRODUCT_ORDERS._acknowledge_order_all',
       buttonClass: 'bg-primary-100 hover:bg-primary-50 focus:ring-primary-300 text-white',
-      onClick: (item: any) => this.runItemAction('acknowledged', item, 'acknowledgeOrder'),
-      showIf: (item: any) => this.canAcknowledgeOrReject(item),
+      onClick: (item: EnrichedOrderItem) => this.runItemAction('acknowledged', item, 'acknowledgeOrder'),
+      showIf: (item: EnrichedOrderItem) => this.canAcknowledgeOrReject(item),
       bulkable: true,
     },
     {
       state: 'inProgress', icon: faPlay, tooltip: 'PRODUCT_ORDERS._start_treatment', dataCy: 'startOrderTreatment',
       bulkTooltip: 'PRODUCT_ORDERS._start_treatment_all',
       buttonClass: 'bg-green-500 hover:bg-green-600 focus:ring-green-300 text-white',
-      onClick: (item: any) => this.runItemAction('inProgress', item, 'startOrderTreatment'),
-      showIf: (item: any) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'acknowledged',
+      onClick: (item: EnrichedOrderItem) => this.runItemAction('inProgress', item, 'startOrderTreatment'),
+      showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'acknowledged',
       bulkable: true,
     },
     {
       state: 'failed', icon: faXmark, tooltip: 'PRODUCT_ORDERS._fail_order', dataCy: 'failOrder',
       bulkTooltip: 'PRODUCT_ORDERS._fail_order_all',
       buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
-      onClick: (item: any) => this.runItemAction('failed', item, 'failOrder'),
-      showIf: (item: any) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
+      onClick: (item: EnrichedOrderItem) => this.runItemAction('failed', item, 'failOrder'),
+      showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
       bulkable: true,
     },
     {
       state: 'completed', icon: faCheck, tooltip: 'PRODUCT_ORDERS._complete_order', dataCy: 'completeOrder',
       bulkTooltip: 'PRODUCT_ORDERS._complete_order_all',
       buttonClass: 'bg-green-500 hover:bg-green-600 focus:ring-green-300 text-white',
-      onClick: (item: any) => this.runItemAction('completed', item, 'completeOrder'),
-      showIf: (item: any) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
+      onClick: (item: EnrichedOrderItem) => this.runItemAction('completed', item, 'completeOrder'),
+      showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
       bulkable: true,
     },
   ];
@@ -132,15 +144,15 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     const items = this.orderToShow?.productOrderItems ?? [];
     if (this.role !== this.sellerRole || items.length < 2) return [];
     return this.orderItemActions.filter(action =>
-      action.bulkable && items.every((item: any) => !action.showIf || action.showIf(item))
+      action.bulkable && items.every((item: EnrichedOrderItem) => !action.showIf || action.showIf(item))
     );
   }
 
   // Confirm modal stuff
   @ViewChild('confirmModal') confirmModal!: ElementRef;
   actionType = '';
-  selectedItem: any = null;
-  private modalInstance: any;
+  selectedItem: EnrichedOrderItem | null = null;
+  private modalInstance: Modal | undefined;
   // Which item-card button (if any) is mid-request, so only that one swaps its
   // icon for a spinner while the rest of that item's buttons are disabled.
   loadingAction: { itemId: string; actionKey: string } | null = null;
@@ -150,7 +162,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   // Note's drawer
   isDrawerOpen = false;
   drawerInstance: Drawer | null = null;
-  selectedOrder: any = null;
+  selectedOrder: OrderLike | null = null;
   newNoteText = '';
   isLoading = false;
   isUpdating = false;
@@ -161,7 +173,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   protected readonly faEdit = faEdit;
   protected readonly faTrash = faTrash;
-  protected readonly orderStateBadgeVariant = orderStateBadgeVariant;
+  protected readonly orderStateBadgeVariant = (state: string | undefined) => orderStateBadgeVariant(state!);
   protected readonly orderStateLabel = orderStateLabel;
   private destroy$ = new Subject<void>();
 
@@ -192,12 +204,12 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.partyId = aux.partyId;
         this.currentUser = aux.user;
       } else {
-        this.partyId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+        this.partyId = aux.organizations.find(element => element.id == aux.logged_as)?.partyId as string;
       }
     }
   }
 
-  openModal(action: string, item: any) {
+  openModal(action: string, item: EnrichedOrderItem) {
     this.actionType = action;
     this.selectedItem = item;
     if (this.modalInstance) {
@@ -216,7 +228,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   async confirmAction() {
     this.confirmActionLoading = true;
     try {
-      await this.updateLifecycle(this.actionType, this.selectedItem);
+      await this.updateLifecycle(this.actionType, this.selectedItem!);
     } finally {
       this.confirmActionLoading = false;
     }
@@ -225,8 +237,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Runs a direct (non-modal) item action, tracking which button triggered it
    * so the template can swap its icon for a spinner and disable the rest of
    * that item's buttons for the duration. */
-  async runItemAction(state: string, item: any, actionKey: string) {
-    this.loadingAction = { itemId: item.productOrderItem.id, actionKey };
+  async runItemAction(state: string, item: EnrichedOrderItem, actionKey: string) {
+    this.loadingAction = { itemId: item.productOrderItem.id!, actionKey };
     try {
       await this.updateLifecycle(state, item);
     } finally {
@@ -250,7 +262,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  async updateLifecycle(state: string, item: any) {
+  async updateLifecycle(state: string, item: EnrichedOrderItem) {
     if (!this.orderToShow) {
       console.error("No order selected! Is this possible?");
       return;
@@ -268,7 +280,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     let stateChanged = false;
     try {
       // Actualizar el estado en la UI antes de enviar el PATCH
-      item.productOrderItem['state'] = state;
+      item.productOrderItem['state'] = state as EnrichedOrderItem['productOrderItem']['state'];
 
       // Crear objeto PATCH para actualizar el estado
       const statePatchData = {
@@ -276,29 +288,29 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       };
 
       // Llamar al servicio para actualizar solo el estado
-      const stateResponse: any = await this.orderService.updateOrder(this.orderToShow.id, statePatchData);
+      const stateResponse = await this.orderService.updateOrder(this.orderToShow.id!, statePatchData) as ProductOrder;
       console.log("Order state updated successfully:", stateResponse);
 
       this.orderToShow.state = stateResponse.state;
       // orderToShow is a separate (enriched) object from the row the host keeps, so its state change
       // doesn't propagate there on its own - the host is told.
-      this.orderUpdated.emit({ id: this.orderToShow.id, state: stateResponse.state });
+      this.orderUpdated.emit({ id: this.orderToShow.id!, state: stateResponse.state! });
 
       // Trust what the backend actually persisted for this line item over the
       // optimistic guess set above — the two can differ (backend-side validation,
       // auto-transitions, etc.).
       const confirmedItem = stateResponse.productOrderItem?.find(
-        (poi: any) => poi.id === item.productOrderItem.id
+        poi => poi.id === item.productOrderItem.id
       );
       if (confirmedItem) {
         item.productOrderItem['state'] = confirmedItem.state;
       }
       stateChanged = true;
       this.notificationService.showSuccess('PRODUCT_ORDERS._update_state_success');
-    } catch (error: any) {
+    } catch (error: unknown) {
       item.productOrderItem['state'] = prevState
 
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const detail = errorDetail(error);
       this.notificationService.showError('PRODUCT_ORDERS._update_state_error', detail ? { details: detail } : undefined);
       console.error("Error updating order:", error);
     }
@@ -312,8 +324,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
           author: this.partyId,
           date: new Date().toISOString()
         });
-      } catch (error: any) {
-        const detail = error?.error?.error || error?.error?.message || error?.message;
+      } catch (error: unknown) {
+        const detail = errorDetail(error);
         this.notificationService.showError('PRODUCT_ORDERS._update_state_note_error', detail ? { details: detail } : undefined);
         console.error("Error updating order notes:", error);
       }
@@ -339,19 +351,19 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Adds a note to an order without touching the ones it already has. The server refuses a list that changes or drops
    * an existing note, so the list sent is the one the server has right now plus the new note, never the one this
    * screen kept from earlier (the order may have been changed since, from here or by the other party). */
-  private async appendNote(order: any, note: any): Promise<void> {
-    const current = await this.orderService.getProductOrderById(order.id);
+  private async appendNote(order: OrderLike, note: Note): Promise<void> {
+    const current = await this.orderService.getProductOrderById(order.id!);
     const notes = [...(current?.note ?? []), note];
-    const updated: any = await this.orderService.updateOrder(order.id, { note: notes });
+    const updated = await this.orderService.updateOrder(order.id!, { note: notes }) as ProductOrder | undefined;
     order.note = updated?.note ?? notes;
   }
 
   /** The notes of the order as the server has them now, so the drawer does not show a list that has fallen behind. */
-  private async refreshNotes(order: any): Promise<void> {
+  private async refreshNotes(order: OrderLike): Promise<void> {
     try {
-      const current = await this.orderService.getProductOrderById(order.id);
+      const current = await this.orderService.getProductOrderById(order.id!);
       order.note = current?.note ?? [];
-      order.note.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      order.note.sort((a, b) => new Date(a.date!).getTime() - new Date(b.date!).getTime());
       this.scrollToBottom();
     } catch (error) {
       console.error('Error reading the notes of the order:', error);
@@ -359,7 +371,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Note's drawer functionality
-  openNotes(order: any): void {
+  openNotes(order: OrderLike): void {
     this.selectedOrder = order;
     if (this.drawerInstance) {
       this.isLoading = true;
@@ -370,7 +382,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // Sorts notes (older before)
         if (this.selectedOrder?.note?.length) {
-          this.selectedOrder.note.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+          this.selectedOrder.note.sort((a, b) => new Date(a.date!).getTime() - new Date(b.date!).getTime());
         }
 
         this.scrollToBottom();
@@ -411,16 +423,16 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     return images.length > 0 ? images?.at(0)?.url : 'https://placehold.co/600x400/svg';
   }
 
-  getPricePlanLabel(item: any): string {
+  getPricePlanLabel(item: EnrichedOrderItem): string {
     if (item.unavailable) return 'PRODUCT_INVENTORY._unavailable_value';
-    const price = item.productOfferingPrice;
+    const price = item['productOfferingPrice'] as StoredProductOfferingPrice | undefined;
     if (!price) return 'SHOPPING_CART._free';
 
     if (price.priceType === 'custom') {
       return price.name ?? 'Custom';
     }
 
-    if (price.bundledPopRelationship?.length > 1) {
+    if ((price.bundledPopRelationship?.length ?? 0) > 1) {
       return `Bundled price plan: ${price.name}`;
     }
 
@@ -434,11 +446,11 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     return label;
   }
 
-  private canAcknowledgeOrReject(item: any): boolean {
+  private canAcknowledgeOrReject(item: EnrichedOrderItem): boolean {
     return !this.hasProcurementAutomaticTerm(item) && !item.productOrderItem.state && this.role === this.sellerRole;
   }
 
-  private isSellerTreatingManualItem(item: any): boolean {
+  private isSellerTreatingManualItem(item: EnrichedOrderItem): boolean {
     return !this.hasProcurementAutomaticTerm(item) && this.role === this.sellerRole;
   }
 
@@ -446,7 +458,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
    * sums each group's amount — items with no productOfferingPrice are free, items priced
    * 'custom' are provider-defined and excluded from the sum (flagged via hasCustomPricing
    * instead), matching the same distinctions getPricePlanLabel already makes per item. */
-  private computePriceSummary(items: any[]): void {
+  private computePriceSummary(items: EnrichedOrderItem[]): void {
     const groups = new Map<string, { label: string; amount: number; unit: string }>();
     this.hasCustomPricing = false;
     this.hasFreeItems = false;
@@ -454,7 +466,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     for (const item of items ?? []) {
       // Its price is not known, which is not the same as free
       if (item.unavailable) continue;
-      const price = item.productOfferingPrice;
+      const price = item['productOfferingPrice'] as StoredProductOfferingPrice | undefined;
       if (!price) {
         this.hasFreeItems = true;
         continue;
@@ -478,9 +490,10 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.priceSummary = Array.from(groups.values());
   }
 
-  async openDetails(order: any) {
+  async openDetails(order: OrderLike) {
     this.showOrderDetails = true;
-    this.orderToShow = order;
+    // Until it is enriched it is shown as the list gave it
+    this.orderToShow = order as EnrichedOrder;
     this.customerName = '';
     this.priceSummary = [];
     this.hasCustomPricing = false;
@@ -493,7 +506,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       ]);
       this.orderToShow = enrichedOrder;
       this.customerName = customerName;
-      this.computePriceSummary(enrichedOrder.productOrderItems);
+      this.computePriceSummary(enrichedOrder.productOrderItems ?? []);
     } catch (error) {
       console.error('Error fetching order details:', error);
     } finally {
@@ -502,19 +515,21 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /** The modal shows the contact of the billing account, which a list may only carry as a reference. */
-  private async withBillingAccount(order: any): Promise<any> {
-    if (order.billingAccount?.contact || !order.billingAccount?.id) return order;
+  private async withBillingAccount(order: OrderLike): Promise<EnrichedOrder> {
+    const account = order.billingAccount as Partial<BillingAccount> | undefined;
+    if (account?.contact || !account?.id) return order as EnrichedOrder;
     try {
-      return { ...order, billingAccount: await this.accountService.getBillingAccountById(order.billingAccount.id) };
+      return { ...order, billingAccount: await this.accountService.getBillingAccountById(account.id) };
     } catch (error) {
       console.error('Error fetching the billing account of the order:', error);
-      return order;
+      return order as EnrichedOrder;
     }
   }
 
-  hasProcurementAutomaticTerm(item: any): boolean {
-    return item.productOfferingTerm?.some(
-      (term: any) => term.name === "procurement" && term.description === "automatic"
+  hasProcurementAutomaticTerm(item: EnrichedOrderItem): boolean {
+    const terms = item['productOfferingTerm'] as { name?: string; description?: string }[] | undefined;
+    return !!terms?.some(
+      term => term.name === "procurement" && term.description === "automatic"
     );
   }
 
@@ -529,33 +544,33 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     };
 
     // Add the note to the UI immediately
-    this.selectedOrder.note.push(newNote);
+    this.selectedOrder!.note!.push(newNote);
     this.newNoteText = ''; // Clear input field
     this.isUpdating = true;
     this.scrollToBottom();
 
     try {
       // The server keeps the notes it has and gets the new one appended to them
-      await this.appendNote(this.selectedOrder, newNote);
+      await this.appendNote(this.selectedOrder!, newNote);
       this.scrollToBottom();
       console.log('Order notes updated successfully');
       this.notificationService.showSuccess('PRODUCT_ORDERS._add_note_success');
-    } catch (error: any) {
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+    } catch (error: unknown) {
+      const detail = errorDetail(error);
       this.notificationService.showError('PRODUCT_ORDERS._add_note_error', detail ? { details: detail } : undefined);
       console.error('Error updating order notes:', error);
       // Remove the note if update fails
-      this.selectedOrder.note = (this.selectedOrder.note ?? []).filter((n: any) => n.id !== newNote.id);
+      this.selectedOrder!.note = (this.selectedOrder!.note ?? []).filter(n => n.id !== newNote.id);
     } finally {
       this.isUpdating = false;
     }
   }
 
   /** Contact mediums are looked up by type: the backend does not guarantee their order, nor that every type exists. */
-  private billingMedium(type: string): any {
-    const mediums = (this.orderToShow?.billingAccount?.contact ?? []).flatMap((c: any) => c?.contactMedium ?? []);
-    const ofType = mediums.filter((m: any) => m?.mediumType === type);
-    return (ofType.find((m: any) => m.preferred) ?? ofType[0])?.characteristic;
+  private billingMedium(type: string): Partial<BillingContactMedium['characteristic']> | undefined {
+    const mediums = (this.orderToShow?.billingAccount?.contact ?? []).flatMap(c => c?.contactMedium ?? []);
+    const ofType = mediums.filter(m => m?.mediumType === type);
+    return (ofType.find(m => m.preferred) ?? ofType[0])?.characteristic;
   }
 
   get billingAddress(): string {
@@ -568,8 +583,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goToCustomerDeatils() {
-    const customer = this.orderToShow.relatedParty.find(
-      (party: any) => party.role?.toLowerCase() === this.buyerRole.toLowerCase()
+    const customer = this.orderToShow!.relatedParty!.find(
+      party => party.role?.toLowerCase() === this.buyerRole.toLowerCase()
     );
 
     window.open(this.router.serializeUrl(
@@ -579,8 +594,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private async getCustomerName(): Promise<string> {
     if (this.orderToShow?.relatedParty) {
-      const customer = this.orderToShow.relatedParty.find(
-        (party: any) => party.role?.toLowerCase() === this.buyerRole.toLowerCase()
+      const customer = this.orderToShow!.relatedParty!.find(
+        party => party.role?.toLowerCase() === this.buyerRole.toLowerCase()
       );
       if (customer?.id) {
         return this.getUsername(customer.id);

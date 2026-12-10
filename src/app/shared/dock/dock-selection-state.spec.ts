@@ -6,10 +6,10 @@ describe('DockSelectionState', () => {
     expect(state.selected).toBeUndefined();
 
     state.toggle({ id: 'a' });
-    expect(state.selected.id).toBe('a');
+    expect(state.selected?.id).toBe('a');
 
     state.toggle({ id: 'b' });
-    expect(state.selected.id).toBe('b');
+    expect(state.selected?.id).toBe('b');
 
     state.toggle({ id: 'b' });
     expect(state.selected).toBeUndefined();

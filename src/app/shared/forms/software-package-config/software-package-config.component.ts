@@ -5,6 +5,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SOFTWARE_CONFIG_COLUMNS, SOFTWARE_CONFIG_FIELDS } from 'src/app/models/formFields/software-resource-fields';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
+import type { SoftwareDeploymentDefinition } from 'src/app/models/software.model';
 import { PackageDeploymentComponent } from '../package-deployment/package-deployment';
 
 /** What the resource specification of a software asks for, in one step: its package deployment (required) and, in a closed
@@ -19,7 +20,7 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="flex flex-col gap-5">
-      <app-package-deployment [initialValue]="deploymentInitialValue" (formReady)="onDeploymentFormReady($event)" />
+      <app-package-deployment [initialValue]="deploymentDefinition" (formReady)="onDeploymentFormReady($event)" />
       @if (configFields.length) {
         <div class="w-full border border-line rounded-lg bg-surface">
           <h3>
@@ -49,7 +50,12 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
 })
 export class SoftwarePackageConfigComponent {
   /** The deployment to start from, shaped like the form's own value. It keeps what was typed when the step is left and opened again. */
-  @Input() deploymentInitialValue?: any;
+  @Input() deploymentInitialValue?: unknown;
+
+  /** The host holds the value untyped (it is the form's own value); it is a deployment definition when it is there. */
+  get deploymentDefinition(): SoftwareDeploymentDefinition | undefined {
+    return this.deploymentInitialValue as SoftwareDeploymentDefinition | undefined;
+  }
   /** The form of the configuration, kept by the host so that it survives leaving the step. */
   @Input() configForm: FormGroup = buildSoftwareConfigForm();
   /** Both forms, once the deployment one exists. */

@@ -20,7 +20,7 @@ export function copyNameOf(name: string, suffix: string, max = MAX_NAME): string
 
 /** What makes a copy of a template, for the kind that offers it: it asks for the name of each attempt (1, 2, 3…) while the proxy says it is taken. */
 export interface TemplateDuplicator {
-  duplicate(template: any, nameOf: (attempt: number) => string): Promise<TemplateBase>;
+  duplicate(template: TemplateBase, nameOf: (attempt: number) => string): Promise<TemplateBase>;
 }
 
 /** What switches a template of the platform on or off, for the kind that has them. */
@@ -134,8 +134,9 @@ export class TemplateActionsComponent implements OnChanges {
     try {
       await action();
       this.changed.emit();
-    } catch (error: any) {
-      this.notifications.showError(errorKey, { details: error?.error?.error || error?.error?.message || error?.message });
+    } catch (error: unknown) {
+      const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+      this.notifications.showError(errorKey, { details: e?.error?.error || e?.error?.message || e?.message });
     } finally {
       this.acting.set(false);
     }

@@ -10,7 +10,7 @@ import { Subscription } from 'rxjs';
  * tooltip (see TooltipDirective) that says it opens in a new tab, in the current language. */
 @Directive({ selector: '[appNewTabLink]', standalone: true, hostDirectives: [TooltipDirective] })
 export class NewTabLinkDirective implements OnInit, OnDestroy {
-  @Input({ required: true }) appNewTabLink: string | any[] = '';
+  @Input({ required: true }) appNewTabLink: string | unknown[] = '';
 
   private readonly router = inject(Router);
   private readonly location = inject(Location);

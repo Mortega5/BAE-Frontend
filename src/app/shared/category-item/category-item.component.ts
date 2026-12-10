@@ -28,8 +28,8 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   protected readonly faCircle = faCircle;
   checked = false;
   option: string | undefined;
-  checkedCategories: any[] = [];
-  simplifiedId:any;
+  checkedCategories: (string | undefined)[] = [];
+  simplifiedId: string | undefined;
   labelClass = "inline-flex items-center justify-between w-full px-5 py-3 text-content-muted bg-surface border-2 rounded-lg cursor-pointer dark:border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
   labelClassParentFirst = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
   labelClassParentLast = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";

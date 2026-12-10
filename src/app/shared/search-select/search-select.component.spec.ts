@@ -61,7 +61,6 @@ describe('SearchSelectComponent', () => {
     class HostComponent { options = options; }
     const host = TestBed.createComponent(HostComponent);
     host.detectChanges();
-    const select = host.debugElement.children[0].componentInstance as SearchSelectComponent;
 
     expect(host.nativeElement.querySelector('[data-cy="footerButton"]')).toBeNull();
 
