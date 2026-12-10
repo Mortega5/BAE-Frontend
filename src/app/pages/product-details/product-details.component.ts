@@ -4,7 +4,7 @@ import { isApiSpec, readApiDefinition } from 'src/app/services/api.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { soldAccessOf } from 'src/app/shared/access-info/sold-access';
 import { licenseTermOf, termsFilesOf } from 'src/app/models/offering-terms';
-import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, AfterViewChecked } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, inject, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
 import { initFlowbite } from 'flowbite';
@@ -63,7 +63,6 @@ interface UsageMetricCard {
     selector: 'app-product-details',
     templateUrl: './product-details.component.html',
     styleUrl: './product-details.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ActivateDirective, LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChecked {
@@ -270,14 +269,15 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
               element.style.width = '100%'
               setTimeout(() => {
                 this.toastVisibility = false
+                this.cdr.markForCheck();
               }, 3500);
             }
           }
 
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         } else if (ev.type === 'CloseQuoteRequest') {
           this.showQuoteModal = false;
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         } else if (ev.type == 'RemovedCartItem') {
           this.cartService.getShoppingCart().then(data => {
             const exists = data.some((item) => item.id === this.productOff?.id);
@@ -286,6 +286,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
             } else {
               this.productAlreadyInCart = false;
             }
+            this.cdr.markForCheck();
           })
         } else if (ev.type == 'AddedCartItem') {
           this.cartService.getShoppingCart().then(data => {
@@ -295,6 +296,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
             } else {
               this.productAlreadyInCart = false;
             }
+            this.cdr.markForCheck();
           })
         }
       })
@@ -317,7 +319,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       this.check_logged = true;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
 
       if (aux.logged_as == aux.id) {
         this.customerId = aux.partyId;
@@ -328,7 +330,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
     } else {
       this.check_logged = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
     // Subscribed rather than read once: the "discover more" carousel links to other offers
     // on this same route, which reuses this component instead of creating a new one.
@@ -347,6 +349,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.productAlreadyInCart = false;
     this.activeTab = 'overview';
     this.moreOfferings = [];
+    this.cdr.markForCheck();
 
     this.id = id;
     console.log('--- Details ID:')
@@ -362,6 +365,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       }
       this.notFound = true;
       this.pageLoading = false;
+      this.cdr.markForCheck();
       return;
     }
     const spec = await this.api.getProductSpecification(prod.productSpecification!.id!);
@@ -413,7 +417,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
 
     this.pageLoading = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   /** Preview mode: render the offer being built in the seller wizard directly, with no
@@ -433,7 +437,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     await this.loadBundledProducts();
 
     this.pageLoading = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   /** Derives prodChars/additionalCerts/complianceProf/selfAtt from this.prodSpec.
@@ -851,7 +855,10 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const el = this.termsTextRef?.nativeElement;
     if (el) {
       const hasOverflow = el.scrollHeight > el.clientHeight;
-      this.showReadMoreButton = hasOverflow;
+      if (hasOverflow !== this.showReadMoreButton) {
+        this.showReadMoreButton = hasOverflow;
+        this.cdr.markForCheck();
+      }
     }
   }
 
@@ -861,7 +868,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       const hasOverflow = el.scrollHeight > el.clientHeight + 1;
       if (hasOverflow !== this.showDescriptionReadMore) {
         this.showDescriptionReadMore = hasOverflow;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }
   }
@@ -890,7 +897,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         this.selected_price = this.productOff?.productOfferingPrice[0]
       }
 
-      this.cdr.detectChanges();
     }
 
     if (this.productOff?.productOfferingTerm != undefined) {
@@ -925,8 +931,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.addProductToCart(this.productOff, false);
     } else {
       this.cartSelection = true;
-      this.cdr.detectChanges();
     }
+    this.cdr.markForCheck();
   }
 
   /*async addProductToCart(productOff:Product| undefined,options:boolean){
@@ -1062,6 +1068,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     } catch (error) {
       this.handleError(error, 'There was an error while adding item to the cart!');
     }
+    this.cdr.markForCheck();
 
     // Restablecer selecciones si es necesario
     if (this.cartSelection) {
@@ -1095,6 +1102,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       element.style.width = '100%'; // Fill progress bar
       setTimeout(() => {
         this.toastVisibility = false; // Hide the toast after 3.5 seconds
+        this.cdr.markForCheck();
       }, 3500);
     }
   }
@@ -1104,7 +1112,11 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const errorText = (error as { error?: { error?: string } } | undefined)?.error?.error;
     this.errorMessage = errorText ? `Error: ${errorText}` : defaultMessage;
     this.showError = true;
-    setTimeout(() => (this.showError = false), 3000);
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.showError = false;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
   private resetSelections() {
@@ -1115,7 +1127,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.selected_chars = [];
     this.selected_price = {};
     this.selected_terms = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
 
@@ -1127,6 +1139,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.eventMessage.emitRemovedCartItem(product as Product);
     }
     this.toastVisibility = false;
+    this.cdr.markForCheck();
   }
 
   hideCartSelection() {
@@ -1137,7 +1150,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.selected_chars = [];
     this.selected_price = {};
     this.selected_terms = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   goTo(path: string) {
@@ -1248,6 +1261,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
 
     this.orgInfo = await this.accService.getOrgInfo(sellerParty.id);
+    this.cdr.markForCheck();
     if (!this.isPreviewMode) this.loadMoreFromProvider(sellerParty.id);
   }
 
@@ -1262,7 +1276,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       if (this.id !== offerId) return; // navigated to another offer meanwhile
       this.updateMoreVisibleItems();
       this.moreOfferings = enriched;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     } catch (error) {
       console.error('Could not load more offers from this provider', error);
     }
@@ -1272,6 +1286,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   updateMoreVisibleItems(): void {
     const width = window.innerWidth;
     this.moreVisibleItems = width < 768 ? 1 : width < 1024 ? 2 : 3;
+    this.cdr.markForCheck();
   }
 
   goToOrgDetails(id: string) {

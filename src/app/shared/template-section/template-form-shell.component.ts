@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, ContentChild, Input, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, ContentChild, DoCheck, Input, TemplateRef, ViewChild, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
@@ -44,7 +44,6 @@ export interface TemplateFormView {
     selector: 'app-template-form-shell',
     imports: [NgTemplateOutlet, TranslatePipe, ButtonComponent, SegmentedToggleComponent, ConfirmModalComponent, LoadingSpinnerComponent, NotFoundStateComponent, StepperComponent,
         StepperStepDirective, UnsavedChangesModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div class="w-full flex-1 flex flex-col">
       <!-- Breadcrumb -->
@@ -107,8 +106,23 @@ export interface TemplateFormView {
       (resolved)="page.onDeleteResolved($event)" (closed)="page.showDeleteConfirm = false" />
   `
 })
-export class TemplateFormShellComponent {
+export class TemplateFormShellComponent implements DoCheck {
   @Input({ required: true }) page!: TemplateFormView;
+  private readonly cdr = inject(ChangeDetectorRef);
+  private pageSignature = '';
+
+  /** The page is one object that changes in place (it is the page component itself), so an OnPush view cannot see it change by its reference:
+   * what the view reads of it is compared on every check of the page, and the view is marked when it differs. */
+  ngDoCheck(): void {
+    const p = this.page;
+    if (!p) return;
+    const signature = [p.textKey, p.dataCyPrefix, p.isUpdate, p.loading, p.notFound, p.saving, p.canAdvance, p.canSave, p.isEditable, p.canSwitch, p.enabled,
+      p.leaveNeedsConfirmation, p.showDeleteConfirm, p.deleteMessage].join('|');
+    if (signature !== this.pageSignature) {
+      this.pageSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
   /** The content of the step: an `<ng-template #body>` inside this element. A template and not projected content, so that its controls are made
    * when the step is shown and not before (projected content is made with the page, even while it is loading). */
   @ContentChild('body') body?: TemplateRef<unknown>;

@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
 import { swap } from 'src/app/shared/animations/swap.animation';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -12,7 +12,6 @@ import { ApiSourceModel } from './api-source.model';
     imports: [DynamicFormComponent, ApiDefinitionFieldsComponent, CredentialsConfigSectionComponent],
     animations: [swap],
     host: { class: 'flex flex-col gap-5' },
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     @if (choice) {
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
@@ -33,7 +32,21 @@ import { ApiSourceModel } from './api-source.model';
     }
   `
 })
-export class ApiSourceComponent {
+export class ApiSourceComponent implements DoCheck {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private seen = '';
+
+  /** What the view reads of the model changes in the model (the forms it holds, set by the form that owns it): compared on every check of the parent. */
+  ngDoCheck(): void {
+    const m = this.model;
+    if (!m) return;
+    const seen = `${m.existing}|${m.operations.length}|${m.credentials.required}|${m.credentials.text}`;
+    if (seen !== this.seen) {
+      this.seen = seen;
+      this.cdr.markForCheck();
+    }
+  }
+
   @Input({ required: true }) model!: ApiSourceModel;
   /** The seller chooses between a new API and one they already have. */
   @Input() choice = true;

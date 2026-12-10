@@ -198,7 +198,7 @@ describe('PricePlanDrawerComponent', () => {
       productOfferingTerm: [],
       attachment: [],
     } as any;
-    const cdrSpy = spyOn((component as any).cdr, 'detectChanges');
+    const cdrSpy = spyOn((component as any).cdr, 'markForCheck');
 
     component.ngOnInit();
 
@@ -231,7 +231,7 @@ describe('PricePlanDrawerComponent', () => {
       productOfferingTerm: [{ name: 'License', description: 'Accept this license' }],
       attachment: [],
     } as any;
-    spyOn((component as any).cdr, 'detectChanges');
+    spyOn((component as any).cdr, 'markForCheck');
 
     component.ngOnChanges({
       isOpen: { currentValue: true } as any,

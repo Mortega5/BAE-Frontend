@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
@@ -10,7 +10,6 @@ import { CredentialsConfigModel } from './credentials-config.model';
     selector: 'app-credentials-config-section',
     imports: [TranslatePipe, CharacteristicValueSpecFormComponent],
     animations: [reveal],
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <div @reveal class="flex flex-col gap-3" [attr.data-cy]="dataCy">
       <div>
@@ -28,7 +27,20 @@ import { CredentialsConfigModel } from './credentials-config.model';
     </div>
   `
 })
-export class CredentialsConfigSectionComponent {
+export class CredentialsConfigSectionComponent implements DoCheck {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private seen = '';
+
+  /** `model.required` is a closure of the form that owns the model, and the text is a control that the form can set: neither is an input of this
+   * view, so they are compared on every check of the parent and the view is marked when they differ. */
+  ngDoCheck(): void {
+    const seen = `${this.model?.required}|${this.model?.text}`;
+    if (seen !== this.seen) {
+      this.seen = seen;
+      this.cdr.markForCheck();
+    }
+  }
+
   @Input({ required: true }) model!: CredentialsConfigModel;
   @Input({ required: true }) titleKey!: string;
   @Input({ required: true }) descKey!: string;

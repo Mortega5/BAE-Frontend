@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -24,7 +24,6 @@ interface DetailSection {
 @Component({
     selector: 'app-product-details-form',
     imports: [CommonModule, FormsModule, TranslatePipe, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './product-details-form.component.html'
 })
 export class ProductDetailsFormComponent {
@@ -84,16 +83,22 @@ export class ProductDetailsFormComponent {
     if (!name || !type) return;
     const description = (this.itemModal.description || '').trim();
     const entry: SpecContentItem = type === 'benefit' ? { name, description } : { name, description, icon: this.itemModal.icon };
-    const list = this.listFor(type);
+    // A new array each time: the table is OnPush and does not see a list that changes in place.
+    const list = [...this.listFor(type)];
     if (this.itemModal.editIdx !== null) list[this.itemModal.editIdx] = entry;
     else list.push(entry);
+    this.setList(type, list);
     this.closeItemModal();
     this.changed.emit();
   }
 
   removeItem(type: SpecContentItemType, idx: number): void {
-    this.listFor(type).splice(idx, 1);
+    this.setList(type, this.listFor(type).filter((_, i) => i !== idx));
     this.changed.emit();
+  }
+
+  private setList(type: SpecContentItemType, list: SpecContentItem[]): void {
+    this.details[this.sections.find(s => s.type === type)!.list] = list;
   }
 
   private buildColumns(type: SpecContentItemType) {

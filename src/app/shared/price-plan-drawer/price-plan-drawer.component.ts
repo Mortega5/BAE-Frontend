@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, ChangeDetectionStrategy, inject, OnChanges } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, SimpleChanges, inject, OnChanges } from '@angular/core';
 import {CharacteristicComponent, CharacteristicChange} from "../characteristic/characteristic.component";
 import {MarkdownComponent} from "ngx-markdown";
 import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
@@ -78,7 +78,6 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
         SetCountryModalComponent
     ],
     templateUrl: './price-plan-drawer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
@@ -247,6 +246,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   onClose(): void {
     this.isOpen = false;
     this.toggleBodyScroll(false);
+    this.cdr.markForCheck();
     this.closeDrawer.emit();
   }
 
@@ -266,7 +266,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
 
     const hasTermsToReview = this.tsAndCs.description !== '' || this.termsFileAttachments.length > 0;
     this.form.controls['tsAccepted'].setValue(!hasTermsToReview);
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   private extractTermsFileAttachments(terms: (ProductOfferingTerm & { id?: string })[] | undefined): { id: string; name: string; url: string }[] {
@@ -307,7 +307,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     this.buyerOrgPartyId = loggedOrg.partyId;
     const country = await this.accountService.getOrgCountry(loggedOrg.partyId);
     this.missingBuyerCountry = !country;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   openSetCountryModal(): void {
@@ -317,6 +317,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   async onCountrySaved(): Promise<void> {
     this.showSetCountryModal = false;
     this.missingBuyerCountry = false;
+    this.cdr.markForCheck();
     await this.calculatePrice();
   }
 
@@ -525,6 +526,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
         );
       }
     }
+    this.cdr.markForCheck();
     await this.refreshAppliedMetrics();
     await this.calculatePrice();
   }
@@ -615,10 +617,19 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     this.hasProfile = this.profileCharacteristics.length > 0;
 
     const hadBundleChoices = this.bundleChoiceCharacteristics.length > 0;
-    await this.loadBundleChoiceCharacteristics(pricePlan);
+    this.cdr.markForCheck();
+    try {
+      await this.loadBundleChoiceCharacteristics(pricePlan);
+    } finally {
+      this.cdr.markForCheck();
+    }
 
     const previousConstraints = this.constraintValueUses;
-    this.constraintValueUses = await this.loadConstraintValueUses(pricePlan);
+    try {
+      this.constraintValueUses = await this.loadConstraintValueUses(pricePlan);
+    } finally {
+      this.cdr.markForCheck();
+    }
     const constraintsChanged = JSON.stringify(previousConstraints) !== JSON.stringify(this.constraintValueUses);
 
     // Only rebuild the characteristics form (and lose whatever the customer already
@@ -630,6 +641,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     }
 
     this.selectedPricePlan = pricePlan;
+    this.cdr.markForCheck();
     await this.refreshAppliedMetrics();
     console.log(this.selectedPricePlan);
     await this.calculatePrice();
@@ -738,6 +750,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       }
     }
     console.log(char)*/
+    this.cdr.markForCheck();
     await this.refreshAppliedMetrics();
     await this.calculatePrice();
   }
@@ -798,6 +811,8 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       });
     } catch (error) {
       console.error('Error refreshing applied metrics', error);
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -988,6 +1003,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     console.log('--- prod ---')
 
     this.isLoading = true;
+    this.cdr.markForCheck();
 
     try {
       const response = await lastValueFrom(this.priceService.calculatePrice(previewReq));
@@ -1004,6 +1020,8 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
       this.isLoading = false; // Manejo de errores
       console.error('Error al calcular el precio');
       return
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 

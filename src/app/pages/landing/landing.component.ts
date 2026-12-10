@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -39,7 +39,6 @@ export interface ILandingStats {
     selector: 'app-landing',
     templateUrl: './landing.component.html',
     styleUrl: './landing.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent]
 })
 export class LandingComponent implements OnInit, OnDestroy {
@@ -84,6 +83,7 @@ export class LandingComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.themeService.currentTheme$.pipe(takeUntil(this.unSub)).subscribe((theme) => {
       this.currentTheme = theme;
+      this.cdr.markForCheck();
     });
 
     this.getFirstThreeRandomProductOfferings();
@@ -103,6 +103,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       if (this.publishers.length > 0) {
         this.currentIndexPub = (this.currentIndexPub + 1) % this.publishers.length;
       }
+      this.cdr.markForCheck();
     }, this.delay);
   }
 
@@ -117,6 +118,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       };
 
       this.startTagTransition();
+      this.cdr.markForCheck();
     });
   }
 
@@ -145,9 +147,11 @@ export class LandingComponent implements OnInit, OnDestroy {
         this.localStorage.addLoginInfo(info);
         this.eventMessage.emitLogin(info);
         initFlowbite();
+        this.cdr.markForCheck();
       }).catch((error) => {
         console.error('Error exchanging login token', error);
         this.notificationService.showError('There was an error logging you in. Please try again.');
+        this.cdr.markForCheck();
       });
       this.router.navigate(['/']);
     } else {
@@ -162,7 +166,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
     console.log('----')
   }
 
@@ -197,6 +201,7 @@ export class LandingComponent implements OnInit, OnDestroy {
               (a) => a.attachmentType === 'Picture' || a.name === 'Profile Picture'
             )
           );
+          this.cdr.markForCheck();
         })
       });
   }

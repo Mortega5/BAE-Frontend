@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
 import { swap } from 'src/app/shared/animations/swap.animation';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
@@ -13,7 +13,6 @@ import { DatasetSourceModel } from './dataset-source.model';
     imports: [DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
     animations: [reveal, swap],
     host: { class: 'flex flex-col gap-5' },
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     @if (model.existing) {
@@ -47,7 +46,21 @@ import { DatasetSourceModel } from './dataset-source.model';
     }
   `
 })
-export class DatasetSourceComponent {
+export class DatasetSourceComponent implements DoCheck {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private seen = '';
+
+  /** What the view reads of the model changes in the model (the forms it holds, set by the form that owns it): compared on every check of the parent. */
+  ngDoCheck(): void {
+    const m = this.model;
+    if (!m) return;
+    const seen = `${m.existing}|${m.urlSource}|${m.credentials.required}|${m.credentials.text}`;
+    if (seen !== this.seen) {
+      this.seen = seen;
+      this.cdr.markForCheck();
+    }
+  }
+
   @Input({ required: true }) model!: DatasetSourceModel;
   /** The dataset sold has the seller's policy: the one picked, or the one a new dataset is made with. */
   @Input() custom = false;

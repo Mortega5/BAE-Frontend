@@ -175,7 +175,7 @@ describe('ProductDetailsComponent', () => {
         },
       ],
     } as any;
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+    const detectSpy = spyOn((component as any).cdr, 'markForCheck');
     spyOn(component, 'addProductToCart').and.stub();
 
     component.toggleCartSelection();
@@ -210,7 +210,7 @@ describe('ProductDetailsComponent', () => {
     } as any;
     spyOn<any>(component, 'showToast').and.callFake(() => {});
     spyOn<any>(component, 'resetSelections').and.callThrough();
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+    const detectSpy = spyOn((component as any).cdr, 'markForCheck');
 
     await component.addProductToCart(product, true);
 
@@ -260,7 +260,7 @@ describe('ProductDetailsComponent', () => {
     component.selected_chars = [{ characteristic: {}, value: {} }] as any;
     component.selected_price = { id: 'p1' };
     component.selected_terms = true;
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+    const detectSpy = spyOn((component as any).cdr, 'markForCheck');
 
     component.hideCartSelection();
 
