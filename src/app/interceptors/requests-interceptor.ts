@@ -30,7 +30,7 @@ export class RequestInterceptor implements HttpInterceptor {
     public static API_ORDERING: string = environment.PRODUCT_ORDER;
     public static ORDER_LIMIT: number = environment.ORDER_LIMIT;
 
-    intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
         const aux = this.localStorage.getValidLoginInfo();
 
         if(aux) {

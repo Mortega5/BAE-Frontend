@@ -101,16 +101,16 @@ export const FEATURE_FLAG_DEFINITIONS: FeatureFlagDefinition[] = [
   }
 ];
 
-function isRecord(value: any): value is Record<string, any> {
+function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function readBoolean(source: Record<string, any>, key: RuntimeFeatureFlagKey): boolean | undefined {
+function readBoolean(source: Record<string, unknown>, key: RuntimeFeatureFlagKey): boolean | undefined {
   const value = source[key];
   return typeof value === 'boolean' ? value : undefined;
 }
 
-export function readFeaturesConfig(config: any): FeaturesConfig {
+export function readFeaturesConfig(config: unknown): FeaturesConfig {
   const source = isRecord(config) ? config : {};
 
   const result: FeaturesConfig = {};
@@ -135,7 +135,7 @@ export function readFeaturesConfig(config: any): FeaturesConfig {
   return result;
 }
 
-export function applyRuntimeFeaturesConfig(config: any): void {
+export function applyRuntimeFeaturesConfig(config: unknown): void {
   const features = readFeaturesConfig(config);
 
   const maxSize = isRecord(config) ? config['datasetMaxSizeBytes'] : undefined;

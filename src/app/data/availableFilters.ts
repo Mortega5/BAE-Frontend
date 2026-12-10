@@ -55,8 +55,22 @@ function cloneFilters(filters: Filter[]): Filter[] {
   }))
 }
 
-function normalizeFilterOption(raw: any): FilterOption | null {
-  if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string' || raw.name.trim() === '') {
+/** A filter as the runtime config writes it: nothing is known about what each property holds until it is checked. */
+interface RawFilter {
+  name?: unknown
+  label?: unknown
+  source?: unknown
+  rootName?: unknown
+  offerFormPlacement?: unknown
+  children?: unknown
+}
+
+function isRawFilter(value: unknown): value is RawFilter {
+  return !!value && typeof value === 'object'
+}
+
+function normalizeFilterOption(raw: unknown): FilterOption | null {
+  if (!isRawFilter(raw) || typeof raw.name !== 'string' || raw.name.trim() === '') {
     return null
   }
 
@@ -66,8 +80,8 @@ function normalizeFilterOption(raw: any): FilterOption | null {
   }
 }
 
-function normalizeFilter(raw: any): Filter | null {
-  if (!raw || typeof raw !== 'object' || typeof raw.name !== 'string' || raw.name.trim() === '') {
+function normalizeFilter(raw: unknown): Filter | null {
+  if (!isRawFilter(raw) || typeof raw.name !== 'string' || raw.name.trim() === '') {
     return null
   }
 
@@ -91,15 +105,15 @@ function normalizeFilter(raw: any): Filter | null {
   return filter
 }
 
-function getRuntimeSearchFiltersConfig(config: any): RuntimeSearchFiltersConfig | undefined {
+function getRuntimeSearchFiltersConfig(config: unknown): RuntimeSearchFiltersConfig | undefined {
   if (!config || typeof config !== 'object') {
     return undefined
   }
 
-  return config.searchFilters
+  return (config as { searchFilters?: RuntimeSearchFiltersConfig }).searchFilters
 }
 
-export function applyRuntimeSearchFiltersConfig(config: any): void {
+export function applyRuntimeSearchFiltersConfig(config: unknown): void {
   const runtimeConfig = getRuntimeSearchFiltersConfig(config)
 
   const nextMode = runtimeConfig?.primaryCategoriesMode === 'rooted'

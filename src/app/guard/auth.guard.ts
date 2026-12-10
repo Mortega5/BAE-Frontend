@@ -41,7 +41,7 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    const roleMapper:any = {
+    const roleMapper: Record<string, string> = {
       'admin': environment.ADMIN_ROLE.toLowerCase(),
       'seller': environment.SELLER_ROLE.toLowerCase(),
       'buyer': environment.BUYER_ROLE.toLowerCase(),
@@ -50,7 +50,7 @@ export class AuthGuard implements CanActivate {
       'individual': 'individual'
     }
 
-    return requiredRoles.some((role: any) => userRoles.includes(roleMapper[role]));
+    return requiredRoles.some(role => userRoles.includes(roleMapper[role]));
   }
 
   /** Lowercased role names of the active session, or null when there's no usable session. */
@@ -64,13 +64,13 @@ export class AuthGuard implements CanActivate {
 
     if(aux.logged_as == aux.id){
       userRoles.push('individual')
-      aux.roles.forEach((role: any) => userRoles.push(role.name.toLowerCase()))
+      aux.roles.forEach(role => userRoles.push(role.name.toLowerCase()))
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)
       if (!loggedOrg) {
         return null;
       }
-      loggedOrg.roles.forEach((role: any) => userRoles.push(role.name.toLowerCase()))
+      loggedOrg.roles.forEach(role => userRoles.push(role.name.toLowerCase()))
 
       if(aux.roles.some(role => role.name.toLowerCase() === environment.ADMIN_ROLE.toLowerCase())){
         userRoles.push(environment.ADMIN_ROLE.toLowerCase())

@@ -24,7 +24,7 @@ export class FeaturedComponent implements OnInit {
   private api = inject(ApiServiceService);
   private themeService = inject(ThemeService);
 
-  categories:any[]=[];
+  categories: Category[] = [];
 
   get cardDefaultBgUrl(): string | undefined {
     return this.themeService.getCurrentThemeConfig()?.assets?.cardDefaultBgUrl;
