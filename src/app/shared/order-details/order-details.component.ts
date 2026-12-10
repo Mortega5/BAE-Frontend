@@ -56,7 +56,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     selector: 'app-order-details',
     imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
     providers: [DatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './order-details.component.html'
 })
 export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -183,6 +183,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
         }
       });
   }
@@ -231,6 +232,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       await this.updateLifecycle(this.actionType, this.selectedItem!);
     } finally {
       this.confirmActionLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -243,6 +245,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       await this.updateLifecycle(state, item);
     } finally {
       this.loadingAction = null;
+      this.cdr.markForCheck();
     }
   }
 
@@ -259,6 +262,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     } finally {
       this.bulkActionLoading = null;
+      this.cdr.markForCheck();
     }
   }
 
@@ -333,6 +337,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Cerrar el modal después de completar ambas actualizaciones
     this.closeModal();
+    this.cdr.markForCheck();
   }
 
   ngAfterViewInit(): void {
@@ -368,6 +373,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     } catch (error) {
       console.error('Error reading the notes of the order:', error);
     }
+    this.cdr.markForCheck();
   }
 
   // Note's drawer functionality
@@ -386,9 +392,11 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
         this.scrollToBottom();
+        this.cdr.markForCheck();
       }, 1000);
     }
     this.isDrawerOpen = true;
+    this.cdr.markForCheck();
     void this.refreshNotes(order);
   }
 
@@ -399,6 +407,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.newNoteText = '';
     }
     this.isDrawerOpen = false;
+    this.cdr.markForCheck();
   }
 
   @HostListener('document:keydown.escape')
@@ -499,6 +508,8 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.hasCustomPricing = false;
     this.hasFreeItems = false;
     this.loadingOrderDetails = true;
+    // Called from outside (`openDetails` of a host): nothing in this view told it to be drawn
+    this.cdr.markForCheck();
     try {
       const [enrichedOrder, customerName] = await Promise.all([
         this.paginationService.enrichOrder(await this.withBillingAccount(order)),
@@ -511,6 +522,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       console.error('Error fetching order details:', error);
     } finally {
       this.loadingOrderDetails = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -563,6 +575,7 @@ export class OrderDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
       this.selectedOrder!.note = (this.selectedOrder!.note ?? []).filter(n => n.id !== newNote.id);
     } finally {
       this.isUpdating = false;
+      this.cdr.markForCheck();
     }
   }
 

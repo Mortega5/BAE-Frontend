@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -32,11 +32,12 @@ const ACQUIRED_PRODUCTS = 3;
 @Component({
     selector: 'app-buyer-overview',
     templateUrl: './buyer-overview.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, TileCardComponent, BadgeComponent, PendingOrdersCardComponent, CardComponent, TranslatePipe, LocaleDatePipe]
 })
 export class BuyerOverviewComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
   private api = inject(ApiServiceService);
@@ -96,6 +97,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
       this.newOffers = [];
     } finally {
       this.loadingOffers = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -106,6 +108,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
       this.acquired = await this.readAcquired();
     } finally {
       this.loadingAcquired = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -128,6 +131,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
       this.acquired = await this.readAcquired();
     } finally {
       this.refreshingAcquired = false;
+      this.cdr.markForCheck();
     }
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -22,11 +22,12 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
     selector: 'app-dashboard-overview',
     templateUrl: './dashboard-overview.component.html',
     animations: [slideIn],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SegmentedToggleComponent, SellerOverviewComponent, BuyerOverviewComponent, TranslatePipe]
 })
 export class DashboardOverviewComponent implements OnDestroy {
   private authGuard = inject(AuthGuard);
+  private cdr = inject(ChangeDetectorRef);
   private eventMessage = inject(EventMessageService);
   private localStorage = inject(LocalStorageService);
 
@@ -82,6 +83,7 @@ export class DashboardOverviewComponent implements OnDestroy {
   private readRoles(): void {
     this.hasSellerRole = this.authGuard.hasAnyRole(['seller']);
     this.hasBuyerRole = this.authGuard.hasAnyRole(['buyer']);
+    this.cdr.markForCheck();
   }
 
   private savedView(): OverviewView {

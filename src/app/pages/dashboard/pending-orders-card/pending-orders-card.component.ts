@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { faCircleCheck, faStickyNote } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
@@ -36,11 +36,12 @@ const ORDERS_LOOKED_THROUGH = 100;
 @Component({
     selector: 'app-pending-orders-card',
     templateUrl: './pending-orders-card.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, PaginatedTableComponent_1, OrderDetailsComponent_1, TranslatePipe]
 })
 export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
   private orderService = inject(ProductOrderService);
@@ -110,6 +111,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
       ? aux.partyId
       : aux.organizations?.find(element => element.id == aux.logged_as)?.partyId as string;
     this.pending = null;
+    this.cdr.markForCheck();
     void this.loadPending().then(() => this.ordersTable?.refresh(true));
   }
 
@@ -125,6 +127,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
       this.pendingOrders = [];
     }
     this.pending = this.pendingOrders.length;
+    this.cdr.markForCheck();
   }
 
   fetchOrders = async (params: PageRequest): Promise<PageResult<ProductOrder>> => {
@@ -141,6 +144,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
       this.ordersTable?.refresh(true);
     } finally {
       this.refreshing = false;
+      this.cdr.markForCheck();
     }
   }
 

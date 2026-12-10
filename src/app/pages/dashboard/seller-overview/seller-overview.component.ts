@@ -39,7 +39,7 @@ interface CreateShortcut {
 @Component({
     selector: 'app-seller-overview',
     templateUrl: './seller-overview.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, FaIconComponent, ButtonComponent, PendingOrdersCardComponent, PaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerOverviewComponent implements OnInit, OnDestroy {
