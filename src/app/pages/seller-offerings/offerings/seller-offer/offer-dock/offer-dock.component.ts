@@ -13,7 +13,7 @@ import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 @Component({
     selector: 'app-offer-dock',
     imports: [TranslatePipe, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-dock [isOpen]="!!offer" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">

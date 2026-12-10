@@ -1,6 +1,6 @@
 import { CommonModule, formatDate } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarkdownModule } from 'ngx-markdown';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,11 +24,12 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
 @Component({
     selector: 'app-offer-detail',
     imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, BadgeComponent, ButtonComponent, LoadingSpinnerComponent, CopyButtonComponent, OfferKindDetailComponent, ShowMoreComponent, MarkdownModule, TabsComponent, TabDirective],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './offer-detail.component.html'
 })
 export class OfferDetailComponent {
   private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Asks the page to start a custom offer from the open one (only offered when its first price plan is of type custom). */
   @Output() createCustom = new EventEmitter<ProductOffering>();
@@ -127,5 +128,6 @@ export class OfferDetailComponent {
     this.spec = spec;
     this.prices = prices;
     this.loading = false;
+    this.cdr.markForCheck();
   }
 }

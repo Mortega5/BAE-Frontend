@@ -1,5 +1,5 @@
 import { Validators } from '@angular/forms';
-import { SimpleChange } from '@angular/core';
+import { ChangeDetectorRef, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ApiOperation } from 'src/app/models/api-access.model';
@@ -219,6 +219,7 @@ describe('ApiOperationsEditorComponent', () => {
 
     it('opens a row just added so it can be filled in, and leaves the others as they were', () => {
       component.add();
+      fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
       fixture.detectChanges();
 
       expect(component.rows.map(row => row.open)).toEqual([false, false, true]);
@@ -238,6 +239,7 @@ describe('ApiOperationsEditorComponent', () => {
 
     it('does not hide a problem when a row is folded: the title says it needs attention', () => {
       component.add();
+      fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('[data-cy="apiOperationProblems"]')).toBeNull();
 

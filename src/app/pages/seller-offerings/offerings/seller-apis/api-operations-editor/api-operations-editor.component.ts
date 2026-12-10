@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormGroup, ValidatorFn } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -43,10 +43,12 @@ const ERROR_MESSAGES: Record<string, string> = {
 @Component({
     selector: 'app-api-operations-editor',
     imports: [TranslatePipe, ButtonComponent, DynamicFormComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './api-operations-editor.component.html'
 })
 export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() operations: ApiOperation[] = [];
   @Output() operationsChange = new EventEmitter<ApiOperation[]>();
 
@@ -131,6 +133,7 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
       this.syncAccess(row);
       this.revalidate();
       this.emit();
+      this.cdr.markForCheck();
     });
     return row;
   }

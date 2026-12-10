@@ -1,5 +1,5 @@
 
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectorRef, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -21,7 +21,7 @@ import { environment } from 'src/environments/environment';
 @Component({
     selector: 'app-offer-actions',
     imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './offer-actions.component.html'
 })
 export class OfferActionsComponent implements OnChanges, OnDestroy {
@@ -29,6 +29,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   private lifecycle = inject(OfferLifecycleService);
   private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() offer?: ProductOffering;
   /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the
@@ -86,6 +87,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
     const allowed = await this.lifecycle.canBeLaunched(id);
     // The open offer may have changed while the proxy was answering
     if (this.offer?.id === id) this.launchCheck = allowed ? 'allowed' : 'blocked';
+    this.cdr.markForCheck();
   }
 
   toggleMenu(event: Event) {
@@ -106,6 +108,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   private readonly closeOnScroll = (): void => {
     this.menuOpen = false;
     document.removeEventListener('scroll', this.closeOnScroll, true);
+    this.cdr.markForCheck();
   };
 
   askDelete() {
@@ -147,6 +150,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
       this.notifications.showError('UPDATE_OFFER._publish_error', { details: this.errorDetail(error) });
     } finally {
       this.acting = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -163,6 +167,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
       this.notifications.showError('UPDATE_OFFER._delete_error', { details: this.errorDetail(error) });
     } finally {
       this.acting = false;
+      this.cdr.markForCheck();
     }
   }
 
