@@ -1,6 +1,6 @@
 import { OptionCardsComponent } from '../option-cards/option-cards.component';
 import { CommonModule } from '@angular/common';
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck, inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -37,10 +37,12 @@ const COL_SPAN_CLASSES: Record<number, string> = {
 @Component({
     selector: 'app-dynamic-form',
     templateUrl: './dynamic-form.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CommonModule, ReactiveFormsModule, TranslatePipe, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent]
 })
-export class DynamicFormComponent {
+export class DynamicFormComponent implements DoCheck {
+  private cdr = inject(ChangeDetectorRef);
+  private lastSignature = '';
   @Input() fields: FormField[] = [];
   @Input() formGroup!: FormGroup;
   @Input() columns = 1;
@@ -49,6 +51,30 @@ export class DynamicFormComponent {
   readonly faEyeSlash = faEyeSlash;
   /** The password fields shown in the clear right now (by name). It lasts as long as the form does: nothing is kept anywhere. */
   private readonly revealed = new Set<string>();
+
+  /**
+   * The form belongs to the parent, which patches it from code (some of them without emitting events), marks controls as touched and
+   * judges errors with closures (`externalError`), none of which comes through an input. So the state the template draws is compared
+   * on every pass of the parent and a check is scheduled when it moved.
+   */
+  ngDoCheck(): void {
+    const signature = this.stateSignature();
+    if (signature !== this.lastSignature) {
+      this.lastSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private stateSignature(): string {
+    if (!this.formGroup) return '';
+    return this.fields.map(field => {
+      const control = this.formGroup.get(field.name);
+      if (!control) return field.name;
+      let value: string;
+      try { value = JSON.stringify(control.value); } catch { value = String(control.value); }
+      return [field.name, value, control.status, control.touched, control.dirty, field.readonly, field.externalError?.()].join('|');
+    }).join(';');
+  }
 
   /** A password field gets the eye, unless the field says no. */
   canReveal(field: FormField): boolean {
