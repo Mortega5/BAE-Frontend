@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { environment } from 'src/environments/environment';
 import { LocalStorageService } from './local-storage.service';
 
-import { DomeBlogServiceService } from './dome-blog-service.service';
+import { DomeBlogEntry, DomeBlogServiceService } from './dome-blog-service.service';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('DomeBlogServiceService', () => {
@@ -83,7 +83,7 @@ describe('DomeBlogServiceService', () => {
 
   it('getBlogEntryById should GET /domeblog/:id', async () => {
     const id = 'blog-1';
-    const responseBody = { id, title: 'My post' };
+    const responseBody = { id, title: 'My post' } as unknown as DomeBlogEntry;
 
     const promise = service.getBlogEntryById(id);
     const req = httpMock.expectOne(`${environment.BASE_URL}/domeblog/${id}`);

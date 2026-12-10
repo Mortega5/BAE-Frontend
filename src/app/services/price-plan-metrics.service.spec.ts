@@ -9,7 +9,7 @@ describe('PricePlanMetricsService', () => {
 
   beforeEach(() => {
     apiSpy = jasmine.createSpyObj<ApiServiceService>('ApiServiceService', ['getOfferingPrice']);
-    apiSpy.getOfferingPrice.and.resolveTo(null);
+    apiSpy.getOfferingPrice.and.resolveTo(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -53,7 +53,7 @@ describe('PricePlanMetricsService', () => {
           id: 'cpu',
           priceType: 'usage',
           usageSpecId: 'u-cpu',
-          unitOfMeasure: { units: 'CPU_core_hour' },
+          unitOfMeasure: { amount: 1, units: 'CPU_core_hour' },
           prodSpecCharValueUse: [
             { id: 'char-region', productSpecCharacteristicValue: [{ value: 'eu' }] },
             { id: 'char-size', productSpecCharacteristicValue: [{ value: 4 }] },
@@ -65,7 +65,7 @@ describe('PricePlanMetricsService', () => {
         id: 'ram',
         priceType: 'usage',
         usageSpecId: 'u-ram',
-        unitOfMeasure: { units: 'RAM_gb_hour' },
+        unitOfMeasure: { amount: 1, units: 'RAM_gb_hour' },
         prodSpecCharValueUse: [
           { id: 'char-region', productSpecCharacteristicValue: [{ value: 'us' }] },
         ],
@@ -99,7 +99,7 @@ describe('PricePlanMetricsService', () => {
       id: 'storage',
       priceType: 'usage',
       usageSpecId: 'u-storage',
-      unitOfMeasure: { units: 'Storage_gb_hour' },
+      unitOfMeasure: { amount: 1, units: 'Storage_gb_hour' },
       prodSpecCharValueUse: [
         {
           id: 'char-storage',
@@ -126,7 +126,7 @@ describe('PricePlanMetricsService', () => {
       id: 'usage-optional',
       priceType: 'usage',
       usageSpecId: 'u-optional',
-      unitOfMeasure: { units: 'RAM_gb_hour' },
+      unitOfMeasure: { amount: 1, units: 'RAM_gb_hour' },
       prodSpecCharValueUse: [
         {
           id: 'old-platinum-id',

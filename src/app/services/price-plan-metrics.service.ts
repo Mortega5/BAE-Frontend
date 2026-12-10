@@ -3,7 +3,35 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 
 export interface SelectedCharacteristicValue {
   id: string;
-  value: any;
+  value: unknown;
+}
+
+interface RequiredCharacteristicValue {
+  value?: unknown;
+  valueFrom?: unknown;
+  valueTo?: unknown;
+}
+
+interface CharacteristicUse {
+  id?: string;
+  productSpecCharacteristicValue?: RequiredCharacteristicValue[];
+}
+
+/** The part of a price (plan or component) the applied metrics are worked out from. */
+export interface MetricPrice {
+  id?: string;
+  priceType?: string;
+  usageSpecId?: string;
+  unitOfMeasure?: string | { units?: unknown } | null;
+  bundledPopRelationship?: { id?: string }[];
+  prodSpecCharValueUse?: CharacteristicUse[];
+}
+
+export interface AppliedMetric {
+  priceId?: string;
+  usageSpecId?: string;
+  unitOfMeasure: string;
+  value: number;
 }
 
 @Injectable({
@@ -12,15 +40,15 @@ export interface SelectedCharacteristicValue {
 export class PricePlanMetricsService {
   private api = inject(ApiServiceService);
 
-  private usagePriceComponentsCache = new Map<string, any[]>();
+  private usagePriceComponentsCache = new Map<string, MetricPrice[]>();
 
-  async getAppliedMetrics(pricePlan: any, selectedCharacteristics: SelectedCharacteristicValue[]): Promise<any[]> {
+  async getAppliedMetrics(pricePlan: MetricPrice | null | undefined, selectedCharacteristics: SelectedCharacteristicValue[]): Promise<AppliedMetric[]> {
     const usageComponents = await this.getUsagePriceComponents(pricePlan);
     if (usageComponents.length === 0) {
       return [];
     }
 
-    const selectedById = new Map<string, any>();
+    const selectedById = new Map<string, unknown>();
     for (const item of selectedCharacteristics || []) {
       if (item?.id) {
         selectedById.set(item.id, item.value);
@@ -45,7 +73,7 @@ export class PricePlanMetricsService {
     this.usagePriceComponentsCache.clear();
   }
 
-  private async getUsagePriceComponents(pricePlan: any): Promise<any[]> {
+  private async getUsagePriceComponents(pricePlan: MetricPrice | null | undefined): Promise<MetricPrice[]> {
     if (!pricePlan) {
       return [];
     }
@@ -65,7 +93,7 @@ export class PricePlanMetricsService {
     return usageComponents;
   }
 
-  private async resolvePriceComponents(pricePlan: any): Promise<any[]> {
+  private async resolvePriceComponents(pricePlan: MetricPrice | null | undefined): Promise<MetricPrice[]> {
     if (!pricePlan) {
       return [];
     }
@@ -78,7 +106,7 @@ export class PricePlanMetricsService {
       return [pricePlan];
     }
 
-    const resolvedComponents: any[] = [];
+    const resolvedComponents: MetricPrice[] = [];
     for (const relationship of bundledRelationships) {
       if (!relationship?.id) {
         continue;
@@ -96,12 +124,12 @@ export class PricePlanMetricsService {
     return resolvedComponents;
   }
 
-  private isUsagePriceComponent(component: any): boolean {
+  private isUsagePriceComponent(component: MetricPrice | null | undefined): boolean {
     const priceType = String(component?.priceType || '').toLowerCase();
     return priceType === 'usage' && !!component?.usageSpecId && !!this.getMetricName(component?.unitOfMeasure);
   }
 
-  private isPriceComponentApplied(component: any, selectedById: Map<string, any>): boolean {
+  private isPriceComponentApplied(component: MetricPrice | null | undefined, selectedById: Map<string, unknown>): boolean {
     const characteristicUses = Array.isArray(component?.prodSpecCharValueUse)
       ? component.prodSpecCharValueUse
       : [];
@@ -110,10 +138,10 @@ export class PricePlanMetricsService {
       return true;
     }
 
-    return characteristicUses.every((charUse: any) => this.matchesCharacteristicUse(charUse, selectedById));
+    return characteristicUses.every((charUse) => this.matchesCharacteristicUse(charUse, selectedById));
   }
 
-  private matchesCharacteristicUse(charUse: any, selectedById: Map<string, any>): boolean {
+  private matchesCharacteristicUse(charUse: CharacteristicUse | null | undefined, selectedById: Map<string, unknown>): boolean {
     const characteristicId = charUse?.id;
     if (!characteristicId) {
       return false;
@@ -132,10 +160,10 @@ export class PricePlanMetricsService {
       return true;
     }
 
-    return requiredValues.some((requiredValue: any) => this.matchesRequiredValue(selectedValue, requiredValue));
+    return requiredValues.some((requiredValue) => this.matchesRequiredValue(selectedValue, requiredValue));
   }
 
-  private matchesRequiredValue(selectedValue: any, requiredValue: any): boolean {
+  private matchesRequiredValue(selectedValue: unknown, requiredValue: RequiredCharacteristicValue | null | undefined): boolean {
     const hasRange = requiredValue?.valueFrom !== undefined || requiredValue?.valueTo !== undefined;
     if (hasRange) {
       const numericSelected = Number(selectedValue);
@@ -172,7 +200,7 @@ export class PricePlanMetricsService {
     return String(selectedValue) === String(expected);
   }
 
-  private normalizeBoolean(value: any): boolean | null {
+  private normalizeBoolean(value: unknown): boolean | null {
     if (typeof value === 'boolean') {
       return value;
     }
@@ -188,7 +216,7 @@ export class PricePlanMetricsService {
     return null;
   }
 
-  private getMetricName(unitOfMeasure: any): string {
+  private getMetricName(unitOfMeasure: MetricPrice['unitOfMeasure']): string {
     if (!unitOfMeasure) {
       return '';
     }

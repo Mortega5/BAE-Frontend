@@ -3,6 +3,19 @@ import { Injectable, inject } from '@angular/core';
 import { finalize, lastValueFrom, Observable, shareReplay } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { LocalStorageService } from "./local-storage.service";
+import { LoginInfo } from '../models/interfaces';
+
+/** What the proxy answers to `/logintoken`. */
+export interface LoginTokenResponse {
+  id: string;
+  username: string;
+  email: string;
+  accessToken: string;
+  expire: number;
+  partyId: string;
+  roles: LoginInfo['roles'];
+  organizations: LoginInfo['organizations'];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -13,9 +26,9 @@ export class LoginServiceService {
 
   public static BASE_URL: string = environment.BASE_URL;
 
-  private loginRequest$: Observable<any> | null = null;
+  private loginRequest$: Observable<LoginTokenResponse> | null = null;
 
-  getLogin(token: any) {
+  getLogin(token: string) {
     // Share the in-flight request instead of firing a duplicate one if a
     // call is already pending; the cache is cleared once it settles.
     if (!this.loginRequest$) {
@@ -32,7 +45,7 @@ export class LoginServiceService {
         }
       }
 
-      this.loginRequest$ = this.http.get<any>(url, header).pipe(
+      this.loginRequest$ = this.http.get<LoginTokenResponse>(url, header).pipe(
         shareReplay(1),
         finalize(() => { this.loginRequest$ = null; })
       );
@@ -45,7 +58,7 @@ export class LoginServiceService {
     const url = `${LoginServiceService.BASE_URL}/login`;
     console.log('-- login --')
     this.http
-      .get<any>(url, { observe: "response" })
+      .get<unknown>(url, { observe: "response" })
       .subscribe({
         next: (v) => console.log(v),
         error: (e) => console.error(e),
@@ -57,6 +70,6 @@ export class LoginServiceService {
   logout() {
     const url = `${LoginServiceService.BASE_URL}/logout`;
     console.log('-- logout --')
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<unknown>(url));
   }
 }

@@ -30,7 +30,7 @@ export function operationFullPath(apiUrl: string, operationPath: string): string
 
 /** The constraint on the path of one operation: equal to it, or a pattern when it has `{param}` segments, each of
  * which matches exactly one segment so a path never reaches deeper than the operation says. */
-function pathConstraint(fullPath: string): Record<string, any> {
+function pathConstraint(fullPath: string): Record<string, unknown> {
   const constraint = { '@type': 'odrl:Constraint', 'odrl:leftOperand': 'http:path' };
   if (!PARAM.test(fullPath)) {
     return { ...constraint, 'odrl:operator': { '@id': 'odrl:eq' }, 'odrl:rightOperand': fullPath };
@@ -62,7 +62,7 @@ export const API_POLICY_TEMPLATE = JSON.stringify({
   },
 }, null, 2);
 /** The policy that grants one operation of the API, without a buyer. A custom one is the seller's own, with the uid forced. */
-export function buildOperationPolicy(serviceSpecId: string, apiUrl: string, operation: ApiOperation): Record<string, any> {
+export function buildOperationPolicy(serviceSpecId: string, apiUrl: string, operation: ApiOperation): Record<string, unknown> {
   if (operation.action === 'custom') {
     return { ...JSON.parse(operation.policy ?? '{}'), 'odrl:uid': apiPolicyUid(serviceSpecId, operation.id) };
   }
@@ -90,7 +90,7 @@ export function buildApiPolicyCharacteristic(serviceSpecId: string, apiUrl: stri
     configurable: false,
     productSpecCharacteristicValue: [{
       isDefault: true,
-      value: operations.map(operation => buildOperationPolicy(serviceSpecId, apiUrl, operation)) as any,
+      value: operations.map(operation => buildOperationPolicy(serviceSpecId, apiUrl, operation)),
     }],
   };
 }

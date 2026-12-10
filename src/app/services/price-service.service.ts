@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { ProductOffering, ProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
 import {TYPES} from "../models/types.const"
 import { delay, of } from "rxjs";
 import {HttpClient} from "@angular/common/http";
@@ -7,6 +7,11 @@ import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ApiServiceService } from './product-service.service';
 
+
+/** What the billing service answers to a price calculation: the total price of the order, as price lines. */
+export interface CalculatedPrice {
+  orderTotalPrice: Record<string, unknown>[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -112,22 +117,22 @@ export class PriceServiceService {
     return result;
   }
 
-  getProductPrice(id:any) {
+  getProductPrice(id: string) {
     const url = `${PriceServiceService.BASE_URL}${PriceServiceService.API_CATALOG}/productOfferingPrice/${id}`
 
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<ProductOfferingPrice>(url));
   }
 
   async isCustomOffering(offering: ProductOffering | undefined): Promise<boolean> {
     let isCustom  = false;
     // Check if the first POP is a custom one
     if (offering?.productOfferingPrice && offering?.productOfferingPrice.length > 0) {
-      let pop: any = offering.productOfferingPrice[0];
+      let pop: ProductOfferingPrice = offering.productOfferingPrice[0];
       // A bare {id, href} reference (not enriched yet) has no `isBundle` key - a fully
       // fetched POP always does, even when the field itself is false - so its presence
       // tells us whether we can skip the network round trip entirely.
       if (!('isBundle' in pop)) {
-        pop = await this.getProductPrice(pop.id);
+        pop = await this.getProductPrice(pop.id!);
       }
       if (pop?.isBundle) {
         await this.api.resolveBundledPrices([pop]);
@@ -138,11 +143,11 @@ export class PriceServiceService {
     return isCustom;
   }
 
-  calculatePrice(prod: any) {
+  calculatePrice(prod: unknown) {
     console.log('Simulating HTTP call with payload:', prod);
     const url = `${PriceServiceService.BASE_URL}/billing/order/`;
 
-    return this.http.post<any>(url,prod);
+    return this.http.post<CalculatedPrice>(url,prod);
 
     // Devuelve un JSON tras 1 segundo
     const mockResponse = { orderTotalPrice: [

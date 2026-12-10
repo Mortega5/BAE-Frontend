@@ -5,6 +5,16 @@ import { environment } from 'src/environments/environment';
 import { applySort, fetchAllPages, nameEqualsPattern, PageRequest, PageResult } from '../models/pagination.model';
 import { LocalStorageService } from "./local-storage.service";
 
+/** A usage specification: the TMForum fields the portal reads, and whatever else the API sends. */
+export interface UsageSpecification {
+  id?: string;
+  href?: string;
+  name?: string;
+  description?: string;
+  lifecycleStatus?: string;
+  [field: string]: unknown;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -23,10 +33,10 @@ export class UsageServiceService {
       url += `?relatedParty.id=${partyId}`
     }
 
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<UsageSpecification>(url));
   }
 
-  async getUsageSpecByUserPaged(params: PageRequest, filter: Record<string, string> | undefined, status: string[], partyId: any): Promise<PageResult<any>> {
+  async getUsageSpecByUserPaged(params: PageRequest, filter: Record<string, string> | undefined, status: string[], partyId: string): Promise<PageResult<UsageSpecification>> {
     if (status.length === 0) {
       return this.getUsageSpecPage(params, filter, partyId);
     }
@@ -53,14 +63,14 @@ export class UsageServiceService {
   }
 
   /** Every usage spec of the provider in the given statuses (any status when empty). */
-  async getAllUsageSpecsOfParty(partyId: any, status: string[] = [], sort?: PageRequest, filter?: Record<string, string>): Promise<any[]> {
+  async getAllUsageSpecsOfParty(partyId: string, status: string[] = [], sort?: PageRequest, filter?: Record<string, string>): Promise<UsageSpecification[]> {
     const all = await fetchAllPages(params =>
       this.getUsageSpecPage({ ...params, orderBy: sort?.orderBy, orderDirection: sort?.orderDirection }, filter, partyId));
-    return status.length > 0 ? all.filter(spec => status.includes(spec?.lifecycleStatus)) : all;
+    return status.length > 0 ? all.filter(spec => status.includes(spec?.lifecycleStatus as string)) : all;
   }
 
-  private async getUsageSpecPage(params: PageRequest, filter: Record<string, string> | undefined, partyId: any): Promise<PageResult<any>> {
-    const codeParams: Record<string, any> = {
+  private async getUsageSpecPage(params: PageRequest, filter: Record<string, string> | undefined, partyId: string): Promise<PageResult<UsageSpecification>> {
+    const codeParams: Record<string, string | number> = {
       limit: params.limit,
       offset: params.offset,
       'relatedParty.id': partyId,
@@ -70,22 +80,22 @@ export class UsageServiceService {
     const queryParams = { ...filter, ...codeParams };
 
     const url = `${UsageServiceService.BASE_URL}/usage/usageSpecification`;
-    const response = await lastValueFrom(this.http.get<any[]>(url, { params: queryParams, observe: 'response' }));
+    const response = await lastValueFrom(this.http.get<UsageSpecification[]>(url, { params: queryParams, observe: 'response' }));
     const items = response.body ?? [];
     const total = Number(response.headers.get('X-Total-Count') ?? items.length);
     return { items, total };
   }
 
 
-  postUsageSpec(usageSpec: any) {
+  postUsageSpec(usageSpec: object) {
     const url = `${UsageServiceService.BASE_URL}/usage/usageSpecification`;
 
-    return this.http.post<any>(url, usageSpec);
+    return this.http.post<UsageSpecification>(url, usageSpec);
   }
 
-  updateUsageSpec(usageSpec: any, id: any) {
+  updateUsageSpec(usageSpec: object, id: string) {
     const url = `${UsageServiceService.BASE_URL}/usage/usageSpecification/${id}`;
 
-    return this.http.patch<any>(url, usageSpec);
+    return this.http.patch<UsageSpecification>(url, usageSpec);
   }
 }

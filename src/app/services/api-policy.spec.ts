@@ -4,6 +4,12 @@ import { apiPolicyUid, buildApiPolicyCharacteristic, buildOperationPolicy, opera
 const SERVICE_ID = 'urn:ngsi-ld:service-specification:5f1e';
 const op = (overrides: Partial<ApiOperation> = {}): ApiOperation => ({ id: 'list', action: 'read', path: '/items', ...overrides });
 
+interface OdrlPermission {
+  'odrl:action': unknown;
+  'odrl:target': { 'odrl:refinement': { 'odrl:operator': unknown; 'odrl:rightOperand': string } };
+}
+const permissionOf = (policy: Record<string, unknown>): OdrlPermission => policy['odrl:permission'] as OdrlPermission;
+
 describe('api policy', () => {
   it('puts the path of the address of the API before the one of the operation', () => {
     expect(operationFullPath('https://api.acme.example/v1', '/items')).toBe('/v1/items');
@@ -22,7 +28,7 @@ describe('api policy', () => {
 
   it('grants a fixed path by equality, with the action of the operation', () => {
     const policy = buildOperationPolicy(SERVICE_ID, 'https://api.acme.example/v1', op({ action: 'modify' }));
-    const permission = policy['odrl:permission'];
+    const permission = permissionOf(policy);
 
     expect(policy['odrl:uid']).toBe('urn:policy:api:5f1e:list');
     expect(permission['odrl:action']).toEqual({ '@id': 'odrl:modify' });
@@ -32,7 +38,7 @@ describe('api policy', () => {
 
   it('turns each {param} into one segment of an anchored pattern, escaping the rest', () => {
     const policy = buildOperationPolicy(SERVICE_ID, 'https://api.acme.example/v1.0', op({ path: '/items/{id}/parts/{part}' }));
-    const refinement = policy['odrl:permission']['odrl:target']['odrl:refinement'];
+    const refinement = permissionOf(policy)['odrl:target']['odrl:refinement'];
 
     expect(refinement['odrl:operator']).toEqual({ '@id': 'odrl:regex' });
     expect(refinement['odrl:rightOperand']).toBe('^/v1\\.0/items/[^/]+/parts/[^/]+$');
@@ -45,7 +51,7 @@ describe('api policy', () => {
 
     expect(Array.isArray(policy['odrl:permission'])).toBeFalse();
     expect('odrl:assignee' in policy).toBeFalse();
-    expect('odrl:assignee' in policy['odrl:permission']).toBeFalse();
+    expect('odrl:assignee' in permissionOf(policy)).toBeFalse();
   });
 
   it('installs a custom policy as the seller wrote it, with the uid forced', () => {

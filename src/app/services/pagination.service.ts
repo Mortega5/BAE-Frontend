@@ -7,6 +7,26 @@ import { environment } from 'src/environments/environment';
 import { Category } from '../models/interfaces';
 import { PageRequest, PageResult } from '../models/pagination.model';
 import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { ProductOrder } from 'src/app/models/tmf/product-order';
+import type { BillingAccount } from 'src/app/services/account-service.service';
+import type { InventoryItem } from 'src/app/services/product-inventory-service.service';
+
+type ProductOrderItem = NonNullable<ProductOrder['productOrderItem']>[number];
+
+/** An order item resolved to the offering that was bought (or flagged `unavailable` when it cannot be read). */
+export interface EnrichedOrderItem {
+  id?: string;
+  name?: string;
+  unavailable?: boolean;
+  productOrderItem: ProductOrderItem;
+  [field: string]: unknown;
+}
+
+/** An order with its billing account resolved and, once enriched, its items resolved to offerings. */
+export type EnrichedOrder = Omit<ProductOrder, 'billingAccount'> & {
+  billingAccount: BillingAccount;
+  productOrderItems?: EnrichedOrderItem[];
+};
 
 
 @Injectable({
@@ -21,14 +41,14 @@ export class PaginationService {
   PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
   CATALOG_LIMIT: number = environment.CATALOG_LIMIT;
 
-  async getItemsPaginated(page: number, pageSize: any, next: boolean, items: any[], nextItems: any[], options: any,
-    handler: (...params: any[]) => Promise<any>): Promise<any> {
+  async getItemsPaginated<T, P extends unknown[]>(page: number, pageSize: number, next: boolean, items: T[], nextItems: T[], options: object,
+    handler: (...params: P) => Promise<T[]>): Promise<{ page: number; items: T[]; nextItems: T[]; page_check: boolean }> {
 
     console.log('options')
     console.log(options)
 
     try {
-      const params: any[] = [page];
+      const params: unknown[] = [page];
       if ("keywords" in options) {
         params.push(options.keywords)
       }
@@ -37,10 +57,10 @@ export class PaginationService {
         params.push(options.filters)
       }
       if ("partyId" in options && options.partyId != null) {
-        params.push(options.partyId.toString())
+        params.push(String(options.partyId))
       }
       if ("catalogId" in options && options.catalogId != null) {
-        params.push(options.catalogId.toString())
+        params.push(String(options.catalogId))
       }
       if ("sort" in options) {
         params.push(options.sort)
@@ -69,7 +89,7 @@ export class PaginationService {
 
         console.log('------ Calling handler')
         console.log(params)
-        const data = await handler(...params)
+        const data = await handler(...(params as P))
         items = data;
         page = page + pageSize;
 
@@ -80,7 +100,7 @@ export class PaginationService {
       }
 
       params[0] = page;
-      const data = await handler(...params)
+      const data = await handler(...(params as P))
       nextItems = data;
       page = page + pageSize;
 
@@ -100,7 +120,7 @@ export class PaginationService {
     return info
   }
 
-  async getProducts(page: number, keywords: any, filters?: Category[], sort?: any): Promise<ProductOffering[]> {
+  async getProducts(page: number, keywords?: string, filters?: Category[], sort?: string): Promise<ProductOffering[]> {
     try {
       console.log('-------------------------- getProducts ----------------------------');
       // Get data from API
@@ -115,14 +135,14 @@ export class PaginationService {
     }
   }
 
-  async getProductsByCatalog(page: number, keywords: any, filters?: Category[], id?: any): Promise<ProductOffering[]> {
+  async getProductsByCatalog(page: number, keywords?: string, filters?: Category[], id?: string): Promise<ProductOffering[]> {
     try {
       console.log('-------------------------- getProductsByCatalog ----------------------------');
       console.log(page)
       // Get data from API
       const productOfferings: ProductOffering[] = filters && filters.length > 0
-        ? await this.api.getProductsByCategoryAndCatalog(filters, id, page)
-        : await this.api.getProductsByCatalog(id, page);
+        ? await this.api.getProductsByCategoryAndCatalog(filters, id!, page)
+        : await this.api.getProductsByCatalog(id!, page);
       return productOfferings
 
     } catch (error) {
@@ -131,7 +151,7 @@ export class PaginationService {
     }
   }
 
-  async getOrders(page: number, filters: Category[], partyId: any, orders: any[], role: any, actionFilters: string[] = []): Promise<any[]> {
+  async getOrders(page: number, filters: Category[], partyId: string, orders: ProductOrder[], role: string, actionFilters: string[] = []): Promise<EnrichedOrder[]> {
     try {
       orders = await this.orderService.getProductOrders(partyId, page, filters, role, actionFilters);
       return await this.enrichOrders(orders);
@@ -141,7 +161,7 @@ export class PaginationService {
     }
   }
 
-  async getOrdersPaged(params: PageRequest, status: string[], partyId: any, role: any, actionFilters: string[] = []): Promise<PageResult<any>> {
+  async getOrdersPaged(params: PageRequest, status: string[], partyId: string, role: string, actionFilters: string[] = []): Promise<PageResult<EnrichedOrder>> {
     try {
       // The table only needs the billing account (for its name), not the per-item product
       // details, so we enrich just that instead of running the full enrichOrders.
@@ -156,22 +176,22 @@ export class PaginationService {
 
   // The order passed in already went through enrichBillingAccounts as part of the list fetch,
   // so we only need to resolve its product order items here.
-  async enrichOrder(order: any): Promise<any> {
+  async enrichOrder(order: EnrichedOrder): Promise<EnrichedOrder> {
     return this.enrichOrderItems(order);
   }
 
-  private async enrichBillingAccounts(orders: any[]): Promise<any[]> {
-    const billingAccounts = await Promise.all(orders.map(order => this.accountService.getBillingAccountById(order.billingAccount.id)));
+  private async enrichBillingAccounts(orders: ProductOrder[]): Promise<EnrichedOrder[]> {
+    const billingAccounts = await Promise.all(orders.map(order => this.accountService.getBillingAccountById(order.billingAccount!.id!)));
     return orders.map((order, i) => ({ ...order, billingAccount: billingAccounts[i] }));
   }
 
-  private async enrichOrderItems(order: any): Promise<any> {
-    const items = await Promise.all(order.productOrderItem.map(async (productOrderItem: any) => {
+  private async enrichOrderItems(order: EnrichedOrder): Promise<EnrichedOrder> {
+    const items = await Promise.all((order.productOrderItem ?? []).map(async (productOrderItem): Promise<EnrichedOrderItem> => {
       try {
-        const offer = await this.api.getProductById(productOrderItem.productOffering.id);
-        const spec = await this.api.getProductSpecification(offer.productSpecification.id);
+        const offer = await this.api.getProductById(productOrderItem.productOffering!.id!);
+        const spec = await this.api.getProductSpecification(offer.productSpecification!.id!);
 
-        const result: any = {
+        const result: EnrichedOrderItem = {
           id: offer.id,
           name: offer.name,
           category: offer.category,
@@ -185,7 +205,7 @@ export class PaginationService {
         };
 
         if (offer.productOfferingPrice?.[0]) {
-          const prodprice = await this.api.getProductPrice(offer.productOfferingPrice[0].id);
+          const prodprice = await this.api.getProductPrice(offer.productOfferingPrice[0].id!);
           result['productOfferingPrice'] = prodprice
           if (prodprice.priceType) result['priceType'] = prodprice.priceType;
         }
@@ -200,7 +220,7 @@ export class PaginationService {
     return { ...order, productOrderItems: items };
   }
 
-  private async enrichOrders(orders: any[]): Promise<any[]> {
+  private async enrichOrders(orders: ProductOrder[]): Promise<EnrichedOrder[]> {
     const withBillingAccounts = await this.enrichBillingAccounts(orders);
     return Promise.all(withBillingAccounts.map(order => this.enrichOrderItems(order)));
   }
@@ -210,22 +230,22 @@ export class PaginationService {
    * show it: when the offering (or its specification) cannot be read the item is still returned, with what the inventory
    * has and `product.unavailable` set, so the page can show it as incomplete instead of not showing anything.
    */
-  async getOffers(inventory: any[]): Promise<any[]> {
+  async getOffers(inventory: InventoryItem[]): Promise<InventoryItem[]> {
     return Promise.all(
       inventory.map(async (item) => {
-        let offering: any;
+        let offering: ProductOffering;
         try {
-          offering = await this.api.getProductById(item.productOffering.id);
+          offering = await this.api.getProductById((item['productOffering'] as { id: string }).id);
         } catch (error) {
           console.error(`Error fetching the offering of the inventory item ${item.id}:`, error);
           item['product'] = { id: item.id, name: item.name, unavailable: true };
           return item;
         }
 
-        let attachments: any[] = [];
+        let attachments: unknown[] = [];
         let specUnavailable = false;
         try {
-          const productSpec = await this.api.getProductSpecification(offering.productSpecification.id);
+          const productSpec = await this.api.getProductSpecification(offering.productSpecification!.id!);
           attachments = productSpec?.attachment ?? [];
         } catch (error) {
           console.error(`Error fetching the specification of the inventory item ${item.id}:`, error);
@@ -249,7 +269,7 @@ export class PaginationService {
     );
   }
 
-  async getInventory(page: number, keywords: any, filters: Category[], partyId: any): Promise<any[]> {
+  async getInventory(page: number, keywords: string | undefined, filters: Category[], partyId: string): Promise<InventoryItem[]> {
     try {
       console.log('Fetching inventory...');
 
@@ -266,7 +286,7 @@ export class PaginationService {
     }
   }
 
-  async getInventoryPaged(params: PageRequest, keywords: any, filters: string[], partyId: any): Promise<PageResult<any>> {
+  async getInventoryPaged(params: PageRequest, keywords: string | undefined, filters: string[], partyId: string): Promise<PageResult<InventoryItem>> {
     const data = await this.inventoryService.getInventoryPaged(params, partyId, filters, keywords);
     return { items: await this.getOffers(data.items), total: data.total };
   }

@@ -16,7 +16,7 @@ export class QrVerifierService {
     this._intervalId = value;
   }
 
-  private fetchServer(thePopup:Window, state:string, path:string, handler:any):void {
+  private fetchServer(thePopup:Window, state:string, path:string, handler: (response: Response) => void):void {
     // Ask for a dynamic callback validation
     const newUrl = new URL(window.location.href);
     const callback = newUrl.origin
@@ -39,7 +39,7 @@ export class QrVerifierService {
       })
   }
 
-  private poll(qrWindow: Window | null, state: string, path: string, cb: any): void {
+  private poll(qrWindow: Window | null, state: string, path: string, cb: (response: Response) => void): void {
     if (qrWindow == null) {
       return
     }
@@ -58,9 +58,9 @@ export class QrVerifierService {
     return newWindow;
   }
 
-  pollCertCredential(qrWindow: Window | null, state: string): Promise<any> {
+  pollCertCredential(qrWindow: Window | null, state: string): Promise<unknown> {
     return new Promise((resolve) => {
-      this.poll(qrWindow, state, environment.SIOP_INFO.pollCertPath, async (resp: any) => {
+      this.poll(qrWindow, state, environment.SIOP_INFO.pollCertPath, async (resp: Response) => {
         const data = await resp.json()
         resolve(data)
       })

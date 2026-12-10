@@ -6,6 +6,8 @@ import { PaginationService } from './pagination.service';
 import { ApiServiceService } from './product-service.service';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
+interface OfferItem { product: { name?: string; unavailable?: boolean; [key: string]: unknown } }
+
 describe('PaginationService', () => {
   let service: PaginationService;
 
@@ -32,7 +34,7 @@ describe('PaginationService', () => {
         id === 'gone' ? Promise.reject(new Error('404')) : Promise.resolve({ name: 'Offer', productSpecification: { id: 's' } }));
       spyOn(api, 'getProductSpecification').and.returnValue(Promise.resolve({ attachment: [] }));
 
-      const result = await service.getOffers([inv('1', 'gone'), inv('2', 'ok')]);
+      const result = (await service.getOffers([inv('1', 'gone'), inv('2', 'ok')])) as unknown as OfferItem[];
 
       expect(result.length).toBe(2);
       expect(result[0].product).toEqual({ id: '1', name: 'inv-1', unavailable: true });
@@ -44,7 +46,7 @@ describe('PaginationService', () => {
       spyOn(api, 'getProductById').and.returnValue(Promise.resolve({ name: 'Offer', productSpecification: { id: 's' } }));
       spyOn(api, 'getProductSpecification').and.returnValue(Promise.reject(new Error('404')));
 
-      const [item] = await service.getOffers([inv('1', 'ok')]);
+      const [item] = (await service.getOffers([inv('1', 'ok')])) as unknown as OfferItem[];
 
       expect(item.product.name).toBe('Offer');
       expect(item.product.unavailable).toBeTrue();
