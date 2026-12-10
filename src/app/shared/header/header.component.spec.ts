@@ -37,6 +37,80 @@ describe('HeaderComponent', () => {
     expect(fixture.nativeElement.querySelector('#usageSpecs')).toBeNull();
   });
 
+  describe('user menu', () => {
+    function logIn(): void {
+      component.is_logged = true;
+      component.usercharacters = 'AB';
+      component.orgs = [{ id: 'org-1', name: 'Org' } as never];
+      component.isAdmin = true;
+      (component as unknown as { cdr: { markForCheck(): void } }).cdr.markForCheck();
+      fixture.detectChanges();
+    }
+
+    function avatar(): HTMLElement {
+      return fixture.nativeElement.querySelector('[data-cy="loggedAcc"]');
+    }
+
+    it('opens and closes the menu from the avatar, without Flowbite', () => {
+      logIn();
+      expect(fixture.nativeElement.querySelector('#userDropdown')).toBeNull();
+
+      avatar().click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#userDropdown')).not.toBeNull();
+      expect(avatar().getAttribute('aria-expanded')).toBe('true');
+
+      avatar().click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('#userDropdown')).toBeNull();
+    });
+
+    it('closes the menu on an outside click and on Escape', () => {
+      logIn();
+      avatar().click();
+      fixture.detectChanges();
+
+      component.onClick();
+      fixture.detectChanges();
+      expect(component.userDropdownOpen).toBeFalse();
+
+      avatar().click();
+      component.onEscape();
+      expect(component.userDropdownOpen).toBeFalse();
+    });
+
+    it('shows the organisations submenu on click and closes it with the menu', () => {
+      logIn();
+      avatar().click();
+      fixture.detectChanges();
+
+      fixture.nativeElement.querySelector('[data-cy="changeSession"]').click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-cy="orgsDropdown"]')).not.toBeNull();
+
+      component.closeUserDropdown();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-cy="orgsDropdown"]')).toBeNull();
+    });
+  });
+
+  it('toggles a navigation submenu by link id and closes it on an outside click', () => {
+    const event = new Event('click');
+
+    component.toggleNavMenu('dropdown-marketplace', event);
+    expect(component.openNavMenu).toBe('dropdown-marketplace');
+
+    component.toggleNavMenu('searchDropdown', event);
+    expect(component.openNavMenu).toBe('searchDropdown');
+
+    component.toggleNavMenu('searchDropdown', event);
+    expect(component.openNavMenu).toBeNull();
+
+    component.toggleNavMenu('searchDropdown', event);
+    component.onClick();
+    expect(component.openNavMenu).toBeNull();
+  });
+
   it('toggleCartDrawer should flip the cart visibility', () => {
     expect(component.showCart).toBeFalse();
 

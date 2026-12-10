@@ -113,7 +113,7 @@
         </button>
       </div>
     </div>
-    <button type="button" (click)="togglePreview()" data-tooltip-target="tooltip-fullscreen"
+    <button type="button" (click)="togglePreview()" [title]="'CREATE_CATALOG._show_preview' | translate"
       class="rounded cursor-pointer p-2 sm:ms-auto md-toolbar-icon-btn">
       <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
         <path stroke="currentColor" stroke-width="2"
@@ -123,11 +123,6 @@
 
       <span class="sr-only">{{ 'CREATE_CATALOG._preview' | translate }}</span>
     </button>
-    <div id="tooltip-fullscreen" role="tooltip"
-      class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip">
-      {{ 'CREATE_CATALOG._show_preview' | translate }}
-      <div class="tooltip-arrow" data-popper-arrow></div>
-    </div>
   </div>
   <div class="relative md-body rounded-b-lg">
     <label [for]="editorId" class="sr-only">{{ 'FORMS.MARKDOWN_EDITOR._publish_post' | translate }}</label>

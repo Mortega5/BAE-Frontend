@@ -53,101 +53,7 @@
     </div>
     }
 
-    @if (is_logged) {
-    <app-dropdown-panel id="userDropdown"
-      class="hidden absolute right-6 sm:right-10 top-[88px] z-50 w-[260px] p-2">
-      <div class="px-3 py-2 min-w-0">
-        <div class="text-[13px] font-semibold text-content break-words">{{ username }}</div>
-        <div class="mt-0.5 text-[12px] text-content-muted break-all">{{ email }}</div>
-      </div>
-
-      <div class="h-px my-2 bg-slate-900/10 dark:bg-white/10"></div>
-
-      <ul class="flex flex-col">
-        <li>
-          <button id="userProfile" type="button" class="dropdown-item" (click)="goTo(userProfilePaths.root())">
-            <fa-icon [icon]="faAddressCard" class="mr-2"></fa-icon>{{ 'HEADER._profile' | translate }}
-          </button>
-        </li>
-
-        <li>
-          <button id="dashboard" data-cy="dashboard" type="button" class="dropdown-item" (click)="goTo(dashboardPaths.root())">
-            <fa-icon [icon]="faHandHoldingBox" class="mr-2"></fa-icon>{{ 'WORKSPACE._dashboard' | translate }}
-          </button>
-        </li>
-
-        @if ((isAdmin && loggedAsOrg === false) || roles.includes(certifierRole)) {
-        <li>
-          <button id="administration" data-cy="administration" type="button" class="dropdown-item" (click)="goTo(adminPaths.root())">
-            <fa-icon [icon]="faCogs" class="mr-2"></fa-icon>{{ 'HEADER._admin' | translate }}
-          </button>
-        </li>
-        }
-
-        <li>
-          <button id="myShoppingCart" type="button" class="dropdown-item" (click)="goTo('/checkout')">
-            <fa-icon [icon]="faCartShopping" class="mr-2"></fa-icon>{{ 'HEADER._cart' | translate }}
-          </button>
-        </li>
-      </ul>
-
-      <div class="h-px my-2 bg-slate-900/10 dark:bg-white/10"></div>
-
-      <div class="flex flex-col">
-        @if (orgs.length > 0 && isAdmin) {
-        <button data-cy="changeSession" type="button" class="dropdown-item" data-dropdown-toggle="orgs-dropdown"
-          data-dropdown-placement="left-start" data-dropdown-trigger="hover" data-dropdown-delay="150"
-          data-dropdown-offset-distance="0">
-          <fa-icon [icon]="faAnglesLeft" class="mr-2"></fa-icon>{{ 'HEADER._change_session' | translate }}
-        </button>
-        }
-
-        <button id="signOut" type="button" class="dropdown-item" (click)="logout()">
-          <fa-icon [icon]="faArrowRightFromBracket" class="mr-2"></fa-icon>{{ 'HEADER._sign_out' | translate }}
-        </button>
-      </div>
-    </app-dropdown-panel>
-    }
   </div>
-
-  <app-dropdown-panel id="support-dropdown"
-    class="hidden absolute right-6 sm:right-10 top-[88px] z-50 w-[260px] p-2">
-    <ul class="flex flex-col">
-      <li>
-        <a class="dropdown-item" target="_blank" [href]="knowledge">
-          <fa-icon [icon]="faBrain" class="mr-2"></fa-icon>{{ 'HEADER._knowledge' | translate }}
-        </a>
-      </li>
-      <li>
-        <a class="dropdown-item" target="_blank" [href]="ticketing">
-          <fa-icon [icon]="faClipboardCheck" class="mr-2"></fa-icon>{{ 'HEADER._ticketing' | translate }}
-        </a>
-      </li>
-    </ul>
-  </app-dropdown-panel>
-
-  <app-dropdown-panel data-cy="orgsDropdown" id="orgs-dropdown"
-    class="hidden absolute right-[296px] top-[88px] z-50 w-[260px] p-2">
-    <ul class="flex flex-col">
-      @for (org of orgs; track org.id; let idx = $index) {
-      @if (org.id !== loginInfo?.logged_as || loginInfo?.logged_as === loginInfo?.id) {
-      <li>
-        <button type="button" class="dropdown-item" (click)="changeSession(idx,false); hideDropdown('orgs-dropdown')">
-          <fa-icon [icon]="faUsers" class="mr-2"></fa-icon>{{ org.name }}
-        </button>
-      </li>
-      }
-      }
-
-      @if (loggedAsOrg) {
-      <li>
-        <button type="button" class="dropdown-item" (click)="changeSession(0,true); hideDropdown('orgs-dropdown')">
-          <fa-icon [icon]="faUser" class="mr-2"></fa-icon>{{ loginInfo?.user }}
-        </button>
-      </li>
-      }
-    </ul>
-  </app-dropdown-panel>
 
   <ng-template #navLinksTemplate let-mobile="mobile">
     @for (link of visibleLinks; track link.label) {
@@ -156,14 +62,15 @@
     <li class="relative">
       <button type="button"
         class="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold header-text-muted transition-colors"
-        [id]="link.id" [attr.data-dropdown-toggle]="link.id + 'Menu'"
+        [id]="link.id" aria-haspopup="menu" [attr.aria-expanded]="openNavMenu === (link.id ?? link.label)" (click)="toggleNavMenu(link.id ?? link.label, $event)"
         [attr.data-cy]="(link.id === 'searchDropdown' || link.id === 'dropdown-marketplace') ? 'browse' : null">
         {{ link.label | translate }}
         <span class="inline-block opacity-80">▾</span>
       </button>
 
-      <app-dropdown-panel class="hidden absolute left-0 top-[calc(100%+14px)] z-50 w-[260px] p-2"
-        [id]="link.id + 'Menu'">
+      @if (openNavMenu === (link.id ?? link.label)) {
+      <app-dropdown-panel class="absolute left-0 top-[calc(100%+14px)] z-50 w-[260px] p-2"
+        [id]="link.id + 'Menu'" (click)="$event.stopPropagation()">
         <ul class="flex flex-col" [attr.aria-labelledby]="link.id">
           @for (childLink of link.children; track childLink.label) {
           <li>
@@ -174,7 +81,7 @@
             } @else {
             <button type="button" class="dropdown-item text-left"
               [attr.data-cy]="(childLink.url === '/search' || childLink.url === '/browse') ? 'browseServices' : childLink.url === '/catalogues' ? 'browseCatalogs' : null"
-              (click)="goTo(childLink.url!, link.url!)">
+              (click)="goTo(childLink.url!)">
               {{ childLink.label | translate }}
             </button>
             }
@@ -182,6 +89,7 @@
           }
         </ul>
       </app-dropdown-panel>
+      }
     </li>
     } @else {
     @for (childLink of link.children; track childLink.label) {
@@ -191,7 +99,7 @@
         {{ childLink.label | translate }}
       </a>
       } @else {
-      <a class="mobile-nav-item" appActivate (activated)="goTo(childLink.url!, link.url!)">
+      <a class="mobile-nav-item" appActivate (activated)="goTo(childLink.url!)">
         {{ childLink.label | translate }}
       </a>
       }
@@ -379,10 +287,91 @@
       </fa-layers>
     </button>
 
-    <div data-cy="loggedAcc" id="loggedAcc" data-dropdown-toggle="userDropdown" data-dropdown-placement="bottom-end"
-      class="ml-1 inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/15 header-text cursor-pointer select-none"
-      [attr.aria-label]="'HEADER._aria_user_menu' | translate">
-      <span class="text-[14px] font-bold tracking-wide">{{ usercharacters }}</span>
+    <div class="relative">
+      <button data-cy="loggedAcc" id="loggedAcc" type="button" aria-haspopup="menu" [attr.aria-expanded]="userDropdownOpen"
+        class="ml-1 inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/15 header-text cursor-pointer select-none"
+        [attr.aria-label]="'HEADER._aria_user_menu' | translate" (click)="toggleUserDropdown($event)">
+        <span class="text-[14px] font-bold tracking-wide">{{ usercharacters }}</span>
+      </button>
+
+      @if (userDropdownOpen) {
+      <app-dropdown-panel id="userDropdown" class="absolute right-0 top-full mt-2 z-50 w-[260px] p-2" (click)="$event.stopPropagation()">
+        <div class="px-3 py-2 min-w-0">
+          <div class="text-[13px] font-semibold text-content break-words">{{ username }}</div>
+          <div class="mt-0.5 text-[12px] text-content-muted break-all">{{ email }}</div>
+        </div>
+
+        <div class="h-px my-2 bg-slate-900/10 dark:bg-white/10"></div>
+
+        <ul class="flex flex-col">
+          <li>
+            <button id="userProfile" type="button" class="dropdown-item" (click)="goTo(userProfilePaths.root())">
+              <fa-icon [icon]="faAddressCard" class="mr-2"></fa-icon>{{ 'HEADER._profile' | translate }}
+            </button>
+          </li>
+
+          <li>
+            <button id="dashboard" data-cy="dashboard" type="button" class="dropdown-item" (click)="goTo(dashboardPaths.root())">
+              <fa-icon [icon]="faHandHoldingBox" class="mr-2"></fa-icon>{{ 'WORKSPACE._dashboard' | translate }}
+            </button>
+          </li>
+
+          @if ((isAdmin && loggedAsOrg === false) || roles.includes(certifierRole)) {
+          <li>
+            <button id="administration" data-cy="administration" type="button" class="dropdown-item" (click)="goTo(adminPaths.root())">
+              <fa-icon [icon]="faCogs" class="mr-2"></fa-icon>{{ 'HEADER._admin' | translate }}
+            </button>
+          </li>
+          }
+
+          <li>
+            <button id="myShoppingCart" type="button" class="dropdown-item" (click)="goTo('/checkout')">
+              <fa-icon [icon]="faCartShopping" class="mr-2"></fa-icon>{{ 'HEADER._cart' | translate }}
+            </button>
+          </li>
+        </ul>
+
+        <div class="h-px my-2 bg-slate-900/10 dark:bg-white/10"></div>
+
+        <div class="flex flex-col">
+          @if (orgs.length > 0 && isAdmin) {
+          <button data-cy="changeSession" type="button" class="dropdown-item" aria-haspopup="menu" [attr.aria-expanded]="orgsDropdownOpen"
+            (click)="toggleOrgsDropdown($event)" (mouseenter)="openOrgsDropdown()" (mouseleave)="scheduleOrgsDropdownClose()">
+            <fa-icon [icon]="faAnglesLeft" class="mr-2"></fa-icon>{{ 'HEADER._change_session' | translate }}
+          </button>
+          }
+
+          <button id="signOut" type="button" class="dropdown-item" (click)="logout()">
+            <fa-icon [icon]="faArrowRightFromBracket" class="mr-2"></fa-icon>{{ 'HEADER._sign_out' | translate }}
+          </button>
+        </div>
+      </app-dropdown-panel>
+      }
+
+      @if (orgsDropdownOpen) {
+      <app-dropdown-panel data-cy="orgsDropdown" id="orgs-dropdown" class="absolute right-[260px] top-full mt-2 z-50 w-[260px] p-2"
+        (mouseenter)="openOrgsDropdown()" (mouseleave)="scheduleOrgsDropdownClose()" (click)="$event.stopPropagation()">
+      <ul class="flex flex-col">
+        @for (org of orgs; track org.id; let idx = $index) {
+        @if (org.id !== loginInfo?.logged_as || loginInfo?.logged_as === loginInfo?.id) {
+        <li>
+          <button type="button" class="dropdown-item" (click)="changeSession(idx,false)">
+            <fa-icon [icon]="faUsers" class="mr-2"></fa-icon>{{ org.name }}
+          </button>
+        </li>
+        }
+        }
+
+        @if (loggedAsOrg) {
+        <li>
+          <button type="button" class="dropdown-item" (click)="changeSession(0,true)">
+            <fa-icon [icon]="faUser" class="mr-2"></fa-icon>{{ loginInfo?.user }}
+          </button>
+        </li>
+        }
+      </ul>
+      </app-dropdown-panel>
+      }
     </div>
     } @else {
     <div class="mobile-user-box">

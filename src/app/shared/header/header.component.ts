@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, Injector, OnDestroy, OnInit, ViewChild, afterNextRender, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   faAddressCard,
@@ -64,6 +64,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   private localStorage = inject(LocalStorageService);
   private loginService = inject(LoginServiceService);
   private cdr = inject(ChangeDetectorRef);
+  private injector = inject(Injector);
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private qrVerifier = inject(QrVerifierService);
@@ -129,6 +130,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   flagDropdownOpen = false;
   themeDropdownOpen = false;
   providerThemeDropdownOpen = false;
+  userDropdownOpen = false;
+  /** Id of the navigation link whose submenu is open, if any. */
+  openNavMenu: string | null = null;
+  orgsDropdownOpen = false;
+  private orgsCloseTimer?: ReturnType<typeof setTimeout>;
 
   cartCount = 0;
   scrolled = false;
@@ -182,6 +188,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       // so the other dropdown has to be closed explicitly here instead.
       this.providerThemeDropdownOpen = false;
       this.flagDropdownOpen = false;
+      this.closeUserDropdown();
     }
   }
 
@@ -196,6 +203,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     if (this.providerThemeDropdownOpen) {
       this.themeDropdownOpen = false;
       this.flagDropdownOpen = false;
+      this.closeUserDropdown();
     }
   }
 
@@ -205,7 +213,58 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     if (this.flagDropdownOpen) {
       this.themeDropdownOpen = false;
       this.providerThemeDropdownOpen = false;
+      this.closeUserDropdown();
     }
+  }
+
+  toggleNavMenu(id: string, event: Event): void {
+    event.stopPropagation();
+    const open = this.openNavMenu !== id;
+    this.closeUserDropdown();
+    if (open) {
+      this.openNavMenu = id;
+      this.themeDropdownOpen = false;
+      this.providerThemeDropdownOpen = false;
+      this.flagDropdownOpen = false;
+    }
+  }
+
+  toggleUserDropdown(event: Event): void {
+    event.stopPropagation();
+    const open = !this.userDropdownOpen;
+    this.closeUserDropdown();
+    if (open) {
+      this.userDropdownOpen = true;
+      this.themeDropdownOpen = false;
+      this.providerThemeDropdownOpen = false;
+      this.flagDropdownOpen = false;
+    }
+  }
+
+  /** The organisations submenu opens on hover (as before) and on click for touch screens; it closes a moment after the pointer leaves
+   * so the pointer can cross from the "change session" item to the submenu. */
+  openOrgsDropdown(): void {
+    clearTimeout(this.orgsCloseTimer);
+    this.orgsDropdownOpen = true;
+  }
+
+  toggleOrgsDropdown(event: Event): void {
+    event.stopPropagation();
+    clearTimeout(this.orgsCloseTimer);
+    this.orgsDropdownOpen = !this.orgsDropdownOpen;
+  }
+
+  scheduleOrgsDropdownClose(): void {
+    clearTimeout(this.orgsCloseTimer);
+    this.orgsCloseTimer = setTimeout(() => {
+      this.orgsDropdownOpen = false;
+      this.cdr.markForCheck();
+    }, 150);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.closeUserDropdown();
   }
 
   @HostListener('window:scroll')
@@ -231,6 +290,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     if (this.flagDropdownOpen) {
       this.flagDropdownOpen = false;
     }
+    this.closeUserDropdown();
   }
 
   @HostListener('window:resize')
@@ -304,6 +364,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.orgsCloseTimer);
     this.qrWindow?.close();
     this.qrWindow = null;
 
@@ -360,6 +421,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     }
 
     this.cdr.markForCheck();
+    // Flowbite binds data-dropdown-toggle by scanning the DOM, and the nav menus that depend on the login only exist once this state
+    // is drawn: without a zone nothing draws them before an earlier initFlowbite() runs, so bind again after the next render.
+    afterNextRender(() => initFlowbite(), { injector: this.injector });
   }
 
   private resetLoginState() {
@@ -379,13 +443,8 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     this.router.navigate(['/search/catalogue', id]);
   }
 
-  goTo(path: string, id?: string) {
+  goTo(path: string) {
     this.closeUserDropdown();
-
-    if (id) {
-      this.closeDropdown('dropdown-marketplaceMenu');
-    }
-
     this.router.navigate([path]);
   }
 
@@ -472,23 +531,12 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     this.notificationService.showInfo(this.translate.instant('HEADER._session_switched_org', { org: org.name }));
   }
 
-  hideDropdown(dropdownId: string) {
-    this.closeUserDropdown();
-    const dropdown = document.getElementById(dropdownId);
-    dropdown?.classList.add('hidden');
-  }
-
   closeUserDropdown() {
-    const dropdown = document.getElementById('userDropdown');
-    dropdown?.classList.add('hidden');
-  }
-
-  closeDropdown(id: string) {
-    document.getElementById(id)?.classList.add('hidden');
-  }
-
-  openDropdown(id: string) {
-    document.getElementById(id)?.classList.remove('hidden');
+    clearTimeout(this.orgsCloseTimer);
+    this.userDropdownOpen = false;
+    this.orgsDropdownOpen = false;
+    this.openNavMenu = null;
+    this.cdr.markForCheck();
   }
 
   onLoginClick() {
