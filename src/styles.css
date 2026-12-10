@@ -23,10 +23,6 @@
   font-family: "Blinker", system-ui, sans-serif;
 }
 
-ngx-file-drop .ngx-file-drop__drop-zone {
-  border-color: rgb(var(--theme-primary-100)) !important;
-  /* your theme color */
-}
 
 /* app-table-input / app-button theme tokens. Defined here (not on the component's
    own :host) so any theme can override them directly by redeclaring these on
@@ -34,6 +30,9 @@ ngx-file-drop .ngx-file-drop__drop-zone {
    an outside override, since it's closer to the consuming elements than anything
    in a global stylesheet could be. */
 body {
+  /* app-attachment-upload drop zone border: idle and while a drag hovers it. */
+  --attachment-drop-border: rgb(var(--theme-primary-100));
+  --attachment-drop-border-active: rgb(var(--theme-primary-50));
   /* Markdown content (<markdown>): follows the active theme; a theme can override any of these. */
   --markdown-border: var(--card-border);
   --markdown-code-bg: rgb(var(--theme-primary-100));

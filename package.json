@@ -50,7 +50,6 @@
     "marked": "^17.0.6",
     "marked-katex-extension": "^5.1.13",
     "moment": "^2.31.0",
-    "ngx-file-drop": "^16.0.0",
     "ngx-markdown": "^22.1.1",
     "ngx-matomo-client": "^10.0.0",
     "rxjs": "~7.8.0",

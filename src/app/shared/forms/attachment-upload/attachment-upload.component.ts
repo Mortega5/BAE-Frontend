@@ -3,7 +3,8 @@ import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/ht
 import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCloudArrowUp, faFile, faSpinnerThird } from '@fortawesome/pro-solid-svg-icons';
 import { lastValueFrom } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
@@ -23,10 +24,19 @@ export interface UploadedAttachment {
 
 /** Drag-and-drop file upload, in the same visual language as the app's existing
  * attachment drop zones (create/update-product-spec). Single or multi-file, with a
- * configurable accept filter and drop/select label texts. */
+ * configurable accept filter and drop/select label texts.
+ *
+ * The drop zone is plain HTML5 (`dragover`/`dragleave`/`drop` on a div plus a hidden
+ * `<input type="file">` behind the "select" button), no third-party library:
+ * - folders dropped on the zone are ignored; only files are taken.
+ * - a single-file zone (`multiple` false) takes the first file only.
+ * - the zone is inert while an upload or image check runs, and hidden when readonly.
+ * - while a drag hovers it, it gets the `is-dragging` class (highlighted border).
+ * Theme: border colours are the `--attachment-drop-*` tokens declared in styles.css, read by
+ * the `.attachment-dropzone` class in this component's css; a theme overrides the tokens. */
 @Component({
     selector: 'app-attachment-upload',
-    imports: [TranslatePipe, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
+    imports: [TranslatePipe, FaIconComponent, ButtonComponent, TextPreviewModalComponent],
     templateUrl: './attachment-upload.component.html',
     styleUrl: './attachment-upload.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -163,16 +173,58 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     return match ? match[1].toUpperCase() : '';
   }
 
-  dropped(files: NgxFileDropEntry[]): void {
-    if (this.isReadonly || this.uploading || this.checking) return;
-    for (const droppedFile of files) {
-      if (!droppedFile.fileEntry.isFile) continue;
-      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-      fileEntry.file(file => {
-        this.handleFile(file);
-        // The file system callback runs outside any event of this view
-        this.cdr.markForCheck();
-      });
+  readonly faCloudArrowUp = faCloudArrowUp;
+  readonly faSpinnerThird = faSpinnerThird;
+  readonly faFile = faFile;
+
+  /** True while a drag is hovering the drop zone, to highlight it. */
+  dragging = false;
+
+  /** The drop zone is inert while an upload or an image check is running. */
+  get dropDisabled(): boolean {
+    return this.uploading || this.checking;
+  }
+
+  onDragOver(event: DragEvent): void {
+    // preventDefault is what makes the zone a valid drop target (and stops the browser opening the file)
+    event.preventDefault();
+    if (this.dropDisabled) return;
+    this.dragging = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    // dragleave also fires when the pointer moves onto a child element: only clear when it truly leaves the zone
+    const zone = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && zone.contains(event.relatedTarget)) return;
+    this.dragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = false;
+    const transfer = event.dataTransfer;
+    if (!transfer) return;
+    // Folders are skipped, as they always were: they show up as entries that are not files
+    const files = Array.from(transfer.items ?? [])
+      .filter(item => item.kind === 'file' && item.webkitGetAsEntry?.()?.isFile !== false)
+      .map(item => item.getAsFile())
+      .filter((file): file is File => !!file);
+    this.dropped(files.length > 0 || transfer.items?.length ? files : Array.from(transfer.files));
+  }
+
+  /** The native picker (`<input type="file">`) selection. */
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.dropped(Array.from(input.files ?? []));
+    // Reset so picking the same file again still fires `change`
+    input.value = '';
+  }
+
+  dropped(files: File[]): void {
+    if (this.isReadonly || this.dropDisabled) return;
+    // A single-file zone only takes one file, like the picker would
+    for (const file of this.multiple ? files : files.slice(0, 1)) {
+      this.handleFile(file);
     }
   }
 

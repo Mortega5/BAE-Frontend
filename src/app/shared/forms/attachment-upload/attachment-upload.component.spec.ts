@@ -328,7 +328,7 @@ describe('AttachmentUploadComponent', () => {
   it('should not react to dropped files when readonly', () => {
     const spy = spyOn(attachmentService, 'uploadFile');
     component.readonly = true;
-    component.dropped([{ fileEntry: { isFile: false } } as any]);
+    component.dropped([new File(['x'], 'a.txt')]);
     expect(spy).not.toHaveBeenCalled();
   });
 });
