@@ -7,9 +7,6 @@
   @if (type.requiresFile) {
     <div>
       <app-dynamic-form class="block" [fields]="fileFields" [formGroup]="fileForm" />
-      @if (type.mediaTypes.length > 0) {
-        <p class="mt-2 text-sm text-content-muted">{{ i18nPrefix + '._asset_accepted_types' | translate }} {{ type.mediaTypes.join(', ') }}</p>
-      }
       @if (storedFileId && !pickedFile) {
         <app-managed-file [fileId]="storedFileId" />
       }

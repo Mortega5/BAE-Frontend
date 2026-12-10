@@ -185,7 +185,7 @@ export class PluginsComponent {
   /** A new form for the package: the field starts empty again, which is how the file that was installed is let go. */
   private resetInstallForm(): void {
     const field: AttachmentFormField = {
-      type: 'attachment', name: PACKAGE_CONTROL, label: 'ADMIN_PLUGINS._package', hint: 'ADMIN_PLUGINS._package_hint', required: true,
+      type: 'attachment', name: PACKAGE_CONTROL, label: 'ADMIN_PLUGINS._package', help: 'ADMIN_PLUGINS._package_help', hint: 'ADMIN_PLUGINS._package_hint', required: true,
       deferUpload: true, accept: '.zip,application/zip', maxFileSize: environment.MAX_FILE_SIZE, dataCy: 'adminPluginPackage'
     };
     this.installFields = [field];

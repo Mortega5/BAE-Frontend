@@ -73,6 +73,7 @@ export class AssetTypeDetails {
         type: 'attachment', name: FILE_CONTROL, label: `${this.kind.i18nPrefix}._asset_file`, required: true, dataCy: 'assetFile',
         deferUpload: true, accept: type.mediaTypes.length > 0 ? type.mediaTypes.join(',') : '*/*', maxFileSize: environment.MAX_FILE_SIZE,
         hint: `${this.kind.i18nPrefix}._asset_file_pending`,
+        ...(type.mediaTypes.length > 0 ? { help: { text: `${this.kind.i18nPrefix}._asset_file_help`, params: { types: type.mediaTypes.join(', ') } } } : {}),
         errorMessages: { fileName: `${this.kind.i18nPrefix}._asset_file_name_error` },
         validators: [(control: AbstractControl): ValidationErrors | null => this.fileNameError(control)],
       };
