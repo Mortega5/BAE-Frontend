@@ -290,7 +290,8 @@ export class PriceComponentDrawerComponent implements OnInit {
 
     this.priceComponentForm.patchValue({
       selectedCharacteristic: [this.mapChars(this.selectedCharacteristicVal)]
-    });
+    });    // detectChanges() above clears the dirty flag, so what was set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   private mapChars(charValue: unknown): ProductSpecificationCharacteristic {

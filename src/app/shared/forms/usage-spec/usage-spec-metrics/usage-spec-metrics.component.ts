@@ -141,6 +141,8 @@ export class UsageSpecMetricsComponent implements OnInit {
     console.log('🚀 Emitting change state:', changeState);
     this.eventMessage.emitSubformChange(changeState);
     this.metricsForm.reset();
+    // detectChanges() above clears the dirty flag, so closing the form needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: UsageMetric[]) => void): void {

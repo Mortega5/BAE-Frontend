@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
@@ -41,5 +43,18 @@ describe('PricePlansComponent', () => {
 
     const selectedValues = mapped.get('selectedValues') as any;
     expect(selectedValues.at(0).get('selectedValue')?.value).toBeFalse();
+  });
+
+  it('draws the drawer after editPricePlan without needing another event (OnPush: detectChanges clears the dirty flag)', () => {
+    fixture.componentRef.setInput('form', new FormGroup({ pricePlans: new FormControl([]) }));
+    fixture.detectChanges();
+    expect(fixture.debugElement.query(By.css('[data-cy="pricePlanDrawer"]'))).toBeNull();
+
+    // What a template listener does before running the handler
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    component.editPricePlan({ id: 'temp-id:1', name: 'plan', description: 'd', paymentOnline: true } as never);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('[data-cy="pricePlanDrawer"]'))).not.toBeNull();
   });
 });

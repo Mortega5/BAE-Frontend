@@ -530,6 +530,8 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     this.syncPricePlans();
     this.showDrawer = false;
     this.selectedPricePlan = null;
+    // detectChanges() above clears the dirty flag, so what is set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   private generateId(): string {
@@ -575,6 +577,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
       this.pricePlansForm.push(this.selectedPricePlan);
       this.showDrawer = true;
     }
+    this.cdr.markForCheck();
   }
 
   onSubtypeSelected(subType: 'standard' | 'flex') {
@@ -590,10 +593,12 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     this.form.updateValueAndValidity();
     this.pricePlansForm.push(this.selectedPricePlan);
     this.showDrawer = true;
+    this.cdr.markForCheck();
   }
 
   closeSubtypeModal() {
     this.showSubtypeModal = false;
+    this.cdr.markForCheck();
   }
 
   closeDrawer() {
@@ -601,6 +606,8 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     if(this.action == 'create'){
       this.removePricePlan(this.pricePlansForm.length - 1);
     }
+    // detectChanges() above clears the dirty flag, so what is set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   editPricePlan(plan: PricePlan | null) {
@@ -634,6 +641,8 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     console.log('📝 Form after patching:', this.selectedPricePlan.value);
     this.cdr.detectChanges();
     this.showDrawer = true;
+    // detectChanges() above clears the dirty flag, so what is set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   private syncPricePlans() {
