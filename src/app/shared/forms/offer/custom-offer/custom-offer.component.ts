@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
@@ -42,7 +42,6 @@ import type { PriceComponent, PricePlan } from '../price-plans/price-plan.model'
         UnsavedChangesModalComponent
     ],
     templateUrl: './custom-offer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './custom-offer.component.css'
 })
 export class CustomOfferComponent implements OnInit, LeaveConfirmable {
@@ -53,6 +52,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private notificationService = inject(NotificationService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Submitting first shows the preview; the host calls publish()/saveDraft() once it's confirmed there. */
   @Output() submitPreviewRequested = new EventEmitter<PreviewProductOffering>();
@@ -104,6 +104,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
       }
     }
     this.loadingData = false;
+    this.cdr.markForCheck();
   }
 
   async loadOfferData() {
@@ -204,8 +205,18 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
     this.createOffer('Launched');
   }
 
+  /** Called by the host page (after the preview), so the state it changes is not this view's own event: marked by hand. */
   async createOffer(lifecycleStatus: 'Active' | 'Launched' = 'Active') {
     this.loading = true;
+    this.cdr.markForCheck();
+    try {
+      await this.createPricesAndOffer(lifecycleStatus);
+    } finally {
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async createPricesAndOffer(lifecycleStatus: 'Active' | 'Launched'): Promise<void> {
     const plans = this.productOfferForm.value.pricePlans;
 
     if (plans.length === 0) {
@@ -294,6 +305,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
     request$.subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('CREATE_OFFER._create_success');
         this.leaveAllowed = true;
         this.goBack();
@@ -301,6 +313,7 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
       error: (error) => {
         console.error('Error during offer save/update:', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('CREATE_OFFER._save_error', {
           details: this.extractErrorDetail(error)
         });

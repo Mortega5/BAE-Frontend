@@ -10,7 +10,7 @@ import { isSystemCategoryId, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_DA
 import { ApiSourceComponent } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.component';
 import { ApiSourceModel } from 'src/app/pages/seller-offerings/offerings/seller-apis/api-source/api-source.model';
 import { BlueprintProductFormComponent, BlueprintProductFormValue } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/blueprint-product-form/blueprint-product-form.component';
-import { inject, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { inject, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
@@ -122,7 +122,6 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
         ServiceSpecsPickerComponent,
     ],
     templateUrl: './offer.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './offer.component.css'
 })
 export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfirmable {
@@ -140,6 +139,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private apiAccess = inject(ApiService);
   private offerLifecycle = inject(OfferLifecycleService);
   private translate = inject(TranslateService);
+  /** OnPush: whatever changes after an await, in a subscription or from the host page (preview, leave guard) is marked by hand. */
+  private cdr = inject(ChangeDetectorRef);
 
 
   @Input() formType: 'create' | 'update' = 'create';
@@ -454,6 +455,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     this.softwareFormsSub = forms.deployment.valueChanges.subscribe(() => {
       this.softwareDeploymentValue = structuredClone(forms.deployment.getRawValue());
       this.productOfferForm.markAsDirty();
+      this.cdr.markForCheck();
     });
     if (this.softwareDeploymentValue) forms.deployment.patchValue(this.softwareDeploymentValue, { emitEvent: false });
   }
@@ -654,6 +656,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         tap(event => {
           if (event.type === HttpEventType.UploadProgress && event.total) {
             this.uploadProgress = Math.round((100 * event.loaded) / event.total);
+            this.cdr.markForCheck();
           }
         }),
         filter((event): event is HttpResponse<Dataset> => event.type === HttpEventType.Response),
@@ -757,6 +760,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
     // The offer may have changed while the proxy was answering
     if (this.offer?.id === id) this.launchCheck = result;
+    this.cdr.markForCheck();
   }
   loadingData = false;
 
@@ -825,7 +829,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         // Deferred: statusChanges can fire synchronously while a nested subform is
         // still registering its own controls (during that child's ngOnInit), which
         // happens mid change-detection pass and would otherwise trigger NG0100.
-        Promise.resolve().then(() => { this.isFormValid = valid; });
+        Promise.resolve().then(() => {
+          this.isFormValid = valid;
+          // Also redraws what reads the form directly (canAdvance, freeOffer...) when a step changed it on its own
+          this.cdr.markForCheck();
+        });
       });
 
     // Recompute contract definition step visibility as soon as the product spec changes,
@@ -834,6 +842,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         this.showContractDefinitionStep = this.isdEdcCompatible() && this.dspEnable;
+        this.cdr.markForCheck();
       });
 
     // Subscribe to subform changes
@@ -853,6 +862,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     console.log('📝 Subform change received:', change);
     this.formChanges[change.subformType] = change;
     this.hasChanges = Object.keys(this.formChanges).length > 0;
+    this.cdr.markForCheck();
     console.log('📝 Has changes:', this.hasChanges);
     console.log(this.formChanges[change.subformType])
   }
@@ -956,10 +966,14 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
     if (this.formType === 'update' && this.offer) {
       this.loadingData = true;
-      await this.loadCategories();
-      await this.loadOfferData();
-      await this.initSelectedCategoriesFromOffer();
-      this.loadingData = false;
+      try {
+        await this.loadCategories();
+        await this.loadOfferData();
+        await this.initSelectedCategoriesFromOffer();
+      } finally {
+        this.loadingData = false;
+        this.cdr.markForCheck();
+      }
     } else {
       this.loadCategories();
       if (this.catalogManagementEnabled) {
@@ -1079,6 +1093,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       this.availableRootCategories = [];
     } finally {
       this.loadingCategories = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -1095,6 +1110,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       this.availableCatalogs = [];
     } finally {
       this.loadingCatalogs = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -1157,6 +1173,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         console.error('Failed to load subcategories', err);
         this.availableSubcategories = [];
       }
+      this.cdr.markForCheck();
     }
   }
 
@@ -1372,7 +1389,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         console.log(priceInfo)
         //}
 
-        this.pricePlans.push(priceInfo);
+        this.pricePlans = [...this.pricePlans, priceInfo];
         console.log(this.pricePlans)
       }
       console.log('Price Plans existentes: ', this.pricePlans);
@@ -1730,7 +1747,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     let step: 'dataset' | 'product' = 'dataset';
     try {
       if (!this.createdDataset) {
-        this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => this.uploadProgress = progress);
+        this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => { this.uploadProgress = progress; this.cdr.markForCheck(); });
       }
       this.uploadProgress = null;
       step = 'product';
@@ -1906,8 +1923,18 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
+  /** Called by the host page (after the preview) or by the leave guard, so the state it changes is not this view's own event: marked by hand. */
   async createOffer(lifecycleStatus: 'Active' | 'Launched' = 'Active') {
     this.loading = true;
+    this.cdr.markForCheck();
+    try {
+      await this.createOfferSteps(lifecycleStatus);
+    } finally {
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async createOfferSteps(lifecycleStatus: 'Active' | 'Launched'): Promise<void> {
     if (!(await this.uploadPendingFiles())) return;
     if (this.dataset && !(await this.createDatasetProduct(lifecycleStatus))) return;
     if (this.apiOffer && !(await this.createApiProduct(lifecycleStatus))) return;
@@ -2042,6 +2069,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         console.log('product offer created:');
         console.log(data);
         this.loading = false;
+        this.cdr.markForCheck();
         const fileUrl = this.formType === 'create' && this.createdDataset?.fileId ? this.createdDataset.url : undefined;
         if (fileUrl) {
           // The seller needs to know where the file is served from, so the alert stays until it has been read
@@ -2055,6 +2083,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       error: (error) => {
         console.error('Error during offer save/update:', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError(this.formType === 'create' ? 'CREATE_OFFER._save_error' : 'UPDATE_OFFER._update_error', {
           details: this.extractErrorDetail(error)
         });
@@ -2113,6 +2142,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     this.api.deleteProductOffering(this.offer.id!).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_OFFER._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.offer?.lifecycleStatus);
@@ -2120,6 +2150,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       error: (error: unknown) => {
         console.error('There was an error while deleting the offer!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_OFFER._delete_error', {
           details: this.extractErrorDetail(error)
         });
@@ -2144,17 +2175,22 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   private async publishOffer() {
     this.loading = true;
-    if ((this.datasetProduct || this.apiProduct) && !(await this.publishSoldSpecs(this.selectedProdSpec))) return;
+    if ((this.datasetProduct || this.apiProduct) && !(await this.publishSoldSpecs(this.selectedProdSpec))) {
+      this.cdr.markForCheck();
+      return;
+    }
     // The mark goes with it, so that the offers made before it existed get it when they are published
     this.api.updateProductOffering({ lifecycleStatus: 'Launched' }, this.offer.id!).subscribe({
       next: () => {
         this.loading = false;
         this.offer.lifecycleStatus = 'Launched';
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_OFFER._publish_success');
       },
       error: (error: unknown) => {
         console.error('There was an error while publishing the offer!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_OFFER._publish_error', {
           details: this.extractErrorDetail(error)
         });
@@ -2216,8 +2252,18 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
+  /** Called by the host page (after the preview) or by the leave guard: marked by hand, like createOffer. */
   async updateOffer() {
     this.loading = true;
+    this.cdr.markForCheck();
+    try {
+      await this.updateOfferSteps();
+    } finally {
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async updateOfferSteps(): Promise<void> {
     if (!(await this.uploadPendingFiles())) return;
     if (this.canReplace && !(await this.replaceDatasetFile())) return;
     if (this.datasetProduct && this.storedDataset && (this.characteristicsEdited || this.datasetCredentialsChanged) && !(await this.saveProductCharacteristics())) return;

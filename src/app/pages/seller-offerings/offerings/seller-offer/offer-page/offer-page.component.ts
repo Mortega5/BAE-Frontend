@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
@@ -26,7 +26,6 @@ import type { StoredOffering } from 'src/app/shared/forms/offer/offer.model';
 @Component({
     selector: 'offer-page',
     templateUrl: './offer-page.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, OfferComponent_1, OfferPreviewModalComponent, TranslatePipe]
 })
 export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
@@ -37,6 +36,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private eventMessage = inject(EventMessageService);
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** The offer being edited, when there is one */
   offer?: StoredOffering;
@@ -54,6 +54,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
       .subscribe(ev => {
         if (ev.type !== 'ChangedSession') return;
         this.initPartyInfo();
+        this.cdr.markForCheck();
         // Another organization is not the one that owns the offer being edited
         if (this.isUpdate && !belongsToParty(this.offer, this.partyId)) {
           this.notificationService.showInfo(this.translate.instant('UPDATE_OFFER._wrong_org_notice'));
@@ -73,6 +74,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
       console.error('Error loading offer', error);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
