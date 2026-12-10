@@ -152,7 +152,7 @@ describe('ProductDetailsComponent', () => {
 
     component.toggleCartSelection();
 
-    expect(component.selected_price.id).toBe('price-1');
+    expect(component.selected_price!.id).toBe('price-1');
     expect(component.selected_chars.length).toBe(1);
     expect(component.cartSelection).toBeFalse();
     expect(component.addProductToCart).toHaveBeenCalledWith(component.productOff as any, false);
@@ -366,19 +366,19 @@ describe('ProductDetailsComponent', () => {
   });
 
   it('loadUsageMetrics should collect linked metrics and deduplicate by usageSpecId + metric name', async () => {
-    apiSpy.getProductPrices.and.callFake(async (ids: any[]) =>
+    apiSpy.getProductPrices.and.callFake(async (ids: string[]) =>
       ids.map((id: string) =>
         id === 'price-comp-1'
           ? {
               id,
               usageSpecId: 'usage-1',
-              unitOfMeasure: { units: 'RAM_gb_hour' },
+              unitOfMeasure: { amount: 1, units: 'RAM_gb_hour' },
               description: 'Fallback RAM description',
             }
           : {
               id,
               usageSpecId: 'usage-2',
-              unitOfMeasure: { units: 'CPU_core_hour' },
+              unitOfMeasure: { amount: 1, units: 'CPU_core_hour' },
               description: 'Fallback CPU description',
             }
       )
@@ -416,7 +416,7 @@ describe('ProductDetailsComponent', () => {
     await component.loadUsageMetrics([
       {
         usageSpecId: 'usage-1',
-        unitOfMeasure: { units: 'Requests_hour' },
+        unitOfMeasure: { units: 'Requests_hour' } as never,
         description: 'Requests per hour description',
       },
     ]);
@@ -465,12 +465,12 @@ describe('ProductDetailsComponent', () => {
     const withUnit = component.getCharacteristicRangeLabel({
       valueFrom: 1,
       valueTo: 10,
-      unitOfMeasure: { units: 'GB' },
+      unitOfMeasure: { units: 'GB' } as never,
     });
     const withoutUnit = component.getCharacteristicRangeLabel({
       valueFrom: 5,
       valueTo: 15,
-      unitOfMeasure: {},
+      unitOfMeasure: {} as never,
     });
 
     expect(withUnit).toBe('1 - 10 (GB)');

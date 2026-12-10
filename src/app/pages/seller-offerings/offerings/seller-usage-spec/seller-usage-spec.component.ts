@@ -10,7 +10,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { UsageServiceService } from 'src/app/services/usage-service.service';
+import { UsageServiceService, UsageSpecification } from 'src/app/services/usage-service.service';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
@@ -37,35 +37,35 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
 
-  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: UsageSpecification }>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<UsageSpecification>;
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  partyId: any = '';
+  partyId = '';
   private destroy$ = new Subject<void>();
 
-  usageSpecColumns: TableColumn<any>[] = [
+  usageSpecColumns: TableColumn<UsageSpecification>[] = [
     {
       header: 'USAGE_SPECS._name',
       type: 'router-link',
-      getValue: (usage: any) => usage.name,
-      getRouterLink: (usage: any) => SellerOfferingsPaths.usageSpecs.edit(usage.id),
+      getValue: (usage: UsageSpecification) => usage.name,
+      getRouterLink: (usage: UsageSpecification) => SellerOfferingsPaths.usageSpecs.edit(usage.id!),
       sortKey: 'name',
-      cellClass: (usage: any) => this.hasLongWord(usage.name, 20) ? 'break-all' : 'break-words',
+      cellClass: (usage: UsageSpecification) => this.hasLongWord(usage.name, 20) ? 'break-all' : 'break-words',
     },
     {
       header: 'USAGE_SPECS._description',
       hideOnMobile: true,
-      getValue: (usage: any) => usage.description,
+      getValue: (usage: UsageSpecification) => usage.description,
     },
     {
       header: 'OFFERINGS._status',
-      getValue: (usage: any) => lifecycleStatusLabel(usage.lifecycleStatus ?? ''),
+      getValue: (usage: UsageSpecification) => lifecycleStatusLabel(usage.lifecycleStatus ?? ''),
       type: 'status-badge',
       width: 'w-[150px]',
       sortKey: 'lifecycleStatus',
-      getStatus: (usage: any) => lifecycleStatusBadgeVariant(usage.lifecycleStatus ?? ''),
+      getStatus: (usage: UsageSpecification) => lifecycleStatusBadgeVariant(usage.lifecycleStatus ?? ''),
     },
     {
       header: 'OFFERINGS._more_actions',
@@ -78,7 +78,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
   /** The specification open in the bottom dock. */
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<UsageSpecification>();
 
   defaultSort: TableSort = { key: 'name', direction: 'asc' };
 
@@ -124,13 +124,13 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }
   }
 
-  fetchUsageSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchUsageSpecs = (params: PageRequest): Promise<PageResult<UsageSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
     const status = this.tabState.statuses;

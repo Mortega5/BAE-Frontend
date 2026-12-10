@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -118,7 +118,7 @@ export class EmailComponent implements OnInit {
     return this.loading || !this.configLoaded || this.saving || this.testing;
   }
 
-  private getErrorDetails(error: any): string | undefined {
+  private getErrorDetails(error: HttpErrorResponse | undefined): string | undefined {
     return error?.error?.error || error?.message || undefined;
   }
 

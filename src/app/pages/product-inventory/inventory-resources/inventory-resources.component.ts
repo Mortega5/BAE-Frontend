@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
-import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
+import { InventoryItem, ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
@@ -32,9 +32,9 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
 
 
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<InventoryItem>;
 
-  partyId:any='';
+  partyId = '';
   private destroy$ = new Subject<void>();
 
   resourceFilters: FormField[] = [
@@ -49,21 +49,21 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
     },
   ];
 
-  resourceColumns: TableColumn[] = [
+  resourceColumns: TableColumn<InventoryItem>[] = [
     {
       header: 'OFFERINGS._name',
-      getValue: (res: any) => res.name ?? '-',
+      getValue: (res: InventoryItem) => res.name ?? '-',
       width: 'min-w-[120px]',
-      cellClass: (res: any) => this.hasLongWord(res.name, 20) ? 'break-all' : 'break-words',
+      cellClass: (res: InventoryItem) => this.hasLongWord(res.name, 20) ? 'break-all' : 'break-words',
     },
     {
       header: 'OFFERINGS._status',
       type: 'status-badge',
       width: 'w-[150px]',
-      getValue: (res: any) => RESOURCE_STATES.find(s => s.value === res.resourceStatus)?.label ?? res.resourceStatus ?? '-',
-      getStatus: (res: any) => RESOURCE_STATES.find(s => s.value === res.resourceStatus)?.badge ?? 'neutral',
+      getValue: (res: InventoryItem) => RESOURCE_STATES.find(s => s.value === res.resourceStatus)?.label ?? res.resourceStatus ?? '-',
+      getStatus: (res: InventoryItem) => RESOURCE_STATES.find(s => s.value === res.resourceStatus)?.badge ?? 'neutral',
     },
-    { header: 'PRODUCT_INVENTORY._start_date', hideOnMobile: true, type: 'date', width: 'w-[200px]', getValue: (res: any) => res.startOperatingDate },
+    { header: 'PRODUCT_INVENTORY._start_date', hideOnMobile: true, type: 'date', width: 'w-[200px]', getValue: (res: InventoryItem) => res['startOperatingDate'] as string | undefined },
   ];
 
   constructor() {
@@ -97,24 +97,24 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }
   }
 
-  fetchResources = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
+  fetchResources = (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<InventoryItem>> => {
     return this.inventoryService.getResourceInventoryPaged(params, (filters['status'] ?? []) as string[], this.partyId);
   }
 
   /** Opens the detail at its own address, with the item it already has so it is not read again. */
-  selectResource(res: any) {
-    this.router.navigate([ProductInventoryPaths.resourceDetail(res.id)], { state: { item: res } });
+  selectResource(res: InventoryItem) {
+    this.router.navigate([ProductInventoryPaths.resourceDetail(res.id!)], { state: { item: res } });
   }
 
   /** Keeps the filter of the state in the address, without making a page of the history of each change. */
-  onFiltersChange(filters: Record<string, any>) {
-    const status: string[] = filters['status'] ?? [];
+  onFiltersChange(filters: Record<string, unknown>) {
+    const status = (filters['status'] as string[] | undefined) ?? [];
     this.router.navigate([], { relativeTo: this.route, queryParams: { status: status.length > 0 ? status.join(',') : null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

@@ -6,7 +6,8 @@ import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import type { CharacteristicValueSpecification, ResourceSpecificationCharacteristic, ResourceSpecification_Create, ResourceSpecification_Update } from 'src/app/models/tmf/resource-catalog';
+import { errorDetail } from '../../seller-product-spec/spec-error';
+import type { CharacteristicValueSpecification, ResourceSpecification, ResourceSpecificationCharacteristic, ResourceSpecification_Create, ResourceSpecification_Update } from 'src/app/models/tmf/resource-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -87,12 +88,12 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   /** True when embedded inside another flow (e.g. the product spec form's resource picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
   @Input() embedded = false;
-  @Output() created = new EventEmitter<any>();
+  @Output() created = new EventEmitter<ResourceSpecification | SoftwareSpecification>();
   /** Only emitted in embedded mode, when the seller backs out instead of creating one. */
   @Output() cancelled = new EventEmitter<void>();
 
   mode: 'create' | 'update' = 'create';
-  res?: any;
+  res?: ResourceSpecification;
 
   get isUpdate(): boolean { return this.mode === 'update'; }
   get i18nPrefix(): string { return this.isUpdate ? 'UPDATE_RES_SPEC' : 'CREATE_RES_SPEC'; }
@@ -101,7 +102,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   get notFound(): boolean { return this.isUpdate && !this.loadingRes && !this.res; }
   get isDraft(): boolean { return this.res?.lifecycleStatus === 'Active'; }
 
-  partyId: any = '';
+  partyId = '';
 
   resourceData: ResourceSpecification_Create | ResourceSpecification_Update | undefined;
 
@@ -206,7 +207,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.destroy$.complete();
   }
 
-  private async fetchResSpecById(id: string): Promise<any> {
+  private async fetchResSpecById(id: string): Promise<ResourceSpecification> {
     const primaryType: ResourceSpecType = id.startsWith('urn:ngsi-ld:software-') ? 'SoftwareSpecification' : 'ResourceSpecification';
     const fallbackType: ResourceSpecType = primaryType === 'ResourceSpecification' ? 'SoftwareSpecification' : 'ResourceSpecification';
     try {
@@ -222,7 +223,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -230,16 +231,16 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   private populateResInfo(): void {
-    const type = (this.res['@baseType'] ? this.res['@type'] : '') as ResourceSpecType;
-    this.generalForm.controls['name'].setValue(this.res.name);
-    this.generalForm.controls['description'].setValue(this.res.description);
-    this.generalForm.controls['baseTemplate'].setValue(this.res['@baseType'] ? this.res['@type'] : '');
-    this.generalForm.controls['lifecycleStatus'].setValue(this.res.lifecycleStatus);
-    this.prodChars = this.res.resourceSpecCharacteristic ?? [];
+    const type = (this.res!['@baseType'] ? this.res!['@type'] : '') as ResourceSpecType;
+    this.generalForm.controls['name'].setValue(this.res!.name ?? null);
+    this.generalForm.controls['description'].setValue(this.res!.description ?? null);
+    this.generalForm.controls['baseTemplate'].setValue(this.res!['@baseType'] ? this.res!['@type'] ?? null : '');
+    this.generalForm.controls['lifecycleStatus'].setValue(this.res!.lifecycleStatus ?? null);
+    this.prodChars = this.res!.resourceSpecCharacteristic ?? [];
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
 
-    if (type === 'SoftwareSpecification') this.templateConfigForm.patchValue(this.res);
+    if (type === 'SoftwareSpecification') this.templateConfigForm.patchValue(this.res!);
 
     if (type === 'SoftwareSpecification') {
       const packageId = (this.res as SoftwareSpecification).softwareSupportPackage?.id;
@@ -249,7 +250,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
             const pkgChars = (pkg.resourceCharacteristic ?? []) as SoftwareCharacteristic[];
             const found = pkgChars.find(c => c.valueType?.toLowerCase() === 'deployment');
             // The broker may round-trip the value as a one-element array.
-            const raw = (found as any)?.value;
+            const raw = found?.value;
             const value = Array.isArray(raw) ? raw[0] : raw;
             this.originalDeploymentChar = found ? { ...found, value } as SoftwareCharacteristic : null;
             this.deploymentInitialValue = value as SoftwareDeploymentDefinition | undefined;
@@ -336,14 +337,14 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
    * `properties`, and the API now rejects a deploymentDefinition that declares either. The original
    * characteristic is left untouched — only the copy sent to the API is migrated.
    */
-  private stripReleaseIdentity(char: SoftwareCharacteristic): any {
-    const definition = (char as any).value as SoftwareDeploymentDefinition | undefined;
-    const properties = definition?.properties as Record<string, any> | undefined;
+  private stripReleaseIdentity(char: SoftwareCharacteristic): SoftwareCharacteristic {
+    const definition = char.value as SoftwareDeploymentDefinition | undefined;
+    const properties = definition?.properties as Record<string, unknown> | undefined;
     if (!properties || !('releaseName' in properties || 'namespace' in properties)) return char;
 
     const { releaseName, namespace, ...rest } = properties;
     return {
-      ...(char as any),
+      ...char,
       value: { ...definition, properties: rest },
       // The stored pin still points at the gist revision that required releaseName; the migrated
       // value only validates against the current one.
@@ -355,10 +356,10 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
    * These go under `resourceCharacteristic` (the Resource-instance field), not the
    * spec's own `resourceSpecCharacteristic`: the proxy moves them onto the software
    * support package resource automatically, for both create and update. */
-  private buildDeploymentCharacteristics(): any[] {
+  private buildDeploymentCharacteristics(): SoftwareCharacteristic[] {
     if (!this.requiresPackageDeployment) return [];
 
-    const chars: any[] = [];
+    const chars: SoftwareCharacteristic[] = [];
     let deployValue: SoftwareDeploymentDefinition | undefined;
 
     if (this.deploymentForm) {
@@ -410,8 +411,8 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       ? this.res?.['@baseType']
       : type ? 'ResourceSpecification' : undefined;
 
-    if (type) (this.resourceData as any)['@type'] = type;
-    if (baseType) (this.resourceData as any)['@baseType'] = baseType;
+    if (type) this.resourceData!['@type'] = type;
+    if (baseType) this.resourceData!['@baseType'] = baseType;
 
     // A new software: its package, its configuration and the installed software schema, as the offer form makes them
     if (type === 'SoftwareSpecification' && !this.isUpdate && this.deploymentForm) {
@@ -423,7 +424,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.prepareData();
     if (this.isUpdate) {
       this.loading = true;
-      this.resSpecService.updateResSpec(this.resourceData as ResourceSpecification_Update, this.res.id, this.res?.['@type'] as ResourceSpecType)
+      this.resSpecService.updateResSpec(this.resourceData as ResourceSpecification_Update, this.res!.id!, this.res?.['@type'] as ResourceSpecType)
         .subscribe({
           next: () => {
             this.loading = false;
@@ -448,9 +449,9 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private createResource(lifecycleStatus: 'Active' | 'Launched'): void {
     if (!this.resourceData) return;
-    (this.resourceData as any).lifecycleStatus = lifecycleStatus;
+    this.resourceData.lifecycleStatus = lifecycleStatus;
     this.loading = true;
-    this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, (this.resourceData as any)?.['@type'] as ResourceSpecType)
+    this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, this.resourceData['@type'] as ResourceSpecType)
       .subscribe({
         next: created => {
           this.loading = false;
@@ -467,10 +468,10 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       });
   }
 
-  private handleError(error: any): void {
+  private handleError(error: unknown): void {
     console.error(`There was an error while ${this.isUpdate ? 'updating' : 'creating'} the resource specification!`, error);
     const key = this.isUpdate ? 'CREATE_RES_SPEC._update_error' : 'CREATE_RES_SPEC._create_error';
-    this.notificationService.showError(key, { details: error?.error?.error || error?.error?.message || error?.message });
+    this.notificationService.showError(key, { details: errorDetail(error) });
     this.loading = false;
     this.showPublishDraftModal = false;
   }
@@ -499,34 +500,34 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private deleteResource(): void {
     this.loading = true;
-    this.resSpecService.deleteResSpec(this.res.id, this.res?.['@type'] as ResourceSpecType).subscribe({
+    this.resSpecService.deleteResSpec(this.res!.id!, this.res?.['@type'] as ResourceSpecType).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_RES_SPEC._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.res?.lifecycleStatus);
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while deleting the resource specification!', error);
         this.loading = false;
-        this.notificationService.showError('UPDATE_RES_SPEC._delete_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.notificationService.showError('UPDATE_RES_SPEC._delete_error', { details: errorDetail(error) });
       },
     });
   }
 
   private publishResource(): void {
     this.loading = true;
-    this.resSpecService.updateResSpec({ lifecycleStatus: 'Launched' }, this.res.id, this.res?.['@type'] as ResourceSpecType).subscribe({
+    this.resSpecService.updateResSpec({ lifecycleStatus: 'Launched' }, this.res!.id!, this.res?.['@type'] as ResourceSpecType).subscribe({
       next: () => {
         this.loading = false;
-        this.res.lifecycleStatus = 'Launched';
+        this.res!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
         this.notificationService.showSuccess('UPDATE_RES_SPEC._publish_success');
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while publishing the resource specification!', error);
         this.loading = false;
-        this.notificationService.showError('UPDATE_RES_SPEC._publish_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.notificationService.showError('UPDATE_RES_SPEC._publish_error', { details: errorDetail(error) });
       },
     });
   }

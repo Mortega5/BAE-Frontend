@@ -6,6 +6,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFile } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
+import type { AttachmentRefOrValue, ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -27,7 +28,7 @@ import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offeri
     templateUrl: './product-spec-detail.component.html'
 })
 export class ProductSpecDetailComponent implements OnChanges {
-  @Input() spec: any;
+  @Input() spec: ProductSpecification | null | undefined;
   /** The kind of the section of the list, which decides where the edit page lives. */
   @Input() sectionKind: OfferKind | null = null;
 
@@ -66,7 +67,7 @@ export class ProductSpecDetailComponent implements OnChanges {
   }
 
   get editPath(): string {
-    return productSpecPathsOf(this.sectionKind).edit(this.spec.id);
+    return productSpecPathsOf(this.sectionKind).edit(this.spec?.id ?? '');
   }
 
   /** What a dataset, an API or a blueprint sells is shown by its own section, so the links to it would only repeat it. */
@@ -79,22 +80,22 @@ export class ProductSpecDetailComponent implements OnChanges {
   }
 
   /** The characteristics the seller made, not the ones the portal writes to mark a dataset or an API. */
-  get characteristics(): { name: string; values: string }[] {
+  get characteristics(): { name: string | undefined; values: string }[] {
     return (this.spec?.productSpecCharacteristic ?? [])
-      .filter((c: any) => !isSoldKindCharacteristic(c))
-      .map((c: any) => ({
+      .filter((c: ProductSpecificationCharacteristic) => !isSoldKindCharacteristic(c))
+      .map((c: ProductSpecificationCharacteristic) => ({
         name: c.name,
         values: valuesText(c.productSpecCharacteristicValue),
       }));
   }
 
   /** The image of the product, kept as the 'Profile Picture' attachment the rest of the app reads, and the other attachments. */
-  get image(): any {
-    return (this.spec?.attachment ?? []).find((a: any) => a?.name === 'Profile Picture' && a?.url);
+  get image(): AttachmentRefOrValue | undefined {
+    return (this.spec?.attachment ?? []).find((a: AttachmentRefOrValue) => a?.name === 'Profile Picture' && a?.url);
   }
 
-  get otherAttachments(): any[] {
-    return (this.spec?.attachment ?? []).filter((a: any) => a?.name !== 'Profile Picture' && a?.url);
+  get otherAttachments(): AttachmentRefOrValue[] {
+    return (this.spec?.attachment ?? []).filter((a: AttachmentRefOrValue) => a?.name !== 'Profile Picture' && a?.url);
   }
 
   specPath = (id: string) => productSpecPathsOf(null).edit(id);

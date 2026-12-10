@@ -10,6 +10,8 @@ import { Provider, ProviderService } from 'src/app/services/provider.service';
 import { ThemeService } from 'src/app/services/theme.service';
 import { CatalogsPageConfig } from 'src/app/themes';
 import { environment } from 'src/environments/environment';
+import type { Catalog } from 'src/app/models/tmf/product-catalog';
+import type { RelatedParty } from 'src/app/models/product.model';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgComponentOutlet, NgClass } from '@angular/common';
 import { SearchInputComponent } from '../../shared/search-input/search-input.component';
@@ -46,8 +48,8 @@ export class CatalogsComponent implements OnInit, OnDestroy {
   /** Organizations can only be searched through the proxy's search engine. */
   readonly searchAvailable = this.directoryMode === 'catalog' || environment.SEARCH_ENABLED;
   private destroy$ = new Subject<void>();
-  private catalogs: any[] = [];
-  private nextCatalogs: any[] = [];
+  private catalogs: Catalog[] = [];
+  private nextCatalogs: Catalog[] = [];
   private allProviders: ProviderCard[] = [];
   /** Per owner organization, so each one is fetched once across pages, sorts and searches. */
   private ownerInfoCache = new Map<string, OwnerInfo>();
@@ -184,14 +186,14 @@ export class CatalogsComponent implements OnInit, OnDestroy {
     }
 
     try {
-      let loadedCatalogs: any[] = [];
+      let loadedCatalogs: Catalog[] = [];
       let page = this.page;
       let filteredPaginationToken = this.filteredPaginationToken;
 
       if (next) {
         loadedCatalogs = [...this.nextCatalogs];
         const visibleCatalogs = [...this.catalogs, ...loadedCatalogs];
-        let bufferedCatalogs: any[] = [];
+        let bufferedCatalogs: Catalog[] = [];
 
         if (filteredPaginationToken) {
           const prefetched = await this.loadCatalogsPage(page, filteredPaginationToken);
@@ -318,7 +320,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
   private async loadCatalogsPage(page: number, filteredPaginationToken: string | null): Promise<CatalogPageResponse & { excluded: number }> {
     const response = await this.api.getLaunchedCatalogsPage(page, this.filter, this.CATALOG_LIMIT, filteredPaginationToken, null, this.sortParam);
     const all = response.items ?? [];
-    const items = all.filter((catalog: any) => catalog?.id !== environment.DFT_CATALOG_ID);
+    const items = all.filter(catalog => catalog?.id !== environment.DFT_CATALOG_ID);
     return { ...response, items, excluded: all.length - items.length };
   }
 
@@ -341,7 +343,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
     this.filteredPaginationToken = null;
   }
 
-  private mapCatalog(c: any): ProviderCard {
+  private mapCatalog(c: Catalog): ProviderCard {
     const owner = this.findOwner(c);
     const cached = owner ? this.ownerInfoCache.get(owner.id) : undefined;
     return {
@@ -355,15 +357,15 @@ export class CatalogsComponent implements OnInit, OnDestroy {
     };
   }
 
-  private findOwner(catalog: any): any | undefined {
-    const parties: any[] = catalog?.relatedParty ?? [];
-    const owner = parties.find((p: any) => p?.role === environment.SELLER_ROLE)
-      ?? parties.find((p: any) => p?.id && String(p.id).includes('organization'));
+  private findOwner(catalog: Catalog): RelatedParty | undefined {
+    const parties = catalog?.relatedParty ?? [];
+    const owner = parties.find(p => p?.role === environment.SELLER_ROLE)
+      ?? parties.find(p => p?.id && String(p.id).includes('organization'));
     return owner?.id && String(owner.id).includes('organization') ? owner : undefined;
   }
 
   /** Fetches each not-yet-seen owner organization once, for its logo and name. */
-  private fillOwnerInfo(catalogs: any[]) {
+  private fillOwnerInfo(catalogs: Catalog[]) {
     const cardsByOwner = new Map<string, ProviderCard[]>();
     for (const c of catalogs) {
       const owner = this.findOwner(c);
@@ -374,7 +376,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
     for (const [ownerId, cards] of cardsByOwner) {
       this.accService.getOrgInfo(ownerId).then(org => {
         const info: OwnerInfo = {
-          logo: (org?.partyCharacteristic ?? []).find((ch: any) => ch?.name === 'logo')?.value || null,
+          logo: (org?.partyCharacteristic ?? []).find(ch => ch?.name === 'logo')?.value as string | undefined || null,
           name: org?.tradingName || null,
         };
         this.ownerInfoCache.set(ownerId, info);

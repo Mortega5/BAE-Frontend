@@ -1,3 +1,4 @@
+import type { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -90,8 +91,9 @@ export class DefaultCatalogComponent implements OnInit {
   /** `fallbackKey` is an i18n key (resolved by the toast's own `| translate` pipe). The
    * toast always shows that translated message; any raw backend/exception detail goes
    * behind its "view details" toggle instead of being baked into the shown text. */
-  private handleError(error: any, fallbackKey: string) {
-    const details = error?.error?.error || error?.message || undefined;
+  private handleError(error: unknown, fallbackKey: string) {
+    const httpError = error as HttpErrorResponse | undefined;
+    const details = httpError?.error?.error || httpError?.message || undefined;
     this.notificationService.showError(fallbackKey, { details });
   }
 }

@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { SoftwareDetailComponent } from './software-detail.component';
 
@@ -15,7 +16,7 @@ describe('SoftwareDetailComponent', () => {
 
   beforeEach(async () => {
     resSpecService = jasmine.createSpyObj('ResourceSpecServiceService', ['getResSpecById', 'getSoftwareSupportPackage']);
-    resSpecService.getResSpecById.and.resolveTo({ id: 'urn:ngsi-ld:software-1', name: 'Web server software', softwareSupportPackage: { id: 'pkg-1' }, isDistributable: true, numUsersMax: 5, majorVersion: '2' });
+    resSpecService.getResSpecById.and.resolveTo({ id: 'urn:ngsi-ld:software-1', name: 'Web server software', softwareSupportPackage: { id: 'pkg-1' }, isDistributable: true, numUsersMax: 5, majorVersion: '2' } as unknown as ResourceSpecification);
     resSpecService.getSoftwareSupportPackage.and.returnValue(of({
       resourceCharacteristic: [{ name: 'deploymentDefinition', value: helm }, { name: 'artifactType', value: 'HelmChart' }],
     } as any));

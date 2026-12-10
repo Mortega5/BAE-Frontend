@@ -9,6 +9,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { DatasetService } from 'src/app/services/dataset.service';
 
 import { UpdateProductSpecComponent } from './update-product-spec.component';
+import type { OrchestrationStepEmit } from '../blueprint-product-form/blueprint-product-form.component';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -377,7 +378,7 @@ describe('UpdateProductSpecComponent', () => {
     });
 
     it('should build orchestration plan config when prod has an orchestrationPlan', () => {
-      component.prod = { ...baseProd, orchestrationPlan: { steps: [{ id: 'step-1' }] } };
+      component.prod = { ...baseProd, orchestrationPlan: { steps: [{ id: 'step-1' } as unknown as OrchestrationStepEmit] } };
 
       component.populateProductInfo();
 
@@ -455,7 +456,7 @@ describe('UpdateProductSpecComponent', () => {
   describe('compliance ISO handling', () => {
     it('removeISO should move an item back to available', () => {
       const detectSpy = spyOn((component as any).cdr, 'detectChanges');
-      component.selectedISOS = [{ name: 'Compliance:ISO123', mandatory: false, domesupported: true }];
+      component.selectedISOS = [{ name: 'Compliance:ISO123', url: '', mandatory: false, domesupported: true }];
       component.availableISOS = [];
       component.removeISO(component.selectedISOS[0]);
       expect(component.selectedISOS.length).toBe(0);
@@ -494,9 +495,9 @@ describe('UpdateProductSpecComponent', () => {
 
     it('onSelfAttestationChange should set and clear selfAtt, preserving an existing id', () => {
       component.selfAtt = { id: 'urn:ngsi-ld:characteristic:existing', name: 'Compliance:SelfAtt', productSpecCharacteristicValue: [{ isDefault: true, value: 'old' }] };
-      component.onSelfAttestationChange({ url: 'https://new.pdf' });
+      component.onSelfAttestationChange({ name: 'new.pdf', url: 'https://new.pdf', attachmentType: '' });
       expect(component.selfAtt.id).toBe('urn:ngsi-ld:characteristic:existing');
-      expect(component.selfAtt.productSpecCharacteristicValue[0].value).toBe('https://new.pdf');
+      expect(component.selfAtt!.productSpecCharacteristicValue![0].value).toBe('https://new.pdf');
 
       component.onSelfAttestationChange(null);
       expect(component.selfAtt).toBeNull();
@@ -512,8 +513,8 @@ describe('UpdateProductSpecComponent', () => {
     it('onComplianceAttachmentsChange should rebuild additionalISOS from uploaded files, preserving ids matched by url', () => {
       component.additionalISOS = [{ id: 'urn:ngsi-ld:characteristic:existing', name: 'Compliance:Old', url: 'https://kept.pdf' }];
       component.onComplianceAttachmentsChange([
-        { name: 'Kept', url: 'https://kept.pdf' },
-        { name: 'New', url: 'https://new.pdf' }
+        { name: 'Kept', url: 'https://kept.pdf', attachmentType: '' },
+        { name: 'New', url: 'https://new.pdf', attachmentType: '' }
       ]);
       expect(component.additionalISOS).toEqual([
         { id: 'urn:ngsi-ld:characteristic:existing', name: 'Compliance:Kept', url: 'https://kept.pdf' },
@@ -647,7 +648,7 @@ describe('UpdateProductSpecComponent', () => {
 
       await component.updateProduct();
 
-      expect(prodSpecServiceSpy.updateProdSpec).toHaveBeenCalledWith(component.productSpecToUpdate, 'prod-1');
+      expect(prodSpecServiceSpy.updateProdSpec).toHaveBeenCalledWith(component.productSpecToUpdate!, 'prod-1');
       expect(component.loading).toBeFalse();
       expect(goBackSpy).toHaveBeenCalled();
     });

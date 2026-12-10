@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrat
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import { Dataset, DatasetService, datasetFormat, datasetReferenceIds, datasetSize } from 'src/app/services/dataset.service';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
@@ -69,7 +70,7 @@ export class DatasetDetailComponent implements OnChanges {
   private datasets = inject(DatasetService);
 
   /** The product specification that sells the dataset. */
-  @Input() spec: any;
+  @Input() spec?: ProductSpecification;
   /** The id of the dataset itself, for whoever shows the dataset's own specification (which has no product to follow). */
   @Input() specId?: string;
   /** The address of a file is shown by whoever hosts this component (e.g. beside the offer's other facts), not in this section. */
@@ -110,8 +111,8 @@ export class DatasetDetailComponent implements OnChanges {
         this.dataset = dataset;
         this.loadedDataset.emit(dataset);
         break;
-      } catch (error: any) {
-        if (error?.status === 404) continue;
+      } catch (error: unknown) {
+        if ((error as { status?: number } | undefined)?.status === 404) continue;
         if (request !== this.requestId) return;
         this.failed = true;
         break;

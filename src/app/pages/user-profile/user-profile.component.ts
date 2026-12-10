@@ -34,7 +34,7 @@ export class UserProfileComponent {
   getPayment() {
     const paymentInfoUrl = `${environment.BASE_URL}/paymentInfo`;
 
-    lastValueFrom(this.http.get<any>(paymentInfoUrl)).then(data => {
+    lastValueFrom(this.http.get<{ providerUrl?: string }>(paymentInfoUrl)).then(data => {
       window.open(data.providerUrl, '_blank');
     }).catch(() => {
     });

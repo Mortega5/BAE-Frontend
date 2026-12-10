@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { UsageSpecification } from 'src/app/services/usage-service.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
@@ -30,11 +31,11 @@ import { UsageSpecDetailComponent } from './usage-spec-detail.component';
 })
 export class UsageSpecDockComponent {
   /** The usage specification to show; the dock is closed without one. */
-  @Input() spec?: any;
+  @Input() spec?: UsageSpecification;
   @Output() closed = new EventEmitter<void>();
   /** The usage specification was published or deleted from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
 
-  statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus || 'Active');
-  statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus || 'Active');
+  statusVariant = (spec?: UsageSpecification) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus || 'Active');
+  statusLabel = (spec?: UsageSpecification) => lifecycleStatusLabel(spec?.lifecycleStatus || 'Active');
 }

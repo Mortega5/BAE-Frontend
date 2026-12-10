@@ -12,7 +12,7 @@
   } @else if (loading) {
   <app-loading-spinner />
   } @else if (isUpdate) {
-  <app-offer-form [offer]="offer" [partyId]="partyId" [formType]="'update'" (previewRequested)="onPreviewRequested($event)"
+  <app-offer-form [offer]="offer!" [partyId]="partyId" [formType]="'update'" (previewRequested)="onPreviewRequested($event)"
     (submitPreviewRequested)="onPreviewRequested($event, 'update')"></app-offer-form>
   } @else {
   <app-offer-form [partyId]="partyId" [formType]="'create'" [dataset]="dataset" [apiOffer]="apiOffer" [blueprintOffer]="blueprintOffer" [softwareOffer]="softwareOffer"

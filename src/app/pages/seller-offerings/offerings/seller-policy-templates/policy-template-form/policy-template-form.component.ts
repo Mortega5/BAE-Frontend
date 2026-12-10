@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { POLICY_USES, PolicyPlaceholder, PolicyTemplate, PolicyTemplateForm } from 'src/app/models/policy-template.model';
+import { POLICY_USES, PolicyPlaceholder, PolicyTemplate, PolicyTemplateForm, PolicyUse } from 'src/app/models/policy-template.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
@@ -75,12 +75,12 @@ export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate
     return { policy: JSON.stringify(template.odrl, null, 2), placeholders: template.placeholders ?? [], appliesTo: template.appliesTo };
   }
 
-  protected contentFromForm(value: Record<string, any>): Omit<PolicyTemplateForm, 'name' | 'description'> {
+  protected contentFromForm(value: Record<string, unknown>): Omit<PolicyTemplateForm, 'name' | 'description'> {
     return {
-      odrl: JSON.parse(value['policy']),
-      placeholders: value['placeholders'] ?? [],
+      odrl: JSON.parse(value['policy'] as string),
+      placeholders: (value['placeholders'] as PolicyPlaceholder[] | undefined) ?? [],
       ...(this.naturalLanguage ? { naturalLanguage: this.naturalLanguage } : {}),
-      appliesTo: value['appliesTo'] ?? []
+      appliesTo: (value['appliesTo'] as PolicyUse[] | undefined) ?? []
     };
   }
 }

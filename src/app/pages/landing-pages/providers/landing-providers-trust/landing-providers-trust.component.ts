@@ -1,3 +1,4 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faDatabase, faFileArrowDown, faFlag, faShieldCheck } from '@fortawesome/pro-solid-svg-icons';
@@ -6,7 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 interface TrustCard {
   titleKey: string;
   descriptionKey: string;
-  icon: any;
+  icon: IconDefinition;
   alignEnd?: boolean;
 }
 

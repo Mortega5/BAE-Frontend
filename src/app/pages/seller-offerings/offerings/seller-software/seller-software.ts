@@ -40,7 +40,7 @@ export class SellerSoftware implements OnInit, OnDestroy, AfterViewInit {
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  partyId: any;
+  partyId = '';
   private destroy$ = new Subject<void>();
   defaultSort: TableSort = { key: 'name', direction: 'desc' };
 
@@ -117,8 +117,8 @@ export class SellerSoftware implements OnInit, OnDestroy, AfterViewInit {
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
-      this.partyId = loggedOrg.partyId
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)
+      this.partyId = loggedOrg!.partyId
     }
 
     this.paginatedTable?.refresh(true);
@@ -140,7 +140,7 @@ export class SellerSoftware implements OnInit, OnDestroy, AfterViewInit {
     initFlowbite();
   }
 
-  fetchSoftware = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<SoftwareResource>> => {
+  fetchSoftware = (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<SoftwareResource>> => {
     const status = (filters['status'] ?? []) as ResourceStatusType[];
     return this.api.getSoftwareResourceByUserPaged(params, this.filter, status, this.partyId);
   }

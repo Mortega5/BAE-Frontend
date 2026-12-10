@@ -33,7 +33,8 @@ import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { StepperComponent, StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
 
-import type { CharacteristicSpecification, CharacteristicValueSpecification, ServiceSpecification_Create, ServiceSpecification_Update } from 'src/app/models/tmf/service-catalog';
+import { errorDetail } from '../../seller-product-spec/spec-error';
+import type { CharacteristicSpecification, CharacteristicValueSpecification, ServiceSpecification, ServiceSpecification_Create, ServiceSpecification_Update } from 'src/app/models/tmf/service-catalog';
 import { environment } from 'src/environments/environment';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
@@ -100,12 +101,12 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   /** True when embedded inside another flow (e.g. the product spec form's service picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
   @Input() embedded = false;
-  @Output() created = new EventEmitter<any>();
+  @Output() created = new EventEmitter<Dataset | ServiceSpecification>();
   /** Only emitted in embedded mode, when the seller backs out instead of creating one. */
   @Output() cancelled = new EventEmitter<void>();
 
   mode: 'create' | 'update' = 'create';
-  serv?: any;
+  serv?: ServiceSpecification;
 
   get isUpdate(): boolean { return this.mode === 'update'; }
   get i18nPrefix(): string { return this.isUpdate ? 'UPDATE_SERV_SPEC' : 'CREATE_SERV_SPEC'; }
@@ -230,7 +231,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   private get datasetValid(): boolean {
     return this.datasetForm.valid && (this.urlSource ? this.datasetUrlForm.valid : this.datasetFileForm.valid);
   }
-  partyId: any = '';
+  partyId = '';
   serviceData: ServiceSpecification_Create | ServiceSpecification_Update | undefined;
   currentStepId = 'general';
   loading = false;
@@ -317,7 +318,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       if (aux.logged_as === aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id === aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id === aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -326,9 +327,9 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   private populateServInfo(): void {
     this.generalForm.patchValue({
-      name: this.serv.name,
-      lifecycleStatus: this.serv.lifecycleStatus,
-      description: this.serv.description,
+      name: this.serv!.name,
+      lifecycleStatus: this.serv!.lifecycleStatus,
+      description: this.serv!.description,
     });
     this.generalForm.patchValue({ baseTemplate: this.datasetMode ? DATASET_TEMPLATE : this.apiMode ? API_TEMPLATE : SERVICE_TEMPLATE });
     if (this.apiMode) {
@@ -338,7 +339,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       this.apiSource.setCredentials(definition.credentialsConfiguration ? JSON.stringify(definition.credentialsConfiguration, null, 2) : '');
       this.loadedApiSnapshot = this.apiSnapshot;
     }
-    this.prodChars = this.serv.specCharacteristic;
+    this.prodChars = this.serv!.specCharacteristic ?? [];
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
   }
@@ -451,7 +452,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.setServiceData();
     if (this.isUpdate) {
       this.loading = true;
-      this.servSpecService.updateServSpec(this.serviceData as ServiceSpecification_Update, this.serv.id).subscribe({
+      this.servSpecService.updateServSpec(this.serviceData as ServiceSpecification_Update, this.serv!.id!).subscribe({
         next: () => {
           this.loading = false;
           this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
@@ -497,7 +498,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       this.patchDataset();
       return;
     }
-    this.upload.start(this.datasetService.replace(this.serv.id, replacement), () => {
+    this.upload.start(this.datasetService.replace(this.serv!.id!, replacement), () => {
       if (replacement.file) this.notificationService.showSuccess('DATASETS._replace_success');
       this.patchDataset();
     });
@@ -506,7 +507,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   private patchDataset(): void {
     this.loading = true;
     const body = { name: (this.generalForm.value.name ?? '').trim(), description: this.generalForm.value.description ?? '' };
-    this.servSpecService.updateServSpec(body as ServiceSpecification_Update, this.serv.id).subscribe({
+    this.servSpecService.updateServSpec(body as ServiceSpecification_Update, this.serv!.id!).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
@@ -517,7 +518,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     });
   }
 
-  private handleDatasetError(error: any): void {
+  private handleDatasetError(error: unknown): void {
     console.error('There was an error while saving the dataset!', error);
     const { key, message } = DatasetService.toError(error);
     this.notificationService.showError(key, { details: message });
@@ -534,7 +535,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   private createService(lifecycleStatus: 'Active' | 'Launched'): void {
     if (!this.serviceData) return;
-    (this.serviceData as any).lifecycleStatus = lifecycleStatus;
+    this.serviceData.lifecycleStatus = lifecycleStatus;
     this.loading = true;
     this.servSpecService.postServSpec(this.serviceData as ServiceSpecification_Create).subscribe({
       next: created => {
@@ -552,10 +553,10 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     });
   }
 
-  private handleError(error: any): void {
+  private handleError(error: unknown): void {
     console.error(`There was an error while ${this.isUpdate ? 'updating' : 'creating'} the service specification!`, error);
     const key = this.isUpdate ? 'CREATE_SERV_SPEC._update_error' : 'CREATE_SERV_SPEC._create_error';
-    this.notificationService.showError(key, { details: error?.error?.error || error?.error?.message || error?.message });
+    this.notificationService.showError(key, { details: errorDetail(error) });
     this.loading = false;
     this.showPublishDraftModal = false;
   }
@@ -585,34 +586,34 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   private deleteService(): void {
     this.loading = true;
     // A dataset is deleted through the dataset API, which refuses it while a product still sells it
-    (this.datasetMode ? this.datasetService.remove(this.serv.id) : this.servSpecService.deleteServSpec(this.serv.id)).subscribe({
+    (this.datasetMode ? this.datasetService.remove(this.serv!.id!) : this.servSpecService.deleteServSpec(this.serv!.id!)).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_SERV_SPEC._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.serv?.lifecycleStatus);
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while deleting the service specification!', error);
         this.loading = false;
-        this.notificationService.showError('UPDATE_SERV_SPEC._delete_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.notificationService.showError('UPDATE_SERV_SPEC._delete_error', { details: errorDetail(error) });
       },
     });
   }
 
   private publishService(): void {
     this.loading = true;
-    this.servSpecService.updateServSpec({ lifecycleStatus: 'Launched' }, this.serv.id).subscribe({
+    this.servSpecService.updateServSpec({ lifecycleStatus: 'Launched' }, this.serv!.id!).subscribe({
       next: () => {
         this.loading = false;
-        this.serv.lifecycleStatus = 'Launched';
+        this.serv!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
         this.notificationService.showSuccess('UPDATE_SERV_SPEC._publish_success');
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while publishing the service specification!', error);
         this.loading = false;
-        this.notificationService.showError('UPDATE_SERV_SPEC._publish_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.notificationService.showError('UPDATE_SERV_SPEC._publish_error', { details: errorDetail(error) });
       },
     });
   }

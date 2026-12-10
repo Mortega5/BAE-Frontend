@@ -1,3 +1,7 @@
+import type { ProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
+import type { PriceLine } from 'src/app/shared/price-plan-drawer/price-plan-drawer.component';
+import type { RelatedParty } from 'src/app/models/product.model';
+import type { PaymentConfirmationParams } from 'src/app/services/payment.service';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
 import { TranslatePipe } from "@ngx-translate/core";
@@ -33,6 +37,30 @@ import { ModalComponent } from '../../shared/modal/modal.component';
 import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
 
+/** The pricing of a cart item: the plan the buyer picked, or, once the price has been calculated or when it comes from the price-plan drawer, the list of price lines (hence the list members). */
+type CartPricing = ProductOfferingPrice & PriceLine[];
+
+/** A cart item as the cart API returns it, with the provider of its offer (`relatedParty`) filled in by `getProviderInfo`. */
+interface CheckoutItem extends Omit<cartProduct, 'options'> {
+  options: { characteristics?: cartProduct['options']['characteristics']; pricing?: CartPricing };
+  relatedParty?: RelatedParty[];
+}
+
+/** One line of the total: the prices of the same type, unit and text added up. */
+interface TotalPriceLine {
+  priceType?: string;
+  price?: number;
+  unit?: string;
+  text?: string;
+}
+
+interface OrderItemPayload {
+  id?: string;
+  action: string;
+  productOffering: { id?: string; href?: string };
+  itemTotalPrice: { productOfferingPrice: { id?: string; href?: string } }[];
+  product: { productCharacteristic?: unknown[] };
+}
 
 @Component({
     selector: 'app-checkout',
@@ -59,11 +87,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   public static BASE_URL: string = environment.BASE_URL;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
   TAX_RATE: number = environment.TAX_RATE;
-  items: any[] = [];
-  totalPrice: any;
+  items: CheckoutItem[] = [];
+  totalPrice: TotalPriceLine[] = [];
   showBackDrop = true;
   billingAddresses: billingAccountCart[] = [];
-  selectedBillingAddress: any;
+  selectedBillingAddress: billingAccountCart | null | undefined;
   loading = false;
   loading_baddrs = false;
   addBill = false;
@@ -71,14 +99,14 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
   relatedParty = '';
   contact = {email: '', username: ''};
-  formatter: any;
+  formatter?: Intl.NumberFormat;
   preferred = false;
   loading_purchase = false;
   check_custom = false;
   validBillAddr = true;
-  errorMessage: any = '';
+  errorMessage = '';
   showError = false;
-  providerId:any = null;
+  providerId: string | null = null;
   loadingItems=false;
   orderNote = '';
   private destroy$ = new Subject<void>();
@@ -105,7 +133,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.cartService.getShoppingCart().then(async data => {
           console.log('---CARRITO API---')
           console.log(data)
-          this.items=data;
+          this.items=data as CheckoutItem[];
           if(this.providerId){
             await this.getProviderInfo();
             this.groupItemsByOwner(this.providerId);
@@ -121,7 +149,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.cartService.getShoppingCart().then(async data => {
           console.log('---CARRITO API---')
           console.log(data)
-          this.items=data;
+          this.items=data as CheckoutItem[];
           if(this.providerId){
             await this.getProviderInfo();
             this.groupItemsByOwner(this.providerId);
@@ -162,11 +190,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.showDiscardConfirm = false;
   }
 
-  hasKey(obj: any, key: string): boolean {
+  hasKey(obj: object, key: string): boolean {
     return key in obj;
   }
 
-  getPrice(item: any) {
+  getPrice(item: CheckoutItem): TotalPriceLine | null {
     if (item.options.pricing != undefined) {
       if (item.options.pricing.priceType == 'custom') {
         this.check_custom = true;
@@ -189,7 +217,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     let insertCheck: boolean;
     this.check_custom = false;
     this.cdr.detectChanges();
-    let priceInfo: any = {};
+    let priceInfo: TotalPriceLine | null = {};
     for (const element of this.items) {
       console.log('totalprice')
       console.log(element)
@@ -205,7 +233,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           priceInfo = this.getPrice(element);
           if (priceInfo != null) {
             if (priceInfo.priceType == entry.priceType && priceInfo.unit == entry.unit && priceInfo.text == entry.text) {
-              entry.price = entry.price + priceInfo.price;
+              entry.price = entry.price! + priceInfo.price!;
               insertCheck = true;
               console.log('suma')
             }
@@ -262,9 +290,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess('SHOPPING_CART._order_success');
         this.goToInventory();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error during purchase!', error);
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('SHOPPING_CART._order_error', detail ? { details: detail } : undefined);
     } finally {
       this.loading_purchase = false;
@@ -272,13 +301,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  private createProductPayload(item: any) {
-    let itemTotalPrice: any = [];
-    if (item.options.pricing.length > 0) {
+  private createProductPayload(item: CheckoutItem): OrderItemPayload {
+    let itemTotalPrice: OrderItemPayload['itemTotalPrice'] = [];
+    if (item.options.pricing!.length! > 0) {
       itemTotalPrice = [{
         productOfferingPrice: {
-          id: item.options.pricing[0].id,
-          href: item.options.pricing[0].id
+          id: item.options.pricing![0]!.id,
+          href: item.options.pricing![0]!.id
         }
       }]
     }
@@ -297,9 +326,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     };
   }
 
-  private createProductOrder(products: any[]) {
+  private createProductOrder(products: OrderItemPayload[]) {
 
-      const po:any = {
+      const po: Record<string, unknown> = {
         productOrderItem: products,
         relatedParty: [
           {
@@ -310,10 +339,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         ],
         priority: '4',
         billingAccount: {
-          id: this.selectedBillingAddress.id,
-          href: this.selectedBillingAddress.id
+          id: this.selectedBillingAddress!.id,
+          href: this.selectedBillingAddress!.id
         },
-        notificationContact: this.selectedBillingAddress.email
+        notificationContact: this.selectedBillingAddress!.email
       };
 
       if(this.orderNote!=''){
@@ -339,10 +368,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handleError(error: any, defaultMessage: string) {
+  private handleError(error: unknown, defaultMessage: string) {
     console.error(defaultMessage, error);
-    this.errorMessage = error?.error?.error
-      ? `Error: ${error.error.error}`
+    const errorText = (error as { error?: { error?: string } } | undefined)?.error?.error;
+    this.errorMessage = errorText
+      ? `Error: ${errorText}`
       : defaultMessage;
     this.showError = true;
     setTimeout(() => (this.showError = false), 3000);
@@ -365,7 +395,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     console.log(this.route.snapshot.queryParams);
 
     // Check if we are comming from a purchase
-    const qParams:any = this.route.snapshot.queryParams;
+    const qParams = this.route.snapshot.queryParams as PaymentConfirmationParams;
     if (qParams.client && qParams.action && qParams.ref) {
       // All the payment basic params are here
 
@@ -374,7 +404,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       if (params.ref.includes('?jwt')) {
         const ref = params.ref.split('?jwt');
         params.ref = ref[0];
-        params.jwt = ref[1];
+        params['jwt'] = ref[1];
       }
 
       this.loading_purchase = true;
@@ -420,7 +450,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (aux.logged_as == aux.id) {
       this.relatedParty = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
       this.relatedParty = loggedOrg.partyId
     }
 
@@ -431,7 +461,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     //this.cartService.getShoppingCart().then(async data => {
       console.log('---CARRITO API---')
       console.log(data)
-      this.items = data;
+      this.items = data as CheckoutItem[];
       if(this.providerId){
         await this.getProviderInfo();
         this.groupItemsByOwner(this.providerId);
@@ -450,16 +480,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async getProviderInfo(){
     for (const item of this.items) {
-      const offer = await this.api.getProductById(item.id);
-      const product = await this.api.getProductSpecification(offer.productSpecification.id)
+      const offer = await this.api.getProductById(item.id!);
+      const product = await this.api.getProductSpecification(offer.productSpecification!.id!)
       console.log(product)
-      item['relatedParty']=product.relatedParty
+      item.relatedParty=product.relatedParty
     }
   }
 
-  groupItemsByOwner(ownerId: any) {
-    const itemsForOwner = this.items.filter((item: any) => {
-      const owner = item.relatedParty?.find((rp: any) => rp.role === environment.SELLER_ROLE)?.id;
+  groupItemsByOwner(ownerId: string | null) {
+    const itemsForOwner = this.items.filter((item) => {
+      const owner = item.relatedParty?.find((rp) => rp.role === environment.SELLER_ROLE)?.id;
       return owner === ownerId;
     });
   
@@ -546,7 +576,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.selectedBillingAddress = baddr;
       console.log('billing addr selected....')
       console.log(this.selectedBillingAddress)
-      const updatedItems = JSON.parse(JSON.stringify(this.items)); // we need a deep clone isntead of shallow clone
+      const updatedItems: CheckoutItem[] = JSON.parse(JSON.stringify(this.items)); // we need a deep clone isntead of shallow clone
 
       for (const cartItem of updatedItems){
         console.log('---- cart item ----')
@@ -557,10 +587,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
                     "productOrderItem":[{
                       action: "add",
                       id: cartItem.id, // product offering id
-                      itemTotalPrice: cartItem.options.pricing.length == 0 ? [] : [{
+                      itemTotalPrice: cartItem.options.pricing!.length == 0 ? [] : [{
                         productOfferingPrice:{
-                          id: cartItem.options.pricing[0].id, //product offering price parent id
-                          href: cartItem.options.pricing[0].id,
+                          id: cartItem.options.pricing![0]!.id, //product offering price parent id
+                          href: cartItem.options.pricing![0]!.id,
                           name: "" // Not using the pricePlan name in backend, we can discard thiss
                       }}],
                       product: {productCharacteristic:  cartItem.options.characteristics},
@@ -568,15 +598,14 @@ export class CheckoutComponent implements OnInit, OnDestroy {
                       quantity: "1"
                     }],
                     billingAccount: {
-                      id: this.selectedBillingAddress.id,
-                      href: this.selectedBillingAddress.id
+                      id: this.selectedBillingAddress!.id,
+                      href: this.selectedBillingAddress!.id
                     }
                 },
                 "usage": await this.buildUsageFromCartItem(cartItem)
               }));
-          let pricing: any[] = response.orderTotalPrice;
-          pricing = pricing.map((data) =>{ return {...data, id: cartItem.options.pricing[0].id}});
-          cartItem.options.pricing = pricing;
+          const pricing = response.orderTotalPrice.map((data) =>{ return {...data, id: cartItem.options.pricing![0]!.id}});
+          cartItem.options.pricing = pricing as CartPricing;
         }
 
         // If all new prices were successfully collectedd, then we can commit the changes
@@ -594,17 +623,17 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-   private async buildUsageFromCartItem(cartItem: any) {
+   private async buildUsageFromCartItem(cartItem: CheckoutItem) {
     if (!cartItem.options.pricing || cartItem.options.pricing.length === 0) {
       return [];
     }
 
-    const result: any[] = []
+    const result: unknown[] = []
 
-    const prodOffPrice = await this.api.getOfferingPrice(cartItem.options.pricing[0].id);
+    const prodOffPrice = await this.api.getOfferingPrice(cartItem.options.pricing[0]!.id!);
     if(prodOffPrice.isBundle){
-      for(const singleRef of prodOffPrice.bundledPopRelationship){
-        const singleOffPrice = await this.api.getOfferingPrice(singleRef.id);
+      for(const singleRef of prodOffPrice.bundledPopRelationship!){
+        const singleOffPrice = await this.api.getOfferingPrice(singleRef.id!);
         if (singleOffPrice.usageSpecId && singleOffPrice.unitOfMeasure) {
           result.push({
             usageSpecification: {
@@ -650,7 +679,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.eventMessage.emitRemovedCartItem(product as cartProduct);
       this.notificationService.showSuccess('SHOPPING_CART._remove_item_success');
       const data = await this.cartService.getShoppingCart();
-      this.items = data;
+      this.items = data as CheckoutItem[];
       if(this.providerId){
         await this.getProviderInfo();
         this.groupItemsByOwner(this.providerId);

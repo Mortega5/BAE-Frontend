@@ -30,6 +30,16 @@ const TAB_CONFIG: Record<AnalyticsTabKey, AnalyticsTabConfig> = {
  * itself is gone, replaced by app-side-nav items that route here (see
  * analytics.routes.ts); this component only knows how to embed the dashboard
  * for whichever tab its route data says it is. */
+/** Shapes the guest-token endpoint is known to answer with (a bare token string or an object). */
+interface GuestTokenResponse {
+  dashboardId?: string;
+  dashboard_id?: string;
+  id?: string;
+  token?: string;
+  guestToken?: string;
+  guest_token?: string;
+}
+
 @Component({
     selector: 'app-analytics-dashboard',
     imports: [TranslatePipe, ContentCardComponent],
@@ -152,8 +162,8 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
 
   private async fetchGuestToken(tab: AnalyticsTabKey): Promise<{ dashboardId: string; token: string }> {
     const endpoint = this.resolveBackendUrl(environment.analyticsGuestTokenEndpoint);
-    const response = await firstValueFrom(this.http.post<any>(endpoint, { tab }));
-    const dashboardId = response?.dashboardId ?? response?.dashboard_id ?? response?.id ?? '';
+    const response = await firstValueFrom(this.http.post<GuestTokenResponse | string>(endpoint, { tab }));
+    const dashboardId = (typeof response === 'string' ? undefined : response?.dashboardId ?? response?.dashboard_id ?? response?.id) ?? '';
     const token = this.extractGuestToken(response);
 
     if (!dashboardId) {
@@ -166,7 +176,7 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
     return { dashboardId, token };
   }
 
-  private extractGuestToken(response: any): string {
+  private extractGuestToken(response: GuestTokenResponse | string): string {
     if (typeof response === 'string') {
       return response;
     }

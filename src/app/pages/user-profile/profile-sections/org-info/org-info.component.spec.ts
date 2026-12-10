@@ -9,6 +9,7 @@ import { TableInputComponent } from 'src/app/shared/forms/table-input/table-inpu
 import { AttachmentUploadComponent } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 
 import { OrgInfoComponent } from './org-info.component';
+import type { ContactMediumRow } from 'src/app/models/tmf/party-catalog';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('OrgInfoComponent', () => {
@@ -79,7 +80,7 @@ describe('OrgInfoComponent', () => {
   });
 
   it('openAddMedium should reset selectedMedium and default the type to email', () => {
-    component.selectedMedium = { id: 'x' };
+    component.selectedMedium = { id: 'x' } as ContactMediumRow;
     component.openAddMedium();
 
     expect(component.selectedMedium).toBeNull();
@@ -90,7 +91,7 @@ describe('OrgInfoComponent', () => {
   });
 
   it('cancelMedium should close the modal and clear the selected medium', () => {
-    component.selectedMedium = { id: 'x' };
+    component.selectedMedium = { id: 'x' } as ContactMediumRow;
     component.showMediumModal = true;
 
     component.cancelMedium();

@@ -159,7 +159,7 @@ describe('ProductInvDetailComponent loaded', () => {
     api.getServiceSpec.and.resolveTo(API_SPEC);
     accounts = jasmine.createSpyObj('AccountServiceService', ['getOrgInfo']);
     if (sellerFails) accounts.getOrgInfo.and.rejectWith(new Error('down'));
-    else accounts.getOrgInfo.and.resolveTo({ tradingName: 'Acme Energy' });
+    else accounts.getOrgInfo.and.resolveTo({ tradingName: 'Acme Energy' } as unknown as Awaited<ReturnType<AccountServiceService['getOrgInfo']>>);
     await TestBed.configureTestingModule({
     schemas: [NO_ERRORS_SCHEMA],
     imports: [LocaleDatePipe, ProductInvDetailComponent],
@@ -201,7 +201,7 @@ describe('ProductInvDetailComponent loaded', () => {
     const component = (await create(item)).componentInstance;
 
     expect(component.attatchments.map(att => att.name)).toEqual(['Manual.pdf']);
-    expect(component.licenseTerm.description).toBe('MIT license text');
+    expect(component.licenseTerm?.description).toBe('MIT license text');
     expect(component.termsFiles.map(file => file.name)).toEqual(['Conditions.pdf']);
     expect(component.sla).toBe('99.9% availability');
   });

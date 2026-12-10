@@ -58,7 +58,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   PRODUCT_LIMIT: number = environment.PRODUCT_LIMIT;
   DFT_CATALOG: string = environment.DFT_CATALOG_ID;
   showDrawer = false;
-  keywords: any = undefined;
+  keywords: string | undefined = undefined;
   searchField = new FormControl();
   feedback = false;
   providerThemeName = environment.providerThemeName;
@@ -269,7 +269,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       if (this.primaryCategoriesMode === 'catalogFirstLevel') {
         this.rootCategories = list;
       } else {
-        const primaryRoot = list.find((c: any) => c?.name === this.primaryRootName);
+        const primaryRoot = list.find(c => c?.name === this.primaryRootName);
         const children = primaryRoot?.id
           ? await this.api.getCategoriesByParentId(primaryRoot.id).catch(() => [])
           : [];
@@ -289,22 +289,22 @@ export class SearchComponent implements OnInit, OnDestroy {
     try {
       const catalogs = await fetchAllPages(params => this.api.getCatalogsPaged(params));
       this.catalogOptions = catalogs
-        .filter((c: any) => !!c?.id)
-        .map((c: any) => ({ value: c.id, label: c.name ?? '' }));
+        .filter(c => !!c?.id)
+        .map(c => ({ value: c.id, label: c.name ?? '' }));
     } catch {
       this.catalogOptions = [];
     }
   }
 
-  async onCategoryChange(value: any): Promise<void> {
-    this.selectedCategoryId = value ?? null;
+  async onCategoryChange(value: unknown): Promise<void> {
+    this.selectedCategoryId = (value as string | null | undefined) ?? null;
     this.activeCategoryName = this.categoryOptions.find(o => o.value === value)?.label ?? null;
     this.syncUrl();
     await this.refreshOfferings();
   }
 
-  async onCatalogChange(value: any): Promise<void> {
-    this.selectedCatalogId = value ?? null;
+  async onCatalogChange(value: unknown): Promise<void> {
+    this.selectedCatalogId = (value as string | null | undefined) ?? null;
     this.syncUrl();
     await this.refreshOfferings();
   }

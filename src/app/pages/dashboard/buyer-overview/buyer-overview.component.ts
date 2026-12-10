@@ -10,6 +10,8 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
 import { environment } from 'src/environments/environment';
 import { ProductInventoryPaths } from '../../product-inventory/product-inventory.paths';
+import { InventoryProduct } from '../../product-inventory/inventory-product.model';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
@@ -44,10 +46,10 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
   readonly inventoryStatusBadgeVariant = inventoryStatusBadgeVariant;
   readonly inventoryStatusLabel = inventoryStatusLabel;
 
-  partyId: any;
-  newOffers: any[] = [];
+  partyId = '';
+  newOffers: ProductOffering[] = [];
   loadingOffers = true;
-  acquired: any[] = [];
+  acquired: InventoryProduct[] = [];
   loadingAcquired = true;
   /** Reading the acquired products again, from the refresh button. */
   refreshingAcquired = false;
@@ -78,7 +80,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getObject('login_items') as LoginInfo;
     this.partyId = aux.logged_as == aux.id
       ? aux.partyId
-      : aux.organizations?.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+      : aux.organizations?.find(element => element.id == aux.logged_as)?.partyId as string;
   }
 
   /** The latest offers of the marketplace. */
@@ -107,11 +109,11 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async readAcquired(): Promise<any[]> {
+  private async readAcquired(): Promise<InventoryProduct[]> {
     try {
       const page = await this.paginationService.getInventoryPaged(
         { limit: ACQUIRED_PRODUCTS, offset: 0, orderBy: 'startDate', orderDirection: 'desc' }, undefined, ['active', 'created'], this.partyId);
-      return page.items;
+      return page.items as InventoryProduct[];
     } catch (error) {
       console.error('Error reading the inventory:', error);
       return [];
@@ -129,11 +131,11 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  getProductImage(prod: any): string {
-    const pictures: any[] = prod?.attachment?.filter((item: any) => item.attachmentType === 'Picture') ?? [];
-    const profile = prod?.attachment?.filter((item: any) => item.name === 'Profile Picture') ?? [];
+  getProductImage(prod: InventoryProduct['product']): string {
+    const pictures = prod?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
+    const profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     const images = profile.length > 0 ? profile : pictures;
-    return images.length > 0 ? images[0].url : 'https://placehold.co/600x400/svg';
+    return images.length > 0 ? images[0].url! : 'https://placehold.co/600x400/svg';
   }
 
   goToMarketplace(): void {
@@ -141,8 +143,8 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
   }
 
   /** Where the card of an acquired product goes: its own address, with the item it already has so it is not read again. */
-  acquiredPath(inv: any): string {
-    return ProductInventoryPaths.detail(inv.id);
+  acquiredPath(inv: InventoryProduct): string {
+    return ProductInventoryPaths.detail(inv.id!);
   }
 
   goToInventory(): void {

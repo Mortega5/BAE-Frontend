@@ -7,7 +7,7 @@ import { CredentialsConfigModel } from 'src/app/shared/forms/credentials-config/
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { environment } from 'src/environments/environment';
 import { DATASET_FILE_FIELD, DATASET_URL_FIELD } from '../dataset-file-panel/dataset-file-panel.component';
-import { checkDatasetPolicy, DATASET_POLICY_TEMPLATE } from '../dataset-policy';
+import { checkDatasetPolicy, DATASET_POLICY_TEMPLATE, JsonObject } from '../dataset-policy';
 import { DATASET_SOLD_VISIBILITY_FIELD } from '../dataset-visibility';
 
 /** What a form that sells a dataset asks for it: how the dataset is had (a file, an endpoint, or one the seller already has), what a new one is made
@@ -78,7 +78,7 @@ export class DatasetSourceModel {
     return custom ? checkDatasetPolicy(this.policyForm.value.policy).error : undefined;
   }
   /** The policy the seller wrote, when the dataset sold has it (`custom`). */
-  policy(custom: boolean): Record<string, any> | undefined {
+  policy(custom: boolean): JsonObject | undefined {
     return custom ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;
   }
   /** The draft is only worth keeping for the dataset it was written for. */

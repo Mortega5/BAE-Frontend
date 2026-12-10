@@ -132,7 +132,7 @@ describe('CheckoutComponent', () => {
           recurringChargePeriodType: 'month',
         },
       },
-    });
+    } as never);
 
     expect(recurring).toEqual({
       priceType: 'recurring',
@@ -145,7 +145,7 @@ describe('CheckoutComponent', () => {
       options: {
         pricing: { priceType: 'custom' },
       },
-    });
+    } as never);
     expect(custom).toBeNull();
     expect(component.check_custom).toBeTrue();
   });
@@ -325,7 +325,7 @@ describe('CheckoutComponent', () => {
     await component.getBilling();
 
     expect(component.billingAddresses.length).toBe(1);
-    expect(component.selectedBillingAddress.id).toBe('ba-1');
+    expect(component.selectedBillingAddress!.id).toBe('ba-1');
     expect(component.validBillAddr).toBeTrue();
     expect(component.preferred).toBeFalse();
   });

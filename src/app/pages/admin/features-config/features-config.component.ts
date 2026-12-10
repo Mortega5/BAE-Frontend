@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -83,7 +83,7 @@ export class FeaturesConfigComponent implements OnInit {
 
     try {
       await this.syncFromBackend();
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN.FEATURES._load_error');
     } finally {
       this.loading = false;
@@ -101,13 +101,13 @@ export class FeaturesConfigComponent implements OnInit {
       const payload = this.buildFeaturesPayload();
       const url = `${environment.BASE_URL}/config/features`;
       // The proxy answers with the effective flags it stored: apply those, not what was sent
-      const effective = await firstValueFrom(this.http.patch<any>(url, payload));
+      const effective = await firstValueFrom(this.http.patch<unknown>(url, payload));
 
       applyRuntimeFeaturesConfig(effective);
       this.loadFeatureFlags(readFeaturesConfig(effective));
 
       this.notificationService.showSuccess('ADMIN.FEATURES._save_success');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN.FEATURES._save_error');
     } finally {
       this.saving = false;
@@ -116,7 +116,7 @@ export class FeaturesConfigComponent implements OnInit {
 
   private async syncFromBackend(): Promise<void> {
     const url = `${environment.BASE_URL}/config`;
-    const config = await firstValueFrom(this.http.get<any>(url));
+    const config = await firstValueFrom(this.http.get<unknown>(url));
     const features = readFeaturesConfig(config);
     this.loadFeatureFlags(features);
   }
@@ -160,12 +160,13 @@ export class FeaturesConfigComponent implements OnInit {
     return payload;
   }
 
-  private handleError(error: any, fallbackMessage: string): void {
+  private handleError(error: unknown, fallbackMessage: string): void {
+    const httpError = error as HttpErrorResponse | undefined;
     let message: string;
-    if (error?.error?.error) {
-      message = this.translate.instant('ERRORS._error_prefix', { message: error.error.error });
-    } else if (error?.message) {
-      message = error.message;
+    if (httpError?.error?.error) {
+      message = this.translate.instant('ERRORS._error_prefix', { message: httpError.error.error });
+    } else if (httpError?.message) {
+      message = httpError.message;
     } else {
       message = fallbackMessage;
     }

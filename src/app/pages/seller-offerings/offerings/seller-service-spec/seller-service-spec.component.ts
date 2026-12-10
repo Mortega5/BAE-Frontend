@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -39,21 +40,21 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
   private route = inject(ActivatedRoute);
 
 
-  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ServiceSpecification }>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ServiceSpecification>;
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  partyId: any;
+  partyId = '';
   private destroy$ = new Subject<void>();
 
-  servSpecColumns: TableColumn<any>[];
+  servSpecColumns: TableColumn<ServiceSpecification>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
   /** The specification open in the bottom dock. */
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<ServiceSpecification>();
 
   constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
@@ -62,31 +63,31 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
       {
         header: 'OFFERINGS._name',
         type: 'router-link',
-        getValue: (item: any) => item.name ?? '-',
-        getRouterLink: (item: any) => SellerOfferingsPaths.serviceSpecs.edit(item.id),
+        getValue: (item: ServiceSpecification) => item.name ?? '-',
+        getRouterLink: (item: ServiceSpecification) => SellerOfferingsPaths.serviceSpecs.edit(item.id ?? ''),
         width: 'min-w-[120px]',
         sortKey: 'name',
-        cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
+        cellClass: (item: ServiceSpecification) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
       {
         header: 'OFFERINGS._type',
-        getValue: (item: any) => serviceSpecTypeLabel(item),
+        getValue: (item: ServiceSpecification) => serviceSpecTypeLabel(item),
         type: 'badge',
         hideOnMobile: true,
         width: 'w-[230px]',
       },
       {
         header: 'OFFERINGS._status',
-        getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
+        getValue: (item: ServiceSpecification) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
         type: 'status-badge',
         width: 'w-[150px]',
         sortKey: 'lifecycleStatus',
-        getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
+        getStatus: (item: ServiceSpecification) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
       },
       {
         header: 'OFFERINGS._last_update',
         type: 'date',
-        getValue: (item: any) => item.lastUpdate,
+        getValue: (item: ServiceSpecification) => item.lastUpdate,
         sortKey: 'lastUpdate',
         width: 'w-[200px]',
       },
@@ -142,8 +143,8 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
-      this.partyId = loggedOrg.partyId
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)
+      this.partyId = loggedOrg!.partyId
     }
 
     this.paginatedTable?.refresh(true);
@@ -165,7 +166,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
     initFlowbite();
   }
 
-  fetchServSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchServSpecs = (params: PageRequest): Promise<PageResult<ServiceSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
     const status = this.tabState.statuses;

@@ -73,7 +73,7 @@ describe('OfferPageComponent', () => {
 
       expect(component.isUpdate).toBeTrue();
       expect(load).toHaveBeenCalledWith('offer-9');
-      expect(component.offer.name).toBe('Offer');
+      expect(component.offer?.name).toBe('Offer');
       expect(component.loading).toBeFalse();
       expect(component.notFound).toBeFalse();
     });
@@ -153,7 +153,7 @@ describe('OfferPageComponent', () => {
 
     it('sends the user back when they change to an organization that does not own the offer being edited', () => {
       openedAs({}, 'offer-1');
-      component.offer = { id: 'offer-1', relatedParty: [{ id: 'party-other', role: environment.SELLER_ROLE }] };
+      component.offer = { id: 'offer-1', relatedParty: [{ id: 'party-other', role: environment.SELLER_ROLE, '@referredType': '' }] };
       const info = spyOn(TestBed.inject(NotificationService), 'showInfo');
       spyOn(router, 'navigate');
 

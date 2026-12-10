@@ -8,6 +8,7 @@ import { LoginInfo } from 'src/app/models/interfaces';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -42,18 +43,18 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
   private route = inject(ActivatedRoute);
 
 
-  @ViewChild('categories', { static: true }) private categoriesCell?: TemplateRef<{ $implicit: any }>;
-  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  @ViewChild('categories', { static: true }) private categoriesCell?: TemplateRef<{ $implicit: ProductOffering }>;
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ProductOffering }>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ProductOffering>;
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  isBundle: any = undefined;
-  partyId: any;
+  isBundle: boolean | undefined = undefined;
+  partyId = '';
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
   private destroy$ = new Subject<void>();
 
-  offerColumns: TableColumn<any>[];
+  offerColumns: TableColumn<ProductOffering>[];
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
@@ -65,9 +66,9 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
         header: 'OFFERINGS._name',
         type: 'router-link',
         sortKey: 'name',
-        getValue: (item: any) => item.name ?? '-',
-        getRouterLink: (item: any) => SellerOfferingsPaths.offers.edit(item.id),
-        cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
+        getValue: (item: ProductOffering) => item.name ?? '-',
+        getRouterLink: (item: ProductOffering) => SellerOfferingsPaths.offers.edit(item.id!),
+        cellClass: (item: ProductOffering) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
       {
         header: 'OFFERINGS._detail_categories',
@@ -80,7 +81,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
       {
         header: 'OFFERINGS._last_update',
         type: 'date',
-        getValue: (item: any) => item.lastUpdate,
+        getValue: (item: ProductOffering) => item.lastUpdate,
         width: 'w-[200px]',
         sortKey: 'lastUpdate',
         hideOnMobile: true,
@@ -112,7 +113,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
     this.destroy$.complete();
   }
 
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<ProductOffering>();
 
   /** The open offer was published or deleted from the dock: it leaves this tab, so close it and reload. */
   onOfferChanged() {
@@ -151,7 +152,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  goToUpdate(offerId: any) {
+  goToUpdate(offerId: string) {
     this.router.navigate([SellerOfferingsPaths.offers.edit(offerId)])
   }
 
@@ -160,7 +161,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
       this.partyId = loggedOrg.partyId
     }
 
@@ -183,17 +184,18 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
     initFlowbite();
   }
 
-  fetchOffers = async (params: PageRequest): Promise<PageResult<any>> => {
+  fetchOffers = async (params: PageRequest): Promise<PageResult<ProductOffering>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
     const status = this.tabState.statuses;
     return this.api.getProductOfferByOwnerPaged(params, this.filter, status, this.partyId, this.isBundle);
   }
 
-  onTypeChange(event: any) {
-    if (event.target.value == 'simple') {
+  onTypeChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value == 'simple') {
       this.isBundle = false;
-    } else if (event.target.value == 'bundle') {
+    } else if (value == 'bundle') {
       this.isBundle = true;
     } else {
       this.isBundle = undefined;
@@ -202,10 +204,10 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /** The names of the categories of the offer a seller picks, without the system ones (Dataset, API...), which every offer of that kind carries. */
-  categoryNames(offer: any): string[] {
+  categoryNames(offer?: ProductOffering): string[] {
     return (offer?.category ?? [])
-      .filter((category: any) => !isSystemCategoryId(category?.id) && category?.name)
-      .map((category: any) => category.name);
+      .filter((category) => !isSystemCategoryId(category?.id) && category?.name)
+      .map((category) => category.name!);
   }
 
   /** A name that fits its label: the cell has a fixed width, and a long one would make the row grow. */

@@ -5,8 +5,8 @@
     <app-alert>{{ 'CREATE_SOFTWARE._no_chars' | translate }}</app-alert>
   </div>
   } @else {
-  <app-table-input [columns]="characteristicColumns" [items]="characteristics" [selectable]="false"
-    [clickable]="true" [readonly]="readonly" (rowClick)="onRowClick($event)" />
+  <app-table-input [columns]="characteristicColumns" [items]="characteristics" [selectable]="false" [clickable]="true"
+    [readonly]="readonly" (rowClick)="onRowClick($event)" />
   }
 
   @if (!readonly) {
@@ -19,8 +19,7 @@
   </div>
   } @else {
 
-  <div
-    class="border border-line rounded-lg p-4 bg-surface-muted flex flex-col gap-4">
+  <div class="border border-line rounded-lg p-4 bg-surface-muted flex flex-col gap-4">
     <h4 class="text-base font-bold text-content">{{ 'CREATE_SOFTWARE._new_char' | translate }}</h4>
 
     <app-dynamic-form [fields]="headerFields" [formGroup]="charForm" [columns]="2" />

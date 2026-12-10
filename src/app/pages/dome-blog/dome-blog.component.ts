@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {EventMessageService} from "src/app/services/event-message.service";
 import {LocalStorageService} from "src/app/services/local-storage.service";
-import { DomeBlogContentType, DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
+import { DomeBlogContentType, DomeBlogEntry, DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import { Subject } from 'rxjs';
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { blogEntryExcerpt, blogEntryFeaturedImage, blogEntryRouteId, extractBlogEntries, matchesBlogContentType } from './blog-entry.util';
+import { BlogEntriesResponse, blogEntryExcerpt, blogEntryFeaturedImage, blogEntryRouteId, extractBlogEntries, matchesBlogContentType } from './blog-entry.util';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
     selector: 'app-dome-blog',
@@ -36,19 +36,19 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     })
   }
 
-  partyId:any='';
+  partyId = '';
   checkAdmin=false;
   private destroy$ = new Subject<void>();
   deletingEntryId: string | null = null;
   showDeleteConfirm = false;
-  pendingDeleteEntry: any = null;
+  pendingDeleteEntry: DomeBlogEntry | null = null;
   deleteConfirmTitle = 'BLOG_ENTRY._delete_entry';
   deleteConfirmMessage = '';
   deleteConfirmButtonText = 'BLOG_ENTRY._delete';
 
-  entries:any[]=[ ]
+  entries: DomeBlogEntry[] = [];
   contentType: DomeBlogContentType = 'blog';
-  pageTitle = 'BLOG_ENTRY._page_title_blog';
+  pageTitle = 'BLOG_ENTRY._pageInfotitle_blog';
   createButtonLabel = 'BLOG_ENTRY._add_new_entry';
   routeBase = '/blog';
   isNewsLayout = false;
@@ -75,7 +75,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
       }
       this.checkAdmin=aux.roles.some(role =>
@@ -85,7 +85,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
   }
 
 
-  goToDetails(entry:any) {
+  goToDetails(entry: DomeBlogEntry) {
     this.router.navigate([`${this.routeBase}/`, this.getEntryRouteId(entry)]);
   }
 
@@ -93,19 +93,19 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     this.router.navigate(['/blog-entry'], { queryParams: { type: this.contentType } });
   }
 
-  goToUpdate(id:any){
+  goToUpdate(id: string | undefined){
     this.router.navigate(['/blog-entry/', id]);
   }
 
-  canManageEntry(_entry: any): boolean {
+  canManageEntry(_entry: DomeBlogEntry): boolean {
     return this.checkAdmin;
   }
 
-  isDeletingEntry(entry: any): boolean {
+  isDeletingEntry(entry: DomeBlogEntry): boolean {
     return this.deletingEntryId === entry?._id;
   }
 
-  openDeleteDialog(entry: any) {
+  openDeleteDialog(entry: DomeBlogEntry) {
     if (!entry?._id || this.isDeletingEntry(entry)) {
       return;
     }
@@ -126,10 +126,11 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.deletingEntryId = this.pendingDeleteEntry._id;
+    const entryId = this.pendingDeleteEntry._id;
+    this.deletingEntryId = entryId;
     this.closeDeleteDialog();
     try {
-      await this.domeBlogService.deleteBlogEntry(this.deletingEntryId);
+      await this.domeBlogService.deleteBlogEntry(entryId);
       await this.loadEntries();
     } catch (error) {
       console.error('There was an error while deleting the entry!', error);
@@ -179,19 +180,19 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     }
   }
 
-  getEntryRouteId(entry: any): string {
-    return blogEntryRouteId(entry);
+  getEntryRouteId(entry: DomeBlogEntry): string {
+    return blogEntryRouteId(entry)!;
   }
 
-  getFeaturedImage(entry: any): string | null {
+  getFeaturedImage(entry: DomeBlogEntry): string | null {
     return blogEntryFeaturedImage(entry);
   }
 
-  getEntryTags(entry: any): string[] {
+  getEntryTags(entry: DomeBlogEntry): string[] {
     const rawTags = entry?.tags;
     if (Array.isArray(rawTags)) {
       return rawTags
-        .map((tag) => (tag ?? '').toString().trim())
+        .map((tag) => String(tag ?? '').trim())
         .filter((tag) => tag.length > 0);
     }
 
@@ -205,7 +206,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     return [];
   }
 
-  getEntryExcerpt(entry: any): string {
+  getEntryExcerpt(entry: DomeBlogEntry): string {
     return blogEntryExcerpt(entry, 260);
   }
 
@@ -226,15 +227,16 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     this.contentType = routeContentType || 'blog';
     this.isNewsLayout = this.contentType === 'news';
     this.routeBase = this.isNewsLayout ? '/news' : '/blog';
-    this.pageTitle = this.isNewsLayout ? 'BLOG_ENTRY._page_title_news' : 'BLOG_ENTRY._page_title_blog';
+    this.pageTitle = this.isNewsLayout ? 'BLOG_ENTRY._pageInfotitle_news' : 'BLOG_ENTRY._pageInfotitle_blog';
     this.createButtonLabel = this.isNewsLayout ? 'BLOG_ENTRY._add_news_event' : 'BLOG_ENTRY._add_new_entry';
   }
 
-  private normalizeEntryResponse(response: any, page: number): { entries: any[]; hasMore: boolean } {
+  private normalizeEntryResponse(response: unknown, page: number): { entries: DomeBlogEntry[]; hasMore: boolean } {
     const rawEntries = extractBlogEntries(response);
     const entries = rawEntries.filter((entry) => matchesBlogContentType(entry, this.contentType));
-    const total = Number(response?.total ?? response?.count ?? response?.pagination?.total ?? 0);
-    const hasExplicitNext = Boolean(response?.next || response?.hasMore || response?.pagination?.hasNext);
+    const pageInfo = response as BlogEntriesResponse | null | undefined;
+    const total = Number(pageInfo?.total ?? pageInfo?.count ?? pageInfo?.pagination?.total ?? 0);
+    const hasExplicitNext = Boolean(pageInfo?.next || pageInfo?.hasMore || pageInfo?.pagination?.hasNext);
     const hasMore = hasExplicitNext || (total > 0 && page * this.pageLimit < total);
 
     return { entries, hasMore };

@@ -64,7 +64,7 @@ export function replaceCharacteristics(
     description: item.description,
     configurable: item.configurable,
     valueType: item.valueType,
-    productSpecCharacteristicValue: item.values as any[],
+    productSpecCharacteristicValue: item.values,
     ...(item.schemaLocation ? { '@schemaLocation': item.schemaLocation } : {}),
   }));
 

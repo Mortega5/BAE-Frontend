@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
@@ -46,8 +47,8 @@ describe('LandingNewsComponent', () => {
   it('should open an entry by its slug, falling back to its id', () => {
     const { component, router } = build(jasmine.createSpy('getBlogEntries'));
 
-    component.openEntry({ _id: 'n1', slug: ' my-news ' });
-    component.openEntry({ _id: 'n2' });
+    component.openEntry({ _id: 'n1', slug: ' my-news ' } as DomeBlogEntry);
+    component.openEntry({ _id: 'n2' } as DomeBlogEntry);
 
     expect(router.navigate).toHaveBeenCalledWith(['/news', 'my-news']);
     expect(router.navigate).toHaveBeenCalledWith(['/news', 'n2']);

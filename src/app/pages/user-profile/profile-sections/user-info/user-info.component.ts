@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import type { Individual } from 'src/app/models/tmf/party-catalog';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
@@ -32,12 +33,12 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
 
   loading = false;
-  orders: any[] = [];
-  profile: any;
-  partyId: any = '';
+  orders: unknown[] = [];
+  profile: Individual | undefined;
+  partyId = '';
   token = '';
   email = '';
-  countries: any[] = countries;
+  countries = countries;
 
   readonly accountFields: FormField[] = [
     { type: 'string', name: 'username', label: 'PROFILE._user_id', readonly: true, colSpan: 1 },
@@ -94,7 +95,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   userProfileForm = buildFormGroup([...this.profileFields, ...this.birthdateFields]);
 
   dateRange = new FormControl();
-  selectedDate: any;
+  selectedDate: string | undefined;
   preferred = false;
 
   private destroy$ = new Subject<void>();
@@ -128,7 +129,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
         this.accountService.getOrgInfo(this.partyId).then(_data => {
         })
@@ -180,7 +181,8 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadProfileData(profile: any) {
+  // `nacionality` is not a field of Individual (it is `nationality`): it is read as is, so the field stays blank.
+  loadProfileData(profile: Partial<Individual> & { nacionality?: string }) {
     this.accountForm.controls['username'].setValue(profile.externalReference?.[0]?.name);
     this.userProfileForm.controls['name'].setValue(profile.givenName);
     this.userProfileForm.controls['lastname'].setValue(profile.familyName);

@@ -17,6 +17,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
 import type { Category_Update } from 'src/app/models/tmf/product-catalog';
+import type { Category } from 'src/app/models/interfaces';
 import { ButtonComponent } from '../../../../shared/button/button.component';
 import { NotFoundStateComponent } from '../../../../shared/not-found-state/not-found-state.component';
 import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
@@ -46,18 +47,18 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
 
-  category: any;
+  category: Category;
   loadingCategory = false;
 
   get notFound(): boolean {
     return !this.loadingCategory && !this.category;
   }
 
-  partyId:any='';
+  partyId = '';
   categoryToUpdate:Category_Update | undefined;
 
-  categories:any[]=[];
-  unformattedCategories:any[]=[];
+  categories: Category[] = [];
+  unformattedCategories: Category[] = [];
 
   currentStepId = 'general';
 
@@ -74,8 +75,8 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
   isParent=true;
   parentSelectionCheck=false;
   checkDisableParent=false;
-  selectedCategory:any=undefined;
-  selected:any[];
+  selectedCategory: Category | undefined = undefined;
+  selected: Category[];
   loading = false;
   saving = false;
   showDeleteConfirm = false;
@@ -107,7 +108,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
         this.initPartyInfo();
       }
       if(ev.type === 'CategoryAdded') {
-        this.addCategory(ev.value);
+        this.addCategory(ev.value as Category);
       }
     })
   }
@@ -147,7 +148,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }
@@ -191,7 +192,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
 
     this.unformattedCategories = [...roots];
     const categoryTrees = await Promise.all(
-      roots.map((root: any) => this.loadCategorySubtree(root))
+      roots.map(root => this.loadCategorySubtree(root))
     );
 
     this.categories = this.removeCategoryFromTree(
@@ -201,7 +202,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     this.loading=false;
 
     if(this.category.isRoot==false){
-      const parentCategory = this.findCategoryById(this.categories, this.category.parentId);
+      const parentCategory = this.findCategoryById(this.categories, this.category.parentId!);
       if (parentCategory) {
         this.selectedCategory = parentCategory;
         this.selected = [parentCategory];
@@ -211,11 +212,11 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     initFlowbite();
   }
 
-  private async loadCategorySubtree(parent:any): Promise<any> {
-    const children = await this.api.getCategoriesByParentId(parent.id).catch(() => []);
+  private async loadCategorySubtree(parent: Category): Promise<Category> {
+    const children = await this.api.getCategoriesByParentId(parent.id!).catch(() => []);
     const childList = Array.isArray(children) ? children : [];
     const resolvedChildren = await Promise.all(
-      childList.map((child: any) => this.loadCategorySubtree(child))
+      childList.map(child => this.loadCategorySubtree(child))
     );
 
     return {
@@ -224,7 +225,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     };
   }
 
-  private findCategoryById(categories: any[], categoryId: string): any | undefined {
+  private findCategoryById(categories: Category[], categoryId: string): Category | undefined {
     for (const category of categories || []) {
       if (category?.id === categoryId) {
         return category;
@@ -237,7 +238,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  private removeCategoryFromTree(categories: any[], categoryId: string): any[] {
+  private removeCategoryFromTree(categories: Category[], categoryId: string | undefined): Category[] {
     if (!categoryId) {
       return categories || [];
     }
@@ -264,7 +265,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
   }
 
 
-  addCategory(cat:any){
+  addCategory(cat: Category){
     if(this.selectedCategory==undefined){
       this.selectedCategory=cat;
       this.selected=[];
@@ -284,7 +285,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  isCategorySelected(cat:any){
+  isCategorySelected(cat: Category){
     if(this.selectedCategory==undefined){
       return false;
     } else {
@@ -309,7 +310,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
         isRoot: this.isParent
       }
       if(this.isParent==false){
-        this.categoryToUpdate.parentId=this.selectedCategory.id;
+        this.categoryToUpdate.parentId=this.selectedCategory!.id;
       }
     }
   }
@@ -317,7 +318,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
   updateCategory(){
     if (!this.categoryToUpdate) return;
     this.saving = true;
-    this.api.updateCategory(this.categoryToUpdate,this.category.id).subscribe({
+    this.api.updateCategory(this.categoryToUpdate,this.category.id!).subscribe({
       next: () => {
         this.saving = false;
         this.notificationService.showSuccess('UPDATE_CATEGORIES._update_success');
@@ -348,7 +349,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
 
   private deleteCategory() {
     this.saving = true;
-    this.api.updateCategory({ lifecycleStatus: 'Retired' }, this.category.id).subscribe({
+    this.api.updateCategory({ lifecycleStatus: 'Retired' }, this.category.id!).subscribe({
       next: () => {
         this.saving = false;
         this.notificationService.showSuccess('UPDATE_CATEGORIES._delete_success');
@@ -366,7 +367,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
 
   private publishCategory() {
     this.saving = true;
-    this.api.updateCategory({ lifecycleStatus: 'Launched' }, this.category.id).subscribe({
+    this.api.updateCategory({ lifecycleStatus: 'Launched' }, this.category.id!).subscribe({
       next: () => {
         this.saving = false;
         this.category.lifecycleStatus = 'Launched';

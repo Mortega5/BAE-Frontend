@@ -147,13 +147,13 @@ describe('SellerOfferComponent', () => {
     const refreshSpy = jasmine.createSpy('refresh');
     (component as any).paginatedTable = { refresh: refreshSpy };
 
-    component.onTypeChange({ target: { value: 'simple' } });
+    component.onTypeChange({ target: { value: 'simple' } } as unknown as Event);
     expect(component.isBundle).toBeFalse();
 
-    component.onTypeChange({ target: { value: 'bundle' } });
+    component.onTypeChange({ target: { value: 'bundle' } } as unknown as Event);
     expect(component.isBundle).toBeTrue();
 
-    component.onTypeChange({ target: { value: 'all' } });
+    component.onTypeChange({ target: { value: 'all' } } as unknown as Event);
     expect(component.isBundle).toBeUndefined();
 
     expect(refreshSpy).toHaveBeenCalledTimes(3);

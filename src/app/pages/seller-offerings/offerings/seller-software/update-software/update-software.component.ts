@@ -11,7 +11,8 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
-import type { Characteristic, SoftwareResource } from 'src/app/models/tmf/software-catalog';
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
+import type { Characteristic, ResourceStatusType, SoftwareResource, SoftwareSupportPackageSpecification } from 'src/app/models/tmf/software-catalog';
 import { FormField, SelectOption, TableFormField } from '../../../../../models/formFields/form-field.model';
 import { RESOURCE_STATUS_TYPES } from '../../../../../models/software.model';
 import { NotificationService } from '../../../../../services/notification.service';
@@ -51,8 +52,8 @@ export class UpdateSoftwareComponent implements OnInit, OnDestroy {
 
   software!: SoftwareSupportPackage;
 
-  partyId: any = '';
-  softwareToUpdate: any;
+  partyId = '';
+  softwareToUpdate: Partial<SoftwareSupportPackage> | undefined;
   currentStepId = 'general';
   loading = false;
 
@@ -82,15 +83,15 @@ export class UpdateSoftwareComponent implements OnInit, OnDestroy {
       multiple: false,
       items: [],
       columns: [
-        { header: 'Name', getValue: item => item.name ?? '-' },
-        { header: 'Version', getValue: item => item.version ?? '-', width: 'w-24' },
-        { header: 'Status', getValue: item => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-28', type: 'status-badge', getStatus: item => lifecycleStatusBadgeVariant(item.lifecycleStatus) },
-        { header: 'Last update', getValue: item => this.datePipe.transform(item.lastUpdate, 'dd/MM/yy, HH:mm') ?? '-', width: 'w-36' },
+        { header: 'Name', getValue: (item: ResourceSpecification) => item.name ?? '-' },
+        { header: 'Version', getValue: (item: ResourceSpecification) => item.version ?? '-', width: 'w-24' },
+        { header: 'Status', getValue: (item: ResourceSpecification) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-28', type: 'status-badge', getStatus: (item: ResourceSpecification) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? '') },
+        { header: 'Last update', getValue: (item: ResourceSpecification) => this.datePipe.transform(item.lastUpdate, 'dd/MM/yy, HH:mm') ?? '-', width: 'w-36' },
       ],
     },
   ];
   softwareSpecForm = new FormGroup({
-    softwareSpec: new FormControl<any>(null, [Validators.required]),
+    softwareSpec: new FormControl<SoftwareSupportPackageSpecification | null>(null, [Validators.required]),
   });
 
   resourceCharacteristics: CharacteristicValueSpecification[] = [];
@@ -188,7 +189,7 @@ export class UpdateSoftwareComponent implements OnInit, OnDestroy {
       if (aux.logged_as === aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id === aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id === aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -201,9 +202,9 @@ export class UpdateSoftwareComponent implements OnInit, OnDestroy {
 
   setSoftwareData() {
     this.softwareToUpdate = {
-      name: this.generalForm.value.name,
+      name: this.generalForm.value.name ?? undefined,
       description: this.generalForm.value.description ?? '',
-      resourceStatus: this.generalForm.value.resourceStatus,
+      resourceStatus: this.generalForm.value.resourceStatus as ResourceStatusType | null | undefined ?? undefined,
       resourceCharacteristic: this.resourceCharacteristics
     };
   }
@@ -212,7 +213,7 @@ export class UpdateSoftwareComponent implements OnInit, OnDestroy {
     if (this.softwareToUpdate == null) {
       this.setSoftwareData();
     }
-    this.resSpecService.updateSoftwareSupportPackage(this.software.id, this.softwareToUpdate).subscribe({
+    this.resSpecService.updateSoftwareSupportPackage(this.software.id!, this.softwareToUpdate!).subscribe({
       next: () => {
         this.notificationService.showSuccess('UPDATE_SOFTWARE._update_success');
         this.goBack();

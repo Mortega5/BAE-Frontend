@@ -1,3 +1,4 @@
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { Dataset, datasetPolicyUid } from 'src/app/services/dataset.service';
 
 /** What the seller starts from: the path of the file is added to the target, and the uid and the buyer are set elsewhere. */
@@ -7,11 +8,14 @@ export const DATASET_POLICY_TEMPLATE = JSON.stringify({
   'odrl:permission': { 'odrl:action': { '@id': 'odrl:read' } },
 }, null, 2);
 
-const isObject = (value: unknown): value is Record<string, any> =>
+/** An ODRL policy (or a piece of one) as JSON: its shape is the seller's, so it is narrowed where it is read. */
+export type JsonObject = Record<string, unknown>;
+
+const isObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export interface DatasetPolicyCheck {
-  policy?: Record<string, any>;
+  policy?: JsonObject;
   /** Translation key of the first problem found */
   error?: string;
 }
@@ -65,7 +69,7 @@ const pathConstraint = (path: string) => ({
 });
 
 /** The policy that grants reading one path, without its odrl:uid. There is no assignee (contract-management adds the buyer) and no assigner. */
-export function expectedDatasetPolicy(path: string): Record<string, any> {
+export function expectedDatasetPolicy(path: string): JsonObject {
   return {
     '@context': { odrl: 'http://www.w3.org/ns/odrl/2/' },
     '@type': 'odrl:Policy',
@@ -77,7 +81,7 @@ export function expectedDatasetPolicy(path: string): Record<string, any> {
 }
 
 /** The refinement of a target restricted to one more constraint: and-ed with what it has, never replacing it. */
-function refinedWith(refinement: unknown, constraint: Record<string, any>): Record<string, any> {
+function refinedWith(refinement: unknown, constraint: JsonObject): JsonObject {
   if (refinement === undefined) return constraint;
   if (isObject(refinement) && Array.isArray(refinement['odrl:and'])) return { ...refinement, 'odrl:and': [...refinement['odrl:and'], constraint] };
   return { '@type': 'odrl:LogicalConstraint', 'odrl:and': [refinement, constraint] };
@@ -85,9 +89,10 @@ function refinedWith(refinement: unknown, constraint: Record<string, any>): Reco
 
 /** A custom policy restricted to the path of one dataset: the constraint is added to the refinement of the permission's target,
  * creating the target if it has none, so the policy can never reach another file. */
-export function restrictDatasetPolicy(policy: Record<string, any>, path: string): Record<string, any> {
-  const permission = policy['odrl:permission'];
-  const target = permission['odrl:target'];
+export function restrictDatasetPolicy(policy: JsonObject, path: string): JsonObject {
+  // The policy passed `checkDatasetPolicy`: its permission is an object and its target, if any, too
+  const permission = policy['odrl:permission'] as JsonObject;
+  const target = permission['odrl:target'] as JsonObject | undefined;
   const refinement = refinedWith(target?.['odrl:refinement'], pathConstraint(path));
   const restricted = target
     ? { ...target, 'odrl:refinement': refinement }
@@ -97,7 +102,7 @@ export function restrictDatasetPolicy(policy: Record<string, any>, path: string)
 
 /** The characteristics that make a product the one of a dataset: its mark and the access policy that grants reading it. A dataset made
  * private gets the policy of its path; a custom one gets the seller's own, restricted to that path. Either way the uid is forced. */
-export function buildDatasetProductCharacteristics(dataset: Dataset, customPolicy?: Record<string, any>): any[] {
+export function buildDatasetProductCharacteristics(dataset: Dataset, customPolicy?: JsonObject): ProductSpecificationCharacteristic[] {
   const path = datasetPolicyPath(dataset);
   const uid = `${datasetPolicyUid(dataset.id)}:${dataset.fileId || EXTERNAL_KEY}`;
   const policy = customPolicy ? restrictDatasetPolicy(customPolicy, path) : expectedDatasetPolicy(path);
@@ -114,7 +119,7 @@ export function buildDatasetProductCharacteristics(dataset: Dataset, customPolic
       description: 'Access granted to the buyer',
       valueType: POLICY_VALUE_TYPE,
       configurable: false,
-      productSpecCharacteristicValue: [{ isDefault: true, value: [{ ...policy, 'odrl:uid': uid }] as any }],
+      productSpecCharacteristicValue: [{ isDefault: true, value: [{ ...policy, 'odrl:uid': uid }] }],
     },
   ];
 }

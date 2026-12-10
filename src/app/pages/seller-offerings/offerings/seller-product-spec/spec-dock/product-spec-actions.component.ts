@@ -5,6 +5,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import { errorDetail } from '../spec-error';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -81,7 +83,7 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  @Input() spec: any;
+  @Input() spec: ProductSpecification | null | undefined;
   /** The route of the edit page of the specification, which the menu opens in a new tab. */
   @Input() editPath = '';
   /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the window. */
@@ -160,12 +162,12 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
     if (!confirmed || !this.spec) return;
     this.acting = true;
     try {
-      await lastValueFrom(this.specs.updateProdSpec({ lifecycleStatus: 'Launched' }, this.spec.id));
+      await lastValueFrom(this.specs.updateProdSpec({ lifecycleStatus: 'Launched' }, this.spec.id!));
       this.notifications.showSuccess('UPDATE_PROD_SPEC._publish_success');
       this.changed.emit('published');
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while publishing the product specification!', error);
-      this.notifications.showError('UPDATE_PROD_SPEC._publish_error', { details: this.errorDetail(error) });
+      this.notifications.showError('UPDATE_PROD_SPEC._publish_error', { details: errorDetail(error) });
     } finally {
       this.acting = false;
     }
@@ -176,19 +178,14 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
     if (!confirmed || !this.spec) return;
     this.acting = true;
     try {
-      await lastValueFrom(this.specs.deleteProdSpec(this.spec.id));
+      await lastValueFrom(this.specs.deleteProdSpec(this.spec.id!));
       this.notifications.showSuccess('UPDATE_PROD_SPEC._delete_success');
       this.changed.emit('deleted');
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while deleting the product specification!', error);
-      this.notifications.showError('UPDATE_PROD_SPEC._delete_error', { details: this.errorDetail(error) });
+      this.notifications.showError('UPDATE_PROD_SPEC._delete_error', { details: errorDetail(error) });
     } finally {
       this.acting = false;
     }
-  }
-
-  /** The raw backend detail the toast offers under "view details". */
-  private errorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
   }
 }

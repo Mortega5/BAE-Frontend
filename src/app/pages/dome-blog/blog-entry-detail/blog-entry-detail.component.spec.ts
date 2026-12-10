@@ -1,4 +1,5 @@
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -120,6 +121,6 @@ describe('BlogEntryDetailComponent', () => {
     const result = await component.getEntryBySlugOrId(objectId);
 
     expect(domeBlogService.getBlogEntryById).toHaveBeenCalledWith(objectId);
-    expect(result._id).toBe(objectId);
+    expect((result as DomeBlogEntry)._id).toBe(objectId);
   });
 });

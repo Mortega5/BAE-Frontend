@@ -45,7 +45,7 @@ export class VerificationComponent {
       vc: this.verificationForm.value.vc
     }
 
-    return this.http.patch<any>(url, body).subscribe({
+    return this.http.patch<unknown>(url, body).subscribe({
       next: () => {
         this.notificationService.showSuccess('ADMIN._verificationSuccess');
         this.goBack();

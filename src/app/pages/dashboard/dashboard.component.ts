@@ -71,7 +71,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (state && state.quoteId) {
       const quote = await firstValueFrom(this.quoteService.getQuoteById(state.quoteId));
       const offerId = quote?.quoteItem?.[0]?.productOffering?.id;
-      const quoteBuyer = quote?.relatedParty?.find((party: any) => party.role.toLowerCase() === environment.BUYER_ROLE.toLowerCase());
+      const quoteBuyer = quote?.relatedParty?.find(party => party.role!.toLowerCase() === environment.BUYER_ROLE.toLowerCase());
       if (offerId) {
         this.router.navigate([SellerOfferingsPaths.offers.custom()], {
           queryParams: { offerId, partyId: quoteBuyer?.id },

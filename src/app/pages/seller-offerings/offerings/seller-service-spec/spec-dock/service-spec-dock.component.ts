@@ -1,3 +1,4 @@
+import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
@@ -30,11 +31,11 @@ import { ServiceSpecDetailComponent } from './service-spec-detail.component';
 })
 export class ServiceSpecDockComponent {
   /** The specification to show; the dock is closed without one. */
-  @Input() spec?: any;
+  @Input() spec?: ServiceSpecification;
   @Output() closed = new EventEmitter<void>();
   /** The specification was published or deleted from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
 
-  statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
-  statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
+  statusVariant = (spec?: ServiceSpecification) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
+  statusLabel = (spec?: ServiceSpecification) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
 }
