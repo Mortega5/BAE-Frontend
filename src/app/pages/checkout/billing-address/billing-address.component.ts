@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { faCheck } from '@fortawesome/pro-solid-svg-icons';
 import {billingAccountCart} from "../../../models/interfaces";
 import { TranslatePipe } from "@ngx-translate/core";
@@ -19,13 +19,13 @@ import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-mod
     selector: 'app-billing-address',
     templateUrl: './billing-address.component.html',
     styleUrl: './billing-address.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ItemCardComponent, NgClass, FaIconComponent, ButtonComponent, ModalComponent, BillingAccountFormComponent, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingAddressComponent implements OnDestroy {
   private localStorage = inject(LocalStorageService);
   private accountService = inject(AccountServiceService);
   private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
 
 
   readonly faCheck = faCheck;
@@ -57,6 +57,7 @@ export class BillingAddressComponent implements OnDestroy {
     .subscribe(ev => {
       if(ev.value == false){
         this.editBill=false;
+        this.cdr.markForCheck();
       }
     })
   }

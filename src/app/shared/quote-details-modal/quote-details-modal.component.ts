@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Router } from '@angular/router';
@@ -29,7 +29,6 @@ const COORDINATOR_INFO_STATES: string[] = KNOWN_STATES.filter(state => state !==
     selector: 'app-quote-details-modal',
     imports: [LocaleDatePipe, FormsModule, TranslatePipe, ChatModalComponent, ConfirmModalComponent, ButtonComponent,
         ModalComponent, LoadingSpinnerComponent, BadgeComponent, AttachmentUploadComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './quote-details-modal.component.html'
 })
 export class QuoteDetailsModalComponent implements OnInit, OnChanges {
@@ -89,6 +88,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
   private accountService = inject(AccountServiceService);
   private productService = inject(ApiServiceService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   get minDate(): string {
     const today = new Date();
@@ -129,21 +129,25 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
   loadQuote(id: string) {
     this.isLoading = true;
     this.error = null;
+    this.cdr.markForCheck();
 
     this.quoteService.getQuoteById(id).subscribe({
       next: (quote) => {
+        this.cdr.markForCheck();
         this.quote = quote;
 
         // If this is a tendering quote and has a coordinator (externalId), load the coordinator quote
         if (quote.category === QUOTE_CATEGORIES.TENDER && quote.externalId) {
           this.quoteService.getQuoteById(quote.externalId).subscribe({
             next: (coordinatorQuote) => {
+              this.cdr.markForCheck();
               this.coordinatorQuote = coordinatorQuote;
               console.log('Loaded coordinator quote:', coordinatorQuote);
               this.isLoading = false;
               this.enrichQuoteData();
             },
             error: (error: Error) => {
+              this.cdr.markForCheck();
               console.error('Failed to load coordinator quote:', error);
               // Continue without coordinator quote
               this.isLoading = false;
@@ -156,6 +160,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         }
       },
       error: () => {
+        this.cdr.markForCheck();
         this.error = 'QUOTES.DETAILS._load_error';
         this.isLoading = false;
         this.notificationService.showError(this.error);
@@ -187,9 +192,11 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
       this.accountService.getOrgInfo(partyId).then(
         (org) => {
           onSuccess(org?.tradingName || org?.name || partyId);
+          this.cdr.markForCheck();
         },
         () => {
           onSuccess(partyId);
+          this.cdr.markForCheck();
         }
       );
     } else {
@@ -243,9 +250,11 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         this.productService.getProductById(productOfferingId).then(
           (product) => {
             this.productName = product?.name || productOfferingId;
+            this.cdr.markForCheck();
           },
           () => {
             this.productName = productOfferingId;
+            this.cdr.markForCheck();
           }
         );
       }
@@ -494,6 +503,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
       })
     ).subscribe({
       next: () => {
+        this.cdr.markForCheck();
         this.isUploading = false;
         this.notificationService.showSuccess('QUOTES.DETAILS._uploaded');
         if (this.getPrimaryState() === QUOTE_STATUSES.APPROVED) {
@@ -502,6 +512,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         this.quoteUpdated.emit(this.quote!);
       },
       error: () => {
+        this.cdr.markForCheck();
         this.isUploading = false;
         this.notificationService.showError('QUOTES.DETAILS._upload_error');
       }
@@ -526,11 +537,13 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         })
       ).subscribe({
         next: () => {
+          this.cdr.markForCheck();
           this.isProcessing = false;
           this.notificationService.showSuccess('QUOTES.DETAILS._request_accepted');
           this.quoteUpdated.emit(this.quote!);
         },
         error: () => {
+          this.cdr.markForCheck();
           this.isProcessing = false;
           this.notificationService.showError('QUOTES.DETAILS._accept_error');
         }
@@ -561,9 +574,11 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         })
       ).subscribe({
         next: () => {
+          this.cdr.markForCheck();
           if (isTender && externalId) {
             this.quoteService.getTenderingQuotesByExternalId(this.currentUserId, externalId, API_ROLES.BUYER).subscribe({
               next: (siblings) => {
+                this.cdr.markForCheck();
                 const toReject = siblings.filter(s => {
                   if (s.id === quoteId) return false;
                   const state = s.quoteItem?.[0]?.state ?? s.state;
@@ -572,11 +587,13 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
                 if (toReject.length > 0) {
                   forkJoin(toReject.map(s => this.quoteService.updateQuoteStatus(s.id!, QUOTE_STATUSES.REJECTED))).subscribe({
                     next: () => {
+                      this.cdr.markForCheck();
                       this.isProcessing = false;
                       this.notificationService.showSuccess('QUOTES.DETAILS._offer_accepted');
                       this.quoteUpdated.emit(this.quote!);
                     },
                     error: () => {
+                      this.cdr.markForCheck();
                       this.isProcessing = false;
                       this.notificationService.showError('QUOTES.DETAILS._offer_accepted_reject_failed');
                       this.quoteUpdated.emit(this.quote!);
@@ -589,6 +606,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
                 }
               },
               error: () => {
+                this.cdr.markForCheck();
                 this.isProcessing = false;
                 this.notificationService.showError('QUOTES.DETAILS._offer_accepted_reject_failed');
                 this.quoteUpdated.emit(this.quote!);
@@ -601,6 +619,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
           }
         },
         error: () => {
+          this.cdr.markForCheck();
           this.isProcessing = false;
           this.notificationService.showError('QUOTES.DETAILS._accept_proposal_error');
         }
@@ -641,12 +660,14 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
       })
     ).subscribe({
       next: () => {
+        this.cdr.markForCheck();
         this.isProcessing = false;
         this.notificationService.showSuccess('QUOTES.DETAILS._quote_cancelled');
         this.quoteUpdated.emit(this.quote!);
         this.closeModal();
       },
       error: () => {
+        this.cdr.markForCheck();
         this.isProcessing = false;
         this.notificationService.showError('QUOTES.DETAILS._cancel_error');
       }
@@ -660,6 +681,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
     // Step 1: Fetch all related tendering quotes for this coordinator
     this.quoteService.getTenderingQuotesByExternalId(this.currentUserId, coordinatorId, API_ROLES.BUYER).subscribe({
       next: (relatedQuotes) => {
+        this.cdr.markForCheck();
         console.log(`Found ${relatedQuotes.length} related tendering quotes to cancel`);
 
         // Step 2: Cancel all related tendering quotes in parallel
@@ -680,18 +702,21 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
           })
         ).subscribe({
           next: () => {
+            this.cdr.markForCheck();
             this.isProcessing = false;
             this.notificationService.showSuccess('QUOTES.DETAILS._tender_cancelled');
             this.quoteUpdated.emit(this.quote!);
             this.closeModal();
           },
           error: () => {
+            this.cdr.markForCheck();
             this.isProcessing = false;
             this.notificationService.showError('QUOTES.DETAILS._tender_cancel_error');
           }
         });
       },
       error: () => {
+        this.cdr.markForCheck();
         this.isProcessing = false;
         this.notificationService.showError('QUOTES.DETAILS._related_fetch_error');
       }
@@ -706,6 +731,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
 
     this.quoteService.updateQuoteDate(this.quote.id, formattedDate, 'expected').subscribe({
       next: (updatedQuote) => {
+        this.cdr.markForCheck();
         this.quote = updatedQuote;
         this.showExpectedDatePicker = false;
         this.selectedExpectedDate = '';
@@ -713,6 +739,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         this.quoteUpdated.emit(updatedQuote);
       },
       error: () => {
+        this.cdr.markForCheck();
         this.notificationService.showError('QUOTES.DETAILS._expected_date_error');
       }
     });
@@ -777,11 +804,13 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
       })
     ).subscribe({
       next: (result) => {
+        this.cdr.markForCheck();
         if (!result) return;
         this.notificationService.showSuccess('QUOTES.DETAILS._broadcast_sent');
         this.closeBroadcastModal();
       },
       error: (error: Error) => {
+        this.cdr.markForCheck();
         console.error('Failed to broadcast message:', error);
         this.notificationService.showError('QUOTES.DETAILS._broadcast_error');
         this.isBroadcastSending = false;

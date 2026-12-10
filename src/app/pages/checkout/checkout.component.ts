@@ -2,7 +2,7 @@ import type { ProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
 import type { PriceLine } from 'src/app/shared/price-plan-drawer/price-plan-drawer.component';
 import type { RelatedParty } from 'src/app/models/product.model';
 import type { PaymentConfirmationParams } from 'src/app/services/payment.service';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
 import { TranslatePipe } from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -66,7 +66,6 @@ interface OrderItemPayload {
     selector: 'app-checkout',
     templateUrl: './checkout.component.html',
     styleUrl: './checkout.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, FaIconComponent, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
@@ -122,6 +121,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       }
       if (ev.value == true) {
         this.addBill = false;
+        this.cdr.markForCheck();
       }
       if (ev.type === 'ChangedSession') {
         console.log('changing session...')
@@ -129,6 +129,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       }
       if(ev.type === 'AddedCartItem') {
         this.loadingItems=true;
+        this.cdr.markForCheck();
         console.log('Elemento añadido')
         this.cartService.getShoppingCart().then(async data => {
           console.log('---CARRITO API---')
@@ -138,14 +139,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             await this.getProviderInfo();
             this.groupItemsByOwner(this.providerId);
           }
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
           this.getTotalPrice();
           this.loadingItems=false;
+          this.cdr.markForCheck();
           console.log('------------------')
         })
       }
       if(ev.type === 'RemovedCartItem') {
         this.loadingItems=true;
+        this.cdr.markForCheck();
         this.cartService.getShoppingCart().then(async data => {
           console.log('---CARRITO API---')
           console.log(data)
@@ -154,9 +157,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
             await this.getProviderInfo();
             this.groupItemsByOwner(this.providerId);
           }
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
           this.getTotalPrice();
           this.loadingItems=false;
+          this.cdr.markForCheck();
           console.log('------------------')
         })
       }
@@ -167,7 +171,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   onClick() {
     if (this.addBill == true) {
       this.requestCloseAddBill();
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
   }
 
@@ -216,7 +220,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.totalPrice = [];
     let insertCheck: boolean;
     this.check_custom = false;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
     let priceInfo: TotalPriceLine | null = {};
     for (const element of this.items) {
       console.log('totalprice')
@@ -260,6 +264,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     console.log(moment().utc());
 
     this.loading_purchase = true;
+    this.cdr.markForCheck();
 
     const products = this.items
       .filter(item => item.options.pricing)
@@ -297,7 +302,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.notificationService.showError('SHOPPING_CART._order_error', detail ? { details: detail } : undefined);
     } finally {
       this.loading_purchase = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
   }
 
@@ -375,7 +380,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       ? `Error: ${errorText}`
       : defaultMessage;
     this.showError = true;
-    setTimeout(() => (this.showError = false), 3000);
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.showError = false;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
 
@@ -410,6 +419,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.loading_purchase = true;
       firstValueFrom(this.paymentService.completePayment(params)).then((response) => {
         this.loading_purchase = false;
+        this.cdr.markForCheck();
 
         console.log('--- Payment Response ---')
         console.log(response)
@@ -425,6 +435,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }  
       }).catch((error) => {
         this.loading_purchase = true;
+        this.cdr.markForCheck();
         console.log('--- Payment Error ---')
         console.log(error)
         this.initCheckoutData();
@@ -467,7 +478,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.groupItemsByOwner(this.providerId);
       }
       this.loadingItems=false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       this.getTotalPrice();
       console.log('------------------')
     //})
@@ -475,6 +486,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     console.log(this.items)
 
     this.loading_baddrs = true;
+    this.cdr.markForCheck();
     await this.getBilling();
   }
 
@@ -502,6 +514,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.selectedBillingAddress=null;
     let isBillSelected: boolean;
     this.billingAddresses = [];
+    this.cdr.markForCheck();
     const data = await this.account.getBillingAccount();
     //this.account.getBillingAccount().then(data => {
       for (const current of data) {
@@ -550,7 +563,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.billingAddresses.push(baddr)
         if (isBillSelected) {
           this.selectedBillingAddress = baddr
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         }
       }
       console.log('billing account...')
@@ -564,10 +577,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       }
     //})
     this.validBillAddr = !!this.selectedBillingAddress?.id;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   async onSelected(baddr: billingAccountCart) {
+    this.cdr.markForCheck();
     try{
       this.validBillAddr = true
       for (const ba of this.billingAddresses) {
@@ -615,10 +629,10 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           await this.cartService.addItemShoppingCart(cartItem);
         }
         this.getTotalPrice();
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
     } catch (error) {
       this.validBillAddr = false
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       this.handleError(error, 'Invalid biling address');
     }
   }
@@ -685,7 +699,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.groupItemsByOwner(this.providerId);
       }
       this.loadingItems=false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       this.getTotalPrice();
     } catch {
       this.notificationService.showError('SHOPPING_CART._remove_item_error');

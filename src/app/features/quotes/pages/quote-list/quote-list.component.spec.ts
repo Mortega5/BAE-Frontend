@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -125,6 +125,7 @@ describe('QuoteListComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-cy="tailoredOfferingGuide"]')).toBeNull();
 
     guideUrl = 'https://example.org/guide';
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
     fixture.detectChanges();
     const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('[data-cy="tailoredOfferingGuide"]');
     expect(link?.href).toBe('https://example.org/guide');

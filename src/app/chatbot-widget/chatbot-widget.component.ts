@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation, ChangeDetectionStrategy, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation, inject, OnInit } from '@angular/core';
 import {NgClass} from "@angular/common";
 import { LocalStorageService } from '../services/local-storage.service';
 import { LoginInfo } from '../models/interfaces';
@@ -11,7 +11,6 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     imports: [ActivateDirective, NgClass, TranslatePipe],
     templateUrl: './chatbot-widget.component.html',
     styleUrl: './chatbot-widget.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     encapsulation: ViewEncapsulation.None
 })
 export class ChatbotWidgetComponent implements OnInit {
@@ -42,6 +41,7 @@ export class ChatbotWidgetComponent implements OnInit {
     this.cdr.detectChanges();
     this.chatbox = this.el.nativeElement.querySelector<HTMLElement>('.chatbox__support')!
     this.updateChatText();
+    this.cdr.markForCheck();
     // show or hides the box
     /*if(this.state) {
       this.chatbox.classList.add('chatbox--active')
@@ -126,5 +126,6 @@ export class ChatbotWidgetComponent implements OnInit {
     chatmessage.innerHTML = html;
 
     this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 }

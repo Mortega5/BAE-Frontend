@@ -2,7 +2,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
@@ -13,6 +13,11 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 describe('BillingAddressComponent', () => {
   let component: BillingAddressComponent;
   let fixture: ComponentFixture<BillingAddressComponent>;
+
+  const refresh = () => {
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -37,13 +42,13 @@ describe('BillingAddressComponent', () => {
     expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeNull();
 
     component.editBill = true;
-    fixture.detectChanges();
+    refresh();
     expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeTruthy();
   });
 
   it('requestCloseEditBill should close directly when the form is untouched', () => {
     component.editBill = true;
-    fixture.detectChanges();
+    refresh();
 
     component.requestCloseEditBill();
 
@@ -53,7 +58,7 @@ describe('BillingAddressComponent', () => {
 
   it('requestCloseEditBill should ask for confirmation when the form has unsaved changes', () => {
     component.editBill = true;
-    fixture.detectChanges();
+    refresh();
     component.billingAccountFormRef!.billingForm.markAsDirty();
 
     component.requestCloseEditBill();

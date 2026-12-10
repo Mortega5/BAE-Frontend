@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faCommentDots, faDownload } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -38,11 +38,11 @@ type OfferRow = Quote & { providerName: string; primaryState: string };
     imports: [LocaleDatePipe, TranslatePipe, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
         NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
         CreateTenderModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './tender-detail.component.html'
 })
 export class TenderDetailComponent implements OnInit {
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private quoteService = inject(QuoteService);
   private localStorage = inject(LocalStorageService);
@@ -140,6 +140,7 @@ export class TenderDetailComponent implements OnInit {
       return;
     }
     this.loading = true;
+    this.cdr.markForCheck();
     try {
       const tender = await firstValueFrom(this.quoteService.getQuoteById(id));
       if (tender?.category !== QUOTE_CATEGORIES.COORDINATOR) {
@@ -153,6 +154,7 @@ export class TenderDetailComponent implements OnInit {
       this.notFound = true;
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 

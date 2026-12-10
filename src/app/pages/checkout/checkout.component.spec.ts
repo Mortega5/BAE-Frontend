@@ -1,7 +1,7 @@
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -115,6 +115,11 @@ describe('CheckoutComponent', () => {
     component = fixture.componentInstance;
   });
 
+  const refresh = () => {
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
+
   afterEach(() => {
     messages$.complete();
   });
@@ -151,7 +156,7 @@ describe('CheckoutComponent', () => {
   });
 
   it('getTotalPrice should aggregate equal pricing entries', () => {
-    spyOn((component as any).cdr, 'detectChanges');
+    spyOn((component as any).cdr, 'markForCheck');
     component.items = [
       { options: { pricing: { priceType: 'oneTime', price: { value: 10, unit: 'EUR' } } } },
       { options: { pricing: { priceType: 'oneTime', price: { value: 15, unit: 'EUR' } } } },
@@ -171,7 +176,7 @@ describe('CheckoutComponent', () => {
   });
 
   it('onClick should close billing form and request change detection when open', () => {
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+    const detectSpy = spyOn((component as any).cdr, 'markForCheck');
     component.addBill = true;
 
     component.onClick();
@@ -185,14 +190,14 @@ describe('CheckoutComponent', () => {
     const initialCount = fixture.nativeElement.querySelectorAll('app-billing-account-form').length;
 
     component.addBill = true;
-    fixture.detectChanges();
+    refresh();
 
     expect(fixture.nativeElement.querySelectorAll('app-billing-account-form').length).toBe(initialCount + 1);
   });
 
   it('requestCloseAddBill should close directly when the form is untouched', () => {
     component.addBill = true;
-    fixture.detectChanges();
+    refresh();
 
     component.requestCloseAddBill();
 
@@ -202,7 +207,7 @@ describe('CheckoutComponent', () => {
 
   it('requestCloseAddBill should ask for confirmation when the form has unsaved changes', () => {
     component.addBill = true;
-    fixture.detectChanges();
+    refresh();
     component.billingAccountFormRef!.billingForm.markAsDirty();
 
     component.requestCloseAddBill();
@@ -344,7 +349,7 @@ describe('CheckoutComponent', () => {
   });
 
   it('orderProduct should post order and navigate when no redirect header is returned', async () => {
-    spyOn((component as any).cdr, 'detectChanges');
+    spyOn((component as any).cdr, 'markForCheck');
     orderServiceSpy.postProductOrder.and.returnValue(
       of(new HttpResponse({ headers: new HttpHeaders() })) as any,
     );
@@ -365,7 +370,7 @@ describe('CheckoutComponent', () => {
   });
 
   it('orderProduct should surface API error message', async () => {
-    spyOn((component as any).cdr, 'detectChanges');
+    spyOn((component as any).cdr, 'markForCheck');
     const notificationService = TestBed.inject(NotificationService);
     const errorSpy = spyOn(notificationService, 'showError');
     orderServiceSpy.postProductOrder.and.returnValue(
