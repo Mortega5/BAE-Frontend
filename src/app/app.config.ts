@@ -1,7 +1,7 @@
 import { DatePipe, registerLocaleData } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import localeEs from '@angular/common/locales/es';
-import { ApplicationConfig, LOCALE_ID, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { provideMarkdown } from 'ngx-markdown';
@@ -25,8 +25,6 @@ export function createThemeAwareLoader(http: HttpClient, themeService: ThemeServ
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    // zone.js stays: zoneless is the default from Angular 21, but the app and its Karma specs still rely on zones.
-    provideZoneChangeDetection(),
     provideRouter(routes),
     // XHR kept on purpose: the default backend is fetch from Angular 22. Moving to fetch is a separate, checked step.
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
