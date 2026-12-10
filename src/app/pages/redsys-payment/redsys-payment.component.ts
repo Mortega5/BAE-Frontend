@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit, DOCUMENT, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, DOCUMENT, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 const REDSYS_PAYMENT_URL_PARAM = 'RedsysPaymentUrl';
@@ -12,7 +12,6 @@ const REDSYS_FIELDS = [
 @Component({
   selector: 'app-redsys-payment',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <main class="flex min-h-[50vh] items-center justify-center p-8">
       <p>{{ statusMessage }}</p>

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faBuilding, faChevronDown, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
@@ -30,7 +30,6 @@ interface OwnerInfo { logo: string | null; name: string | null; }
     selector: 'app-catalogs',
     templateUrl: './catalogs.component.html',
     styleUrl: './catalogs.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FaIconComponent, NgComponentOutlet, SearchInputComponent, NgClass, DropdownPanelComponent, ViewToggleComponent, LoadingSpinnerComponent, TileCardComponent, ButtonComponent, TranslatePipe]
 })
 export class CatalogsComponent implements OnInit, OnDestroy {
@@ -96,6 +95,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
       .subscribe(theme => {
         this.marketplaceHomeUrl = theme?.links?.marketplaceHomeUrl || '/search';
         this.applyCatalogsTheme(theme?.catalogs, theme?.assets?.defaultLogoUrl);
+        this.cdr.markForCheck();
       });
 
     // Search and sort live in the query string, so reloads, shared links and back keep them.
@@ -115,6 +115,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
           this.filter = undefined;
           this.syncUrl();
           this.getProviders(false);
+          this.cdr.markForCheck();
         }
       });
   }
@@ -258,7 +259,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
       if (requestSeq === this.providersRequestSeq) {
         this.loading = false;
         this.loading_more = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }
   }
@@ -293,7 +294,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
       if (requestSeq === this.providersRequestSeq) {
         this.loading = false;
         this.loading_more = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }
   }
@@ -384,7 +385,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
           if (info.logo) card.logo = info.logo;
           if (info.name) card.owner = info.name;
         }
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }).catch(() => {
         this.ownerInfoCache.set(ownerId, { logo: null, name: null });
       });
@@ -429,7 +430,7 @@ export class CatalogsComponent implements OnInit, OnDestroy {
   @HostListener('document:click') onClick() {
     if (this.showSortDropdown) {
       this.showSortDropdown = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
   }
 }

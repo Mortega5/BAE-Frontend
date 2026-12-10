@@ -1,5 +1,5 @@
 import { Location, NgClass } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { faEarthAmericas } from '@fortawesome/free-solid-svg-icons';
@@ -58,7 +58,6 @@ interface DisplayContactMedium {
     selector: 'app-organization-details',
     templateUrl: './organization-details.component.html',
     styleUrl: './organization-details.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, RouterLink, FaIconComponent, ContentCardComponent, ButtonComponent, DropdownPanelComponent, SearchInputComponent, CategoriesFilterComponent, TabsComponent, TabDirective, LoadingSpinnerComponent, CardComponent, ModalComponent, TranslatePipe]
 })
 export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -168,11 +167,13 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       if (ev.type === 'FiltersCommitted') {
         this.reloadServices();
         this.cdr.detectChanges();
+        this.cdr.markForCheck();
       } else if (ev.type === 'ChangedSession') {
         // Private offers depend on who is logged in
         this.offerTab = 'public';
         this.hasPrivateOffers = false;
         this.reloadServices();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -180,6 +181,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   ngOnInit(): void {
     this.serviceSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => {
       if (!v) { this.serviceKeywords = undefined; this.syncUrl(); this.reloadServices(); }
+      this.cdr.markForCheck();
     });
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.id = params.get('id');
@@ -187,6 +189,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.resetPageState();
       this.applyQueryParams();
       this.loadPage();
+      this.cdr.markForCheck();
     });
   }
 
@@ -270,6 +273,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
     if (this.currentRequestKey() !== requestKey) { return; }
     if (!owner?.id) {
       this.notFound = true;
+      this.cdr.markForCheck();
       return;
     }
     await this.loadOwnerInfo(owner.id, requestKey);
@@ -285,6 +289,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
 
     if (!orgId) {
       this.notFound = true;
+      this.cdr.markForCheck();
       return;
     }
 
@@ -334,11 +339,14 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
         const el = this.descPara?.nativeElement;
         this.descTruncated = !!el && el.scrollHeight > el.clientHeight + 1;
         this.cdr.detectChanges();
+        this.cdr.markForCheck();
       });
+      this.cdr.markForCheck();
     }).catch(err => {
       if (this.currentRequestKey() !== requestKey) { return; }
       console.warn('Organization unavailable:', err);
       this.notFound = true;
+      this.cdr.markForCheck();
     })
   }
 
@@ -525,6 +533,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
     } catch {
       this.rootCategories = [];
     }
+    this.cdr.markForCheck();
   }
 
   isToolbarOptionSelected(filter: ToolbarFilter, option: Category): boolean {
@@ -666,7 +675,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       if (this.currentRequestKey() === requestKey) {
         this.servicesLoading = false;
         this.loading_more = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }
   }

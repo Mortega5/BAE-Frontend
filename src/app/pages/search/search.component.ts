@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
@@ -39,7 +39,6 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'bae-search',
     templateUrl: './search.component.html',
     styleUrl: './search.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLink, FaIconComponent, SearchInputComponent, SearchSelectComponent, ButtonComponent, NgTemplateOutlet, ViewToggleComponent, ContentCardComponent, TabsComponent, TabDirective, SortDropdownComponent, LoadingSpinnerComponent, NgClass, CardComponent, FeedbackModalComponent, TranslatePipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
@@ -126,6 +125,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       .subscribe(ev => {
         if (ev.type === 'CloseFeedback') {
           this.feedback = false;
+          this.cdr.markForCheck();
         }
       })
   }
@@ -135,6 +135,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(theme => {
         this.marketplaceHomeUrl = theme?.links?.marketplaceHomeUrl || '/search';
+        this.cdr.markForCheck();
       });
 
     this.router.events
@@ -180,6 +181,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       await this.refreshOfferings();
     }
     this.syncUrl();
+    this.cdr.markForCheck();
 
     // Emptying the field (typing it away or the clear button) drops the active search. Only
     // when one is active, so programmatic resets don't loop back here.
@@ -190,6 +192,7 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.keywords = undefined;
           this.syncUrl();
           await this.refreshOfferings();
+          this.cdr.markForCheck();
         }
       });
     setTimeout(() => {
@@ -238,6 +241,7 @@ export class SearchComponent implements OnInit, OnDestroy {
 
         }
       }
+      this.cdr.markForCheck();
     });
   }
 
@@ -283,6 +287,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.rootCategories = [];
       this.categoryOptions = [];
     }
+    this.cdr.markForCheck();
   }
 
   private async loadCatalogOptions(): Promise<void> {
@@ -294,6 +299,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     } catch {
       this.catalogOptions = [];
     }
+    this.cdr.markForCheck();
   }
 
   async onCategoryChange(value: unknown): Promise<void> {
@@ -330,6 +336,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       ]);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -389,6 +396,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       } else {
         this.publicLoading = false;
       }
+      this.cdr.markForCheck();
     }
   }
 
@@ -401,6 +409,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.privateTotal = 0;
       this.privatePage = 1;
       this.offerTab = 'public';
+      this.cdr.markForCheck();
       return;
     }
     if (append) {
@@ -429,6 +438,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       } else {
         this.privateLoading = false;
       }
+      this.cdr.markForCheck();
     }
   }
 

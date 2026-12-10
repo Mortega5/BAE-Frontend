@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { Organization } from 'src/app/models/tmf/party-catalog';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
@@ -25,6 +25,11 @@ describe('OrganizationDetailsComponent', () => {
     fixture.detectChanges();
   });
 
+  const redraw = () => {
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -41,7 +46,7 @@ describe('OrganizationDetailsComponent', () => {
       }]
     } as Organization;
 
-    fixture.detectChanges();
+    redraw();
 
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Support');

@@ -1,5 +1,5 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
   faBadgeCheck,
@@ -25,7 +25,6 @@ interface ProviderIncludedCard {
     selector: 'app-landing-page-providers-included',
     templateUrl: './landing-providers-included.component.html',
     styleUrl: './landing-providers-included.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe, FontAwesomeModule, CarouselComponent]
 })
 export class LandingPageProvidersIncludedComponent {

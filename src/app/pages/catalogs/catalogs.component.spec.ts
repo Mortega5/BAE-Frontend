@@ -333,7 +333,7 @@ describe('CatalogsComponent', () => {
 
   it('onClick should close an open sort dropdown', () => {
     component.showSortDropdown = true;
-    const cdrSpy = spyOn((component as any).cdr, 'detectChanges');
+    const cdrSpy = spyOn((component as any).cdr, 'markForCheck');
 
     component.onClick();
 
@@ -343,7 +343,7 @@ describe('CatalogsComponent', () => {
 
   it('onClick should do nothing when the sort dropdown is closed', () => {
     component.showSortDropdown = false;
-    const cdrSpy = spyOn((component as any).cdr, 'detectChanges');
+    const cdrSpy = spyOn((component as any).cdr, 'markForCheck');
 
     component.onClick();
 

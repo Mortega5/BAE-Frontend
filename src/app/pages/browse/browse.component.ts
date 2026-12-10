@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
 import { Router } from '@angular/router';
@@ -25,13 +25,13 @@ interface PopularOffer {
     selector: 'app-browse',
     imports: [FormsModule, TranslatePipe, FontAwesomeModule, ButtonComponent],
     templateUrl: './browse.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './browse.component.css'
 })
 export class BrowseComponent implements OnInit {
   private api = inject(ApiServiceService);
   private router = inject(Router);
   private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
 
   categories: Category[] = [];
   searchQuery = '';
@@ -89,6 +89,7 @@ export class BrowseComponent implements OnInit {
       console.error('Error loading categories:', e);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -145,6 +146,7 @@ export class BrowseComponent implements OnInit {
       this.popularCandidates = [];
     } finally {
       this.popularLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
