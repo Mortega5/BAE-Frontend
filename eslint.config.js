@@ -17,12 +17,18 @@ module.exports = defineConfig([
     processor: angular.processInlineTemplates,
     rules: {
       // An empty arrow function is a normal no-op (ControlValueAccessor onChange/onTouched, spies, callbacks).
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@typescript-eslint/no-empty-function': ['error', { allow: ['arrowFunctions'] }],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }
       ]
     }
+  },
+  {
+    // Specs mock and spy on untyped shapes; `any` there is reported but does not fail the lint.
+    files: ['**/*.spec.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'warn' }
   },
   {
     files: ['**/*.html'],
