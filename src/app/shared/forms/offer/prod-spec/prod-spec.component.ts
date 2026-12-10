@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   FormControl,
@@ -47,12 +47,12 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
         DatePipe,
     ],
     templateUrl: './prod-spec.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './prod-spec.component.css'
 })
 export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestroy {
   private prodSpecService = inject(ProductSpecServiceService);
   private datePipe = inject(DatePipe);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() formType!: string;
   @Input() data: ProductOffering | null | undefined;
@@ -172,6 +172,7 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
       this.originalValue = prodSpec;
       this.hasBeenModified = false;
     }
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: ProductSpecification | null) => void): void {

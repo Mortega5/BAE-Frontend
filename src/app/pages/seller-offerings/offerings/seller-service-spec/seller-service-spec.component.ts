@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -29,7 +29,6 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-service-spec',
     templateUrl: './seller-service-spec.component.html',
     styleUrl: './seller-service-spec.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ServiceSpecActionsComponent, ServiceSpecDockComponent, TranslatePipe]
 })
 export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -38,6 +37,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ServiceSpecification }>;
@@ -105,6 +105,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
         if (ev.type === 'ChangedSession') {
           this.dock.close();
           this.initServices();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -156,6 +157,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
         if (this.searchField.value == '') {
           this.filter = undefined;
           this.paginatedTable?.refresh(true);
+          this.cdr.markForCheck();
         }
       });
     }
@@ -169,6 +171,7 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
   fetchServSpecs = (params: PageRequest): Promise<PageResult<ServiceSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const status = this.tabState.statuses;
     return this.servSpecService.getServiceSpecByUserPaged(params, this.filter, status, this.partyId);
   }

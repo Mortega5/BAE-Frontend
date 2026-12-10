@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from "@ngx-translate/core";
@@ -22,7 +22,6 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
         ButtonComponent,
     ],
     templateUrl: './update-usage-spec.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './update-usage-spec.component.css'
 })
 export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
@@ -56,6 +55,7 @@ export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
       console.error('Error loading usage specification', error);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 

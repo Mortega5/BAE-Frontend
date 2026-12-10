@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -93,8 +93,7 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
         ConfirmModalComponent,
         UnsavedChangesModalComponent,
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './service-spec-form.component.html',
+    templateUrl: './service-spec-form.component.html'
 })
 export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private localStorage = inject(LocalStorageService);
@@ -106,6 +105,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
   private attachmentService = inject(AttachmentServiceService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** True when embedded inside another flow (e.g. the product spec form's service picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
@@ -285,12 +285,13 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   constructor() {
     const notificationService = this.notificationService;
 
-    this.upload = new DatasetUploadTracker(notificationService);
+    this.upload = new DatasetUploadTracker(notificationService, () => this.cdr.markForCheck());
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
           if (!belongsToParty(this.serv, this.partyId)) {
             this.notificationService.showInfo(this.translate.instant('UPDATE_SERV_SPEC._wrong_org_notice'));
             this.leaveAllowed = true;
@@ -316,6 +317,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         console.error('Error loading service spec', error);
       } finally {
         this.loading = false;
+        this.cdr.markForCheck();
       }
     }
   }
@@ -441,6 +443,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     try {
       this.dataset = await lastValueFrom(this.datasetService.get(id));
       showStoredDataset(this.replaceForm, this.dataset);
+      this.cdr.markForCheck();
     } catch (error) {
       const { key, message } = DatasetService.toError(error);
       this.notificationService.showError(key, { details: message });
@@ -556,6 +559,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         next: done => {
           if (!done) return;
           this.loading = false;
+          this.cdr.markForCheck();
           this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
           this.leaveAllowed = true;
           this.goBack(this.serv?.lifecycleStatus);
@@ -611,6 +615,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.servSpecService.updateServSpec(body as ServiceSpecification_Update, this.serv!.id!).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
         this.leaveAllowed = true;
         this.goBack(this.serv?.lifecycleStatus);
@@ -624,6 +629,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     const { key, message } = DatasetService.toError(error);
     this.notificationService.showError(key, { details: message });
     this.loading = false;
+    this.cdr.markForCheck();
   }
 
   saveDraft(): void {
@@ -649,6 +655,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       next: created => {
         if (!created) return;
         this.loading = false;
+        this.cdr.markForCheck();
         this.showPublishDraftModal = false;
         this.notificationService.showSuccess('CREATE_SERV_SPEC._create_success');
         if (this.embedded) {
@@ -668,6 +675,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.notificationService.showError(key, { details: errorDetail(error) });
     this.loading = false;
     this.showPublishDraftModal = false;
+    this.cdr.markForCheck();
   }
 
   statusBadgeVariant(status: string): BadgeStatus {
@@ -698,6 +706,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     (this.datasetMode ? this.datasetService.remove(this.serv!.id!) : this.servSpecService.deleteServSpec(this.serv!.id!)).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_SERV_SPEC._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.serv?.lifecycleStatus);
@@ -705,6 +714,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       error: (error: unknown) => {
         console.error('There was an error while deleting the service specification!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_SERV_SPEC._delete_error', { details: errorDetail(error) });
       },
     });
@@ -717,11 +727,13 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         this.loading = false;
         this.serv!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_SERV_SPEC._publish_success');
       },
       error: (error: unknown) => {
         console.error('There was an error while publishing the service specification!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_SERV_SPEC._publish_error', { details: errorDetail(error) });
       },
     });

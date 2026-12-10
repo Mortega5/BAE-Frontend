@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -45,13 +45,13 @@ interface OrganizationInfo {
 @Component({
     selector: 'request-validation-modal',
     imports: [AlertComponent, TranslatePipe, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {
   private localStorage = inject(LocalStorageService);
   private accountService = inject(AccountServiceService);
   private prodSpecService = inject(ProductSpecServiceService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() showModal = false;
   @Input() productSpec: ProductSpecification | null | undefined;
@@ -180,11 +180,13 @@ export class RequestValidationModalComponent implements OnChanges {
       next: () => {
         this.requestValidationLoading = false;
         this.closeModal.emit();
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('There was an error while requesting validation!', error);
         this.requestValidationLoading = false;
         this.requestValidationError = this.extractErrorMessage(error);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -202,6 +204,8 @@ export class RequestValidationModalComponent implements OnChanges {
     } catch (error) {
       console.error('There was an error while loading organization info!', error);
       this.organizationInfo = this.getEmptyOrganizationInfo();
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 

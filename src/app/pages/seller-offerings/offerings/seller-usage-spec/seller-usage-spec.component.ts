@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -26,7 +26,6 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
     selector: 'seller-usage-spec',
     imports: [TranslatePipe, FontAwesomeModule, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
     templateUrl: './seller-usage-spec.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './seller-usage-spec.component.css'
 })
 export class SellerUsageSpecComponent implements OnInit, OnDestroy {
@@ -35,6 +34,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: UsageSpecification }>;
@@ -91,6 +91,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
         if (ev.type === 'ChangedSession') {
           this.dock.close();
           this.initUsageSpecs();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -113,6 +114,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
         if (this.searchField.value == '') {
           this.filter = undefined;
           this.paginatedTable?.refresh(true);
+          this.cdr.markForCheck();
         }
       });
     }
@@ -133,6 +135,7 @@ export class SellerUsageSpecComponent implements OnInit, OnDestroy {
   fetchUsageSpecs = (params: PageRequest): Promise<PageResult<UsageSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const status = this.tabState.statuses;
     return this.usageService.getUsageSpecByUserPaged(params, this.filter, status, this.partyId);
   }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -32,7 +32,6 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-product-spec',
     templateUrl: './seller-product-spec.component.html',
     styleUrl: './seller-product-spec.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ProductSpecActionsComponent, ProductSpecDockComponent, TranslatePipe]
 })
 export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -41,6 +40,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ProductSpecification }>;
@@ -121,6 +121,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
         if (ev.type === 'ChangedSession') {
           this.dock.close();
           this.initProdSpecs();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -195,6 +196,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
   fetchProdSpecs = (params: PageRequest): Promise<PageResult<ProductSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const status = this.tabState.statuses;
     const filter = this.kind ? { ...this.filter, ...productSpecKindFilter(this.kind) } : this.filter;
     return this.prodSpecService.getProdSpecByUserPaged(params, filter, status, this.partyId, this.isBundle);

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { ReactiveFormsModule } from "@angular/forms";
 import { Router } from '@angular/router';
 import { TranslatePipe } from "@ngx-translate/core";
@@ -17,7 +17,6 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
         ButtonComponent
     ],
     templateUrl: './create-usage-spec.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './create-usage-spec.component.css'
 })
 

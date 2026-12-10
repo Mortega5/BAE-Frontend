@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors } from "@angular/forms";
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
@@ -52,7 +52,6 @@ const DELETED_STATUSES = ['Retired', 'Obsolete'];
         StepperStepDirective
     ],
     templateUrl: './usage-spec.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usage-spec.component.css'
 })
 export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
@@ -63,6 +62,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
 
   @Input() formType: 'create' | 'update' = 'create';
@@ -103,6 +103,8 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
       .pipe(takeUntil(this.destroy$))
       .subscribe(status => {
         this.isFormValid = status === 'VALID';
+        // Also fires when an async validator of a subform settles, outside any template event of this view
+        this.cdr.markForCheck();
       });
 
     // Subscribe to subform changes
@@ -121,6 +123,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     console.log('📝 Subform change received:', change);
     this.formChanges[change.subformType] = change;
     this.hasChanges = Object.keys(this.formChanges).length > 0;
+    this.cdr.markForCheck();
     console.log('📝 Has changes:', this.hasChanges);
     console.log(this.formChanges[change.subformType])
   }
@@ -204,6 +207,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
       this.loadingData = true;
       await this.loadUsageSpecData();
       this.loadingData = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -258,12 +262,14 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
       next: data => {
         console.log('usageSpec created:')
         console.log(data)
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('USAGE_SPECS._create_success');
         this.leaveAllowed = true;
         this.goBack(lifecycleStatus);
       },
       error: error => {
         console.error('There was an error while creating the usageSpec!', error);
+        this.cdr.markForCheck();
         this.notificationService.showError('USAGE_SPECS._create_error', { details: error?.error?.error || error?.error?.message || error?.message });
       }
     });
@@ -297,6 +303,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     } catch (error) {
       console.error('❌ Error updating Usage Spec:', error);
       const failure = error as HttpErrorResponse;
+      this.cdr.markForCheck();
       this.notificationService.showError('USAGE_SPECS._update_error', { details: failure?.error?.error || failure?.error?.message || failure?.message });
     }
   }
@@ -317,6 +324,8 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     } catch (error) {
       console.error('Could not check which offerings use this usage spec', error);
       this.deleteCheck = 'error';
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -342,6 +351,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.usageSpecService.updateUsageSpec({ lifecycleStatus }, this.usageSpec.id!).subscribe({
       next: () => {
         this.actionLoading = false;
+        this.cdr.markForCheck();
         this.usageSpec.lifecycleStatus = lifecycleStatus;
         this.notificationService.showSuccess(successKey);
         if (leave) {
@@ -351,6 +361,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
       },
       error: error => {
         this.actionLoading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError(errorKey, { details: error?.error?.error || error?.error?.message || error?.message });
       }
     });

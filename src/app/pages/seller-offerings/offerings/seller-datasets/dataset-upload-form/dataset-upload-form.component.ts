@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -23,6 +23,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 export class DatasetUploadFormComponent {
   private datasetService = inject(DatasetService);
   private notificationService = inject(NotificationService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Output() created = new EventEmitter<Dataset>();
   @Output() cancelled = new EventEmitter<void>();
@@ -43,7 +44,7 @@ export class DatasetUploadFormComponent {
   constructor() {
     const notificationService = this.notificationService;
 
-    this.upload = new DatasetUploadTracker(notificationService);
+    this.upload = new DatasetUploadTracker(notificationService, () => this.cdr.markForCheck());
   }
 
   submit(): void {

@@ -1,4 +1,4 @@
-import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
@@ -61,12 +61,12 @@ const ON_FAILURE_OPTIONS = [
 @Component({
     selector: 'app-blueprint-product-form',
     imports: [TranslatePipe, ButtonComponent, DynamicFormComponent, TableInputComponent, ModalComponent, AlertComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './blueprint-product-form.component.html'
 })
 export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   private prodSpecService = inject(ProductSpecServiceService);
   private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() mode: 'create' | 'update' = 'create';
   @Input() blueprintConfig?: Omit<BlueprintProductFormValue, 'valid'>;
@@ -191,6 +191,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     ref.instance.created.subscribe(created => this.onSpecCreated(created));
     ref.instance.cancelled.subscribe(() => this.closeCreateSpecModal());
     this.createSpecRef = ref;
+    this.cdr.markForCheck();
   }
 
   openCreateSpecModal(): void {
@@ -201,6 +202,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     this.showCreateSpecModal = false;
     this.createSpecRef?.destroy();
     this.createSpecRef = undefined;
+    this.cdr.markForCheck();
   }
 
   /** The new spec is picked for the step being edited, and listed in the table. */
@@ -209,6 +211,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     this.specsCache.set(created.id!, created);
     this.stepForm.patchValue({ componentProductSpec: created });
     this.stepFormRevision++;
+    this.cdr.markForCheck();
   }
 
   ngOnInit(): void {

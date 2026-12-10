@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -81,9 +81,7 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
         UnsavedChangesModalComponent,
         LoadingSpinnerComponent,
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './resource-spec-form.component.html',
-
+    templateUrl: './resource-spec-form.component.html'
 })
 export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private localStorage = inject(LocalStorageService);
@@ -94,6 +92,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
   private attachmentService = inject(AttachmentServiceService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** True when embedded inside another flow (e.g. the product spec form's resource picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
@@ -203,6 +202,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
           if (!belongsToParty(this.res, this.partyId)) {
             this.notificationService.showInfo(this.translate.instant('UPDATE_RES_SPEC._wrong_org_notice'));
             this.leaveAllowed = true;
@@ -228,6 +228,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         console.error('Error loading resource spec', error);
       } finally {
         this.loadingRes = false;
+        this.cdr.markForCheck();
       }
     }
 
@@ -346,6 +347,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
             const value = Array.isArray(raw) ? raw[0] : raw;
             this.originalDeploymentChar = found ? { ...found, value } as SoftwareCharacteristic : null;
             this.deploymentInitialValue = value as SoftwareDeploymentDefinition | undefined;
+            this.cdr.markForCheck();
           });
       }
     }
@@ -420,8 +422,10 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     // The step is destroyed when the user moves away, so keep the latest value to re-seed the next instance.
     form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
       if (this.deploymentForm === form) this.deploymentInitialValue = structuredClone(form.getRawValue());
+      this.cdr.markForCheck();
     });
     if (form.pristine && this.deploymentInitialValue && !this.isUpdate) form.markAsDirty();
+    this.cdr.markForCheck();
   }
 
   /**
@@ -528,6 +532,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
           next: done => {
             if (!done) return;
             this.loading = false;
+            this.cdr.markForCheck();
             this.notificationService.showSuccess('CREATE_RES_SPEC._update_success');
             this.leaveAllowed = true;
             this.goBack(this.res?.lifecycleStatus);
@@ -562,6 +567,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         next: created => {
           if (!created) return;
           this.loading = false;
+          this.cdr.markForCheck();
           this.showPublishDraftModal = false;
           this.notificationService.showSuccess('CREATE_RES_SPEC._create_success');
           if (this.embedded) {
@@ -581,6 +587,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.notificationService.showError(key, { details: errorDetail(error) });
     this.loading = false;
     this.showPublishDraftModal = false;
+    this.cdr.markForCheck();
   }
 
   statusBadgeVariant(status: string): BadgeStatus {
@@ -610,6 +617,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.resSpecService.deleteResSpec(this.res!.id!, this.res?.['@type'] as ResourceSpecType).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_RES_SPEC._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.res?.lifecycleStatus);
@@ -617,6 +625,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       error: (error: unknown) => {
         console.error('There was an error while deleting the resource specification!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_RES_SPEC._delete_error', { details: errorDetail(error) });
       },
     });
@@ -629,11 +638,13 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.loading = false;
         this.res!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_RES_SPEC._publish_success');
       },
       error: (error: unknown) => {
         console.error('There was an error while publishing the resource specification!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_RES_SPEC._publish_error', { details: errorDetail(error) });
       },
     });

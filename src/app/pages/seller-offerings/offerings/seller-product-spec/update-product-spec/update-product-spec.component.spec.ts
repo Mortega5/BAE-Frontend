@@ -455,7 +455,7 @@ describe('UpdateProductSpecComponent', () => {
 
   describe('compliance ISO handling', () => {
     it('removeISO should move an item back to available', () => {
-      const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+      const detectSpy = spyOn((component as any).cdr, 'markForCheck');
       component.selectedISOS = [{ name: 'Compliance:ISO123', url: '', mandatory: false, domesupported: true }];
       component.availableISOS = [];
       component.removeISO(component.selectedISOS[0]);
@@ -571,7 +571,7 @@ describe('UpdateProductSpecComponent', () => {
     });
 
     it('saveRel and deleteRel should manage prodRelationships', () => {
-      const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+      const detectSpy = spyOn((component as any).cdr, 'markForCheck');
       component.relForm.patchValue({
         relType: 'dependency',
         prodSpec: { id: 'r1', href: 'href', name: 'Rel1' }

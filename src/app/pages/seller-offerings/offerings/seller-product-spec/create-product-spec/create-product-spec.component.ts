@@ -1,5 +1,5 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -8,7 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { lastValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-icons';
-import { FormField, SelectOption, TableFormField } from 'src/app/models/formFields/form-field.model';
+import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { HELM_DEPLOYMENT_CHARACTERISTICS, isHelmDeploymentCharacteristic } from 'src/app/models/helm-deployment-characteristics.const';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import type { AttachmentRefOrValue, BundledProductSpecification, ProductSpecification, ProductSpecificationCharacteristic, ProductSpecification_Create } from 'src/app/models/tmf/product-catalog';
@@ -131,7 +131,6 @@ export const DATASET_TEMPLATE = 'dataset';
     ],
     templateUrl: './create-product-spec.component.html',
     styleUrl: './create-product-spec.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [DatePipe]
 })
 export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
@@ -561,6 +560,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -572,15 +572,16 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     }
     this.complianceForm.get('selfAttestation')!.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(file => this.onSelfAttestationChange(file));
+      .subscribe(file => { this.onSelfAttestationChange(file); this.cdr.markForCheck(); });
     this.complianceForm.get('additionalAttachments')!.valueChanges
       .pipe(takeUntil(this.destroy$))
-      .subscribe(files => this.onComplianceAttachmentsChange(files));
+      .subscribe(files => { this.onComplianceAttachmentsChange(files); this.cdr.markForCheck(); });
     this.initPartyInfo();
     this.generalForm.get('dspCompatible')!.valueChanges
       .pipe(takeUntil(this.destroy$))
       .subscribe(dspCompatible => {
         this.showDspConfigStep = !!dspCompatible;
+        this.cdr.markForCheck();
       });
   }
 
@@ -675,24 +676,26 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     if (this.itemModal.type === 'benefit') {
       const entry = { name, description };
       if (this.itemModal.editIdx !== null) {
-        this.businessBenefits[this.itemModal.editIdx] = entry;
+        this.businessBenefits = this.businessBenefits.map((item, i) => i === this.itemModal.editIdx ? entry : item);
       } else {
-        this.businessBenefits.push(entry);
+        this.businessBenefits = [...this.businessBenefits, entry];
       }
     } else {
       const list = this.itemModal.type === 'feature' ? this.keyFeatures : this.useCases;
       const entry = { name, description, icon: this.itemModal.icon };
-      if (this.itemModal.editIdx !== null) {
-        list[this.itemModal.editIdx] = entry;
-      } else {
-        list.push(entry);
-      }
+      const updated = this.itemModal.editIdx !== null
+        ? list.map((item, i) => i === this.itemModal.editIdx ? entry : item)
+        : [...list, entry];
+      if (this.itemModal.type === 'feature') this.keyFeatures = updated; else this.useCases = updated;
     }
     this.closeItemModal();
   }
 
   removeItem(type: 'feature' | 'benefit' | 'usecase', idx: number): void {
-    this.itemListFor(type).splice(idx, 1);
+    const remaining = (this.itemListFor(type) as SpecContentItem[]).filter((_, i) => i !== idx);
+    if (type === 'feature') this.keyFeatures = remaining as typeof this.keyFeatures;
+    else if (type === 'benefit') this.businessBenefits = remaining as typeof this.businessBenefits;
+    else this.useCases = remaining as typeof this.useCases;
   }
 
   private buildItemColumns(type: SpecContentItemType) {
@@ -764,7 +767,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         this.characteristicItems = this.buildCharacteristicItems();
         break;
       case 'relationships':
-        this.getProdSpecsRel(false);
+        void this.getProdSpecsRel(false);
         break;
     }
     if (event.isLastStep) { this.showFinish(); }
@@ -907,11 +910,12 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       this.prodSpecService.getProdSpecByUser.bind(this.prodSpecService)).then(data => {
         this.prodSpecRelPageCheck = data.page_check;
         this.prodSpecRels = data.items;
-        (this.relFormFields[1] as TableFormField).items = data.items;
+        this.relFormFields = this.relFormFields.map((field, i) => i === 1 ? { ...field, items: data.items } as FormField : field);
         this.nextProdSpecRels = data.nextItems;
         this.prodSpecRelPage = data.page;
         this.loadingprodSpecRel = false;
         this.loadingprodSpecRel_more = false;
+        this.cdr.markForCheck();
       })
   }
 
@@ -922,12 +926,12 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   saveRel() {
     const { relType, prodSpec } = this.relForm.value;
     this.showCreateRel = false;
-    this.prodRelationships.push({
+    this.prodRelationships = [...this.prodRelationships, {
       id: prodSpec.id,
       href: prodSpec.href,
       relationshipType: relType,
       productSpec: prodSpec
-    });
+    }];
     this.relForm.reset({ relType: 'migration', prodSpec: null });
     console.log(this.prodRelationships)
   }
@@ -935,10 +939,9 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   deleteRel(rel: ProdRelationship) {
     const index = this.prodRelationships.findIndex(item => item.id === rel.id);
     if (index !== -1) {
-      console.log('eliminar')
-      this.prodRelationships.splice(index, 1);
+      this.prodRelationships = this.prodRelationships.filter((_, i) => i !== index);
     }
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   getFilteredCharacteristicsForCurrentStep(): ProductSpecificationCharacteristic[] {
@@ -985,6 +988,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     const needsHelmDefaults = deploymentTypes.some(type => type === 'helm');
 
     this.syncHelmDeploymentCharacteristics(needsHelmDefaults);
+    this.cdr.markForCheck();
   }
 
   /** The dataset list endpoint has no total, so all of the seller's datasets are loaded and paged here. */
@@ -1027,6 +1031,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       : created;
     await this.onResourceSpecsChange([...this.selectedResourceSpecs, spec]);
     this.resourceSpecsTable?.refresh(true);
+    this.cdr.markForCheck();
   }
 
   /** Resolves a SoftwareSpecification's deployment type ('helm'/'docker') via its
@@ -1299,7 +1304,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     try {
       if (this.datasetMode && !this.existingSource) {
         if (!this.createdDataset) {
-          this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => this.uploadProgress = progress);
+          this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => { this.uploadProgress = progress; this.cdr.markForCheck(); });
         }
         this.applyDataset(this.createdDataset);
       } else if (this.apiMode && !this.apiSource.existing) {
@@ -1356,10 +1361,15 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   private async createProduct(lifecycleStatus: 'Active' | 'Launched') {
     if (!this.productSpecToCreate) return;
     this.loading = true;
-    if (!(await this.uploadPendingFiles())) return;
-    this.productSpecToCreate!.lifecycleStatus = lifecycleStatus;
-    const makesWhatItSells = (this.datasetMode && !this.existingSource) || (this.apiMode && !this.apiSource.existing);
-    if (makesWhatItSells && !(await this.createSoldSource(lifecycleStatus))) return;
+    this.cdr.markForCheck();
+    try {
+      if (!(await this.uploadPendingFiles())) return;
+      this.productSpecToCreate!.lifecycleStatus = lifecycleStatus;
+      const makesWhatItSells = (this.datasetMode && !this.existingSource) || (this.apiMode && !this.apiSource.existing);
+      if (makesWhatItSells && !(await this.createSoldSource(lifecycleStatus))) return;
+    } finally {
+      this.cdr.markForCheck();
+    }
     this.prodSpecService.postProdSpec(this.productSpecToCreate).subscribe({
       next: data => {
         this.loading = false;
@@ -1371,6 +1381,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
           this.leaveAllowed = true;
           this.goBack(lifecycleStatus);
         }
+        this.cdr.markForCheck();
       },
       error: error => {
         console.error('There was an error while creating!', error);
@@ -1379,6 +1390,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         const details = error?.error?.error || error?.error?.message || error?.message;
         if (error?.status === 422 && this.customDatasetSelected) this.datasetSource.policyServerError = details;
         this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details });
+        this.cdr.markForCheck();
       }
     });
   }

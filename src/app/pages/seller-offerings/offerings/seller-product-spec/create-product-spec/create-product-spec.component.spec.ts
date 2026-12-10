@@ -347,7 +347,7 @@ describe('CreateProductSpecComponent', () => {
   });
 
   it('saveRel and deleteRel should manage relationships', () => {
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
+    const detectSpy = spyOn((component as any).cdr, 'markForCheck');
     component.relForm.patchValue({ relType: 'dependency', prodSpec: { id: 'r1', href: 'href-1' } });
     component.saveRel();
     expect(component.showCreateRel).toBeFalse();
