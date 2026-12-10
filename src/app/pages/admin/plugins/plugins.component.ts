@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { finalize, firstValueFrom } from 'rxjs';
 import { PluginInfo } from 'src/app/models/asset-type.model';
@@ -16,6 +15,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { PluginActionsComponent } from './plugin-actions/plugin-actions.component';
 import { environment } from 'src/environments/environment';
 
 const PACKAGE_CONTROL = 'package';
@@ -36,11 +36,12 @@ const DELETE_ERRORS: Record<number, string> = { 401: '_unauthorized', 403: '_for
 @Component({
   selector: 'admin-plugins',
   standalone: true,
-  imports: [TranslateModule, ContentCardComponent, ButtonComponent, AlertComponent, ConfirmModalComponent, DynamicFormComponent, FilteredPaginatedTableComponent],
+  imports: [TranslateModule, ContentCardComponent, ButtonComponent, AlertComponent, ConfirmModalComponent, DynamicFormComponent, FilteredPaginatedTableComponent, PluginActionsComponent],
   templateUrl: './plugins.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PluginsComponent {
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: PluginInfo }>;
   @ViewChild(FilteredPaginatedTableComponent) private table?: FilteredPaginatedTableComponent<PluginInfo>;
 
   installFields: FormField[] = [];
@@ -72,13 +73,7 @@ export class PluginsComponent {
       },
       { header: 'ADMIN_PLUGINS._version', getValue: (item: PluginInfo) => item.version, width: 'w-[120px]', sortKey: 'version' },
       { header: 'ADMIN_PLUGINS._author', getValue: (item: PluginInfo) => item.author || '-', sortKey: 'author', hideOnMobile: true },
-      {
-        header: 'ADMIN_PLUGINS._actions', type: 'actions', width: 'w-28',
-        actions: [{
-          icon: faTrash, tooltip: 'ADMIN_PLUGINS._delete', dataCy: 'adminDeletePlugin', buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
-          showIf: () => this.canModify, onClick: (plugin: PluginInfo) => this.requestDelete(plugin)
-        }]
-      }
+      { header: 'ADMIN_PLUGINS._actions', type: 'template', width: 'w-[56px]', getTemplate: () => this.rowMenu }
     ];
   }
 

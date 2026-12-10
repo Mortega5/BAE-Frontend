@@ -50,3 +50,8 @@
   [message]="pendingDeletion ? ('ADMIN_PLUGINS._delete_confirm' | translate:{ name: pendingDeletion.name, version: pendingDeletion.version }) : ''"
   confirmLabel="ADMIN_PLUGINS._delete" cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="danger"
   (resolved)="onDeleteResolved($event)" (closed)="pendingDeletion = null" />
+
+<!-- The cell of the column of actions of each row: the menu with what can be done to the plugin, which does not select the row -->
+<ng-template #rowMenu let-plugin>
+  <admin-plugin-actions [disabled]="!canModify" (delete)="requestDelete(plugin)" />
+</ng-template>

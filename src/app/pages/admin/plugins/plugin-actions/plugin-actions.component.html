@@ -1,0 +1,14 @@
+<div class="relative">
+  <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="adminPluginActionsMenu" [disabled]="disabled"
+    [attr.aria-label]="'ADMIN_PLUGINS._actions' | translate" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
+  @if (menuOpen) {
+  <!-- In a table the menu is fixed to the window, since the table scrolls and would cut off an absolute one -->
+  <app-dropdown-panel class="z-[56] w-44 fixed" [style.top.px]="menuTop" [style.bottom.px]="menuBottom" [style.right.px]="menuRight" role="menu">
+    <button type="button" role="menuitem" data-cy="adminDeletePlugin" class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger"
+      (click)="askDelete()">
+      <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+      <span>{{ 'ADMIN_PLUGINS._delete' | translate }}</span>
+    </button>
+  </app-dropdown-panel>
+  }
+</div>
