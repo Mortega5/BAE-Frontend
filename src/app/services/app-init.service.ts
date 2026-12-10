@@ -1,10 +1,10 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import moment from "moment";
 import { Observer } from "rxjs";
 import { applyRuntimeSearchFiltersConfig } from "src/app/data/availableFilters";
 import { applyRuntimeFeaturesConfig } from "src/app/data/featuresConfig";
 import { environment } from "src/environments/environment";
+import { addDuration } from 'src/app/shared/date-utils';
 
 /** The runtime configuration the server answers on `/config`. */
 export interface RuntimeConfig {
@@ -79,7 +79,7 @@ export class AppInitService {
           environment.analyticsEnabled = config.analyticsEnabled ?? false;
           environment.analytics = this.getAnalyticsUrl(config);
           environment.feedbackCampaign = config.feedbackCampaign ?? false;
-          environment.feedbackCampaignExpiration = config.feedbackCampaignExpiration ?? moment().add(1, 'week').unix();
+          environment.feedbackCampaignExpiration = config.feedbackCampaignExpiration ?? Math.floor(addDuration(1, 'weeks').getTime() / 1000);
           environment.documentApi = config.documentApi ?? environment.documentApi;
           environment.googleTagManagerId = config.googleTagManagerId ?? '';
           environment.providerThemeName = config.theme ?? 'default';

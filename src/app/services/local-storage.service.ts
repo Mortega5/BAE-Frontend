@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import moment from 'moment';
 import {Category, LoginInfo} from "../models/interfaces";
 import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -87,7 +87,7 @@ export class LocalStorageService {
   // hand-copied across ~40 components.
   isLoggedIn(): boolean {
     const aux = this.getObject('login_items') as LoginInfo;
-    return JSON.stringify(aux) !== '{}' && ((aux.expire - moment().unix()) - 4) > 0;
+    return JSON.stringify(aux) !== '{}' && ((aux.expire - nowEpochSeconds()) - 4) > 0;
   }
 
   // The current session, or null if not logged in / expired.

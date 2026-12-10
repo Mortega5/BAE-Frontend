@@ -3,7 +3,6 @@ import { FormControl } from '@angular/forms';
 
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
 import { faChevronRight, faMagnifyingGlassPlus } from '@fortawesome/pro-solid-svg-icons';
-import moment from 'moment';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FeedbackInfo } from 'src/app/models/interfaces';
@@ -34,6 +33,7 @@ import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-sp
 import { CardComponent } from '../../shared/card/card.component';
 import { FeedbackModalComponent } from '../../shared/feedback-modal/feedback-modal.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { addDuration, nowEpochSeconds } from 'src/app/shared/date-utils';
 
 @Component({
     selector: 'bae-search',
@@ -205,14 +205,14 @@ export class SearchComponent implements OnInit, OnDestroy {
 
           if (JSON.stringify(feedbackInfo) === '{}') {
             const wantsFeedback = {
-              "expire": environment?.feedbackCampaignExpiration ?? moment().add(1, 'week').unix(),
+              "expire": environment?.feedbackCampaignExpiration ?? Math.floor(addDuration(1, 'weeks').getTime() / 1000),
             }
             this.localStorage.setObject('feedback', wantsFeedback);
             this.feedback = true;
           } else {
             if ("expire" in feedbackInfo) {
               const expiration = feedbackInfo?.expire ?? 0
-              if (((expiration - moment().unix()) - 4) < 0 && ((environment.feedbackCampaignExpiration - moment().unix()) - 4) > 0) {
+              if (((expiration - nowEpochSeconds()) - 4) < 0 && ((environment.feedbackCampaignExpiration - nowEpochSeconds()) - 4) > 0) {
                 const wantsFeedback: FeedbackInfo = {
                   "expire": environment?.feedbackCampaignExpiration,
                 }

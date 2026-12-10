@@ -4,7 +4,6 @@ import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import moment from 'moment';
 import { map, Subject, takeUntil } from 'rxjs';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { ProductOffering } from 'src/app/models/product.model';
@@ -28,6 +27,7 @@ import { LandingStatsComponent } from './landing-stats/landing-stats.component';
 import { LandingWhatsDome } from './landing-whatsdome/landing-whatsdome.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchInputComponent } from 'src/app/shared/search-input/search-input.component';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 export interface ILandingStats {
   services: number;
@@ -159,8 +159,8 @@ export class LandingComponent implements OnInit, OnDestroy {
         console.debug('moment');
         console.info(`Expire: ${new Date(aux['expire'] * 1000)}`);
         console.debug(`Now: ${Date.now()}`);
-        console.debug(`Remain: ${aux['expire'] - moment().unix()}s`);
-        console.debug(aux['expire'] - moment().unix() <= 5);
+        console.debug(`Remain: ${aux['expire'] - nowEpochSeconds()}s`);
+        console.debug(aux['expire'] - nowEpochSeconds() <= 5);
       }
     }
 

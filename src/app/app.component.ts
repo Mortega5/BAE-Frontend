@@ -5,7 +5,6 @@ import { NavigationEnd, RouterOutlet } from '@angular/router';
 import { Router } from '@angular/router';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { RefreshLoginServiceService } from "src/app/services/refresh-login-service.service";
-import moment from 'moment';
 import {ThemeService} from "./services/theme.service";
 import { LocaleService } from './services/locale.service';
 import {environment} from "../environments/environment";
@@ -15,6 +14,7 @@ import { NotificationComponent } from './shared/notification/notification.compon
 import { OrganizationProfileNoticeComponent } from './shared/organization-profile-notice/organization-profile-notice.component';
 import { FooterComponent } from './shared/footer/footer.component';
 import { ChatbotWidgetComponent } from './chatbot-widget/chatbot-widget.component';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 
 @Component({
@@ -75,14 +75,14 @@ export class AppComponent implements OnInit {
         // An empty payload (logout) carries no expire; just stop the
         // refresh loop instead of scheduling one with a NaN duration.
         if (info?.expire) {
-          this.refreshApi.startInterval(((info.expire - moment().unix())-4)*1000, ev);
+          this.refreshApi.startInterval(((info.expire - nowEpochSeconds())-4)*1000, ev);
         }
       }
     })
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       this.refreshApi.stopInterval();
-      this.refreshApi.startInterval(((aux.expire - moment().unix())-4)*1000, aux);
+      this.refreshApi.startInterval(((aux.expire - nowEpochSeconds())-4)*1000, aux);
     }
 
     // Keep other open tabs in sync: a login/logout/session-switch there

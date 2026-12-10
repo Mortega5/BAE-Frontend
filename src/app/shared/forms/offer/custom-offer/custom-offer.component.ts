@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild, 
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
-import moment from 'moment';
 import { lastValueFrom } from 'rxjs';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
 import type { ProductOffering, ProductOfferingPrice, ProductOffering_Create, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
@@ -27,6 +26,7 @@ import type { RelatedParty } from 'src/app/models/product.model';
 import type { ComponentInput, OfferPayload, PlanInput, PreviewProductOffering, PriceRelationship } from '../offer.model';
 import { previewPricesFromPlans } from '../offer-preview.util';
 import type { PriceComponent, PricePlan } from '../price-plans/price-plan.model';
+import { addDuration, DurationUnit } from 'src/app/shared/date-utils';
 @Component({
     selector: 'app-custom-offer',
     imports: [
@@ -379,8 +379,8 @@ export class CustomOfferComponent implements OnInit, LeaveConfirmable {
       isBundle: false,
       priceType: 'discount',
       validFor: {
-        startDateTime: moment().toISOString(),
-        endDateTime: moment().add(Number(component.discountDuration), component.discountDurationUnit as moment.unitOfTime.DurationConstructor).toISOString()
+        startDateTime: new Date().toISOString(),
+        endDateTime: addDuration(Number(component.discountDuration), component.discountDurationUnit as DurationUnit).toISOString()
       },
       unitOfMeasure: {
         amount: component.discountDuration!,

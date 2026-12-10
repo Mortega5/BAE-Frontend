@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
-import moment from 'moment';
 import { LocalStorageService } from '../services/local-storage.service';
 import { AuthGuard } from './auth.guard';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 describe('AuthGuard', () => {
   let guard: AuthGuard;
@@ -51,7 +51,7 @@ describe('AuthGuard', () => {
 
   it('should allow access for a valid individual with a required role', () => {
     localStorageSpy.getValidLoginInfo.and.returnValue({
-      expire: moment().unix() + 300,
+      expire: nowEpochSeconds() + 300,
       id: 'user-1',
       logged_as: 'user-1',
       roles: [{ name: 'Seller' }],
@@ -66,7 +66,7 @@ describe('AuthGuard', () => {
 
   it('should deny access when required roles are missing', () => {
     localStorageSpy.getValidLoginInfo.and.returnValue({
-      expire: moment().unix() + 300,
+      expire: nowEpochSeconds() + 300,
       id: 'user-1',
       logged_as: 'user-1',
       roles: [{ name: 'Buyer' }],

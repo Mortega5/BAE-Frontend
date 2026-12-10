@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideTranslateService } from '@ngx-translate/core';
-import moment from 'moment';
 import { environment } from 'src/environments/environment';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -11,6 +10,7 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { OrganizationProfileNoticeComponent } from './organization-profile-notice.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 describe('OrganizationProfileNoticeComponent', () => {
   let component: OrganizationProfileNoticeComponent;
@@ -26,7 +26,7 @@ describe('OrganizationProfileNoticeComponent', () => {
   };
 
   const makeSession = (roles: string[], partyId = 'party-1') => ({
-    id: 'user-1', logged_as: 'org-1', expire: moment().unix() + 3600,
+    id: 'user-1', logged_as: 'org-1', expire: nowEpochSeconds() + 3600,
     organizations: [{ id: 'org-1', name: 'Acme', partyId, roles: roles.map(name => ({ name })) }],
   });
 
@@ -53,7 +53,7 @@ describe('OrganizationProfileNoticeComponent', () => {
   });
 
   it('stays closed when nobody is logged in as an organization', async () => {
-    session = { id: 'user-1', logged_as: 'user-1', expire: moment().unix() + 3600 };
+    session = { id: 'user-1', logged_as: 'user-1', expire: nowEpochSeconds() + 3600 };
     await component.checkOrganization(true);
     expect(component.isOpen).toBeFalse();
   });
@@ -128,7 +128,7 @@ describe('OrganizationProfileNoticeComponent', () => {
     spyOn(accountService, 'getOrgInfo').and.returnValue(new Promise(resolve => { release = resolve; }));
     spyOn(accountService, 'getPaymentInfo').and.resolveTo({ gatewaysCount: 0 });
     const first = component.checkOrganization(true);
-    session = { id: 'user-1', logged_as: 'user-1', expire: moment().unix() + 3600 };
+    session = { id: 'user-1', logged_as: 'user-1', expire: nowEpochSeconds() + 3600 };
     await component.checkOrganization();
     release({ partyCharacteristic: [], contactMedium: [] });
     await first;

@@ -13,7 +13,6 @@ import { inject, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, O
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import moment from 'moment';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
@@ -82,6 +81,7 @@ import { ProductDetailsFormComponent } from 'src/app/shared/forms/product-detail
 import { ProductDetails, composeDescription, emptyProductDetails, hasProductDetails, parseDescription } from 'src/app/shared/forms/product-details/product-details.utils';
 import { previewPricesFromPlans } from './offer-preview.util';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
+import { addDuration, diffIn, DurationUnit } from 'src/app/shared/date-utils';
 @Component({
     selector: 'app-offer-form',
     imports: [
@@ -1519,8 +1519,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       name: 'discount',
       priceType: 'discount',
       validFor: {
-        startDateTime: moment().toISOString(),
-        endDateTime: moment().add(Number(component.discountDuration), component.discountDurationUnit as moment.unitOfTime.DurationConstructor).toISOString()
+        startDateTime: new Date().toISOString(),
+        endDateTime: addDuration(Number(component.discountDuration), component.discountDurationUnit as DurationUnit).toISOString()
       },
       unitOfMeasure: {
         amount: component.discountDuration!,
@@ -2196,30 +2196,30 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   addToISOString(duration: number, unit: string): string {
-    // Mapping between custom units and Moment.js valid units
-    const unitMapping: Record<string, moment.unitOfTime.DurationConstructor> = {
+    // Mapping between the singular units callers pass and the plural ones addDuration takes
+    const unitMapping: Record<string, DurationUnit> = {
       day: 'days',
       week: 'weeks',
       month: 'months',
       year: 'years',
     };
 
-    // Validate the unit and map to Moment.js DurationConstructor
+    // Validate the unit and map it to a DurationUnit
     const validUnit = unitMapping[unit.toLowerCase()];
 
     if (validUnit) {
-      return moment().add(duration, validUnit).toISOString();
+      return addDuration(duration, validUnit).toISOString();
     } else {
       throw new Error(`Invalid unit: ${unit}. Must be one of day, week, month, or year.`);
     }
   }
 
   calculateDiscountDuration(validFor: { startDateTime: string, endDateTime: string }, unit: 'days' | 'hours' | 'months') {
-    const start = moment(validFor.startDateTime);
-    const end = moment(validFor.endDateTime);
+    const start = new Date(validFor.startDateTime);
+    const end = new Date(validFor.endDateTime);
 
     // Calculate the difference based on the given unit
-    const discountDuration = end.diff(start, unit);
+    const discountDuration = diffIn(unit, start, end);
 
     return discountDuration;
   }

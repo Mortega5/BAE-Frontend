@@ -2,7 +2,6 @@ import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrateg
 import { FormGroup, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import moment from 'moment';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
@@ -18,6 +17,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 interface OrganizationContext {
   /** Identifies session + organization + permission, to notice when any of them changes. */
@@ -203,7 +203,7 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
   private getContext(): OrganizationContext | null {
     const session = this.localStorage.getObject('login_items') as LoginInfo | null;
     if (!session?.id || !session.logged_as || session.logged_as === session.id) return null;
-    if (!Number.isFinite(session.expire) || session.expire <= moment().unix() + 4) return null;
+    if (!Number.isFinite(session.expire) || session.expire <= nowEpochSeconds() + 4) return null;
 
     const organization = session.organizations?.find((item) => item.id === session.logged_as);
     if (!organization?.partyId) return null;

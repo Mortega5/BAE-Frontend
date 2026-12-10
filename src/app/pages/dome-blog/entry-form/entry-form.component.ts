@@ -3,7 +3,6 @@ import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms'
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import {LocalStorageService} from "src/app/services/local-storage.service";
 import { ActivatedRoute, Router } from '@angular/router';
-import moment from 'moment';
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
 import { DomeBlogContentType, DomeBlogEntry } from "src/app/services/dome-blog-service.service";
 import type { HttpErrorResponse } from "@angular/common/http";
@@ -18,6 +17,7 @@ import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { toDateTimeLocal } from 'src/app/shared/date-utils';
 
 @Component({
     selector: 'app-entry-form',
@@ -530,12 +530,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       return rawDate;
     }
 
-    const parsedDate = moment(rawDate);
-    if (!parsedDate.isValid()) {
-      return '';
-    }
-
-    return parsedDate.format('YYYY-MM-DDTHH:mm');
+    return toDateTimeLocal(rawDate);
   }
 
 }

@@ -19,7 +19,6 @@ import {environment} from "../../../environments/environment";
 import {TYPES} from "../../models/types.const";
 import {AccountServiceService} from "../../services/account-service.service";
 import { NgClass } from "@angular/common";
-import moment from 'moment';
 import {ProductOrderService} from "../../services/product-order-service.service";
 import {BillingAddressComponent} from "./billing-address/billing-address.component";
 import {BillingAccountFormComponent} from "../../shared/billing-account-form/billing-account-form.component";
@@ -260,7 +259,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async orderProduct() {
     console.log('buying');
-    console.log(moment().utc());
 
     this.loading_purchase = true;
     this.cdr.markForCheck();

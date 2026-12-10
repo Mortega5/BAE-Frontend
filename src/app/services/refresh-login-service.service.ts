@@ -1,12 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import moment from 'moment';
 import { Subscription, timer } from 'rxjs';
 import { LoginServiceService } from 'src/app/services/login-service.service';
 import { LoginInfo } from '../models/interfaces';
 import { EventMessageService } from './event-message.service';
 import { LocalStorageService } from "./local-storage.service";
 import { NotificationService } from './notification.service';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -54,7 +54,7 @@ export class RefreshLoginServiceService {
 
         // Start the interval only if the token has been really refreshed
         // Otherwise close the session
-        const now = moment().unix();
+        const now = nowEpochSeconds();
         if (refreshed.expire > now + 4) {
           this.startInterval(((refreshed.expire - now) - 4) * 1000, refreshed)
           // Let components caching login state in memory (e.g. the header)

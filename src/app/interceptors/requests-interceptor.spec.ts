@@ -1,11 +1,11 @@
 import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import moment from 'moment';
 import { environment } from 'src/environments/environment';
 import { PROVIDER_COUNTRY_LIST_URL } from '../models/search-organizations-filters.model';
 import { LocalStorageService } from '../services/local-storage.service';
 import { RequestInterceptor } from './requests-interceptor';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 describe('RequestInterceptor', () => {
   let http: HttpClient;
@@ -16,7 +16,7 @@ describe('RequestInterceptor', () => {
     user: 'User One',
     email: 'user@example.org',
     token: 'token-123',
-    expire: moment().unix() + 3600,
+    expire: nowEpochSeconds() + 3600,
     partyId: 'party-1',
     username: 'user-one',
     roles: [],
