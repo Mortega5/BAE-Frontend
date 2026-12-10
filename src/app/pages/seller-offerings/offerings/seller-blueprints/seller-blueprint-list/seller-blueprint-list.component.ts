@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -29,7 +29,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-blueprint-list',
     templateUrl: './seller-blueprint-list.component.html',
     styleUrl: './seller-blueprint-list.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerBlueprintListComponent implements OnInit, OnDestroy {
@@ -38,6 +38,7 @@ export class SellerBlueprintListComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ProductOffering }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ProductOffering>;
@@ -72,6 +73,7 @@ export class SellerBlueprintListComponent implements OnInit, OnDestroy {
       if (ev.type === 'ChangedSession') {
         this.dock.close();
         this.initPartyInfo();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -99,6 +101,7 @@ export class SellerBlueprintListComponent implements OnInit, OnDestroy {
   fetchBlueprints = (params: PageRequest): Promise<PageResult<ProductOffering>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const filter = kindCategoryFilter(OFFER_KIND_BLUEPRINT);
     return filter
       ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)

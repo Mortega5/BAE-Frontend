@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -27,7 +27,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-dataset-list',
     templateUrl: './seller-dataset-list.component.html',
     styleUrl: './seller-dataset-list.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerDatasetListComponent implements OnInit, OnDestroy {
@@ -36,6 +36,7 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ProductOffering }>;
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ProductOffering>;
@@ -70,6 +71,7 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
       if (ev.type === 'ChangedSession') {
         this.dock.close();
         this.initPartyInfo();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -97,6 +99,7 @@ export class SellerDatasetListComponent implements OnInit, OnDestroy {
   fetchDatasets = (params: PageRequest): Promise<PageResult<ProductOffering>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const filter = kindCategoryFilter(OFFER_KIND_DATASET);
     return filter
       ? this.api.getProductOfferByOwnerPaged(params, filter, this.tabState.statuses, this.partyId, false)

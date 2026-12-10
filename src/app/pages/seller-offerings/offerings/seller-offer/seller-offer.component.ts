@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { initFlowbite } from 'flowbite';
@@ -32,7 +32,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-offer',
     templateUrl: './seller-offer.component.html',
     styleUrl: './seller-offer.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, BadgeComponent, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
 export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -41,6 +41,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
 
   @ViewChild('categories', { static: true }) private categoriesCell?: TemplateRef<{ $implicit: ProductOffering }>;
@@ -100,6 +101,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
         if (ev.type === 'ChangedSession') {
           this.dock.close();
           this.initOffers();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -174,6 +176,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
         if (this.searchField.value == '') {
           this.filter = undefined;
           this.paginatedTable?.refresh(true);
+          this.cdr.markForCheck();
         }
       });
     }
@@ -187,6 +190,7 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
   fetchOffers = async (params: PageRequest): Promise<PageResult<ProductOffering>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const status = this.tabState.statuses;
     return this.api.getProductOfferByOwnerPaged(params, this.filter, status, this.partyId, this.isBundle);
   }

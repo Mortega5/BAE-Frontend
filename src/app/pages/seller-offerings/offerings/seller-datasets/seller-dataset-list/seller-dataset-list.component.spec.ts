@@ -1,6 +1,7 @@
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { environment } from 'src/environments/environment';
 import { convertToParamMap, ActivatedRoute, Router } from '@angular/router';
@@ -23,6 +24,7 @@ describe('SellerDatasetListComponent', () => {
         { provide: ApiServiceService, useValue: api },
         { provide: LocalStorageService, useValue: localStorage },
         { provide: EventMessageService, useValue: { messages$: new Subject() } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } }
       ]
