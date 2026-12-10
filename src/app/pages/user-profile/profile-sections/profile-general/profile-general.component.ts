@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -9,12 +9,13 @@ import { OrgInfoComponent } from '../org-info/org-info.component';
 @Component({
     selector: 'app-profile-general',
     templateUrl: './profile-general.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [UserInfoComponent, OrgInfoComponent]
 })
 export class ProfileGeneralComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
 
   loggedAsUser = true;
 
@@ -41,6 +42,7 @@ export class ProfileGeneralComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       this.loggedAsUser = aux.logged_as == aux.id;
+      this.cdr.markForCheck();
     }
   }
 }

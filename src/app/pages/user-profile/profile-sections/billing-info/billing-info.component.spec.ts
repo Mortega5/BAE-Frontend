@@ -2,7 +2,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
@@ -15,6 +15,11 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 describe('BillingInfoComponent', () => {
   let component: BillingInfoComponent;
   let fixture: ComponentFixture<BillingInfoComponent>;
+  /** Marks the OnPush view dirty before checking it: the tests set the state of the component directly. */
+  const refresh = () => {
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
 
   const sampleBill = {
     id: 'bill-1', href: 'bill-1', name: 'Acme', email: 'acme@example.com', selected: false,
@@ -33,7 +38,7 @@ describe('BillingInfoComponent', () => {
 
     fixture = TestBed.createComponent(BillingInfoComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    refresh();
   });
 
   it('should create', () => {
@@ -43,7 +48,7 @@ describe('BillingInfoComponent', () => {
   it('should show the empty-state alert (not the table) when there are no billing accounts', () => {
     component.loading = false;
     component.billing_accounts = [];
-    fixture.detectChanges();
+    refresh();
 
     expect(fixture.nativeElement.querySelector('app-table-input')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('BILLING._no_billing');
@@ -52,7 +57,7 @@ describe('BillingInfoComponent', () => {
   it('should show the table once there is at least one billing account', () => {
     component.loading = false;
     component.billing_accounts = [sampleBill as any];
-    fixture.detectChanges();
+    refresh();
 
     expect(fixture.nativeElement.querySelector('app-table-input')).toBeTruthy();
   });
@@ -78,7 +83,7 @@ describe('BillingInfoComponent', () => {
     spyOn(component, 'selectBill');
     component.loading = false;
     component.billing_accounts = [sampleBill as any];
-    fixture.detectChanges();
+    refresh();
 
     const tableInput = fixture.debugElement.query(By.css('app-table-input'));
     tableInput.triggerEventHandler('rowClick', sampleBill);
@@ -115,17 +120,17 @@ describe('BillingInfoComponent', () => {
 
   it('should render the billing modal only when showBillingModal is true', () => {
     component.showBillingModal = false;
-    fixture.detectChanges();
+    refresh();
     expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeNull();
 
     component.showBillingModal = true;
-    fixture.detectChanges();
+    refresh();
     expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeTruthy();
   });
 
   it('requestCloseBillingModal should close directly when the form is untouched', () => {
     component.showBillingModal = true;
-    fixture.detectChanges();
+    refresh();
 
     component.requestCloseBillingModal();
 
@@ -135,7 +140,7 @@ describe('BillingInfoComponent', () => {
 
   it('requestCloseBillingModal should ask for confirmation when the form has unsaved changes', () => {
     component.showBillingModal = true;
-    fixture.detectChanges();
+    refresh();
     component.billingAccountFormRef!.billingForm.markAsDirty();
 
     component.requestCloseBillingModal();

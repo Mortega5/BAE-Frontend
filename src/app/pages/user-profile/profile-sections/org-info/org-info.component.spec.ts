@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -15,6 +15,11 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 describe('OrgInfoComponent', () => {
   let component: OrgInfoComponent;
   let fixture: ComponentFixture<OrgInfoComponent>;
+  /** Marks the OnPush view dirty before checking it: the tests set the state of the component directly. */
+  const refresh = () => {
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -26,7 +31,7 @@ describe('OrgInfoComponent', () => {
     
     fixture = TestBed.createComponent(OrgInfoComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    refresh();
   });
 
   it('should create', () => {
@@ -62,7 +67,7 @@ describe('OrgInfoComponent', () => {
     component.loading = false;
     component.isReadOnly = false;
     component.contactmediums = [];
-    fixture.detectChanges();
+    refresh();
 
     expect(fixture.nativeElement.querySelector('app-table-input')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('PROFILE._no_mediums');
@@ -74,7 +79,7 @@ describe('OrgInfoComponent', () => {
       id: 'phone-1', mediumType: 'TelephoneNumber', preferred: false,
       characteristic: { contactType: 'Support', phoneNumber: '+34911222333' },
     }];
-    fixture.detectChanges();
+    refresh();
 
     expect(fixture.nativeElement.querySelector('app-table-input')).toBeTruthy();
   });
@@ -130,7 +135,7 @@ describe('OrgInfoComponent', () => {
 
   it('should close the modal on Escape', () => {
     component.openAddMedium();
-    fixture.detectChanges();
+    refresh();
 
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
@@ -186,7 +191,7 @@ describe('OrgInfoComponent', () => {
       }
     }];
 
-    fixture.detectChanges();
+    refresh();
 
     const text = fixture.nativeElement.textContent;
     expect(text).toContain('Support');

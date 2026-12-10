@@ -21,7 +21,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'user-info',
     templateUrl: './user-info.component.html',
     styleUrl: './user-info.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class UserInfoComponent implements OnInit, OnDestroy {

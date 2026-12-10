@@ -29,7 +29,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'billing-info',
     templateUrl: './billing-info.component.html',
     styleUrl: './billing-info.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [LoadingSpinnerComponent, ContentCardComponent, ButtonComponent, TableInputComponent, ModalComponent, BillingAccountFormComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {

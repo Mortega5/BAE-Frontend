@@ -36,7 +36,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'org-info',
     templateUrl: './org-info.component.html',
     styleUrl: './org-info.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, HelpIconComponent, AttachmentUploadComponent, NgClass, ButtonComponent, TableInputComponent, ModalComponent, TranslatePipe]
 })
 export class OrgInfoComponent implements OnInit, OnDestroy {
@@ -444,7 +444,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
             this.mediumForm.controls['telephoneNumber'].setErrors({ 'invalidPhoneNumber': true });
             this.toastVisibility = true;
             setTimeout(() => {
-              this.toastVisibility = false
+              this.toastVisibility = false;
+              this.cdr.markForCheck()
             }, 2000);
             return false;
           } else {
@@ -456,7 +457,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
         this.mediumForm.controls['telephoneNumber'].setErrors({ 'invalidPhoneNumber': true });
         this.toastVisibility = true;
         setTimeout(() => {
-          this.toastVisibility = false
+          this.toastVisibility = false;
+          this.cdr.markForCheck()
         }, 2000);
         return false;
       }
@@ -465,7 +467,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     if (this.mediumForm.invalid) {
       this.toastVisibility = true;
       setTimeout(() => {
-        this.toastVisibility = false
+        this.toastVisibility = false;
+        this.cdr.markForCheck()
       }, 2000);
       return false;
     } else {
@@ -523,7 +526,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       if (this.mediumForm.get('contactTitle')?.invalid) {
         this.toastVisibility = true;
         setTimeout(() => {
-          this.toastVisibility = false
+          this.toastVisibility = false;
+          this.cdr.markForCheck()
         }, 2000);
         return;
       }
@@ -531,7 +535,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
         if (this.mediumForm.get('email')?.invalid) {
           this.toastVisibility = true;
           setTimeout(() => {
-            this.toastVisibility = false
+            this.toastVisibility = false;
+            this.cdr.markForCheck()
           }, 2000);
           return;
         }
@@ -552,7 +557,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
           if (control?.invalid) {
             this.toastVisibility = true;
             setTimeout(() => {
-              this.toastVisibility = false
+              this.toastVisibility = false;
+              this.cdr.markForCheck()
             }, 2000);
             return;
           }
@@ -578,7 +584,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
               this.mediumForm.controls['telephoneNumber'].setErrors({ 'invalidPhoneNumber': true });
               this.toastVisibility = true;
               setTimeout(() => {
-                this.toastVisibility = false
+                this.toastVisibility = false;
+                this.cdr.markForCheck()
               }, 2000);
               return;
             } else {
@@ -591,7 +598,8 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
           this.mediumForm.controls['telephoneNumber'].setErrors({ 'invalidPhoneNumber': true });
           this.toastVisibility = true;
           setTimeout(() => {
-            this.toastVisibility = false
+            this.toastVisibility = false;
+            this.cdr.markForCheck()
           }, 2000);
           return;
         }

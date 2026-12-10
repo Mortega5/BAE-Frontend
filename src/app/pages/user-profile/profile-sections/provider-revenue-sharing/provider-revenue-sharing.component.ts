@@ -1,6 +1,6 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Report } from 'src/app/models/interfaces';
@@ -15,13 +15,15 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
     selector: 'provider-revenue-sharing',
     imports: [AlertComponent, TranslatePipe, FontAwesomeModule, RevenueReportComponent, LoadingSpinnerComponent, ContentCardComponent],
     templateUrl: './provider-revenue-sharing.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './provider-revenue-sharing.component.css'
 })
 
 export class ProviderRevenueSharingComponent implements OnInit {
   private localStorage = inject(LocalStorageService);
   private revenueService = inject(RevenueSharingService);
+
+  private cdr = inject(ChangeDetectorRef);
 
   loading = false;
   subscription: unknown;
@@ -52,6 +54,7 @@ export class ProviderRevenueSharingComponent implements OnInit {
       this.loading = false;
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
 
   }
@@ -63,7 +66,10 @@ export class ProviderRevenueSharingComponent implements OnInit {
       ? `Error: ${err.error.error}`
       : defaultMessage;
     this.showError = true;
-    setTimeout(() => (this.showError = false), 3000);
+    setTimeout(() => {
+      this.showError = false;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
   initPartyInfo() {
