@@ -1,15 +1,15 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { TableColumnAction } from 'src/app/models/table-column.model';
 import type { ProductOffering, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
 import type { Note, ProductOrder } from 'src/app/models/tmf/product-order';
-import { TableColumnAction } from 'src/app/models/table-column.model';
 import { AccountServiceService, BillingAccount, BillingContactMedium } from 'src/app/services/account-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -19,9 +19,9 @@ import { ProductOrderService } from 'src/app/services/product-order-service.serv
 import { BadgeComponent, orderStateBadgeVariant, orderStateLabel } from 'src/app/shared/badge/badge.component';
 import { ItemCardComponent } from 'src/app/shared/item-card/item-card.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
+import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
-import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 /** An order as a list gives it (billing account still a reference) or after it is enriched. */
 type OrderLike = ProductOrder | EnrichedOrder;
@@ -47,17 +47,16 @@ function errorDetail(error: unknown): string | undefined {
  * `openDetails(order)` / `openNotes(order)` and hears back through `orderUpdated` when the state of an order changed. */
 import { FormsModule } from '@angular/forms';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
-import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
-import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
-    selector: 'app-order-details',
-    imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ContentCardComponent, ModalComponent, DrawerComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
-    providers: [DatePipe],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './order-details.component.html'
+  selector: 'app-order-details',
+  imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ModalComponent, DrawerComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+  providers: [DatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './order-details.component.html'
 })
 export class OrderDetailsComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
@@ -89,7 +88,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
   buyerRole: string = environment.BUYER_ROLE;
   sellerRole: string = environment.SELLER_ROLE;
 
-    // Acknowledge/reject/start/complete/fail are seller-only actions on a buyer's
+  // Acknowledge/reject/start/complete/fail are seller-only actions on a buyer's
   // order, so the whole row of buttons is left out of each item card entirely
   // for the buyer role rather than rendered empty (see the *role === sellerRole*
   // guard around this array in the template).

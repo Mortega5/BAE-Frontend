@@ -1,8 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/**/*.{html,ts}",
-    "./node_modules/flowbite/**/*.js"
+    "./src/**/*.{html,ts}"
   ],
   theme: {
     fontFamily: {
@@ -112,8 +111,6 @@ module.exports = {
       },
     }
   },
-  plugins: [
-    require('flowbite/plugin')
-  ],
+  plugins: [],
   darkMode: 'class' // Esto es compatible con nuestro enfoque de clase por tema
 }

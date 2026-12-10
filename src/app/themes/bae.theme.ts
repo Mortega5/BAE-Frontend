@@ -15,7 +15,7 @@ const baeHeaderLinks: NavLink[] = [
   },
   {
     label: 'HEADER._browse',
-    id: 'searchDropdown', // ID para el toggle de Flowbite
+    id: 'searchDropdown', // ID of the navigation link, used as the key of its submenu
     children: [
       { label: 'HEADER._services', url: '/search', isRouterLink: true },
       { label: 'HEADER._catalogs', url: '/catalogues', isRouterLink: true }
