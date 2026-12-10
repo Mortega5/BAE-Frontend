@@ -17,7 +17,7 @@ describe('BillingInfoComponent', () => {
   let fixture: ComponentFixture<BillingInfoComponent>;
 
   const sampleBill = {
-    id: 'bill-1', name: 'Acme', email: 'acme@example.com', selected: false,
+    id: 'bill-1', href: 'bill-1', name: 'Acme', email: 'acme@example.com', selected: false,
     postalAddress: { street: 'Main St 1', postCode: '12345', city: 'Springfield', stateOrProvince: 'IL', country: 'US' },
     telephoneNumber: '555-1234', telephoneType: 'Mobile',
   };

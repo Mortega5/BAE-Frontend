@@ -54,7 +54,7 @@ export class CredentialConfigFormComponent extends TemplateFormPage<CredentialCo
     return { config: JSON.stringify(template.config, null, 2) };
   }
 
-  protected contentFromForm(value: Record<string, any>): Omit<CredentialConfigTemplateForm, 'name' | 'description'> {
-    return { config: JSON.parse(value['config']) };
+  protected contentFromForm(value: Record<string, unknown>): Omit<CredentialConfigTemplateForm, 'name' | 'description'> {
+    return { config: JSON.parse(value['config'] as string) };
   }
 }

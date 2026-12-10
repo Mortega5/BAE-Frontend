@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { productSpecPathsOf } from '../../../seller-offerings.paths';
@@ -23,7 +24,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
       </div>
 
       <div dockActions>
-        <app-product-spec-actions [spec]="spec" [editPath]="spec ? editPath(spec.id) : ''" (changed)="changed.emit()"></app-product-spec-actions>
+        <app-product-spec-actions [spec]="spec" [editPath]="spec ? editPath(spec.id!) : ''" (changed)="changed.emit()"></app-product-spec-actions>
       </div>
 
       <app-product-spec-detail [spec]="spec" [sectionKind]="sectionKind"></app-product-spec-detail>
@@ -32,7 +33,7 @@ import { ProductSpecDetailComponent } from './product-spec-detail.component';
 })
 export class ProductSpecDockComponent {
   /** The specification to show; the dock is closed without one. */
-  @Input() spec?: any;
+  @Input() spec?: ProductSpecification | null;
   /** The kind of the section of the list (dataset, API, blueprint), or none in the list of all of them. */
   @Input() sectionKind: OfferKind | null = null;
   @Output() closed = new EventEmitter<void>();
@@ -40,6 +41,6 @@ export class ProductSpecDockComponent {
   @Output() changed = new EventEmitter<void>();
 
   editPath = (id: string) => productSpecPathsOf(this.sectionKind).edit(id);
-  statusVariant = (spec: any) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
-  statusLabel = (spec: any) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
+  statusVariant = (spec: ProductSpecification | null | undefined) => lifecycleStatusBadgeVariant(spec?.lifecycleStatus ?? '');
+  statusLabel = (spec: ProductSpecification | null | undefined) => lifecycleStatusLabel(spec?.lifecycleStatus ?? '');
 }

@@ -5,6 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import { SOFTWARE_CONFIG_FIELDS } from 'src/app/models/formFields/software-resource-fields';
 import { SoftwareDeploymentDefinition } from 'src/app/models/software.model';
+import type { SoftwareSpecification } from 'src/app/models/tmf/software-catalog';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { ResourceSpecServiceService } from 'src/app/services/resource-spec-service.service';
 import { artifactTypeOf } from 'src/app/shared/forms/software-package-config/software-resource-payload';
 import { softwareResourceRefOf } from '../../seller-product-spec/product-spec-type';
@@ -78,7 +80,7 @@ export class SoftwareDetailComponent implements OnChanges {
   private translate = inject(TranslateService);
 
   /** The product specification, when it is what is shown (an offer or a product specification): its software is the one it points at. */
-  @Input() spec: any;
+  @Input() spec?: ProductSpecification;
   /** The id of the software specification itself, when it is what is shown (a resource specification). */
   @Input() specId?: string;
   /** Everything about the software (the deployment and the configuration), as in its tab; otherwise only the basics of the deployment. */
@@ -109,9 +111,9 @@ export class SoftwareDetailComponent implements OnChanges {
       if (!packageId) return;
       const pkg = await firstValueFrom(this.resSpecService.getSoftwareSupportPackage(packageId));
       if (request !== this.requestId) return;
-      const chars: any[] = pkg?.resourceCharacteristic ?? [];
-      this.deployment = chars.find(c => c.name === 'deploymentDefinition')?.value;
-      this.artifactType = chars.find(c => c.name === 'artifactType')?.value;
+      const chars = pkg?.resourceCharacteristic ?? [];
+      this.deployment = chars.find(c => c.name === 'deploymentDefinition')?.value as SoftwareDeploymentDefinition | undefined;
+      this.artifactType = chars.find(c => c.name === 'artifactType')?.value as string | undefined;
     } catch {
       // Nothing to show: the detail says the deployment could not be read
     } finally {
@@ -119,9 +121,9 @@ export class SoftwareDetailComponent implements OnChanges {
     }
   }
 
-  private configurationOf(resource: any): { name: string; value: string }[] {
+  private configurationOf(resource: SoftwareSpecification | undefined): { name: string; value: string }[] {
     return SOFTWARE_CONFIG_FIELDS.map(field => {
-      const value = resource?.[field.name];
+      const value = (resource as Record<string, unknown> | undefined)?.[field.name];
       const shown = field.type === 'boolean'
         ? this.translate.instant(value ? 'SOFTWARE_CONFIG._yes' : 'SOFTWARE_CONFIG._no')
         : value === undefined || value === null || value === '' ? '-' : String(value);
@@ -130,7 +132,7 @@ export class SoftwareDetailComponent implements OnChanges {
   }
 
   prop(name: string): string {
-    return ((this.deployment?.properties ?? {}) as Record<string, any>)[name] ?? '-';
+    return (((this.deployment?.properties ?? {}) as Record<string, unknown>)[name] as string | undefined) ?? '-';
   }
 
   /** What is deployed, as the package says or, for a package that does not say, as its definition tells. */

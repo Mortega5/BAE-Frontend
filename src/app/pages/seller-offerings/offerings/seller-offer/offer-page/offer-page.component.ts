@@ -17,6 +17,8 @@ import { NotFoundStateComponent } from '../../../../../shared/not-found-state/no
 import { LoadingSpinnerComponent } from '../../../../../shared/loading-spinner/loading-spinner.component';
 import { OfferComponent as OfferComponent_1 } from '../../../../../shared/forms/offer/offer.component';
 import { OfferPreviewModalComponent } from '../../../../../shared/forms/offer/offer-preview-modal/offer-preview-modal.component';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { StoredOffering } from 'src/app/shared/forms/offer/offer.model';
 
 /** The page of the offer form, to make an offer (`.../new`) or to edit one (`.../:id`), in the section of offers, of
  * datasets or of APIs. The form does the work; the page knows the section it was opened from, the party it works for and,
@@ -37,11 +39,11 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
   private translate = inject(TranslateService);
 
   /** The offer being edited, when there is one */
-  offer: any;
+  offer?: StoredOffering;
   loading = false;
-  previewProductOff: any = null;
+  previewProductOff: ProductOffering | null = null;
   previewSubmitMode: 'create' | 'update' | null = null;
-  partyId: any = '';
+  partyId = '';
 
   private destroy$ = new Subject<void>();
   @ViewChild(OfferComponent) private offerForm?: OfferComponent;
@@ -114,7 +116,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -130,7 +132,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.router.navigate([this.dataset ? SellerOfferingsPaths.datasets.list() : this.apiOffer ? SellerOfferingsPaths.apis.list() : this.blueprintOffer ? SellerOfferingsPaths.blueprints.list() : this.softwareOffer ? SellerOfferingsPaths.software.list() : SellerOfferingsPaths.offers.list()]);
   }
 
-  onPreviewRequested(productOff: any, submitMode: 'create' | 'update' | null = null): void {
+  onPreviewRequested(productOff: ProductOffering, submitMode: 'create' | 'update' | null = null): void {
     this.previewProductOff = productOff;
     this.previewSubmitMode = submitMode;
   }

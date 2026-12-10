@@ -6,6 +6,7 @@ import { MarkdownModule } from 'ngx-markdown';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OFFER_KIND_API, OFFER_KIND_SOFTWARE, offerKindLabelKey, offerKindOf } from 'src/app/models/offer-kind.model';
 import { ApiServiceService } from 'src/app/services/product-service.service';
+import type { ProductOffering, ProductOfferingTerm, ProductSpecification, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -30,22 +31,22 @@ export class OfferDetailComponent {
   private api = inject(ApiServiceService);
 
   /** Asks the page to start a custom offer from the open one (only offered when its first price plan is of type custom). */
-  @Output() createCustom = new EventEmitter<any>();
+  @Output() createCustom = new EventEmitter<ProductOffering>();
 
-  offer: any;
+  offer?: ProductOffering;
   /** Which long lists are open past their first items. */
   readonly vis = new ExpandableList();
-  spec: any;
+  spec?: ProductSpecification;
   /** The address of the file of a dataset offer, once the dataset is read. */
   fileUrl?: string;
   /** The open tab of the detail; each offer starts on the general one. */
   activeTab = 'general';
-  prices: any[] = [];
+  prices: StoredProductOfferingPrice[] = [];
   loading = false;
   /** Discards the answer of a request made for an offer that is no longer the open one. */
   private requestId = 0;
 
-  @Input() set value(offer: any) {
+  @Input() set value(offer: ProductOffering | undefined) {
     this.offer = offer;
     this.vis.reset();
     this.activeTab = 'general';
@@ -68,13 +69,13 @@ export class OfferDetailComponent {
   }
 
   /** The offer's license, a term named `License` whose description is markdown. */
-  get license(): any {
-    return (this.offer?.productOfferingTerm ?? []).find((term: any) => term.name === 'License' && term.description);
+  get license(): ProductOfferingTerm | undefined {
+    return (this.offer?.productOfferingTerm ?? []).find((term) => term.name === 'License' && term.description);
   }
 
   /** The terms other than the license, which has its own tab. */
-  get otherTerms(): any[] {
-    return (this.offer?.productOfferingTerm ?? []).filter((term: any) => term.name !== 'License');
+  get otherTerms(): ProductOfferingTerm[] {
+    return (this.offer?.productOfferingTerm ?? []).filter((term) => term.name !== 'License');
   }
 
   /** Whether the offer is in force today, told from `validFor` alone (it does not touch the lifecycle status). Null without a validity. */
@@ -105,11 +106,11 @@ export class OfferDetailComponent {
   }
 
   /** The amount of a price plan: "9.99 EUR", empty when it has none. */
-  amountLabel(plan: any): string {
+  amountLabel(plan?: StoredProductOfferingPrice): string {
     return plan?.price?.value != null ? `${plan.price.value} ${plan.price.unit ?? ''}`.trim() : '-';
   }
 
-  private async load(offer: any) {
+  private async load(offer: ProductOffering | undefined) {
     const request = ++this.requestId;
     this.spec = undefined;
     this.fileUrl = undefined;
@@ -117,7 +118,7 @@ export class OfferDetailComponent {
     if (!offer) return;
     this.loading = true;
     const specId = offer.productSpecification?.id;
-    const priceIds = (offer.productOfferingPrice ?? []).map((p: any) => p.id);
+    const priceIds = (offer.productOfferingPrice ?? []).map((p) => p.id as string);
     const [spec, prices] = await Promise.all([
       specId ? this.api.getProductSpecification(specId).catch(() => undefined) : undefined,
       this.api.getProductPrices(priceIds).catch(() => []),

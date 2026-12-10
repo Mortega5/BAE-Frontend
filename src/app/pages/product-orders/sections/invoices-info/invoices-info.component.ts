@@ -11,7 +11,8 @@ import { takeUntil } from 'rxjs/operators';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
-import { InvoicesService } from 'src/app/services/invoices-service';
+import { AppliedCustomerBillingRate, Invoice, InvoicesService } from 'src/app/services/invoices-service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
@@ -24,6 +25,23 @@ import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { environment } from 'src/environments/environment';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
+
+/** An invoice with the fields the page shows. */
+interface InvoiceRow extends Invoice {
+  billDate?: string;
+  billNo?: string;
+  taxIncludedAmount?: { value?: number; unit?: string };
+}
+
+/** A rate applied to an invoice, with the fields the details show. */
+interface AppliedRate extends AppliedCustomerBillingRate {
+  name?: string;
+  description?: string;
+  type?: string;
+  taxIncludedAmount?: { value?: number; unit?: string };
+  product?: { href: string };
+  periodCoverage?: { startDateTime: string; endDateTime: string };
+}
 
 @Component({
     selector: 'app-invoices-info',
@@ -44,34 +62,34 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
 
   readonly productInventoryPaths = ProductInventoryPaths;
 
-  partyId: any = '';
+  partyId = '';
   showInvoiceDetails = false;
-  invoiceToShow: any;
-  appliedCustomerBillingRates: any[] = [];
+  invoiceToShow: InvoiceRow | undefined;
+  appliedCustomerBillingRates: AppliedRate[] = [];
   loadingACBRs = false;
 
   sellerRole: string = environment.SELLER_ROLE;
   buyerRole: string = environment.BUYER_ROLE;
 
   isSeller = false;
-  role: any = this.buyerRole;
+  role = this.buyerRole;
 
   isEditingBillNo = false;
   editableInvoiceName = '';
 
-  @ViewChild(PaginatedTableComponent) paginatedTable?: PaginatedTableComponent<any>;
+  @ViewChild(PaginatedTableComponent) paginatedTable?: PaginatedTableComponent<InvoiceRow>;
 
   private destroy$ = new Subject<void>();
 
   pageSizeOptions: number[] = [10, 20, 50];
   defaultSort: TableSort = { key: 'billDate', direction: 'desc' };
 
-  invoiceColumns: TableColumn[] = [
-    { header: 'INVOICES._date', type: 'date', getValue: (item: any) => item.billDate, sortKey: 'billDate' },
-    { header: 'INVOICES._billno', getValue: (item: any) => item.billNo ?? '-', sortKey: 'billNo' },
-    { header: 'INVOICES._tax_included_amount', getValue: (item: any) => `${item.taxIncludedAmount?.value ?? ''}${item.taxIncludedAmount?.unit ?? ''}`, hideOnMobile: true },
-    { header: 'INVOICES._status', getValue: (item: any) => item.state ?? '-', hideOnMobile: true, sortKey: 'state' },
-    { header: 'INVOICES._actions', type: 'icon-button', icon: faDownload, tooltip: 'INVOICES._download', dataCy: 'downloadInvoice', onClick: (item: any) => this.downloadInvoice(item), width: 'w-24' },
+  invoiceColumns: TableColumn<InvoiceRow>[] = [
+    { header: 'INVOICES._date', type: 'date', getValue: item => item.billDate, sortKey: 'billDate' },
+    { header: 'INVOICES._billno', getValue: item => item.billNo ?? '-', sortKey: 'billNo' },
+    { header: 'INVOICES._tax_included_amount', getValue: item => `${item.taxIncludedAmount?.value ?? ''}${item.taxIncludedAmount?.unit ?? ''}`, hideOnMobile: true },
+    { header: 'INVOICES._status', getValue: item => item.state ?? '-', hideOnMobile: true, sortKey: 'state' },
+    { header: 'INVOICES._actions', type: 'icon-button', icon: faDownload, tooltip: 'INVOICES._download', dataCy: 'downloadInvoice', onClick: item => this.downloadInvoice(item), width: 'w-24' },
   ];
 
   constructor() {
@@ -107,16 +125,16 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
     if (aux) {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
-        const userRoles = aux.roles.map((elem: any) => {
+        const userRoles = aux.roles.map(elem => {
           return elem.name
         })
         if (userRoles.includes(this.sellerRole)) {
           this.isSeller = true;
         }
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!;
         this.partyId = loggedOrg.partyId;
-        const orgRoles = loggedOrg.roles.map((elem: any) => {
+        const orgRoles = loggedOrg.roles.map(elem => {
           return elem.name
         })
         if (orgRoles.includes(this.sellerRole)) {
@@ -134,20 +152,20 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
     initFlowbite();
   }
 
-  fetchInvoices = (params: PageRequest): Promise<PageResult<any>> => {
-    return this.invoicesService.getInvoicesPaged(params, this.partyId, this.role);
+  fetchInvoices = async (params: PageRequest): Promise<PageResult<InvoiceRow>> => {
+    return await this.invoicesService.getInvoicesPaged(params, this.partyId, this.role) as PageResult<InvoiceRow>;
   }
 
-  async toggleShowDetails(invoice: any) {
+  async toggleShowDetails(invoice: InvoiceRow) {
     this.showInvoiceDetails = true;
     this.invoiceToShow = invoice;
     this.appliedCustomerBillingRates = [];
     this.loadingACBRs = true;
     this.isEditingBillNo = false;
-    this.editableInvoiceName = invoice.billNo;
+    this.editableInvoiceName = invoice.billNo!;
 
     try {
-      this.appliedCustomerBillingRates = await this.invoicesService.getAppliedCustomerBillingRates(invoice.id);
+      this.appliedCustomerBillingRates = await this.invoicesService.getAppliedCustomerBillingRates(invoice.id!) as AppliedRate[];
     } catch (error) {
       console.error('Error fetching applied customer billing rates:', error);
     } finally {
@@ -155,7 +173,7 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  onRoleChange(role: any) {
+  onRoleChange(role: string) {
     this.role = role;
     this.router.navigate([], { relativeTo: this.route, queryParams: { role }, queryParamsHandling: 'merge' });
     this.paginatedTable?.refresh(true);
@@ -163,25 +181,25 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
 
   editInvoice() {
     this.isEditingBillNo = true;
-    this.editableInvoiceName = this.invoiceToShow.billNo;
+    this.editableInvoiceName = this.invoiceToShow!.billNo!;
   }
 
   cancelEditBillNo() {
     this.isEditingBillNo = false;
-    this.editableInvoiceName = this.invoiceToShow.billNo;
+    this.editableInvoiceName = this.invoiceToShow!.billNo!;
   }
 
   saveInvoice() {
-    const invoice = this.invoiceToShow;
+    const invoice = this.invoiceToShow!;
     const oldName = invoice.billNo;
     invoice.billNo = this.editableInvoiceName;
     this.invoicesService.updateInvoice({
       billNo: this.editableInvoiceName
-    }, invoice.id).subscribe({
+    }, invoice.id!).subscribe({
       next: () => {
         this.notificationService.showSuccess('INVOICES._update_billno_success');
       },
-      error: (error: any) => {
+      error: (error: HttpErrorResponse) => {
         invoice.billNo = oldName;
         const detail = error?.error?.error || error?.error?.message || error?.message;
         this.notificationService.showError('INVOICES._update_billno_error', detail ? { details: detail } : undefined);
@@ -191,7 +209,7 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
     this.isEditingBillNo = false;
   }
 
-  downloadInvoice(invoice: any) {
+  downloadInvoice(invoice: InvoiceRow) {
     const url = `${environment.BASE_URL}/invoicing/invoices/${invoice.id}?format=xml-html`
     window.open(url, '_blank');
   }

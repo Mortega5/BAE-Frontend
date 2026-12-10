@@ -6,11 +6,11 @@ import { MarkdownComponent } from "ngx-markdown";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
 import { Meta, Title } from "@angular/platform-browser";
-import { DomeBlogContentType } from "src/app/services/dome-blog-service.service";
+import { DomeBlogContentType, DomeBlogEntry } from "src/app/services/dome-blog-service.service";
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { blogEntryFeaturedImage, stripMarkdown, truncateText } from '../blog-entry.util';
+import { blogEntryFeaturedImage, extractBlogEntries, stripMarkdown, truncateText } from '../blog-entry.util';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
     selector: 'app-blog-entry-detail',
@@ -28,9 +28,9 @@ export class BlogEntryDetailComponent implements OnInit {
   private metaService = inject(Meta);
   private translate = inject(TranslateService);
 
-  entry:any={};
-  blogId:any='';
-  partyId:any='';
+  entry: Partial<DomeBlogEntry> = {};
+  blogId = '';
+  partyId = '';
   checkAdmin=false;
   contentType: DomeBlogContentType = 'blog';
   routeBase = '/blog';
@@ -114,8 +114,8 @@ export class BlogEntryDetailComponent implements OnInit {
 
     try {
       const entriesResponse = await this.domeBlogService.getBlogEntries({ contentType: this.contentType });
-      const entries = this.extractEntries(entriesResponse);
-      const matchedEntry = entries.find((entry: any) => entry.slug === slugOrId);
+      const entries = extractBlogEntries(entriesResponse);
+      const matchedEntry = entries.find(entry => entry.slug === slugOrId);
       if (matchedEntry?._id) {
         try {
           return await this.domeBlogService.getBlogEntryById(matchedEntry._id);
@@ -148,7 +148,7 @@ export class BlogEntryDetailComponent implements OnInit {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
       }
       this.checkAdmin=aux.roles.some(role =>
@@ -158,7 +158,7 @@ export class BlogEntryDetailComponent implements OnInit {
   }
 
   private applySeoMetadata() {
-    const title = (this.entry?.title || '').toString().trim();
+    const title = String(this.entry?.title || '').trim();
     const metaDescription = this.getEntryMetaDescription();
 
     if (title) {
@@ -174,15 +174,6 @@ export class BlogEntryDetailComponent implements OnInit {
     const routeContentType = this.route?.snapshot.data?.['contentType'] as DomeBlogContentType | undefined;
     this.contentType = routeContentType || 'blog';
     this.routeBase = this.contentType === 'news' ? '/news' : '/blog';
-  }
-
-  private extractEntries(response: any): any[] {
-    if (Array.isArray(response)) {
-      return response;
-    }
-
-    const possibleEntries = response?.items || response?.entries || response?.data || response?.results || response?.content;
-    return Array.isArray(possibleEntries) ? possibleEntries : [];
   }
 
   private getEntryMetaDescription(): string {

@@ -51,7 +51,7 @@ describe('InventoryItemDetailComponent', () => {
     const fixture = await create('service', SERVICE.id, { item: { ...SERVICE, state: 'designed' } });
 
     expect(inventory.getServiceItem).toHaveBeenCalledTimes(1);
-    expect(fixture.componentInstance.item.state).toBe('active');
+    expect(fixture.componentInstance.item?.state).toBe('active');
     expect(find(fixture, 'inventoryItemName').textContent).toContain('Broker');
   });
 
@@ -73,7 +73,7 @@ describe('InventoryItemDetailComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.item.state).toBe('designed');
+    expect(fixture.componentInstance.item?.state).toBe('designed');
     expect(fixture.componentInstance.notFound).toBeFalse();
   });
 

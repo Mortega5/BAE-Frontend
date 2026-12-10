@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { UsageSpecification } from 'src/app/services/usage-service.service';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,6 +13,13 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
 /** The detail of a pay per use metric (a usage specification) shown in the bottom dock of its list: its description and the metrics it
  * measures. The list has all of it, so there is no request of its own. */
+/** The fields the dock reads of a usage specification besides the common ones. */
+export interface UsageSpecDetail extends UsageSpecification {
+  version?: string;
+  lastUpdate?: string;
+  specCharacteristic?: { name: string; description?: string }[];
+}
+
 @Component({
     selector: 'app-usage-spec-detail',
     imports: [NewTabLinkDirective, CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, TabsComponent, TabDirective, ShowMoreComponent],
@@ -79,7 +87,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
           <dt class="text-content-muted">ID</dt>
           <dd class="flex min-w-0 items-center gap-1.5 text-xs text-content-secondary">
-            <app-copy-button [value]="spec.id"></app-copy-button>
+            <app-copy-button [value]="spec.id ?? ''"></app-copy-button>
             <span class="truncate" [attr.title]="spec.id">{{ spec.id }}</span>
           </dd>
         </dl>
@@ -95,7 +103,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
   `
 })
 export class UsageSpecDetailComponent implements OnChanges {
-  @Input() spec: any;
+  @Input() spec?: UsageSpecDetail;
   tab = 'general';
 
   /** The strip of tabs only when there is something besides General to switch to. */
@@ -109,7 +117,7 @@ export class UsageSpecDetailComponent implements OnChanges {
   }
 
   get editPath(): string {
-    return SellerOfferingsPaths.usageSpecs.edit(this.spec.id);
+    return SellerOfferingsPaths.usageSpecs.edit(this.spec!.id!);
   }
 
   /** What the metric measures: each characteristic of the specification. */

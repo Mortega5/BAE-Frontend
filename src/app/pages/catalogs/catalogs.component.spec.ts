@@ -164,7 +164,7 @@ describe('CatalogsComponent', () => {
   });
 
   it('getProviders should show the owner from relatedParty and then fill name and logo from the organization once per owner', async () => {
-    const owner = { id: 'urn:ngsi-ld:organization:o1', role: 'Seller', name: 'Owner (relatedParty)' };
+    const owner = { id: 'urn:ngsi-ld:organization:o1', role: 'Seller', name: 'Owner (relatedParty)', '@referredType': 'Organization' };
     apiServiceSpy.getLaunchedCatalogsPage.and.returnValue(Promise.resolve({
       items: [
         { id: 'c1', name: 'Cat 1', relatedParty: [owner] },

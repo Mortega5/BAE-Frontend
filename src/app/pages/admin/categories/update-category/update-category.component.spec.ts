@@ -4,6 +4,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, Subject, throwError } from 'rxjs';
+import { Category } from 'src/app/models/interfaces';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -57,7 +58,7 @@ describe('UpdateCategoryComponent', () => {
       organizations: [],
     } as any);
     apiSpy.getLaunchedCategories.and.resolveTo([]);
-    apiSpy.updateCategory.and.returnValue(of({}));
+    apiSpy.updateCategory.and.returnValue(of({} as Category));
     apiSpy.getCategoryById.and.resolveTo(category);
 
     await TestBed.configureTestingModule({
@@ -100,7 +101,7 @@ describe('UpdateCategoryComponent', () => {
   it('constructor should react to ChangedSession and CategoryAdded events', () => {
     const initSpy = spyOn(component, 'initPartyInfo');
     const addSpy = spyOn(component, 'addCategory');
-    const cat = { id: 'cat-2' };
+    const cat = { id: 'cat-2' } as Category;
 
     messages$.next({ type: 'ChangedSession' });
     messages$.next({ type: 'CategoryAdded', value: cat });
@@ -191,8 +192,8 @@ describe('UpdateCategoryComponent', () => {
   });
 
   it('addCategory should select, unselect and replace selected category', () => {
-    const first = { id: 'cat-1' };
-    const second = { id: 'cat-2' };
+    const first = { id: 'cat-1' } as Category;
+    const second = { id: 'cat-2' } as Category;
 
     component.addCategory(first);
     expect(component.selectedCategory).toEqual(first);
@@ -224,7 +225,7 @@ describe('UpdateCategoryComponent', () => {
   it('onStepChanged should include parentId for non-root category', () => {
     component.generalForm.patchValue({ name: 'New child', description: 'Child desc' });
     component.isParent = false;
-    component.selectedCategory = { id: 'parent-1' };
+    component.selectedCategory = { id: 'parent-1' } as Category;
 
     component.onStepChanged({ step: 1, isLastStep: true, label: '', stepId: 'summary' });
 
@@ -233,13 +234,13 @@ describe('UpdateCategoryComponent', () => {
 
   it('updateCategory should call API and goBack on success', () => {
     component.categoryToUpdate = { name: 'Updated' } as any;
-    component.category = { id: 'cat-1' };
+    component.category = { id: 'cat-1' } as Category;
     const goBackSpy = spyOn(component, 'goBack');
-    apiSpy.updateCategory.and.returnValue(of({ ok: true }));
+    apiSpy.updateCategory.and.returnValue(of({ ok: true } as unknown as Category));
 
     component.updateCategory();
 
-    expect(apiSpy.updateCategory).toHaveBeenCalledWith(component.categoryToUpdate, 'cat-1');
+    expect(apiSpy.updateCategory).toHaveBeenCalledWith(component.categoryToUpdate!, 'cat-1');
     expect(goBackSpy).toHaveBeenCalled();
   });
 
@@ -247,7 +248,7 @@ describe('UpdateCategoryComponent', () => {
     const notificationService = TestBed.inject(NotificationService);
     const showErrorSpy = spyOn(notificationService, 'showError');
     component.categoryToUpdate = { name: 'Updated' } as any;
-    component.category = { id: 'cat-1' };
+    component.category = { id: 'cat-1' } as Category;
     apiSpy.updateCategory.and.returnValue(
       throwError(() => ({ error: { error: 'Update failed' } }))
     );

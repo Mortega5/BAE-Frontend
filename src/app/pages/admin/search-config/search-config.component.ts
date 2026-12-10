@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -12,6 +12,18 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { environment } from 'src/environments/environment';
 
 /** Where the proxy sends marketplace searches (`keyword`) and how it builds the engine's query. */
+/** The search settings as the proxy stores them: nothing is guaranteed, so each field is checked when read. */
+interface RawSearchSettings {
+  searchUrl?: unknown;
+  url?: unknown;
+  useQueryKeyword?: unknown;
+}
+
+/** Either the settings themselves or nested under `search`. */
+interface RawSearchConfig extends RawSearchSettings {
+  search?: RawSearchSettings;
+}
+
 @Component({
     selector: 'search-config',
     imports: [TranslatePipe, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
@@ -43,8 +55,8 @@ export class SearchConfigComponent implements OnInit {
   async load(): Promise<void> {
     this.loading = true;
     try {
-      this.applyConfig(await firstValueFrom(this.http.get<any>(this.url)));
-    } catch (error: any) {
+      this.applyConfig(await firstValueFrom(this.http.get<RawSearchConfig>(this.url)));
+    } catch (error: unknown) {
       this.notificationService.showError('ADMIN.SEARCH_CONFIG._load_error', { details: this.errorDetail(error) });
     } finally {
       this.loading = false;
@@ -59,10 +71,10 @@ export class SearchConfigComponent implements OnInit {
         searchUrl: (this.form.value.searchUrl ?? '').trim(),
         useQueryKeyword: this.form.value.useQueryKeyword === true,
       };
-      await firstValueFrom(this.http.patch<any>(this.url, payload));
-      this.applyConfig(await firstValueFrom(this.http.get<any>(this.url)));
+      await firstValueFrom(this.http.patch<unknown>(this.url, payload));
+      this.applyConfig(await firstValueFrom(this.http.get<RawSearchConfig>(this.url)));
       this.notificationService.showSuccess('ADMIN.SEARCH_CONFIG._save_success');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.notificationService.showError('ADMIN.SEARCH_CONFIG._save_error', { details: this.errorDetail(error) });
     } finally {
       this.saving = false;
@@ -70,8 +82,8 @@ export class SearchConfigComponent implements OnInit {
   }
 
   /** The proxy has returned the settings both flat and nested under `search`. */
-  private applyConfig(config: any): void {
-    const search = config?.search && typeof config.search === 'object' ? config.search : config;
+  private applyConfig(config: RawSearchConfig): void {
+    const search: RawSearchSettings = config?.search && typeof config.search === 'object' ? config.search : config;
     const url = search?.searchUrl ?? search?.url;
     this.form.reset({
       searchUrl: typeof url === 'string' ? url.trim() : '',
@@ -79,7 +91,8 @@ export class SearchConfigComponent implements OnInit {
     });
   }
 
-  private errorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
+  private errorDetail(error: unknown): string | undefined {
+    const httpError = error as HttpErrorResponse | undefined;
+    return httpError?.error?.error || httpError?.error?.message || httpError?.message || undefined;
   }
 }

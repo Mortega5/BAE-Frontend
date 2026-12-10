@@ -413,7 +413,7 @@
             translate }}</p>
         </div>
         <app-blueprint-product-form (formChange)="onBlueprintConfigChange($event)" [blueprintConfig]="blueprintConfig"
-          [blueprintId]="prod.id" />
+          [blueprintId]="prod?.id ?? ''" />
       </div>
     </ng-template>
     }

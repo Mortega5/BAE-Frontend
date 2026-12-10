@@ -104,7 +104,7 @@
                       class="flex w-4 h-4 justify-end text-primary-100 bg-surface-muted border-line-input rounded focus:ring-primary-100 ring-offset-surface focus:ring-2">
                   </td>
                 </tr>
-                @if(cat.children.length>0){
+                @if(cat.children!.length>0){
                 @for(child of cat.children; track child){
                 <tr>
                   <td colspan=3>
@@ -165,7 +165,7 @@
         @if(isParent===false){
         <div>
           <span class="font-bold text-sm text-content">{{ 'UPDATE_CATEGORIES._parent' | translate }}</span>
-          <p class="mt-1 text-content text-wrap break-all">{{selectedCategory.name}}</p>
+          <p class="mt-1 text-content text-wrap break-all">{{selectedCategory?.name}}</p>
         </div>
         }
       </div>

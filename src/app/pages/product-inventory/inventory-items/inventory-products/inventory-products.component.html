@@ -17,7 +17,7 @@
         [linkState]="{ inv: inv }" [linkLabel]="inv.product?.name">
 
         <div tileCardMediaOverlay class="absolute top-2 left-2">
-          <bae-badge variant="status" [solid]="true" [status]="statusBadgeVariant(inv.status)" [label]="statusLabel(inv.status) | translate"></bae-badge>
+          <bae-badge variant="status" [solid]="true" [status]="statusBadgeVariant(inv.status!)" [label]="statusLabel(inv.status!) | translate"></bae-badge>
         </div>
         @if (inv.product?.unavailable) {
         <div tileCardMediaOverlay class="absolute top-2 right-2">
@@ -106,7 +106,7 @@
 
   @if (selectedProdSpec && productOff) {
   <app-price-plan-drawer [mode]="'modify'" [productOff]="productOff" [prodSpec]="selectedProdSpec"
-    [isOpen]="isModifyDrawerOpen" [inventoryProductId]="selectedProduct?.id"
+    [isOpen]="isModifyDrawerOpen" [inventoryProductId]="selectedProduct?.id ?? null"
     [existingCharacteristics]="selectedProduct?.productCharacteristic || []" [width]="'w-2/3'"
     (closeDrawer)="isModifyDrawerOpen = false" (modifySubmit)="onModifySubmit($event)">
   </app-price-plan-drawer>

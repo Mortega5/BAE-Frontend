@@ -6,6 +6,7 @@ import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { OfferActionsComponent } from '../offer-actions/offer-actions.component';
 import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
 /** The dock of a list of offers: the offer open in it with its actions and its detail, whatever the kind of offer (a dataset,
  * an API or a blueprint show what they sell inside the detail). The list owns which offer is open (see DockSelectionState). */
@@ -37,17 +38,17 @@ export class OfferDockComponent {
   private router = inject(Router);
 
   /** The offer to show; the dock is closed without one. */
-  @Input() offer?: any;
+  @Input() offer?: ProductOffering;
   /** The party the custom offers are made for the seller of. */
-  @Input() partyId: any;
+  @Input() partyId = '';
   @Output() closed = new EventEmitter<void>();
   /** The offer was published or deleted from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
 
-  statusVariant = (offer: any) => lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
-  statusLabel = (offer: any) => lifecycleStatusLabel(offer?.lifecycleStatus ?? '');
+  statusVariant = (offer?: ProductOffering) => lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
+  statusLabel = (offer?: ProductOffering) => lifecycleStatusLabel(offer?.lifecycleStatus ?? '');
 
-  goToCreateCustom(offer: any): void {
+  goToCreateCustom(offer: ProductOffering): void {
     this.router.navigate([SellerOfferingsPaths.offers.custom()], { queryParams: { offerId: offer.id, partyId: this.partyId } });
   }
 }

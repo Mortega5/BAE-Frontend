@@ -35,8 +35,8 @@
           <app-tile-card data-cy="acquiredProduct" [image]="getProductImage(inv.product)" [link]="acquiredPath(inv)" [linkState]="{ inv: inv }"
             [linkLabel]="inv.product?.name">
             <div tileCardMediaOverlay class="absolute left-2 top-2">
-              <bae-badge variant="status" [solid]="true" [status]="inventoryStatusBadgeVariant(inv.status)"
-                [label]="inventoryStatusLabel(inv.status) | translate"></bae-badge>
+              <bae-badge variant="status" [solid]="true" [status]="inventoryStatusBadgeVariant(inv.status!)"
+                [label]="inventoryStatusLabel(inv.status!) | translate"></bae-badge>
             </div>
             @if (inv.product?.unavailable) {
             <div tileCardMediaOverlay class="absolute right-2 top-2">

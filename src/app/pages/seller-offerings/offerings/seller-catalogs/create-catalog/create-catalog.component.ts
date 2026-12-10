@@ -20,7 +20,7 @@ import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-
 import { StepperComponent } from 'src/app/shared/stepper/stepper.component';
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 
-import type { Catalog_Create } from 'src/app/models/tmf/product-catalog';
+import type { Catalog, Catalog_Create } from 'src/app/models/tmf/product-catalog';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
@@ -45,11 +45,11 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   @Input() embedded = false;
   /** Prefills the name, e.g. with what was typed into the catalogue picker that opened this form. */
   @Input() initialName = '';
-  @Output() created = new EventEmitter<any>();
+  @Output() created = new EventEmitter<Catalog>();
   /** Only emitted in embedded mode, when the seller backs out instead of creating one. */
   @Output() cancelled = new EventEmitter<void>();
 
-  partyId: any = '';
+  partyId = '';
   catalogToCreate: Catalog_Create | undefined;
   currentStep = 0;
   loading = false;
@@ -106,7 +106,7 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       if (aux.logged_as === aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id === aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id === aux.logged_as)!;
         this.partyId = loggedOrg.partyId;
       }
     }

@@ -13,6 +13,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { environment } from 'src/environments/environment';
 
 /** What can be done to the offer open in the dock of the offers list: publish it (a draft), see it in the marketplace (once
@@ -29,7 +30,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   private notifications = inject(NotificationService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  @Input() offer: any;
+  @Input() offer?: ProductOffering;
   /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the
    * window. The launch check is made when the menu is opened, not for every row. */
   @Input() compact = false;
@@ -52,7 +53,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   protected readonly faMarketplace = faArrowUpRightFromSquare;
 
   get editPath(): string {
-    return SellerOfferingsPaths.offers.edit(this.offer.id);
+    return SellerOfferingsPaths.offers.edit(this.offer!.id!);
   }
 
   get isDraft(): boolean {
@@ -141,7 +142,7 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
       await this.lifecycle.publish(this.offer, spec);
       this.notifications.showSuccess('UPDATE_OFFER._publish_success');
       this.changed.emit('published');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error while publishing the offer!', error);
       this.notifications.showError('UPDATE_OFFER._publish_error', { details: this.errorDetail(error) });
     } finally {
@@ -154,10 +155,10 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
     if (!confirmed || !this.offer) return;
     this.acting = true;
     try {
-      await this.lifecycle.delete(this.offer.id);
+      await this.lifecycle.delete(this.offer.id!);
       this.notifications.showSuccess('UPDATE_OFFER._delete_success');
       this.changed.emit('deleted');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error while deleting the offer!', error);
       this.notifications.showError('UPDATE_OFFER._delete_error', { details: this.errorDetail(error) });
     } finally {
@@ -166,7 +167,8 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   }
 
   /** The raw backend detail the toast offers under "view details". */
-  private errorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
+  private errorDetail(error: unknown): string | undefined {
+    const e = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+    return e?.error?.error || e?.error?.message || e?.message || undefined;
   }
 }

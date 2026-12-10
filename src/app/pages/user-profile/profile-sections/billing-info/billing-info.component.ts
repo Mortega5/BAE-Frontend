@@ -44,30 +44,30 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
 
 
   loading = false;
-  orders: any[] = [];
-  profile: any;
-  partyId: any = '';
-  partyInfo: any = {
+  orders: unknown[] = [];
+  profile: unknown;
+  partyId = '';
+  partyInfo: { id: string; name?: string; href: string; role?: string } = {
     id: '',
     name: '',
     href: ''
   }
   billing_accounts: billingAccountCart[] = [];
-  selectedBilling: any;
-  billToDelete: any;
-  billToUpdate: any;
+  selectedBilling: Partial<billingAccountCart> | undefined;
+  billToDelete: billingAccountCart | undefined;
+  billToUpdate: billingAccountCart | undefined;
   showBillingModal = false;
   showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
   deleteBill = false;
   showOrderDetails = false;
-  orderToShow: any;
+  orderToShow: unknown;
   dateRange = new FormControl();
-  selectedDate: any;
-  countries: any[] = countries;
+  selectedDate: string | undefined;
+  countries = countries;
   preferred = false;
   isReadOnly = false;
-  billingColumns: TableColumn[] = this.buildBillingColumns();
+  billingColumns: TableColumn<billingAccountCart>[] = this.buildBillingColumns();
 
   private destroy$ = new Subject<void>();
 
@@ -114,7 +114,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       if (aux.logged_as !== aux.id) {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
         console.log('loggedOrg info')
         console.log(loggedOrg)
@@ -127,8 +127,8 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
 
         // Check if user has orgAdmin role for edit permission
         if (loggedOrg && loggedOrg.roles) {
-          const orgRoles = loggedOrg.roles.map((role: any) => role.name);
-          const hasOrgAdminRole = orgRoles.some((role: any) => role === environment.ORG_ADMIN_ROLE);
+          const orgRoles = loggedOrg.roles.map(role => role.name);
+          const hasOrgAdminRole = orgRoles.some(role => role === environment.ORG_ADMIN_ROLE);
           this.isReadOnly = !hasOrgAdminRole;
         }
       } else {
@@ -165,7 +165,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
           "stateOrProvince": '',
           "street": ''
         }
-        for (const item of entry.contact[0].contactMedium) {
+        for (const item of entry.contact?.[0]?.contactMedium ?? []) {
           if (item.mediumType == 'Email') {
             email = item.characteristic.emailAddress
           } else if (item.mediumType == 'PostalAddress') {
@@ -349,7 +349,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     }
   }
 
-  private buildBillingColumns(): TableColumn[] {
+  private buildBillingColumns(): TableColumn<billingAccountCart>[] {
     return [
       {
         header: 'BILLING._title', getValue: bill => bill.name,
@@ -365,7 +365,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
         type: 'actions', header: 'BILLING._action',
         width: 'w-28',
         actions: [{ icon: faEdit, onClick: (bill: billingAccountCart) => this.toggleEditBill(bill), dataCy: 'billingEdit' }],
-      } as TableColumn] : []),
+      } as TableColumn<billingAccountCart>] : []),
     ];
   }
 

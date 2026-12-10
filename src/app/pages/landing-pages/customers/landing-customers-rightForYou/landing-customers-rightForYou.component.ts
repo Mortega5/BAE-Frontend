@@ -1,3 +1,4 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import {
@@ -15,7 +16,7 @@ import { VerticalScrollCardsDirective } from "../../../../shared/vertical-scroll
 interface RightForYouCard {
   titleKey: string;
   descKey: string;
-  icon: any;
+  icon: IconDefinition;
 }
 
 @Component({

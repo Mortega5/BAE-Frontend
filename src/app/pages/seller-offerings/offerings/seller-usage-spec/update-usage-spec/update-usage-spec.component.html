@@ -12,6 +12,6 @@
   } @else if (loading) {
   <app-loading-spinner />
   } @else {
-  <usage-spec-form [partyId]="partyId" [formType]="'update'" [usageSpec]="usageSpec"></usage-spec-form>
+  <usage-spec-form [partyId]="partyId" [formType]="'update'" [usageSpec]="usageSpec!"></usage-spec-form>
   }
 </div>

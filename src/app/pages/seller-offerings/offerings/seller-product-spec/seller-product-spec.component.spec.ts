@@ -54,14 +54,14 @@ describe('SellerProductSpecComponent', () => {
     const refreshSpy = jasmine.createSpy('refresh');
     component.paginatedTable = { refresh: refreshSpy } as any;
 
-    component.onTypeChange({ target: { value: 'simple' } });
+    component.onTypeChange({ target: { value: 'simple' } } as unknown as Event);
     expect(component.isBundle).toBeFalse();
     expect(refreshSpy).toHaveBeenCalledWith(true);
 
-    component.onTypeChange({ target: { value: 'bundle' } });
+    component.onTypeChange({ target: { value: 'bundle' } } as unknown as Event);
     expect(component.isBundle).toBeTrue();
 
-    component.onTypeChange({ target: { value: 'all' } });
+    component.onTypeChange({ target: { value: 'all' } } as unknown as Event);
     expect(component.isBundle).toBeUndefined();
   });
 

@@ -92,14 +92,14 @@
       </svg>
 
       <p class="mb-4 text-content-muted">{{ 'BILLING._confirm_delete' | translate }}</p>
-      <p class="mb-4 text-content-muted text-wrap break-all"><b>{{billToDelete.name}}</b>:
-        {{billToDelete.postalAddress.street}}, {{billToDelete.postalAddress.city}},
-        {{billToDelete.postalAddress.country}}.</p>
+      <p class="mb-4 text-content-muted text-wrap break-all"><b>{{billToDelete?.name}}</b>:
+        {{billToDelete?.postalAddress.street}}, {{billToDelete?.postalAddress.city}},
+        {{billToDelete?.postalAddress.country}}.</p>
       <div class="flex justify-center items-center space-x-4">
         <app-button (click)="deleteBill=false;$event.stopPropagation();" type="button" variant="ghost" size="sm">
           {{ 'BILLING._cancel' | translate }}
         </app-button>
-        <app-button (click)="onDeletedBill(billToDelete)" type="submit" variant="danger">
+        <app-button (click)="onDeletedBill(billToDelete!)" type="submit" variant="danger">
           {{ 'BILLING._delete' | translate }}
         </app-button>
       </div>

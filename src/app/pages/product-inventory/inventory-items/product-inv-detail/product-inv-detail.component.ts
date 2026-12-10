@@ -2,12 +2,15 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrateg
 import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faBox } from '@fortawesome/pro-solid-svg-icons';
-import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingTerm, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
+import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
+import { InventoryProduct } from '../../inventory-product.model';
 import { licenseTermOf, TermsFile, termsFilesOf } from 'src/app/models/offering-terms';
 import { CharacteristicGroups, characteristicGroupsOf } from 'src/app/models/product-characteristics';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
-import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
+import { InventoryItem, ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { ProductInventoryPaths } from '../../product-inventory.paths';
@@ -57,24 +60,24 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
 
 
-  id: any;
+  id = '';
   loading = true;
   notFound = false;
-  partyId: any = '';
+  partyId = '';
   productOff: Product | undefined;
   check_logged = false;
   /** The pictures of the product; the first one is its thumbnail. */
   images: AttachmentRefOrValue[] = [];
   /** What the product carries that is not a picture: its documents. */
   attatchments: AttachmentRefOrValue[] = [];
-  serviceSpecs: any[] = [];
-  resourceSpecs: any[] = [];
+  serviceSpecs: ServiceSpecification[] = [];
+  resourceSpecs: ResourceSpecification[] = [];
   /** What the product sells that is read at an address (a dataset or an API), from its specifications; null for any other. */
   access: SoldAccess | null = null;
-  prod: any = {};
+  prod: InventoryProduct = {};
   prodSpec: ProductSpecification = {};
   /** The text of the license and the files of conditions of the offering, and its service level agreement. */
-  licenseTerm: any = undefined;
+  licenseTerm: ProductOfferingTerm | undefined = undefined;
   termsFiles: TermsFile[] = [];
   sla: string | undefined;
   /** The name of the organization that sells it; empty until read, and when it cannot be. */
@@ -92,9 +95,9 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   readonly statusBadgeVariant = inventoryStatusBadgeVariant;
   readonly statusLabel = inventoryStatusLabel;
 
-  readonly specColumns: TableColumn[] = [
-    { header: 'OFFERINGS._name', getValue: (spec: any) => spec.name, cellClass: (spec: any) => this.hasLongWord(spec.name, 20) ? 'break-all' : 'break-words' },
-    { header: 'PRODUCT_DETAILS._description', hideOnMobile: true, getValue: (spec: any) => spec.description || '-' },
+  readonly specColumns: TableColumn<ServiceSpecification | ResourceSpecification>[] = [
+    { header: 'OFFERINGS._name', getValue: spec => spec.name, cellClass: spec => this.hasLongWord(spec.name, 20) ? 'break-all' : 'break-words' },
+    { header: 'PRODUCT_DETAILS._description', hideOnMobile: true, getValue: spec => spec.description || '-' },
   ];
 
   constructor() {
@@ -114,7 +117,7 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     this.handleLoginState();
 
-    this.id = this.route.snapshot.paramMap.get('id');
+    this.id = this.route.snapshot.paramMap.get('id') ?? '';
     if (!this.id) {
       this.loading = false;
       return;
@@ -123,18 +126,18 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
     try {
       // Whoever navigated here can hand over the item it already has (`state: { inv }`), which spares the GET by id. A reload
       // or a shared link has no state, and reads it by id.
-      const handedOver = history.state?.inv;
+      const handedOver = history.state?.inv as InventoryProduct | undefined;
       const usingHandedOver = !!handedOver && String(handedOver.id) === String(this.id);
-      this.prod = usingHandedOver ? handedOver : await this.inventoryServ.getProduct(this.id, this.partyId);
+      this.prod = usingHandedOver ? handedOver : await this.inventoryServ.getProduct(this.id, this.partyId) as InventoryProduct;
       // What was handed over is a copy that may be old (the browser keeps it when the page is reloaded): it is what is shown
       // first, and the item is read again meanwhile
       const fresh = usingHandedOver ? this.inventoryServ.getProduct(this.id, this.partyId).catch(() => null) : undefined;
 
       // The item is the user's even when its offering is gone: what cannot be read is left out and flagged, not hidden
       // behind a "not found"
-      let offering: any;
+      let offering: ProductOffering | undefined;
       try {
-        offering = await this.api.getProductById(this.prod.productOffering.id);
+        offering = await this.api.getProductById(this.prod.productOffering!.id);
       } catch (error) {
         console.error('Error fetching the offering of the inventory item:', error);
         this.offeringUnavailable = true;
@@ -142,7 +145,7 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
 
       if (offering) {
         try {
-          this.prodSpec = await this.api.getProductSpecification(offering.productSpecification.id);
+          this.prodSpec = await this.api.getProductSpecification(offering.productSpecification!.id!);
         } catch (error) {
           console.error('Error fetching the specification of the inventory item:', error);
           this.offeringUnavailable = true;
@@ -190,7 +193,7 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as);
         if (loggedOrg) {
           this.partyId = loggedOrg.partyId;
         }
@@ -200,37 +203,37 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   }
 
   private organizeAttachments() {
-    const profile = this.productOff?.attachment?.filter((item: any) => item.name === 'Profile Picture') ?? [];
+    const profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
 
     if (profile.length === 0) {
-      this.images = this.productOff?.attachment?.filter((item: any) => item.attachmentType === 'Picture') ?? [];
-      this.attatchments = this.productOff?.attachment?.filter((item: any) => item.attachmentType !== 'Picture') ?? [];
+      this.images = this.productOff?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
+      this.attatchments = this.productOff?.attachment?.filter(item => item.attachmentType !== 'Picture') ?? [];
     } else {
       this.images = profile;
-      this.attatchments = this.productOff?.attachment?.filter((item: any) => item.name !== 'Profile Picture') ?? [];
+      this.attatchments = this.productOff?.attachment?.filter(item => item.name !== 'Profile Picture') ?? [];
     }
   }
 
   private async fetchSpecifications() {
     // A specification that cannot be read is left out and flagged, the rest of the page is still shown
-    const read = (request: Promise<any>) => request.catch(error => {
+    const read = <T>(request: Promise<T>): Promise<T | null> => request.catch(error => {
       console.error('Error fetching a specification of the inventory item:', error);
       this.offeringUnavailable = true;
       return null;
     });
-    const serviceSpecRequests = this.prodSpec?.serviceSpecification?.map((spec: any) =>
-      read(this.api.getServiceSpec(spec.id))
+    const serviceSpecRequests = this.prodSpec?.serviceSpecification?.map(spec =>
+      read(this.api.getServiceSpec(spec.id!))
     ) ?? [];
-    const resourceSpecRequests = this.prodSpec?.resourceSpecification?.map((spec: any) =>
-      read(this.api.getResourceSpec(spec.id))
+    const resourceSpecRequests = this.prodSpec?.resourceSpecification?.map(spec =>
+      read(this.api.getResourceSpec(spec.id!))
     ) ?? [];
 
     const [allServiceSpecs, allResourceSpecs] = await Promise.all([
       Promise.all(serviceSpecRequests),
       Promise.all(resourceSpecRequests)
     ]);
-    const serviceSpecs = allServiceSpecs.filter(spec => spec != null);
-    const resourceSpecs = allResourceSpecs.filter(spec => spec != null);
+    const serviceSpecs = allServiceSpecs.filter((spec): spec is ServiceSpecification => spec != null);
+    const resourceSpecs = allResourceSpecs.filter((spec): spec is ResourceSpecification => spec != null);
 
     this.serviceSpecs = serviceSpecs;
     this.resourceSpecs = resourceSpecs;
@@ -238,8 +241,8 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   }
 
   /** The item as it is now, when it could be read: its state and what the buyer chose may have changed since the list. */
-  private async useFresh(fresh: Promise<any>): Promise<void> {
-    const item = await fresh;
+  private async useFresh(fresh: Promise<InventoryItem | null>): Promise<void> {
+    const item = await fresh as InventoryProduct | null;
     if (!item?.id || String(item.id) !== String(this.prod?.id)) return;
     this.prod = item;
     this.features = characteristicGroupsOf(item.productCharacteristic, this.prodSpec?.productSpecCharacteristic);
@@ -250,7 +253,7 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
    * missed when it cannot be read. */
   private async loadSeller(): Promise<void> {
     const seller = this.prodSpec?.relatedParty?.find(
-      (party: any) => party.role == environment.SELLER_ROLE && party.id?.includes('organization')
+      party => party.role == environment.SELLER_ROLE && party.id?.includes('organization')
     );
     if (!seller?.id) return;
     try {

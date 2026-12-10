@@ -1,24 +1,50 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { applyRuntimeSearchFiltersConfig } from 'src/app/data/availableFilters';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
+import { ButtonComponent } from '../../../shared/button/button.component';
 import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
 import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
-import { ButtonComponent } from '../../../shared/button/button.component';
-import { TranslatePipe } from '@ngx-translate/core';
 
 type PrimaryCategoriesMode = 'catalogFirstLevel' | 'rooted';
 type OfferFormPlacement = 'none' | 'generalInfo' | 'categorySection';
 
+/** A filter as the backend or the pasted JSON has it: nothing is known about what each property holds until it is checked. */
+interface RawSearchFilter {
+  name?: unknown;
+  label?: unknown;
+  source?: unknown;
+  rootName?: unknown;
+  offerFormPlacement?: unknown;
+  children?: unknown;
+}
+
+interface RawSearchFiltersConfig {
+  primaryCategoriesMode?: unknown;
+  primaryRootName?: unknown;
+  filters?: unknown;
+}
+
+/** A filter as it is sent to the backend. */
+interface FilterPayload {
+  name: string;
+  source: 'configured' | 'categoryRoot';
+  label?: string;
+  rootName?: string;
+  offerFormPlacement?: OfferFormPlacement;
+  children?: { name: string; label?: string }[];
+}
+
 @Component({
-    selector: 'search-filters-config',
-    templateUrl: './search-filters-config.component.html',
-    styleUrl: './search-filters-config.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
+  selector: 'search-filters-config',
+  templateUrl: './search-filters-config.component.html',
+  styleUrl: './search-filters-config.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class SearchFiltersConfigComponent implements OnInit {
   private http = inject(HttpClient);
@@ -43,7 +69,7 @@ export class SearchFiltersConfigComponent implements OnInit {
 
     try {
       await this.syncFromBackend();
-    } catch (error: any) {
+    } catch (error) {
       this.handleError(error, 'ADMIN.SEARCH_FILTERS_CONFIG._load_error');
     } finally {
       this.loading = false;
@@ -61,25 +87,25 @@ export class SearchFiltersConfigComponent implements OnInit {
       const mode = (this.searchFiltersForm.value.primaryCategoriesMode ?? 'catalogFirstLevel') as PrimaryCategoriesMode;
       const searchFiltersPayload = mode === 'catalogFirstLevel'
         ? {
-            primaryCategoriesMode: 'catalogFirstLevel' as PrimaryCategoriesMode,
-            primaryRootName: '',
-            filters: []
-          }
+          primaryCategoriesMode: 'catalogFirstLevel' as PrimaryCategoriesMode,
+          primaryRootName: '',
+          filters: []
+        }
         : {
-            primaryCategoriesMode: 'rooted' as PrimaryCategoriesMode,
-            primaryRootName: this.requirePrimaryRootName(),
-            filters: this.buildFiltersPayload()
-          };
+          primaryCategoriesMode: 'rooted' as PrimaryCategoriesMode,
+          primaryRootName: this.requirePrimaryRootName(),
+          filters: this.buildFiltersPayload()
+        };
 
       const payload = searchFiltersPayload;
       const url = `${environment.BASE_URL}/config/filters`;
-      await firstValueFrom(this.http.patch<any>(url, payload));
+      await firstValueFrom(this.http.patch<unknown>(url, payload));
 
       applyRuntimeSearchFiltersConfig({ searchFilters: payload });
       await this.syncFromBackend();
 
       this.notificationService.showSuccess('ADMIN._searchFiltersSaveSuccess');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN._searchFiltersSaveError');
     } finally {
       this.saving = false;
@@ -97,13 +123,13 @@ export class SearchFiltersConfigComponent implements OnInit {
       const parsed = this.parseProvidedJson(this.providedJson);
       const payload = this.normalizeProvidedSearchFiltersForSave(parsed);
       const url = `${environment.BASE_URL}/config/filters`;
-      await firstValueFrom(this.http.patch<any>(url, payload));
+      await firstValueFrom(this.http.patch<unknown>(url, payload));
 
       applyRuntimeSearchFiltersConfig({ searchFilters: payload });
       await this.syncFromBackend();
 
       this.notificationService.showSuccess('ADMIN._searchFiltersJsonSaveSuccess');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN._searchFiltersJsonSaveError');
     } finally {
       this.saving = false;
@@ -120,7 +146,7 @@ export class SearchFiltersConfigComponent implements OnInit {
         primaryRootName: normalized.primaryRootName
       });
       this.loadFilters(normalized.filters);
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN._load_json_into_form_error');
     }
   }
@@ -138,8 +164,8 @@ export class SearchFiltersConfigComponent implements OnInit {
 
   private async syncFromBackend(): Promise<void> {
     const url = `${environment.BASE_URL}/config`;
-    const config = await firstValueFrom(this.http.get<any>(url));
-    const normalized = this.normalizeRuntimeSearchFilters(config?.searchFilters ?? {});
+    const config = await firstValueFrom(this.http.get<{ searchFilters?: unknown }>(url));
+    const normalized = this.normalizeRuntimeSearchFilters((config?.searchFilters ?? {}) as RawSearchFiltersConfig);
 
     this.providedJson = JSON.stringify(normalized, null, 2);
     this.searchFiltersForm.patchValue({
@@ -188,7 +214,7 @@ export class SearchFiltersConfigComponent implements OnInit {
     }
   }
 
-  private loadFilters(rawFilters: any[]): void {
+  private loadFilters(rawFilters: RawSearchFilter[]): void {
     while (this.filtersArray.length > 0) {
       this.filtersArray.removeAt(0);
     }
@@ -198,7 +224,7 @@ export class SearchFiltersConfigComponent implements OnInit {
     }
   }
 
-  private mapRuntimeFilter(raw: any): {
+  private mapRuntimeFilter(raw: RawSearchFilter | null | undefined): {
     name: string;
     label: string;
     source: 'configured' | 'categoryRoot';
@@ -214,11 +240,11 @@ export class SearchFiltersConfigComponent implements OnInit {
       : 'none';
     const options = source === 'configured' && Array.isArray(raw?.children)
       ? raw.children
-          .filter((child: any) => typeof child?.name === 'string' && child.name.trim() !== '')
-          .map((child: any) => ({
-            name: child.name.trim(),
-            label: typeof child?.label === 'string' ? child.label : ''
-          }))
+        .filter((child: RawSearchFilter | null) => typeof child?.name === 'string' && child.name.trim() !== '')
+        .map((child: { name: string; label?: unknown }) => ({
+          name: child.name.trim(),
+          label: typeof child?.label === 'string' ? child.label : ''
+        }))
       : [];
 
     return {
@@ -258,8 +284,8 @@ export class SearchFiltersConfigComponent implements OnInit {
     });
   }
 
-  private buildFiltersPayload(): any[] {
-    const payloads = this.filtersArray.controls.map((filterControl, filterIndex) => {
+  private buildFiltersPayload(): FilterPayload[] {
+    const payloads: FilterPayload[] = this.filtersArray.controls.map((filterControl, filterIndex) => {
       const name = (filterControl.get('name')?.value ?? '').trim();
       const label = (filterControl.get('label')?.value ?? '').trim();
       const source = filterControl.get('source')?.value === 'categoryRoot' ? 'categoryRoot' : 'configured';
@@ -275,7 +301,7 @@ export class SearchFiltersConfigComponent implements OnInit {
         throw new Error(`Filter ${filterIndex + 1}: name is required.`);
       }
 
-      const payload: any = {
+      const payload: FilterPayload = {
         name,
         source
       };
@@ -299,7 +325,7 @@ export class SearchFiltersConfigComponent implements OnInit {
             if (!optionName) {
               throw new Error(`Filter "${name}", option ${optionIndex + 1}: name is required.`);
             }
-            const optionPayload: any = { name: optionName };
+            const optionPayload: { name: string; label?: string } = { name: optionName };
             if (optionLabel) {
               optionPayload.label = optionLabel;
             }
@@ -316,10 +342,10 @@ export class SearchFiltersConfigComponent implements OnInit {
     return payloads;
   }
 
-  private normalizeRuntimeSearchFilters(runtime: any): {
+  private normalizeRuntimeSearchFilters(runtime: RawSearchFiltersConfig | null | undefined): {
     primaryCategoriesMode: PrimaryCategoriesMode;
     primaryRootName: string;
-    filters: any[];
+    filters: RawSearchFilter[];
   } {
     const mode: PrimaryCategoriesMode = runtime?.primaryCategoriesMode === 'rooted'
       ? 'rooted'
@@ -336,12 +362,12 @@ export class SearchFiltersConfigComponent implements OnInit {
     return {
       primaryCategoriesMode: 'rooted',
       primaryRootName: typeof runtime?.primaryRootName === 'string' ? runtime.primaryRootName.trim() : '',
-      filters: Array.isArray(runtime?.filters) ? runtime.filters : []
+      filters: Array.isArray(runtime?.filters) ? (runtime.filters as RawSearchFilter[]) : []
     };
   }
 
-  private assertSingleGeneralInfoPlacement(filters: any[]): void {
-    const invalidPlacement = (filters || []).find((filter: any) =>
+  private assertSingleGeneralInfoPlacement(filters: RawSearchFilter[]): void {
+    const invalidPlacement = (filters || []).find((filter) =>
       filter?.source !== 'categoryRoot'
       && (filter?.offerFormPlacement === 'generalInfo' || filter?.offerFormPlacement === 'categorySection')
     );
@@ -350,7 +376,7 @@ export class SearchFiltersConfigComponent implements OnInit {
       throw new Error(`Filter "${invalidPlacement.name || 'unnamed'}": offer form placement is only supported for categoryRoot filters.`);
     }
 
-    const generalInfoFilters = (filters || []).filter((filter: any) =>
+    const generalInfoFilters = (filters || []).filter((filter) =>
       filter?.source === 'categoryRoot' && filter?.offerFormPlacement === 'generalInfo'
     );
 
@@ -367,7 +393,7 @@ export class SearchFiltersConfigComponent implements OnInit {
     return rootName;
   }
 
-  private parseProvidedJson(raw: string): any {
+  private parseProvidedJson(raw: string): RawSearchFiltersConfig {
     const text = raw.trim();
     if (!text) {
       throw new Error('Please provide a JSON value.');
@@ -384,10 +410,10 @@ export class SearchFiltersConfigComponent implements OnInit {
     }
   }
 
-  private normalizeProvidedSearchFiltersForSave(parsed: any): {
+  private normalizeProvidedSearchFiltersForSave(parsed: RawSearchFiltersConfig): {
     primaryCategoriesMode: PrimaryCategoriesMode;
     primaryRootName: string;
-    filters: any[];
+    filters: RawSearchFilter[];
   } {
     if (Object.prototype.hasOwnProperty.call(parsed, 'searchFilters')) {
       throw new Error('Provide only the searchFilters JSON object, not the full /config payload.');
@@ -402,8 +428,9 @@ export class SearchFiltersConfigComponent implements OnInit {
   /** `fallbackKey` is an i18n key (resolved by the toast's own `| translate` pipe). The
    * toast always shows that translated message; any raw backend/exception detail goes
    * behind its "view details" toggle instead of being baked into the shown text. */
-  private handleError(error: any, fallbackKey: string): void {
-    const details = error?.error?.error || error?.message || undefined;
+  private handleError(error: unknown, fallbackKey: string): void {
+    const failure = error as { error?: { error?: string }; message?: string } | null | undefined;
+    const details = failure?.error?.error || failure?.message || undefined;
     this.notificationService.showError(fallbackKey, { details });
   }
 }

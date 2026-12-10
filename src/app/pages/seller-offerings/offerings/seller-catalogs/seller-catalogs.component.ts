@@ -44,7 +44,7 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy, AfterViewInit
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  partyId: any;
+  partyId = '';
   private destroy$ = new Subject<void>();
 
   catalogColumns: TableColumn<Catalog>[];
@@ -115,7 +115,7 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy, AfterViewInit
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
       this.partyId = loggedOrg.partyId
     }
 

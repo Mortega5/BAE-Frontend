@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { EntryFormComponent } from './entry-form.component';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { of } from 'rxjs';
@@ -155,8 +156,8 @@ describe('EntryFormComponent', () => {
     const { component } = buildComponent();
     component.blogId = 'entry-2';
     component.existingEntries = [
-      { _id: 'entry-2', slug: 'same-slug' },
-      { _id: 'entry-3', slug: 'same-slug' }
+      { _id: 'entry-2', slug: 'same-slug' } as DomeBlogEntry,
+      { _id: 'entry-3', slug: 'same-slug' } as DomeBlogEntry
     ];
     component.entryForm.controls['slug'].setValue('same-slug');
 

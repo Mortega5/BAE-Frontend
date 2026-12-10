@@ -6,7 +6,9 @@ import { Subject, firstValueFrom } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { billingAccountCart } from 'src/app/models/interfaces';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import { HttpErrorResponse } from '@angular/common/http';
+import { InventoryProduct } from '../../inventory-product.model';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
 import { ProductOrdersPaths } from 'src/app/pages/product-orders/product-orders.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -33,6 +35,14 @@ import { PricePlanDrawerComponent } from '../../../../shared/price-plan-drawer/p
 import { ModalComponent } from '../../../../shared/modal/modal.component';
 import { BillingAddressComponent } from '../../../checkout/billing-address/billing-address.component';
 
+/** The order item that asks to modify or cancel a product of the inventory. */
+interface ModifyOrderItem {
+  id: string;
+  action: string;
+  productOffering: { id: string; href: string };
+  product: { id?: string; productCharacteristic: unknown[] };
+}
+
 /** The states a product of the inventory can be filtered by. */
 const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
 
@@ -58,11 +68,11 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
 
 
 
-  inventory: any[] = [];
-  partyId: any = '';
+  inventory: InventoryProduct[] = [];
+  partyId = '';
   loading = false;
   unsubscribeModal = false;
-  prodToUnsubscribe: any;
+  prodToUnsubscribe: InventoryProduct | undefined;
   filters: string[] = ['active', 'created'];
   protected readonly faBoxOpen = faBoxOpen;
 
@@ -91,17 +101,17 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     return this.inventory.length < this.total;
   }
   /** Populated by loadModifyData() right before opening the "modify" price-plan drawer. */
-  selectedProduct: any;
-  productOff: any;
+  selectedProduct: InventoryProduct | undefined;
+  productOff: ProductOffering | undefined;
 
   private destroy$ = new Subject<void>();
 
   isModifyDrawerOpen = false;
-  selectedProdSpec: any;
+  selectedProdSpec: ProductSpecification | undefined;
   billingAddresses: billingAccountCart[] = [];
-  selectedBillingAddress: any = null;
+  selectedBillingAddress: billingAccountCart | null = null;
   showBillingSelector = false;
-  pendingModifyPayload: any = null;
+  pendingModifyPayload: ModifyOrderItem | null = null;
 
   constructor() {
     this.eventMessage.messages$
@@ -136,7 +146,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
       this.getInventory(false);
@@ -170,8 +180,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     return inventoryStatusLabel(status);
   }
 
-  getProductImage(prod: ProductOffering) {
-    let images: any[] = []
+  getProductImage(prod: InventoryProduct['product']) {
+    let images: AttachmentRefOrValue[] = []
     if (prod?.attachment) {
       const profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
       images = prod.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
@@ -183,8 +193,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   /** Where the card of a product goes: its own address. The card carries the item it already has, so it is not read again. */
-  detailPath(inv: any): string {
-    return ProductInventoryPaths.detail(inv.id);
+  detailPath(inv: InventoryProduct): string {
+    return ProductInventoryPaths.detail(inv.id!);
   }
 
   async getInventory(next: boolean) {
@@ -202,7 +212,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       this.partyId
     );
 
-    this.inventory = next ? [...this.inventory, ...data.items] : data.items;
+    const items = data.items as InventoryProduct[];
+    this.inventory = next ? [...this.inventory, ...items] : items;
     this.total = data.total;
     this.loading = false;
     this.loading_more = false;
@@ -212,8 +223,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/search']);
   }
 
-  onFiltersChange(filters: Record<string, any>) {
-    const status: string[] = filters['status'] ?? [];
+  onFiltersChange(filters: Record<string, unknown>) {
+    const status = (filters['status'] as string[] | undefined) ?? [];
     // filter-bar also emits its defaults on init, which initInventory() already loaded.
     if (status.length === this.filters.length && status.every(s => this.filters.includes(s))) return;
     this.filters = [...status];
@@ -239,13 +250,13 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   async unsubscribeProduct() {
-    const inv = this.prodToUnsubscribe;
-    const orderItem: any = {
-      id: inv.productOffering.id,
+    const inv = this.prodToUnsubscribe!;
+    const orderItem: ModifyOrderItem = {
+      id: inv.productOffering!.id,
       action: 'delete',
       productOffering: {
-        id: inv.productOffering.id,
-        href: inv.productOffering.id
+        id: inv.productOffering!.id,
+        href: inv.productOffering!.id
       },
       product: {
         id: inv.id,
@@ -256,7 +267,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     await this.onModifySubmit(orderItem);
   }
 
-  showUnsubscribeModal(inv: any) {
+  showUnsubscribeModal(inv: InventoryProduct) {
     this.unsubscribeModal = true;
     this.prodToUnsubscribe = inv;
   }
@@ -266,18 +277,18 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   /** Fetches the product spec + offering data needed by the "modify" price-plan drawer. */
-  private async loadModifyData(prod: any) {
+  private async loadModifyData(prod: InventoryProduct) {
     this.selectedProduct = prod;
 
-    const spec = await this.api.getProductSpecification(this.selectedProduct.product.productSpecification.id)
+    const spec = await this.api.getProductSpecification(prod.product!.productSpecification!.id!)
     this.selectedProdSpec = spec;
 
-    const prodOff = await this.api.getProductById(this.selectedProduct.productOffering.id);
-    const prodPrices: any[] | undefined = prodOff.productOfferingPrice;
-    const prices: any[] = [];
+    const prodOff = await this.api.getProductById(prod.productOffering!.id);
+    const prodPrices = prodOff.productOfferingPrice;
+    const prices: Awaited<ReturnType<ApiServiceService['getProductPrice']>>[] = [];
     if (prodPrices !== undefined) {
       for (const entry of prodPrices) {
-        const price = await this.api.getProductPrice(entry.id);
+        const price = await this.api.getProductPrice(entry.id!);
         prices.push(price);
       }
     }
@@ -297,12 +308,12 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     }
   }
 
-  async openModifyFromCard(inv: any) {
+  async openModifyFromCard(inv: InventoryProduct) {
     await this.loadModifyData(inv);
     this.isModifyDrawerOpen = true;
   }
 
-  async onModifySubmit(orderItem: any) {
+  async onModifySubmit(orderItem: ModifyOrderItem) {
     this.pendingModifyPayload = orderItem;
     await this.getBilling();
     this.showBillingSelector = true;
@@ -390,9 +401,10 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess('PRODUCT_INVENTORY._modify_success');
         this.router.navigate([ProductOrdersPaths.root()]);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error submitting modify order:', error);
-      const details = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as HttpErrorResponse;
+      const details = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('PRODUCT_INVENTORY._modify_error', details ? { details } : undefined);
     }
     this.showBillingSelector = false;

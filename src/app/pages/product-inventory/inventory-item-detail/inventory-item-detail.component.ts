@@ -1,8 +1,8 @@
 import { Location, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
-import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
+import { CharacteristicLike, CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
+import { InventoryItem, ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -40,7 +40,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
 
   kind: InventoryItemKind = 'service';
   id = '';
-  item: any;
+  item: InventoryItem | undefined;
   loading = true;
   notFound = false;
   idCopied = false;
@@ -67,7 +67,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.kind = this.route.snapshot.data['kind'] === 'resource' ? 'resource' : 'service';
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
-    const handedOver = history.state?.item;
+    const handedOver = history.state?.item as InventoryItem | undefined;
     const usingHandedOver = !!handedOver && String(handedOver.id) === this.id;
     try {
       this.item = usingHandedOver ? handedOver : await this.read();
@@ -91,7 +91,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  private read(): Promise<any> {
+  private read(): Promise<InventoryItem> {
     return this.kind === 'resource' ? this.inventoryService.getResourceItem(this.id) : this.inventoryService.getServiceItem(this.id);
   }
 
@@ -107,17 +107,17 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   }
 
   get startDate(): string | undefined {
-    return this.kind === 'resource' ? this.item?.startOperatingDate : this.item?.startDate;
+    return (this.kind === 'resource' ? this.item?.['startOperatingDate'] : this.item?.startDate) as string | undefined;
   }
 
   /** Its characteristics, each with its value and unit. */
   get characteristics(): CharacteristicRow[] {
-    const chars: any[] = (this.kind === 'resource' ? this.item?.resourceCharacteristic : this.item?.serviceCharacteristic) ?? [];
+    const chars = ((this.kind === 'resource' ? this.item?.['resourceCharacteristic'] : this.item?.['serviceCharacteristic']) ?? []) as CharacteristicLike[];
     return chars
       .filter(char => char?.name)
       .map(char => {
         const text = characteristicValueText(char);
-        return { name: char.name, description: char.description, values: text === '' ? [] : [text] };
+        return { name: char.name!, description: char.description, values: text === '' ? [] : [text] };
       });
   }
 

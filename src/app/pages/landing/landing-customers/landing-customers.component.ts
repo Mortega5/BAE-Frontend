@@ -1,10 +1,11 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
 import { faCircleCheck, faEye } from "@fortawesome/free-regular-svg-icons";
 import { faBoltLightning, faDiagramProject } from "@fortawesome/free-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
 
-interface FeatureCard { html: string; hoverText: string; icon: any }
+interface FeatureCard { html: string; hoverText: string; icon: IconDefinition }
 interface Step { num: string; title: string; desc: string }
 
 @Component({

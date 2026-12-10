@@ -4,6 +4,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { Category } from 'src/app/models/interfaces';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 
@@ -43,7 +44,7 @@ describe('CreateCategoryComponent', () => {
 
   it('should create the category as a draft when saving without publishing', () => {
     component.categoryToCreate = { name: 'Category', lifecycleStatus: 'Active' } as any;
-    spyOn(api, 'postCategory').and.returnValue(of({}));
+    spyOn(api, 'postCategory').and.returnValue(of({} as Category));
     spyOn(notifications, 'showSuccess');
     spyOn(component, 'goBack');
 
@@ -54,7 +55,7 @@ describe('CreateCategoryComponent', () => {
 
   it('should create the category as launched when publishing', () => {
     component.categoryToCreate = { name: 'Category', lifecycleStatus: 'Active' } as any;
-    spyOn(api, 'postCategory').and.returnValue(of({}));
+    spyOn(api, 'postCategory').and.returnValue(of({} as Category));
     spyOn(notifications, 'showSuccess');
     spyOn(component, 'goBack');
 

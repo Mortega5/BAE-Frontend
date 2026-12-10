@@ -1,9 +1,9 @@
 /** Helpers shared by the blog/news list, the entry detail page and the dashboard news widget,
  * which all read the same loosely-shaped DOME blog entries. */
-import { DomeBlogContentType } from 'src/app/services/dome-blog-service.service';
+import { DomeBlogContentType, DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 
 /** Prefers the slug for readable URLs, falling back to the entry id. */
-export function blogEntryRouteId(entry: any): string {
+export function blogEntryRouteId(entry: DomeBlogEntry | null | undefined): string | undefined {
   if (entry?.slug && typeof entry.slug === 'string' && entry.slug.trim().length > 0) {
     return entry.slug.trim();
   }
@@ -11,18 +11,19 @@ export function blogEntryRouteId(entry: any): string {
 }
 
 /** `featuredImage` is stored either as a plain URL or as `{ url }`. */
-export function blogEntryFeaturedImage(entry: any): string | null {
+export function blogEntryFeaturedImage(entry: Partial<DomeBlogEntry> | null | undefined): string | null {
   if (typeof entry?.featuredImage === 'string' && entry.featuredImage.trim().length > 0) {
     return entry.featuredImage.trim();
   }
-  if (typeof entry?.featuredImage?.url === 'string' && entry.featuredImage.url.trim().length > 0) {
-    return entry.featuredImage.url.trim();
+  const imageUrl = (entry?.featuredImage as { url?: unknown } | null | undefined)?.url;
+  if (typeof imageUrl === 'string' && imageUrl.trim().length > 0) {
+    return imageUrl.trim();
   }
   return null;
 }
 
 /** Explicit excerpt, else meta description, else the start of the content as plain text. */
-export function blogEntryExcerpt(entry: any, maxLength: number): string {
+export function blogEntryExcerpt(entry: Partial<DomeBlogEntry> | null | undefined, maxLength: number): string {
   const explicitExcerpt = (entry?.excerpt || '').toString().trim();
   if (explicitExcerpt) {
     return explicitExcerpt;
@@ -34,18 +35,28 @@ export function blogEntryExcerpt(entry: any, maxLength: number): string {
   return truncateText(stripMarkdown((entry?.content || '').toString()), maxLength);
 }
 
+/** Pagination hints of the wrapped list shapes the blog API has answered with. */
+export interface BlogEntriesResponse {
+  total?: number | string;
+  count?: number | string;
+  next?: unknown;
+  hasMore?: unknown;
+  pagination?: { total?: number | string; hasNext?: unknown };
+}
+
 /** The blog API has answered with a bare array and with several wrapper shapes. */
-export function extractBlogEntries(response: any): any[] {
+export function extractBlogEntries(response: unknown): DomeBlogEntry[] {
   if (Array.isArray(response)) {
     return response;
   }
-  const possibleEntries = response?.items || response?.entries || response?.data || response?.results || response?.content;
+  const wrapper = response as Record<string, unknown> | null | undefined;
+  const possibleEntries = wrapper?.['items'] || wrapper?.['entries'] || wrapper?.['data'] || wrapper?.['results'] || wrapper?.['content'];
   return Array.isArray(possibleEntries) ? possibleEntries : [];
 }
 
 /** Entries with no content type are legacy blog posts. */
-export function matchesBlogContentType(entry: any, contentType: DomeBlogContentType): boolean {
-  const entryContentType = (entry?.contentType || entry?.type || '').toString().trim().toLowerCase();
+export function matchesBlogContentType(entry: DomeBlogEntry | null | undefined, contentType: DomeBlogContentType): boolean {
+  const entryContentType = String(entry?.contentType || entry?.['type'] || '').trim().toLowerCase();
   if (contentType === 'blog') {
     return !entryContentType || entryContentType === 'blog';
   }

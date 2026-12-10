@@ -28,7 +28,7 @@ export class CreateUsageSpecComponent implements OnInit, LeaveConfirmable {
   private router = inject(Router);
 
   @ViewChild(UsageSpecComponent) private usageSpecForm?: UsageSpecComponent;
-  partyId: any = '';
+  partyId = '';
 
   confirmLeave(): boolean | Promise<boolean> {
     return this.usageSpecForm?.confirmLeave() ?? true;
@@ -44,7 +44,7 @@ export class CreateUsageSpecComponent implements OnInit, LeaveConfirmable {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }

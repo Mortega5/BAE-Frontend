@@ -1,4 +1,5 @@
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -23,17 +24,17 @@ export class ProviderRevenueSharingComponent implements OnInit {
   private revenueService = inject(RevenueSharingService);
 
   loading = false;
-  subscription: any;
-  billing: any;
-  revenue: any;
-  revenueSummary: any;
-  referral: any;
-  support: any;
-  errorMessage: any = '';
+  subscription: unknown;
+  billing: unknown;
+  revenue: unknown;
+  revenueSummary: unknown;
+  referral: unknown;
+  support: unknown;
+  errorMessage = '';
   showError = false;
 
 
-  partyId: any = '';
+  partyId = '';
   report: Report[] = [];
 
 
@@ -55,10 +56,11 @@ export class ProviderRevenueSharingComponent implements OnInit {
 
   }
 
-  private handleError(error: any, defaultMessage: string) {
+  private handleError(error: unknown, defaultMessage: string) {
     console.error(defaultMessage, error);
-    this.errorMessage = error?.error?.error
-      ? `Error: ${error.error.error}`
+    const err = error as HttpErrorResponse;
+    this.errorMessage = err?.error?.error
+      ? `Error: ${err.error.error}`
       : defaultMessage;
     this.showError = true;
     setTimeout(() => (this.showError = false), 3000);
@@ -70,7 +72,7 @@ export class ProviderRevenueSharingComponent implements OnInit {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!;
         this.partyId = loggedOrg.partyId;
       }
     }

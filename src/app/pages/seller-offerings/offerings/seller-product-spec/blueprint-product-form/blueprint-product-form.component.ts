@@ -18,7 +18,7 @@ import type { CreateProductSpecComponent } from '../create-product-spec/create-p
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { yamlValidator } from 'src/app/validators/validators';
 import { v4 as uuidv4 } from 'uuid';
-import type { ProductSpecificationRelationship } from 'src/app/models/tmf/product-catalog';
+import type { ProductSpecification, ProductSpecificationRelationship } from 'src/app/models/tmf/product-catalog';
 export type { ProductSpecificationRelationship };
 
 /** A TMF Characteristic as the orchestration plan carries it. The `name` discriminates the deployment
@@ -27,7 +27,7 @@ export type { ProductSpecificationRelationship };
 export interface StepCharacteristic {
   name: string;
   valueType: string;
-  value: Record<string, any>;
+  value: Record<string, unknown>;
 }
 
 export interface OrchestrationStep {
@@ -47,7 +47,7 @@ export interface OrchestrationStep {
 export type OrchestrationStepEmit = Omit<OrchestrationStep, 'dependsOn'> & { dependsOn: string[] };
 
 export interface BlueprintProductFormValue {
-  selectedItems: any[];
+  selectedItems: ProductSpecification[];
   orchestrationSteps: OrchestrationStepEmit[];
   valid: boolean;
 }
@@ -78,7 +78,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   partyId = '';
   // Every product spec ever seen (initial config + fetched pages), so ids can be resolved to
   // a full object for display even when they're not on the currently loaded page.
-  private specsCache = new Map<string, any>();
+  private specsCache = new Map<string, ProductSpecification>();
 
   // — Orchestration plan —
   orchestrationSteps: OrchestrationStep[] = [];
@@ -89,7 +89,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
 
   stepForm = new FormGroup({
     id: new FormControl(''),
-    componentProductSpec: new FormControl<any>(null, [Validators.required]),
+    componentProductSpec: new FormControl<ProductSpecification | null>(null, [Validators.required]),
     dependsOn: new FormControl<OrchestrationStep[]>([]),
     waitForHealthy: new FormControl(true),
     timeoutSeconds: new FormControl<number | string>(1),
@@ -109,8 +109,8 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
         isSelectable: this.isProdSpecSelectable,
         defaultSort: { key: 'name', direction: 'asc' },
         columns: [
-          { header: 'BLUEPRINT_PROD._col_name', getValue: (item: any) => item.name ?? '-', sortKey: 'name' },
-          { header: 'BLUEPRINT_PROD._col_type', getValue: (item: any) => item.isBundle ? 'CREATE_PROD_SPEC._bundle' : 'CREATE_PROD_SPEC._simple', width: 'w-28' },
+          { header: 'BLUEPRINT_PROD._col_name', getValue: (item: ProductSpecification) => item.name ?? '-', sortKey: 'name' },
+          { header: 'BLUEPRINT_PROD._col_type', getValue: (item: ProductSpecification) => item.isBundle ? 'CREATE_PROD_SPEC._bundle' : 'CREATE_PROD_SPEC._simple', width: 'w-28' },
         ],
       } as FormField,
       {
@@ -204,16 +204,16 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   }
 
   /** The new spec is picked for the step being edited, and listed in the table. */
-  private onSpecCreated(created: any): void {
+  private onSpecCreated(created: ProductSpecification): void {
     this.closeCreateSpecModal();
-    this.specsCache.set(created.id, created);
+    this.specsCache.set(created.id!, created);
     this.stepForm.patchValue({ componentProductSpec: created });
     this.stepFormRevision++;
   }
 
   ngOnInit(): void {
     this.initPartyInfo();
-    this.blueprintConfig?.selectedItems?.forEach(item => this.specsCache.set(item.id, item));
+    this.blueprintConfig?.selectedItems?.forEach(item => this.specsCache.set(item.id!, item));
     if (this.blueprintConfig) {
       this.loadProdData();
     }
@@ -231,31 +231,31 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
       if (aux.logged_as === aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((o: { id: any }) => o.id === aux.logged_as);
+        const loggedOrg = aux.organizations.find((o: { id: string }) => o.id === aux.logged_as);
         this.partyId = loggedOrg?.partyId ?? '';
       }
     }
   }
 
   /** Any published spec, whoever sells it: the buyer of the blueprint gets each component through its own offer. */
-  fetchProdSpecsPaged = async (params: PageRequest): Promise<PageResult<any>> => {
+  fetchProdSpecsPaged = async (params: PageRequest): Promise<PageResult<ProductSpecification>> => {
     const result = await this.prodSpecService.getPublishedProdSpecsPaged(params);
-    result.items.forEach(item => this.specsCache.set(item.id, item));
+    result.items.forEach(item => this.specsCache.set(item.id!, item));
     return result;
   }
 
   // Disables (rather than filters out) specs already used by another step, so the paginated
   // list's page size/total stay consistent with what the backend reports.
-  isProdSpecSelectable = (item: any): boolean => {
+  isProdSpecSelectable = (item: ProductSpecification): boolean => {
     const usedProducts = new Set(
       this.orchestrationSteps
         .filter((_, i) => i !== this.editingIndex)
         .map(s => s.componentProductSpec)
     );
-    return !usedProducts.has(item.id) && item.id !== this.blueprintId;
+    return !usedProducts.has(item.id!) && item.id !== this.blueprintId;
   }
 
-  private findSpec(id: string): any {
+  private findSpec(id: string): ProductSpecification | undefined {
     return this.specsCache.get(id);
   }
 
@@ -281,14 +281,15 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     if (!this.stepForm.value.id) {
       this.stepForm.controls['id'].setValue(this.buildStepId(this.stepForm.value.componentProductSpec));
     }
-    const raw = this.stepForm.value as any;
+    const raw = this.stepForm.value;
     const { defaultValues, enforcedValues, ...rest } = raw;
-    const step: OrchestrationStep = {
+    const picked: ProductSpecification | string | null | undefined = raw.componentProductSpec;
+    const step = {
       ...rest,
-      componentProductSpec: raw.componentProductSpec?.id ?? raw.componentProductSpec ?? '',
+      componentProductSpec: (typeof picked === 'string' ? picked : picked?.id) ?? picked ?? '',
       installedSoftwareTemplate: this.toTemplate(defaultValues),
       enforcedCharacteristic: this.toCharacteristics(enforcedValues),
-    };
+    } as OrchestrationStep;
 
     const candidate = this.editingIndex !== null
       ? this.orchestrationSteps.map((s, i) => i === this.editingIndex ? step : s)
@@ -392,7 +393,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   /** Step ids end up in dependsOn, in <<steps....>> references and in every error the marketplace and
    * the BPO produce, so they are derived from the component name rather than opaque. The schema accepts
    * [a-z0-9-]+, which both this and the uuid fallback satisfy, so older plans keep validating. */
-  private buildStepId(spec: any): string {
+  private buildStepId(spec: { name?: string } | null | undefined): string {
     const slug = (spec?.name ?? '')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
@@ -417,7 +418,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
 
   private toCharacteristics(value: string | null | undefined): StepCharacteristic[] | null {
     if (!value?.trim()) return null;
-    return [{ name: 'helmValuesOverride', valueType: 'object', value: yaml.load(value) as Record<string, any> }];
+    return [{ name: 'helmValuesOverride', valueType: 'object', value: yaml.load(value) as Record<string, unknown> }];
   }
 
   private toTemplate(value: string | null | undefined): OrchestrationStep['installedSoftwareTemplate'] {
@@ -496,7 +497,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
       componentProductSpec: this.findSpec(step.componentProductSpec) ?? null,
       defaultValues: this.fromCharacteristics(step.installedSoftwareTemplate?.resourceCharacteristic),
       enforcedValues: this.fromCharacteristics(step.enforcedCharacteristic),
-    } as any);
+    });
   }
 
   cancelEdit(): void {
@@ -520,7 +521,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
   private emitFormChange(): void {
     const selectedItems = this.orchestrationSteps
       .map(s => this.findSpec(s.componentProductSpec))
-      .filter(Boolean);
+      .filter((spec): spec is ProductSpecification => !!spec);
 
     this.formChange.emit({
       selectedItems,

@@ -17,6 +17,7 @@ import { ContentCardComponent } from '../../../shared/content-card/content-card.
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import type { ProductOrder } from 'src/app/models/tmf/product-order';
 import { PaginatedTableComponent as PaginatedTableComponent_1 } from '../../../shared/forms/paginated-table/paginated-table.component';
 import { OrderDetailsComponent as OrderDetailsComponent_1 } from '../../../shared/order-details/order-details.component';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,7 +25,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 /** The states of the orders that still have something to do: received and not started, or being treated. The others
  * (completed, failed...) are final. A new order comes without any state at all, which is the most pending of all. */
 const ATTENTION_STATES = ['acknowledged', 'inProgress'];
-const needsAttention = (order: any): boolean => !order.state || ATTENTION_STATES.includes(order.state);
+const needsAttention = (order: ProductOrder): boolean => !order.state || ATTENTION_STATES.includes(order.state);
 
 /** How many of the latest orders are looked through. The server cannot be asked for the orders that have no state, so
  * they are told apart here; the ones that are pending are, by nature, among the latest. */
@@ -53,9 +54,9 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   @Input() emptyDescription = 'WORKSPACE._pending_all_clear_desc';
   @Input() allOrdersLabel = 'WORKSPACE._view_all_orders';
 
-  partyId: any;
+  partyId = '';
   /** The orders that are pending, the latest first; null until read. */
-  private pendingOrders: any[] | null = null;
+  private pendingOrders: ProductOrder[] | null = null;
   /** How many are pending; null until read. */
   pending: number | null = null;
   /** Reading them again, from the refresh button. */
@@ -64,21 +65,21 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   readonly checkIcon = faCircleCheck;
   readonly pageSizeOptions = [5];
 
-  @ViewChild('ordersTable') private ordersTable?: PaginatedTableComponent<any>;
+  @ViewChild('ordersTable') private ordersTable?: PaginatedTableComponent<ProductOrder>;
   @ViewChild(OrderDetailsComponent) private orderDetails?: OrderDetailsComponent;
 
   private destroy$ = new Subject<void>();
 
-  readonly orderColumns: TableColumn<any>[] = [
-    { header: 'PRODUCT_INVENTORY._order_id', getValue: (item: any) => item.id.slice(-36), hideOnMobile: true },
+  readonly orderColumns: TableColumn<ProductOrder>[] = [
+    { header: 'PRODUCT_INVENTORY._order_id', getValue: item => item.id!.slice(-36), hideOnMobile: true },
     {
-      header: 'PRODUCT_INVENTORY._status', type: 'status-badge', getValue: (item: any) => orderStateLabel(item.state),
-      getStatus: (item: any) => orderStateBadgeVariant(item.state), width: 'w-[180px]',
+      header: 'PRODUCT_INVENTORY._status', type: 'status-badge', getValue: item => orderStateLabel(item.state),
+      getStatus: item => orderStateBadgeVariant(item.state!), width: 'w-[180px]',
     },
-    { header: 'PRODUCT_ORDERS._date', type: 'date', getValue: (item: any) => item.orderDate },
+    { header: 'PRODUCT_ORDERS._date', type: 'date', getValue: item => item.orderDate },
     {
       header: 'PRODUCT_ORDERS._actions', type: 'actions', width: 'w-[100px]',
-      actions: [{ icon: faStickyNote, tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: (item: any) => this.orderDetails?.openNotes(item) }],
+      actions: [{ icon: faStickyNote, tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: item => this.orderDetails?.openNotes(item) }],
     },
   ];
 
@@ -107,7 +108,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getObject('login_items') as LoginInfo;
     this.partyId = aux.logged_as == aux.id
       ? aux.partyId
-      : aux.organizations?.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+      : aux.organizations?.find(element => element.id == aux.logged_as)?.partyId as string;
     this.pending = null;
     void this.loadPending().then(() => this.ordersTable?.refresh(true));
   }
@@ -126,7 +127,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
     this.pending = this.pendingOrders.length;
   }
 
-  fetchOrders = async (params: PageRequest): Promise<PageResult<any>> => {
+  fetchOrders = async (params: PageRequest): Promise<PageResult<ProductOrder>> => {
     const orders = this.pendingOrders ?? [];
     return { items: orders.slice(params.offset, params.offset + params.limit), total: orders.length };
   };
@@ -144,7 +145,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   }
 
   /** The order in its modal, right here. */
-  openOrder(order: any): void {
+  openOrder(order: ProductOrder): void {
     this.orderDetails?.openDetails(order);
   }
 

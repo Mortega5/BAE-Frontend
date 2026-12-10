@@ -45,7 +45,7 @@ export class LandingServicesComponent implements OnInit {
   }
 
   getProductImage(prod: ProductOffering): string {
-    let images: any[] = [];
+    let images: NonNullable<ProductOffering["attachment"]> = [];
 
     if (prod?.attachment) {
       const profile = prod.attachment.filter(item => item.name === 'Profile Picture') ?? [];
@@ -56,7 +56,7 @@ export class LandingServicesComponent implements OnInit {
       }
     }
 
-    return images.length > 0 ? images.at(0)?.url : 'https://placehold.co/600x400/svg';
+    return images.length > 0 ? images.at(0)!.url! : 'https://placehold.co/600x400/svg';
   }
 
   getShortDescription(description: string | undefined): string {

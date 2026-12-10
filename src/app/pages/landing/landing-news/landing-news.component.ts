@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { DomeBlogEntry, DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { CarouselComponent } from 'src/app/shared/carousel/carousel.component';
 import { TileCardComponent } from 'src/app/shared/tile-card/tile-card.component';
 import {
@@ -27,10 +27,10 @@ export class LandingNewsComponent implements OnInit {
 
   protected readonly faArrowRight = faArrowRight;
   readonly routeBase = '/news';
-  entries: any[] = [];
+  entries: DomeBlogEntry[] = [];
 
   protected readonly featuredImage = blogEntryFeaturedImage;
-  protected readonly excerpt = (entry: any) => blogEntryExcerpt(entry, 160);
+  protected readonly excerpt = (entry: DomeBlogEntry) => blogEntryExcerpt(entry, 160);
 
   async ngOnInit(): Promise<void> {
     try {
@@ -46,17 +46,17 @@ export class LandingNewsComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
-  openEntry(entry: any): void {
+  openEntry(entry: DomeBlogEntry): void {
     this.router.navigate([this.routeBase, blogEntryRouteId(entry)]);
   }
 
-  entryDate(entry: any): Date | null {
+  entryDate(entry: DomeBlogEntry): Date | null {
     const time = this.timestamp(entry);
     return time ? new Date(time) : null;
   }
 
-  private timestamp(entry: any): number {
-    const time = new Date(entry?.date).getTime();
+  private timestamp(entry: DomeBlogEntry): number {
+    const time = new Date(entry?.date as string | number).getTime();
     return Number.isNaN(time) ? 0 : time;
   }
 }

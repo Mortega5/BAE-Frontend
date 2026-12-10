@@ -2,7 +2,11 @@ import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, injec
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { productKindOf } from 'src/app/models/offer-kind.model';
+import { ProductKind, productKindOf } from 'src/app/models/offer-kind.model';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+
+/** A row of the latest offers: the offering with the kind it was told apart as. */
+type OverviewOffer = ProductOffering & { kind: ProductKind };
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -44,24 +48,24 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private api = inject(ApiServiceService);
 
-  partyId: any;
+  partyId = '';
 
   readonly sellerRole = environment.SELLER_ROLE;
   readonly shortcuts: CreateShortcut[] = this.buildShortcuts();
   readonly pageSizeOptions = [5];
 
-  @ViewChild('productsTable') private productsTable?: PaginatedTableComponent<any>;
+  @ViewChild('productsTable') private productsTable?: PaginatedTableComponent<OverviewOffer>;
 
   private destroy$ = new Subject<void>();
 
-  readonly productColumns: TableColumn<any>[] = [
-    { header: 'OFFERINGS._name', getValue: (item: any) => item.name ?? '-', cellClass: 'break-words' },
-    { header: 'WORKSPACE._type', type: 'badge', getValue: (item: any) => `WORKSPACE._type_${item.kind}`, hideOnMobile: true, width: 'w-[140px]' },
+  readonly productColumns: TableColumn<OverviewOffer>[] = [
+    { header: 'OFFERINGS._name', getValue: item => item.name ?? '-', cellClass: 'break-words' },
+    { header: 'WORKSPACE._type', type: 'badge', getValue: item => `WORKSPACE._type_${item.kind}`, hideOnMobile: true, width: 'w-[140px]' },
     {
-      header: 'OFFERINGS._status', type: 'status-badge', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
-      getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''), width: 'w-[140px]',
+      header: 'OFFERINGS._status', type: 'status-badge', getValue: item => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
+      getStatus: item => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''), width: 'w-[140px]',
     },
-    { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
+    { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, getValue: item => item.lastUpdate, width: 'w-[200px]' },
   ];
 
   constructor() {
@@ -86,11 +90,11 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getObject('login_items') as LoginInfo;
     this.partyId = aux.logged_as == aux.id
       ? aux.partyId
-      : aux.organizations?.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+      : aux.organizations?.find(element => element.id == aux.logged_as)?.partyId as string;
   }
 
   /** The latest offers the user touched, each told apart as a product, a dataset or an API from its system category. */
-  fetchLatestProducts = async (params: PageRequest): Promise<PageResult<any>> => {
+  fetchLatestProducts = async (params: PageRequest): Promise<PageResult<OverviewOffer>> => {
     params.orderBy = 'lastUpdate';
     params.orderDirection = 'desc';
     const status = expandLifecycleStatusFilter(['Active', 'Launched', 'Retired']);
@@ -117,13 +121,13 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
   }
 
   /** Opens the offer in the section it belongs to, so going back returns to it. */
-  openProduct(offer: any): void {
+  openProduct(offer: OverviewOffer): void {
     const edit = offer.kind === 'dataset' && environment.DATASETS_ENABLED ? SellerOfferingsPaths.datasets.edit
       : offer.kind === 'api' && environment.API_ACCESS_ENABLED ? SellerOfferingsPaths.apis.edit
         : offer.kind === 'blueprint' && environment.BLUEPRINTS_ENABLED ? SellerOfferingsPaths.blueprints.edit
         : offer.kind === 'software' && environment.SOFTWARE_ENABLED ? SellerOfferingsPaths.software.edit
         : SellerOfferingsPaths.offers.edit;
-    this.router.navigate([edit(offer.id)]);
+    this.router.navigate([edit(offer.id!)]);
   }
 
   /** One shortcut per kind of product the marketplace has enabled, and the one for a product of no particular kind. */

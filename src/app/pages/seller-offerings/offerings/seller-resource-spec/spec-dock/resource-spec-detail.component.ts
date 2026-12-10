@@ -1,3 +1,4 @@
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
 import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
@@ -27,7 +28,7 @@ const RESERVED = ['fileUrl', 'fileId', 'filename', 'visibility', 'datasetFormat'
     templateUrl: './resource-spec-detail.component.html'
 })
 export class ResourceSpecDetailComponent implements OnChanges {
-  @Input() spec: any;
+  @Input() spec?: ResourceSpecification;
   tab = 'general';
 
   /** The strip of tabs only when there is something besides General to switch to. */
@@ -59,15 +60,15 @@ export class ResourceSpecDetailComponent implements OnChanges {
   }
 
   get editPath(): string {
-    return SellerOfferingsPaths.resourceSpecs.edit(this.spec.id);
+    return SellerOfferingsPaths.resourceSpecs.edit(this.spec?.id ?? '');
   }
 
   /** The characteristics of the resource, without the ones that make it the file of a dataset. */
   get options(): { name: string; values: string }[] {
     return (this.spec?.resourceSpecCharacteristic ?? [])
-      .filter((c: any) => !RESERVED.includes(c?.name))
-      .map((c: any) => ({
-        name: c.name,
+      .filter(c => !RESERVED.includes(c?.name ?? ''))
+      .map(c => ({
+        name: c.name ?? '',
         values: valuesText(c.resourceSpecCharacteristicValue),
       }));
   }

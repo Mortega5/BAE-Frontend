@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
 import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -38,7 +39,7 @@ describe('OrganizationDetailsComponent', () => {
           emailAddress: 'support@example.com'
         }
       }]
-    };
+    } as Organization;
 
     fixture.detectChanges();
 
@@ -82,7 +83,7 @@ describe('OrganizationDetailsComponent', () => {
           }
         }
       ]
-    };
+    } as Organization;
 
     const contacts = component.supportContacts;
 

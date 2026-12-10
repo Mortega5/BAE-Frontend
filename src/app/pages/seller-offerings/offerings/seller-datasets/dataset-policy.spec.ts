@@ -1,5 +1,5 @@
 import { Dataset } from 'src/app/services/dataset.service';
-import { buildDatasetProductCharacteristics, checkDatasetPolicy, DATASET_POLICY_TEMPLATE, datasetPolicyPath, expectedDatasetPolicy, restrictDatasetPolicy } from './dataset-policy';
+import { buildDatasetProductCharacteristics, checkDatasetPolicy, DATASET_POLICY_TEMPLATE, datasetPolicyPath, expectedDatasetPolicy, restrictDatasetPolicy, JsonObject } from './dataset-policy';
 
 describe('dataset policy', () => {
   it('accepts the template', () => {
@@ -39,7 +39,7 @@ describe('dataset policy', () => {
 
   it('builds the policy of a private dataset: read, restricted to its path, with no assignee', () => {
     const policy = expectedDatasetPolicy('/private/f-1');
-    expect(policy['odrl:permission']['odrl:action']).toEqual({ '@id': 'odrl:read' });
+    expect((policy['odrl:permission'] as JsonObject)['odrl:action']).toEqual({ '@id': 'odrl:read' });
     expect(refinement(policy)).toEqual(jasmine.objectContaining({ 'odrl:leftOperand': 'http:path', 'odrl:rightOperand': '/private/f-1' }));
     expect(JSON.stringify(policy)).not.toContain('assignee');
   });
@@ -48,7 +48,7 @@ describe('dataset policy', () => {
     it('adds the path to a target that has no refinement, or to a permission that has no target', () => {
       expect(refinement(restrictDatasetPolicy({ 'odrl:permission': permission }, '/private/f-1'))['odrl:rightOperand']).toBe('/private/f-1');
       const withTarget = restrictDatasetPolicy({ 'odrl:permission': { ...permission, 'odrl:target': { '@type': 'odrl:AssetCollection' } } }, '/private/f-1');
-      expect(withTarget['odrl:permission']['odrl:target']['@type']).toBe('odrl:AssetCollection');
+      expect(((withTarget['odrl:permission'] as Record<string, JsonObject>)['odrl:target'])['@type']).toBe('odrl:AssetCollection');
       expect(refinement(withTarget)['odrl:rightOperand']).toBe('/private/f-1');
     });
 
@@ -67,14 +67,14 @@ describe('dataset policy', () => {
       expect(mark.valueType).toBe('dataset');
       expect(policy.name).toBe('authorizationPolicy');
       expect(policy.valueType).toBe('authorizationPolicy');
-      const [granted] = policy.productSpecCharacteristicValue[0].value;
+      const [granted] = policy.productSpecCharacteristicValue![0].value as JsonObject[];
       expect(granted['odrl:uid']).toBe('urn:policy:dataset:1:f-1');
       expect(refinement(granted)['odrl:rightOperand']).toBe('/private/f-1');
     });
 
     it('carry the policy of the seller for a custom one, restricted to its path and with the uid forced whatever they wrote', () => {
       const [, policy] = buildDatasetProductCharacteristics(address, { 'odrl:uid': 'mine', 'odrl:permission': permission });
-      const [granted] = policy.productSpecCharacteristicValue[0].value;
+      const [granted] = policy.productSpecCharacteristicValue![0].value as JsonObject[];
       expect(granted['odrl:uid']).toBe('urn:policy:dataset:2:url');
       expect(refinement(granted)['odrl:rightOperand']).toBe('/data/a');
     });

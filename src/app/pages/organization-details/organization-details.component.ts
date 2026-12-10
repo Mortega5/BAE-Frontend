@@ -8,6 +8,9 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { availableFilters, searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { iconForCategory } from 'src/app/data/categoryIcons';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { ContactMedium, Organization } from 'src/app/models/tmf/party-catalog';
+import type { RelatedParty } from 'src/app/models/product.model';
 import { Category } from 'src/app/models/interfaces';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -71,11 +74,11 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   private themeService = inject(ThemeService);
 
 
-  id: any;
+  id: string | null;
   mode: OrganizationDetailsMode = 'organization';
   notFound = false;
-  orgInfo: any;
-  logo: any = undefined;
+  orgInfo: Organization | undefined;
+  logo: string | undefined = undefined;
 
   get defaultLogo(): string | undefined {
     return this.themeService.getCurrentThemeConfig()?.assets.defaultLogoUrl;
@@ -90,9 +93,9 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
   get hasContact(): boolean { return this.supportContacts.length > 0; }
   get contactCount(): number { return this.supportContacts.length; }
-  description: any = undefined;
-  website: any;
-  country: any;
+  description: string | undefined = undefined;
+  website: string | undefined;
+  country: string | undefined;
   email = '';
   phone = '';
   address = '';
@@ -112,7 +115,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   serviceKeywords: string | undefined;
   toolbarFilters: ToolbarFilter[] = [];
 
-  services: any[] = [];
+  services: ProductOffering[] = [];
   /** Total matching offerings for the current filters/keywords, from X-Total-Count. */
   serviceTotal = 0;
   servicesLoading = false;
@@ -254,13 +257,13 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   private async loadCatalogPage(): Promise<void> {
     const catalogId = this.id;
     const requestKey = this.currentRequestKey();
-    let owner: any;
+    let owner: RelatedParty | undefined;
     try {
-      const catalog = await this.api.getCatalog(catalogId);
+      const catalog = await this.api.getCatalog(catalogId as string);
       if (this.currentRequestKey() !== requestKey) { return; }
-      const parties: any[] = catalog?.relatedParty ?? [];
-      owner = parties.find((p: any) => p?.role === environment.SELLER_ROLE)
-        ?? parties.find((p: any) => p?.id && String(p.id).includes('organization'));
+      const parties = catalog?.relatedParty ?? [];
+      owner = parties.find(p => p?.role === environment.SELLER_ROLE)
+        ?? parties.find(p => p?.id && String(p.id).includes('organization'));
     } catch (err) {
       console.warn('Catalog unavailable:', err);
     }
@@ -304,13 +307,13 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       const chars = this.orgInfo?.partyCharacteristic ?? [];
       for (const item of chars) {
         if (item.name == 'logo') {
-          this.logo = item.value
+          this.logo = item.value as string
         }
         if (item.name == 'website') {
-          this.website = item.value
+          this.website = item.value as string
         }
         if (item.name == 'description') {
-          this.description = item.value
+          this.description = item.value as string
         }
       }
       if (!this.logo) {
@@ -339,7 +342,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
     })
   }
 
-  private buildContactMediums(contactMedium: any[] | undefined): DisplayContactMedium[] {
+  private buildContactMediums(contactMedium: ContactMedium[] | undefined): DisplayContactMedium[] {
     if (!Array.isArray(contactMedium)) return [];
 
     const grouped = new Map<ContactMediumKind, DisplayContactMedium[]>(
@@ -355,7 +358,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
     return CONTACT_MEDIUM_KIND_ORDER.flatMap(kind => grouped.get(kind) ?? []);
   }
 
-  private toDisplayContactMedium(medium: any): DisplayContactMedium | null {
+  private toDisplayContactMedium(medium: ContactMedium): DisplayContactMedium | null {
     const characteristic = medium?.characteristic ?? {};
     const contactType = characteristic?.contactType;
     const title = typeof contactType === 'string' ? contactType.trim() : '';
@@ -503,7 +506,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       if (searchCategoriesConfig.primaryCategoriesMode === 'catalogFirstLevel') {
         primaryCategories = list;
       } else {
-        const primaryRoot = list.find((c: any) => c?.name === searchCategoriesConfig.primaryRootName);
+        const primaryRoot = list.find(c => c?.name === searchCategoriesConfig.primaryRootName);
         if (primaryRoot?.id) {
           const children = await this.api.getCategoriesByParentId(primaryRoot.id).catch(() => []);
           primaryCategories = Array.isArray(children) ? children : [];
@@ -513,7 +516,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.toolbarFilters
           .filter(f => f.source === 'categoryRoot')
           .map(async f => {
-            const root = list.find((c: any) => c?.name === f.rootName);
+            const root = list.find(c => c?.name === f.rootName);
             const children = root?.id ? await this.api.getCategoriesByParentId(root.id).catch(() => []) : [];
             f.options = Array.isArray(children) ? children : [];
           })
@@ -578,7 +581,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   get categoryFilterCatalogId(): string | undefined {
-    return this.mode === 'catalog' ? this.id : undefined;
+    return this.mode === 'catalog' ? this.id ?? undefined : undefined;
   }
 
   async next(): Promise<void> {

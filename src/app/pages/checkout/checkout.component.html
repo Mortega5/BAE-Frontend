@@ -97,7 +97,7 @@
                             @if(price['priceType'] === 'usage'){
                               Estimated price:
                             }
-                            {{ price['price']['taxIncludedAmount']['value'] }} {{ price['price']['taxIncludedAmount']['unit'] }}
+                            {{ price['price']!['taxIncludedAmount']['value'] }} {{ price['price']!['taxIncludedAmount']['unit'] }}
                              @if(hasKey(price, 'recurringChargePeriod')){
                                 / {{ price['recurringChargePeriod'] }}
                              }

@@ -295,8 +295,8 @@ describe('CreateProductSpecComponent', () => {
 
   it('onSelfAttestationChange should set and clear selfAtt', () => {
     component.onSelfAttestationChange({ url: 'https://uploaded.file', name: 'doc.pdf' });
-    expect(component.selfAtt.name).toBe('Compliance:SelfAtt');
-    expect(component.selfAtt.productSpecCharacteristicValue[0].value).toBe('https://uploaded.file');
+    expect(component.selfAtt!.name).toBe('Compliance:SelfAtt');
+    expect(component.selfAtt!.productSpecCharacteristicValue![0].value).toBe('https://uploaded.file');
 
     component.onSelfAttestationChange(null);
     expect(component.selfAtt).toBeNull();
@@ -518,7 +518,7 @@ describe('CreateProductSpecComponent', () => {
     component.productSpecToCreate = { name: 'Prod' } as any;
     component.saveDraft();
     await savedAfterUploads();
-    expect(prodSpecServiceSpy.postProdSpec).toHaveBeenCalledWith(component.productSpecToCreate);
+    expect(prodSpecServiceSpy.postProdSpec).toHaveBeenCalledWith(component.productSpecToCreate!);
     expect(component.loading).toBeFalse();
     expect(backSpy).toHaveBeenCalled();
   });

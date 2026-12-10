@@ -10,8 +10,14 @@ import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faG
 import { initFlowbite } from 'flowbite';
 import { findIconByName } from 'src/app/config/popular-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, CharacteristicValueSpecification, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
+import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
+import type { UsageSpecification } from 'src/app/services/usage-service.service';
 type Product = ProductOffering;
+/** A certification of the list the portal knows, with the link to the proof the seller attached to it. */
+type ComplianceCert = (typeof certifications)[number] & { href?: unknown };
 //type CharacteristicValueSpecification = CharacteristicValueSpecification;
 import { Location, NgClass, NgTemplateOutlet, CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -107,47 +113,47 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
   providerThemeName = environment.providerThemeName;
   quotesEnabled = environment.QUOTES_ENABLED;
-  id: any;
+  id: string | null = null;
   productOff: Product | undefined;
   category = 'none';
-  categories: any[] | undefined = [];
+  categories: ProductOffering['category'] = [];
   price = '';
   images: AttachmentRefOrValue[] = [];
   attatchments: AttachmentRefOrValue[] = [];
   termsFileAttachments: AttachmentRefOrValue[] = [];
   prodSpec: ProductSpecification = {};
-  complianceProf: any[] = [];
-  additionalCerts: any[] = [];
+  complianceProf: ComplianceCert[] = [];
+  additionalCerts: ProductSpecificationCharacteristic[] = [];
   complianceLevel = 'NL';
   complianceDescription = 'PRODUCT_DETAILS._compliance_no_level_desc'
-  serviceSpecs: any[] = [];
-  resourceSpecs: any[] = [];
+  serviceSpecs: ServiceSpecification[] = [];
+  resourceSpecs: ResourceSpecification[] = [];
   check_logged = false;
   customersLink: string = environment.DOME_CUSTOMER_REGISTER_LINK;
   cartSelection = false;
   check_prices = false;
-  selected_price: any;
+  selected_price: ProductOfferingPrice | undefined;
   check_char = false;
   check_terms = false;
   selected_terms = false;
   selected_chars: productSpecCharacteristicValueCart[] = [];
   toastVisibility = false;
-  lastAddedProd: any | undefined;
+  lastAddedProd: Product | undefined;
   checkCustom = false;
-  moreOfferings: any[] = [];
+  moreOfferings: ProductOffering[] = [];
   moreVisibleItems = 3;
-  textDivHeight: any;
-  prodChars: any[] = [];
+  textDivHeight: number | undefined;
+  prodChars: ProductSpecificationCharacteristic[] = [];
   /** prodChars split by `configurable` — the buyer can pick a value for these at
    * checkout (price-plan-drawer only offers characteristics with configurable !==
    * false, so this mirrors exactly what ends up pickable there). */
-  configurableChars: any[] = [];
+  configurableChars: ProductSpecificationCharacteristic[] = [];
   /** prodChars the buyer can't change — fixed as-is on the spec. These never show
    * up in price-plan-drawer's selectable groups, so this page is the only place a
    * buyer can see their value at all. */
-  fixedChars: any[] = [];
+  fixedChars: ProductSpecificationCharacteristic[] = [];
   usageMetrics: UsageMetricCard[] = [];
-  selfAtt: any = '';
+  selfAtt: unknown = '';
 
   /** Resolved contents of a bundle offer (productOff.isBundle), one entry per
    * productOff.bundledProductOffering ref — each fetched (offering + its spec)
@@ -159,8 +165,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     lifecycleStatus?: string;
     /** The offering of this member of the bundle could not be read: only what the bundle itself says about it is known. */
     unavailable?: boolean;
-    configurableChars: any[];
-    fixedChars: any[];
+    configurableChars: ProductSpecificationCharacteristic[];
+    fixedChars: ProductSpecificationCharacteristic[];
   }[] = [];
 
   // Structured product description, parsed out of a hidden <!--dome:details:start-->...<--end-->
@@ -195,7 +201,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   private readonly DETAILS_START = '<!--dome:details:start-->';
   private readonly DETAILS_END = '<!--dome:details:end-->';
 
-  errorMessage: any = '';
+  errorMessage = '';
   showError = false;
   showTermsMore = false;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
@@ -204,7 +210,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   showDescriptionModal = false;
   customerId = '';
 
-  orgInfo: any = undefined;
+  orgInfo: Organization | undefined = undefined;
   /** True until every piece of data the page renders (offer, spec, prices, owner,
    * linked specs, bundle contents...) has resolved. The whole template stays behind
    * a single spinner while this is true, instead of each section popping in as its
@@ -234,11 +240,10 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   stepsElements: string[] = ['step-chars', 'step-price', 'step-terms', 'step-checkout'];
   stepsText: string[] = ['text-chars', 'text-price', 'text-terms', 'text-checkout'];
   stepsCircles: string[] = ['circle-chars', 'circle-price', 'circle-terms', 'circle-checkout'];
-  licenseTerm: any = undefined;
+  licenseTerm: ProductOfferingTerm | undefined = undefined;
   isLoaded = false;
   private isManualScroll = false;
-  private scrollTimeout: any;
-  private destroy$ = new Subject<void>();
+    private destroy$ = new Subject<void>();
 
   get isDomeTheme(): boolean {
     return this.themeService.getCurrentThemeConfig()?.name === 'DOME'
@@ -252,7 +257,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
           this.hideCartSelection();
           //TOGGLE TOAST
           if (ev.value != undefined) {
-            this.lastAddedProd = ev.value;
+            this.lastAddedProd = ev.value as Product;
             this.toastVisibility = true;
 
             this.cdr.detectChanges();
@@ -275,7 +280,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
           this.cdr.detectChanges();
         } else if (ev.type == 'RemovedCartItem') {
           this.cartService.getShoppingCart().then(data => {
-            const exists = data.some((item: any) => item.id === this.productOff?.id);
+            const exists = data.some((item) => item.id === this.productOff?.id);
             if (exists) {
               this.productAlreadyInCart = true;
             } else {
@@ -284,7 +289,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
           })
         } else if (ev.type == 'AddedCartItem') {
           this.cartService.getShoppingCart().then(data => {
-            const exists = data.some((item: any) => item.id === this.productOff?.id);
+            const exists = data.some((item) => item.id === this.productOff?.id);
             if (exists) {
               this.productAlreadyInCart = true;
             } else {
@@ -317,7 +322,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       if (aux.logged_as == aux.id) {
         this.customerId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
         this.customerId = loggedOrg.partyId
       }
 
@@ -348,7 +353,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     console.log(this.id)
     let prod;
     try {
-      prod = await this.api.getProductById(this.id);
+      prod = await this.api.getProductById(this.id!);
     } catch (error) {
       // 404 for an unknown/removed id; anything else is just as unrecoverable here. Either
       // way show the not-found state instead of leaving the page spinner up forever.
@@ -359,16 +364,16 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       this.pageLoading = false;
       return;
     }
-    const spec = await this.api.getProductSpecification(prod.productSpecification.id);
+    const spec = await this.api.getProductSpecification(prod.productSpecification!.id!);
     this.prodSpec = spec;
     this.parseProductDetails(this.prodSpec.description);
     await this.getOwner();
-    const prodPrices: any[] | undefined = prod.productOfferingPrice;
-    let prices: any[] = [];
+    const prodPrices = prod.productOfferingPrice;
+    let prices: StoredProductOfferingPrice[] = [];
     if (prodPrices !== undefined) {
       // Fetch all prices in one bulk request instead of one-by-one
       // (the sequential await loop was the bottleneck on /search/:id).
-      prices = await this.api.getProductPrices(prodPrices.map(p => p.id));
+      prices = await this.api.getProductPrices(prodPrices.map(p => p.id!));
       await this.resolveBundlePrices(prices);
       if (prices.some(price => price?.priceType == 'custom')) {
         this.checkCustom = true;
@@ -403,7 +408,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
     if (this.check_logged) {
       const cart = await this.cartService.getShoppingCart();
-      const exists = cart.some((item: any) => item.id === this.productOff?.id);
+      const exists = cart.some((item) => item.id === this.productOff?.id);
       this.productAlreadyInCart = exists;
     }
 
@@ -417,7 +422,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const offer = this.previewProductOff!;
     this.productOff = offer;
     this.id = offer.id || 'preview';
-    this.prodSpec = (offer as any).productSpecification || {};
+    this.prodSpec = (offer.productSpecification as ProductSpecification | undefined) || {};
     this.parseProductDetails(this.prodSpec.description);
 
     await this.getOwner();
@@ -447,14 +452,14 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
     // Avoid displaying the compliance credential && Avoid showing "- enabled" chars
     this.prodChars = this.filterDisplayableCharacteristics(this.prodSpec.productSpecCharacteristic);
-    this.configurableChars = this.prodChars.filter((char: any) => char.configurable !== false);
-    this.fixedChars = this.prodChars.filter((char: any) => char.configurable === false);
+    this.configurableChars = this.prodChars.filter((char) => char.configurable !== false);
+    this.fixedChars = this.prodChars.filter((char) => char.configurable === false);
 
-    this.additionalCerts = this.prodSpec.productSpecCharacteristic.filter((char: any) => {
-      const cleanedName = char.name.replace('Compliance:', '').trim();
+    this.additionalCerts = this.prodSpec.productSpecCharacteristic.filter((char) => {
+      const cleanedName = char.name!.replace('Compliance:', '').trim();
 
       return (
-        char.name.startsWith('Compliance:') &&
+        char.name!.startsWith('Compliance:') &&
         !certifications.some(cert => cert.name === cleanedName) && char.name != 'Compliance:SelfAtt'
       );
     });
@@ -470,7 +475,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
       });
 
       if (compProf) {
-        const cert: any = entry;
+        const cert: ComplianceCert = entry;
         cert.href = compProf.productSpecCharacteristicValue?.at(0)?.value;
         this.complianceProf.push(cert);
       }
@@ -527,10 +532,12 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
-  private parseDetailItems(doc: Document, key: string, withIcon: boolean): any[] {
+  private parseDetailItems(doc: Document, key: string, withIcon: true): { name: string, description: string, icon: string | null }[];
+  private parseDetailItems(doc: Document, key: string, withIcon: false): { name: string, description: string }[];
+  private parseDetailItems(doc: Document, key: string, withIcon: boolean): { name: string, description: string, icon?: string | null }[] {
     const section = doc.querySelector(`[data-dome-section="${key}"]`);
     if (!section) return [];
-    return Array.from(section.querySelectorAll('li')).map((li: any) => {
+    return Array.from(section.querySelectorAll('li')).map((li) => {
       const name = li.getAttribute('data-name') || li.querySelector('strong')?.textContent || '';
       const description = li.getAttribute('data-desc') || '';
       return withIcon ? { name, description, icon: li.getAttribute('data-icon') || null } : { name, description };
@@ -540,7 +547,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   private parseFaqs(doc: Document): { question: string, answer: string }[] {
     const section = doc.querySelector('[data-dome-section="faqs"]');
     if (!section) return [];
-    return Array.from(section.querySelectorAll('li')).map((li: any) => ({
+    return Array.from(section.querySelectorAll('li')).map((li) => ({
       question: li.getAttribute('data-q') || li.querySelector('strong')?.textContent || '',
       answer: li.getAttribute('data-a') || li.querySelector('p')?.textContent || ''
     })).filter(f => f.question || f.answer);
@@ -587,7 +594,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
    * loadBundleChoiceCharacteristics does for the cart flow, simplified to "use the
    * first bundled component's price" since this tab is a read-only summary, not
    * an interactive picker between multiple bundle options. */
-  private async resolveBundlePrices(prices: any[]): Promise<void> {
+  private async resolveBundlePrices(prices: StoredProductOfferingPrice[]): Promise<void> {
     for (const price of prices) {
       if (!price?.isBundle) {
         continue;
@@ -624,8 +631,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
   /** Same filtering deriveCharacteristicsAndCompliance applies to the top-level
    * prodChars — pulled out so loadBundledProducts can apply it per bundled item too. */
-  private filterDisplayableCharacteristics(chars: any[] | undefined): any[] {
-    return (chars ?? []).filter((char: any) =>
+  private filterDisplayableCharacteristics(chars: ProductSpecificationCharacteristic[] | undefined): ProductSpecificationCharacteristic[] {
+    return (chars ?? []).filter((char) =>
       !char.name?.startsWith('Compliance:') && !char.name?.endsWith(' - enabled')
     );
   }
@@ -643,19 +650,19 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
 
     for (const ref of refs) {
       try {
-        const offering = await this.api.getProductById(ref.id);
+        const offering = await this.api.getProductById(ref.id!);
         const spec = offering?.productSpecification?.id
           ? await this.api.getProductSpecification(offering.productSpecification.id)
           : undefined;
         const chars = this.filterDisplayableCharacteristics(spec?.productSpecCharacteristic);
 
         this.bundledProducts.push({
-          id: offering?.id ?? ref.id,
+          id: offering?.id ?? ref.id!,
           name: offering?.name ?? ref.name ?? '',
           version: offering?.version,
           lifecycleStatus: offering?.lifecycleStatus,
-          configurableChars: chars.filter((char: any) => char.configurable !== false),
-          fixedChars: chars.filter((char: any) => char.configurable === false),
+          configurableChars: chars.filter((char) => char.configurable !== false),
+          fixedChars: chars.filter((char) => char.configurable === false),
         });
       } catch (error) {
         console.error('Error loading bundled product', ref.id, error);
@@ -689,25 +696,25 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.complianceDescription = this.getComplianceDescription();
   }
 
-  async loadUsageMetrics(prices: any[] | undefined): Promise<void> {
+  async loadUsageMetrics(prices: StoredProductOfferingPrice[] | undefined): Promise<void> {
     if (!prices || prices.length === 0) {
       this.usageMetrics = [];
       return;
     }
 
     const metricsMap = new Map<string, UsageMetricCard>();
-    const usageSpecCache = new Map<string, any>();
+    const usageSpecCache = new Map<string, UsageSpecification | null>();
 
     // Bulk-fetch every linked component price (bundledPopRelationship) across all
     // plans in a single request, instead of one HTTP call per component.
     const linkedIds = Array.from(new Set(
       prices.flatMap(price =>
         (Array.isArray(price?.bundledPopRelationship) ? price.bundledPopRelationship : [])
-          .map((rel: any) => rel?.id)
-          .filter((id: any) => id != null)
+          .map((rel) => rel?.id)
+          .filter((id): id is string => id != null)
       )
     ));
-    let linkedPrices: any[] = [];
+    let linkedPrices: StoredProductOfferingPrice[] = [];
     if (linkedIds.length > 0) {
       try {
         linkedPrices = await this.api.getProductPrices(linkedIds);
@@ -715,7 +722,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
         console.error('Error loading linked product offering prices', error);
       }
     }
-    const linkedById = new Map<any, any>(linkedPrices.map((p: any) => [p.id, p]));
+    const linkedById = new Map<string | undefined, StoredProductOfferingPrice>(linkedPrices.map((p) => [p.id, p]));
 
     for (const price of prices) {
       await this.collectUsageMetricsFromPrice(price, metricsMap, usageSpecCache, linkedById);
@@ -725,10 +732,10 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   private async collectUsageMetricsFromPrice(
-    price: any,
+    price: StoredProductOfferingPrice | undefined,
     metricsMap: Map<string, UsageMetricCard>,
-    usageSpecCache: Map<string, any>,
-    linkedById: Map<any, any>
+    usageSpecCache: Map<string, UsageSpecification | null>,
+    linkedById: Map<string | undefined, StoredProductOfferingPrice>
   ): Promise<void> {
     if (!price) {
       return;
@@ -753,9 +760,9 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   private async addMetricFromPrice(
-    price: any,
+    price: StoredProductOfferingPrice | undefined,
     metricsMap: Map<string, UsageMetricCard>,
-    usageSpecCache: Map<string, any>
+    usageSpecCache: Map<string, UsageSpecification | null>
   ): Promise<void> {
     const usageSpecId = price?.usageSpecId;
     const metricName = this.getMetricName(price?.unitOfMeasure);
@@ -787,7 +794,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     });
   }
 
-  private getMetricName(unitOfMeasure: any): string {
+  private getMetricName(unitOfMeasure: string | { units?: unknown } | null | undefined): string {
     if (!unitOfMeasure) {
       return '';
     }
@@ -820,7 +827,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
-  isVerified(char: any) {
+  isVerified(char: { verified?: unknown }) {
     return char.verified == true
   }
 
@@ -1092,9 +1099,10 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
-  private handleError(error: any, defaultMessage: string) {
+  private handleError(error: unknown, defaultMessage: string) {
     console.error(defaultMessage, error);
-    this.errorMessage = error?.error?.error ? `Error: ${error.error.error}` : defaultMessage;
+    const errorText = (error as { error?: { error?: string } } | undefined)?.error?.error;
+    this.errorMessage = errorText ? `Error: ${errorText}` : defaultMessage;
     this.showError = true;
     setTimeout(() => (this.showError = false), 3000);
   }
@@ -1199,7 +1207,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   /** The API a service specification defines, when it is one. */
-  apiOf(service: any): ApiDefinition | null {
+  apiOf(service: ServiceSpecification): ApiDefinition | null {
     return isApiSpec(service) ? readApiDefinition(service) : null;
   }
 
@@ -1218,11 +1226,11 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
-  goToLink(url: any) {
-    window.open(url, "_blank");
+  goToLink(url: unknown) {
+    window.open(url as string, "_blank");
   }
 
-  private setOfferingTerms(terms: any[] | undefined): void {
+  private setOfferingTerms(terms: ProductOffering['productOfferingTerm']): void {
     this.licenseTerm = licenseTermOf(terms);
     this.termsFileAttachments = termsFilesOf(terms);
     this.showTermsMore = false;
@@ -1233,7 +1241,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
    * every other fetch — no more standalone loading flag needed for it. */
   async getOwner(): Promise<void> {
     const sellerParty = this.prodSpec?.relatedParty?.find(
-      (party: any) => party.role == environment.SELLER_ROLE && party.id?.includes('organization')
+      (party) => party.role == environment.SELLER_ROLE && party.id?.includes('organization')
     );
     if (!sellerParty) {
       return;
@@ -1249,7 +1257,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     const offerId = this.id;
     try {
       const page = await this.api.getOfferingsPaged({ limit: 10, offset: 0, partyId, visibility: 'public' });
-      const others = page.items.filter((offer: any) => offer?.id !== offerId).slice(0, 9);
+      const others = page.items.filter((offer) => offer?.id !== offerId).slice(0, 9);
       const enriched = others.length > 0 ? await this.api.getProductsDetails(others) : [];
       if (this.id !== offerId) return; // navigated to another offer meanwhile
       this.updateMoreVisibleItems();
@@ -1266,7 +1274,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     this.moreVisibleItems = width < 768 ? 1 : width < 1024 ? 2 : 3;
   }
 
-  goToOrgDetails(id: any) {
+  goToOrgDetails(id: string) {
     //document.querySelector("body > div[modal-backdrop]")?.remove()
     this.router.navigate(['/org-details', id]);
   }
@@ -1288,18 +1296,18 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     }
   }
 
-  getCharacteristicValueLabel(valueSpec: any): string {
+  getCharacteristicValueLabel(valueSpec: CharacteristicValueSpecification | undefined): string {
     const valueLabel = this.formatCharacteristicScalar(valueSpec?.value);
     const unitLabel = this.getUnitLabel(valueSpec?.unitOfMeasure);
 
     return unitLabel ? `${valueLabel} (${unitLabel})` : valueLabel;
   }
 
-  getCharacteristicValuePreview(valueSpec: any): string {
+  getCharacteristicValuePreview(valueSpec: CharacteristicValueSpecification | undefined): string {
     return this.truncateCharacteristicLabel(this.getCharacteristicValueLabel(valueSpec));
   }
 
-  getCharacteristicRangeLabel(valueSpec: any): string {
+  getCharacteristicRangeLabel(valueSpec: CharacteristicValueSpecification | undefined): string {
     const fromLabel = this.formatCharacteristicScalar(valueSpec?.valueFrom);
     const toLabel = this.formatCharacteristicScalar(valueSpec?.valueTo);
     const unitLabel = this.getUnitLabel(valueSpec?.unitOfMeasure);
@@ -1308,20 +1316,20 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     return unitLabel ? `${rangeLabel} (${unitLabel})` : rangeLabel;
   }
 
-  getCharacteristicRangePreview(valueSpec: any): string {
+  getCharacteristicRangePreview(valueSpec: CharacteristicValueSpecification | undefined): string {
     return this.truncateCharacteristicLabel(this.getCharacteristicRangeLabel(valueSpec));
   }
 
   /** Picks the scalar-value or range preview/title depending on the value spec's
    * shape, so the template doesn't need to branch on it just to style the
    * default-value badge differently from the rest. */
-  getCharacteristicValueDisplay(valueSpec: any): string {
+  getCharacteristicValueDisplay(valueSpec: CharacteristicValueSpecification | undefined): string {
     return valueSpec?.value !== undefined && valueSpec?.value !== null
       ? this.getCharacteristicValuePreview(valueSpec)
       : this.getCharacteristicRangePreview(valueSpec);
   }
 
-  getCharacteristicValueTitle(valueSpec: any): string {
+  getCharacteristicValueTitle(valueSpec: CharacteristicValueSpecification | undefined): string {
     return valueSpec?.value !== undefined && valueSpec?.value !== null
       ? this.getCharacteristicValueLabel(valueSpec)
       : this.getCharacteristicRangeLabel(valueSpec);
@@ -1331,46 +1339,46 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
    * with picking THIS plan specifically (e.g. "Storage: 200GB" on the plan that
    * includes more storage), fetched already but never shown on this page before.
    * Same shape price-plan-drawer reads as the plan's "profile". */
-  getIncludedCharacteristics(price: any): { name: string; value: string }[] {
-    return (price?.prodSpecCharValueUse ?? []).map((charUse: any) => ({
+  getIncludedCharacteristics(price: ProductOfferingPrice | undefined): { name: string | undefined; value: string }[] {
+    return (price?.prodSpecCharValueUse ?? []).map((charUse) => ({
       name: charUse.name,
       value: this.getCharacteristicValueDisplay(charUse.productSpecCharacteristicValue?.[0]),
     }));
   }
 
 
-  isOptionalCharacteristic(characteristic: any): boolean {
+  isOptionalCharacteristic(characteristic: { name?: string } | undefined): boolean {
     const baseName = (characteristic?.name ?? '').toString().trim();
     if (!baseName || !this.prodSpec?.productSpecCharacteristic) {
       return false;
     }
 
     const expectedOptionalName = `${baseName} - enabled`.toLowerCase();
-    return this.prodSpec.productSpecCharacteristic.some((char: any) =>
+    return this.prodSpec.productSpecCharacteristic.some((char) =>
       (char?.name ?? '').toString().trim().toLowerCase() === expectedOptionalName
     );
   }
 
-  isBooleanCharacteristic(characteristic: any): boolean {
+  isBooleanCharacteristic(characteristic: ProductSpecificationCharacteristic | undefined): boolean {
     const values = characteristic?.productSpecCharacteristicValue;
     if (!Array.isArray(values) || values.length === 0) {
       return false;
     }
 
-    return values.every((valueSpec: any) => typeof valueSpec?.value === 'boolean');
+    return values.every((valueSpec) => typeof valueSpec?.value === 'boolean');
   }
 
-  getBooleanDefaultValue(characteristic: any): boolean {
+  getBooleanDefaultValue(characteristic: ProductSpecificationCharacteristic | undefined): boolean {
     const values = characteristic?.productSpecCharacteristicValue;
     if (!Array.isArray(values) || values.length === 0) {
       return false;
     }
 
-    const defaultValueSpec = values.find((valueSpec: any) => valueSpec?.isDefault === true) ?? values[0];
+    const defaultValueSpec = values.find((valueSpec) => valueSpec?.isDefault === true) ?? values[0];
     return defaultValueSpec?.value === true;
   }
 
-  private formatCharacteristicScalar(value: any): string {
+  private formatCharacteristicScalar(value: unknown): string {
     if (value === undefined || value === null) {
       return '';
     }
@@ -1386,7 +1394,7 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
     return String(value);
   }
 
-  private getUnitLabel(unitOfMeasure: any): string {
+  private getUnitLabel(unitOfMeasure: string | { units?: unknown } | null | undefined): string {
     if (!unitOfMeasure) {
       return '';
     }

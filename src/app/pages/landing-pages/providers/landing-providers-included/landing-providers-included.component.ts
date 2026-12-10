@@ -1,3 +1,4 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import {
@@ -17,7 +18,7 @@ import { CarouselComponent } from '../../../../shared/carousel/carousel.componen
 interface ProviderIncludedCard {
   titleKey: string;
   descriptionKey: string;
-  icon: any;
+  icon: IconDefinition;
 }
 
 @Component({

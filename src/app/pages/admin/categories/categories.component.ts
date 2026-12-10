@@ -118,7 +118,7 @@ export class CategoriesComponent implements OnDestroy {
    * The status filter applies per row rather than per subtree, so a matching category
    * still shows (with its parent named) under a parent whose own status is filtered out.
    */
-  fetchCategories = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<CategoryRow>> => {
+  fetchCategories = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<CategoryRow>> => {
     this.systemSuffix = await firstValueFrom(this.translate.get('UPDATE_CATEGORIES._system_suffix'));
     this.allRows ??= this.loadAllRows();
     let rows: CategoryRow[];
@@ -146,8 +146,8 @@ export class CategoriesComponent implements OnDestroy {
     const catalogs = await fetchAllPages(params => this.api.getAllCatalogsPaged(params));
     return new Set(
       catalogs
-        .filter((catalog: any) => catalog.id !== environment.DFT_CATALOG_ID)
-        .flatMap((catalog: any) => (catalog.category ?? []).map((category: any) => category.id)),
+        .filter(catalog => catalog.id !== environment.DFT_CATALOG_ID)
+        .flatMap(catalog => (catalog.category ?? []).map(category => category.id!)),
     );
   }
 

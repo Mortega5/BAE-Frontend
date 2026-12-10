@@ -12,7 +12,7 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
-import { PaginationService } from 'src/app/services/pagination.service';
+import { EnrichedOrder, PaginationService } from 'src/app/services/pagination.service';
 import { orderStateBadgeVariant } from 'src/app/shared/badge/badge.component';
 import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 import { OrderDetailsComponent } from 'src/app/shared/order-details/order-details.component';
@@ -36,24 +36,24 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
   private eventMessage = inject(EventMessageService);
   private paginationService = inject(PaginationService);
 
-  partyId: any = '';
+  partyId = '';
   buyerRole: string = environment.BUYER_ROLE;
   sellerRole: string = environment.SELLER_ROLE;
 
   isSeller = false;
-  role: any = this.buyerRole
+  role = this.buyerRole
 
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<EnrichedOrder>;
   @ViewChild(OrderDetailsComponent) orderDetails?: OrderDetailsComponent;
 
   defaultSort: TableSort = { key: 'orderDate', direction: 'desc' };
 
-  orderColumns: TableColumn[] = [
-    { header: 'PRODUCT_INVENTORY._order_id', getValue: (item: any) => item.id.slice(-36), hideOnMobile: true, sortKey: 'id' },
-    { header: 'PRODUCT_INVENTORY._status', type: 'status-badge', getValue: (item: any) => item.state ?? 'PRODUCT_ORDERS._unchecked', getStatus: (item: any) => orderStateBadgeVariant(item.state), width: 'w-[180px]', sortKey: 'state' },
-    { header: 'PRODUCT_INVENTORY._bill', getValue: (item: any) => item.billingAccount?.name ?? '-', hideOnMobile: true },
-    { header: 'PRODUCT_ORDERS._date', type: 'date', getValue: (item: any) => item.orderDate, sortKey: 'orderDate', width: 'w-[220px]' },
-    { header: 'PRODUCT_ORDERS._actions', type: 'icon-button', icon: faStickyNote, tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: (item: any) => this.orderDetails?.openNotes(item), width: 'w-[100px]' },
+  orderColumns: TableColumn<EnrichedOrder>[] = [
+    { header: 'PRODUCT_INVENTORY._order_id', getValue: item => item.id!.slice(-36), hideOnMobile: true, sortKey: 'id' },
+    { header: 'PRODUCT_INVENTORY._status', type: 'status-badge', getValue: item => item.state ?? 'PRODUCT_ORDERS._unchecked', getStatus: item => orderStateBadgeVariant(item.state!), width: 'w-[180px]', sortKey: 'state' },
+    { header: 'PRODUCT_INVENTORY._bill', getValue: item => item.billingAccount?.name ?? '-', hideOnMobile: true },
+    { header: 'PRODUCT_ORDERS._date', type: 'date', getValue: item => item.orderDate, sortKey: 'orderDate', width: 'w-[220px]' },
+    { header: 'PRODUCT_ORDERS._actions', type: 'icon-button', icon: faStickyNote, tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: item => this.orderDetails?.openNotes(item), width: 'w-[100px]' },
   ];
 
 
@@ -121,16 +121,16 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
     if (aux) {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
-        const userRoles = aux.roles.map((elem: any) => {
+        const userRoles = aux.roles.map(elem => {
           return elem.name
         })
         if (userRoles.includes(this.sellerRole)) {
           this.isSeller = true;
         }
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!;
         this.partyId = loggedOrg.partyId;
-        const orgRoles = loggedOrg.roles.map((elem: any) => {
+        const orgRoles = loggedOrg.roles.map(elem => {
           return elem.name
         })
         if (orgRoles.includes(this.sellerRole)) {
@@ -148,7 +148,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
 
 
 
-  fetchOrders = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
+  fetchOrders = (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<EnrichedOrder>> => {
     const status = (filters['status'] ?? []) as string[];
     const action = (filters['action'] ?? []) as string[];
     return this.paginationService.getOrdersPaged(params, status, this.partyId, this.role, action);
@@ -159,10 +159,10 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
 
   /** The modal changed the state of an order: the row of the table follows without reading the page again. */
   onOrderUpdated(update: { id: string; state: string }) {
-    this.paginatedTable?.patchItem((o: any) => o.id === update.id, { state: update.state });
+    this.paginatedTable?.patchItem(o => o.id === update.id, { state: update.state as EnrichedOrder['state'] });
   }
 
-  onRoleChange(role: any) {
+  onRoleChange(role: string) {
     this.role = role;
     this.router.navigate([], { relativeTo: this.route, queryParams: { role }, queryParamsHandling: 'merge' });
     this.paginatedTable?.refresh(true);

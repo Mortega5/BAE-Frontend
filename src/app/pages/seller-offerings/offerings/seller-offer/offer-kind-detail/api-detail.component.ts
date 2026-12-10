@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -47,7 +48,7 @@ export class ApiDetailComponent implements OnChanges {
   private apis = inject(ApiService);
 
   /** The product specification that sells the API. */
-  @Input() spec: any;
+  @Input() spec?: ProductSpecification;
   /** The id of the API itself (its service specification), for whoever shows that specification (which has no product to follow). */
   @Input() specId?: string;
   definition?: ApiDefinition;

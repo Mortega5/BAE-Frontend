@@ -1,4 +1,5 @@
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -47,26 +48,26 @@ describe('DomeBlogComponent', () => {
 
   it('should use slug for route id when available', () => {
     const { component } = buildComponent();
-    expect(component.getEntryRouteId({ _id: '1', slug: 'my-post' })).toBe('my-post');
-    expect(component.getEntryRouteId({ _id: '1' })).toBe('1');
+    expect(component.getEntryRouteId({ _id: '1', slug: 'my-post' } as DomeBlogEntry)).toBe('my-post');
+    expect(component.getEntryRouteId({ _id: '1' } as DomeBlogEntry)).toBe('1');
   });
 
   it('should normalize tags from both array and csv string', () => {
     const { component } = buildComponent();
-    expect(component.getEntryTags({ tags: [' ai ', '', 'news'] })).toEqual(['ai', 'news']);
-    expect(component.getEntryTags({ tags: 'alpha, beta , , gamma' })).toEqual(['alpha', 'beta', 'gamma']);
+    expect(component.getEntryTags({ tags: [' ai ', '', 'news'] } as DomeBlogEntry)).toEqual(['ai', 'news']);
+    expect(component.getEntryTags({ tags: 'alpha, beta , , gamma' } as DomeBlogEntry)).toEqual(['alpha', 'beta', 'gamma']);
   });
 
   it('should prioritize excerpt and metaDescription before markdown fallback', () => {
     const { component } = buildComponent();
-    expect(component.getEntryExcerpt({ excerpt: ' Short excerpt ' })).toBe('Short excerpt');
-    expect(component.getEntryExcerpt({ excerpt: '  ', metaDescription: ' Meta text ' })).toBe('Meta text');
-    expect(component.getEntryExcerpt({ content: '# Title **bold** [link](https://x.com)' })).toContain('Title');
+    expect(component.getEntryExcerpt({ excerpt: ' Short excerpt ' } as DomeBlogEntry)).toBe('Short excerpt');
+    expect(component.getEntryExcerpt({ excerpt: '  ', metaDescription: ' Meta text ' } as DomeBlogEntry)).toBe('Meta text');
+    expect(component.getEntryExcerpt({ content: '# Title **bold** [link](https://x.com)' } as DomeBlogEntry)).toContain('Title');
   });
 
   it('should open delete modal with selected entry', () => {
     const { component } = buildComponent();
-    component.openDeleteDialog({ _id: 'entry-1', title: 'Post A' });
+    component.openDeleteDialog({ _id: 'entry-1', title: 'Post A' } as DomeBlogEntry);
 
     expect(component.showDeleteConfirm).toBeTrue();
     expect(component.pendingDeleteEntry?._id).toBe('entry-1');
@@ -76,7 +77,7 @@ describe('DomeBlogComponent', () => {
   it('should delete selected entry and refresh list', async () => {
     const { component, domeBlogService } = buildComponent();
     spyOn(component, 'loadEntries').and.resolveTo();
-    component.pendingDeleteEntry = { _id: 'entry-2', title: 'Post B' };
+    component.pendingDeleteEntry = { _id: 'entry-2', title: 'Post B' } as DomeBlogEntry;
 
     await component.confirmDeleteEntry();
 
@@ -87,7 +88,7 @@ describe('DomeBlogComponent', () => {
 
   it('should navigate to details with computed route id', () => {
     const { component, router } = buildComponent();
-    component.goToDetails({ _id: 'entry-3', slug: 'custom-slug' });
+    component.goToDetails({ _id: 'entry-3', slug: 'custom-slug' } as DomeBlogEntry);
     expect(router.navigate).toHaveBeenCalledWith(['/blog/', 'custom-slug']);
   });
 });

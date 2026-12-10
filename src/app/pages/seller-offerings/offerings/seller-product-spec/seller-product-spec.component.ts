@@ -17,6 +17,7 @@ import { SplitButtonAction } from 'src/app/shared/split-button/split-button.comp
 import { environment } from 'src/environments/environment';
 import { productSpecPathsOf } from '../../seller-offerings.paths';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { productSpecKindFilter, productSpecTypeLabel } from './product-spec-type';
 import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
 import { SplitButtonComponent } from '../../../../shared/split-button/split-button.component';
@@ -42,7 +43,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
   private route = inject(ActivatedRoute);
 
 
-  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ProductSpecification }>;
 
   /** The kind of product specification of the section (dataset, API, blueprint), or none for all of them. */
   readonly kind: OfferKind | null;
@@ -51,21 +52,21 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
   readonly addKey: string;
   readonly addShortKey: string;
 
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ProductSpecification>;
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  isBundle: any = undefined;
-  partyId: any;
+  isBundle: boolean | undefined = undefined;
+  partyId = "";
   private destroy$ = new Subject<void>();
 
-  prodSpecColumns: TableColumn<any>[];
+  prodSpecColumns: TableColumn<ProductSpecification>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
   /** The specification open in the bottom dock. */
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<ProductSpecification>();
 
   constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
@@ -85,15 +86,15 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
       {
         header: 'OFFERINGS._name',
         type: 'router-link',
-        getValue: (item: any) => item.name ?? '-',
-        getRouterLink: (item: any) => productSpecPathsOf(this.kind).edit(item.id),
+        getValue: (item: ProductSpecification) => item.name ?? '-',
+        getRouterLink: (item: ProductSpecification) => productSpecPathsOf(this.kind).edit(item.id!),
         sortKey: 'name',
-        cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
+        cellClass: (item: ProductSpecification) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
       // In a section of a kind they are all of it
       ...(this.kind ? [] : [{
         header: 'OFFERINGS._type',
-        getValue: (item: any) => productSpecTypeLabel(item),
+        getValue: (item: ProductSpecification) => productSpecTypeLabel(item),
         type: 'badge' as const,
         hideOnMobile: true,
         width: 'w-[230px]'
@@ -103,7 +104,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
         type: 'date',
         hideOnMobile: true,
         sortKey: 'lastUpdate',
-        getValue: (item: any) => item.lastUpdate,
+        getValue: (item: ProductSpecification) => item.lastUpdate,
         width: 'w-[200px]',
       },
       {
@@ -168,7 +169,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
       this.partyId = loggedOrg.partyId
     }
 
@@ -191,7 +192,7 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
     initFlowbite();
   }
 
-  fetchProdSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchProdSpecs = (params: PageRequest): Promise<PageResult<ProductSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
     const status = this.tabState.statuses;
@@ -199,10 +200,10 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
     return this.prodSpecService.getProdSpecByUserPaged(params, filter, status, this.partyId, this.isBundle);
   }
 
-  onTypeChange(event: any) {
-    if (event.target.value == 'simple') {
+  onTypeChange(event: Event) {
+    if ((event.target as HTMLSelectElement).value == 'simple') {
       this.isBundle = false;
-    } else if (event.target.value == 'bundle') {
+    } else if ((event.target as HTMLSelectElement).value == 'bundle') {
       this.isBundle = true;
     } else {
       this.isBundle = undefined;

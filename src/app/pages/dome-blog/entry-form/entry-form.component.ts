@@ -5,7 +5,8 @@ import {LocalStorageService} from "src/app/services/local-storage.service";
 import { ActivatedRoute, Router } from '@angular/router';
 import moment from 'moment';
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
-import { DomeBlogContentType } from "src/app/services/dome-blog-service.service";
+import { DomeBlogContentType, DomeBlogEntry } from "src/app/services/dome-blog-service.service";
+import type { HttpErrorResponse } from "@angular/common/http";
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
@@ -57,10 +58,10 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
   });
 
   loading=false;
-  partyId:any='';
-  name:any='';
-  blogId:any=undefined;
-  existingEntries: any[] = [];
+  partyId = '';
+  name: string | undefined = '';
+  blogId: string | undefined = undefined;
+  existingEntries: DomeBlogEntry[] = [];
   slugManuallyEdited = false;
   showDeleteConfirm = false;
   deleteConfirmTitle = 'BLOG_ENTRY._delete_entry';
@@ -119,13 +120,14 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
   /** The featured image is uploaded now, when the entry is saved, and not when it was dropped. Resolves false, after telling the author, when it fails. */
   private async uploadFeaturedImage(): Promise<boolean> {
     const control = this.entryForm.controls['featuredImage'];
-    if (!(control.value as any)?.file) return true;
+    if (!(control.value as { file?: unknown } | null)?.file) return true;
     try {
       control.setValue(await this.attachmentService.uploadPending(control.value), { emitEvent: false });
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.loading = false;
-      this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: error?.error?.error || error?.message || undefined });
+      const httpError = error as HttpErrorResponse | undefined;
+      this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: httpError?.error?.error || httpError?.message || undefined });
       return false;
     }
   }
@@ -139,12 +141,12 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
 
     const authorFromForm = this.normalizeOptionalText(this.entryForm.controls['author'].value);
     const dateFromForm = this.normalizeOptionalText(this.entryForm.controls['date'].value);
-    const body:any=this.buildEntryBody({
+    const body = this.buildEntryBody({
       partyId: this.partyId,
       author: authorFromForm || this.name
     });
     if (dateFromForm) {
-      body.date = dateFromForm;
+      body['date'] = dateFromForm;
     }
     this.domeBlogService.createBlogEntry(body).subscribe({
       next: () => {
@@ -171,21 +173,22 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
 
     const authorFromForm = this.normalizeOptionalText(this.entryForm.controls['author'].value);
     const dateFromForm = this.normalizeOptionalText(this.entryForm.controls['date'].value);
-    const body:any=this.buildEntryBody();
+    const body = this.buildEntryBody();
     if (authorFromForm) {
-      body.author = authorFromForm;
+      body['author'] = authorFromForm;
     }
     if (dateFromForm) {
-      body.date = dateFromForm;
+      body['date'] = dateFromForm;
     }
     try {
-      await this.domeBlogService.updateBlogEntry(body,this.blogId)
+      await this.domeBlogService.updateBlogEntry(body,this.blogId!)
       this.loading=false;
       this.leaveAllowed = true;
       this.notificationService.showSuccess('BLOG_ENTRY._update_success');
       this.goBack();
-    } catch (error: any) {
-      const details = error?.error?.error || error?.message || undefined;
+    } catch (error: unknown) {
+      const httpError = error as HttpErrorResponse | undefined;
+      const details = httpError?.error?.error || httpError?.message || undefined;
       this.notificationService.showError('BLOG_ENTRY._update_error', { details });
     }
   }
@@ -218,9 +221,10 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       this.leaveAllowed = true;
       this.notificationService.showSuccess('BLOG_ENTRY._delete_success');
       this.goBack();
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.loading=false;
-      const details = error?.error?.error || error?.message || undefined;
+      const httpError = error as HttpErrorResponse | undefined;
+      const details = httpError?.error?.error || httpError?.message || undefined;
       this.notificationService.showError('BLOG_ENTRY._delete_error', { details });
     }
   }
@@ -232,7 +236,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
         this.partyId = aux.partyId;
         this.name = aux.user;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
         this.name = loggedOrg.name;
       }
@@ -353,10 +357,10 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     return Array.from(dedupedTags.values());
   }
 
-  private tagsToList(tags: any): string[] {
+  private tagsToList(tags: unknown): string[] {
     const list = Array.isArray(tags) ? tags : typeof tags === 'string' ? tags.split(',') : [];
     return list
-      .map((tag) => (tag ?? '').toString().trim())
+      .map((tag) => String(tag ?? '').trim())
       .filter((tag) => tag.length > 0);
   }
 
@@ -364,7 +368,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     return url ? { name: url.split('/').pop() || url, url, attachmentType: 'image/*' } : null;
   }
 
-  private extractFeaturedImageUrl(featuredImage: any): string {
+  private extractFeaturedImageUrl(featuredImage: unknown): string {
     if (!featuredImage) {
       return '';
     }
@@ -373,19 +377,20 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       return featuredImage.trim();
     }
 
-    if (typeof featuredImage?.url === 'string') {
-      return featuredImage.url.trim();
+    const url = (featuredImage as { url?: unknown }).url;
+    if (typeof url === 'string') {
+      return url.trim();
     }
 
     return '';
   }
 
-  private normalizeOptionalText(value: any): string {
+  private normalizeOptionalText(value: unknown): string {
     if (value === null || value === undefined) {
       return '';
     }
 
-    return value.toString().trim();
+    return String(value).trim();
   }
 
   private applyInitialContentType() {
@@ -459,9 +464,9 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     ];
   }
 
-  private buildEntryBody(extraFields: any = {}): any {
+  private buildEntryBody(extraFields: Record<string, unknown> = {}): Record<string, unknown> {
     const contentType = this.getSelectedContentType();
-    const body: any = {
+    const body: Record<string, unknown> = {
       title: this.entryForm.value.title,
       slug: this.slugify(this.entryForm.value.slug || this.entryForm.value.title || ''),
       contentType,
@@ -470,10 +475,10 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     };
 
     if (contentType !== 'faq') {
-      body.featuredImage = this.getFeaturedImageUrl();
-      body.metaDescription = this.entryForm.value.metaDescription;
-      body.excerpt = this.entryForm.value.excerpt;
-      body.tags = this.parseTagsFromForm();
+      body['featuredImage'] = this.getFeaturedImageUrl();
+      body['metaDescription'] = this.entryForm.value.metaDescription;
+      body['excerpt'] = this.entryForm.value.excerpt;
+      body['tags'] = this.parseTagsFromForm();
     }
 
     return body;
@@ -496,8 +501,8 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     return this.normalizeContentType(this.entryForm.controls['contentType'].value);
   }
 
-  private normalizeContentType(value: any): DomeBlogContentType {
-    const normalized = (value || '').toString().trim().toLowerCase();
+  private normalizeContentType(value: unknown): DomeBlogContentType {
+    const normalized = String(value || '').trim().toLowerCase();
     if (normalized === 'news' || normalized === 'news/event' || normalized === 'event') {
       return 'news';
     }
@@ -509,7 +514,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
     return 'blog';
   }
 
-  private formatDateForInput(value: any): string {
+  private formatDateForInput(value: unknown): string {
     const rawDate = this.normalizeOptionalText(value);
     if (!rawDate) {
       return '';

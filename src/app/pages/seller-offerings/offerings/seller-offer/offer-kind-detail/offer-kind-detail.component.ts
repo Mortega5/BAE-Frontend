@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { OfferKind, offerKindOf } from 'src/app/models/offer-kind.model';
+import type { ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { Dataset } from 'src/app/services/dataset.service';
 import { ApiDetailComponent } from './api-detail.component';
 import { BlueprintDetailComponent } from './blueprint-detail.component';
 import { SoftwareDetailComponent } from './software-detail.component';
@@ -26,10 +28,10 @@ import { DatasetDetailComponent } from './dataset-detail.component';
 })
 export class OfferKindDetailComponent {
   /** The offer, whose system category tells the kind. */
-  @Input() offer: any;
+  @Input() offer?: ProductOffering;
   /** The kind, for whoever knows it without an offer (a product specification). Wins over the offer's. */
   @Input() kind?: OfferKind | null;
-  @Input() spec: any;
+  @Input() spec?: ProductSpecification;
   /** The id of the dataset or API itself, when what is shown is its own specification instead of the product that sells it. */
   @Input() specId?: string;
   /** For a software, everything about it (its tab) instead of the basics of its deployment. */
@@ -37,7 +39,7 @@ export class OfferKindDetailComponent {
   /** For a dataset, whoever hosts this shows the address of its file, so it is left out here. */
   @Input() fileUrlInAside = false;
   /** The dataset a dataset kind has read. */
-  @Output() datasetLoaded = new EventEmitter<any>();
+  @Output() datasetLoaded = new EventEmitter<Dataset | undefined>();
 
   protected get resolvedKind(): OfferKind | null {
     return this.kind ?? offerKindOf(this.offer);

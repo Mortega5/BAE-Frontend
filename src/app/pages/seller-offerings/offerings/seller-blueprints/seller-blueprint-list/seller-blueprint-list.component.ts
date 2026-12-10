@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionSt
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -38,25 +39,25 @@ export class SellerBlueprintListComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
-  partyId: any;
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ProductOffering }>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ProductOffering>;
+  partyId = '';
   private destroy$ = new Subject<void>();
 
   readonly defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
   /** The offer open in the bottom dock. */
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<ProductOffering>();
 
-  readonly columns: TableColumn<any>[] = [
+  readonly columns: TableColumn<ProductOffering>[] = [
     {
-      header: 'OFFERINGS._name', type: 'router-link', getValue: (item: any) => item.name ?? '-', sortKey: 'name',
-      getRouterLink: (item: any) => SellerOfferingsPaths.blueprints.edit(item.id),
-      cellClass: (item: any) => this.hasLongWord(item.name) ? 'break-all' : 'break-words',
+      header: 'OFFERINGS._name', type: 'router-link', getValue: (item: ProductOffering) => item.name ?? '-', sortKey: 'name',
+      getRouterLink: (item: ProductOffering) => SellerOfferingsPaths.blueprints.edit(item.id ?? ''),
+      cellClass: (item: ProductOffering) => this.hasLongWord(item.name) ? 'break-all' : 'break-words',
     },
-    { header: 'BLUEPRINT_OFFER._version', getValue: (item: any) => item.version ?? '-', hideOnMobile: true, width: 'w-[120px]' },
-    { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, sortKey: 'lastUpdate', getValue: (item: any) => item.lastUpdate, width: 'w-[200px]' },
+    { header: 'BLUEPRINT_OFFER._version', getValue: (item: ProductOffering) => item.version ?? '-', hideOnMobile: true, width: 'w-[120px]' },
+    { header: 'OFFERINGS._last_update', type: 'date', hideOnMobile: true, sortKey: 'lastUpdate', getValue: (item: ProductOffering) => item.lastUpdate, width: 'w-[200px]' },
     {
       header: 'OFFERINGS._more_actions',
       type: 'template',
@@ -89,13 +90,13 @@ export class SellerBlueprintListComponent implements OnInit, OnDestroy {
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      this.partyId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+      this.partyId = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)?.partyId ?? '';
     }
   }
 
   /** The blueprints are the offers that carry the system category of the kind: the TM Forum filters and pages them. While the id of that
    * category is not known (the proxy sends it with /config) there is nothing to list, never every offer. */
-  fetchBlueprints = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchBlueprints = (params: PageRequest): Promise<PageResult<ProductOffering>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
     const filter = kindCategoryFilter(OFFER_KIND_BLUEPRINT);

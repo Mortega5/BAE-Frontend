@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -34,6 +34,14 @@ interface AnalyticsConfigPayload {
   analyticsSuperset: {
     guestTokenPath: string;
   };
+}
+
+/** An analytics config as the backend or the administrator's JSON gives it: nothing in it is guaranteed, so every field is read defensively. */
+interface RawAnalyticsConfig {
+  analytics?: unknown;
+  analyticsEnabled?: unknown;
+  analyticsDashboards?: Partial<Record<AnalyticsDashboardKey, unknown>>;
+  analyticsSuperset?: { guestTokenPath?: unknown };
 }
 
 @Component({
@@ -77,7 +85,7 @@ export class AnalyticsConfigComponent implements OnInit {
 
     try {
       await this.syncFromBackend();
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN.ANALYTICS_CONFIG._load_error');
     } finally {
       this.loading = false;
@@ -97,7 +105,7 @@ export class AnalyticsConfigComponent implements OnInit {
       await this.syncFromBackend();
 
       this.notificationService.showSuccess('ADMIN._analyticsConfigSaveSuccess');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN._analyticsConfigSaveError');
     } finally {
       this.saving = false;
@@ -118,7 +126,7 @@ export class AnalyticsConfigComponent implements OnInit {
       await this.syncFromBackend();
 
       this.notificationService.showSuccess('ADMIN._analyticsJsonSaveSuccess');
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN._analyticsJsonSaveError');
     } finally {
       this.saving = false;
@@ -131,7 +139,7 @@ export class AnalyticsConfigComponent implements OnInit {
       const normalized = this.normalizeProvidedAnalyticsForSave(parsed);
       this.loadAnalyticsConfig(normalized);
       this.providedJson = JSON.stringify(this.normalizeAnalyticsForJson(normalized), null, 2);
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'ADMIN._load_json_into_form_error');
     }
   }
@@ -201,19 +209,19 @@ export class AnalyticsConfigComponent implements OnInit {
   }
 
   private async syncFromBackend(): Promise<void> {
-    const config = await firstValueFrom(this.http.get<any>(`${environment.BASE_URL}/config/analytics`));
+    const config = await firstValueFrom(this.http.get<RawAnalyticsConfig>(`${environment.BASE_URL}/config/analytics`));
     this.loadAnalyticsConfig(config);
     this.providedJson = JSON.stringify(this.normalizeAnalyticsForJson(config), null, 2);
   }
 
   private async saveAnalyticsPayload(payload: AnalyticsConfigPayload): Promise<void> {
-    const response = await firstValueFrom(this.http.patch<any>(`${environment.BASE_URL}/config/analytics`, payload));
+    const response = await firstValueFrom(this.http.patch<Partial<AnalyticsConfigPayload>>(`${environment.BASE_URL}/config/analytics`, payload));
 
     environment.analytics = response?.analytics ?? payload.analytics;
     environment.analyticsEnabled = response?.analyticsEnabled ?? payload.analyticsEnabled;
   }
 
-  private loadAnalyticsConfig(config: any): void {
+  private loadAnalyticsConfig(config: RawAnalyticsConfig): void {
     this.analyticsForm.patchValue({
       analyticsEnabled: typeof config?.analyticsEnabled === 'boolean'
         ? config.analyticsEnabled
@@ -243,8 +251,8 @@ export class AnalyticsConfigComponent implements OnInit {
     return payload;
   }
 
-  private normalizeProvidedAnalyticsForSave(parsed: any): AnalyticsConfigPayload {
-    const superset = parsed?.analyticsSuperset && typeof parsed.analyticsSuperset === 'object'
+  private normalizeProvidedAnalyticsForSave(parsed: RawAnalyticsConfig): AnalyticsConfigPayload {
+    const superset: { guestTokenPath?: unknown } = parsed?.analyticsSuperset && typeof parsed.analyticsSuperset === 'object'
       ? parsed.analyticsSuperset
       : {};
 
@@ -260,8 +268,8 @@ export class AnalyticsConfigComponent implements OnInit {
     return payload;
   }
 
-  private normalizeAnalyticsForJson(config: any): any {
-    const analyticsSuperset = config?.analyticsSuperset && typeof config.analyticsSuperset === 'object'
+  private normalizeAnalyticsForJson(config: RawAnalyticsConfig): AnalyticsConfigPayload {
+    const analyticsSuperset: { guestTokenPath?: unknown } = config?.analyticsSuperset && typeof config.analyticsSuperset === 'object'
       ? config.analyticsSuperset
       : {};
     const normalized = {
@@ -276,7 +284,7 @@ export class AnalyticsConfigComponent implements OnInit {
     return normalized;
   }
 
-  private parseProvidedJson(raw: string): any {
+  private parseProvidedJson(raw: string): RawAnalyticsConfig {
     const text = raw.trim();
     if (!text) {
       throw new Error('Please provide a JSON value.');
@@ -293,7 +301,7 @@ export class AnalyticsConfigComponent implements OnInit {
     }
   }
 
-  private requireString(value: any, message: string): string {
+  private requireString(value: unknown, message: string): string {
     const normalized = typeof value === 'string' ? value.trim() : '';
     if (!normalized) {
       throw new Error(message);
@@ -302,7 +310,7 @@ export class AnalyticsConfigComponent implements OnInit {
     return normalized;
   }
 
-  private requireBoolean(value: any, message: string): boolean {
+  private requireBoolean(value: unknown, message: string): boolean {
     if (typeof value !== 'boolean') {
       throw new Error(message);
     }
@@ -310,26 +318,28 @@ export class AnalyticsConfigComponent implements OnInit {
     return value;
   }
 
-  private readString(value: any): string {
+  private readString(value: unknown): string {
     return typeof value === 'string' ? value : '';
   }
 
-  private readAnalyticsUrl(config: any): string {
-    if (typeof config?.analytics === 'string') {
-      return config.analytics.trim();
+  private readAnalyticsUrl(config: RawAnalyticsConfig): string {
+    const analytics = config?.analytics;
+    if (typeof analytics === 'string') {
+      return analytics.trim();
     }
 
-    if (config?.analytics && typeof config.analytics === 'object') {
-      return this.readString(config.analytics.link)
-        || this.readString(config.analytics.url)
-        || this.readString(config.analytics.domain);
+    if (analytics && typeof analytics === 'object') {
+      const source = analytics as { link?: unknown; url?: unknown; domain?: unknown };
+      return this.readString(source.link)
+        || this.readString(source.url)
+        || this.readString(source.domain);
     }
 
     return '';
   }
 
-  private readGuestTokenPath(config: any): string {
-    const analyticsSuperset = config?.analyticsSuperset && typeof config.analyticsSuperset === 'object'
+  private readGuestTokenPath(config: RawAnalyticsConfig): string {
+    const analyticsSuperset: { guestTokenPath?: unknown } = config?.analyticsSuperset && typeof config.analyticsSuperset === 'object'
       ? config.analyticsSuperset
       : {};
 
@@ -339,15 +349,16 @@ export class AnalyticsConfigComponent implements OnInit {
   /** `fallbackKey` is an i18n key (resolved by the toast's own `| translate` pipe). The
    * toast always shows that translated message; any raw backend/exception detail goes
    * behind its "view details" toggle instead of being baked into the shown text. */
-  private handleError(error: any, fallbackKey: string): void {
+  private handleError(error: unknown, fallbackKey: string): void {
+    const httpError = error as HttpErrorResponse | undefined;
     let details: string | undefined;
-    if (error?.error?.error) {
-      const extra = error.error.details
-        ? ` ${typeof error.error.details === 'string' ? error.error.details : JSON.stringify(error.error.details)}`
+    if (httpError?.error?.error) {
+      const extra = httpError.error.details
+        ? ` ${typeof httpError.error.details === 'string' ? httpError.error.details : JSON.stringify(httpError.error.details)}`
         : '';
-      details = `${error.error.error}${extra}`;
+      details = `${httpError.error.error}${extra}`;
     } else {
-      details = error?.message || undefined;
+      details = httpError?.message || undefined;
     }
 
     this.notificationService.showError(fallbackKey, { details });

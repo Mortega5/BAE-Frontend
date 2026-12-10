@@ -15,6 +15,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
 import type { Category_Create } from 'src/app/models/tmf/product-catalog';
+import type { Category } from 'src/app/models/interfaces';
 import { ButtonComponent } from '../../../../shared/button/button.component';
 import { StepperComponent } from '../../../../shared/stepper/stepper.component';
 import { StepperStepDirective } from '../../../../shared/stepper/stepper-step.directive';
@@ -41,11 +42,11 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
   private api = inject(ApiServiceService);
   private notificationService = inject(NotificationService);
 
-  partyId:any='';
+  partyId = '';
   categoryToCreate:Category_Create | undefined;
 
-  categories:any[]=[];
-  unformattedCategories:any[]=[];
+  categories: Category[] = [];
+  unformattedCategories: Category[] = [];
 
   currentStepId = 'general';
 
@@ -61,8 +62,8 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
   });
   isParent=true;
   parentSelectionCheck=false;
-  selectedCategory:any=undefined;
-  selected:any[];
+  selectedCategory: Category | undefined = undefined;
+  selected: Category[];
   loading = false;
   saving = false;
   showPublishDraftModal = false;
@@ -77,7 +78,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
         this.initPartyInfo();
       }
       if(ev.type === 'CategoryAdded') {
-        this.addCategory(ev.value);
+        this.addCategory(ev.value as Category);
       }
     })
   }
@@ -104,7 +105,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }
@@ -126,7 +127,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
 
     this.unformattedCategories = [...roots];
     const categoryTrees = await Promise.all(
-      roots.map((root: any) => this.loadCategorySubtree(root))
+      roots.map(root => this.loadCategorySubtree(root))
     );
 
     this.categories = categoryTrees.filter(Boolean);
@@ -135,11 +136,11 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
     initFlowbite();
   }
 
-  private async loadCategorySubtree(parent:any): Promise<any> {
-    const children = await this.api.getCategoriesByParentId(parent.id).catch(() => []);
+  private async loadCategorySubtree(parent: Category): Promise<Category> {
+    const children = await this.api.getCategoriesByParentId(parent.id!).catch(() => []);
     const childList = Array.isArray(children) ? children : [];
     const resolvedChildren = await Promise.all(
-      childList.map((child: any) => this.loadCategorySubtree(child))
+      childList.map(child => this.loadCategorySubtree(child))
     );
 
     return {
@@ -161,7 +162,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  addCategory(cat:any){
+  addCategory(cat: Category){
     if(this.selectedCategory==undefined){
       this.selectedCategory=cat;
       this.selected=[];
@@ -181,7 +182,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  isCategorySelected(cat:any){
+  isCategorySelected(cat: Category){
     if(this.selectedCategory==undefined){
       return false;
     } else {
@@ -202,7 +203,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
         isRoot: this.isParent
       }
       if(this.isParent==false){
-        this.categoryToCreate.parentId=this.selectedCategory.id;
+        this.categoryToCreate.parentId=this.selectedCategory!.id;
       }
     }
   }

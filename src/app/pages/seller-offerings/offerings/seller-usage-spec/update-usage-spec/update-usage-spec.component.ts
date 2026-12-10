@@ -5,7 +5,7 @@ import { TranslatePipe } from "@ngx-translate/core";
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { UsageServiceService } from 'src/app/services/usage-service.service';
+import { UsageServiceService, UsageSpecification } from 'src/app/services/usage-service.service';
 import { UsageSpecComponent } from 'src/app/shared/forms/usage-spec/usage-spec.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { NotFoundStateComponent } from 'src/app/shared/not-found-state/not-found-state.component';
@@ -34,8 +34,8 @@ export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
   private route = inject(ActivatedRoute);
 
   @ViewChild(UsageSpecComponent) private usageSpecForm?: UsageSpecComponent;
-  partyId: any = '';
-  usageSpec: any;
+  partyId = '';
+  usageSpec?: UsageSpecification;
   loading = false;
 
   get notFound(): boolean {
@@ -65,7 +65,7 @@ export class UpdateUsageSpecComponent implements OnInit, LeaveConfirmable {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }

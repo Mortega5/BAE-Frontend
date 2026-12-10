@@ -15,7 +15,7 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { noWhitespaceValidator, reservedCatalogNameValidator } from 'src/app/validators/validators';
 
-import type { Catalog_Update } from 'src/app/models/tmf/product-catalog';
+import type { Catalog, Catalog_Update } from 'src/app/models/tmf/product-catalog';
 import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { BadgeStatus, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
@@ -48,9 +48,9 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   /** Set once the catalogue is saved or deleted, so the navigation back to the list isn't asked about. */
   private leaveAllowed = false;
 
-  cat: any;
+  cat?: Catalog;
 
-  partyId: any = '';
+  partyId = '';
   catalogToUpdate: Catalog_Update | undefined;
   currentStep = 0;
   loading = false;
@@ -122,9 +122,9 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
 
   populateCatInfo() {
     this.generalForm.patchValue({
-      name: this.cat.name,
-      lifecycleStatus: this.cat.lifecycleStatus,
-      description: this.cat.description,
+      name: this.cat!.name,
+      lifecycleStatus: this.cat!.lifecycleStatus,
+      description: this.cat!.description,
     });
   }
 
@@ -134,7 +134,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       if (aux.logged_as === aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id === aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id === aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -169,7 +169,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
         description: this.generalForm.value.description ?? '',
         lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
       };
-      if (this.cat.name !== this.generalForm.value.name) {
+      if (this.cat!.name !== this.generalForm.value.name) {
         this.catalogToUpdate.name = this.generalForm.value.name!;
       }
     }
@@ -178,7 +178,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   updateCatalog() {
     this.setCatalogData();
     this.loading = true;
-    this.api.updateCatalog(this.catalogToUpdate, this.cat.id).subscribe({
+    this.api.updateCatalog(this.catalogToUpdate!, this.cat!.id!).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_CATALOG._update_success');
@@ -211,7 +211,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
 
   private deleteCatalog() {
     this.loading = true;
-    this.api.deleteCatalog(this.cat.id).subscribe({
+    this.api.deleteCatalog(this.cat!.id!).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_CATALOG._delete_success');
@@ -230,10 +230,10 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
 
   private publishCatalog() {
     this.loading = true;
-    this.api.updateCatalog({ lifecycleStatus: 'Launched' }, this.cat.id).subscribe({
+    this.api.updateCatalog({ lifecycleStatus: 'Launched' }, this.cat!.id!).subscribe({
       next: () => {
         this.loading = false;
-        this.cat.lifecycleStatus = 'Launched';
+        this.cat!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
         this.notificationService.showSuccess('UPDATE_CATALOG._publish_success');
       },

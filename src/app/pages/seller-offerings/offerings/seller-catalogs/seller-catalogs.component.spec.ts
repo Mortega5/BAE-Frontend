@@ -8,6 +8,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { SellerCatalogsComponent } from './seller-catalogs.component';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
+import { LoginInfo } from 'src/app/models/interfaces';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
@@ -89,7 +90,7 @@ describe('SellerCatalogsComponent', () => {
     component.initCatalogs();
     expect(component.partyId).toBe('party-user-1');
 
-    eventMessage.emitChangedSession({});
+    eventMessage.emitChangedSession({} as LoginInfo);
 
     expect(component.partyId).toBe('party-org-2');
   });
