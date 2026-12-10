@@ -1,0 +1,100 @@
+<app-card data-cy="adminPlugins">
+  <div appCardHeader>
+    <div>
+      <h2 class="text-2xl font-bold text-content">{{ 'ADMIN_PLUGINS._title' | translate }}</h2>
+      <p class="mt-1 text-sm text-content-muted">{{ 'ADMIN_PLUGINS._description' | translate }}</p>
+    </div>
+  </div>
+
+  <div appCardContent class="flex flex-col gap-8">
+    <form class="flex flex-col gap-3" (submit)="$event.preventDefault(); install()" [attr.aria-busy]="installing">
+      <h3 class="text-lg font-semibold text-content">{{ 'ADMIN_PLUGINS._install_title' | translate }}</h3>
+      <div>
+        <label for="plugin-package" class="font-semibold text-sm text-content">{{ 'ADMIN_PLUGINS._package' | translate }}</label>
+        <input #packageInput id="plugin-package" data-cy="adminPluginPackage" type="file" accept=".zip,application/zip"
+          [disabled]="installing || !!deletingId" (change)="selectPackage($event)" aria-describedby="plugin-package-hint"
+          class="mt-1 block w-full rounded-lg border border-line-input bg-surface-input p-2.5 text-sm text-content disabled:opacity-50" />
+        <p id="plugin-package-hint" class="mt-1 text-sm text-content-muted">{{ 'ADMIN_PLUGINS._package_hint' | translate }}</p>
+      </div>
+      <div>
+        <app-button dataCy="adminInstallPlugin" type="submit" [disabled]="!canInstall" prefixIcon="plus">
+          {{ (installing ? 'ADMIN_PLUGINS._installing' : 'ADMIN_PLUGINS._install') | translate }}
+        </app-button>
+      </div>
+      @if (installError) {
+        <app-alert variant="danger" class="whitespace-pre-line">{{ installError }}</app-alert>
+      }
+      @if (uncertain) {
+        <app-alert variant="warning">{{ 'ADMIN_PLUGINS._uncertain' | translate }}</app-alert>
+      }
+      @if (successMessage) {
+        <app-alert variant="success">{{ successMessage }}</app-alert>
+      }
+    </form>
+
+    <section class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-4">
+        <h3 class="text-lg font-semibold text-content">{{ 'ADMIN_PLUGINS._installed' | translate }}</h3>
+        <app-button dataCy="adminRefreshPlugins" variant="secondary" size="sm" prefixIcon="rotate" [disabled]="busy" (click)="loadPlugins()">
+          {{ 'ADMIN_PLUGINS._refresh' | translate }}
+        </app-button>
+      </div>
+      @if (deleteError) {
+        <app-alert variant="danger" class="whitespace-pre-line">{{ deleteError }}</app-alert>
+      }
+      @if (deleteSuccess) {
+        <app-alert variant="success">{{ deleteSuccess }}</app-alert>
+      }
+      @if (deleteUncertain) {
+        <app-alert variant="warning">{{ 'ADMIN_PLUGINS._delete_uncertain' | translate }}</app-alert>
+      }
+      @if (listError) {
+        <app-alert variant="danger" class="whitespace-pre-line">{{ listError }}</app-alert>
+      }
+      @if (loading) {
+        <app-loading-spinner containerClass="w-full flex justify-center py-6" />
+      } @else {
+        <div class="overflow-x-auto rounded-lg border border-line">
+          <table class="w-full text-left text-sm text-content-secondary">
+            <thead class="bg-surface-input">
+              <tr>
+                <th scope="col" class="p-4">{{ 'ADMIN_PLUGINS._name' | translate }}</th>
+                <th scope="col" class="p-4">{{ 'ADMIN_PLUGINS._type' | translate }}</th>
+                <th scope="col" class="p-4">{{ 'ADMIN_PLUGINS._version' | translate }}</th>
+                <th scope="col" class="p-4">{{ 'ADMIN_PLUGINS._author' | translate }}</th>
+                <th scope="col" class="p-4">{{ 'ADMIN_PLUGINS._category' | translate }}</th>
+                <th scope="col" class="p-4">{{ 'ADMIN_PLUGINS._actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (plugin of plugins; track plugin.id) {
+                <tr data-cy="adminPluginRow" class="border-t border-line">
+                  <td class="p-4"><span class="block font-semibold text-content">{{ plugin.name }}</span><span class="block break-all text-xs">{{ plugin.id }}</span></td>
+                  <td class="p-4">{{ (plugin.type === 'service' ? 'ADMIN_PLUGINS._service' : 'ADMIN_PLUGINS._resource') | translate }}</td>
+                  <td class="p-4">{{ plugin.version }}</td>
+                  <td class="p-4">{{ plugin.author }}</td>
+                  <td class="p-4 break-all">{{ plugin.categoryId || '—' }}</td>
+                  <td class="p-4">
+                    <app-button dataCy="adminDeletePlugin" variant="danger" [outline]="true" size="sm" prefixIcon="trash" [disabled]="!canModify"
+                      (click)="requestDelete(plugin)" [attr.aria-label]="'ADMIN_PLUGINS._delete_label' | translate:{ name: plugin.name }">
+                      {{ (deletingId === plugin.id ? 'ADMIN_PLUGINS._deleting' : 'ADMIN_PLUGINS._delete') | translate }}
+                    </app-button>
+                  </td>
+                </tr>
+              } @empty {
+                @if (!listError) {
+                  <tr><td colspan="6" class="p-8 text-center">{{ 'ADMIN_PLUGINS._empty' | translate }}</td></tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</app-card>
+
+<app-confirm-modal [visible]="!!pendingDeletion" data-cy="adminDeletePluginModal" [title]="'ADMIN_PLUGINS._delete'"
+  [message]="pendingDeletion ? ('ADMIN_PLUGINS._delete_confirm' | translate:{ name: pendingDeletion.name, version: pendingDeletion.version }) : ''"
+  confirmLabel="ADMIN_PLUGINS._delete" cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="danger"
+  (resolved)="onDeleteResolved($event)" (closed)="pendingDeletion = null" />

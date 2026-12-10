@@ -10,6 +10,7 @@ const root = `/${rootSegment}`;
 
 const segments = {
   analytics: 'analytics',
+  plugins: 'plugins',
   categories: 'categories',
   verification: 'verification',
   email: 'email',
@@ -45,6 +46,7 @@ export const AdminPaths = {
   searchFilters: () => `${root}/${segments.searchFilters}`,
   search: () => `${root}/${segments.search}`,
   analytics: () => `${root}/${segments.analytics}`,
+  plugins: () => `${root}/${segments.plugins}`,
   features: () => `${root}/${segments.features}`,
   defaultCatalog: () => `${root}/${segments.defaultCatalog}`,
 } as const;

@@ -9,6 +9,7 @@ import { SellerPolicyTemplatesComponent } from 'src/app/pages/seller-offerings/o
 import { environment } from 'src/environments/environment';
 import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories, canOpenAdminSection } from './admin.access';
 import { AdminPaths } from './admin.paths';
+import { PluginsComponent } from './plugins/plugins.component';
 import { AnalyticsConfigComponent } from './analytics-config/analytics-config.component';
 import { CategoriesComponent } from './categories/categories.component';
 import { CreateCategoryComponent } from './categories/create-category/create-category.component';
@@ -78,5 +79,6 @@ export const adminRoutes: Routes = [
   { path: segments.search, component: SearchConfigComponent, canActivate: [adminSectionGuard('search')] },
   { path: segments.defaultCatalog, component: DefaultCatalogComponent, canActivate: [adminSectionGuard('defaultCatalog')] },
   { path: segments.analytics, component: AnalyticsConfigComponent, canActivate: [adminSectionGuard('analytics')] },
+  { path: segments.plugins, component: PluginsComponent, canActivate: [adminSectionGuard('plugins')] },
   { path: segments.features, component: FeaturesConfigComponent, canActivate: [adminSectionGuard('features')] },
 ];
