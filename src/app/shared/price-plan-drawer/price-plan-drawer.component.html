@@ -251,8 +251,8 @@
         @for (item of price; track item) {
         <div data-cy="previewPrices" class="flex justify-between mb-2">
           <span class="font-medium capitalize">{{ item['priceType'] }}:</span>
-          <span class="font-bold">{{ formatPrice(item['price']['taxIncludedAmount']['value']) }} {{
-            item['price']['taxIncludedAmount']['unit'] }}
+          <span class="font-bold">{{ formatPrice(item['price']?.['taxIncludedAmount']?.['value']!) }} {{
+            item['price']?.['taxIncludedAmount']?.['unit'] }}
             @if(hasKey(item, 'recurringChargePeriod')){
             / {{ item['recurringChargePeriod'] }}
             }
@@ -275,5 +275,5 @@
   </div>
 </app-drawer>
 
-<app-set-country-modal [visible]="showSetCountryModal" [partyId]="buyerOrgPartyId" (saved)="onCountrySaved()"
+<app-set-country-modal [visible]="showSetCountryModal" [partyId]="buyerOrgPartyId ?? undefined" (saved)="onCountrySaved()"
   (closed)="showSetCountryModal = false" />

@@ -13,6 +13,8 @@ import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { PriceComponent, UsageSpecWithMetrics } from '../price-plan.model';
 
 @Component({
     animations: [reveal, swap],
@@ -38,11 +40,11 @@ export class PriceComponentDrawerComponent implements OnInit {
   private usageService = inject(UsageServiceService);
   private localStorage = inject(LocalStorageService);
 
-  @Input() component: any | null = null;
-  @Input() prodChars: any[] | [] = [];
+  @Input() component: PriceComponent | null = null;
+  @Input() prodChars: ProductSpecificationCharacteristic[] = [];
   @Input() profileData = false;
-  @Output() closed = new EventEmitter<any | null>();
-  @Output() save = new EventEmitter<any>();
+  @Output() closed = new EventEmitter<PriceComponent | null>();
+  @Output() save = new EventEmitter<PriceComponent>();
 
   isOpen = false;
 
@@ -60,14 +62,14 @@ export class PriceComponentDrawerComponent implements OnInit {
     { id: 'year', labelKey: 'CREATE_OFFER._pc_recurring_yearly' }
   ];
   showValueSelect=false;
-  selectedCharacteristic:any=undefined;
+  selectedCharacteristic?: ProductSpecificationCharacteristic;
   touchedCharCheck=false;
-  selectedCharacteristicVal:any;
+  selectedCharacteristicVal: unknown;
   showDiscount=false;
-  filteredChars:any[]=[];
-  usageSpecs:any[]=[];
-  selectedUsageSpec:any;
-  partyId:any='';
+  filteredChars: ProductSpecificationCharacteristic[]=[];
+  usageSpecs: UsageSpecWithMetrics[]=[];
+  selectedUsageSpec?: UsageSpecWithMetrics;
+  partyId = '';
 
   readonly priceFields: FormField[] = [
     {
@@ -139,8 +141,8 @@ export class PriceComponentDrawerComponent implements OnInit {
           && !item.productSpecCharacteristicValue?.length;
 
       if (!certifications.some(certification => certification.name === item.name)
-          && !item.name.startsWith('Compliance:')
-          && !item.name.endsWith(' - enabled')
+          && !item.name!.startsWith('Compliance:')
+          && !item.name!.endsWith(' - enabled')
           && item.valueType != 'credentialsConfiguration'
           && item.valueType != 'authorizationPolicy'
           // Nothing predefined to price against — the customer fills this in at order time.
@@ -212,7 +214,7 @@ export class PriceComponentDrawerComponent implements OnInit {
     this.refreshUsageFields();
     // Only published metrics can be priced; drafts and deleted ones stay out.
     this.usageService.getAllUsageSpecsOfParty(this.partyId, ['Launched']).then(data => {
-      this.usageSpecs=data;
+      this.usageSpecs=data as UsageSpecWithMetrics[];
       this.selectedUsageSpec = this.usageSpecs.find(spec => spec.id == this.priceComponentForm.get('usageSpecId')?.value);
       this.refreshUsageFields();
       this.cdr.markForCheck();
@@ -225,14 +227,14 @@ export class PriceComponentDrawerComponent implements OnInit {
         type: 'select', name: 'usageSpecId', label: 'CREATE_OFFER._pc_usage_spec', colSpan: 1, dataCy: 'usageInput',
         options: [
           { value: '', label: 'CREATE_OFFER._select' },
-          ...this.usageSpecs.map(spec => ({ value: spec.id, label: spec.name })),
+          ...this.usageSpecs.map(spec => ({ value: spec.id ?? '', label: spec.name ?? '' })),
         ],
       },
     ];
     if (this.selectedUsageSpec) {
       fields.push({
         type: 'select', name: 'usageUnit', label: 'CREATE_OFFER._pc_metric', colSpan: 1, dataCy: 'usageMetric',
-        options: (this.selectedUsageSpec.specCharacteristic ?? []).map((metric: any) => ({ value: metric.name, label: metric.name })),
+        options: (this.selectedUsageSpec.specCharacteristic ?? []).map(metric => ({ value: metric.name, label: metric.name })),
       });
     }
     this.usageFields = fields;
@@ -245,7 +247,7 @@ export class PriceComponentDrawerComponent implements OnInit {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
     }
@@ -260,29 +262,29 @@ export class PriceComponentDrawerComponent implements OnInit {
     }
   }
 
-  changePriceComponentChar(event: any){
-    if(event.target.value == ''){
+  changePriceComponentChar(event: Event){
+    const selectedId = (event.target as HTMLSelectElement).value;
+    if(selectedId == ''){
       this.showValueSelect = false;
       return
     }
 
-    const charValue = this.prodChars.find(
-      (char: { id: any; }) => char.id === event.target.value
-    );
+    const charValue = this.prodChars.find(char => char.id === selectedId);
 
     this.selectedCharacteristic = charValue;
     this.cdr.detectChanges();
 
-    if('valueFrom' in this.selectedCharacteristic.productSpecCharacteristicValue[0]){
+    const firstValue = this.selectedCharacteristic!.productSpecCharacteristicValue![0];
+    if('valueFrom' in firstValue){
       // This is a range characteristic, so no value to select
       this.showValueSelect = false;
-    } else if('unitOfMeasure' in this.selectedCharacteristic.productSpecCharacteristicValue[0]){
+    } else if('unitOfMeasure' in firstValue){
       // This is a number characteristic
-      this.selectedCharacteristicVal = this.selectedCharacteristic.productSpecCharacteristicValue[0].value;
+      this.selectedCharacteristicVal = firstValue.value;
       this.showValueSelect = true;
     } else {
       // This is a string characteristic
-      this.selectedCharacteristicVal = this.selectedCharacteristic.productSpecCharacteristicValue[0].value;
+      this.selectedCharacteristicVal = firstValue.value;
       this.showValueSelect = true;
     }
 
@@ -291,26 +293,27 @@ export class PriceComponentDrawerComponent implements OnInit {
     });
   }
 
-  private mapChars(charValue: any): any {
+  private mapChars(charValue: unknown): ProductSpecificationCharacteristic {
     console.log(this.selectedCharacteristic)
-    const char: any = {
-      id: this.selectedCharacteristic.id,
-      name: this.selectedCharacteristic.name,
-      description: this.selectedCharacteristic.description || '',
-      valueType: this.selectedCharacteristic.valueType
+    const selected = this.selectedCharacteristic!;
+    const char: ProductSpecificationCharacteristic = {
+      id: selected.id,
+      name: selected.name,
+      description: selected.description || '',
+      valueType: selected.valueType
     }
 
     // Add the productSpecCharacteristicValue
     if (this.showValueSelect) {
       // For non-range characteristics (with specific values)
-      char.productSpecCharacteristicValue = [this.selectedCharacteristic.productSpecCharacteristicValue.find((opt: any) => {
+      char.productSpecCharacteristicValue = [selected.productSpecCharacteristicValue!.find(opt => {
         return String(opt.value) === String(charValue);
-      })];
-    } else if (this.selectedCharacteristic.productSpecCharacteristicValue?.[0]) {
+      })!];
+    } else if (selected.productSpecCharacteristicValue?.[0]) {
       // For range characteristics, include the full range
       char.productSpecCharacteristicValue = [{
-        valueFrom: this.selectedCharacteristic.productSpecCharacteristicValue[0].valueFrom,
-        valueTo: this.selectedCharacteristic.productSpecCharacteristicValue[0].valueTo,
+        valueFrom: selected.productSpecCharacteristicValue[0].valueFrom,
+        valueTo: selected.productSpecCharacteristicValue[0].valueTo,
         isDefault: true
       }];
     }
@@ -318,10 +321,11 @@ export class PriceComponentDrawerComponent implements OnInit {
     return char
   }
 
-  changePriceComponentCharValue(event: any){
-    this.selectedCharacteristicVal = event.target.value;
+  changePriceComponentCharValue(event: Event){
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedCharacteristicVal = value;
     this.priceComponentForm.patchValue({
-      selectedCharacteristic: [this.mapChars(event.target.value)]
+      selectedCharacteristic: [this.mapChars(value)]
     });
   }
 
@@ -339,7 +343,7 @@ export class PriceComponentDrawerComponent implements OnInit {
     this.closeDrawer();
   }
 
-  hasKey(obj: any, key: string): boolean {
+  hasKey(obj: object, key: string): boolean {
     return key in obj;
   }
 }

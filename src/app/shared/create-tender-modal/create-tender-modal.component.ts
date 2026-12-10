@@ -15,6 +15,7 @@ import { ProviderService, Provider } from 'src/app/services/provider.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { Tender, TenderAttachment } from 'src/app/models/tender.model';
+import { Quote } from 'src/app/models/quote.model';
 import { Category, LoginInfo } from 'src/app/models/interfaces';
 import { API_ROLES } from 'src/app/models/roles.constants';
 import {
@@ -54,7 +55,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   @Input() customerId = '';
   @Input() tenderToEdit: Tender | null = null;
   @Output() closeModal = new EventEmitter<void>();
-  @Output() tenderCreated = new EventEmitter<Tender>();
+  @Output() tenderCreated = new EventEmitter<Quote>();
   @Output() tenderUpdated = new EventEmitter<void>();
 
   private quoteService = inject(QuoteService);
@@ -216,8 +217,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
       if (loginInfo && loginInfo.logged_as == loginInfo.id) {
         this.currentUserId = loginInfo.partyId;
       } else if (loginInfo && loginInfo.logged_as) {
-        const loggedOrg = loginInfo.organizations.find((element: { id: any; }) => element.id == loginInfo.logged_as);
-        this.currentUserId = loggedOrg?.partyId;
+        const loggedOrg = loginInfo.organizations.find((element) => element.id == loginInfo.logged_as);
+        this.currentUserId = loggedOrg?.partyId ?? null;
       }
     }
 
@@ -401,7 +402,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         // Emit update event so parent can refresh the tender list
         this.tenderUpdated.emit();
       },
-      error: (error: any) => {
+      error: (error: Error) => {
         console.error('Error setting effective date:', error);
         this.notificationService.showError('TENDERS.CREATE._date_error', { details: error?.message });
         this.tenderLoading = false;
@@ -429,7 +430,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         // Emit update event so parent can refresh the tender list
         this.tenderUpdated.emit();
       },
-      error: (error: any) => {
+      error: (error: Error) => {
         console.error('Error setting expected fulfillment date:', error);
         this.notificationService.showError('TENDERS.CREATE._date_error', { details: error?.message });
         this.tenderLoading = false;
@@ -452,7 +453,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     this.tenderLoading = true;
 
     this.quoteService.addAttachmentToQuote(this.createdQuoteId, this.selectedPdfFile, '').subscribe({
-      next: (updatedQuote: any) => {
+      next: (updatedQuote) => {
         this.setAttachmentFromQuoteOrFile(updatedQuote, this.selectedPdfFile);
 
         // Reset the file input to show the updated state
@@ -465,7 +466,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         this.notificationService.showSuccess('TENDERS.CREATE._pdf_uploaded');
         this.tenderLoading = false;
       },
-      error: (error: any) => {
+      error: (error: Error) => {
         console.error('Error uploading PDF:', error);
         this.notificationService.showError('TENDERS.CREATE._pdf_error', { details: error?.message });
         this.tenderLoading = false;
@@ -473,10 +474,10 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     });
   }
 
-  private setAttachmentFromQuoteOrFile(updatedQuote: any, fallbackFile: File | null): void {
+  private setAttachmentFromQuoteOrFile(updatedQuote: Quote | null | undefined, fallbackFile: File | null): void {
     const attachment = updatedQuote?.quoteItem
-      ?.flatMap((item: any) => item?.attachment ?? [])
-      ?.find((item: any) => item);
+      ?.flatMap((item) => item?.attachment ?? [])
+      ?.find((item) => item);
 
     if (attachment) {
       this.existingAttachment = {
@@ -597,7 +598,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         return of(null);
       })
     ).subscribe({
-      next: (updatedQuote: any) => {
+      next: (updatedQuote) => {
         if (pendingPdfFile) {
           this.setAttachmentFromQuoteOrFile(updatedQuote, pendingPdfFile);
           this.selectedPdfFile = null;
@@ -616,7 +617,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         this.loadTenderProviders();
         resolve(true);
       },
-      error: (error: any) => {
+      error: (error: Error) => {
         this.tenderLoading = false;
         this.notificationService.showError('TENDERS.CREATE._details_error');
         console.error('Error saving tender step 2:', error);
@@ -1143,7 +1144,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     this.rebuildSelectionAndAvailable();
   }
 
-  private isKnownDeleteQuoteFalsePositive(error: any): boolean {
+  private isKnownDeleteQuoteFalsePositive(error: { status?: number; error?: { error?: string } } | null | undefined): boolean {
     return error?.status === 404 ||
       error?.status === 504 ||
       (error?.status === 500 && error?.error?.error === 'Service unreachable');
@@ -1205,7 +1206,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         return this.quoteService.updateQuoteStatus(this.createdQuoteId!, 'inProgress');
       })
     ).subscribe({
-      next: (updatedQuote: any) => {
+      next: (updatedQuote) => {
 
         this.notificationService.showSuccess('TENDERS.CREATE._finalized');
 
@@ -1215,7 +1216,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         // Emit success - parent component will refresh the list
         this.tenderCreated.emit(updatedQuote);
       },
-      error: (error: any) => {
+      error: (error: Error) => {
         console.error('Error finalizing tender:', error);
         this.notificationService.showError('TENDERS.CREATE._finalize_error', { details: error?.message });
         this.tenderLoading = false;

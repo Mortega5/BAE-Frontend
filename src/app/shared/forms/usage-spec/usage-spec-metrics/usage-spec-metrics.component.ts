@@ -5,12 +5,23 @@ import { TranslatePipe } from "@ngx-translate/core";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { FormChangeState } from 'src/app/models/interfaces';
 import { TableColumn } from 'src/app/models/table-column.model';
+import { UsageSpecification } from 'src/app/services/usage-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { noWhitespaceValidator, uniqueValueValidatorFactory } from 'src/app/validators/validators';
 import { v4 as uuidv4 } from 'uuid';
+
+/** A metric of a usage specification: the fields the form edits, and whatever else the API keeps in it (a metric is saved as it came). */
+export interface UsageMetric {
+  /** Local id of the form, never sent. */
+  id?: string;
+  name?: string;
+  description?: string | null;
+  valueType?: string;
+  [field: string]: unknown;
+}
 
 @Component({
     selector: 'usage-spec-metrics',
@@ -33,25 +44,25 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
 
 
   @Input() formType!: string;
-  @Input() data: any;
-  @Input() partyId: any;
+  @Input() data?: UsageSpecification;
+  @Input() partyId = '';
   @Output() formChange = new EventEmitter<FormChangeState>();
 
-  metrics: any[] = [];
+  metrics: UsageMetric[] = [];
   showCreateMetric = false;
 
-  private originalValue: any[] = [];
+  private originalValue: UsageMetric[] = [];
   private hasBeenModified = false;
   private isEditMode = false;
 
-  onChange: (value: any) => void = () => { };
+  onChange: (value: UsageMetric[]) => void = () => { };
   onTouched: () => void = () => { };
 
   //CHARS INFO
   metricsForm = new FormGroup({
     name: new FormControl('', [
       Validators.required, Validators.maxLength(100), noWhitespaceValidator,
-      uniqueValueValidatorFactory(() => this.metrics.map(metric => metric.name))
+      uniqueValueValidatorFactory(() => this.metrics.map(metric => metric.name!))
     ]),
     description: new FormControl('')
   });
@@ -62,23 +73,23 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     { type: 'textarea', name: 'description', label: 'USAGE_SPECS._description', placeholder: 'USAGE_SPECS._metric_description_placeholder', dataCy: 'metricDescription' },
   ];
 
-  metricColumns: TableColumn[] = [
+  metricColumns: TableColumn<UsageMetric>[] = [
     {
       header: 'USAGE_SPECS._name',
-      getValue: (metric: any) => metric.name,
-      cellClass: (metric: any) => this.hasLongWord(metric.name, 20) ? 'break-all' : 'break-words',
+      getValue: (metric: UsageMetric) => metric.name,
+      cellClass: (metric: UsageMetric) => this.hasLongWord(metric.name, 20) ? 'break-all' : 'break-words',
     },
     {
       header: 'USAGE_SPECS._description',
       hideOnMobile: true,
-      getValue: (metric: any) => metric.description || '-',
-      cellClass: (metric: any) => this.hasLongWord(metric.description, 20) ? 'break-all' : 'break-words',
+      getValue: (metric: UsageMetric) => metric.description || '-',
+      cellClass: (metric: UsageMetric) => this.hasLongWord(metric.description, 20) ? 'break-all' : 'break-words',
     },
     {
       type: 'actions', header: 'USAGE_SPECS._actions', width: 'w-28',
       actions: [
         {
-          icon: faTrash, onClick: (metric: any) => this.deleteMetric(metric), dataCy: 'deleteMetric',
+          icon: faTrash, onClick: (metric: UsageMetric) => this.deleteMetric(metric), dataCy: 'deleteMetric',
           tooltip: 'USAGE_SPECS._delete_metric',
           buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
         },
@@ -92,7 +103,7 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     console.log(this.metrics)
   }
 
-  deleteMetric(metric: any) {
+  deleteMetric(metric: UsageMetric) {
     this.metrics = this.metrics.filter(m => m.id !== metric.id);
     this.metricsForm.controls.name.updateValueAndValidity();
     this.onChange([...this.metrics]);
@@ -138,11 +149,11 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     this.metricsForm.reset();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: UsageMetric[]) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
@@ -173,7 +184,7 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getDirtyFields(currentValue: any[]): string[] {
+  private getDirtyFields(currentValue: UsageMetric[]): string[] {
     const dirtyFields: string[] = [];
 
     // Comparar arrays de categorías
@@ -184,7 +195,7 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     return dirtyFields;
   }
 
-  writeValue(metrics: any[]): void {
+  writeValue(metrics: UsageMetric[] | null): void {
     console.log('📝 Writing value to form:', metrics);
     this.metrics = [...(metrics || [])];
     this.metricsForm.controls.name.updateValueAndValidity();
@@ -195,7 +206,7 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     }
   }
 
-  hasLongWord(str: string | undefined, threshold = 20) {
+  hasLongWord(str: string | null | undefined, threshold = 20) {
     if (str) {
       return str.split(/\s+/).some(word => word.length > threshold);
     } else {

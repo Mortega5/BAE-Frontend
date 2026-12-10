@@ -19,7 +19,7 @@ export class CategoriesRecursionComponent {
   @Input() selected: Category[];
   @Input() path: string;
 
-  isCategorySelected(cat:any){
+  isCategorySelected(cat: Category){
     if(this.selected!=undefined){
       const index = this.selected.findIndex(item => item.id === cat.id);
       if (index !== -1) {
@@ -32,7 +32,7 @@ export class CategoriesRecursionComponent {
     }
   }
 
-  addCategory(cat:any){
+  addCategory(cat: Category){
     this.eventMessage.emitCategoryAdded(cat);
   }
 

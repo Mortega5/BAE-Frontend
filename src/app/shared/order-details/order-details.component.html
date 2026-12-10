@@ -256,7 +256,7 @@
         <div id="note-dialog" class="flex flex-col space-y-3 mt-4 overflow-y-auto flex-1 p-2"
           #noteContainer>
           <!-- Message when there are no notes -->
-          @if (selectedOrder?.note.length === 0) {
+          @if (selectedOrder?.note!.length === 0) {
             <div class="text-center text-content-muted">
               <p>{{ 'PRODUCT_ORDERS._no_notes' | translate }}</p>
             </div>
@@ -272,11 +272,11 @@
                   <!-- Si el usuario está en caché, mostrarlo. Si no, mostrar "Loading..." mientras se obtiene el nombre -->
                   {{ note.author === partyId
                   ? currentUser
-                  : (userCache.get(note.author) || ('COMMON._loading' | translate) )
+                  : (userCache.get(note.author!) || ('COMMON._loading' | translate) )
                   }} - {{note.date | localeDate:'EEEE, dd/MM/yy, HH:mm'}}
                   <!-- Forzar la obtención del nombre de usuario si no está en caché -->
-                  @if (!userCache.has(note.author)) {
-                    {{ getUsername(note.author) | async }}
+                  @if (!userCache.has(note.author!)) {
+                    {{ getUsername(note.author!) | async }}
                   }
                 </span>
               </div>

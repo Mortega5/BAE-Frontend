@@ -24,7 +24,7 @@ export class SetCountryModalComponent implements OnChanges {
   private notificationService = inject(NotificationService);
 
   @Input() visible = false;
-  @Input() partyId: any;
+  @Input() partyId: string | undefined;
   @Output() saved = new EventEmitter<string>();
   @Output() closed = new EventEmitter<void>();
 
@@ -59,9 +59,10 @@ export class SetCountryModalComponent implements OnChanges {
       await this.accountService.updateOrgCountry(this.partyId, this.form.value.country);
       this.notificationService.showSuccess('PROFILE._success');
       this.saved.emit(this.form.value.country);
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
       this.notificationService.showError('PROFILE._update_error', {
-        details: error?.error?.error || error?.error?.message || error?.message
+        details: e?.error?.error || e?.error?.message || e?.message
       });
     } finally {
       this.saving.set(false);

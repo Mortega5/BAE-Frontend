@@ -141,7 +141,7 @@
                   <div class="pl-4 md:pl-8 pt-2 md:pt-4 pb-2 md:pb-4" id="char">
                   @if(check_char){                      
                       <h5 class="text-3xl font-semibold tracking-tight text-primary-100">{{ 'CARD._select_char' | translate }}:</h5>
-                      @for(char of prodSpec.productSpecCharacteristic; track char.id; let charidx = $index){
+                      @for(char of prodSpec?.productSpecCharacteristic; track char.id; let charidx = $index){
                         <div class="min-h-19 pb-2">
                           <h5 class="text-xl font-semibold tracking-tight text-primary-100">{{char.name}}:</h5>
                           @for (val of char?.productSpecCharacteristicValue; track val.value; let validx = $index) {
@@ -186,7 +186,7 @@
                       } @else {
                       <a [href]="term.description" target="_blank" rel="noopener"
                         class="flex items-center gap-2 text-primary-100 font-medium mb-4 hover:underline">
-                        {{ fileNameFromUrl(term.description) }}
+                        {{ fileNameFromUrl(term.description!) }}
                       </a>
                       }
                       }

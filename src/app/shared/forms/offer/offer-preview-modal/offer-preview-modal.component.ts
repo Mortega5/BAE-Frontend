@@ -6,6 +6,7 @@ import { TabDirective } from '../../../tabs/tab.directive';
 import { ProductDetailsComponent } from '../../../../pages/product-details/product-details.component';
 import { CardComponent } from '../../../card/card.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import type { PreviewProductOffering } from '../offer.model';
 
 @Component({
     selector: 'app-offer-preview-modal',
@@ -15,7 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class OfferPreviewModalComponent {
 
-  @Input() previewProductOff: any;
+  @Input() previewProductOff: PreviewProductOffering | null = null;
   /** Set when the preview is the last step before saving: shows the create (draft/publish) or update actions. */
   @Input() submitMode: 'create' | 'update' | null = null;
   @Output() closed = new EventEmitter<void>();

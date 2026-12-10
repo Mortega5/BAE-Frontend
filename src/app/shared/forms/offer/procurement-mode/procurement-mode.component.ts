@@ -1,13 +1,14 @@
 import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
-import { AbstractControl, ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
+import { AbstractControl, ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, ValidatorFn, Validators } from "@angular/forms";
 import { TranslatePipe } from "@ngx-translate/core";
 import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { environment } from 'src/environments/environment';
 import { FormChangeState } from "../../../../models/interfaces";
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
@@ -45,7 +46,7 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
 
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data: ProductOffering | null | undefined;
   /** The offer has no price plan, so there is nothing to charge. */
   @Input() free = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
@@ -110,14 +111,14 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
   }
 
   // As ControlValueAccessor
-  onChange: (value: any) => void = () => { };
+  onChange: (value: ProcurementMode) => void = () => { };
   onTouched: () => void = () => { };
 
-  writeValue(pmode: any): void {
+  writeValue(pmode: ProcurementMode | string | null): void {
     console.log('📝 writeValue - Input value:', pmode);
     if (pmode) {
       // Si es un objeto, usar el id directamente
-      const selectedMode = pmode.id || pmode;
+      const selectedMode = typeof pmode === 'string' ? pmode : pmode.id;
       console.log('📝 writeValue - Selected mode:', selectedMode);
       this.procurementMode = selectedMode;
       this.cdr.markForCheck();
@@ -155,18 +156,18 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
     return control instanceof FormControl ? control : null;
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: ProcurementMode) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
   getInitialProcurementMode(): string {
     if (this.formType === 'update' && this.data?.productOfferingTerm) {
       const procurementTerm = this.data.productOfferingTerm.find(
-        (term: any) => String(term?.name || '').toLowerCase() === 'procurement'
+        term => String(term?.name || '').toLowerCase() === 'procurement'
       );
       return procurementTerm?.description || 'manual';
     }
@@ -241,7 +242,7 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
     return this.procurementModes.find(mode => mode.id === this.procurementMode) ?? this.procurementModes[0];
   }
 
-  private upsertControl(name: string, value: any, validators: any[] = []): void {
+  private upsertControl(name: string, value: unknown, validators: ValidatorFn[] = []): void {
     const control = this.formGroup.get(name);
     if (control) {
       control.setValidators(validators);
@@ -283,7 +284,7 @@ export class ProcurementModeComponent implements ControlValueAccessor, AfterView
     this.paymentInfoLoaded = false;
     this.paymentInfoError = false;
 
-    lastValueFrom(this.http.get<any>(paymentInfoUrl)).then(data => {
+    lastValueFrom(this.http.get<{ providerUrl?: string; gatewaysCount?: number } | null>(paymentInfoUrl)).then(data => {
       this.gatewayUrl = data?.providerUrl ?? '';
       this.gatewayCount = Number(data?.gatewaysCount ?? 0);
       this.paymentInfoLoaded = true;

@@ -30,9 +30,9 @@ export class TileCardComponent {
   @Input() imageFit: 'cover' | 'contain' = 'cover';
   @Input() clickable = false;
   /** Where the tile goes: a real link over the whole card. With it there is no `cardClick`, the link is the click. */
-  @Input() link?: string | any[];
+  @Input() link?: string | unknown[];
   /** The state that goes along when the link is followed (what the page it opens can use so as not to read it again). */
-  @Input() linkState?: Record<string, any>;
+  @Input() linkState?: Record<string, unknown>;
   /** The name of the link for whoever cannot see the card, normally the name of what it shows. */
   @Input() linkLabel?: string;
   @Output() cardClick = new EventEmitter<void>();

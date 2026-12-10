@@ -53,7 +53,7 @@ export class CategoriesPanelComponent implements OnInit, OnDestroy {
     })
   }
   ngOnInit(): void {
-    const stored:any = this.localStorage.getObject('selected_categories')
+    const stored =this.localStorage.getObject('selected_categories')
     this.selected = Array.isArray(stored) ? stored as Category[] : []
   }
 

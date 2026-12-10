@@ -4,6 +4,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, merge } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import type { SoftwareDeploymentDefinition } from '../../../models/software.model';
 import { FormField, SelectOption } from '../../../models/formFields/form-field.model';
 import { disjointValueChannelsValidator, yamlValidator } from '../../../validators/validators';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
@@ -61,7 +62,7 @@ export class PackageDeploymentComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   /** Existing deployment value to edit, shaped like this component's own form.value (`{type, version, properties}`). */
-  @Input() initialValue: any;
+  @Input() initialValue?: SoftwareDeploymentDefinition;
 
   @Output() formReady = new EventEmitter<FormGroup>();
 
@@ -82,7 +83,7 @@ export class PackageDeploymentComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (this.initialValue) {
       const type: DeploymentType = this.initialValue.type === 'docker' ? 'docker' : 'helm';
-      if (type === 'helm') {
+      if (this.initialValue.type === 'helm') {
         // The broker round-trips a single YAML string as a one-element array; both channels need unwrapping.
         const helmProps = this.initialValue.properties;
         if (Array.isArray(helmProps.values)) helmProps.values = helmProps.values[0];

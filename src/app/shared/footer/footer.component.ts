@@ -1,5 +1,6 @@
 import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faLinkedin,
   faXTwitter,
@@ -41,7 +42,7 @@ export class FooterComponent implements OnInit, OnDestroy {
   feedback = false;
   isDomeTheme = false;
 
-  socialLinks: { icon: any; url: string }[] = [];
+  socialLinks: { icon: IconDefinition; url: string }[] = [];
   footerLinks: NavHeaderLink[] = [];
   defaultFooterLinks: NavLink[] = [];
   columns: number;

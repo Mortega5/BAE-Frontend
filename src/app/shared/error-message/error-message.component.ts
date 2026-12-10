@@ -9,6 +9,6 @@ import { AlertComponent } from '../alert/alert.component';
     imports: [AlertComponent]
 })
 export class ErrorMessageComponent {
-  @Input() message: any;
+  @Input() message: unknown;
 
 }

@@ -9,6 +9,7 @@ import { environment } from 'src/environments/environment';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -163,10 +164,11 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
       this.buildFields();
       this.isOpen = this.missingPaymentInfo;
       this.eventMessage.emitOrganizationProfileUpdated(context.partyId);
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (version === this.checkVersion) {
+        const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
         this.notificationService.showError('PROFILE._update_error', {
-          details: error?.error?.error || error?.error?.message || error?.message
+          details: e?.error?.error || e?.error?.message || e?.message
         });
       }
     } finally {
@@ -203,7 +205,7 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
     if (!session?.id || !session.logged_as || session.logged_as === session.id) return null;
     if (!Number.isFinite(session.expire) || session.expire <= moment().unix() + 4) return null;
 
-    const organization = session.organizations?.find((item: any) => item.id === session.logged_as);
+    const organization = session.organizations?.find((item) => item.id === session.logged_as);
     if (!organization?.partyId) return null;
 
     const canEdit = (organization.roles ?? []).some((role: { name?: string }) => role.name === environment.ORG_ADMIN_ROLE);
@@ -215,11 +217,11 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
     };
   }
 
-  private hasCountry(profile: any): boolean {
-    return (profile?.partyCharacteristic ?? []).some((item: any) => item?.name === 'country' && !!item.value);
+  private hasCountry(profile: Organization | null | undefined): boolean {
+    return (profile?.partyCharacteristic ?? []).some((item) => item?.name === 'country' && !!item.value);
   }
 
-  private hasEmail(profile: any): boolean {
-    return (profile?.contactMedium ?? []).some((medium: any) => medium?.mediumType?.toLowerCase() === 'email');
+  private hasEmail(profile: Organization | null | undefined): boolean {
+    return (profile?.contactMedium ?? []).some((medium) => medium?.mediumType?.toLowerCase() === 'email');
   }
 }

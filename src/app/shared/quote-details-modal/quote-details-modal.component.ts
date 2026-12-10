@@ -185,7 +185,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
 
     if (this.isOrganizationId(partyId)) {
       this.accountService.getOrgInfo(partyId).then(
-        (org: any) => {
+        (org) => {
           onSuccess(org?.tradingName || org?.name || partyId);
         },
         () => {
@@ -241,7 +241,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
         this.productName = existingName;
       } else {
         this.productService.getProductById(productOfferingId).then(
-          (product: any) => {
+          (product) => {
             this.productName = product?.name || productOfferingId;
           },
           () => {
@@ -452,7 +452,7 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
     if (!this.quote) return;
     this.quoteService.downloadAttachment(this.quote).subscribe({
       next: () => this.notificationService.showSuccess('QUOTES.DETAILS._download_started'),
-      error: (error: any) => this.notificationService.showError('QUOTES.DETAILS._download_error', { details: error?.message })
+      error: (error: Error) => this.notificationService.showError('QUOTES.DETAILS._download_error', { details: error?.message })
     });
   }
 
@@ -460,13 +460,13 @@ export class QuoteDetailsModalComponent implements OnInit, OnChanges {
     if (!this.coordinatorQuote) return;
     this.quoteService.downloadAttachment(this.coordinatorQuote).subscribe({
       next: () => this.notificationService.showSuccess('QUOTES.DETAILS._download_started'),
-      error: (error: any) => this.notificationService.showError('QUOTES.DETAILS._download_error', { details: error?.message })
+      error: (error: Error) => this.notificationService.showError('QUOTES.DETAILS._download_error', { details: error?.message })
     });
   }
 
   /** app-attachment-upload (deferUpload) already checked type and size: upload the picked PDF right away. */
-  onAttachmentPicked(value: UploadedAttachment | null) {
-    const file = value?.file;
+  onAttachmentPicked(value: UploadedAttachment | UploadedAttachment[] | null) {
+    const file = Array.isArray(value) ? undefined : value?.file;
     if (!file || !this.quote?.id || this.isUploading) return;
 
     this.isUploading = true;

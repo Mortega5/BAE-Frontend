@@ -5,6 +5,8 @@ import { switchMap } from 'rxjs/operators';
 import type { ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 type Product = ProductOffering;
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
+import type { Quote } from 'src/app/models/quote.model';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { EventMessageService } from 'src/app/services/event-message.service';
 
@@ -176,12 +178,12 @@ export class QuoteRequestModalComponent {
 
   @Input() productOff: Product | undefined;
   @Input() prodSpec: ProductSpecification | Record<string, never>;
-  @Input() orgInfo: any | undefined;
+  @Input() orgInfo: Organization | undefined;
   @Input() customerId = '';
   @Input() isOpen = false;
   @Output() closeModal = new EventEmitter<void>();
   @Output() submitRequest = new EventEmitter<QuoteRequestData>();
-  @Output() quoteCreated = new EventEmitter<any>();
+  @Output() quoteCreated = new EventEmitter<Quote>();
 
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
@@ -253,7 +255,7 @@ export class QuoteRequestModalComponent {
       // Step 1: Create the quote
       this.quoteService.createQuoteFromRequest(requestData).pipe(
         // Step 2: After quote is created, update the request date
-        switchMap((response: any) => {
+        switchMap((response) => {
           const quoteId = response?.id;
           console.log('Quote created successfully with ID:', quoteId);
 
@@ -267,14 +269,14 @@ export class QuoteRequestModalComponent {
           }
         })
       ).subscribe({
-        next: (response: any) => {
+        next: (response) => {
           console.log('Quote creation and date update completed:', response);
           this.quoteCreated.emit(response);
           this.submitRequest.emit(requestData);
           this.isSubmitting = false;
           this.showSuccessMessage = true;
         },
-        error: (error: any) => {
+        error: (error: { error?: { message?: string }; message?: string } | null) => {
           console.error('Error creating quote or updating date:', error);
           this.isSubmitting = false;
           this.showErrorMessage = true;

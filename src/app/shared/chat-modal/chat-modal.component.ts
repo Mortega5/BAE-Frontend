@@ -43,7 +43,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   isSending = false;
   currentUserId: string | null = null;
   
-  private pollingInterval: any;
+  private pollingInterval: ReturnType<typeof setInterval> | undefined;
 
   ngOnInit() {
     const aux = this.localStorage.getObject('login_items') as LoginInfo;
@@ -51,7 +51,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
     if(aux.logged_as == aux.id){
       this.currentUserId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
       this.currentUserId = loggedOrg.partyId
     }
     if (this.isOpen && this.quoteId) {
@@ -67,7 +67,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
       if(aux.logged_as == aux.id){
         this.currentUserId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
         this.currentUserId = loggedOrg.partyId
       }
 
@@ -117,9 +117,10 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
       this.newMessage = '';
       // Reload messages after sending
       await this.loadMessages();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error sending message:', err);
-      this.notificationService.showError('CHAT_MODAL._send_error', { details: err?.error?.error || err?.error?.message || err?.message });
+      const e = err as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+      this.notificationService.showError('CHAT_MODAL._send_error', { details: e?.error?.error || e?.error?.message || e?.message });
     } finally {
       this.isSending = false;
       this.cdr.markForCheck();
@@ -156,7 +157,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   private stopPolling() {
     if (this.pollingInterval) {
       clearInterval(this.pollingInterval);
-      this.pollingInterval = null;
+      this.pollingInterval = undefined;
     }
   }
 

@@ -22,12 +22,20 @@ import {
 } from "../price-plan-characteristics-drawer/price-plan-characteristics-drawer.component";
 import { applyCharacteristicConstraints, CharacteristicConstraintValueUse, isChoosableCharacteristic } from "../../../../price-plan-constraint.utils";
 import { formatSelectedProfileValue, sameProfileValue } from '../profile-value.util';
+import type { ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { PriceComponent, PricePlan, ProfileRow, ProfileSelection } from '../price-plan.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
+/** The ranges priced so far for one range characteristic: the whole range, and for each start the ends of the sub-ranges that begin there. */
+interface RangeCoverage {
+  totalRange: { from: number; to: number };
+  [from: number]: number[];
+}
+
 @Component({
     selector: 'app-price-plan-drawer',
     templateUrl: './price-plan-drawer.component.html',
@@ -56,10 +64,10 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 
 
   @Input() formGroup!: FormGroup;  // Receive the parent form
-  @Input() prodSpec: any | null = null;  // Access to prodSpec
+  @Input() prodSpec: ProductSpecification | null = null;  // Access to prodSpec
 
   @Input() action = 'create';
-  @Output() save = new EventEmitter<any>();
+  @Output() save = new EventEmitter<PricePlan>();
   @Output() closed = new EventEmitter<void>();
 
   isOpen = false;
@@ -67,9 +75,9 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   showConfigurationDrawer = false;
   showTierPricingDrawer = false;
   showPricePlanCharacteristicsDrawer = false;
-  editingComponent: any = null;
+  editingComponent: PriceComponent | null = null;
   protected readonly currencies = currencies;
-  protected readonly currencyOptions: SelectOption[] = currencies.map((curr: any) => ({
+  protected readonly currencyOptions: SelectOption[] = currencies.map(curr => ({
     value: curr.code,
     label: `(${curr.code}) ${curr.name}`
   }));
@@ -158,49 +166,49 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   }
 
   private validateRangeCharacteristicsCoverage(): boolean {
-    const antiCollision: any = {};
-    const rangeCharMap: any = {}; // To store characteristic names by ID
+    const antiCollision: Record<string, RangeCoverage> = {};
+    const rangeCharMap: Record<string, string | undefined> = {}; // To store characteristic names by ID
 
     // Step 1: Initialize antiCollision with range characteristics from prodSpec
     const rangeCharacteristics = this.getRangeCharacteristics();
 
     for (const rangeChar of rangeCharacteristics) {
-      const specValue = rangeChar.productSpecCharacteristicValue[0];
-      antiCollision[rangeChar.id] = {
+      const specValue = rangeChar.productSpecCharacteristicValue![0];
+      antiCollision[rangeChar.id!] = {
         totalRange: {
           from: Number(specValue.valueFrom),
           to: Number(specValue.valueTo)
         }
       };
-      rangeCharMap[rangeChar.id] = rangeChar.name;
+      rangeCharMap[rangeChar.id!] = rangeChar.name;
     }
 
     // Step 2: Add price components to the antiCollision map
-    const priceComponents = this.formGroup.get('priceComponents')?.value || [];
+    const priceComponents: PriceComponent[] = this.formGroup.get('priceComponents')?.value || [];
 
     for (const pc of priceComponents) {
       const selectedChar = pc.selectedCharacteristic?.[0];
       if (!selectedChar) continue;
 
       // Check if this price component is for a range characteristic
-      if (antiCollision[selectedChar.id]) {
+      if (selectedChar.id && antiCollision[selectedChar.id]) {
         const charValue = selectedChar.productSpecCharacteristicValue?.[0];
         if (charValue && 'valueFrom' in charValue && 'valueTo' in charValue) {
           const from = Number(charValue.valueFrom);
           const to = Number(charValue.valueTo);
 
           // Initialize array if not exists
-          if (!antiCollision[selectedChar.id][from]) {
-            antiCollision[selectedChar.id][from] = [];
+          const ranges = antiCollision[selectedChar.id];
+          if (!ranges[from]) {
+            ranges[from] = [];
           }
-          antiCollision[selectedChar.id][from].push(to);
+          ranges[from].push(to);
         }
       }
     }
 
     // Step 3: Validate coverage for each range characteristic
-    for (const [charId, rangeData] of Object.entries(antiCollision)) {
-      const data = rangeData as any;
+    for (const [charId, data] of Object.entries(antiCollision)) {
       const keys = Object.keys(data);
 
       // If only totalRange exists, no price components → valid
@@ -222,16 +230,16 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  private getRangeCharacteristics(): any[] {
+  private getRangeCharacteristics(): ProductSpecificationCharacteristic[] {
     // Coverage must be validated against the allowed (post-constraint) range, since
     // that's the only range tier pricing can actually offer values within.
-    return this.prodSpecCharacteristics.filter((char: any) => {
+    return this.prodSpecCharacteristics.filter(char => {
       const firstValue = char.productSpecCharacteristicValue?.[0];
       return firstValue && 'valueFrom' in firstValue && 'valueTo' in firstValue;
     });
   }
 
-  private hasCompletePathDFS(rangeData: any, start: number, end: number): boolean {
+  private hasCompletePathDFS(rangeData: RangeCoverage, start: number, end: number): boolean {
     const visited = new Set<number>();
 
     const dfs = (currentFrom: number): boolean => {
@@ -263,17 +271,17 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     return dfs(start);
   }
 
-  openPriceComponentDrawer(component: any = null) {
+  openPriceComponentDrawer(component: PriceComponent | null = null) {
     this.editingComponent = component;
     this.showPriceComponentDrawer = true;
   }
 
-  closePriceComponentDrawer(updatedComponent: any | null) {
+  closePriceComponentDrawer(updatedComponent: PriceComponent | null) {
     if (updatedComponent) {
-      const components = this.formGroup.get('priceComponents')?.value || [];
+      const components: PriceComponent[] = this.formGroup.get('priceComponents')?.value || [];
       if (this.editingComponent) {
         // Editar componente existente
-        const index = components.findIndex((c: { id: string }) => c.id === this.editingComponent.id);
+        const index = components.findIndex(c => c.id === this.editingComponent!.id);
         if (index > -1) {
           if (!this.editingComponent.id?.startsWith('temp-id')) {
             updatedComponent.id = this.editingComponent.id
@@ -291,14 +299,14 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     this.editingComponent = null;
   }
 
-  editPriceComponent(component: any) {
+  editPriceComponent(component: PriceComponent) {
     this.openPriceComponentDrawer(component);
   }
 
   deletePriceComponent(componentId: string) {
-    const components = this.formGroup.get('priceComponents')?.value || [];
+    const components: PriceComponent[] = this.formGroup.get('priceComponents')?.value || [];
     this.formGroup.get('priceComponents')?.setValue(
-      components.filter((c: { id: string }) => c.id !== componentId)
+      components.filter(c => c.id !== componentId)
     );
   }
 
@@ -306,7 +314,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     const priceComponents = this.formGroup.get('priceComponents')?.value ?? [];
 
     const hasSelectedCharacteristic = priceComponents.some(
-      (item: any) => item.selectedCharacteristic != null
+      (item: PriceComponent) => item.selectedCharacteristic != null
     );
     return hasSelectedCharacteristic;
   }
@@ -337,7 +345,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 
   /** Characteristics available to this plan and its price components, once the
    * seller's forbidden-characteristic selection (if any) has been applied. */
-  get prodSpecCharacteristics(): any[] {
+  get prodSpecCharacteristics(): ProductSpecificationCharacteristic[] {
     return applyCharacteristicConstraints(
       this.prodSpec?.productSpecCharacteristic || [],
       this.getCurrentForbiddenCharacteristics()
@@ -345,7 +353,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   }
 
   /** What "choose options" offers and the hint counts: the characteristics that can be chosen, not the ones that make the product a dataset or an API. */
-  get choosableCharacteristics(): any[] {
+  get choosableCharacteristics(): ProductSpecificationCharacteristic[] {
     return (this.prodSpec?.productSpecCharacteristic || []).filter(isChoosableCharacteristic);
   }
 
@@ -380,7 +388,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     return Array.isArray(forbiddenCharacteristics) ? forbiddenCharacteristics : [];
   }
 
-  updateConfigurationProfile(updatedProfile: any) {
+  updateConfigurationProfile(updatedProfile: ProductSpecificationCharacteristic[]) {
     this.formGroup.get('prodSpecCharValueUse')?.setValue(updatedProfile);
     this.fetchProfilePage = this.buildProfilePageFetcher();
     this.showConfigurationDrawer = false;
@@ -393,10 +401,10 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   }
 
   readonly profileColumns: TableColumn[] = [
-    { header: 'FORMS.PRICE_PLANS._char_name', getValue: (char: any) => char.name },
+    { header: 'FORMS.PRICE_PLANS._char_name', getValue: (char: ProfileRow) => char.name },
     {
       header: 'FORMS.PRICE_PLANS._char_value', cellClass: 'break-words',
-      getValue: (char: any) => char.selectedValue !== null && char.selectedValue !== undefined
+      getValue: (char: ProfileRow) => char.selectedValue !== null && char.selectedValue !== undefined
         ? formatSelectedProfileValue(char.selectedValue)
         : 'FORMS.PRICE_PLANS._no_value_selected',
     },
@@ -407,33 +415,33 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   fetchProfilePage = this.buildProfilePageFetcher();
 
   private buildProfilePageFetcher() {
-    return async (params: PageRequest): Promise<PageResult<any>> => {
+    return async (params: PageRequest): Promise<PageResult<ProfileRow>> => {
       const data = this.getProcessedProfileData();
       return { items: data.slice(params.offset, params.offset + params.limit), total: data.length };
     };
   }
 
-  private isOptionalToggleCharacteristicName(name: any): boolean {
+  private isOptionalToggleCharacteristicName(name: string | undefined): boolean {
     return (name ?? '').toString().trim().toLowerCase().endsWith('- enabled');
   }
 
 
-  getProcessedProfileData() {
+  getProcessedProfileData(): ProfileRow[] {
     if(this.formGroup?.get('prodSpecCharValueUse')?.value){
       return this.formGroup?.get('prodSpecCharValueUse')?.value
-        ?.filter((char: any) => !this.isOptionalToggleCharacteristicName(char?.name))
-        .map((char: any) => ({
+        ?.filter((char: ProductSpecificationCharacteristic) => !this.isOptionalToggleCharacteristicName(char?.name))
+        .map((char: ProductSpecificationCharacteristic) => ({
         ...char,
-        selectedValue: char.productSpecCharacteristicValue?.find((v: any) => v.isDefault) || null
+        selectedValue: char.productSpecCharacteristicValue?.find(v => v.isDefault) || null
       })) || [];
     } else {
       return this.formGroup?.get('productProfile')?.value?.selectedValues
-        ?.filter((char: any) => !this.isOptionalToggleCharacteristicName(char?.name)) || [];
+        ?.filter((char: ProfileSelection) => !this.isOptionalToggleCharacteristicName(char?.name)) || [];
     }
 
   }
 
-  updateIsDefault(profileData: any[], selectedValues: any[]) {
+  updateIsDefault(profileData: ProductSpecificationCharacteristic[], selectedValues: ProfileSelection[]) {
     return profileData.map((char) => {
       // Find the selected value for the current characteristic
       const selectedChar = selectedValues.find((sel) => sel.id === char.id);
@@ -441,7 +449,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
       if (selectedChar) {
         return {
           ...char,
-          productSpecCharacteristicValue: char.productSpecCharacteristicValue.map((opt: any) => ({
+          productSpecCharacteristicValue: char.productSpecCharacteristicValue?.map(opt => ({
             ...opt,
             isDefault: sameProfileValue(opt.value, selectedChar.selectedValue),
           })),
@@ -458,7 +466,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     if (!profileData || profileData.length === 0) {
       // If no profile, chars come from prodSpec
       if(this.formGroup?.get('productProfile')?.value?.selectedValues.length >0){
-        profileData = this.updateIsDefault(this.prodSpec?.productSpecCharacteristic,this.formGroup?.get('productProfile')?.value?.selectedValues)
+        profileData = this.updateIsDefault(this.prodSpec?.productSpecCharacteristic ?? [],this.formGroup?.get('productProfile')?.value?.selectedValues)
       } else {
         profileData = this.prodSpec?.productSpecCharacteristic || [];
       }      
@@ -485,10 +493,10 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     this.showTierPricingDrawer = true;
   }
 
-  closeTierPricingDrawer(priceComponents: any[] | null) {
+  closeTierPricingDrawer(priceComponents: PriceComponent[] | null) {
     if (priceComponents && Array.isArray(priceComponents)) {
       // Add all tier pricing components to the price components array
-      const components = this.formGroup.get('priceComponents')?.value || [];
+      const components: PriceComponent[] = this.formGroup.get('priceComponents')?.value || [];
       components.push(...priceComponents);
       this.formGroup.get('priceComponents')?.setValue(components);
       console.log('Tier pricing components added:', priceComponents);
@@ -499,7 +507,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   hasRangeCharacteristics(): boolean {
     // Check if there are any range characteristics still available once forbidden
     // characteristics/values have been excluded.
-    return this.prodSpecCharacteristics.some((char: any) => {
+    return this.prodSpecCharacteristics.some(char => {
       const firstValue = char.productSpecCharacteristicValue?.[0];
       return firstValue && 'valueFrom' in firstValue && 'valueTo' in firstValue;
     });

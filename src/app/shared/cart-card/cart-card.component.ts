@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, ElementRef, ChangeDetectorRef, HostListener, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import type { AttachmentRefOrValue, ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, CharacteristicValueSpecification } from 'src/app/models/tmf/product-catalog';
 import { PriceServiceService } from 'src/app/services/price-service.service';
 type Product = ProductOffering;
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -37,18 +37,18 @@ export class CartCardComponent implements OnInit {
   private notificationService = inject(NotificationService);
 
 
-  @Input() productOff: any;
-  @Input() prodSpec: any;
+  @Input() productOff: ProductOffering | undefined;
+  @Input() prodSpec: ProductSpecification | undefined;
   @Input() images: AttachmentRefOrValue[]  = [];
   @Input() cartSelection  = true;
 
   check_prices=false;
-  selected_price:any;
+  selected_price: ProductOfferingPrice | undefined;
   check_char=false;
   check_terms=false;
   selected_terms=false;
   selected_chars:productSpecCharacteristicValueCart[]=[];
-  formattedPrices:any[]=[];
+  formattedPrices: unknown[]=[];
   lastAddedProd:cartProduct | undefined;
 
   @HostListener('document:click')
@@ -87,7 +87,7 @@ export class CartCardComponent implements OnInit {
       }*/
     }
 
-    if(this.prodSpec.productSpecCharacteristic != undefined){
+    if(this.prodSpec?.productSpecCharacteristic != undefined){
       for (const entry of this.prodSpec.productSpecCharacteristic) {
         const charvalue = entry.productSpecCharacteristicValue;
         if(charvalue != undefined){
@@ -129,9 +129,10 @@ export class CartCardComponent implements OnInit {
 
       // Resetear las selecciones
       this.resetSelections();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error while adding item to the cart!', error);
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('CARD._add_cart_error', detail ? { details: detail } : undefined);
     }
 
@@ -180,14 +181,14 @@ export class CartCardComponent implements OnInit {
     return this.images.length > 0 ? this.images?.at(0)?.url : 'https://placehold.co/600x400/svg';
   }
 
-  onPriceChange(price:any){
+  onPriceChange(price: ProductOfferingPrice){
     this.selected_price=price;
     console.log('change price')
     console.log(this.selected_price)
     this.cdr.detectChanges();
   }
 
-  onCharChange(idx:number,validx:number,char:any){
+  onCharChange(idx:number,validx:number,char: CharacteristicValueSpecification){
     const defaultChar = { "isDefault": true, "value": char.value}
     this.selected_chars[idx].value=defaultChar;
     const prodcharval = this.selected_chars[idx]['characteristic'].productSpecCharacteristicValue
@@ -314,7 +315,7 @@ export class CartCardComponent implements OnInit {
     }
   }
 
-  isTermsFile(term: any): boolean {
+  isTermsFile(term: ProductOfferingTerm | undefined): boolean {
     return String(term?.name || '').toLowerCase() === 'terms-file';
   }
 

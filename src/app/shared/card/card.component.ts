@@ -1,5 +1,7 @@
 import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
+import type { CharacteristicChange } from '../characteristic/characteristic.component';
 import { faAtom, faClose, faEllipsis } from "@fortawesome/pro-solid-svg-icons";
 type Product = ProductOffering;
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -61,26 +63,26 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   providerThemeName = environment.providerThemeName;
   quotesEnabled = environment.QUOTES_ENABLED;
   category = 'none';
-  categories: any[] | undefined  = [];
-  categoriesMore: any[] | undefined  = [];
-  price: any = {price:0,priceType:'X'};
+  categories: ProductOffering['category']  = [];
+  categoriesMore: ProductOffering['category']  = [];
+  price = {price:0,priceType:'X'};
   images: AttachmentRefOrValue[]  = [];
   bgColor = '';
   detailsModalVisibility = false;
-  targetModal: any;
+  targetModal: HTMLElement | null;
   modal: Modal;
   prodSpec:ProductSpecification = {};
-  complianceProf:any[] = certifications;
+  complianceProf = certifications;
   complianceLevel = 'NL';
   showModal=false;
   cartSelection=false;
   check_prices=false;
-  selected_price:any;
+  selected_price: ProductOfferingPrice | undefined;
   check_char=false;
   check_terms=false;
   selected_terms=false;
   selected_chars:productSpecCharacteristicValueCart[]=[];
-  formattedPrices:any[]=[];
+  formattedPrices: unknown[]=[];
   @ViewChild('myProdImage') myProdImage!: ElementRef<HTMLImageElement>;
   @ViewChild('descWrapper') descWrapper?: ElementRef<HTMLElement>;
   @ViewChild('descWrapperList') descWrapperList?: ElementRef<HTMLElement>;
@@ -96,10 +98,10 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   closeCats=false;
   loadMoreCats=false;
 
-  orgInfo:any=undefined;
+  orgInfo: Organization | undefined = undefined;
 
   selectedPricePlanId: string | null = null;
-  selectedPricePlan:any = null;
+  selectedPricePlan: ProductOfferingPrice | null = null;
 
   currentTheme: ThemeConfig | null = null;
   private themeSubscription: Subscription = new Subscription();
@@ -110,7 +112,8 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   showQuoteModal=false;
   customerId='';
   isCustomPrice = false;
-  cheapestPrice: any = null;
+  /** What `formatCheapestPricePlan` answers: the cheapest plan's price, or a `text` telling the card what to show instead. */
+  cheapestPrice: { priceType?: string; price?: number; unit?: string; text?: string } | null = null;
 
   constructor() {
       this.targetModal = document.getElementById('details-modal');
@@ -130,7 +133,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
           this.cdr.detectChanges();
         } else if (ev.type == 'RemovedCartItem'){
           this.cartService.getShoppingCart().then(data => {
-            const exists = data.some((item: any) => item.id === this.productOff?.id);
+            const exists = data.some((item) => item.id === this.productOff?.id);
             if (exists) {
               this.productAlreadyInCart=true;
             } else {
@@ -140,7 +143,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
           })
         } else if (ev.type == 'AddedCartItem'){
           this.cartService.getShoppingCart().then(data => {
-            const exists = data.some((item: any) => item.id === this.productOff?.id);
+            const exists = data.some((item) => item.id === this.productOff?.id);
             if (exists) {
               this.productAlreadyInCart=true;
             } else {
@@ -218,12 +221,12 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       if(aux.logged_as==aux.id){
         this.customerId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
         this.customerId = loggedOrg.partyId
       }
       this.cdr.detectChanges();
       const cart = await this.cartService.getShoppingCart();
-      const exists = cart.some((item: any) => item.id === this.productOff?.id);
+      const exists = cart.some((item) => item.id === this.productOff?.id);
       this.productAlreadyInCart=exists;
       this.cdr.detectChanges();
     } else {
@@ -327,9 +330,10 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
 
       // Emitir evento de producto añadido
       this.eventMessage.emitAddedCartItem(productOff as cartProduct);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error while adding item to the cart!', error);
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('CARD._add_cart_error', detail ? { details: detail } : undefined);
     }
 
@@ -375,9 +379,10 @@ async deleteProduct(product: Product | undefined){
         console.log('removed');
         this.eventMessage.emitRemovedCartItem(product as Product);
         this.notificationService.showSuccess('SHOPPING_CART._remove_item_success');
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('There was an error while removing the item from the cart!', error);
-        const detail = error?.error?.error || error?.error?.message || error?.message;
+        const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
         this.notificationService.showError('SHOPPING_CART._remove_item_error', detail ? { details: detail } : undefined);
       }
     }
@@ -413,7 +418,7 @@ async deleteProduct(product: Product | undefined){
       // A license text OR an uploaded T&C file both require the buyer to accept
       // before checking out — not just inline license text.
       const hasTermsFile = this.productOff.productOfferingTerm.some(
-        (term: any) => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description
+        (term) => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description
       );
 
       this.check_terms = !!licenseTerm || hasTermsFile;
@@ -479,7 +484,7 @@ async deleteProduct(product: Product | undefined){
     this.router.navigate(['/search', productOff?.id]);
   }
 
-  goToOrgDetails(id:any) {
+  goToOrgDetails(id: string | undefined) {
     document.querySelector("body > div[modal-backdrop]")?.remove()
     this.router.navigate(['/org-details', id]);
   }
@@ -501,13 +506,13 @@ async deleteProduct(product: Product | undefined){
     }
   }
 
-  onPricePlanSelected(pricePlan:any) {
+  onPricePlanSelected(pricePlan: ProductOfferingPrice) {
     console.log(pricePlan.id);
-    this.selectedPricePlanId = pricePlan.id;
+    this.selectedPricePlanId = pricePlan.id!;
     this.selectedPricePlan = pricePlan;
   }
 
-  onValueChange(event: { characteristicId: string; selectedValue: any }): void {
+  onValueChange(event: CharacteristicChange): void {
     //this.form.get(event.characteristicId)?.setValue(event.selectedValue);
     console.log('Selected Value:', event);
   }

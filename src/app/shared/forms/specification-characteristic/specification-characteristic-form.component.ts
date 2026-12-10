@@ -64,7 +64,7 @@ const SCHEMA_LOCATIONS: Partial<Record<CharValueType, string>> = {
 })
 export class SpecificationCharacteristicFormComponent implements OnInit, OnChanges, OnDestroy {
 
-  @Input() editingKey: any = null;
+  @Input() editingKey: unknown = null;
   /** True while the parent's modal/drawer hosting this form is visible. Needed
    * alongside editingKey: creating a new characteristic twice in a row (save, then
    * "add new" again) keeps editingKey at null both times, so Angular never reports
@@ -151,28 +151,28 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
     if (index !== -1) this.setDefault(index);
   }
 
-  get columns(): TableColumn[] {
-    const valueColumns: TableColumn[] = (() => {
+  get columns(): TableColumn<CharacteristicValueSpecification>[] {
+    const valueColumns: TableColumn<CharacteristicValueSpecification>[] = (() => {
       switch (this.valueType) {
         case 'string':
-          return [{ header: 'CHAR_SPEC._value', getValue: (v: any) => v.value, cellClass: () => 'break-all' }];
+          return [{ header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => v.value, cellClass: () => 'break-all' }];
         case 'number':
           return [
-            { header: 'CHAR_SPEC._value', getValue: (v: any) => v.value, cellClass: () => 'break-all' },
-            { header: 'CHAR_SPEC._unit', getValue: (v: any) => v.unitOfMeasure },
+            { header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => v.value, cellClass: () => 'break-all' },
+            { header: 'CHAR_SPEC._unit', getValue: (v: CharacteristicValueSpecification) => v.unitOfMeasure },
           ];
         case 'range':
           return [
-            { header: 'CHAR_SPEC._value_from', getValue: (v: any) => v.valueFrom },
-            { header: 'CHAR_SPEC._value_to', getValue: (v: any) => v.valueTo },
-            { header: 'CHAR_SPEC._unit', getValue: (v: any) => v.unitOfMeasure },
+            { header: 'CHAR_SPEC._value_from', getValue: (v: CharacteristicValueSpecification) => v.valueFrom },
+            { header: 'CHAR_SPEC._value_to', getValue: (v: CharacteristicValueSpecification) => v.valueTo },
+            { header: 'CHAR_SPEC._unit', getValue: (v: CharacteristicValueSpecification) => v.unitOfMeasure },
           ];
         case 'boolean':
-          return [{ header: 'CHAR_SPEC._value', getValue: (v: any) => v.value ? 'CHAR_SPEC._true' : 'CHAR_SPEC._false' }];
+          return [{ header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => v.value ? 'CHAR_SPEC._true' : 'CHAR_SPEC._false' }];
         default:
           if (JSON_VALUE_TYPES.includes(this.valueType)) {
             return [{
-              header: 'CHAR_SPEC._value', getValue: (v: any) => this.truncateValuePipe.transform(v.value),
+              header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => this.truncateValuePipe.transform(v.value),
               cellClass: () => 'font-mono text-xs break-all',
             }];
           }
@@ -180,14 +180,14 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
       }
     })();
 
-    const cols: TableColumn[] = [...valueColumns];
+    const cols: TableColumn<CharacteristicValueSpecification>[] = [...valueColumns];
     if (!this.readonly && this.valueType !== 'boolean') {
       cols.push({
         header: '', type: 'actions', width: 'w-24',
         actions: [{
           icon: faXmark, tooltip: '_delete', dataCy: 'removeCharValue',
           buttonClass: '!w-7 !h-7 bg-red-500 hover:bg-red-600 focus:ring-red-300',
-          onClick: (v: any) => this.removeValue(this.savedValues.indexOf(v)),
+          onClick: (v: CharacteristicValueSpecification) => this.removeValue(this.savedValues.indexOf(v)),
         }],
       });
     }
@@ -313,8 +313,8 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
 
   private defaultBooleanValues(): CharacteristicValueSpecification[] {
     return [
-      { isDefault: true, value: true as any },
-      { isDefault: false, value: false as any },
+      { isDefault: true, value: true },
+      { isDefault: false, value: false },
     ];
   }
 

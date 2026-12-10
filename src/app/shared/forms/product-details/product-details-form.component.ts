@@ -66,7 +66,7 @@ export class ProductDetailsFormComponent {
   }
 
   openItemModal(type: SpecContentItemType, editIdx: number | null = null): void {
-    const existing: any = editIdx !== null ? this.listFor(type)[editIdx] : null;
+    const existing: SpecContentItem | null = editIdx !== null ? this.listFor(type)[editIdx] : null;
     this.itemModal = { type, name: existing?.name || '', description: existing?.description || '', icon: existing?.icon ?? null, editIdx };
   }
 

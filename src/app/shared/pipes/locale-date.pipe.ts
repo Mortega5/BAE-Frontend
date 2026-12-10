@@ -12,6 +12,6 @@ export class LocaleDatePipe implements PipeTransform {
   private readonly datePipe = new DatePipe(inject(LOCALE_ID));
 
   transform(value: Date | string | number | null | undefined, format?: string, timezone?: string): string | null {
-    return this.datePipe.transform(value as any, format, timezone);
+    return this.datePipe.transform(value, format, timezone);
   }
 }

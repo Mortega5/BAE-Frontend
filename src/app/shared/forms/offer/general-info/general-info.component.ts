@@ -10,14 +10,15 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import {
   CreateCatalogComponent
 } from 'src/app/pages/seller-offerings/offerings/seller-catalogs/create-catalog/create-catalog.component';
+import type { Catalog, ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { EventMessageService } from "../../../../services/event-message.service";
 
 interface GeneralInfo {
-  name: string;
-  status: string;
-  description: string;
-  version: string;
+  name?: string;
+  status?: string;
+  description?: string;
+  version?: string;
 }
 
 @Component({
@@ -33,13 +34,13 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data: ProductOffering & { catalogue?: Catalog } = {};
   /** Only shown/added as a control in create mode when the org has catalog management enabled. */
   @Input() catalogSelectionRequired = false;
   @Input() availableCatalogs: SelectOption[] = [];
   /** Emitted once the embedded create-catalogue flow actually creates one — the parent
    * owns availableCatalogs, so it needs to know too. */
-  @Output() catalogCreated = new EventEmitter<any>();
+  @Output() catalogCreated = new EventEmitter<Catalog>();
 
   fields: FormField[] = [];
   descriptionFields: FormField[] = [];
@@ -55,7 +56,7 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
   /** Bridges search-select's Promise-based `onCreate` to <create-catalog>'s own
    * (created)/(cancelled) outputs: resolved on success, rejected on cancel (re-shows
    * the "Create…" prompt). */
-  private pendingCatalogCreate?: { resolve: (option: SelectOption) => void; reject: (reason?: any) => void };
+  private pendingCatalogCreate?: { resolve: (option: SelectOption) => void; reject: (reason?: unknown) => void };
 
   get formGroup(): FormGroup {
     return this.form as FormGroup;
@@ -98,7 +99,7 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
       this.formGroup.addControl('name', new FormControl<string>(this.data?.name ?? '', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]));
       this.formGroup.addControl('status', new FormControl<string>(this.data?.lifecycleStatus ?? 'Active'));
       if (this.catalogSelectionRequired) {
-        this.formGroup.addControl('catalogue', new FormControl<any>(this.data?.catalogue ?? null, Validators.required));
+        this.formGroup.addControl('catalogue', new FormControl<Catalog | null>(this.data?.catalogue ?? null, Validators.required));
       }
       this.formGroup.addControl('description', new FormControl<string>(this.data?.description ?? '', Validators.maxLength(100000)));
       this.formGroup.addControl('version', new FormControl<string>(this.data?.version ?? '0.1', [Validators.required, Validators.pattern('^-?[0-9]\\d*(\\.\\d*(\\.\\d*)?)?$'), noWhitespaceValidator]));
@@ -134,10 +135,10 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  onCatalogCreated(created: any): void {
+  onCatalogCreated(created: Catalog): void {
     this.showCreateCatalogModal = false;
     this.catalogCreated.emit(created);
-    this.pendingCatalogCreate?.resolve({ value: created, label: created.name, subtitle: created.description || '-' });
+    this.pendingCatalogCreate?.resolve({ value: created, label: created.name!, subtitle: created.description || '-' });
     this.pendingCatalogCreate = undefined;
   }
 

@@ -46,7 +46,7 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   @Input() placeholder = '';
   @Input() id?: string;
   @Input() dataCy?: string;
-  @Output() selectionChange = new EventEmitter<any>();
+  @Output() selectionChange = new EventEmitter<unknown>();
 
   /** Shows a "Create '<query>'" row when no option matches what the user typed. */
   @Input() allowCreate = false;
@@ -54,20 +54,20 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
    * with the error to surface via `createFailed`. */
   @Input() createHandler?: (query: string) => Promise<SelectOption>;
   @Output() createRequested = new EventEmitter<string>();
-  @Output() createFailed = new EventEmitter<{ query: string; error: any }>();
+  @Output() createFailed = new EventEmitter<{ query: string; error: unknown }>();
 
   isCreating = false;
 
   /** Plain, forms-independent binding — for consumers that manage selection state directly
    * instead of via `formControlName`/`ngModel` (mirrors `app-paginated-table`'s `[selected]`). */
   @Input()
-  set selected(value: any) {
+  set selected(value: unknown) {
     this.selectedValues = this.normalize(value);
   }
 
   isOpen = false;
   query = '';
-  selectedValues: any[] = [];
+  selectedValues: unknown[] = [];
   /** Computed from the input row's own bounding rect so the dropdown can render
    * `position: fixed` — anchored to the viewport instead of `absolute` within
    * `.search-select-root`, which otherwise gets clipped by any scrollable
@@ -75,7 +75,7 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   dropdownPosition = { top: 0, left: 0, width: 0 };
 
   private isDisabled = false;
-  private onChange: (value: any) => void = () => { };
+  private onChange: (value: unknown) => void = () => { };
   private onTouched: () => void = () => { };
   // A native scroll/resize listener: Angular does not know it ran
   private readonly repositionDropdown = () => {
@@ -178,8 +178,9 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
 
   /** Matches by reference, falling back to `.id` — options re-fetched from the server are
    * new object instances that still represent the same selected entity. */
-  private matches(a: any, b: any): boolean {
-    return a === b || (a?.id != null && a.id === b?.id);
+  private matches(a: unknown, b: unknown): boolean {
+    const idOf = (v: unknown) => (v as { id?: unknown } | null | undefined)?.id;
+    return a === b || (idOf(a) != null && idOf(a) === idOf(b));
   }
 
   isSelected(option: SelectOption): boolean {
@@ -245,23 +246,23 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
     this.selectionChange.emit(value);
   }
 
-  writeValue(value: any): void {
+  writeValue(value: unknown): void {
     this.selectedValues = this.normalize(value);
     // The forms API writes from outside the view
     this.cdr.markForCheck();
   }
 
-  private normalize(value: any): any[] {
+  private normalize(value: unknown): unknown[] {
     return this.multiple
       ? (Array.isArray(value) ? value : [])
       : (value != null ? [value] : []);
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: unknown) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 

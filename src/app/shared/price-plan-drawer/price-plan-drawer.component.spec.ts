@@ -33,7 +33,7 @@ describe('PricePlanDrawerComponent', () => {
     accountServiceSpy = jasmine.createSpyObj<AccountServiceService>('AccountServiceService', ['getOrgCountry']);
 
     priceServiceSpy.calculatePrice.and.returnValue(of({ orderTotalPrice: [] }));
-    priceServiceSpy.getProductPrice.and.resolveTo(null);
+    priceServiceSpy.getProductPrice.and.resolveTo(undefined);
     cartServiceSpy.addItemShoppingCart.and.resolveTo();
     pricePlanMetricsSpy.getAppliedMetrics.and.resolveTo([]);
     localStorageSpy.getValidLoginInfo.and.returnValue(null);
@@ -454,7 +454,7 @@ describe('PricePlanDrawerComponent', () => {
 
   it('calculatePrice should return early for free offers', async () => {
     component.isFree = true;
-    component.price = [{ stale: true }];
+    component.price = [{ stale: true } as never];
     component.isLoading = true;
     const updateSpy = spyOn(component, 'updateOrderChars');
 
@@ -532,7 +532,7 @@ describe('PricePlanDrawerComponent', () => {
 
     await component.createOrder();
 
-    const sentPayload = cartServiceSpy.addItemShoppingCart.calls.mostRecent().args[0];
+    const sentPayload = cartServiceSpy.addItemShoppingCart.calls.mostRecent().args[0] as { options: { pricing: unknown } };
     expect(sentPayload.options.pricing).toEqual([{ id: 'pp-custom' }]);
   });
 

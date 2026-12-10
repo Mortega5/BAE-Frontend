@@ -1,5 +1,5 @@
 
-import { HttpClient, HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -60,11 +60,11 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   @Input() previewable = false;
   /** Also check that the picked file really decodes as an image (not just that its name/MIME says so). */
   @Input() validateImage = false;
-  @Output() filesChange = new EventEmitter<any>();
+  @Output() filesChange = new EventEmitter<UploadedAttachment | UploadedAttachment[] | null>();
 
   /** Plain, forms-independent binding — mirrors app-search-select's `[selected]`. */
   @Input()
-  set files(value: any) {
+  set files(value: UploadedAttachment | UploadedAttachment[] | null | undefined) {
     this.attachments = this.normalize(value);
   }
 
@@ -80,9 +80,9 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   errorMessage: string | null = null;
 
   private isDisabled = false;
-  private onChange: (value: any) => void = () => { };
+  private onChange: (value: UploadedAttachment | UploadedAttachment[] | null) => void = () => { };
   private onTouched: () => void = () => { };
-  private errorTimeout: any;
+  private errorTimeout: ReturnType<typeof setTimeout> | undefined;
   private readonly filenameRegex = /^[A-Za-z0-9_.-]+$/;
 
   /** The tile opens the preview when the field is `previewable` and there is something to read: the local file or its `url`. */
@@ -226,8 +226,8 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     }
 
     const reader = new FileReader();
-    reader.onload = (e: any) => {
-      const base64String: string = e.target.result.split(',')[1];
+    reader.onload = (e: ProgressEvent<FileReader>) => {
+      const base64String: string = (e.target?.result as string).split(',')[1];
       const fileBody = {
         content: { name, data: base64String },
         contentType: file.type,
@@ -244,14 +244,14 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
             this.uploading = false;
             this.uploadProgress = null;
             const data = event.body;
-            const uploaded: UploadedAttachment = { name: file.name, url: data.content, attachmentType: file.type };
+            const uploaded: UploadedAttachment = { name: file.name, url: data?.content ?? '', attachmentType: file.type };
             this.attachments = this.multiple ? [...this.attachments, uploaded] : [uploaded];
             this.emitChange();
             this.notificationService.showSuccess('FORMS.ATTACHMENT._upload_success');
           }
           this.cdr.markForCheck();
         },
-        error: (error: any) => {
+        error: (error: HttpErrorResponse) => {
           this.uploading = false;
           this.uploadProgress = null;
           this.notificationService.showError(
@@ -266,7 +266,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   }
 
   /** A 413, or the 400 some backends (Django, Express) answer when the request body exceeds their limit. */
-  private isSizeError(error: any): boolean {
+  private isSizeError(error: HttpErrorResponse): boolean {
     if (error?.status === 413) return true;
     if (error?.status !== 400) return false;
     const body = error?.error;
@@ -311,22 +311,22 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     this.filesChange.emit(value);
   }
 
-  writeValue(value: any): void {
+  writeValue(value: UploadedAttachment | UploadedAttachment[] | null | undefined): void {
     this.attachments = this.normalize(value);
     // The forms API calls this from outside the view: OnPush does not notice it
     this.cdr.markForCheck();
   }
 
-  private normalize(value: any): UploadedAttachment[] {
+  private normalize(value: UploadedAttachment | UploadedAttachment[] | null | undefined): UploadedAttachment[] {
     if (!value) return [];
     return Array.isArray(value) ? value : [value];
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: UploadedAttachment | UploadedAttachment[] | null) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 

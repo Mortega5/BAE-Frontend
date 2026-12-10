@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
-import { PlatformTemplateFields, TemplateBase } from 'src/app/models/template.model';
+import { PlatformTemplateFields, TemplateBase, TemplateFormBase } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TemplateHttpService } from 'src/app/services/template-http.service';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
@@ -29,7 +29,7 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   @ViewChild('originCell', { static: true }) protected originCell?: TemplateRef<{ $implicit: T }>;
   @ViewChild(FilteredPaginatedTableComponent) protected table?: FilteredPaginatedTableComponent<T>;
 
-  protected abstract readonly service: TemplateHttpService<T, any>;
+  protected abstract readonly service: TemplateHttpService<T, TemplateFormBase>;
   /** The namespace of the texts of the kind, e.g. `CREDENTIAL_CONFIGS`. */
   protected abstract readonly textKey: string;
   protected abstract newPath(): string;
@@ -47,14 +47,14 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   get filterColumns(): number { return this.platform ? 1 : 4; }
   /** What makes a copy of a template ("Duplicate"): in the administration it is the platform's. */
   protected get duplicator(): TemplateDuplicator {
-    return { duplicate: (template, nameOf) => this.service.duplicate(template, nameOf, this.platform) };
+    return { duplicate: (template, nameOf) => this.service.duplicate(template as T, nameOf, this.platform) };
   }
   /** What switches a template of the platform on or off: only the administration has it. */
   protected get switcher(): TemplateSwitcher | undefined {
     return this.platform ? this.service : undefined;
   }
   /** The template open in the bottom dock. */
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<T>();
 
   protected readonly router = inject(Router);
   protected readonly notifications = inject(NotificationService);
@@ -138,7 +138,7 @@ export abstract class TemplateListPage<T extends TemplateBase> {
       const asked = { ...this.queryOf(filters), ...this.fixedFilters() };
       const page = await (Object.keys(asked).length > 0 ? this.service.listPage(params, asked) : this.service.listPage(params));
       return { ...page, items: page.items.map((item) => this.presentItem(item)) };
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.notifications.showError(`${this.textKey}._load_error`, { details: this.errorDetail(error) });
       return { items: [], total: 0 };
     }
@@ -158,7 +158,8 @@ export abstract class TemplateListPage<T extends TemplateBase> {
     return !!text && text.split(/\s+/).some((word) => word.length > threshold);
   }
 
-  private errorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
+  private errorDetail(error: unknown): string | undefined {
+    const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+    return e?.error?.error || e?.error?.message || e?.message || undefined;
   }
 }

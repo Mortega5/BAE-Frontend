@@ -43,7 +43,12 @@ import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-
 import { buildDatasetProductCharacteristics } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
-import type { ProductOfferingPrice, ProductOffering_Create } from 'src/app/models/tmf/product-catalog';
+import type { AttachmentRefOrValue, Catalog, Category, ProductOfferingPrice, ProductOffering_Create, ProductSpecification, ProductSpecificationCharacteristic, ServiceSpecificationRef, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
+import type { Individual, Organization } from 'src/app/models/tmf/party-catalog';
+import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
+import { errorDetail } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/spec-error';
+import { BlueprintProductSpecificationCreate, ComponentInput, LoadedPriceComponent, LoadedPricePlan, OfferPayload, OfferTerm, OfferUpdatePayload, PlanInput, PreviewProductOffering, PriceRelationship, StoredOffering } from './offer.model';
+import type { PriceComponent, PricePlan } from './price-plans/price-plan.model';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -138,8 +143,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
 
   @Input() formType: 'create' | 'update' = 'create';
-  @Input() offer: any = {};
-  @Input() partyId: any;
+  @Input() offer: StoredOffering = {};
+  @Input() partyId!: string;
   /** Selling a dataset: the dataset and its product are made, from the name of the offer, right before the offer itself. */
   @Input() dataset = false;
   /** Selling an API: the API and its product are made, from the name of the offer, right before the offer itself. */
@@ -149,28 +154,28 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** Selling a software: its resource specification (with the package deployment the seller defines here) and its product are made, in that
    * order, right before the offer itself. */
   @Input() softwareOffer = false;
-  @Output() previewRequested = new EventEmitter<any>();
+  @Output() previewRequested = new EventEmitter<PreviewProductOffering>();
   /** Submitting first shows the preview; the host calls publish()/saveDraft()/confirmUpdate() once it's confirmed there. */
-  @Output() submitPreviewRequested = new EventEmitter<any>();
+  @Output() submitPreviewRequested = new EventEmitter<PreviewProductOffering>();
 
   //API MODE: where the API is served from and which operations it has. Its name and the one of its product come from the offer's.
   /** A new API, made with the product, or the product of one the seller already has: the last card. Only an offer being made has the choice. */
   readonly apiSource = new ApiSourceModel('API_ACCESS._source_existing_hint_product', environment.DATA_SPACE_ENABLED);
   /** The product of an API the offer reuses, when the seller chose one of their own instead of making an API and a product.
    * It comes with its access policy, which a product cannot change once made. */
-  selectedExistingApiProdSpec: any = null;
+  selectedExistingApiProdSpec: ProductSpecification | null = null;
   readonly existingApiProdSpecColumns: TableColumn[] = [
-    { header: 'CREATE_PROD_SPEC._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name', cellClass: (item: any) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
-    { header: 'API_ACCESS._version', getValue: (item: any) => item.version ?? '-', width: 'w-[120px]', hideOnMobile: true },
+    { header: 'CREATE_PROD_SPEC._name', getValue: (item: ProductSpecification) => item.name ?? '-', sortKey: 'name', cellClass: (item: ProductSpecification) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
+    { header: 'API_ACCESS._version', getValue: (item: ProductSpecification) => item.version ?? '-', width: 'w-[120px]', hideOnMobile: true },
   ];
   /** The launched products of the seller that sell an API. They cannot be asked for apart, so all of the seller's are loaded and the
    * APIs are kept and paged here. */
-  fetchExistingApiProdSpecs = async (params: PageRequest): Promise<PageResult<any>> => {
+  fetchExistingApiProdSpecs = async (params: PageRequest): Promise<PageResult<ProductSpecification>> => {
     const specs = await fetchAllPages(page => this.prodSpecService.getProdSpecByUserPaged(page, undefined, ['Launched'], this.partyId, undefined));
     const sold = specs.filter(spec => productSpecKind(spec) === OFFER_KIND_API);
     return { items: sold.slice(params.offset, params.offset + params.limit), total: sold.length };
   };
-  onExistingApiProdSpecChange(prodSpec: any): void {
+  onExistingApiProdSpecChange(prodSpec: ProductSpecification | null): void {
     this.selectedExistingApiProdSpec = prodSpec;
   }
   /** The offer is for a product the seller already has, of a dataset or of an API: nothing is made for it. */
@@ -189,11 +194,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The credentials configuration of the product as it was loaded, to know whether the seller changed it. */
   private loadedApiCredentials = '';
   /** The characteristics of the product of an API with the credentials configuration the seller left in the API step. */
-  private withApiCredentials(characteristics: any[]): any[] {
+  private withApiCredentials(characteristics: ProductSpecificationCharacteristic[]): ProductSpecificationCharacteristic[] {
     return this.credentialsEnabled ? withCredentialsConfiguration(characteristics, this.apiSource.credentialsText) : characteristics;
   }
   /** The characteristics of the product of a dataset with the credentials configuration the seller left in the dataset step, when it asks for one. */
-  private withDatasetCredentials(characteristics: any[], credentials: CredentialsConfigModel = this.datasetSource.credentials): any[] {
+  private withDatasetCredentials(characteristics: ProductSpecificationCharacteristic[], credentials: CredentialsConfigModel = this.datasetSource.credentials): ProductSpecificationCharacteristic[] {
     return this.credentialsEnabled ? withCredentialsConfiguration(characteristics, credentials.text) : characteristics;
   }
   /** The text of a credentials configuration in one form, whatever its blanks, so that reading it back is not a change. */
@@ -210,17 +215,17 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** What describes the product of a dataset or an API, and what its buyer configures: the characteristics of the product the seller edits, in the
    * metadata and the configuration options steps. The product is the only one that keeps them: the mark and the policy the portal writes, and the
    * characteristics with a step of their own (compliance, data space), are not part of them and are kept as they are. */
-  characteristics: any[] = [];
-  private loadedCharacteristics: any[] = [];
+  characteristics: ProductSpecificationCharacteristic[] = [];
+  private loadedCharacteristics: ProductSpecificationCharacteristic[] = [];
 
   /** The characteristics of a product the seller edits here. */
-  private editableCharacteristics(prodSpec: any): any[] {
+  private editableCharacteristics(prodSpec: ProductSpecification | null | undefined): ProductSpecificationCharacteristic[] {
     return (prodSpec?.productSpecCharacteristic ?? []).filter(isSellerCharacteristic);
   }
 
   /** The characteristics of a product as it is saved: the ones that are not the seller's to edit here, and then the ones that are. */
-  private productCharacteristics(prodSpec: any): any[] {
-    return [...(prodSpec?.productSpecCharacteristic ?? []).filter((c: any) => !isSellerCharacteristic(c)), ...this.characteristics];
+  private productCharacteristics(prodSpec: ProductSpecification | null | undefined): ProductSpecificationCharacteristic[] {
+    return [...(prodSpec?.productSpecCharacteristic ?? []).filter(c => !isSellerCharacteristic(c)), ...this.characteristics];
   }
 
   /** The seller has changed the metadata or the configuration options of the product. */
@@ -230,7 +235,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   get hasCharacteristicsStep(): boolean {
     return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource) || this.softwareOffer || this.softwareProduct;
   }
-  onCharacteristicsChange(characteristics: any[]): void {
+  onCharacteristicsChange(characteristics: ProductSpecificationCharacteristic[]): void {
     this.characteristics = characteristics;
     this.trackRemovedCharacteristics();
   }
@@ -238,7 +243,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The product the price plans are made on: a product of a dataset or an API that is not made yet has no characteristics, and one that is made has
    * them as of its last save. So the plans see the product with the characteristics as they are now.
    * Kept while neither the product nor the characteristics change, since an input that is a new object at every check never settles. */
-  get pricePlansProdSpec(): any {
+  get pricePlansProdSpec(): ProductSpecification | null {
     const spec = this.productOfferForm.get('prodSpec')?.value;
     if (!this.hasCharacteristicsStep) return spec;
     if (this.pricePlansSpecCache?.spec !== spec || this.pricePlansSpecCache?.characteristics !== this.characteristics) {
@@ -246,10 +251,10 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
     return this.pricePlansSpecCache.value;
   }
-  private pricePlansSpecCache?: { spec: any; characteristics: any[]; value: any };
+  private pricePlansSpecCache?: { spec: ProductSpecification | null; characteristics: ProductSpecificationCharacteristic[]; value: ProductSpecification };
 
   /** The names, by id, of every characteristic the product has had in this form, and the ids the seller removed after having made price plans. */
-  private readonly characteristicNames = new Map<string, string>();
+  private readonly characteristicNames = new Map<string, string | undefined>();
   private removedCharacteristicIds = new Set<string>();
 
   private trackRemovedCharacteristics(): void {
@@ -266,14 +271,14 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return [...this.removedCharacteristicIds].filter(id => plans.includes(id)).map(id => this.characteristicNames.get(id) ?? id);
   }
   /** The API and product made so far, kept so that saving again after a later request fails does not duplicate them. */
-  private createdApi: any = null;
+  private createdApi: (ServiceSpecification & { id: string }) | null = null;
   /** The resource specification of the software made so far, kept for the same reason. */
-  private createdResSpec: any = null;
+  private createdResSpec: { id?: string; href?: string } | null = null;
 
   /** Optional image of the product a dataset or an API is sold as, kept as the 'Profile Picture' attachment the rest of the app reads. */
-  soldImage: any = null;
+  soldImage: AttachmentRefOrValue | null = null;
   /** Optional documents (PDF, Word) attached to the product a dataset or an API is sold as. */
-  soldAttachments: any[] = [];
+  soldAttachments: AttachmentRefOrValue[] = [];
   private storedSoldImageUrl: string | null = null;
   private storedSoldAttachmentUrls = '';
   /** Optional details of the product a dataset or an API is sold as (how it works, key features...), kept in the description of the product. */
@@ -288,22 +293,22 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private soldDescription(overview: string): string {
     return composeDescription(overview, this.soldDetails, this.soldFaqsHtml, key => this.translate.instant(key));
   }
-  private get soldImageAttachments(): any[] {
+  private get soldImageAttachments(): AttachmentRefOrValue[] {
     const image = this.soldImage ? [{ ...this.soldImage, name: 'Profile Picture' }] : [];
     return [...image, ...(this.soldAttachments ?? [])];
   }
   private soldAttachmentUrls(): string {
-    return (this.soldAttachments ?? []).map((a: any) => a?.url).join('|');
+    return (this.soldAttachments ?? []).map(a => a?.url).join('|');
   }
   get soldImageChanged(): boolean {
     return (this.soldImage?.url ?? null) !== this.storedSoldImageUrl || this.soldAttachmentUrls() !== this.storedSoldAttachmentUrls
       || JSON.stringify(this.soldDetails) !== this.storedSoldDetails;
   }
-  private loadSoldImage(prodSpec: any): void {
+  private loadSoldImage(prodSpec: ProductSpecification | null | undefined): void {
     const attachments = prodSpec?.attachment ?? [];
-    const picture = attachments.find((a: any) => a?.name === 'Profile Picture');
+    const picture = attachments.find(a => a?.name === 'Profile Picture');
     this.soldImage = picture ?? null;
-    this.soldAttachments = attachments.filter((a: any) => a !== picture);
+    this.soldAttachments = attachments.filter(a => a !== picture);
     this.storedSoldImageUrl = picture?.url ?? null;
     this.storedSoldAttachmentUrls = this.soldAttachmentUrls();
     const parsed = parseDescription(prodSpec?.description);
@@ -321,12 +326,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       await lastValueFrom(this.prodSpecService.updateProdSpec({
         attachment: this.soldImageAttachments,
         ...(detailsChanged ? { description: this.soldDescription(this.soldOverview) } : {}),
-      }, this.selectedProdSpec.id));
+      }, this.selectedProdSpec.id!));
       this.storedSoldDetails = JSON.stringify(this.soldDetails);
       this.storedSoldImageUrl = this.soldImage?.url ?? null;
       this.storedSoldAttachmentUrls = this.soldAttachmentUrls();
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while saving the product image!', error);
       this.loading = false;
       this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
@@ -347,7 +352,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The optional configuration of the package: the form is kept here so that what was typed survives leaving the step. */
   readonly softwareConfiguration: FormGroup = buildSoftwareConfigForm();
   /** The deployment as it was last typed, to start the step from it when it is opened again (the step is destroyed when left). */
-  softwareDeploymentValue?: any;
+  softwareDeploymentValue?: unknown;
   private softwareFormsSub?: Subscription;
 
   /** The offer sells a software that is already stored (update): its package deployment and configuration are loaded into the step. */
@@ -356,11 +361,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private storedSoftware?: { id: string };
 
   //SOFTWARE MODE, services: the service specifications the product of the software includes (the same step as in a product specification).
-  selectedServiceSpecs: any[] = [];
+  selectedServiceSpecs: ServiceSpecificationRef[] = [];
   /** The ids of the service specifications the stored product includes, to tell whether the seller changed them. */
   private storedServiceSpecIds: string[] = [];
-  onServiceSpecsChange(specs: any[]): void {
-    this.selectedServiceSpecs = specs;
+  onServiceSpecsChange(specs: ServiceSpecification[]): void {
+    this.selectedServiceSpecs = specs as ServiceSpecificationRef[];
     this.productOfferForm.markAsDirty();
   }
 
@@ -390,7 +395,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   /** The software a product sells, when it sells one: its resource specification and the package deployment it carries. */
-  private async loadStoredSoftware(prodSpec: any): Promise<void> {
+  private async loadStoredSoftware(prodSpec: ProductSpecification): Promise<void> {
     const ref = softwareResourceRefOf(prodSpec);
     if (!ref) return;
     try {
@@ -400,7 +405,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       const packageId = resource?.softwareSupportPackage?.id;
       if (packageId) {
         const pkg = await lastValueFrom(this.resSpecService.getSoftwareSupportPackage(packageId));
-        const stored = ((pkg.resourceCharacteristic ?? []) as any[]).find(char => char.valueType?.toLowerCase() === 'deployment');
+        const stored = (pkg.resourceCharacteristic ?? []).find(char => char.valueType?.toLowerCase() === 'deployment');
         // The broker may round-trip the value as a one-element array
         this.softwareDeploymentValue = Array.isArray(stored?.value) ? stored.value[0] : stored?.value;
       }
@@ -409,7 +414,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       this.storedServiceSpecIds = this.selectedServiceSpecs.map(spec => spec.id);
       this.characteristics = this.loadedCharacteristics = this.editableCharacteristics(prodSpec);
       this.softwareProduct = true;
-    } catch (error: any) {
+    } catch (error) {
       this.notificationService.showError('CREATE_RES_SPEC._load_error', { details: this.extractErrorDetail(error) });
     }
   }
@@ -418,24 +423,24 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async saveSoftware(): Promise<boolean> {
     try {
       if (this.softwareFormsChanged) {
-        const payload: Record<string, any> = { '@type': 'SoftwareSpecification', '@baseType': 'ResourceSpecification', ...this.softwareConfiguration.value };
+        const payload: Record<string, unknown> = { '@type': 'SoftwareSpecification', '@baseType': 'ResourceSpecification', ...this.softwareConfiguration.value };
         if (this.softwareDeployment) payload['resourceCharacteristic'] = deploymentCharacteristics(this.softwareDeployment.value);
         await lastValueFrom(this.resSpecService.updateResSpec(payload, this.storedSoftware!.id, 'SoftwareSpecification'));
         this.softwareDeployment?.markAsPristine();
         this.softwareConfiguration.markAsPristine();
       }
       if (this.serviceSpecsChanged) {
-        await lastValueFrom(this.prodSpecService.updateProdSpec({ serviceSpecification: this.serviceSpecRefs }, this.selectedProdSpec.id));
+        await lastValueFrom(this.prodSpecService.updateProdSpec({ serviceSpecification: this.serviceSpecRefs }, this.selectedProdSpec.id!));
         this.storedServiceSpecIds = this.selectedServiceSpecs.map(spec => spec.id);
       }
       if (this.characteristicsEdited) {
         const characteristics = this.productCharacteristics(this.selectedProdSpec);
-        await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id));
+        await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id!));
         this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: characteristics };
         this.loadedCharacteristics = this.characteristics;
       }
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while updating the software!', error);
       this.loading = false;
       this.notificationService.showError('CREATE_RES_SPEC._update_error', { details: this.extractErrorDetail(error) });
@@ -493,7 +498,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   /** The API a product sells, when it sells one: the product of an API carries the `apiAccess` marker with its id. */
-  private async loadStoredApi(prodSpec: any): Promise<void> {
+  private async loadStoredApi(prodSpec: ProductSpecification): Promise<void> {
     if (!isApiProduct(prodSpec)) return;
     const id = apiIdOf(prodSpec) ?? prodSpec.serviceSpecification?.[0]?.id;
     if (!id) return;
@@ -506,7 +511,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       this.apiSource.operations = definition.operations;
       this.apiSource.setCredentials(credentialsConfigurationOf(prodSpec));
       this.loadedApiCredentials = this.apiSource.credentialsText;
-    } catch (error: any) {
+    } catch (error) {
       this.notificationService.showError('API_ACCESS._load_error', { details: this.extractErrorDetail(error) });
     }
   }
@@ -519,13 +524,13 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     try {
       if (this.apiDefinitionChanged) await lastValueFrom(this.apiAccess.update(id, edited));
       const characteristics = this.withApiCredentials(this.productCharacteristics(this.selectedProdSpec).filter(c => !isSoldKindCharacteristic(c)));
-      await lastValueFrom(this.apiAccess.updateProductPolicy(this.selectedProdSpec.id, id, edited, characteristics));
+      await lastValueFrom(this.apiAccess.updateProductPolicy(this.selectedProdSpec.id!, id, edited, characteristics));
       this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: [...(this.selectedProdSpec.productSpecCharacteristic ?? []).filter(isSoldKindCharacteristic), ...characteristics] };
       this.storedApi = { id, definition: edited };
       this.loadedCharacteristics = this.characteristics;
       this.loadedApiCredentials = this.apiSource.credentialsText;
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while saving the API!', error);
       this.loading = false;
       this.notificationService.showError('API_ACCESS._save_error', { details: this.extractErrorDetail(error) });
@@ -537,25 +542,25 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   readonly datasetSource = new DatasetSourceModel('DATASETS._source_existing_hint', environment.DATA_SPACE_ENABLED);
   /** The product of a dataset the offer reuses, when the seller chose one of their own instead of making a dataset and a product.
    * It comes with its access policy, which a product cannot change once made. */
-  selectedExistingProdSpec: any = null;
+  selectedExistingProdSpec: ProductSpecification | null = null;
   /** The kind of access policy of each dataset of the seller, by its id: the product of a dataset has the policy its dataset asks for. */
   private existingDatasetVisibility = new Map<string, DatasetVisibility>();
-  private visibilityOfProdSpec(prodSpec: any): DatasetVisibility | undefined {
+  private visibilityOfProdSpec(prodSpec: ProductSpecification): DatasetVisibility | undefined {
     return datasetReferenceIds(prodSpec).map(id => this.existingDatasetVisibility.get(id)).find(visibility => !!visibility);
   }
   readonly existingProdSpecColumns: TableColumn[] = [
-    { header: 'CREATE_PROD_SPEC._name', getValue: (item: any) => item.name ?? '-', sortKey: 'name', cellClass: (item: any) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
-    { header: 'DATASETS._version', getValue: (item: any) => item.version ?? '-', width: 'w-[100px]', hideOnMobile: true },
+    { header: 'CREATE_PROD_SPEC._name', getValue: (item: ProductSpecification) => item.name ?? '-', sortKey: 'name', cellClass: (item: ProductSpecification) => (item.name ?? '').split(/\s+/).some((word: string) => word.length > 20) ? 'break-all' : 'break-words' },
+    { header: 'DATASETS._version', getValue: (item: ProductSpecification) => item.version ?? '-', width: 'w-[100px]', hideOnMobile: true },
     // The widest label is "Política personalizada": a badge of 12px text with it needs about 170px, so the column has some room over it
     {
       header: 'DATASETS._policy_type', type: 'status-badge', width: 'w-[190px]',
-      getValue: (item: any) => `DATASETS._visibility_${this.visibilityOfProdSpec(item) ?? 'private'}`,
-      getStatus: (item: any) => datasetVisibilityBadgeVariant(this.visibilityOfProdSpec(item) ?? 'private'),
+      getValue: (item: ProductSpecification) => `DATASETS._visibility_${this.visibilityOfProdSpec(item) ?? 'private'}`,
+      getStatus: (item: ProductSpecification) => datasetVisibilityBadgeVariant(this.visibilityOfProdSpec(item) ?? 'private'),
     },
   ];
   /** The launched products of the seller that sell an active dataset. They cannot be asked for apart, so all of the seller's are loaded
    * and the datasets are kept and paged here. */
-  fetchExistingProdSpecs = async (params: PageRequest): Promise<PageResult<any>> => {
+  fetchExistingProdSpecs = async (params: PageRequest): Promise<PageResult<ProductSpecification>> => {
     const [specs, datasets] = await Promise.all([
       fetchAllPages(page => this.prodSpecService.getProdSpecByUserPaged(page, undefined, ['Launched'], this.partyId, undefined)),
       this.datasetService.listAll(),
@@ -564,7 +569,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const sold = specs.filter(spec => productSpecKind(spec) === OFFER_KIND_DATASET && !!this.visibilityOfProdSpec(spec));
     return { items: sold.slice(params.offset, params.offset + params.limit), total: sold.length };
   };
-  onExistingProdSpecChange(prodSpec: any): void {
+  onExistingProdSpecChange(prodSpec: ProductSpecification | null): void {
     this.selectedExistingProdSpec = prodSpec;
   }
   /** What the offer sells when it is a dataset, an API or a blueprint (creating one, or editing the one a product sells), or null for
@@ -619,8 +624,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   /** The dataset a product sells, when it sells one; the product of a dataset carries a characteristic of value type `dataset`. */
-  private async loadStoredDataset(prodSpec: any): Promise<void> {
-    const isDataset = (prodSpec?.productSpecCharacteristic ?? []).some((char: any) => char.valueType === 'dataset');
+  private async loadStoredDataset(prodSpec: ProductSpecification): Promise<void> {
+    const isDataset = (prodSpec?.productSpecCharacteristic ?? []).some(char => char.valueType === 'dataset');
     const ids = datasetReferenceIds(prodSpec);
     if (!isDataset || ids.length === 0) return;
     this.datasetProduct = true;
@@ -633,8 +638,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         const stored = await lastValueFrom(this.datasetService.get(id));
         this.setStoredDataset(stored);
         return;
-      } catch (error: any) {
-        if (error?.status === 404) continue;
+      } catch (error) {
+        if ((error as { status?: number } | null)?.status === 404) continue;
         const { key, message } = DatasetService.toError(error);
         this.notificationService.showError(key, { details: message });
         return;
@@ -671,22 +676,21 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async saveProductCharacteristics(): Promise<boolean> {
     try {
       const characteristics = this.withDatasetCredentials(this.productCharacteristics(this.selectedProdSpec), this.datasetCredentials);
-      await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id));
+      await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id!));
       this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: characteristics };
       this.loadedCharacteristics = this.characteristics;
       this.loadedDatasetCredentials = this.datasetCredentials.text;
       return true;
-    } catch (error: any) {
+    } catch (error) {
       this.loading = false;
-      const details = error?.error?.error || error?.error?.message || error?.message;
-      this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details });
+      this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: errorDetail(error) });
       return false;
     }
   }
 
   /** The dataset and product made so far, kept so that saving again after a later request fails does not duplicate them. */
   private createdDataset: Dataset | null = null;
-  private createdSpec: any = null;
+  private createdSpec: ProductSpecification | null = null;
 
   get customDatasetSelected(): boolean {
     return this.datasetSource.newIsCustom;
@@ -710,8 +714,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   currentStepId = 'general';
   showContractDefinitionStep = false;
   isFormValid = false;
-  selectedProdSpec: any;
-  pricePlans: any = [];
+  selectedProdSpec!: ProductSpecification;
+  pricePlans: LoadedPricePlan[] = [];
   @ViewChild(UnsavedChangesModalComponent) private unsavedChangesModal?: UnsavedChangesModalComponent;
   /** Set once the offer is saved, so the navigation back to the list isn't asked about. */
   private leaveAllowed = false;
@@ -719,7 +723,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   showPublishConfirm = false;
   loading = false;
   bundleChecked = false;
-  offersBundle: any[] = [];
+  offersBundle: NonNullable<ProductOffering_Create['bundledProductOffering']> = [];
 
   get isDraft(): boolean {
     return this.formType === 'update' && this.offer?.lifecycleStatus === 'Active';
@@ -758,7 +762,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   // Auto-catalogue: the seller no longer picks a catalogue manually — we reuse
   // their existing one or create a default one on the fly (see ensureCatalogue()).
-  autoCatalogue: any = null;
+  autoCatalogue: Catalog | null = null;
 
   // Manual catalogue selection: only shown when the org has catalog management enabled.
   // Loaded in full (fetchAllPages) so it can be filtered client-side via app-search-select.
@@ -767,19 +771,19 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   loadingCatalogs = false;
 
   // Category: single root + subcategory pick, each rendered as a search-select.
-  availableRootCategories: any[] = [];
-  availableSubcategories: any[] = [];
+  availableRootCategories: Category[] = [];
+  availableSubcategories: Category[] = [];
   loadingCategories = false;
-  selectedRootCategory: any = null;
-  selectedSubcategory: any = null;
-  private originalCategoryValue: any[] = [];
+  selectedRootCategory: Category | null = null;
+  selectedSubcategory: Category | null = null;
+  private originalCategoryValue: Category[] = [];
 
   get rootCategoryOptions(): SelectOption[] {
-    return this.availableRootCategories.map(c => ({ value: c, label: c.name, subtitle: c.description || '-' }));
+    return this.availableRootCategories.map(c => ({ value: c, label: c.name!, subtitle: c.description || '-' }));
   }
 
   get subcategoryOptions(): SelectOption[] {
-    return this.availableSubcategories.map(c => ({ value: c, label: c.name, subtitle: c.description || '-' }));
+    return this.availableSubcategories.map(c => ({ value: c, label: c.name!, subtitle: c.description || '-' }));
   }
 
   get isUpdate() {
@@ -971,7 +975,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   /** Auto-assigns the seller's catalogue: reuses an existing one, or creates a default one. */
-  async ensureCatalogue(): Promise<any> {
+  async ensureCatalogue(): Promise<Catalog | null> {
     if (this.autoCatalogue) return this.autoCatalogue;
     if (!this.partyId) return null;
     try {
@@ -1003,12 +1007,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
     if (!catalogueName) {
       try {
-        const party = this.isOrganizationParty()
-          ? await this.accountService.getOrgInfo(this.partyId)
-          : await this.accountService.getUserInfo(this.partyId);
         catalogueName = this.isOrganizationParty()
-          ? this.pickOrganizationPartyName(party)
-          : this.pickIndividualPartyName(party);
+          ? this.pickOrganizationPartyName(await this.accountService.getOrgInfo(this.partyId))
+          : this.pickIndividualPartyName(await this.accountService.getUserInfo(this.partyId));
       } catch (err) {
         console.error('Failed to resolve default catalogue name', err);
       }
@@ -1022,27 +1023,27 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     if (!loginInfo || JSON.stringify(loginInfo) === '{}') return '';
 
     if (loginInfo.logged_as && loginInfo.id && loginInfo.logged_as !== loginInfo.id) {
-      const loggedOrg = loginInfo.organizations?.find((org: any) => org.id === loginInfo.logged_as || org.partyId === this.partyId);
+      const loggedOrg = loginInfo.organizations?.find(org => org.id === loginInfo.logged_as || org.partyId === this.partyId);
       return this.pickOrganizationPartyName(loggedOrg);
     }
 
     return this.normalizeCatalogueName(loginInfo.user);
   }
 
-  private pickOrganizationPartyName(party: any): string {
+  private pickOrganizationPartyName(party: Organization | undefined): string {
     const value = party?.tradingName ?? party?.name;
     return this.normalizeCatalogueName(value);
   }
 
-  private pickIndividualPartyName(party: any): string {
+  private pickIndividualPartyName(party: Individual | undefined): string {
     return [party?.givenName, party?.familyName]
-      .filter((value: any) => typeof value === 'string' && value.trim().length > 0)
+      .filter((value): value is string => typeof value === 'string' && value.trim().length > 0)
       .join(' ')
       .trim()
       .slice(0, 100);
   }
 
-  private normalizeCatalogueName(value: any): string {
+  private normalizeCatalogueName(value: unknown): string {
     return typeof value === 'string' ? value.trim().slice(0, 100) : '';
   }
 
@@ -1055,7 +1056,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     try {
       const roots = await this.api.getDefaultCategories();
       // The system categories (Dataset, API, Blueprint) are the offer's by what it sells: the seller does not pick them
-      const list = (Array.isArray(roots) ? roots : []).filter((category: any) => !isSystemCategoryId(category?.id));
+      const list = (Array.isArray(roots) ? roots : []).filter(category => !isSystemCategoryId(category?.id));
 
       if (searchCategoriesConfig.primaryCategoriesMode === 'catalogFirstLevel') {
         this.availableRootCategories = list;
@@ -1064,7 +1065,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
       const configuredRootName = searchCategoriesConfig.primaryRootName;
       const primaryCategoryRoot = configuredRootName
-        ? list.find((c: any) => c?.name === configuredRootName)
+        ? list.find(c => c?.name === configuredRootName)
         : null;
 
       if (primaryCategoryRoot?.id) {
@@ -1088,7 +1089,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     try {
       const catalogs = await fetchAllPages(params =>
         this.api.getCatalogsByUserPaged(params, undefined, ['Active', 'Launched'], this.partyId));
-      this.availableCatalogs = catalogs.map(c => ({ value: c, label: c.name, subtitle: c.description || '-' }));
+      this.availableCatalogs = catalogs.map(c => ({ value: c, label: c.name!, subtitle: c.description || '-' }));
     } catch (err) {
       console.error('Failed to load catalogs for selector', err);
       this.availableCatalogs = [];
@@ -1099,11 +1100,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** The general-info step's search-select already selected the new catalogue in its own
    * form control — just keep our own list in sync so it's still there if fields rebuild. */
-  onCatalogCreated(catalog: any): void {
+  onCatalogCreated(catalog: Catalog | null): void {
     if (!catalog) return;
     this.availableCatalogs = [
       ...this.availableCatalogs,
-      { value: catalog, label: catalog.name, subtitle: catalog.description || '-' }
+      { value: catalog, label: catalog.name!, subtitle: catalog.description || '-' }
     ];
     // Creating a catalogue also creates its category, which the category step must offer.
     this.loadCategories();
@@ -1112,11 +1113,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** Update mode: once the offer's category array is loaded, figure out which root/subcategory it matches. */
   private async initSelectedCategoriesFromOffer(): Promise<void> {
     const offerCategories = this.offer?.category || [];
-    const rootIds = new Set(this.availableRootCategories.map((c: any) => c.id));
-    const existingRoot = offerCategories.find((c: any) => rootIds.has(c?.id));
+    const rootIds = new Set(this.availableRootCategories.map(c => c.id));
+    const existingRoot = offerCategories.find(c => rootIds.has(c?.id));
     if (!existingRoot) return;
 
-    this.selectedRootCategory = this.availableRootCategories.find((c: any) => c.id === existingRoot.id) ?? existingRoot;
+    this.selectedRootCategory = this.availableRootCategories.find(c => c.id === existingRoot.id) ?? existingRoot;
     try {
       const children = await this.api.getCategoriesByParentId(existingRoot.id);
       this.availableSubcategories = Array.isArray(children) ? children : [];
@@ -1124,19 +1125,20 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       console.error('Failed to load subcategories', err);
       this.availableSubcategories = [];
     }
-    const subIds = new Set(this.availableSubcategories.map((c: any) => c.id));
-    const existingSub = offerCategories.find((c: any) => subIds.has(c?.id));
-    if (existingSub) this.selectedSubcategory = this.availableSubcategories.find((c: any) => c.id === existingSub.id) ?? existingSub;
+    const subIds = new Set(this.availableSubcategories.map(c => c.id));
+    const existingSub = offerCategories.find(c => subIds.has(c?.id));
+    if (existingSub) this.selectedSubcategory = this.availableSubcategories.find(c => c.id === existingSub.id) ?? existingSub;
   }
 
-  async onRootCategoryChange(category: any): Promise<void> {
+  async onRootCategoryChange(value: unknown): Promise<void> {
+    const category = value as Category | null;
     this.selectedRootCategory = category;
     this.selectedSubcategory = null;
     this.availableSubcategories = [];
 
     const rootIds = new Set(this.availableRootCategories.map(c => c.id));
     const current = this.productOfferForm.get('category')?.value || [];
-    const preserved = (Array.isArray(current) ? current : []).filter((c: any) => {
+    const preserved = (Array.isArray(current) ? current : []).filter((c: Category) => {
       if (!c?.id) return true;
       if (rootIds.has(c.id)) return false;
       if (c?.parentId && rootIds.has(c.parentId)) return false;
@@ -1158,18 +1160,19 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
-  onSubcategoryChange(category: any): void {
+  onSubcategoryChange(value: unknown): void {
+    const category = value as Category | null;
     this.selectedSubcategory = category;
     const subIds = new Set(this.availableSubcategories.map(c => c.id));
     const current = this.productOfferForm.get('category')?.value || [];
-    const withoutPriorSub = (Array.isArray(current) ? current : []).filter((c: any) => !subIds.has(c?.id));
+    const withoutPriorSub = (Array.isArray(current) ? current : []).filter((c: Category) => !subIds.has(c?.id));
     const next = category ? [...withoutPriorSub, category] : withoutPriorSub;
     this.patchCategoryValue(next);
   }
 
   /** Patches the category control and, in update mode, replays the change through the same
    * subform-change tracking `app-category-form` used to use, so updateOffer() still picks it up. */
-  private patchCategoryValue(next: any[]): void {
+  private patchCategoryValue(next: Category[]): void {
     this.productOfferForm.patchValue({ category: next });
     if (this.formType === 'update') {
       this.handleSubformChange({
@@ -1213,7 +1216,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       // Mantener el primer término (licencia) incluso si está vacío
       //const licenseTerm = this.offer.productOfferingTerm[0];
       const licenseTerm = this.offer.productOfferingTerm.find(
-        (element: { name: string; }) => this.isLicenseTerm(element)
+        element => this.isLicenseTerm(element)
       );
 
       // Filtrar el resto de términos
@@ -1244,7 +1247,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
       //PROCUREMENT
       const procurementTerm = this.offer.productOfferingTerm.find(
-        (element: { name: string; }) => this.isProcurementTerm(element)
+        element => this.isProcurementTerm(element)
       );
       if (procurementTerm) {
         const procurementValue = {
@@ -1267,7 +1270,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       // EDC Contract Definition
       if (environment.DSP_ENABLED) {
         const contractDefinition = this.offer.productOfferingTerm.find(
-          (element: { name: string; }) => element.name === 'edc:contractDefinition'
+          element => element.name === 'edc:contractDefinition'
         ) || { name: 'edc:contractDefinition' };
         this.productOfferForm.patchValue(({
           contractDefinition: {
@@ -1298,16 +1301,17 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     // Price Plans
     if (Array.isArray(this.offer.productOfferingPrice) && this.offer.productOfferingPrice.length > 0) {
       for (const pop of this.offer.productOfferingPrice) {
-        const relatedPrices: any[] = [];
-        const pricePlan = await this.api.getOfferingPrice(pop.id);
+        const relatedPrices: LoadedPriceComponent[] = [];
+        const pricePlan = await this.api.getOfferingPrice(pop.id!);
         console.log('-- price plan ----')
         console.log(pricePlan)
         const configProfileCheck = !!(pricePlan?.prodSpecCharValueUse && pricePlan?.prodSpecCharValueUse.length > 0);
 
         const constraintPrice = await this.getRelatedOfferingPriceByType(pricePlan, CONSTRAINT_PRICE_TYPE);
 
-        const priceInfo: any = {
+        const priceInfo: LoadedPricePlan = {
           id: pricePlan.id,
+          priceComponents: relatedPrices,
           isBundle: pricePlan.isBundle,
           name: pricePlan.name,
           description: pricePlan.description,
@@ -1321,8 +1325,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         //Now every pricePlan is set as bundle even with only one price component
         if (pricePlan.bundledPopRelationship) {
           for (const item of pricePlan.bundledPopRelationship) {
-            const data = await this.api.getOfferingPrice(item.id)
-            const priceComp: any = {
+            const data = await this.api.getOfferingPrice(item.id!)
+            const priceComp: LoadedPriceComponent = {
               id: data.id,
               href: data.href,
               name: data?.name,
@@ -1365,7 +1369,6 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           }
         }
 
-        priceInfo.priceComponents = relatedPrices;
         console.log(priceInfo)
         //}
 
@@ -1384,7 +1387,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
   }
 
-  private mapProductProfile(prodSpecCharValueUse: any[]): FormGroup {
+  private mapProductProfile(prodSpecCharValueUse: NonNullable<ProductOfferingPrice['prodSpecCharValueUse']>): FormGroup {
     return this.fb.group({
       selectedValues: this.fb.array(
         prodSpecCharValueUse.map(spec =>
@@ -1392,7 +1395,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
             id: [spec.id],
             name: [spec.name],
             selectedValue: [
-              spec.productSpecCharacteristicValue.find((v: { isDefault: boolean }) => v.isDefault)?.value || null,
+              spec.productSpecCharacteristicValue!.find(v => v.isDefault)?.value || null,
               Validators.required
             ]
           })
@@ -1403,7 +1406,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** Looks up a price plan's linked ProductOfferingPrice of a given type (e.g. the
    * "constraint" price holding forbidden characteristics) via its popRelationship. */
-  private async getRelatedOfferingPriceByType(price: any, priceType: string): Promise<any | null> {
+  private async getRelatedOfferingPriceByType(price: ProductOfferingPrice | null | undefined, priceType: string): Promise<StoredProductOfferingPrice | null> {
     const relationships = Array.isArray(price?.popRelationship) ? price.popRelationship : [];
     for (const relationship of relationships) {
       if (!relationship?.id) continue;
@@ -1418,43 +1421,43 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return null;
   }
 
-  private getConstraintCharacteristics(constraintPrice: any): CharacteristicConstraintValueUse[] {
+  private getConstraintCharacteristics(constraintPrice: ProductOfferingPrice | null): CharacteristicConstraintValueUse[] {
     const characteristicUses = Array.isArray(constraintPrice?.prodSpecCharValueUse)
       ? constraintPrice.prodSpecCharValueUse
       : [];
     return this.normalizeForbiddenCharacteristics(characteristicUses);
   }
 
-  private normalizeForbiddenCharacteristics(forbiddenCharacteristics: any): CharacteristicConstraintValueUse[] {
+  private normalizeForbiddenCharacteristics(forbiddenCharacteristics: CharacteristicConstraintValueUse[] | undefined): CharacteristicConstraintValueUse[] {
     if (!Array.isArray(forbiddenCharacteristics)) return [];
     return forbiddenCharacteristics
-      .filter((characteristic: any) => characteristic?.id && characteristic?.name)
-      .map((characteristic: any) => ({
+      .filter(characteristic => characteristic?.id && characteristic?.name)
+      .map(characteristic => ({
         id: characteristic.id,
         name: characteristic.name,
         ...(Array.isArray(characteristic.productSpecCharacteristicValue) &&
           characteristic.productSpecCharacteristicValue.length > 0
           ? {
             productSpecCharacteristicValue: characteristic.productSpecCharacteristicValue
-              .map((value: any) => ({ ...value }))
+              .map(value => ({ ...value }))
           }
           : {})
       }));
   }
 
-  private getPlanForbiddenCharacteristics(plan: any): CharacteristicConstraintValueUse[] {
+  private getPlanForbiddenCharacteristics(plan: PlanInput): CharacteristicConstraintValueUse[] {
     const forbiddenCharacteristics = plan?.forbiddenCharacteristic ?? plan?.newValue?.forbiddenCharacteristic;
     return this.normalizeForbiddenCharacteristics(forbiddenCharacteristics);
   }
 
-  private getConstraintPriceId(plan: any): string | null {
+  private getConstraintPriceId(plan: PlanInput): string | null {
     return plan?.constraintPriceId ?? plan?.newValue?.constraintPriceId ?? plan?.oldValue?.constraintPriceId ?? null;
   }
 
   /** Creates or updates the linked "constraint" ProductOfferingPrice holding this plan's
    * forbidden characteristics, returning the popRelationship entry to attach to the plan
    * (or an empty array when there's nothing to forbid, to clear a previously-set one). */
-  private async persistPricePlanConstraint(plan: any): Promise<any[]> {
+  private async persistPricePlanConstraint(plan: PlanInput): Promise<PriceRelationship[]> {
     const forbiddenCharacteristics = this.getPlanForbiddenCharacteristics(plan);
     const constraintPriceId = this.getConstraintPriceId(plan);
 
@@ -1483,7 +1486,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }];
   }
 
-  private handleApiError(error: any): void {
+  private handleApiError(error: unknown): void {
     console.error('Error while creating offer price!', error);
     this.loading = false;
     this.notificationService.showError('CREATE_OFFER._price_create_error', {
@@ -1493,43 +1496,43 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** Extracts a raw backend/exception detail string for the toast's "view details" toggle.
    * Never shown as the toast's translated `message` — see NotificationService.showError. */
-  private extractErrorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
+  private extractErrorDetail(error: unknown): string | undefined {
+    return errorDetail(error);
   }
 
-  private async createPriceAlteration(component: any, currency: string): Promise<any> {
-    const priceAlter: ProductOfferingPrice = {
+  private async createPriceAlteration(component: Pick<PriceComponent, 'discountValue' | 'discountUnit' | 'discountDuration' | 'discountDurationUnit'>, currency: string): Promise<StoredProductOfferingPrice> {
+    const priceAlter: StoredProductOfferingPrice = {
       name: 'discount',
       priceType: 'discount',
       validFor: {
         startDateTime: moment().toISOString(),
-        endDateTime: moment().add(Number(component.discountDuration), component.discountDurationUnit).toISOString()
+        endDateTime: moment().add(Number(component.discountDuration), component.discountDurationUnit as moment.unitOfTime.DurationConstructor).toISOString()
       },
       unitOfMeasure: {
-        amount: component.discountDuration,
-        units: component.discountDurationUnit
+        amount: component.discountDuration!,
+        units: component.discountDurationUnit!
       }
     };
 
     if (component.discountUnit === 'percentage') {
-      priceAlter.percentage = component.discountValue;
+      priceAlter.percentage = component.discountValue!;
     } else {
-      priceAlter.price = { value: component.discountValue, unit: currency };
+      priceAlter.price = { value: component.discountValue!, unit: currency };
     }
 
     return await lastValueFrom(this.api.postOfferingPrice(priceAlter));
   }
 
-  private async createPriceComponent(component: any, currency: string): Promise<any> {
+  private async createPriceComponent(component: ComponentInput, currency: string): Promise<PriceRelationship> {
     console.log('component format')
     console.log(component)
-    const priceComp: ProductOfferingPrice = {
+    const priceComp: StoredProductOfferingPrice = {
       name: component.name,
       isBundle: false,
-      description: component.description ?? component?.newValue.description,
+      description: component.description ?? component?.newValue?.description,
       lifecycleStatus: component?.lifecycleStatus ?? component?.newValue?.lifecycleStatus ?? 'Active',
       priceType: component.priceType ?? component?.newValue?.priceType,
-      price: { unit: currency, value: component?.price ?? component?.newValue.price },
+      price: { unit: currency, value: component?.price ?? component?.newValue?.price },
       recurringChargePeriodType: undefined,
       recurringChargePeriodLength: undefined,
       unitOfMeasure: undefined,
@@ -1538,7 +1541,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
     const priceType = component.priceType ?? component?.newValue?.priceType;
 
-    if (['recurring', 'recurring-prepaid'].includes(priceType)) {
+    if (['recurring', 'recurring-prepaid'].includes(priceType!)) {
       priceComp.recurringChargePeriodType = component.recurringPeriod;
       priceComp.recurringChargePeriodLength = 1;
     }
@@ -1547,11 +1550,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       console.log(component.newValue)
       priceComp.unitOfMeasure = {
         amount: 1,
-        units: component.usageUnit ?? component.newValue.usageUnit
+        units: component.usageUnit ?? component.newValue?.usageUnit
       }
       priceComp['@baseType'] = "ProductOfferingPrice";
       priceComp['@schemaLocation'] = "https://raw.githubusercontent.com/laraminones/tmf-new-schemas/main/UsageSpecId.json";
-      (priceComp as any).usageSpecId = component.usageSpecId ?? component?.newValue?.usageSpecId;
+      priceComp.usageSpecId = component.usageSpecId ?? component?.newValue?.usageSpecId;
 
 
       console.log('-- here')
@@ -1559,11 +1562,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
 
     if (component?.selectedCharacteristic || component?.newValue?.selectedCharacteristic) {
-      priceComp.prodSpecCharValueUse = component.selectedCharacteristic ?? component.newValue.selectedCharacteristic;
-    }
-
-    if (component?.unitOfMeasure) {
-      priceComp.unitOfMeasure = component.usageUnit;
+      priceComp.prodSpecCharValueUse = (component.selectedCharacteristic ?? component.newValue?.selectedCharacteristic)!;
     }
 
     if (component?.discountValue != null) {
@@ -1576,58 +1575,55 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return { id: created.id, href: created.id, name: created.name };
   }
 
-  private async updatePriceComponent(component: any, currency: string): Promise<any> {
+  private async updatePriceComponent(component: ComponentInput, currency: string): Promise<PriceRelationship> {
     console.log('update function')
     console.log(component)
     console.log(currency)
     console.log('------')
-    const priceComp: ProductOfferingPrice = {
-      name: component.newValue.name,
+    const next = component.newValue!;
+    const priceComp: StoredProductOfferingPrice = {
+      name: next.name,
       isBundle: false,
-      description: component.newValue.description,
-      lifecycleStatus: component.newValue.lifecycleStatus,
-      priceType: component.newValue.priceType,
-      price: { unit: currency, value: component.newValue.price }
+      description: next.description,
+      lifecycleStatus: next.lifecycleStatus,
+      priceType: next.priceType,
+      price: { unit: currency, value: next.price }
     };
 
-    if (['recurring', 'recurring-prepaid'].includes(component.newValue.priceType)) {
-      priceComp.recurringChargePeriodType = component.newValue.recurringPeriod;
+    if (['recurring', 'recurring-prepaid'].includes(next.priceType!)) {
+      priceComp.recurringChargePeriodType = next.recurringPeriod;
       priceComp.recurringChargePeriodLength = 1;
     }
 
-    if (component.newValue.priceType === 'usage') {
-      console.log(component.newValue)
+    if (next.priceType === 'usage') {
+      console.log(next)
       priceComp.unitOfMeasure = {
         amount: 1,
-        units: component.newValue.usageUnit
+        units: next.usageUnit
       };
 
-      (priceComp as any).usageSpecId = component.newValue.usageSpecId;
+      priceComp.usageSpecId = next.usageSpecId;
 
       console.log('----- here')
       console.log(priceComp)
     }
 
-    if (component.newValue.selectedCharacteristic) {
-      priceComp.prodSpecCharValueUse = component.newValue.selectedCharacteristic;
+    if (next.selectedCharacteristic) {
+      priceComp.prodSpecCharValueUse = next.selectedCharacteristic;
     }
 
-    if (component.newValue.unitOfMeasure) {
-      priceComp.unitOfMeasure = component.newValue.usageUnit;
-    }
-
-    if (component.newValue.discountValue != null) {
-      const discountMock: any = {
-        discountValue: component.newValue.discountValue
+    if (next.discountValue != null) {
+      const discountMock: Pick<PriceComponent, 'discountValue' | 'discountUnit' | 'discountDuration' | 'discountDurationUnit'> = {
+        discountValue: next.discountValue
       }
-      if (component.newValue.discountUnit) {
-        discountMock.discountUnit = component.newValue.discountUnit
+      if (next.discountUnit) {
+        discountMock.discountUnit = next.discountUnit
       }
-      if (component.newValue.discountDuration) {
-        discountMock.discountDuration = component.newValue.discountDuration
+      if (next.discountDuration) {
+        discountMock.discountDuration = next.discountDuration
       }
-      if (component.newValue.discountDurationUnit) {
-        discountMock.discountDurationUnit = component.newValue.discountDurationUnit
+      if (next.discountDurationUnit) {
+        discountMock.discountDurationUnit = next.discountDurationUnit
       }
       const discount = await this.createPriceAlteration(discountMock, currency);
       priceComp.popRelationship = [{ id: discount.id, href: discount.id, name: discount.name }];
@@ -1638,7 +1634,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     return { id: updated.id, href: updated.id, name: updated.name };
   }
 
-  private createBundledPricePlan(plan: any, compRel: any[], constraintPopRelationship: any[] = []): ProductOfferingPrice {
+  private createBundledPricePlan(plan: PlanInput, compRel: PriceRelationship[], constraintPopRelationship: PriceRelationship[] = []): ProductOfferingPrice {
     // A custom (negotiated) plan with no price components is a plain price, not a bundle.
     const isCustomNoComponents = (plan?.priceType === 'custom' || plan?.newValue?.priceType === 'custom') && compRel.length === 0;
     const price: ProductOfferingPrice = {
@@ -1664,56 +1660,49 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     }
 
     if (plan.prodSpecCharValueUse) {
-      price.prodSpecCharValueUse = plan.prodSpecCharValueUse.map((item: any) => ({
+      price.prodSpecCharValueUse = plan.prodSpecCharValueUse.map(item => ({
         ...item,
-        productSpecCharacteristicValue: item.productSpecCharacteristicValue
-          .filter((v: any) => v.isDefault)
+        productSpecCharacteristicValue: item.productSpecCharacteristicValue!
+          .filter(v => v.isDefault)
       }));
     }
 
 
 
     if (plan?.newValue?.prodSpecCharValueUse) {
-      price.prodSpecCharValueUse = plan?.newValue?.prodSpecCharValueUse.map((item: any) => ({
+      price.prodSpecCharValueUse = plan?.newValue?.prodSpecCharValueUse.map(item => ({
         ...item,
-        productSpecCharacteristicValue: item.productSpecCharacteristicValue
-          .filter((v: any) => v.isDefault)
+        productSpecCharacteristicValue: item.productSpecCharacteristicValue!
+          .filter(v => v.isDefault)
       }));
     }
 
     console.log(price.prodSpecCharValueUse)
 
-    if (plan.usageUnit) {
-      price.unitOfMeasure = plan.usageUnit;
-    }
-
-    if (plan?.newValue?.usageUnit) {
-      price.unitOfMeasure = plan?.newValue?.usageUnit;
-    }
-
     return price;
   }
 
-  async updatePricePlan(plan: any, compRel: any[], modifiedFields: string[]): Promise<ProductOfferingPrice> {
+  async updatePricePlan(plan: PlanInput, compRel: PriceRelationship[], modifiedFields: string[]): Promise<ProductOfferingPrice> {
 
     console.log('plan info')
     console.log(plan)
     console.log(plan.id)
     console.log(compRel)
     // Keep the plan's bundle kind: a non-bundle plan has no bundled components to send.
+    const next = plan.newValue!;
     const isBundle = plan?.oldValue?.isBundle ?? plan?.newValue?.isBundle;
     const price: ProductOfferingPrice = {
-      name: plan.newValue.name,
+      name: next.name,
       isBundle,
       ...(isBundle ? { bundledPopRelationship: compRel } : {})
     }
     if (modifiedFields.includes('description')) {
-      price.description = plan.newValue.description
+      price.description = next.description
     }
-    if (modifiedFields.includes('prodSpecCharValueUse') && plan.newValue.prodSpecCharValueUse != null) {
-      price.prodSpecCharValueUse = plan.newValue.prodSpecCharValueUse.map((item: any) => ({
+    if (modifiedFields.includes('prodSpecCharValueUse') && next.prodSpecCharValueUse != null) {
+      price.prodSpecCharValueUse = next.prodSpecCharValueUse.map(item => ({
         ...item,
-        productSpecCharacteristicValue: item.productSpecCharacteristicValue.filter((v: any) => v.isDefault)
+        productSpecCharacteristicValue: item.productSpecCharacteristicValue!.filter(v => v.isDefault)
       }));
     }
     if (modifiedFields.includes('forbiddenCharacteristic')) {
@@ -1721,7 +1710,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       // characteristic actually clears the stale link to the old constraint price.
       price.popRelationship = await this.persistPricePlanConstraint(plan);
     }
-    const updatedPrice = await lastValueFrom(this.api.updateOfferingPrice(price, plan.id))
+    const updatedPrice = await lastValueFrom(this.api.updateOfferingPrice(price, plan.id!))
     return updatedPrice;
   }
 
@@ -1731,8 +1720,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async createDatasetProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
     if (this.existingSource) {
       // Nothing is made: the offer is for the product the seller picked, which already has its policy
-      this.createdSpec = this.selectedExistingProdSpec;
-      this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
+      const picked = this.selectedExistingProdSpec!;
+      this.createdSpec = picked;
+      this.productOfferForm.patchValue({ prodSpec: { ...picked, href: picked.href ?? picked.id } });
       return true;
     }
     const general = this.productOfferForm.value.generalInfo;
@@ -1768,7 +1758,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while making the dataset product!', error);
       this.loading = false;
       this.uploadProgress = null;
@@ -1776,9 +1766,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         const { key, message } = DatasetService.toError(error);
         this.notificationService.showError(key, { details: message });
       } else {
-        const details = error?.error?.error || error?.error?.message || error?.message;
-        if (error?.status === 422 && this.customDatasetSelected) {
-          this.datasetSource.policyServerError = details;
+        const details = errorDetail(error);
+        if ((error as { status?: number } | null)?.status === 422 && this.customDatasetSelected) {
+          this.datasetSource.policyServerError = details ?? '';
           // The server's answer is shown even if the user never left the field
           this.datasetSource.policyForm.markAllAsTouched();
         }
@@ -1794,8 +1784,9 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async createApiProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
     if (this.apiExisting) {
       // Nothing is made: the offer is for the product the seller picked, which already has its policy
-      this.createdSpec = this.selectedExistingApiProdSpec;
-      this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
+      const picked = this.selectedExistingApiProdSpec!;
+      this.createdSpec = picked;
+      this.productOfferForm.patchValue({ prodSpec: { ...picked, href: picked.href ?? picked.id } });
       return true;
     }
     const general = this.productOfferForm.value.generalInfo;
@@ -1804,7 +1795,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     let step: 'api' | 'product' = 'api';
     try {
       if (!this.createdApi) {
-        this.createdApi = await lastValueFrom(this.apiAccess.create(definition, this.partyId, lifecycleStatus));
+        const api = await lastValueFrom(this.apiAccess.create(definition, this.partyId, lifecycleStatus));
+        this.createdApi = { ...api, id: api.id! };
       }
       step = 'product';
       if (!this.createdSpec) {
@@ -1812,7 +1804,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while making the API product!', error);
       this.loading = false;
       this.notificationService.showError(step === 'api' ? 'API_ACCESS._save_error' : 'CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
@@ -1828,7 +1820,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const name = (general.name ?? '').trim();
     try {
       if (!this.createdSpec) {
-        this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec({
+        const blueprint: BlueprintProductSpecificationCreate = {
           name: `${name} product spec`,
           description: general.description || '',
           version: general.version,
@@ -1838,7 +1830,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           isBundle: false,
           bundledProductSpecification: [],
           productSpecCharacteristic: [],
-          productSpecificationRelationship: (this.blueprintConfig?.selectedItems ?? []).map((item: any) => ({
+          productSpecificationRelationship: (this.blueprintConfig?.selectedItems ?? []).map(item => ({
             id: item.id, href: item.href, name: item.name, relationshipType: 'dependency',
           })),
           attachment: this.soldImageAttachments,
@@ -1847,11 +1839,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           '@baseType': 'ProductSpecification',
           '@schemaLocation': environment.BLUEPRINT_SCHEMA,
           orchestrationPlan: { steps: this.blueprintConfig?.orchestrationSteps ?? [] },
-        } as any));
+        };
+        this.createdSpec = await lastValueFrom(this.prodSpecService.postProdSpec(blueprint));
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while making the blueprint product!', error);
       this.loading = false;
       this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
@@ -1863,7 +1856,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * that points at it, and then the offer. Each is kept once made, so saving again after a later one fails does not duplicate the
    * earlier ones. Resolves false, after telling the seller, when one of the first two fails. */
   /** What the buyer sets at purchase of a software deployed with helm: added when the product is made, since the seller does not edit it. */
-  private helmCharacteristics(): any[] {
+  private helmCharacteristics(): ProductSpecificationCharacteristic[] {
     if (this.softwareDeployment?.value?.type !== 'helm') return [];
     const present = new Set(this.characteristics.map(c => c.name));
     return HELM_DEPLOYMENT_CHARACTERISTICS.filter(c => !present.has(c.name)).map(c => ({ ...c, id: 'urn:ngsi-ld:characteristic:' + uuidv4() }));
@@ -1882,7 +1875,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           resourceSpecCharacteristic: [],
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
           ...softwareResourceExtras(this.softwareDeployment!.value, this.softwareConfiguration.value),
-        } as any, 'SoftwareSpecification'));
+        }, 'SoftwareSpecification'));
       }
       step = 'product';
       if (!this.createdSpec) {
@@ -1899,13 +1892,13 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           productSpecificationRelationship: [],
           attachment: this.soldImageAttachments,
           relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
-          resourceSpecification: [{ id: this.createdResSpec.id, href: this.createdResSpec.href ?? this.createdResSpec.id }],
+          resourceSpecification: [{ id: this.createdResSpec.id!, href: this.createdResSpec.href ?? this.createdResSpec.id }],
           serviceSpecification: this.serviceSpecRefs,
-        } as any));
+        }));
       }
       this.productOfferForm.patchValue({ prodSpec: { ...this.createdSpec, href: this.createdSpec.href ?? this.createdSpec.id } });
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while making the software product!', error);
       this.loading = false;
       this.notificationService.showError(step === 'resource' ? 'CREATE_RES_SPEC._create_error' : 'CREATE_PROD_SPEC._save_error', { details: this.extractErrorDetail(error) });
@@ -1921,7 +1914,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     if (this.blueprintOffer && !(await this.createBlueprintProduct(lifecycleStatus))) return;
     if (this.softwareOffer && !(await this.createSoftwareProduct(lifecycleStatus))) return;
     if (this.dataset && lifecycleStatus === 'Launched' && !(await this.publishSoldSpecs(this.createdSpec))) return;
-    const plans = this.productOfferForm.value.pricePlans;
+    const plans: PricePlan[] = this.productOfferForm.value.pricePlans;
 
     if (plans.length === 0) {
       this.saveOfferInfo(lifecycleStatus);
@@ -1935,19 +1928,19 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       try {
 
         const compRel = await Promise.all(
-          components.map((comp: any) => this.createPriceComponent(comp, plan.currency))
+          components.map(comp => this.createPriceComponent(comp, plan.currency))
         );
         const constraintPopRelationship = await this.persistPricePlanConstraint(plan);
         const bundledPricePlan = this.createBundledPricePlan(plan, compRel, constraintPopRelationship);
         const created = await lastValueFrom(this.api.postOfferingPrice(bundledPricePlan));
-        const createdPriceId: string = created.id;
+        const createdPriceId = created.id!;
 
         this.productOfferForm.value.pricePlans[i].id = createdPriceId;
 
         if (i === plans.length - 1) {
           this.saveOfferInfo(lifecycleStatus);
         }
-      } catch (error: any) {
+      } catch (error) {
         this.handleApiError(error);
       }
     }
@@ -1957,20 +1950,20 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const formValue = this.productOfferForm.value;
 
     const seenCategoryIds = new Set<string>();
-    const categories = formValue.category
-      .filter((cat: any) => {
+    const categories: { id: string; href: string }[] = formValue.category
+      .filter((cat: Category) => {
         if (!cat?.id || seenCategoryIds.has(cat.id)) return false;
         seenCategoryIds.add(cat.id);
         return true;
       })
-      .map((cat: any) => ({
-        id: cat.id,
-        href: cat.id
+      .map((cat: Category) => ({
+        id: cat.id!,
+        href: cat.id!
       }));
     // The offer of a dataset, an API or a blueprint carries the system category of its kind besides the ones the seller picked
     const offerCategories = withKindCategory(categories, this.offerKind);
 
-    const prices = formValue.pricePlans.map((plan: any) => ({
+    const prices = (formValue.pricePlans as PricePlan[]).map(plan => ({
       id: plan.id,
       href: plan.id
     }));
@@ -1978,7 +1971,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const generalInfo = formValue.generalInfo;
     const lifecycleStatus = this.formType === 'update' ? generalInfo.status : createLifecycleStatus;
 
-    const offer: any = {
+    const offer: OfferPayload = {
       name: generalInfo.name,
       description: generalInfo.description || '',
       lifecycleStatus,
@@ -2013,7 +2006,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
     if (this.dspEnable && this.isdEdcCompatible() && formValue.edcContractDefinition?.dspCompatible) {
       const contractDefinition = formValue.edcContractDefinition;
-      offer.productOfferingTerm.push({
+      offer.productOfferingTerm!.push({
         name: contractDefinition.name,
         contractPolicy: contractDefinition.contractPolicy ? JSON.parse(contractDefinition.contractPolicy) : '',
         accessPolicy: contractDefinition.accessPolicy ? JSON.parse(contractDefinition.accessPolicy) : '',
@@ -2042,7 +2035,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
     const request$ = this.formType === 'create'
       ? this.api.postProductOffering(offer, catalogueId)
-      : this.api.updateProductOffering(offer, this.offer.id);
+      : this.api.updateProductOffering(offer, this.offer.id!);
 
     request$.subscribe({
       next: (data) => {
@@ -2117,14 +2110,14 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   private deleteOffer() {
     this.loading = true;
-    this.api.deleteProductOffering(this.offer.id).subscribe({
+    this.api.deleteProductOffering(this.offer.id!).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('UPDATE_OFFER._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.offer?.lifecycleStatus);
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while deleting the offer!', error);
         this.loading = false;
         this.notificationService.showError('UPDATE_OFFER._delete_error', {
@@ -2137,11 +2130,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** A published offer of a dataset needs what it sells to be published too: the dataset itself (a resource specification for a
    * file, a service specification for an address) and the product specification that points at it. Resolves false, after
    * telling the seller, when one fails. */
-  private async publishSoldSpecs(prodSpec: any): Promise<boolean> {
+  private async publishSoldSpecs(prodSpec: ProductSpecification | null | undefined): Promise<boolean> {
     try {
       await this.offerLifecycle.publishSoldSpecs(prodSpec);
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while publishing the dataset!', error);
       this.loading = false;
       this.notificationService.showError('UPDATE_OFFER._publish_error', { details: this.extractErrorDetail(error) });
@@ -2153,13 +2146,13 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     this.loading = true;
     if ((this.datasetProduct || this.apiProduct) && !(await this.publishSoldSpecs(this.selectedProdSpec))) return;
     // The mark goes with it, so that the offers made before it existed get it when they are published
-    this.api.updateProductOffering({ lifecycleStatus: 'Launched' }, this.offer.id).subscribe({
+    this.api.updateProductOffering({ lifecycleStatus: 'Launched' }, this.offer.id!).subscribe({
       next: () => {
         this.loading = false;
         this.offer.lifecycleStatus = 'Launched';
         this.notificationService.showSuccess('UPDATE_OFFER._publish_success');
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while publishing the offer!', error);
         this.loading = false;
         this.notificationService.showError('UPDATE_OFFER._publish_error', {
@@ -2211,10 +2204,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         termsControl!.setValue(uploaded);
         // The license reported it to this form as a change, with the same file in it
         const change = this.formChanges['license'];
-        if (change?.currentValue?.termsFile === pendingTerms) change.currentValue.termsFile = uploaded;
+        const licenseValue = change?.currentValue as { termsFile?: unknown } | undefined;
+        if (licenseValue && licenseValue.termsFile === pendingTerms) licenseValue.termsFile = uploaded;
       }
       return true;
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while uploading the files!', error);
       this.loading = false;
       this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: this.extractErrorDetail(error) });
@@ -2234,15 +2228,15 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     console.log('📝 Current form changes:', this.formChanges);
 
     // Preparar el payload base con los datos que no han cambiado
-    const basePayload: any = {
+    const basePayload: OfferUpdatePayload = {
       name: this.offer.name,
       description: this.offer.description,
       lifecycleStatus: this.offer.lifecycleStatus,
       version: this.offer.version,
       // Only the references: the TM Forum answers the whole category, and its extra fields are refused when sent back
       // The offer of a kind always carries the system category of its kind
-      category: withKindCategory((this.offer.category ?? []).map((cat: any) => ({ id: cat.id, href: cat.href ?? cat.id })), this.offerKind),
-      productOfferingPrice: this.offer.productOfferingPrice?.map((price: any) => {
+      category: withKindCategory((this.offer.category ?? []).map(cat => ({ id: cat.id, href: cat.href ?? cat.id })), this.offerKind),
+      productOfferingPrice: this.offer.productOfferingPrice?.map(price => {
         return { // WORKARROUND ISSUE WITH THE PRICE PLAN TO BE INCLUDED IN THE REF
           id: price.id,
           href: price.href
@@ -2250,7 +2244,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       }),
       validFor: this.offer.validFor,
       // Cloned so editing the payload's terms doesn't change the loaded offer if the update fails.
-      productOfferingTerm: (this.offer.productOfferingTerm || []).map((term: any) => ({ ...term }))
+      productOfferingTerm: (this.offer.productOfferingTerm || []).map(term => ({ ...term }))
     };
 
     // Procesar cada cambio emitido por los subformularios
@@ -2258,25 +2252,29 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       console.log(`📝 Processing changes for ${subformType}:`, change);
 
       switch (subformType) {
-        case 'generalInfo':
+        case 'generalInfo': {
           // Actualizar información general
-          basePayload.name = change.currentValue.name;
-          basePayload.description = change.currentValue.description;
-          basePayload.version = change.currentValue.version;
-          basePayload.lifecycleStatus = change.currentValue.status;
+          const generalInfo = change.currentValue as { name: string; description: string; version: string; status: string };
+          basePayload.name = generalInfo.name;
+          basePayload.description = generalInfo.description;
+          basePayload.version = generalInfo.version;
+          basePayload.lifecycleStatus = generalInfo.status;
           break;
+        }
 
-        case 'productSpecification':
+        case 'productSpecification': {
           // Actualizar especificación del producto
+          const productSpecId = (change.currentValue as { id: string }).id;
           basePayload.productSpecification = {
-            id: change.currentValue.id,
-            href: change.currentValue.id
+            id: productSpecId,
+            href: productSpecId
           };
           break;
+        }
 
         case 'category':
           // Actualizar categorías
-          basePayload.category = withKindCategory(change.currentValue.map((cat: any) => ({
+          basePayload.category = withKindCategory((change.currentValue as Category[]).map((cat) => ({
             id: cat.id,
             href: cat.id
           })), this.offerKind);
@@ -2284,26 +2282,27 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
         case 'license': {
           // Actualizar términos de licencia
-          const licenseTerm = basePayload.productOfferingTerm.find((term: any) => this.isLicenseTerm(term));
+          const license = change.currentValue as { description: string; termsFile?: { url?: string } };
+          const licenseTerm = basePayload.productOfferingTerm.find(term => this.isLicenseTerm(term));
           if (licenseTerm) {
-            licenseTerm.description = change.currentValue.description;
+            licenseTerm.description = license.description;
           } else {
             // Añadir el término de licencia al principio del array
             basePayload.productOfferingTerm.unshift({
               name: 'License',
-              description: change.currentValue.description
+              description: license.description
             });
           }
 
           // Actualizar el fichero de términos y condiciones (una entrada 'terms-file' aparte,
           // ya que ProductOfferingTerm no tiene un campo propio para adjuntos).
           basePayload.productOfferingTerm = basePayload.productOfferingTerm.filter(
-            (term: any) => term.name !== 'terms-file'
+            term => term.name !== 'terms-file'
           );
-          if (change.currentValue.termsFile?.url) {
+          if (license.termsFile?.url) {
             basePayload.productOfferingTerm.push({
               name: 'terms-file',
-              description: change.currentValue.termsFile.url
+              description: license.termsFile.url
             });
           }
           break;
@@ -2311,7 +2310,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
         case 'pricePlans': {
           // Actualizar planes de precios
-          basePayload.productOfferingPrice = change.currentValue.map((plan: any) => ({
+          basePayload.productOfferingPrice = (change.currentValue as PricePlan[]).map((plan) => ({
             id: plan.id,
             href: plan.id
           }));
@@ -2320,12 +2319,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
           console.log((change as PricePlanChangeState).modifiedPricePlans)
           const pricePlanChangeInfo = (change as PricePlanChangeState).modifiedPricePlans;
           for (const entry of pricePlanChangeInfo) {
-            const finalPriceComps: any[] = [];
+            const finalPriceComps: PriceRelationship[] = [];
             if (entry.priceComponents.added.length > 0) {
               //Crear price comp
               for (const item of entry.priceComponents.added) {
                 //finalPriceComps.push(this.createPriceComponent(item,change.currentValue.currency))
-                const compCreated = await this.createPriceComponent(item, entry?.newValue.currency)
+                const compCreated = await this.createPriceComponent(item, entry?.newValue!.currency)
                 finalPriceComps.push(compCreated)
               }
               console.log('The following price comps has been created:')
@@ -2337,15 +2336,15 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
                 //Revisar que en el caso de actualizar un componente que tenga el mismo id que el price plan (que antes no fuese bundle) ahora hay que crear el componente
                 console.log('antes del check')
                 console.log(entry)
-                console.log(entry?.oldValue.isBundle)
-                console.log((!entry?.oldValue.isBundle && entry.priceComponents.added.length > 0))
+                console.log(entry?.oldValue!.isBundle)
+                console.log((!entry?.oldValue!.isBundle && entry.priceComponents.added.length > 0))
                 console.log(item.id == entry.id)
-                if ((item.id == entry.id) && (!entry?.oldValue.isBundle && entry.priceComponents.added.length > 0)) {
+                if ((item.id == entry.id) && (!entry?.oldValue!.isBundle && entry.priceComponents.added.length > 0)) {
                   console.log('Si entra en el check')
-                  const compUpdated = await this.createPriceComponent(item, entry?.newValue.currency)
+                  const compUpdated = await this.createPriceComponent(item, entry?.newValue!.currency)
                   finalPriceComps.push(compUpdated)
                 } else if (item.id != entry.id) {
-                  const compUpdated = await this.updatePriceComponent(item, entry?.newValue.currency)
+                  const compUpdated = await this.updatePriceComponent(item, entry?.newValue!.currency)
                   finalPriceComps.push(compUpdated)
                 }
 
@@ -2363,11 +2362,11 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
               const constraintPopRelationship = await this.persistPricePlanConstraint(entry);
               const createdPricePlan = await this.createBundledPricePlan(entry, finalPriceComps, constraintPopRelationship);
               const created = await lastValueFrom(this.api.postOfferingPrice(createdPricePlan));
-              const index = basePayload.productOfferingPrice.findIndex(
-                (plan: any) => plan.id === entry.id
+              const index = basePayload.productOfferingPrice!.findIndex(
+                plan => plan.id === entry.id
               );
-              basePayload.productOfferingPrice[index].id = created.id;
-              basePayload.productOfferingPrice[index].href = created.id;
+              basePayload.productOfferingPrice![index].id = created.id;
+              basePayload.productOfferingPrice![index].href = created.id;
               console.log('New price plan')
               console.log(createdPricePlan)
             }
@@ -2377,40 +2376,42 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
         case 'procurement': {
           // Actualizar modo de adquisición
-          const procurementTerm = basePayload.productOfferingTerm.find((term: any) => this.isProcurementTerm(term));
+          const procurement = change.currentValue as { id: string; extBillingEnabled?: boolean; plaSpecId?: string };
+          const procurementTerm = basePayload.productOfferingTerm.find(term => this.isProcurementTerm(term));
           if (procurementTerm) {
-            procurementTerm.description = change.currentValue.id;
+            procurementTerm.description = procurement.id;
           } else {
             basePayload.productOfferingTerm.push({
               name: 'procurement',
-              description: change.currentValue.id
+              description: procurement.id
             });
           }
-          if (change.currentValue.extBillingEnabled && change.currentValue.plaSpecId) {
-            basePayload.pricingLogicAlgorithm = [{ name: 'external billing', plaSpecId: change.currentValue.plaSpecId }];
-          } else if (change.originalValue.extBillingEnabled && !change.currentValue.extBillingEnabled) {
+          if (procurement.extBillingEnabled && procurement.plaSpecId) {
+            basePayload.pricingLogicAlgorithm = [{ name: 'external billing', plaSpecId: procurement.plaSpecId }];
+          } else if ((change.originalValue as { extBillingEnabled?: boolean }).extBillingEnabled && !procurement.extBillingEnabled) {
             basePayload.pricingLogicAlgorithm = [];
           }
           break;
         }
 
         case 'contractDefinition': {
-          if (change.currentValue.dspCompatible) {
-            const edcTerm = basePayload.productOfferingTerm.find((term: any) => term.name === 'edc:contractDefinition');
+          const contractDefinition = change.currentValue as { name: string; accessPolicy: string; contractPolicy: string; dspCompatible: boolean };
+          if (contractDefinition.dspCompatible) {
+            const edcTerm = basePayload.productOfferingTerm.find(term => term.name === 'edc:contractDefinition');
             if (edcTerm) {
-              edcTerm.accessPolicy = JSON.parse(change.currentValue.accessPolicy);
-              edcTerm.contractPolicy = JSON.parse(change.currentValue.contractPolicy);
+              edcTerm.accessPolicy = JSON.parse(contractDefinition.accessPolicy);
+              edcTerm.contractPolicy = JSON.parse(contractDefinition.contractPolicy);
             } else {
               basePayload.productOfferingTerm.push({
-                name: change.currentValue.name,
-                contractPolicy: change.currentValue.contractPolicy ? JSON.parse(change.currentValue.contractPolicy) : '',
-                accessPolicy: change.currentValue.accessPolicy ? JSON.parse(change.currentValue.accessPolicy) : '',
+                name: contractDefinition.name,
+                contractPolicy: contractDefinition.contractPolicy ? JSON.parse(contractDefinition.contractPolicy) : '',
+                accessPolicy: contractDefinition.accessPolicy ? JSON.parse(contractDefinition.accessPolicy) : '',
                 '@schemaLocation': environment.DSP_CONTRACT_DEFINITION_SCHEMA
               })
             }
           } else {
             basePayload.productOfferingTerm = basePayload.productOfferingTerm.filter(
-              (term: any) => term.name !== 'edc:contractDefinition'
+              term => term.name !== 'edc:contractDefinition'
             );
           }
           break;
@@ -2426,9 +2427,10 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     basePayload.productOfferingTerm = this.removeDuplicateFormTerms(basePayload.productOfferingTerm);
 
     // Eliminar campos undefined o null
-    Object.keys(basePayload).forEach(key => {
-      if (basePayload[key] === undefined || basePayload[key] === null) {
-        delete basePayload[key];
+    const cleanPayload: Record<string, unknown> = basePayload as unknown as Record<string, unknown>;
+    Object.keys(cleanPayload).forEach(key => {
+      if (cleanPayload[key] === undefined || cleanPayload[key] === null) {
+        delete cleanPayload[key];
       }
     });
 
@@ -2457,13 +2459,13 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
     try {
       // Llamar a la API para actualizar la oferta
-      await lastValueFrom(this.api.updateProductOffering(basePayload, this.offer.id));
+      await lastValueFrom(this.api.updateProductOffering(basePayload, this.offer.id!));
       console.log('✅ Offer updated successfully');
       this.loading = false;
       this.notificationService.showSuccess('UPDATE_OFFER._update_success');
       this.leaveAllowed = true;
       this.goBack(this.offer?.lifecycleStatus);
-    } catch (error: any) {
+    } catch (error) {
       console.error('❌ Error updating offer:', error);
       this.loading = false;
       this.notificationService.showError('UPDATE_OFFER._update_error', {
@@ -2479,16 +2481,16 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   // Older offers may store these terms as 'license' or 'Procurement'.
-  private isLicenseTerm(term: any): boolean {
+  private isLicenseTerm(term: OfferTerm | undefined): boolean {
     return String(term?.name || '').toLowerCase() === 'license';
   }
 
-  private isProcurementTerm(term: any): boolean {
+  private isProcurementTerm(term: OfferTerm | undefined): boolean {
     return String(term?.name || '').toLowerCase() === 'procurement';
   }
 
   /** Keeps only the first license and procurement term, so an update never sends both casings. */
-  private removeDuplicateFormTerms(terms: any[]): any[] {
+  private removeDuplicateFormTerms(terms: OfferTerm[]): OfferTerm[] {
     const seen = new Set<string>();
     return terms.filter(term => {
       if (!this.isLicenseTerm(term) && !this.isProcurementTerm(term)) return true;
@@ -2502,7 +2504,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private isdEdcCompatible() {
 
     const prodSpec = this.productOfferForm.controls['prodSpec'].value
-    return prodSpec && (prodSpec as any).externalId;
+    return prodSpec && prodSpec.externalId;
   }
 
   /** What the offer sells is made when it is saved (a dataset or an API), so there is nothing real to preview while creating it. */
@@ -2516,12 +2518,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
 
   /** Client-side only: maps the current form values into a fake ProductOffering-shaped
    * object so the seller can preview it (details page + card) before actually saving. */
-  private buildPreviewProductOff(): any {
+  private buildPreviewProductOff(): PreviewProductOffering {
     const formValue = this.productOfferForm.value;
     const generalInfo = formValue.generalInfo || {};
     const prodSpec = formValue.prodSpec || null;
 
-    const terms: any[] = [];
+    const terms: OfferTerm[] = [];
     if (formValue.license?.description) {
       terms.push({ name: 'License', description: formValue.license.description });
     }
@@ -2551,7 +2553,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       lifecycleStatus: this.formType === 'update' ? (generalInfo.status || 'Active') : 'Active',
       category: Array.isArray(formValue.category) ? formValue.category : [],
       productSpecification: prodSpec || undefined,
-      attachment: (prodSpec as any)?.attachment || [],
+      attachment: prodSpec?.attachment || [],
       productOfferingTerm: terms,
       productOfferingPrice: prices,
       lastUpdate: new Date().toISOString()

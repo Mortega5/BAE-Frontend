@@ -3,8 +3,8 @@
 export class ExpandableList {
   private open = new Set<string>();
 
-  /** The items to show (untyped: the lists of the details come from the TM Forum as they are, and a generic would make the template infer `unknown` from them): all of them once the list is open, else the first `max`. */
-  visible(key: string, items: any[] | null | undefined, max: number): any[] {
+  /** The items to show: all of them once the list is open, else the first `max`. */
+  visible<T>(key: string, items: T[] | null | undefined, max: number): T[] {
     const list = items ?? [];
     return this.open.has(key) ? list : list.slice(0, max);
   }

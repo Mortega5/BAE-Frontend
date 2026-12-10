@@ -74,7 +74,7 @@ export class FeedbackModalComponent implements OnInit {
     if(this.addComment==false){
       this.addComment=true;
     } else {
-      const body:any = {
+      const body: Record<string, unknown> = {
         "rating": this.rating,
         "type": this.type
       }
@@ -85,9 +85,10 @@ export class FeedbackModalComponent implements OnInit {
       try {
         await lastValueFrom(this.feedbackService.sendFeedback(body))
         this.showThanksMessage.set(true);
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('There was an error while sending feedback!', error);
-        this.notificationService.showError('FEEDBACK._error', { details: error?.error?.error || error?.error?.message || error?.message });
+        const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+        this.notificationService.showError('FEEDBACK._error', { details: e?.error?.error || e?.error?.message || e?.message });
       }
     }
 

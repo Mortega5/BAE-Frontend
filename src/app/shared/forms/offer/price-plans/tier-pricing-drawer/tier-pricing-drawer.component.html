@@ -22,7 +22,7 @@
           @for (char of rangeCharacteristics; track char) {
             <option [value]="char.id">
               {{ char.name }}
-              ({{ char.productSpecCharacteristicValue[0].valueFrom }} - {{ char.productSpecCharacteristicValue[0].valueTo }})
+              ({{ char.productSpecCharacteristicValue![0].valueFrom }} - {{ char.productSpecCharacteristicValue![0].valueTo }})
             </option>
           }
         </select>
@@ -221,7 +221,7 @@
                                     (change)="changePriceComponentMetric($event)"
                                     class="mt-1 w-full p-2 text-sm bg-surface-input border border-line-input text-content rounded-lg focus:ring-primary-100 focus:border-primary-100"
                                     >
-                                    @for (metric of selectedUsageSpec.specCharacteristic; track metric) {
+                                    @for (metric of selectedUsageSpec?.specCharacteristic ?? []; track metric) {
                                       <option [value]="metric.name" [selected]="selectedMetric === metric.name">
                                         {{ metric.name }}
                                       </option>

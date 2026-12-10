@@ -1,20 +1,20 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
-import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-    selector: 'app-paginated-table',
-    imports: [FormsModule, TranslatePipe, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './paginated-table.component.html'
+  selector: 'app-paginated-table',
+  imports: [FormsModule, TranslatePipe, TableInputComponent, LoadingSpinnerComponent, ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './paginated-table.component.html'
 })
-export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
+export class PaginatedTableComponent<T = unknown> implements OnInit, OnChanges {
   private readonly cdr = inject(ChangeDetectorRef);
   @Input() columns: TableColumn<T>[] = [];
   @Input() fetchPage!: (params: PageRequest) => Promise<PageResult<T>>;
@@ -24,18 +24,18 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
   @Input() clickable = false;
   @Input() multiple = false;
   @Input() readonly = false;
-  @Input() selected: any;
+  @Input() selected: unknown;
   @Input() isSelectable?: (item: T) => boolean;
   @Input() defaultSort?: TableSort;
   /** Row highlighted as the one open in a detail panel (forwarded to app-table-input). */
-  @Input() activeItem?: any;
+  @Input() activeItem?: T;
   /** CSS max-height of the table body area, so it scrolls inside instead of growing (forwarded to app-table-input). */
   @Input() maxHeight?: string | null;
   /** Pixels of the window to leave free under the table, which scrolls inside the rest (forwarded to app-table-input). */
   @Input() reserveBelow?: number | null;
   /** Translation key shown when a page comes back empty (forwarded to app-table-input). */
   @Input() emptyMessage?: string;
-  @Output() selectedChange = new EventEmitter<any>();
+  @Output() selectedChange = new EventEmitter<T>();
   @Output() rowClick = new EventEmitter<T>();
 
   items: T[] = [];
@@ -74,7 +74,7 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
     return Math.min(this.offset + this.pageSize, this.total);
   }
 
-  private hasIdentity(value: any): boolean {
+  private hasIdentity(value: unknown): boolean {
     return value != null && value !== '';
   }
 
@@ -159,9 +159,9 @@ export class PaginatedTableComponent<T = any> implements OnInit, OnChanges {
     this.loadPage();
   }
 
-  onSelectionChange(value: any): void {
+  onSelectionChange(value: unknown): void {
     this.selected = value;
-    this.selectedChange.emit(value);
+    this.selectedChange.emit(value as T);
   }
 
   onRowClick(item: T): void {
