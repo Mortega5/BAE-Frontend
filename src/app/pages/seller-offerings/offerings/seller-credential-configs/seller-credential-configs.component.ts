@@ -26,7 +26,7 @@ import { CredentialConfigDetailComponent } from './config-dock/credential-config
 @Component({
     selector: 'seller-credential-configs',
     imports: [TranslatePipe, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './seller-credential-configs.component.html'
 })
 export class SellerCredentialConfigsComponent extends TemplateListPage<CredentialConfigTemplate> {

@@ -32,7 +32,7 @@ const buildForm = (fields: FormField[]): FormGroup => {
 @Component({
     selector: 'app-credential-config-form',
     imports: [TranslatePipe, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './credential-config-form.component.html'
 })
 export class CredentialConfigFormComponent extends TemplateFormPage<CredentialConfigTemplate, CredentialConfigTemplateForm> {

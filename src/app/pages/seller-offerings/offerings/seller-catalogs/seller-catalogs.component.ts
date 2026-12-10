@@ -26,7 +26,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'seller-catalogs',
     templateUrl: './seller-catalogs.component.html',
     styleUrl: './seller-catalogs.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerCatalogsComponent implements OnInit, OnDestroy, AfterViewInit {

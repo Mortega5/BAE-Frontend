@@ -24,7 +24,7 @@ import { PolicyTemplateDetailComponent } from './policy-template-detail.componen
 @Component({
     selector: 'seller-policy-templates',
     imports: [TranslatePipe, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './seller-policy-templates.component.html'
 })
 export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTemplate> {

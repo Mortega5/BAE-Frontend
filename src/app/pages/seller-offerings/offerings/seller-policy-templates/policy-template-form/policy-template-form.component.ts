@@ -29,7 +29,7 @@ const policyObjectValidator = (control: AbstractControl): ValidationErrors | nul
 @Component({
     selector: 'app-policy-template-form',
     imports: [TranslatePipe, DynamicFormComponent, TemplateFormShellComponent, PlaceholdersEditorComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './policy-template-form.component.html'
 })
 export class PolicyTemplateFormComponent extends TemplateFormPage<PolicyTemplate, PolicyTemplateForm> {

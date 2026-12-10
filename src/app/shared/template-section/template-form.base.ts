@@ -1,4 +1,4 @@
-import { Directive, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Directive, OnInit, ViewChild, inject } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -59,6 +59,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
     } catch (error: unknown) {
       this.notifications.showError(`${this.textKey}._switch_error`, { details: this.errorDetail(error) });
     }
+    this.cdr.markForCheck();
   }
   /** Makes the template with what the form says; in the administration it is the platform's. */
   protected createTemplate(body: F): Promise<T> {
@@ -78,6 +79,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly cdr = inject(ChangeDetectorRef);
   protected readonly notifications = inject(NotificationService);
 
   get isUpdate(): boolean { return this.mode === 'update'; }
@@ -123,6 +125,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
       console.error(`Error loading ${this.textKey}`, error);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -162,6 +165,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
       );
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

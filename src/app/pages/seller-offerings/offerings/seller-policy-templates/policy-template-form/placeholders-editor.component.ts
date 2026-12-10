@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
@@ -69,7 +69,7 @@ const optionsFieldsOf = (type: string): FormField[] => {
     selector: 'app-placeholders-editor',
     imports: [TranslatePipe, DynamicFormComponent],
     animations: [reveal],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <section class="flex flex-col gap-3" data-cy="placeholdersEditor" [@.disabled]="animationsOff">
       <div>
@@ -141,6 +141,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
     return '{{' + key + '}}';
   }
 
+  private readonly cdr = inject(ChangeDetectorRef);
   rows: Row[] = [];
   private statusSubscription?: Subscription;
   invalidKeys: string[] = [];
@@ -156,7 +157,10 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
 
   ngAfterViewInit(): void {
     // After the first pass: from then on a block that comes or goes animates
-    setTimeout(() => (this.animationsOff = false));
+    setTimeout(() => {
+      this.animationsOff = false;
+      this.cdr.markForCheck();
+    });
   }
 
   ngOnDestroy(): void {
@@ -183,6 +187,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
       if (this.control.disabled && group.enabled) group.disable({ emitEvent: false });
       else if (this.control.enabled && group.disabled) group.enable({ emitEvent: false });
     }
+    this.cdr.markForCheck();
   }
 
   private makeRow(key: string, definition?: PolicyPlaceholder): Row {
@@ -228,5 +233,6 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
     });
     this.rows.forEach((row, index) => (row.badOptions = badOptionsOf(list[index]!)));
     this.control.setValue(list);
+    this.cdr.markForCheck();
   }
 }
