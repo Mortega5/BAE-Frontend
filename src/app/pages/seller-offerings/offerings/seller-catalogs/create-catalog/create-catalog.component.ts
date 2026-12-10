@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
@@ -29,7 +29,7 @@ import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-
     selector: 'create-catalog',
     imports: [TranslatePipe, ButtonComponent, ConfirmModalComponent, UnsavedChangesModalComponent, DynamicFormComponent, StepperComponent, StepperStepDirective],
     templateUrl: './create-catalog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './create-catalog.component.css'
 })
 export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmable {
@@ -38,6 +38,7 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   private api = inject(ApiServiceService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
 
   /** True when embedded inside another flow (e.g. the offer form's catalogue picker)
@@ -76,6 +77,7 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
         }
       });
   }
@@ -168,6 +170,7 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
     this.api.postCatalog(this.catalogToCreate).subscribe({
       next: (created) => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.showPublishDraftModal = false;
         this.notificationService.showSuccess('CREATE_CATALOG._create_success');
         if (this.embedded) {
@@ -180,6 +183,7 @@ export class CreateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       error: error => {
         console.error('There was an error while creating the catalog!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.showPublishDraftModal = false;
         this.notificationService.showError('CREATE_CATALOG._create_error', {
           details: error?.error?.error || error?.error?.message || error?.message

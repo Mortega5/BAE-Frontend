@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { UnsavedChangesModalComponent } from 'src/app/shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -32,7 +32,7 @@ import { ConfirmModalComponent } from '../../../../../shared/confirm-modal/confi
     selector: 'update-catalog',
     templateUrl: './update-catalog.component.html',
     styleUrl: './update-catalog.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, UnsavedChangesModalComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmable {
@@ -41,6 +41,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
   private api = inject(ApiServiceService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
 
@@ -84,6 +85,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
           if (!belongsToParty(this.cat, this.partyId)) {
             this.notificationService.showInfo(this.translate.instant('UPDATE_CATALOG._wrong_org_notice'));
             this.leaveAllowed = true;
@@ -104,6 +106,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       console.error('Error loading catalog', error);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -181,6 +184,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
     this.api.updateCatalog(this.catalogToUpdate!, this.cat!.id!).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_CATALOG._update_success');
         this.leaveAllowed = true;
         this.goBack(this.cat?.lifecycleStatus);
@@ -188,6 +192,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       error: error => {
         console.error('There was an error while updating the catalog!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_CATALOG._update_error', {
           details: error?.error?.error || error?.error?.message || error?.message
         });
@@ -214,6 +219,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
     this.api.deleteCatalog(this.cat!.id!).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_CATALOG._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.cat?.lifecycleStatus);
@@ -221,6 +227,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       error: error => {
         console.error('There was an error while deleting the catalog!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_CATALOG._delete_error', {
           details: error?.error?.error || error?.error?.message || error?.message
         });
@@ -233,6 +240,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
     this.api.updateCatalog({ lifecycleStatus: 'Launched' }, this.cat!.id!).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.cat!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
         this.notificationService.showSuccess('UPDATE_CATALOG._publish_success');
@@ -240,6 +248,7 @@ export class UpdateCatalogComponent implements OnInit, OnDestroy, LeaveConfirmab
       error: error => {
         console.error('There was an error while publishing the catalog!', error);
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_CATALOG._publish_error', {
           details: error?.error?.error || error?.error?.message || error?.message
         });

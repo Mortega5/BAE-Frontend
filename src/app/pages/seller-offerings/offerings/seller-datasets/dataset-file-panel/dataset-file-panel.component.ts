@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { startWith, Subscription } from 'rxjs';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -76,7 +76,7 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
 @Component({
     selector: 'app-dataset-file-format',
     imports: [DynamicFormComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`
 })
 export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy {
@@ -84,6 +84,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
   /** The media type of the stored file, shown while the form holds it. */
   @Input() stored = '';
 
+  private readonly cdr = inject(ChangeDetectorRef);
   fields: FormField[] = [];
   readonly shown = new FormGroup({ format: new FormControl('') });
   /** What the form held when the format was last shown: the picked file, the stored one, or nothing. */
@@ -111,6 +112,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
     const media = file ? fileMediaType(file) : value ? this.stored : '';
     this.fields = [this.fieldFor(media)];
     this.shown.get('format')!.setValue(media);
+    this.cdr.markForCheck();
   }
 
   /** The select with the known formats, the placeholder as its empty option, and the media type itself when it is not a known one. */
@@ -153,7 +155,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       }
     </div>
   `,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'flex flex-col gap-5' }
 })
 export class DatasetFilePanelComponent {

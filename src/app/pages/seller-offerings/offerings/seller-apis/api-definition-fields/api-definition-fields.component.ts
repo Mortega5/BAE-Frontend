@@ -8,7 +8,7 @@ import { ApiOperationsEditorComponent } from '../api-operations-editor/api-opera
 @Component({
     selector: 'app-api-definition-fields',
     imports: [TranslatePipe, ApiOperationsEditorComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './api-definition-fields.component.html'
 })
 export class ApiDefinitionFieldsComponent {
