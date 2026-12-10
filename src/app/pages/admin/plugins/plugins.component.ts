@@ -72,7 +72,6 @@ export class PluginsComponent {
       },
       { header: 'ADMIN_PLUGINS._version', getValue: (item: PluginInfo) => item.version, width: 'w-[120px]', sortKey: 'version' },
       { header: 'ADMIN_PLUGINS._author', getValue: (item: PluginInfo) => item.author || '-', sortKey: 'author', hideOnMobile: true },
-      { header: 'ADMIN_PLUGINS._category', getValue: (item: PluginInfo) => item.categoryId || '-', cellClass: 'break-all', hideOnMobile: true },
       {
         header: 'ADMIN_PLUGINS._actions', type: 'actions', width: 'w-[80px]',
         actions: [{
