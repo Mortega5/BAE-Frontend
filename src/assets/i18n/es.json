@@ -1972,7 +1972,7 @@
     "_name": "Nombre",
     "_name_placeholder": "Introduce el nombre de la especificación",
     "_description": "Descripción",
-    "_description_placeholder": "Introduce una breve descripción del producto",
+    "_description_placeholder": "Introduce una breve descripción del recurso",
     "_next": "Siguiente",
     "_finish": "Finalizar",
     "_cancel": "Cancelar",
