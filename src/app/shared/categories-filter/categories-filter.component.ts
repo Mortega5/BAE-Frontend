@@ -1,7 +1,6 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { faCircle } from "@fortawesome/pro-regular-svg-icons";
 import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
-import { initFlowbite } from 'flowbite';
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -22,7 +21,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ActivateDirective, NgClass, FaIconComponent, CategoryItemComponent, TranslatePipe]
 })
-export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, AfterViewInit {
+export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
   private api = inject(ApiServiceService);
@@ -97,12 +96,18 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
     }
 
     await this.loadCatalogCategories();
-    this.cdr.detectChanges();
-    initFlowbite();
+    this.cdr.markForCheck();
   }
 
-  ngAfterViewInit() {
-    initFlowbite();
+  /** Indexes of the categories whose children are shown; several can be open at once. */
+  private expanded = new Set<number>();
+
+  isExpanded(idx: number): boolean {
+    return this.expanded.has(idx);
+  }
+
+  toggleExpanded(idx: number): void {
+    if (!this.expanded.delete(idx)) this.expanded.add(idx);
   }
 
   ngOnDestroy() {
@@ -338,9 +343,9 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges, 
   async ngOnChanges(changes: SimpleChanges) {
     const rootChange = changes['selectedRootId'];
     if (rootChange && !rootChange.firstChange) {
+      this.expanded.clear();
       await this.loadCatalogCategories();
-      this.cdr.detectChanges();
-      initFlowbite();
+      this.cdr.markForCheck();
     }
   }
 

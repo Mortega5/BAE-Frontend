@@ -27,4 +27,17 @@ describe('CategoriesFilterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps several accordion sections open at once and toggles each one', () => {
+    expect(component.isExpanded(0)).toBeFalse();
+
+    component.toggleExpanded(0);
+    component.toggleExpanded(2);
+    expect(component.isExpanded(0)).toBeTrue();
+    expect(component.isExpanded(2)).toBeTrue();
+
+    component.toggleExpanded(0);
+    expect(component.isExpanded(0)).toBeFalse();
+    expect(component.isExpanded(2)).toBeTrue();
+  });
 });

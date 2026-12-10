@@ -27,4 +27,25 @@ describe('CategoryItemComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('shows the children of a category only while it is expanded', () => {
+    fixture = TestBed.createComponent(CategoryItemComponent);
+    fixture.componentRef.setInput('data', {
+      id: 'urn:ngsi-ld:category:1', name: 'Parent', children: [{ id: 'urn:ngsi-ld:category:2', name: 'Child', children: [] }]
+    });
+    fixture.detectChanges();
+    const toggle = (): HTMLButtonElement => fixture.nativeElement.querySelector('[data-cy="searchCategoryDropdown"]');
+
+    expect(fixture.nativeElement.querySelector('[id^="accordion-body-"]')).toBeNull();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+
+    toggle().click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[id^="accordion-body-"]')).not.toBeNull();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+
+    toggle().click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[id^="accordion-body-"]')).toBeNull();
+  });
 });
