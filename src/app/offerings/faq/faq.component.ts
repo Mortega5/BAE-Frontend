@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { DomeBlogEntry, DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { extractBlogEntries, matchesBlogContentType } from 'src/app/pages/dome-blog/blog-entry.util';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownComponent } from 'ngx-markdown';
@@ -26,12 +27,12 @@ export class FaqComponent implements OnInit {
 
   protected readonly faChevronDown = faChevronDown;
   protected readonly faCircleQuestion = faCircleQuestion;
-  faqs: any[] = [];
+  faqs: DomeBlogEntry[] = [];
   openFaqId = '';
   checkAdmin = false;
   deletingEntryId: string | null = null;
   showDeleteConfirm = false;
-  pendingDeleteEntry: any = null;
+  pendingDeleteEntry: DomeBlogEntry | null = null;
   deleteConfirmTitle = 'FAQ._delete_faq';
   deleteConfirmMessage = '';
   deleteConfirmButtonText = 'BLOG_ENTRY._delete';
@@ -44,7 +45,7 @@ export class FaqComponent implements OnInit {
   async loadFaqs() {
     try {
       const response = await this.domeBlogService.getBlogEntries({ contentType: 'faq' });
-      this.faqs = this.extractEntries(response).filter((entry) => this.isFaqEntry(entry));
+      this.faqs = extractBlogEntries(response).filter((entry) => matchesBlogContentType(entry, 'faq'));
     } catch {
       this.faqs = [];
     }
@@ -58,16 +59,16 @@ export class FaqComponent implements OnInit {
     return this.openFaqId === id;
   }
 
-  getEntryId(entry: any): string {
-    return entry?._id || entry?.id || entry?.slug || entry?.title;
+  getEntryId(entry: DomeBlogEntry): string {
+    return entry?._id || (entry?.['id'] as string) || entry?.slug || entry?.title;
   }
 
   goToCreate() {
     this.router.navigate(['/blog-entry'], { queryParams: { type: 'faq' } });
   }
 
-  goToUpdate(entry: any) {
-    const id = entry?._id || entry?.id;
+  goToUpdate(entry: DomeBlogEntry) {
+    const id = (entry?._id || entry?.['id']) as string | undefined;
     if (!id) {
       return;
     }
@@ -79,12 +80,12 @@ export class FaqComponent implements OnInit {
     return this.checkAdmin;
   }
 
-  isDeletingEntry(entry: any): boolean {
-    return this.deletingEntryId === (entry?._id || entry?.id);
+  isDeletingEntry(entry: DomeBlogEntry): boolean {
+    return this.deletingEntryId === (entry?._id || entry?.['id']);
   }
 
-  openDeleteDialog(entry: any) {
-    const id = entry?._id || entry?.id;
+  openDeleteDialog(entry: DomeBlogEntry) {
+    const id = (entry?._id || entry?.['id']) as string | undefined;
     if (!id || this.isDeletingEntry(entry)) {
       return;
     }
@@ -100,7 +101,7 @@ export class FaqComponent implements OnInit {
   }
 
   async confirmDeleteEntry() {
-    const id = this.pendingDeleteEntry?._id || this.pendingDeleteEntry?.id;
+    const id = (this.pendingDeleteEntry?._id || this.pendingDeleteEntry?.['id']) as string | undefined;
     if (!id) {
       this.closeDeleteDialog();
       return;
@@ -125,20 +126,6 @@ export class FaqComponent implements OnInit {
         role.name === 'admin'
       );
     }
-  }
-
-  private extractEntries(response: any): any[] {
-    if (Array.isArray(response)) {
-      return response;
-    }
-
-    const possibleEntries = response?.items || response?.entries || response?.data || response?.results || response?.content;
-    return Array.isArray(possibleEntries) ? possibleEntries : [];
-  }
-
-  private isFaqEntry(entry: any): boolean {
-    const contentType = (entry?.contentType || entry?.type || '').toString().trim().toLowerCase();
-    return contentType === 'faq';
   }
 
 }

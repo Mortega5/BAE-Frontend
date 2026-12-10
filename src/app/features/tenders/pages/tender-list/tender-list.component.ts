@@ -9,7 +9,7 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { QUOTE_CATEGORIES, QUOTE_STATUSES, tenderStatusLabelKey } from 'src/app/models/quote.constants';
-import { Quote, QuoteStateType } from 'src/app/models/quote.model';
+import { Quote, QuoteItem, QuoteStateType } from 'src/app/models/quote.model';
 import { API_ROLES } from 'src/app/models/roles.constants';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { Tender, TenderStateType } from 'src/app/models/tender.model';
@@ -88,7 +88,7 @@ export class TenderListComponent implements OnInit {
     if (aux && aux.logged_as == aux.id) {
       this.currentUserId = aux.partyId;
     } else if (aux?.logged_as) {
-      this.currentUserId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId ?? null;
+      this.currentUserId = aux.organizations.find((element) => element.id == aux.logged_as)?.partyId ?? null;
     }
     this.isSeller = this.auth.hasAnyRole(['seller']);
     // ?role=seller keeps the provider tab across reloads, same as quotes and product-orders
@@ -111,7 +111,7 @@ export class TenderListComponent implements OnInit {
     this.table?.refresh();
   }
 
-  fetchTenders = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<TenderRow>> => {
+  fetchTenders = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<TenderRow>> => {
     if (!this.currentUserId) {
       throw new Error('User not authenticated');
     }
@@ -269,7 +269,7 @@ export class TenderListComponent implements OnInit {
     let name = this.organizationNames.get(id);
     if (!name) {
       name = this.accountService.getOrgInfo(id).then(
-        (org: any) => org?.tradingName || org?.name || id,
+        (org) => org?.tradingName || org?.name || id,
         () => id,
       );
       this.organizationNames.set(id, name);
@@ -278,7 +278,7 @@ export class TenderListComponent implements OnInit {
   }
 
   private mapTenderToQuote(tender: Tender): Quote {
-    const quoteItem: any = { state: this.mapTenderStateToQuoteState(tender.state) };
+    const quoteItem: QuoteItem = { state: this.mapTenderStateToQuoteState(tender.state) };
     if (tender.attachment) {
       quoteItem.attachment = [{
         name: tender.attachment.name,

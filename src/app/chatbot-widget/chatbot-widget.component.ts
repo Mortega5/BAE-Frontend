@@ -16,17 +16,16 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 })
 export class ChatbotWidgetComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
-  private el = inject(ElementRef);
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
   private localStorage = inject(LocalStorageService);
 
 
-  args: any;
   state: boolean;
-  messages: any[];
-  chatbox: any;
+  messages: { name: string; message: string; role?: string }[];
+  chatbox: HTMLElement;
 
   ngOnInit() {
-    this.chatbox = this.el.nativeElement.querySelector('.chatbox__support')
+    this.chatbox = this.el.nativeElement.querySelector<HTMLElement>('.chatbox__support')!
 
     this.state = false;
     this.messages = [];
@@ -41,7 +40,7 @@ export class ChatbotWidgetComponent implements OnInit {
   toggleState() {
     this.state = !this.state;
     this.cdr.detectChanges();
-    this.chatbox = this.el.nativeElement.querySelector('.chatbox__support')
+    this.chatbox = this.el.nativeElement.querySelector<HTMLElement>('.chatbox__support')!
     this.updateChatText();
     // show or hides the box
     /*if(this.state) {
@@ -53,7 +52,7 @@ export class ChatbotWidgetComponent implements OnInit {
   }
 
   onSendButton() {
-    const textField = this.chatbox.querySelector('input');
+    const textField = this.chatbox.querySelector('input')!;
     const text1 = textField.value
 
     if (text1 === "") {
@@ -73,12 +72,12 @@ export class ChatbotWidgetComponent implements OnInit {
       name = userInfo.username
 
       if (userInfo.logged_as !== userInfo.id) {
-        const loggedOrg = userInfo.organizations.find((element: { id: any; }) => element.id == userInfo.logged_as)
-        roles = loggedOrg.roles.map((elem: any) => {
+        const loggedOrg = userInfo.organizations.find(element => element.id == userInfo.logged_as)!
+        roles = loggedOrg.roles.map(elem => {
           return elem.name
         })
       } else {
-        roles = userInfo.roles.map((elem: any) => {
+        roles = userInfo.roles.map(elem => {
           return elem.name
         })
       }
@@ -123,7 +122,7 @@ export class ChatbotWidgetComponent implements OnInit {
       }
     });
 
-    const chatmessage = this.chatbox.querySelector('.chatbox__messages');
+    const chatmessage = this.chatbox.querySelector('.chatbox__messages')!;
     chatmessage.innerHTML = html;
 
     this.cdr.detectChanges();

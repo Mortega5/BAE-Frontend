@@ -52,7 +52,7 @@ export function noWhitespaceValidator(control: AbstractControl): ValidationError
   return isValid ? null : { whitespace: true };
 }
 
-function isValidSingleValue(value: any, parse: (v: string) => void): boolean {
+function isValidSingleValue(value: unknown, parse: (v: string) => void): boolean {
   if (typeof value !== 'string' || value.trim() === '') return true;
   try {
     parse(value);

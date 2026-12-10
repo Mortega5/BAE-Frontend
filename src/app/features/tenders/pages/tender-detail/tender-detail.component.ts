@@ -107,7 +107,7 @@ export class TenderDetailComponent implements OnInit {
     if (aux && aux.logged_as == aux.id) {
       this.currentUserId = aux.partyId;
     } else if (aux?.logged_as) {
-      this.currentUserId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId ?? null;
+      this.currentUserId = aux.organizations.find((element) => element.id == aux.logged_as)?.partyId ?? null;
     }
 
     this.offerColumns = [
@@ -209,7 +209,7 @@ export class TenderDetailComponent implements OnInit {
   downloadAttachment(quote: Quote) {
     this.quoteService.downloadAttachment(quote).subscribe({
       next: () => this.notificationService.showSuccess('TENDERS._download_started'),
-      error: (error: any) => this.notificationService.showError('TENDERS._download_error', { details: error?.message }),
+      error: (error: Error) => this.notificationService.showError('TENDERS._download_error', { details: error?.message }),
     });
   }
 
@@ -288,7 +288,7 @@ export class TenderDetailComponent implements OnInit {
         this.notificationService.showSuccess(success);
         void this.loadTender();
       },
-      error: (error: any) => this.notificationService.showError(failure, { details: error?.message }),
+      error: (error: Error) => this.notificationService.showError(failure, { details: error?.message }),
     });
   }
 
@@ -309,7 +309,7 @@ export class TenderDetailComponent implements OnInit {
       return Promise.resolve(id);
     }
     return this.accountService.getOrgInfo(id).then(
-      (org: any) => org?.tradingName || org?.name || id,
+      (org) => org?.tradingName || org?.name || id,
       () => id,
     );
   }

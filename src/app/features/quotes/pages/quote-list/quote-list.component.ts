@@ -81,7 +81,7 @@ export class QuoteListComponent implements OnInit {
     if (aux.logged_as == aux.id) {
       this.currentUserId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as);
+      const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as);
       this.currentUserId = loggedOrg?.partyId ?? null;
     }
     this.isSeller = this.auth.hasAnyRole(['seller']);
@@ -106,7 +106,7 @@ export class QuoteListComponent implements OnInit {
     this.table?.refresh();
   }
 
-  fetchQuotes = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<QuoteRow>> => {
+  fetchQuotes = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<QuoteRow>> => {
     if (!this.currentUserId) {
       throw new Error('User not authenticated');
     }
@@ -214,7 +214,7 @@ export class QuoteListComponent implements OnInit {
     let name = this.organizationNames.get(id);
     if (!name) {
       name = this.accountService.getOrgInfo(id).then(
-        (org: any) => org?.tradingName || org?.name || id,
+        (org) => org?.tradingName || org?.name || id,
         () => id,
       );
       this.organizationNames.set(id, name);
@@ -234,7 +234,7 @@ export class QuoteListComponent implements OnInit {
     let name = this.productNames.get(productId);
     if (!name) {
       name = this.productService.getProductById(productId).then(
-        (product: any) => product?.name || '-',
+        (product) => product?.name || '-',
         () => '-',
       );
       this.productNames.set(productId, name);

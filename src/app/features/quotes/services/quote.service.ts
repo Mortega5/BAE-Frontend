@@ -68,8 +68,8 @@ export class QuoteService {
     customerIdRef: string;
     providerIdRef: string;
     productOfferingId: string;
-  }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData, this.httpOptions);
+  }): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData, this.httpOptions);
   }
 
   /**
@@ -272,7 +272,7 @@ export class QuoteService {
   /**
    * @deprecated Use addNoteToQuote instead
    */
-  addNoteToQuoteOld(id: string, note: string): Observable<any> {
+  addNoteToQuoteOld(id: string, note: string): Observable<Quote> {
     return this.addNoteToQuote(id, note);
   }
 
@@ -558,7 +558,7 @@ export class QuoteService {
    * Broadcast message to all tendering quotes with the same external ID
    * POST /quoteManagement/tendering/broadcastMessage
    */
-  broadcastMessage(externalId: string, userId: string, messageContent: string): Observable<any> {
+  broadcastMessage(externalId: string, userId: string, messageContent: string): Observable<unknown> {
     const payload = {
       externalId,
       userId,
@@ -566,7 +566,7 @@ export class QuoteService {
     };
 
     console.log('Broadcasting message to external ID:', externalId);
-    return this.http.post<any>(`${this.apiUrl}/tendering/broadcastMessage`, payload, this.httpOptions);
+    return this.http.post<unknown>(`${this.apiUrl}/tendering/broadcastMessage`, payload, this.httpOptions);
   }
 
   /**
@@ -629,7 +629,7 @@ export class QuoteService {
     let quoteItemState = 'pending';
     if (quote.quoteItem && quote.quoteItem.length > 0) {
       const firstItem = quote.quoteItem[0];
-      quoteItemState = (firstItem as any).state || quote.state || 'pending';
+      quoteItemState = firstItem.state || quote.state || 'pending';
     } else if (quote.state) {
       quoteItemState = quote.state;
     }
