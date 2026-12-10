@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs/operators';
@@ -20,7 +20,7 @@ export interface QuoteRequestData {
 @Component({
     selector: 'app-quote-request-modal',
     imports: [FormsModule, ReactiveFormsModule, ModalComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <app-modal [visible]="isOpen" width="max-w-2xl" (closed)="onClose()">
         <!-- Modal Header -->
@@ -187,6 +187,7 @@ export class QuoteRequestModalComponent {
 
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
+  private cdr = inject(ChangeDetectorRef);
 
   quoteForm: FormGroup;
   isSubmitting = false;
@@ -275,6 +276,7 @@ export class QuoteRequestModalComponent {
           this.submitRequest.emit(requestData);
           this.isSubmitting = false;
           this.showSuccessMessage = true;
+          this.cdr.markForCheck();
         },
         error: (error: { error?: { message?: string }; message?: string } | null) => {
           console.error('Error creating quote or updating date:', error);
@@ -282,6 +284,7 @@ export class QuoteRequestModalComponent {
           this.showErrorMessage = true;
           // Extract user-friendly message from backend response
           this.errorMessage = error?.error?.message || error?.message || 'Error during the creation of the quote';
+          this.cdr.markForCheck();
         }
       });
     } else {
