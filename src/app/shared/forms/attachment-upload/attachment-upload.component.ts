@@ -6,7 +6,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCloudArrowUp, faFile, faSpinnerThird } from '@fortawesome/pro-solid-svg-icons';
 import { lastValueFrom } from 'rxjs';
-import { v4 as uuidv4 } from 'uuid';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
@@ -271,7 +270,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       return;
     }
 
-    const name = `${uuidv4()}_${file.name}`;
+    const name = `${crypto.randomUUID()}_${file.name}`;
     if (!this.filenameRegex.test(name)) {
       this.showInlineUploadError('FORMS.ATTACHMENT._invalid_name');
       return;

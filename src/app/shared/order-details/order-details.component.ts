@@ -21,7 +21,6 @@ import { ItemCardComponent } from 'src/app/shared/item-card/item-card.component'
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 
 /** An order as a list gives it (billing account still a reference) or after it is enriched. */
 type OrderLike = ProductOrder | EnrichedOrder;
@@ -317,7 +316,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
       try {
         await this.appendNote(this.orderToShow, {
           text: `Order state updated to ${state}`,
-          id: `urn:ngsi-ld:note:${uuidv4()}`,
+          id: `urn:ngsi-ld:note:${crypto.randomUUID()}`,
           author: this.partyId,
           date: new Date().toISOString()
         });
@@ -519,7 +518,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
 
     const newNote = {
       text: this.newNoteText,
-      id: `urn:ngsi-ld:note:${uuidv4()}`,
+      id: `urn:ngsi-ld:note:${crypto.randomUUID()}`,
       author: this.partyId,
       date: new Date().toISOString()
     };

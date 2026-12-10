@@ -3,7 +3,6 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, Change
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
-import { v4 as uuidv4 } from 'uuid';
 import { BadgeStatus } from '../../badge/badge.component';
 import { ButtonComponent } from '../../button/button.component';
 import { ModalComponent } from '../../modal/modal.component';
@@ -137,7 +136,7 @@ export class CharacteristicsEditorComponent {
     const item: CharacteristicItem = {
       // The charging backend matches price-plan profiles against characteristic ids,
       // so every characteristic needs one from the moment it's created.
-      id: this.editingChar?.id ?? `urn:ngsi-ld:characteristic:${uuidv4()}`,
+      id: this.editingChar?.id ?? `urn:ngsi-ld:characteristic:${crypto.randomUUID()}`,
       name: this.currentChar.name,
       description: this.currentChar.description ?? '',
       configurable: this.lockedConfigurable ?? this.currentChar.configurable,

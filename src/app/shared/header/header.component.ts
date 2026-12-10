@@ -26,7 +26,6 @@ import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
-import * as uuid from 'uuid';
 
 import { LoginInfo, LoginOrganization } from 'src/app/models/interfaces';
 import { LoginServiceService } from 'src/app/services/login-service.service';
@@ -529,7 +528,7 @@ export class HeaderComponent implements OnInit, DoCheck, OnDestroy {
 
   onLoginClick() {
     if (environment.SIOP_INFO.enabled === true && this.qrVerifier.intervalId === undefined) {
-      this.statePair = uuid.v4();
+      this.statePair = crypto.randomUUID();
 
       let verifierUrl =
         `${environment.SIOP_INFO.verifierHost}${environment.SIOP_INFO.verifierQRCodePath}` +
@@ -541,7 +540,7 @@ export class HeaderComponent implements OnInit, DoCheck, OnDestroy {
         newUrl.pathname = environment.SIOP_INFO.requestUri;
 
         const finalUrl = newUrl.toString();
-        const nonce = uuid.v4();
+        const nonce = crypto.randomUUID();
 
         verifierUrl =
           `${verifierUrl}&response_type=code&request_uri=${finalUrl}` +

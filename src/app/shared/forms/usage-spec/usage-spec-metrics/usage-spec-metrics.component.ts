@@ -11,7 +11,6 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { noWhitespaceValidator, uniqueValueValidatorFactory } from 'src/app/validators/validators';
-import { v4 as uuidv4 } from 'uuid';
 
 /** A metric of a usage specification: the fields the form edits, and whatever else the API keeps in it (a metric is saved as it came). */
 export interface UsageMetric {
@@ -121,7 +120,7 @@ export class UsageSpecMetricsComponent implements OnInit {
       return;
     }
     this.metrics = [...this.metrics, {
-      id: uuidv4(),
+      id: crypto.randomUUID(),
       name: this.metricsForm.value.name!.trim(),
       description: this.metricsForm.value.description,
       valueType: 'number'

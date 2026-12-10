@@ -18,7 +18,6 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
 import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
 import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
@@ -331,7 +330,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       for (const medium of profile.contactMedium) {
         if (medium.mediumType == 'Email') {
           this.contactmediums.push({
-            id: uuidv4(),
+            id: crypto.randomUUID(),
             mediumType: 'Email',
             preferred: medium.preferred,
             characteristic: {
@@ -341,7 +340,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
           })
         } else if (medium.mediumType == 'PostalAddress') {
           this.contactmediums.push({
-            id: uuidv4(),
+            id: crypto.randomUUID(),
             mediumType: medium.mediumType,
             preferred: medium.preferred,
             characteristic: {
@@ -355,7 +354,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
           })
         } else {
           this.contactmediums.push({
-            id: uuidv4(),
+            id: crypto.randomUUID(),
             mediumType: medium.mediumType,
             preferred: medium.preferred,
             characteristic: {
@@ -470,7 +469,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     } else {
       if (this.emailSelected) {
         this.contactmediums.push({
-          id: uuidv4(),
+          id: crypto.randomUUID(),
           mediumType: 'Email',
           preferred: false,
           characteristic: {
@@ -480,7 +479,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
         })
       } else if (this.addressSelected) {
         this.contactmediums.push({
-          id: uuidv4(),
+          id: crypto.randomUUID(),
           mediumType: 'PostalAddress',
           preferred: false,
           characteristic: {
@@ -494,7 +493,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
         })
       } else {
         this.contactmediums.push({
-          id: uuidv4(),
+          id: crypto.randomUUID(),
           mediumType: 'TelephoneNumber',
           preferred: false,
           characteristic: {

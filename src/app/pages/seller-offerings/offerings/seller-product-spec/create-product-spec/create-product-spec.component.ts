@@ -48,7 +48,6 @@ import { credentialConfigValidator } from 'src/app/shared/forms/credential-confi
 import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { buildDatasetColumns, datasetVisibility, pageOfDatasets } from '../../seller-datasets/dataset-table';
 import { buildDatasetProductCharacteristics } from '../../seller-datasets/dataset-policy';
@@ -852,7 +851,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   onSelfAttestationChange(file: PickedFile | null): void {
     this.pendingCompliance.remember(file);
     this.selfAtt = file ? {
-      id: this.selfAtt?.id || ('urn:ngsi-ld:characteristic:' + uuidv4()),
+      id: this.selfAtt?.id || ('urn:ngsi-ld:characteristic:' + crypto.randomUUID()),
       name: 'Compliance:SelfAtt',
       productSpecCharacteristicValue: [{ isDefault: true, value: file.url }]
     } : null;
@@ -1061,7 +1060,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     const existingNames = new Set(this.prodChars.map(c => c.name));
     const missing = HELM_DEPLOYMENT_CHARACTERISTICS
       .filter(d => !existingNames.has(d.name))
-      .map(d => ({ ...d, id: 'urn:ngsi-ld:characteristic:' + uuidv4() }));
+      .map(d => ({ ...d, id: 'urn:ngsi-ld:characteristic:' + crypto.randomUUID() }));
 
     this.prodChars = [...this.prodChars, ...missing];
     this.characteristicItems = this.buildCharacteristicItems();
@@ -1088,7 +1087,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
         this.finishChars.push({
-          id: 'urn:ngsi-ld:characteristic:' + uuidv4(),
+          id: 'urn:ngsi-ld:characteristic:' + crypto.randomUUID(),
           name: entry.name,
           productSpecCharacteristicValue: [{
             isDefault: true,
@@ -1108,7 +1107,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         ? this.selfAtt.id
         : (selfAttIndex !== -1 && this.finishChars[selfAttIndex]?.id
           ? this.finishChars[selfAttIndex].id
-          : `urn:ngsi-ld:characteristic:${uuidv4()}`);
+          : `urn:ngsi-ld:characteristic:${crypto.randomUUID()}`);
 
       const selfAttestationCharacteristic = {
         id: selfAttId,
@@ -1178,11 +1177,11 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     }
     if (!this.kindMode && this.generalForm.value.dspCompatible) {
       this.productSpecToCreate!.productSpecCharacteristic = this.productSpecToCreate?.productSpecCharacteristic || [];
-      this.productSpecToCreate!.externalId = uuidv4();
+      this.productSpecToCreate!.externalId = crypto.randomUUID();
       this.productSpecToCreate!['@schemaLocation'] = environment.DSP_SCHEMA;
       this.endpointUrls.forEach(endpoint => {
         this.productSpecToCreate!.productSpecCharacteristic!.push({
-          id: uuidv4(),
+          id: crypto.randomUUID(),
           description: endpoint.description,
           valueType: 'endpointUrl',
           name: endpoint.name,

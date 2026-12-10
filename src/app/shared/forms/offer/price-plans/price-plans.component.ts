@@ -14,7 +14,6 @@ import {TranslatePipe} from "@ngx-translate/core";
 import {PricePlanDrawerComponent} from "./price-plan-drawer/price-plan-drawer.component";
 import {PlanSubtypeModalComponent} from "./plan-subtype-modal/plan-subtype-modal.component";
 import { isProfileSelectableCharacteristic } from "./profile-value.util";
-import { v4 as uuidv4 } from 'uuid';
 import {pricePlanValidator, uniqueNameValidatorFactory} from "../../../../validators/validators";
 import { ReactiveFormsModule } from '@angular/forms';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -536,7 +535,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   }
 
   private generateId(): string {
-    return `temp-id:${uuidv4()}`; // Generates a random ID
+    return `temp-id:${crypto.randomUUID()}`; // Generates a random ID
   }
 
   openPricePlanDrawer(plan: PricePlan | null = null) {

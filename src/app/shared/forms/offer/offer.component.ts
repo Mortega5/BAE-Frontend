@@ -62,7 +62,6 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 import { StepChangedEvent, StepperComponent } from 'src/app/shared/stepper/stepper.component';
-import { v4 as uuidv4 } from 'uuid';
 import { environment } from '../../../../environments/environment';
 import { FormChangeState, LoginInfo, PricePlanChangeState } from "../../../models/interfaces";
 import { ApiServiceService } from "../../../services/product-service.service";
@@ -1874,7 +1873,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private helmCharacteristics(): ProductSpecificationCharacteristic[] {
     if (this.softwareDeployment?.value?.type !== 'helm') return [];
     const present = new Set(this.characteristics.map(c => c.name));
-    return HELM_DEPLOYMENT_CHARACTERISTICS.filter(c => !present.has(c.name)).map(c => ({ ...c, id: 'urn:ngsi-ld:characteristic:' + uuidv4() }));
+    return HELM_DEPLOYMENT_CHARACTERISTICS.filter(c => !present.has(c.name)).map(c => ({ ...c, id: 'urn:ngsi-ld:characteristic:' + crypto.randomUUID() }));
   }
 
   private async createSoftwareProduct(lifecycleStatus: 'Active' | 'Launched'): Promise<boolean> {
@@ -2037,7 +2036,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
         accessPolicy: contractDefinition.accessPolicy ? JSON.parse(contractDefinition.accessPolicy) : '',
         '@schemaLocation': environment.DSP_CONTRACT_DEFINITION_SCHEMA
       })
-      offer.externalId = uuidv4()
+      offer.externalId = crypto.randomUUID()
       offer['@schemaLocation'] = environment.DSP_SCHEMA
     }
     if (!this.bundleChecked && this.formType === 'create') {

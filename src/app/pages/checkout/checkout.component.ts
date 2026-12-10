@@ -24,7 +24,6 @@ import {ProductOrderService} from "../../services/product-order-service.service"
 import {BillingAddressComponent} from "./billing-address/billing-address.component";
 import {BillingAccountFormComponent} from "../../shared/billing-account-form/billing-account-form.component";
 import { PaymentService } from 'src/app/services/payment.service';
-import { v4 as uuidv4 } from 'uuid';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ContentCardComponent } from '../../shared/content-card/content-card.component';
@@ -353,7 +352,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       if(this.orderNote!=''){
         const newNote = {
           text: this.orderNote,
-          id: `urn:ngsi-ld:note:${uuidv4()}`,
+          id: `urn:ngsi-ld:note:${crypto.randomUUID()}`,
           author: this.relatedParty,
           date: new Date().toISOString()
         };
@@ -597,7 +596,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         console.log(cartItem)
           const response = await lastValueFrom( this.priceService.calculatePrice({
                 "productOrder":{
-                    "id": uuidv4(),
+                    "id": crypto.randomUUID(),
                     "productOrderItem":[{
                       action: "add",
                       id: cartItem.id, // product offering id

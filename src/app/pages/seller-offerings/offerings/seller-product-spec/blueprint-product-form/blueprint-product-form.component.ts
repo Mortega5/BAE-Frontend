@@ -17,7 +17,6 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import type { CreateProductSpecComponent } from '../create-product-spec/create-product-spec.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { yamlValidator } from 'src/app/validators/validators';
-import { v4 as uuidv4 } from 'uuid';
 import type { ProductSpecification, ProductSpecificationRelationship } from 'src/app/models/tmf/product-catalog';
 export type { ProductSpecificationRelationship };
 
@@ -405,7 +404,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
       .slice(0, 40)
       .replace(/-+$/, '');
 
-    const base = slug ? `step-${slug}` : `step-${uuidv4()}`;
+    const base = slug ? `step-${slug}` : `step-${crypto.randomUUID()}`;
     const taken = new Set(this.orchestrationSteps.map(s => s.id));
     if (!taken.has(base)) return base;
 

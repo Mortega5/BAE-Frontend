@@ -8,7 +8,6 @@ import {PriceServiceService} from "../../services/price-service.service";
 import {AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import {EventMessageService} from "../../services/event-message.service";
-import { v4 as uuidv4 } from 'uuid';
 import { certifications } from 'src/app/models/certification-standards.const';
 import { AppliedMetric, PricePlanMetricsService, SelectedCharacteristicValue } from 'src/app/services/price-plan-metrics.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -989,7 +988,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
     orderItems.push(prod);
 
     const prodOrder = {
-      "id": uuidv4(),
+      "id": crypto.randomUUID(),
       "productOrderItem": orderItems
     }
 

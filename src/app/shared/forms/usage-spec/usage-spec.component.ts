@@ -17,7 +17,6 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 import { StepperStepDirective } from 'src/app/shared/stepper/stepper-step.directive';
 import { StepChangedEvent, StepperComponent } from 'src/app/shared/stepper/stepper.component';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 import { FormChangeState } from "../../../models/interfaces";
 import { NotificationService } from '../../../services/notification.service';
 import { ApiServiceService } from "../../../services/product-service.service";
@@ -215,7 +214,7 @@ export class UsageSpecComponent implements OnInit, OnDestroy, LeaveConfirmable {
     if (this.usageSpec) {
       const metrics = this.usageSpec['specCharacteristic'] = ((this.usageSpec['specCharacteristic'] as UsageMetric[] | undefined) || []).map(item => ({
         ...item,
-        id: uuidv4()
+        id: crypto.randomUUID()
       }));
       this.usageSpecForm.patchValue({
         generalInfo: {

@@ -46,7 +46,6 @@ import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/pa
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { BlueprintProductFormValue, BlueprintProductFormComponent, OrchestrationStepEmit } from '../blueprint-product-form/blueprint-product-form.component';
 import { datasetVisibility } from '../../seller-datasets/dataset-table';
@@ -975,7 +974,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         const index = this.selectedISOS.findIndex(item => item.name === char.name);
         if (index == -1) {
           this.prodChars.push({
-            id: char.id ? char.id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
+            id: char.id ? char.id : 'urn:ngsi-ld:characteristic:' + crypto.randomUUID(),
             name: char.name,
             description: char.description ? char.description : '',
             configurable: char.configurable,
@@ -1147,7 +1146,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   onSelfAttestationChange(file: UploadedAttachment | null): void {
     this.pendingCompliance.remember(file);
     this.selfAtt = file ? {
-      id: this.selfAtt?.id || ('urn:ngsi-ld:characteristic:' + uuidv4()),
+      id: this.selfAtt?.id || ('urn:ngsi-ld:characteristic:' + crypto.randomUUID()),
       name: 'Compliance:SelfAtt',
       productSpecCharacteristicValue: [{ isDefault: true, value: file.url }]
     } : null;
@@ -1331,7 +1330,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     const existingNames = new Set(this.prodChars.map(c => c.name));
     const missing = HELM_DEPLOYMENT_CHARACTERISTICS
       .filter(d => !existingNames.has(d.name))
-      .map(d => ({ ...d, id: 'urn:ngsi-ld:characteristic:' + uuidv4() }));
+      .map(d => ({ ...d, id: 'urn:ngsi-ld:characteristic:' + crypto.randomUUID() }));
 
     this.prodChars = [...this.prodChars, ...missing];
     this.characteristicItems = this.buildCharacteristicItems();
@@ -1386,7 +1385,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
         this.finishChars.push({
-          id: entry.id ? entry.id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
+          id: entry.id ? entry.id : 'urn:ngsi-ld:characteristic:' + crypto.randomUUID(),
           name: entry.name,
           productSpecCharacteristicValue: [{
             isDefault: true,
@@ -1404,7 +1403,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       const index = this.finishChars.findIndex(item => item.name === entry.name);
       if (index == -1) {
         this.finishChars.push({
-          id: entry.id ? entry.id : 'urn:ngsi-ld:characteristic:' + uuidv4(),
+          id: entry.id ? entry.id : 'urn:ngsi-ld:characteristic:' + crypto.randomUUID(),
           name: entry.name,
           productSpecCharacteristicValue: [{
             isDefault: true,
@@ -1424,7 +1423,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         ? this.selfAtt.id
         : (selfAttIndex !== -1 && this.finishChars[selfAttIndex]?.id
           ? this.finishChars[selfAttIndex].id
-          : `urn:ngsi-ld:characteristic:${uuidv4()}`);
+          : `urn:ngsi-ld:characteristic:${crypto.randomUUID()}`);
 
       const selfAttestationCharacteristic = {
         id: selfAttId,
@@ -1445,7 +1444,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     // Load compliance VCs
     if (this.complianceVC != null) {
       this.finishChars.push({
-        id: this.complianceVCId ? this.complianceVCId : `urn:ngsi-ld:characteristic:${uuidv4()}`,
+        id: this.complianceVCId ? this.complianceVCId : `urn:ngsi-ld:characteristic:${crypto.randomUUID()}`,
         name: `Compliance:VC`,
         productSpecCharacteristicValue: [{
           isDefault: true,
@@ -1785,7 +1784,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   addEndpointUrl(): void {
     if (!this.newEndpointForm.valid) return;
     const { name, url, description } = this.newEndpointForm.value;
-    this.endpointUrls = [...this.endpointUrls, { url: url.trim(), description: description.trim(), name: (name ?? '').trim(), id: uuidv4() }];
+    this.endpointUrls = [...this.endpointUrls, { url: url.trim(), description: description.trim(), name: (name ?? '').trim(), id: crypto.randomUUID() }];
     this.newEndpointForm.reset();
   }
 

@@ -12,7 +12,6 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 import { PackageDeploymentComponent } from '../../../../../shared/forms/package-deployment/package-deployment';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
@@ -151,7 +150,7 @@ export class SoftwareCharacteristicsComponent implements OnInit, OnDestroy {
 
     const editing = this.editingIndex != null ? this.characteristics[this.editingIndex] : null;
     const char: Characteristic = {
-      id: editing?.id ?? 'urn:ngsi-ld:characteristic:' + uuidv4(),
+      id: editing?.id ?? 'urn:ngsi-ld:characteristic:' + crypto.randomUUID(),
       name: this.charForm.get('charName')!.value.trim(),
       valueType: this.charType,
       ...(this.charType === 'deployment' && { '@schemaLocation': environment.DEPLOYMENT_SCHEMA_LOCATION }),
