@@ -1,7 +1,6 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -34,7 +33,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     styleUrl: './seller-product-spec.component.css',
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ProductSpecActionsComponent, ProductSpecDockComponent, TranslatePipe]
 })
-export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SellerProductSpecComponent implements OnInit, OnDestroy {
   private prodSpecService = inject(ProductSpecServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
@@ -186,11 +185,6 @@ export class SellerProductSpecComponent implements OnInit, OnDestroy, AfterViewI
         }
       });
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchProdSpecs = (params: PageRequest): Promise<PageResult<ProductSpecification>> => {

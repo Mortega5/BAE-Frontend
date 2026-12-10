@@ -1,11 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faDownload } from "@fortawesome/pro-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -51,7 +50,7 @@ interface AppliedRate extends AppliedCustomerBillingRate {
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './invoices-info.component.css'
 })
-export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
+export class InvoicesInfoComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
   private cdr = inject(ChangeDetectorRef);
   private invoicesService = inject(InvoicesService);
@@ -109,7 +108,6 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
       this.showInvoiceDetails = false;
       this.cdr.detectChanges();
     }
-    initFlowbite();
   }
 
   ngOnInit() {
@@ -146,11 +144,6 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
       this.role = (requestedRole === this.sellerRole && this.isSeller) ? this.sellerRole : this.buyerRole;
       this.paginatedTable?.refresh(true);
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchInvoices = async (params: PageRequest): Promise<PageResult<InvoiceRow>> => {

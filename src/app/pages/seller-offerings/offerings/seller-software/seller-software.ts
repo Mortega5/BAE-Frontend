@@ -1,9 +1,8 @@
 
-import { Component, OnDestroy, OnInit, ViewChild, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -28,7 +27,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     styleUrl: './seller-software.css',
     imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
-export class SellerSoftware implements OnInit, OnDestroy, AfterViewInit {
+export class SellerSoftware implements OnInit, OnDestroy {
   private api = inject(ApiServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
@@ -133,11 +132,6 @@ export class SellerSoftware implements OnInit, OnDestroy, AfterViewInit {
         }
       });
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchSoftware = (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<SoftwareResource>> => {

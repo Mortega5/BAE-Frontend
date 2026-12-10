@@ -1,7 +1,6 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
@@ -31,7 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     styleUrl: './seller-service-spec.component.css',
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ServiceSpecActionsComponent, ServiceSpecDockComponent, TranslatePipe]
 })
-export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SellerServiceSpecComponent implements OnInit, OnDestroy {
   private servSpecService = inject(ServiceSpecServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
@@ -161,11 +160,6 @@ export class SellerServiceSpecComponent implements OnInit, OnDestroy, AfterViewI
         }
       });
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchServSpecs = (params: PageRequest): Promise<PageResult<ServiceSpecification>> => {

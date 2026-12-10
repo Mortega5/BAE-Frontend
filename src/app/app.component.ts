@@ -1,5 +1,4 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
-import { initFlowbite } from 'flowbite';
 import {LocalStorageService} from "./services/local-storage.service";
 import {EventMessageService} from "./services/event-message.service";
 import { NavigationEnd, RouterOutlet } from '@angular/router';
@@ -59,7 +58,6 @@ export class AppComponent implements OnInit {
     const providerThemeName = environment.providerThemeName;
     this.themeService.initializeProviderTheme(providerThemeName);
 
-    initFlowbite();
     if(!this.localStorage.getObject('selected_categories'))
       this.localStorage.setObject('selected_categories', []);
     if(!this.localStorage.getObject('cart_items'))
@@ -78,7 +76,6 @@ export class AppComponent implements OnInit {
         // refresh loop instead of scheduling one with a NaN duration.
         if (info?.expire) {
           this.refreshApi.startInterval(((info.expire - moment().unix())-4)*1000, ev);
-          initFlowbite();
         }
       }
     })
@@ -86,7 +83,6 @@ export class AppComponent implements OnInit {
     if (aux) {
       this.refreshApi.stopInterval();
       this.refreshApi.startInterval(((aux.expire - moment().unix())-4)*1000, aux);
-      initFlowbite();
     }
 
     // Keep other open tabs in sync: a login/logout/session-switch there

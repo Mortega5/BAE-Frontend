@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormControl, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { initFlowbite } from 'flowbite';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -127,7 +126,6 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
     this.selectedDate = today.toISOString();
     this.initPartyInfo();
     setTimeout(() => {
-      initFlowbite();
     }, 500);
   }
 
@@ -161,7 +159,6 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       this.profileForm.reset();
       this.getProfile();
     }
-    initFlowbite();
   }
 
   private buildOrgFields(): FormField[] {
@@ -221,7 +218,6 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     })
     this.cdr.detectChanges();
-    initFlowbite();
   }
 
   async updateProfile() {

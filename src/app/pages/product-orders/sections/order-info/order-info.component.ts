@@ -4,7 +4,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faStickyNote, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -143,7 +142,6 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
       this.role = (requestedRole === this.sellerRole && this.isSeller) ? this.sellerRole : this.buyerRole;
       this.paginatedTable?.refresh(true);
     }
-    initFlowbite();
   }
 
 

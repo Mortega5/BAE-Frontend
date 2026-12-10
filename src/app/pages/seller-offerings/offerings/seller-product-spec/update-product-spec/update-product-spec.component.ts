@@ -5,7 +5,6 @@ import { ChangeDetectorRef, Component, DoCheck, OnDestroy, OnInit, ViewChild, in
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
 import { forkJoin, lastValueFrom, of, Subject } from 'rxjs';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { catchError, filter, map, takeUntil, tap } from 'rxjs/operators';
@@ -583,7 +582,6 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         this.datasetCredentials.set(credentialsConfigurationOf(this.prod));
       }
       this.initialEditSignature = this.editSignature();
-      initFlowbite();
     } catch (error) {
       console.error('Error loading product spec', error);
     } finally {

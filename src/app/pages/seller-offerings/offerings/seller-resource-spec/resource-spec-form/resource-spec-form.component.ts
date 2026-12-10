@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, C
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
 import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AssetType } from 'src/app/models/asset-type.model';
@@ -223,7 +222,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.res = await this.fetchResSpecById(id);
         this.generalForm.get('baseTemplate')!.disable();
         this.populateResInfo();
-        initFlowbite();
       } catch (error) {
         console.error('Error loading resource spec', error);
       } finally {
@@ -664,7 +662,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   onStepChanged(event: StepChangedEvent): void {
     this.currentStep = event.step;
     this.currentStepId = event.stepId ?? 'general';
-    if (this.currentStepId === 'characteristics' && this.isUpdate) setTimeout(() => initFlowbite(), 100);
     if (event.isLastStep) this.prepareData();
   }
 }

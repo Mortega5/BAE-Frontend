@@ -5,7 +5,6 @@ import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import {LocalStorageService} from "src/app/services/local-storage.service";
 import {EventMessageService} from "src/app/services/event-message.service";
 import { NotificationService } from 'src/app/services/notification.service';
-import { initFlowbite } from 'flowbite';
 import { FormGroup, FormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -133,7 +132,6 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
     this.categories = categoryTrees.filter(Boolean);
     this.loading=false;
     this.cdr.detectChanges();
-    initFlowbite();
   }
 
   private async loadCategorySubtree(parent: Category): Promise<Category> {

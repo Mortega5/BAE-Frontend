@@ -1,7 +1,6 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
@@ -31,7 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     styleUrl: './seller-resource-spec.component.css',
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ResourceSpecActionsComponent, ResourceSpecDockComponent, TranslatePipe]
 })
-export class SellerResourceSpecComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SellerResourceSpecComponent implements OnInit, OnDestroy {
   private resSpecService = inject(ResourceSpecServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
@@ -162,11 +161,6 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy, AfterView
         }
       });
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchResSpecs = (params: PageRequest): Promise<PageResult<ResourceSpecification>> => {

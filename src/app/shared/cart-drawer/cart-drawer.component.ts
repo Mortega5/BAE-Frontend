@@ -60,11 +60,6 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  /*@HostListener('document:click')
-  onClick() {
-    document.querySelector("body > div[drawer-backdrop]")?.remove()
-  }*/
-
   ngOnInit(): void {
     this.loading=true;
     this.showBackDrop=true;

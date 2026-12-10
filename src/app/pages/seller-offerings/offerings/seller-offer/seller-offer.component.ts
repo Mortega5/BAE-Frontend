@@ -1,7 +1,6 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -35,7 +34,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, SplitButtonComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, BadgeComponent, OfferActionsComponent, OfferDockComponent, TranslatePipe]
 })
-export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SellerOfferComponent implements OnInit, OnDestroy {
   private api = inject(ApiServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
@@ -180,11 +179,6 @@ export class SellerOfferComponent implements OnInit, OnDestroy, AfterViewInit {
         }
       });
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchOffers = async (params: PageRequest): Promise<PageResult<ProductOffering>> => {

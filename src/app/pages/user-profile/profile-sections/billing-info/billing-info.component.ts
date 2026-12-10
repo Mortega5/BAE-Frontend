@@ -3,7 +3,6 @@ import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { faEdit } from '@fortawesome/pro-solid-svg-icons';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
@@ -146,7 +145,6 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
       this.billingColumns = this.buildBillingColumns();
       this.getBilling();
     }
-    initFlowbite();
   }
 
   getBilling() {
@@ -218,7 +216,6 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     })
 
     this.cdr.detectChanges();
-    initFlowbite();
   }
 
   selectBill(baddr: billingAccountCart) {

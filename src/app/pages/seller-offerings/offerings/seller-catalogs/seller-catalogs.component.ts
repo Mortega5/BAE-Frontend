@@ -1,8 +1,7 @@
-import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faIdCard, faSort } from "@fortawesome/pro-solid-svg-icons";
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -29,7 +28,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
-export class SellerCatalogsComponent implements OnInit, OnDestroy, AfterViewInit {
+export class SellerCatalogsComponent implements OnInit, OnDestroy {
   private api = inject(ApiServiceService);
   private localStorage = inject(LocalStorageService);
   private eventMessage = inject(EventMessageService);
@@ -131,11 +130,6 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy, AfterViewInit
         }
       });
     }
-    initFlowbite();
-  }
-
-  ngAfterViewInit() {
-    initFlowbite();
   }
 
   fetchCatalogs = (params: PageRequest): Promise<PageResult<Catalog>> => {

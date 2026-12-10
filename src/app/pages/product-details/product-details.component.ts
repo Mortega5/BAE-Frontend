@@ -7,7 +7,6 @@ import { licenseTermOf, termsFilesOf } from 'src/app/models/offering-terms';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, inject, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
-import { initFlowbite } from 'flowbite';
 import { findIconByName } from 'src/app/config/popular-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import type { AttachmentRefOrValue, CharacteristicValueSpecification, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
@@ -309,7 +308,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   async ngOnInit() {
-    initFlowbite();
 
     if (this.previewProductOff) {
       await this.applyPreviewOffer();
@@ -1290,7 +1288,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   goToOrgDetails(id: string) {
-    //document.querySelector("body > div[modal-backdrop]")?.remove()
     this.router.navigate(['/org-details', id]);
   }
 

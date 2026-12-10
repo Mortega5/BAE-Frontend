@@ -4,7 +4,6 @@ import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
 import moment from 'moment';
 import { map, Subject, takeUntil } from 'rxjs';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -146,7 +145,6 @@ export class LandingComponent implements OnInit, OnDestroy {
 
         this.localStorage.addLoginInfo(info);
         this.eventMessage.emitLogin(info);
-        initFlowbite();
         this.cdr.markForCheck();
       }).catch((error) => {
         console.error('Error exchanging login token', error);

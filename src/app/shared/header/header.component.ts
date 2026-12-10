@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, Injector, OnDestroy, OnInit, ViewChild, afterNextRender, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   faAddressCard,
@@ -23,7 +23,6 @@ import {
   faUsers
 } from '@fortawesome/sharp-solid-svg-icons';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
@@ -58,13 +57,12 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     styleUrls: ['./header.component.css'],
     imports: [ActivateDirective, NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
-export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestroy {
+export class HeaderComponent implements OnInit, DoCheck, OnDestroy {
   private translate = inject(TranslateService);
   private localeService = inject(LocaleService);
   private localStorage = inject(LocalStorageService);
   private loginService = inject(LoginServiceService);
   private cdr = inject(ChangeDetectorRef);
-  private injector = inject(Injector);
   private eventMessage = inject(EventMessageService);
   private router = inject(Router);
   private qrVerifier = inject(QrVerifierService);
@@ -356,11 +354,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       }
     });
 
-    initFlowbite();
-  }
-
-  ngAfterViewInit(): void {
-    initFlowbite();
   }
 
   ngOnDestroy(): void {
@@ -421,9 +414,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     }
 
     this.cdr.markForCheck();
-    // Flowbite binds data-dropdown-toggle by scanning the DOM, and the nav menus that depend on the login only exist once this state
-    // is drawn: without a zone nothing draws them before an earlier initFlowbite() runs, so bind again after the next render.
-    afterNextRender(() => initFlowbite(), { injector: this.injector });
   }
 
   private resetLoginState() {
@@ -504,7 +494,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
       this.localStorage.setObject('login_items', this.loginInfo);
       this.eventMessage.emitChangedSession(this.loginInfo);
       this.hydrateLoginFromStorage();
-      initFlowbite();
       this.notificationService.showInfo(this.translate.instant('HEADER._session_switched_personal'));
       return;
     }
@@ -527,7 +516,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, DoCheck, OnDestro
     this.localStorage.setObject('login_items', this.loginInfo);
     this.eventMessage.emitChangedSession(this.loginInfo);
     this.hydrateLoginFromStorage();
-    initFlowbite();
     this.notificationService.showInfo(this.translate.instant('HEADER._session_switched_org', { org: org.name }));
   }
 
