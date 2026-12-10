@@ -41,7 +41,7 @@
   } @else {
   <app-stepper [allUnlocked]="isUpdate" [canAdvance]="canAdvance"
     [submitLabel]="isUpdate ? 'UPDATE_RES_SPEC._update_res' : 'CREATE_RES_SPEC._create_res'"
-    [submitAlwaysVisible]="isUpdate" [submitDisabled]="!generalValid || loading"
+    [submitAlwaysVisible]="isUpdate" [submitDisabled]="!generalValid || loading || (pluginMode && !assetDetails.valid)"
     (stepChanged)="onStepChanged($event)" (submitted)="save()">
 
     <!-- Step 1: General Info -->
@@ -56,6 +56,15 @@
         <app-dynamic-form class="block" [fields]="generalFormFields" [formGroup]="generalForm" />
       </div>
     </ng-template>
+
+    <!-- A resource of a type of asset (a plugin): its file and its fields -->
+    @if (pluginMode) {
+    <ng-template stepperStep="{{ 'CREATE_RES_SPEC._step_resource_details' | translate }}" stepId="plugin">
+      <app-asset-type-details [type]="assetDetails.type!" i18nPrefix="CREATE_RES_SPEC" [fileFields]="assetDetails.fileFields"
+        [fileForm]="assetDetails.fileForm" [metadataFields]="assetDetails.metadataFields" [metadataForm]="assetDetails.metadataForm"
+        [storedFileId]="assetDetails.storedFileId" [pickedFile]="assetDetails.pendingFile !== null" />
+    </ng-template>
+    }
 
     <!-- Step 2: Characteristics -->
     <ng-template stepperStep="{{ 'SPEC_STEPS._configuration_options' | translate }}" stepId="characteristics">

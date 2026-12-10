@@ -2002,7 +2002,19 @@
     "_load_error": "Se ha producido un error al cargar el software de esta oferta.",
     "_validate_error": "Se ha producido un error al validar el recurso.",
     "_base_template": "Plantilla",
-    "_configurable": "Configurable"
+    "_configurable": "Configurable",
+    "_resource_type": "Tipo de recurso",
+    "_step_resource_details": "Detalles del recurso",
+    "_asset_details_title": "Detalles del plugin",
+    "_asset_accepted_types": "Tipos de archivo aceptados:",
+    "_asset_file": "Archivo del plugin",
+    "_asset_file_pending": "El archivo se sube al guardar",
+    "_asset_file_name_error": "El nombre del archivo solo puede contener letras, números, puntos, guiones y guiones bajos",
+    "_asset_select_placeholder": "Selecciona una opción",
+    "_asset_file_size_error": "El archivo es demasiado grande",
+    "_asset_upload_error": "No se pudo subir el archivo",
+    "_resource_type_none": "Ninguno",
+    "_resource_types_error": "No se pudieron cargar los tipos de plugin"
   },
   "UPDATE_RES_SPEC": {
     "_not_found": "No se pudo encontrar esta especificación de recurso.",
@@ -2159,7 +2171,19 @@
     "_validate_success": "Especificación de servicio validada correctamente",
     "_create_error": "¡Se ha producido un error al crear el servicio!",
     "_update_error": "¡Se ha producido un error al actualizar el servicio!",
-    "_validate_error": "¡Se ha producido un error al validar el servicio!"
+    "_validate_error": "¡Se ha producido un error al validar el servicio!",
+    "_service_type": "Tipo de servicio",
+    "_step_service_details": "Detalles del servicio",
+    "_asset_details_title": "Detalles del plugin",
+    "_asset_accepted_types": "Tipos de archivo aceptados:",
+    "_asset_file": "Archivo del plugin",
+    "_asset_file_pending": "El archivo se sube al guardar",
+    "_asset_file_name_error": "El nombre del archivo solo puede contener letras, números, puntos, guiones y guiones bajos",
+    "_asset_select_placeholder": "Selecciona una opción",
+    "_asset_file_size_error": "El archivo es demasiado grande",
+    "_asset_upload_error": "No se pudo subir el archivo",
+    "_service_type_none": "Ninguno",
+    "_service_types_error": "No se pudieron cargar los tipos de plugin"
   },
   "PACKAGE_DEPLOYMENT": {
     "_type_helm": "Helm",

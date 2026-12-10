@@ -2001,7 +2001,19 @@
     "_load_error": "There was an error while loading the software of this offer!",
     "_validate_error": "There was an error while validating the resource!",
     "_base_template": "Template",
-    "_configurable": "Configurable"
+    "_configurable": "Configurable",
+    "_resource_type": "Resource type",
+    "_step_resource_details": "Resource details",
+    "_asset_details_title": "Plugin details",
+    "_asset_accepted_types": "Accepted file types:",
+    "_asset_file": "Plugin file",
+    "_asset_file_pending": "The file is uploaded when you save",
+    "_asset_file_name_error": "The file name can only contain letters, numbers, dots, dashes and underscores",
+    "_asset_select_placeholder": "Select an option",
+    "_asset_file_size_error": "The file is too big",
+    "_asset_upload_error": "The file could not be uploaded",
+    "_resource_type_none": "None",
+    "_resource_types_error": "The types of plugin could not be loaded"
   },
   "UPDATE_RES_SPEC": {
     "_not_found": "This resource specification could not be found.",
@@ -2158,7 +2170,19 @@
     "_validate_success": "Service specification successfully validated",
     "_create_error": "There was an error while creating the service!",
     "_update_error": "There was an error while updating the service!",
-    "_validate_error": "There was an error while validating the service!"
+    "_validate_error": "There was an error while validating the service!",
+    "_service_type": "Service type",
+    "_step_service_details": "Service details",
+    "_asset_details_title": "Plugin details",
+    "_asset_accepted_types": "Accepted file types:",
+    "_asset_file": "Plugin file",
+    "_asset_file_pending": "The file is uploaded when you save",
+    "_asset_file_name_error": "The file name can only contain letters, numbers, dots, dashes and underscores",
+    "_asset_select_placeholder": "Select an option",
+    "_asset_file_size_error": "The file is too big",
+    "_asset_upload_error": "The file could not be uploaded",
+    "_service_type_none": "None",
+    "_service_types_error": "The types of plugin could not be loaded"
   },
   "PACKAGE_DEPLOYMENT": {
     "_type_helm": "Helm",
