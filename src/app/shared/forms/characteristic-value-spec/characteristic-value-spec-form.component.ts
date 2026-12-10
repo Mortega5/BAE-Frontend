@@ -15,7 +15,7 @@ export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfigur
 @Component({
     selector: 'app-characteristic-value-spec-form',
     templateUrl: './characteristic-value-spec-form.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslatePipe]
 })
 export class CharacteristicValueSpecFormComponent implements OnInit {

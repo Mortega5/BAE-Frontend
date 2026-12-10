@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import {AbstractControl, FormControl, FormGroup, ValidationErrors} from "@angular/forms";
 import {EventMessageService} from "../../../../services/event-message.service";
 import {FormChangeState} from "../../../../models/interfaces";
@@ -22,12 +22,13 @@ interface GeneralInfo {
         TranslatePipe
     ],
     templateUrl: './usage-spec-general-info.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './usage-spec-general-info.component.css'
 })
 export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChanges {
   private eventMessage = inject(EventMessageService);
   private usageService = inject(UsageServiceService);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() form!: AbstractControl;
   @Input() formType!: string;
@@ -92,6 +93,9 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
       }));
       this.formGroup.addControl('description', new FormControl<string>(this.data?.description ?? ''));
       this.buildFields();
+      // Built in a microtask, after the first check; the name is also PENDING while the API is asked
+      this.formGroup.statusChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.cdr.markForCheck());
+      this.cdr.markForCheck();
     });
   }
 

@@ -10,7 +10,7 @@ import { CharacteristicRole, characteristicsToItems, configurableOf, hasCharacte
 @Component({
     selector: 'app-spec-characteristics',
     imports: [TranslatePipe, CharacteristicsEditorComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="flex flex-col gap-5" data-cy="specMetadata">
       <div>

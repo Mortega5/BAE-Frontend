@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { Subject, merge } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CREDENTIALS_SCHEMA_LOCATION } from 'src/app/models/product-characteristics';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -59,7 +59,7 @@ const SCHEMA_LOCATIONS: Partial<Record<CharValueType, string>> = {
 @Component({
     selector: 'app-specification-characteristic-form',
     templateUrl: './specification-characteristic-form.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormsModule, ReactiveFormsModule, TranslatePipe, DynamicFormComponent, CharacteristicValueSpecFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SpecificationCharacteristicFormComponent implements OnInit, OnChanges, OnDestroy {
@@ -83,6 +83,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
   @Input() maxObjectChars = 80
   @Output() formChange = new EventEmitter<CharacteristicFormValue>();
 
+  private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private valueFormDestroy$ = new Subject<void>();
 
@@ -286,6 +287,10 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
   private setValueForm(form: FormGroup): void {
     this.valueFormDestroy$.next();
     this.valueForm = form;
+    // The template reads the value form's validity (the add button); its controls are edited by children
+    merge(form.valueChanges, form.statusChanges)
+      .pipe(takeUntil(this.valueFormDestroy$), takeUntil(this.destroy$))
+      .subscribe(() => this.cdr.markForCheck());
     if (this.isSingleValueType) {
       form.valueChanges
         .pipe(takeUntil(this.valueFormDestroy$), takeUntil(this.destroy$))

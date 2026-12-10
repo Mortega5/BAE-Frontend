@@ -1,8 +1,8 @@
 import {TranslatePipe} from "@ngx-translate/core";
-import { Component, Input, OnInit, forwardRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
-import { FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
@@ -16,18 +16,11 @@ import { UsageMetric } from '../usage-spec-metrics/usage-spec-metrics.component'
     NgClass,
     TableInputComponent
 ],
-    providers: [
-        {
-            provide: NG_VALUE_ACCESSOR,
-            useExisting: forwardRef(() => UsageSpecSummaryComponent),
-            multi: true
-        }
-    ],
     templateUrl: './usage-spec-summary.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './usage-spec-summary.component.css'
 })
-export class UsageSpecSummaryComponent implements OnInit {
+export class UsageSpecSummaryComponent {
   @Input() usageSpecForm!: FormGroup;
 
   metricColumns: TableColumn<UsageMetric>[] = [
@@ -43,13 +36,6 @@ export class UsageSpecSummaryComponent implements OnInit {
       cellClass: (metric: UsageMetric) => this.hasLongWord(metric.description, 20) ? 'break-all' : 'break-words',
     },
   ];
-
-  async ngOnInit() {
-    console.log('--- INFO SUMMARY')
-    console.log(this.usageSpecForm)
-    console.log(this.usageSpecForm.get('generalInfo')?.get('name')?.value)
-    console.log(this.usageSpecForm.get('metrics')?.value)
-  }
 
   hasLongWord(str: string | null | undefined, threshold = 20) {
     if(str){

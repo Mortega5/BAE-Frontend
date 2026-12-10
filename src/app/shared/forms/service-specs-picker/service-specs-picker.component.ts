@@ -18,7 +18,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
     selector: 'app-service-specs-picker',
     imports: [TranslatePipe, ButtonComponent, ModalComponent, PaginatedTableComponent, ServiceSpecFormComponent],
     templateUrl: './service-specs-picker.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [DatePipe]
 })
 export class ServiceSpecsPickerComponent {

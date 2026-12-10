@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, EventEmitter, forwardRef, Input, Output, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
+import { ChangeDetectorRef, Component, forwardRef, Input, ChangeDetectionStrategy, inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from "@ngx-translate/core";
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -34,25 +34,21 @@ export interface UsageMetric {
         }
     ],
     templateUrl: './usage-spec-metrics.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './usage-spec-metrics.component.css'
 })
-export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
+export class UsageSpecMetricsComponent implements OnInit {
   private eventMessage = inject(EventMessageService);
-  private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
 
 
   @Input() formType!: string;
   @Input() data?: UsageSpecification;
-  @Input() partyId = '';
-  @Output() formChange = new EventEmitter<FormChangeState>();
 
   metrics: UsageMetric[] = [];
   showCreateMetric = false;
 
   private originalValue: UsageMetric[] = [];
-  private hasBeenModified = false;
   private isEditMode = false;
 
   onChange: (value: UsageMetric[]) => void = () => { };
@@ -97,10 +93,8 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  async ngOnInit() {
-    console.log('📝 Initializing form in', this.formType, 'mode');
+  ngOnInit() {
     this.isEditMode = this.formType === 'update';
-    console.log(this.metrics)
   }
 
   deleteMetric(metric: UsageMetric) {
@@ -157,33 +151,6 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
     this.onTouched = fn;
   }
 
-  ngOnDestroy() {
-    console.log('🗑️ Destroying Usage Spec Metrics Component');
-
-    // Solo emitir cambios si estamos en modo edición y hay cambios reales
-    if (this.isEditMode && this.hasBeenModified) {
-      const currentValue = [...this.metrics];
-      const dirtyFields = this.getDirtyFields(currentValue);
-
-      if (dirtyFields.length > 0) {
-        const changeState: FormChangeState = {
-          subformType: 'metrics',
-          isDirty: true,
-          dirtyFields,
-          originalValue: this.originalValue,
-          currentValue
-        };
-
-        console.log('🚀 Emitting final change state:', changeState);
-        this.formChange.emit(changeState);
-      } else {
-        console.log('📝 No real changes detected, skipping emission');
-      }
-    } else if (!this.isEditMode) {
-      console.log('📝 Not in edit mode, skipping change detection');
-    }
-  }
-
   private getDirtyFields(currentValue: UsageMetric[]): string[] {
     const dirtyFields: string[] = [];
 
@@ -196,14 +163,13 @@ export class UsageSpecMetricsComponent implements OnInit, OnDestroy {
   }
 
   writeValue(metrics: UsageMetric[] | null): void {
-    console.log('📝 Writing value to form:', metrics);
     this.metrics = [...(metrics || [])];
     this.metricsForm.controls.name.updateValueAndValidity();
     // Store original value only in edit mode
     if (this.isEditMode && metrics) {
       this.originalValue = JSON.parse(JSON.stringify(metrics));
-      console.log('📝 Original value stored:', this.originalValue);
     }
+    this.cdr.markForCheck();
   }
 
   hasLongWord(str: string | null | undefined, threshold = 20) {
