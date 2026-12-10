@@ -14,7 +14,7 @@ export interface PageResult<T> {
  * Maps `orderBy`/`orderDirection` onto `queryParams[key]` using the API's `-field` for
  * descending convention. No-op when `orderBy` isn't set.
  */
-export function applySort(params: PageRequest, queryParams: Record<string, any>, key = 'sort'): void {
+export function applySort(params: PageRequest, queryParams: Record<string, unknown>, key = 'sort'): void {
   if (params.orderBy) {
     const desc = params.orderDirection === 'desc';
     queryParams[key] = `${desc ? '-' : ''}${params.orderBy}`;

@@ -5,3 +5,4 @@ export type CharacteristicSpecification = C['schemas']['CharacteristicSpecificat
 export type CharacteristicValueSpecification = C['schemas']['CharacteristicValueSpecification'];
 export type ServiceSpecification_Create = C['schemas']['ServiceSpecification_Create'];
 export type ServiceSpecification_Update = C['schemas']['ServiceSpecification_Update'];
+export type ServiceSpecification = C['schemas']['ServiceSpecification'];

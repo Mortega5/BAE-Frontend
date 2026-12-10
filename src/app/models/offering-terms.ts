@@ -14,7 +14,7 @@ export interface TermsFile {
 }
 
 /** The term with the text of the license, if the offering has one. */
-export function licenseTermOf(terms: any[] | undefined): any | undefined {
+export function licenseTermOf<T extends { name?: string }>(terms: T[] | undefined): T | undefined {
   return (terms || []).find(term => term?.name === LICENSE_TERM);
 }
 
@@ -28,13 +28,13 @@ export function fileNameFromUrl(value: string): string {
 }
 
 /** The files of conditions the offering points to. */
-export function termsFilesOf(terms: any[] | undefined): TermsFile[] {
+export function termsFilesOf(terms: { id?: string; name?: string; description?: string }[] | undefined): TermsFile[] {
   return (terms || [])
     .filter(term => String(term?.name || '').toLowerCase() === TERMS_FILE_TERM && term?.description)
     .map((term, index) => ({
       id: term.id || `terms-file-${index}`,
-      name: fileNameFromUrl(term.description),
-      url: term.description,
+      name: fileNameFromUrl(term.description as string),
+      url: term.description as string,
       attachmentType: TERMS_FILE_TERM as 'terms-file',
     }));
 }

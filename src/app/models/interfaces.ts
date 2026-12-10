@@ -1,3 +1,4 @@
+import type { PricePlanChange } from 'src/app/shared/forms/offer/price-plans/price-plan.model';
 import type { CharacteristicValueSpecification, ProductOfferingPrice, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 
 export interface Category {
@@ -24,9 +25,22 @@ export interface LoginInfo {
   expire: number,
   partyId: string,
   username: string,
-  roles: any[],
-  organizations: any[],
+  roles: LoginRole[],
+  organizations: LoginOrganization[],
   logged_as: string
+}
+
+export interface LoginRole {
+  id?: string,
+  name: string
+}
+
+export interface LoginOrganization {
+  id: string,
+  name?: string,
+  description?: string,
+  partyId: string,
+  roles: LoginRole[]
 }
 
 export interface FeedbackInfo {
@@ -132,7 +146,7 @@ export interface ProductOfferingPrice_DTO {
               valueTo?: number;
               valueType?: string;
               validFor?: {endDateTime:string; startDateTime:string};
-              value?: any
+              value?: unknown
             }[]
             productSpecification?: {
               id: string;
@@ -194,7 +208,7 @@ export interface ProductOfferingPrice_DTO {
           valueTo?: number;
           valueType?: string;
           validFor?: {endDateTime:string; startDateTime:string};
-          value?: any
+          value?: unknown
         }[]
         productSpecification?: {
           id: string;
@@ -253,48 +267,14 @@ export interface FormChangeState {
   subformType: string;
   isDirty: boolean;
   dirtyFields: string[];
-  originalValue: any;
-  currentValue: any;
+  originalValue: unknown;
+  currentValue: unknown;
 }
 
 export interface PricePlanChangeState extends FormChangeState {
   priceComponentsChanged: boolean;
   profileChanged: boolean;
-  modifiedPricePlans: {
-    newValue?: any;
-    oldValue?: any;
-    id: string;
-    isNew: boolean;
-    modifiedFields: string[];
-    priceComponents: {
-      added: {
-        id: string;
-        name: string;
-        price: number;
-        currency: string;
-        recurringPeriod?: string;
-        usageUnit?: string;
-        discountValue?: number;
-        discountUnit?: string;
-        discountDuration?: number|null;
-        discountDurationUnit?: string;
-      }[];
-      modified: {
-        id: string;
-        name: string;
-        price: number;
-        currency: string;
-        recurringPeriod?: string;
-        usageUnit?: string;
-        modifiedFields: string[];
-        discountValue?: number;
-        discountUnit?: string;
-        discountDuration?: number|null;
-        discountDurationUnit?: string;
-      }[];
-      deleted: string[]; // IDs de los componentes eliminados
-    };
-  }[];
+  modifiedPricePlans: PricePlanChange[];
 }
 
 export interface Report {

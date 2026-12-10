@@ -26,19 +26,36 @@ export interface CharacteristicGroups {
  * and the mark of a product that sells a dataset. */
 const INTERNAL_VALUE_TYPES = ['authorizationPolicy', 'credentialsConfiguration', 'dataset'];
 
+/** What of a value of a characteristic the texts here read: the value, or the range it covers, with its unit. */
+export interface CharacteristicValueLike {
+  value?: unknown;
+  valueFrom?: unknown;
+  valueTo?: unknown;
+  unitOfMeasure?: string;
+}
+
+/** A characteristic as it comes in a product specification or in a product of the inventory: the TM Forum types of both fit it. */
+export interface CharacteristicLike extends CharacteristicValueLike {
+  name?: string;
+  description?: string;
+  valueType?: string;
+  configurable?: boolean;
+  productSpecCharacteristicValue?: CharacteristicValueLike[];
+}
+
 /** A characteristic of a product specification that says something to a buyer: not an internal one, not a certificate
  * of compliance (it has its own place) and not the switch of an optional one. */
-export function isDisplayableCharacteristic(char: any): boolean {
+export function isDisplayableCharacteristic(char: CharacteristicLike | null | undefined): boolean {
   const name: string = char?.name ?? '';
   return !!name
-    && !INTERNAL_VALUE_TYPES.includes(char?.valueType)
+    && !INTERNAL_VALUE_TYPES.includes(char?.valueType as string)
     && name !== API_PRODUCT_MARKER
     && !name.startsWith('Compliance:')
     && !name.endsWith(' - enabled');
 }
 
 /** A value of a characteristic: the value with its unit, or the range it covers. */
-export function characteristicValueText(valueSpec: any): string {
+export function characteristicValueText(valueSpec: CharacteristicValueLike | null | undefined): string {
   if (valueSpec?.value !== undefined && valueSpec?.value !== null) {
     return valueSpec.unitOfMeasure ? `${valueSpec.value} (${valueSpec.unitOfMeasure})` : `${valueSpec.value}`;
   }
@@ -69,8 +86,8 @@ function rowOf(name: string, description: string | undefined, values: string[]):
  * chooses. The options the buyer did not choose are left out: they are not part of what they have. A fixed characteristic
  * that was also chosen is shown once, as chosen.
  */
-export function characteristicGroupsOf(chosen: any[] | undefined, specCharacteristics: any[] | undefined): CharacteristicGroups {
-  const specByName = new Map<string, any>();
+export function characteristicGroupsOf(chosen: CharacteristicLike[] | undefined, specCharacteristics: CharacteristicLike[] | undefined): CharacteristicGroups {
+  const specByName = new Map<string, CharacteristicLike>();
   for (const char of specCharacteristics ?? []) {
     if (char?.name) specByName.set(char.name, char);
   }
@@ -79,15 +96,15 @@ export function characteristicGroupsOf(chosen: any[] | undefined, specCharacteri
     .filter(isDisplayableCharacteristic)
     .map(char => {
       const text = characteristicValueText(char);
-      return rowOf(char.name, specByName.get(char.name)?.description, text === '' ? [] : [text]);
+      return rowOf(char.name as string, specByName.get(char.name as string)?.description, text === '' ? [] : [text]);
     });
   const taken = new Set(configured.map(row => row.name));
 
   const included: CharacteristicRow[] = [];
   for (const char of specCharacteristics ?? []) {
-    if (!isDisplayableCharacteristic(char) || char.configurable !== false || taken.has(char.name)) continue;
-    const values = (char.productSpecCharacteristicValue ?? []).map(characteristicValueText).filter((text: string) => text !== '');
-    if (values.length > 0) included.push(rowOf(char.name, char.description, values));
+    if (!isDisplayableCharacteristic(char) || char.configurable !== false || taken.has(char.name as string)) continue;
+    const values = (char.productSpecCharacteristicValue ?? []).map(characteristicValueText).filter(text => text !== '');
+    if (values.length > 0) included.push(rowOf(char.name as string, char.description, values));
   }
   return { configured, included };
 }
