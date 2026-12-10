@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -43,11 +43,12 @@ interface FilterPayload {
   selector: 'search-filters-config',
   templateUrl: './search-filters-config.component.html',
   styleUrl: './search-filters-config.component.css',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class SearchFiltersConfigComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
 
   loading = false;
@@ -73,6 +74,7 @@ export class SearchFiltersConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN.SEARCH_FILTERS_CONFIG._load_error');
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -109,6 +111,7 @@ export class SearchFiltersConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN._searchFiltersSaveError');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -133,6 +136,7 @@ export class SearchFiltersConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN._searchFiltersJsonSaveError');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

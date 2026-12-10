@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -48,11 +48,12 @@ interface RawAnalyticsConfig {
     selector: 'analytics-config',
     templateUrl: './analytics-config.component.html',
     styleUrl: './analytics-config.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, LoadingSpinnerComponent, FormsModule, ButtonComponent, ReactiveFormsModule, TranslatePipe]
 })
 export class AnalyticsConfigComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
 
   readonly dashboardRoles = DASHBOARD_ROLES;
@@ -89,6 +90,7 @@ export class AnalyticsConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN.ANALYTICS_CONFIG._load_error');
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -109,6 +111,7 @@ export class AnalyticsConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN._analyticsConfigSaveError');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -130,6 +133,7 @@ export class AnalyticsConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN._analyticsJsonSaveError');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

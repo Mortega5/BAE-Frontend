@@ -15,7 +15,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'verification',
     templateUrl: './verification.component.html',
     styleUrl: './verification.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class VerificationComponent {

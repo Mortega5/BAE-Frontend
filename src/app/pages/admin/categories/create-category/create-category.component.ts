@@ -31,7 +31,7 @@ import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
     selector: 'create-category',
     templateUrl: './create-category.component.html',
     styleUrl: './create-category.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ButtonComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, BadgeComponent, MarkdownComponent, ConfirmModalComponent, TranslatePipe, LocaleDatePipe]
 })
 export class CreateCategoryComponent implements OnInit, OnDestroy {
@@ -235,6 +235,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
     this.api.postCategory(this.categoryToCreate).subscribe({
       next: () => {
         this.saving = false;
+        this.cdr.markForCheck();
         this.showPublishDraftModal = false;
         this.notificationService.showSuccess('CREATE_CATEGORIES._create_success');
         this.goBack();
@@ -242,6 +243,7 @@ export class CreateCategoryComponent implements OnInit, OnDestroy {
       error: error => {
         console.error('There was an error while creating the category!', error);
         this.saving = false;
+        this.cdr.markForCheck();
         this.showPublishDraftModal = false;
         const details = error?.error?.error || error?.error?.message || error?.message;
         this.notificationService.showError('CREATE_CATEGORIES._create_error', details ? { details } : undefined);

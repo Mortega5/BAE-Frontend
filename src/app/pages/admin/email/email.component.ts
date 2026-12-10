@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import {
@@ -36,11 +36,12 @@ type ContactUsDestinationControlName =
     selector: 'email',
     templateUrl: './email.component.html',
     styleUrl: './email.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class EmailComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
 
 
@@ -162,6 +163,7 @@ export class EmailComponent implements OnInit {
     } else {
       this.emailForm.enable({ emitEvent: false });
     }
+    this.cdr.markForCheck();
   }
 
   fillData(data: EmailConfig) {
@@ -194,6 +196,7 @@ export class EmailComponent implements OnInit {
       next: data => {
         this.fillData(data);
         this.configLoaded = true;
+        this.cdr.markForCheck();
       },
       error: error => {
         // Before the first configuration there is nothing stored: the form starts empty

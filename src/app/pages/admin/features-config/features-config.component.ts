@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -29,11 +29,12 @@ type FeatureFlagFormGroup = FormGroup<{
     selector: 'features-config',
     templateUrl: './features-config.component.html',
     styleUrl: './features-config.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, LoadingSpinnerComponent, SearchInputComponent, FormsModule, ReactiveFormsModule, ItemCardComponent, ButtonComponent, TranslatePipe]
 })
 export class FeaturesConfigComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private translate = inject(TranslateService);
   private notificationService = inject(NotificationService);
 
@@ -87,6 +88,7 @@ export class FeaturesConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN.FEATURES._load_error');
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -111,6 +113,7 @@ export class FeaturesConfigComponent implements OnInit {
       this.handleError(error, 'ADMIN.FEATURES._save_error');
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 

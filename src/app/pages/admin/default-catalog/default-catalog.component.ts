@@ -1,5 +1,5 @@
 import type { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -17,11 +17,12 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'default-catalog',
     templateUrl: './default-catalog.component.html',
     styleUrl: './default-catalog.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, LoadingSpinnerComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class DefaultCatalogComponent implements OnInit {
   private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
 
   loading = false;
@@ -61,6 +62,7 @@ export class DefaultCatalogComponent implements OnInit {
       this.handleError(error, 'There was an error while loading the default catalog.');
     } finally {
       this.loadingDefaultCatalog = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -85,6 +87,7 @@ export class DefaultCatalogComponent implements OnInit {
       this.handleError(error, 'ADMIN._defaultCatalogSaveError');
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 

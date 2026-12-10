@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
@@ -27,11 +27,12 @@ type CategoryRow = Category & { parentName: string };
     selector: 'admin-categories',
     templateUrl: './categories.component.html',
     styleUrl: './categories.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TranslatePipe]
 })
 export class CategoriesComponent implements OnDestroy {
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private api = inject(ApiServiceService);
   private auth = inject(AuthGuard);
   private eventMessage = inject(EventMessageService);
@@ -98,7 +99,10 @@ export class CategoriesComponent implements OnDestroy {
         filter(ev => ev.type === 'ChangedSession'),
         takeUntil(this.destroy$),
       )
-      .subscribe(() => this.canManage = canManageCategories(this.auth));
+      .subscribe(() => {
+        this.canManage = canManageCategories(this.auth);
+        this.cdr.markForCheck();
+      });
   }
 
   ngOnDestroy() {

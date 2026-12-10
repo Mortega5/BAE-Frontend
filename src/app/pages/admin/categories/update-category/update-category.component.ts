@@ -34,7 +34,7 @@ import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
     selector: 'update-category',
     templateUrl: './update-category.component.html',
     styleUrl: './update-category.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, BadgeComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, CategoriesRecursionComponent, ConfirmModalComponent, MarkdownComponent, TranslatePipe, LocaleDatePipe]
 })
 export class UpdateCategoryComponent implements OnInit, OnDestroy {
@@ -134,6 +134,7 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
       console.error('Error loading category', error);
     } finally {
       this.loadingCategory = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -321,12 +322,14 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     this.api.updateCategory(this.categoryToUpdate,this.category.id!).subscribe({
       next: () => {
         this.saving = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_CATEGORIES._update_success');
         this.goBack();
       },
       error: error => {
         console.error('There was an error while updating the category!', error);
         this.saving = false;
+        this.cdr.markForCheck();
         const details = error?.error?.error || error?.error?.message || error?.message;
         this.notificationService.showError('UPDATE_CATEGORIES._update_error', details ? { details } : undefined);
       }
@@ -352,12 +355,14 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     this.api.updateCategory({ lifecycleStatus: 'Retired' }, this.category.id!).subscribe({
       next: () => {
         this.saving = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_CATEGORIES._delete_success');
         this.goBack();
       },
       error: error => {
         console.error('There was an error while retiring the category!', error);
         this.saving = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_CATEGORIES._delete_error', {
           details: error?.error?.error || error?.error?.message || error?.message
         });
@@ -370,12 +375,14 @@ export class UpdateCategoryComponent implements OnInit, OnDestroy {
     this.api.updateCategory({ lifecycleStatus: 'Launched' }, this.category.id!).subscribe({
       next: () => {
         this.saving = false;
+        this.cdr.markForCheck();
         this.category.lifecycleStatus = 'Launched';
         this.notificationService.showSuccess('UPDATE_CATEGORIES._publish_success');
       },
       error: error => {
         console.error('There was an error while publishing the category!', error);
         this.saving = false;
+        this.cdr.markForCheck();
         this.notificationService.showError('UPDATE_CATEGORIES._publish_error', {
           details: error?.error?.error || error?.error?.message || error?.message
         });

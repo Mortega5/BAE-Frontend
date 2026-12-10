@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnalyticsConfigComponent } from './analytics-config.component';
 import { environment } from 'src/environments/environment';
@@ -23,7 +24,7 @@ describe('AnalyticsConfigComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
     imports: [],
-    providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+    providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
 });
 
     component = TestBed.runInInjectionContext(() => new AnalyticsConfigComponent());

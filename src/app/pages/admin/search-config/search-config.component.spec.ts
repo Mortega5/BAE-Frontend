@@ -1,5 +1,6 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
@@ -14,7 +15,7 @@ describe('SearchConfigComponent', () => {
 
   beforeEach(() => {
     notifications = jasmine.createSpyObj<NotificationService>('NotificationService', ['showSuccess', 'showError']);
-    TestBed.configureTestingModule({ imports: [], providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), { provide: NotificationService, useValue: notifications }] });
+    TestBed.configureTestingModule({ imports: [], providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(), { provide: NotificationService, useValue: notifications }] });
     component = TestBed.runInInjectionContext(() => new SearchConfigComponent());
     httpMock = TestBed.inject(HttpTestingController);
   });

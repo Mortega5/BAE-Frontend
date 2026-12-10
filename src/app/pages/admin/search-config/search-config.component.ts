@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -27,11 +27,12 @@ interface RawSearchConfig extends RawSearchSettings {
 @Component({
     selector: 'search-config',
     imports: [TranslatePipe, ContentCardComponent, DynamicFormComponent, ButtonComponent, LoadingSpinnerComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './search-config.component.html'
 })
 export class SearchConfigComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private notificationService = inject(NotificationService);
 
   loading = false;
@@ -60,6 +61,7 @@ export class SearchConfigComponent implements OnInit {
       this.notificationService.showError('ADMIN.SEARCH_CONFIG._load_error', { details: this.errorDetail(error) });
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -78,6 +80,7 @@ export class SearchConfigComponent implements OnInit {
       this.notificationService.showError('ADMIN.SEARCH_CONFIG._save_error', { details: this.errorDetail(error) });
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 
