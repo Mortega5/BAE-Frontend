@@ -2000,7 +2000,6 @@
     "_update_error": "There was an error while updating the resource!",
     "_load_error": "There was an error while loading the software of this offer!",
     "_validate_error": "There was an error while validating the resource!",
-    "_base_template": "Template",
     "_configurable": "Configurable",
     "_resource_type": "Resource type",
     "_step_resource_details": "Resource details",
@@ -2012,8 +2011,8 @@
     "_asset_select_placeholder": "Select an option",
     "_asset_file_size_error": "The file is too big",
     "_asset_upload_error": "The file could not be uploaded",
-    "_resource_type_none": "None",
-    "_resource_types_error": "The types of plugin could not be loaded"
+    "_resource_types_error": "The types of plugin could not be loaded",
+    "_asset_file_type_error": "The file type is not one of the accepted ones"
   },
   "UPDATE_RES_SPEC": {
     "_not_found": "This resource specification could not be found.",
@@ -2099,7 +2098,6 @@
     "_col_type": "Type"
   },
   "CREATE_SERV_SPEC": {
-    "_base_template": "Template",
     "_template_none": "None",
     "_dataset_desc": "Where the data is and who can read it. Buyers get access to it once they buy it; nothing is uploaded.",
     "_back": "Back",
@@ -2181,8 +2179,8 @@
     "_asset_select_placeholder": "Select an option",
     "_asset_file_size_error": "The file is too big",
     "_asset_upload_error": "The file could not be uploaded",
-    "_service_type_none": "None",
-    "_service_types_error": "The types of plugin could not be loaded"
+    "_service_types_error": "The types of plugin could not be loaded",
+    "_asset_file_type_error": "The file type is not one of the accepted ones"
   },
   "PACKAGE_DEPLOYMENT": {
     "_type_helm": "Helm",

@@ -74,8 +74,8 @@ export class AssetTypeDetails {
         deferUpload: true, accept: type.mediaTypes.length > 0 ? type.mediaTypes.join(',') : '*/*', maxFileSize: environment.MAX_FILE_SIZE,
         hint: `${this.kind.i18nPrefix}._asset_file_pending`,
         ...(type.mediaTypes.length > 0 ? { help: { text: `${this.kind.i18nPrefix}._asset_file_help`, params: { types: type.mediaTypes.join(', ') } } } : {}),
-        errorMessages: { fileName: `${this.kind.i18nPrefix}._asset_file_name_error` },
-        validators: [(control: AbstractControl): ValidationErrors | null => this.fileNameError(control)],
+        errorMessages: { fileName: `${this.kind.i18nPrefix}._asset_file_name_error`, mediaType: `${this.kind.i18nPrefix}._asset_file_type_error` },
+        validators: [(control: AbstractControl): ValidationErrors | null => this.fileNameError(control) ?? this.mediaTypeError(control, type.mediaTypes)],
       };
       this.fileFields = [field];
       this.fileForm = buildFormGroup(this.fileFields);
@@ -139,6 +139,16 @@ export class AssetTypeDetails {
       if (value !== null && value !== undefined && value !== '') own.push(make(field.name, value));
     }
     return [...kept, ...own];
+  }
+
+  /** The backend takes the type that the browser gives the file, and refuses the asset when the plugin has types and it is not one of them. */
+  private mediaTypeError(control: AbstractControl, accepted: string[]): ValidationErrors | null {
+    const value = control.value as unknown;
+    const picked = (Array.isArray(value) ? value[0] : value) as { file?: File } | null | undefined;
+    if (picked?.file && accepted.length > 0 && !accepted.some(type => type.toLowerCase() === (picked.file!.type || 'application/octet-stream').toLowerCase())) {
+      return { mediaType: true };
+    }
+    return null;
   }
 
   private fileNameError(control: AbstractControl): ValidationErrors | null {

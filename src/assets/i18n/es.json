@@ -2001,7 +2001,6 @@
     "_update_error": "Se ha producido un error al actualizar el recurso.",
     "_load_error": "Se ha producido un error al cargar el software de esta oferta.",
     "_validate_error": "Se ha producido un error al validar el recurso.",
-    "_base_template": "Plantilla",
     "_configurable": "Configurable",
     "_resource_type": "Tipo de recurso",
     "_step_resource_details": "Detalles del recurso",
@@ -2013,8 +2012,8 @@
     "_asset_select_placeholder": "Selecciona una opción",
     "_asset_file_size_error": "El archivo es demasiado grande",
     "_asset_upload_error": "No se pudo subir el archivo",
-    "_resource_type_none": "Ninguno",
-    "_resource_types_error": "No se pudieron cargar los tipos de plugin"
+    "_resource_types_error": "No se pudieron cargar los tipos de plugin",
+    "_asset_file_type_error": "El tipo de archivo no es uno de los aceptados"
   },
   "UPDATE_RES_SPEC": {
     "_not_found": "No se pudo encontrar esta especificación de recurso.",
@@ -2100,7 +2099,6 @@
     "_col_type": "Tipo"
   },
   "CREATE_SERV_SPEC": {
-    "_base_template": "Plantilla",
     "_template_none": "Ninguna",
     "_dataset_desc": "Dónde están los datos y quién puede leerlos. Los compradores acceden a ellos cuando los compran; no se sube nada.",
     "_back": "Volver",
@@ -2182,8 +2180,8 @@
     "_asset_select_placeholder": "Selecciona una opción",
     "_asset_file_size_error": "El archivo es demasiado grande",
     "_asset_upload_error": "No se pudo subir el archivo",
-    "_service_type_none": "Ninguno",
-    "_service_types_error": "No se pudieron cargar los tipos de plugin"
+    "_service_types_error": "No se pudieron cargar los tipos de plugin",
+    "_asset_file_type_error": "El tipo de archivo no es uno de los aceptados"
   },
   "PACKAGE_DEPLOYMENT": {
     "_type_helm": "Helm",
