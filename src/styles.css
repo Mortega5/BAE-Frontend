@@ -23,6 +23,22 @@
   font-family: "Blinker", system-ui, sans-serif;
 }
 
+/* app-icon is sized by the font size of its context (1em), like the Font Awesome icons it replaced, so
+   text-xl / text-2xl on the tag resize it; the SVG inside fills the box and takes the text colour. */
+app-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+app-icon tabler-icon,
+app-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 
 /* app-table-input / app-button theme tokens. Defined here (not on the component's
    own :host) so any theme can override them directly by redeclaring these on
@@ -637,17 +653,19 @@ markdown a:hover {
   text-decoration: underline;
 }
 
-:root {
-  fa-layers {
-    /*font-size: 1.5em;*/
-
-    fa-layers-counter {
-      font-size: 2em;
-      position: absolute;
-      top: -0.1em;
-      right: -0.1em;
-    }
-  }
+/* Item count on the cart icon of the header. */
+.cart-counter {
+  position: absolute;
+  top: -0.6em;
+  right: -0.8em;
+  min-width: 1.5em;
+  padding: 0 0.35em;
+  border-radius: 9999px;
+  background: Tomato;
+  color: #fff;
+  font-size: 0.65em;
+  line-height: 1.5em;
+  text-align: center;
 }
 
 /* Autofill background configuration */

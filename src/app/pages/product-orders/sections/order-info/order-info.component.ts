@@ -1,8 +1,6 @@
 
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faStickyNote, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -22,7 +20,7 @@ import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 
 @Component({
     selector: 'app-order-info',
-    imports: [TranslatePipe, FontAwesomeModule, ContentCardComponent, TabsComponent, TabDirective, FilteredPaginatedTableComponent, OrderDetailsComponent],
+    imports: [TranslatePipe, ContentCardComponent, TabsComponent, TabDirective, FilteredPaginatedTableComponent, OrderDetailsComponent],
     templateUrl: './order-info.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './order-info.component.css'
@@ -52,7 +50,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
     { header: 'PRODUCT_INVENTORY._status', type: 'status-badge', getValue: item => item.state ?? 'PRODUCT_ORDERS._unchecked', getStatus: item => orderStateBadgeVariant(item.state!), width: 'w-[180px]', sortKey: 'state' },
     { header: 'PRODUCT_INVENTORY._bill', getValue: item => item.billingAccount?.name ?? '-', hideOnMobile: true },
     { header: 'PRODUCT_ORDERS._date', type: 'date', getValue: item => item.orderDate, sortKey: 'orderDate', width: 'w-[220px]' },
-    { header: 'PRODUCT_ORDERS._actions', type: 'icon-button', icon: faStickyNote, tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: item => this.orderDetails?.openNotes(item), width: 'w-[100px]' },
+    { header: 'PRODUCT_ORDERS._actions', type: 'icon-button', icon: 'note', tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: item => this.orderDetails?.openNotes(item), width: 'w-[100px]' },
   ];
 
 
@@ -61,7 +59,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
       name: 'action',
       label: 'PRODUCT_ORDERS._filter_action',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: [],
       colSpan: 1,
@@ -75,7 +73,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
       name: 'status',
       label: 'PRODUCT_ORDERS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: [],
       colSpan: 1,

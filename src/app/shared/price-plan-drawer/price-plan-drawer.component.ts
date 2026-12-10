@@ -10,8 +10,6 @@ import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-servi
 import {EventMessageService} from "../../services/event-message.service";
 import { certifications } from 'src/app/models/certification-standards.const';
 import { AppliedMetric, PricePlanMetricsService, SelectedCharacteristicValue } from 'src/app/services/price-plan-metrics.service';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleInfo } from '@fortawesome/pro-solid-svg-icons';
 import { applyCharacteristicConstraints, CharacteristicConstraintValueUse } from '../price-plan-constraint.utils';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -59,9 +57,10 @@ import { TranslatePipe } from "@ngx-translate/core";
 
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'app-price-plan-drawer',
-    imports: [ActivateDirective, 
+    imports: [IconComponent, ActivateDirective, 
         CharacteristicComponent,
         MarkdownComponent,
         NgClass,
@@ -73,7 +72,6 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
         ItemCardComponent,
         DrawerComponent,
         TranslatePipe,
-        FaIconComponent,
         SetCountryModalComponent
     ],
     templateUrl: './price-plan-drawer.component.html',
@@ -90,7 +88,6 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy, OnChanges {
   private accountService = inject(AccountServiceService);
 
 
-  protected readonly faCircleInfo = faCircleInfo;
 
   @Input() drawerId = 'drawer-default'; // ID
   @Input() productOff: Product | undefined;

@@ -1,13 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import {faFileCertificate, faBadgeCheck, faHandHoldingCircleDollar, faChartNetwork} from "@fortawesome/pro-solid-svg-icons";
 import { environment } from 'src/environments/environment';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'app-about-dome',
-    imports: [
-        FontAwesomeModule,
+    imports: [IconComponent,
         TranslatePipe
     ],
     templateUrl: './about-dome.component.html',
@@ -15,9 +13,5 @@ import { TranslatePipe } from '@ngx-translate/core';
     styleUrl: './about-dome.component.css'
 })
 export class AboutDomeComponent {
-  protected readonly faFileCertificate = faFileCertificate;
-  protected readonly faBadgeCheck = faBadgeCheck;
-  protected readonly faHandHoldingCircleDollar = faHandHoldingCircleDollar;
-  protected readonly faChartNetwork = faChartNetwork;
   domePublish: string = environment.DOME_PUBLISH_LINK
 }

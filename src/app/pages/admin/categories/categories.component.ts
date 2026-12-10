@@ -6,7 +6,6 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
-import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { environment } from 'src/environments/environment';
 import type { Category } from 'src/app/models/tmf/product-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -43,7 +42,7 @@ export class CategoriesComponent implements OnDestroy {
       name: 'status',
       label: 'OFFERINGS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: ['Active', 'Launched'],
       options: [

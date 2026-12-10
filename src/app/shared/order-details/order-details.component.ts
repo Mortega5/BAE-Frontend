@@ -2,8 +2,6 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faCheck, faEdit, faPlay, faTrash, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -50,9 +48,10 @@ import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
   selector: 'app-order-details',
-  imports: [ActivateDirective, LocaleDatePipe, TranslatePipe, FontAwesomeModule, CommonModule, FormsModule, ButtonComponent, ModalComponent, DrawerComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
+  imports: [IconComponent, ActivateDirective, LocaleDatePipe, TranslatePipe, CommonModule, FormsModule, ButtonComponent, ModalComponent, DrawerComponent, ItemCardComponent, LoadingSpinnerComponent, BadgeComponent],
   providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-details.component.html'
@@ -93,7 +92,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
   // guard around this array in the template).
   protected readonly orderItemActions: OrderItemAction[] = [
     {
-      state: 'cancelled', icon: faXmark, tooltip: 'PRODUCT_ORDERS._reject_order', dataCy: 'rejectOrder',
+      state: 'cancelled', icon: 'x', tooltip: 'PRODUCT_ORDERS._reject_order', dataCy: 'rejectOrder',
       buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
       onClick: (item: EnrichedOrderItem) => this.openModal('cancelled', item),
       showIf: (item: EnrichedOrderItem) => this.canAcknowledgeOrReject(item),
@@ -102,7 +101,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
       bulkable: false,
     },
     {
-      state: 'acknowledged', icon: faCheck, tooltip: 'PRODUCT_ORDERS._acknowledge_order', dataCy: 'acknowledgeOrder',
+      state: 'acknowledged', icon: 'check', tooltip: 'PRODUCT_ORDERS._acknowledge_order', dataCy: 'acknowledgeOrder',
       bulkTooltip: 'PRODUCT_ORDERS._acknowledge_order_all',
       buttonClass: 'bg-primary-100 hover:bg-primary-50 focus:ring-primary-300 text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('acknowledged', item, 'acknowledgeOrder'),
@@ -110,7 +109,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
       bulkable: true,
     },
     {
-      state: 'inProgress', icon: faPlay, tooltip: 'PRODUCT_ORDERS._start_treatment', dataCy: 'startOrderTreatment',
+      state: 'inProgress', icon: 'player-play', tooltip: 'PRODUCT_ORDERS._start_treatment', dataCy: 'startOrderTreatment',
       bulkTooltip: 'PRODUCT_ORDERS._start_treatment_all',
       buttonClass: 'bg-green-500 hover:bg-green-600 focus:ring-green-300 text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('inProgress', item, 'startOrderTreatment'),
@@ -118,7 +117,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
       bulkable: true,
     },
     {
-      state: 'failed', icon: faXmark, tooltip: 'PRODUCT_ORDERS._fail_order', dataCy: 'failOrder',
+      state: 'failed', icon: 'x', tooltip: 'PRODUCT_ORDERS._fail_order', dataCy: 'failOrder',
       bulkTooltip: 'PRODUCT_ORDERS._fail_order_all',
       buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('failed', item, 'failOrder'),
@@ -126,7 +125,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
       bulkable: true,
     },
     {
-      state: 'completed', icon: faCheck, tooltip: 'PRODUCT_ORDERS._complete_order', dataCy: 'completeOrder',
+      state: 'completed', icon: 'check', tooltip: 'PRODUCT_ORDERS._complete_order', dataCy: 'completeOrder',
       bulkTooltip: 'PRODUCT_ORDERS._complete_order_all',
       buttonClass: 'bg-green-500 hover:bg-green-600 focus:ring-green-300 text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('completed', item, 'completeOrder'),
@@ -167,8 +166,6 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
 
   userCache = new Map<string, string>(); // Caching userId -> username
 
-  protected readonly faEdit = faEdit;
-  protected readonly faTrash = faTrash;
   protected readonly orderStateBadgeVariant = (state: string | undefined) => orderStateBadgeVariant(state!);
   protected readonly orderStateLabel = orderStateLabel;
   private destroy$ = new Subject<void>();

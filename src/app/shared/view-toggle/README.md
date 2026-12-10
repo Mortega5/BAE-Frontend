@@ -7,7 +7,7 @@ Grid / list switch for result listings (marketplace search, catalogues...).
 ```
 
 `mode` is `'grid' | 'list'` (`ViewMode`); `(modeChange)` fires only when it actually
-changes. Each button is a fixed 32px square with an fa-icon (`faGrid2` / `faListUl`),
+changes. Each button is a fixed 32px square with an `app-icon` (`layout-grid` / `list`),
 `aria-pressed` for the current mode and a translated `aria-label`
 (`DASHBOARD._grid_view` / `DASHBOARD._list_view`).
 

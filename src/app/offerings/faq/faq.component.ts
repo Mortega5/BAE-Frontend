@@ -5,16 +5,15 @@ import { extractBlogEntries, matchesBlogContentType } from 'src/app/pages/dome-b
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownComponent } from 'ngx-markdown';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronDown, faCircleQuestion } from '@fortawesome/pro-solid-svg-icons';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'app-faq',
-    imports: [TranslatePipe, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
+    imports: [IconComponent, TranslatePipe, MarkdownComponent, ButtonComponent, ConfirmModalComponent,
         ContentCardComponent, EmptyStateComponent],
     templateUrl: './faq.component.html'
 })
@@ -25,8 +24,6 @@ export class FaqComponent implements OnInit {
   private translate = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
 
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faCircleQuestion = faCircleQuestion;
   faqs: DomeBlogEntry[] = [];
   openFaqId = '';
   checkAdmin = false;

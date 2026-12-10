@@ -102,7 +102,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ (selectedMedium ? 'PROFILE._edit' : 'PROFILE._add_new_contact') | translate }}
     </h3>
-    <app-button type="button" (click)="cancelMedium()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="cancelMedium()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
 
   <div class="flex flex-col gap-4">
@@ -116,7 +116,7 @@
     </app-button>
     <app-button type="button" (click)="saveMediumModal()"
       [disabled]="selectedMedium ? !!mediumForm.get('contactTitle')?.invalid : !mediumForm.valid"
-      suffixIcon="floppy-disk">
+      suffixIcon="device-floppy">
       {{ 'PROFILE._save' | translate }}
     </app-button>
   </div>
@@ -144,7 +144,7 @@
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_contact_title' | translate }}</div>
     }
   </div>
-  <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="xmark"
+  <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="x"
     class="ms-auto">
     <span class="sr-only">Close</span>
   </app-button>

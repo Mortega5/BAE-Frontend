@@ -22,7 +22,7 @@
         {{ 'UPDATE_PROD_SPEC._delete' | translate }}
       </app-button>
       @if (isDraft) {
-      <app-button type="button" size="sm" [disabled]="loading" prefixIcon="rocket-launch"
+      <app-button type="button" size="sm" [disabled]="loading" prefixIcon="rocket"
         (click)="showPublishConfirm = true">
         {{ 'UPDATE_PROD_SPEC._publish' | translate }}
       </app-button>
@@ -394,7 +394,7 @@
         }
         }
         <div class="flex w-full justify-items-center justify-center mt-4">
-          <app-button type="button" (click)="saveRel()" [disabled]="!relForm.value.prodSpec" suffixIcon="floppy-disk">
+          <app-button type="button" (click)="saveRel()" [disabled]="!relForm.value.prodSpec" suffixIcon="device-floppy">
             {{ 'UPDATE_PROD_SPEC._save_relationship' | translate }}
           </app-button>
         </div>
@@ -535,7 +535,7 @@
 
         <div class="max-w-[420px]">
           <app-button type="button" (click)="downloadSelfAttestationTemplate()"
-            data-cy="downloadSelfAttestationTemplate" variant="secondary" prefixIcon="file-lines" suffixIcon="download">
+            data-cy="downloadSelfAttestationTemplate" variant="secondary" prefixIcon="file-text" suffixIcon="download">
             {{ 'CREATE_PROD_SPEC._self_attestation_title' | translate }}
           </app-button>
         </div>
@@ -576,7 +576,7 @@
             <div class="flex items-center justify-between px-4 py-3 border border-line rounded-lg bg-surface-input">
               <p [ngClass]="{ 'break-all': hasLongWord(sel.name, 20), 'break-words': !hasLongWord(sel.name, 20) }"
                 class="text-sm text-content">{{ normalizeName(sel.name) }}</p>
-              <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" class="shrink-0"
+              <app-button type="button" variant="ghost" size="sm" prefixIcon="x" class="shrink-0"
                 (click)="removeISO(sel)" />
             </div>
             }
@@ -597,7 +597,7 @@
   (closed)="closeCreateResourceSpecModal()">
   <div appCardHeader class="flex items-center justify-between">
     <h3 class="text-xl font-bold text-content">{{ 'CREATE_RES_SPEC._new' | translate }}</h3>
-    <app-button type="button" (click)="closeCreateResourceSpecModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="closeCreateResourceSpecModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
 
   @if (showCreateResourceSpecModal) {
@@ -631,7 +631,7 @@
       @else if(itemModal.type === 'benefit'){ {{ 'CREATE_PROD_SPEC._modal_title_benefit' | translate }} }
       @else { {{ 'CREATE_PROD_SPEC._modal_title_usecase' | translate }} }
     </h2>
-    <app-button type="button" (click)="closeItemModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="closeItemModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
   <p class="text-sm text-content-muted mb-6">
     @if(itemModal.type === 'feature'){ {{ 'CREATE_PROD_SPEC._modal_desc_feature' | translate }} }
@@ -670,7 +670,7 @@
           <button type="button" (click)="selectModalIcon(opt.name)" [title]="opt.name"
             [ngClass]="itemModal.icon === opt.name ? 'border-primary-100 bg-secondary-50' : 'border-line bg-surface-input hover:border-line-input'"
             class="flex items-center justify-center w-10 h-10 rounded-lg border text-content">
-            <fa-icon [icon]="opt.icon"></fa-icon>
+            <app-icon [name]="opt.icon" />
           </button>
           }
         </div>
@@ -696,7 +696,7 @@
 @if(faqDeleteIdx !== null){
 <app-modal [visible]="true" width="max-w-[480px]" (closed)="cancelDeleteFaq()">
   <div class="flex justify-end">
-    <app-button type="button" (click)="cancelDeleteFaq()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="cancelDeleteFaq()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
   <div class="flex flex-col items-center text-center pb-2">
     <div class="w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-secondary-50">

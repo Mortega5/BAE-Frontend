@@ -13,7 +13,7 @@
             : (isPill ? 'text-content-muted hover:text-content-secondary' : 'text-content-muted hover:text-content-secondary hover:border-line-input')
         ]">
         @if (iconFor(tab); as icon) {
-        <fa-icon [icon]="icon" class="me-2" />
+        <app-icon [name]="icon" class="me-2" />
         }
         {{ tab.appTab | translate }}
         @if (tab.tabCount != null) {

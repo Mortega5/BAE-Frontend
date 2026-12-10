@@ -29,7 +29,7 @@
 <app-modal [visible]="true" width="max-w-[680px] max-h-[90vh]" (closed)="closeItemModal()">
   <div appCardHeader class="flex justify-between items-start">
     <h2 class="text-2xl font-bold text-content">{{ modalTexts[itemModal.type].title | translate }}</h2>
-    <app-button type="button" (click)="closeItemModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="closeItemModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
   <p class="text-sm text-content-muted mb-6">{{ modalTexts[itemModal.type].desc | translate }}</p>
   <div class="mb-4">
@@ -58,7 +58,7 @@
           <button type="button" (click)="selectModalIcon(opt.name)" [title]="opt.name"
             [ngClass]="itemModal.icon === opt.name ? 'border-primary-100 bg-secondary-50' : 'border-line bg-surface-input hover:border-line-input'"
             class="flex items-center justify-center w-10 h-10 rounded-lg border text-content">
-            <fa-icon [icon]="opt.icon"></fa-icon>
+            <app-icon [name]="opt.icon" />
           </button>
           }
         </div>

@@ -1,27 +1,5 @@
 import { ChangeDetectorRef, Component, DoCheck, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  faAddressCard,
-  faAnglesLeft,
-  faArrowRight,
-  faArrowRightFromBracket,
-  faBars,
-  faBoxesStacked,
-  faBrain,
-  faCartShopping,
-  faClipboardCheck,
-  faCogs,
-  faDisplay,
-  faHandHoldingBox,
-  faLanguage,
-  faMoon,
-  faPalette,
-  faPieChart,
-  faReceipt,
-  faSun,
-  faUser,
-  faUsers
-} from '@fortawesome/sharp-solid-svg-icons';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -44,17 +22,17 @@ import { ShoppingCartServiceService } from '../../services/shopping-cart-service
 import { ThemeMode, ThemeService } from '../../services/theme.service';
 import { NavLink, ThemeAuthUrlsConfig, ThemeConfig } from '../../themes';
 import { NgClass, NgTemplateOutlet, UpperCasePipe } from '@angular/common';
-import { FaIconComponent, FaLayersComponent, FaLayersCounterComponent } from '@fortawesome/angular-fontawesome';
 import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
 import { ButtonComponent } from '../button/button.component';
 import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'bae-header',
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.css'],
-    imports: [ActivateDirective, NgClass, NgTemplateOutlet, FaIconComponent, DropdownPanelComponent, RouterLink, ButtonComponent, FaLayersComponent, FaLayersCounterComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
+    imports: [IconComponent, ActivateDirective, NgClass, NgTemplateOutlet, DropdownPanelComponent, RouterLink, ButtonComponent, CartDrawerComponent, UpperCasePipe, TranslatePipe]
 })
 export class HeaderComponent implements OnInit, DoCheck, OnDestroy {
   private translate = inject(TranslateService);
@@ -569,24 +547,7 @@ export class HeaderComponent implements OnInit, DoCheck, OnDestroy {
     }
   }
 
-  protected readonly faCartShopping = faCartShopping;
-  protected readonly faHandHoldingBox = faHandHoldingBox;
-  protected readonly faAddressCard = faAddressCard;
-  protected readonly faArrowRightFromBracket = faArrowRightFromBracket;
-  protected readonly faBoxesStacked = faBoxesStacked;
-  protected readonly faClipboardCheck = faClipboardCheck;
-  protected readonly faBrain = faBrain;
-  protected readonly faAnglesLeft = faAnglesLeft;
-  protected readonly faUser = faUser;
-  protected readonly faUsers = faUsers;
-  protected readonly faCogs = faCogs;
-  protected readonly faReceipt = faReceipt;
-  protected readonly faPieChart = faPieChart;
-  protected readonly faBars = faBars;
-  protected readonly faArrowRight = faArrowRight;
-  protected readonly lightIcon = faSun;
-  protected readonly darkIcon = faMoon;
-  protected readonly systemIcon = faDisplay;
-  protected readonly paletteIcon = faPalette;
-  protected readonly languageIcon = faLanguage;
+  protected readonly lightIcon = 'sun';
+  protected readonly darkIcon = 'moon';
+  protected readonly systemIcon = 'device-desktop';
 }

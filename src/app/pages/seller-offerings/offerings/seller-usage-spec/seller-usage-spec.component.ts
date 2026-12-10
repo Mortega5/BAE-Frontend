@@ -2,7 +2,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -24,7 +23,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
 @Component({
     selector: 'seller-usage-spec',
-    imports: [TranslatePipe, FontAwesomeModule, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
+    imports: [TranslatePipe, ButtonComponent, ContentCardComponent, FilteredPaginatedTableComponent, LifecycleTabsComponent, UsageSpecActionsComponent, UsageSpecDockComponent],
     templateUrl: './seller-usage-spec.component.html',
     styleUrl: './seller-usage-spec.component.css'
 })

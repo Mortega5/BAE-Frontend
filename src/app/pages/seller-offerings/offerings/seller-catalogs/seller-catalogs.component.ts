@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faIdCard, faSort } from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -36,8 +35,6 @@ export class SellerCatalogsComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
 
-  protected readonly faIdCard = faIdCard;
-  protected readonly faSort = faSort;
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<Catalog>;
 

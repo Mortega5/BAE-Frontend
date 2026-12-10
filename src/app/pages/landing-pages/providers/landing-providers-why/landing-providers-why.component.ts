@@ -1,5 +1,4 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 
 interface WhyJoinCard {
@@ -10,7 +9,7 @@ interface WhyJoinCard {
 
 @Component({
     selector: "app-landing-page-providers-why",
-    imports: [TranslatePipe, FontAwesomeModule],
+    imports: [TranslatePipe],
     templateUrl: "./landing-providers-why.component.html",
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-why.component.css"

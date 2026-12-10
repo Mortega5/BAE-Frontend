@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Location, NgClass } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faBox } from '@fortawesome/pro-solid-svg-icons';
 import type { AttachmentRefOrValue, ProductOffering, ProductOfferingTerm, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
 import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
@@ -23,7 +22,6 @@ import { ButtonComponent } from '../../../../shared/button/button.component';
 import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
 import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { BadgeComponent } from '../../../../shared/badge/badge.component';
 import { MarkdownComponent } from 'ngx-markdown';
 import { AccessInfoComponent } from '../../../../shared/access-info/access-info.component';
@@ -32,6 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LocaleDatePipe } from '../../../../shared/pipes/locale-date.pipe';
 import { AlertComponent } from '../../../../shared/alert/alert.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 type Product = ProductOffering;
 
 /** A description longer than this is shown cut, with a button to read the rest. */
@@ -46,7 +45,7 @@ const LONG_DESCRIPTION = 320;
     templateUrl: './product-inv-detail.component.html',
     styleUrl: './product-inv-detail.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, FaIconComponent, BadgeComponent, MarkdownComponent, NgClass, AccessInfoComponent, TableInputComponent, TranslatePipe, LocaleDatePipe, AlertComponent]
+    imports: [IconComponent, ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, BadgeComponent, MarkdownComponent, NgClass, AccessInfoComponent, TableInputComponent, TranslatePipe, LocaleDatePipe, AlertComponent]
 })
 export class ProductInvDetailComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
@@ -91,7 +90,6 @@ export class ProductInvDetailComponent implements OnInit, OnDestroy {
   /** The offering (or its specification) of the item could not be read: the page shows what the inventory has. */
   offeringUnavailable = false;
 
-  readonly faBox = faBox;
   readonly statusBadgeVariant = inventoryStatusBadgeVariant;
   readonly statusLabel = inventoryStatusLabel;
 

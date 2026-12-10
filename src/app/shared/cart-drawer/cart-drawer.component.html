@@ -3,7 +3,7 @@
   aria-labelledby="cart-drawer-label" aria-hidden="true">
 
   <div class="flex items-center">
-    <fa-icon class="mr-2 text-content-muted" [icon]="faCartShopping"></fa-icon>
+    <app-icon name="shopping-cart" class="mr-2 text-content-muted" />
     <h3 id="cart-drawer-label" class="text-base font-semibold text-content-muted text-xl"
       aria-hidden="true">
       {{ 'CART_DRAWER._title' | translate }}
@@ -13,7 +13,7 @@
   <hr class="h-px my-2 bg-skeleton border-0">
 
   <!-- close button -->
-  <app-button (click)="hideCart()" type="button" variant="ghost" size="sm" prefixIcon="xmark"
+  <app-button (click)="hideCart()" type="button" variant="ghost" size="sm" prefixIcon="x"
     class="absolute top-2.5 end-2.5">
     <span class="sr-only">{{ 'CART_DRAWER._close' | translate }}</span>
   </app-button>
@@ -109,7 +109,7 @@
     } @else {
       <div class="w-full min-h-[33vh] rounded-2xl flex flex-col items-center justify-center px-6 py-6 text-center">
         <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
-          <fa-icon [icon]="faCartShopping" class="text-3xl text-primary-100 dark:text-primary-50"></fa-icon>
+          <app-icon name="shopping-cart" class="text-3xl text-primary-100 dark:text-primary-50" />
         </div>
         <p class="text-base font-semibold text-content mb-1">{{ 'CART_DRAWER._empty' | translate }}</p>
         <p class="text-sm text-content-muted">{{ 'CART_DRAWER._empty_subtitle' | translate }}</p>

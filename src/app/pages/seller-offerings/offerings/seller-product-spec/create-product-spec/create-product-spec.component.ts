@@ -2,8 +2,6 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { lastValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -70,6 +68,7 @@ import { resourceSpecTypeLabel } from '../../seller-resource-spec/resource-spec-
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** A relationship of the product as the form keeps it: the related product spec is kept whole for the table. */
 interface ProdRelationship {
   id?: string;
@@ -100,13 +99,12 @@ const BLUEPRINT_TEMPLATE = 'BlueprintProductSpecification';
 export const DATASET_TEMPLATE = 'dataset';
 @Component({
     selector: 'create-product-spec',
-    imports: [
+    imports: [IconComponent, 
         AlertComponent,
         CommonModule,
         FormsModule,
         ReactiveFormsModule,
         TranslatePipe,
-        FaIconComponent,
         ButtonComponent,
         DynamicFormComponent,
         CharacteristicValueSpecFormComponent,
@@ -210,7 +208,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     {
       header: 'CREATE_PROD_SPEC._actions', type: 'actions', width: 'w-24',
       actions: [{
-        icon: faTrash, tooltip: 'CREATE_PROD_SPEC._delete', dataCy: 'productSpecDeleteRelationship',
+        icon: 'trash', tooltip: 'CREATE_PROD_SPEC._delete', dataCy: 'productSpecDeleteRelationship',
         buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white', onClick: (rel: ProdRelationship) => this.deleteRel(rel),
       }],
     },
@@ -237,7 +235,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     {
       header: 'CREATE_PROD_SPEC._actions', type: 'actions', width: 'w-24',
       actions: [{
-        icon: faTrash, tooltip: '_delete', dataCy: 'removeEndpointUrl',
+        icon: 'trash', tooltip: '_delete', dataCy: 'removeEndpointUrl',
         buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
         onClick: (item: EndpointUrl) => this.removeEndpointUrl(this.endpointUrls.indexOf(item)),
       }],

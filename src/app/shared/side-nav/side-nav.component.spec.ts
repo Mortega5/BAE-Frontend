@@ -124,7 +124,7 @@ describe('SideNavComponent', () => {
       .find((el: any) => el.textContent.includes('NS._action')) as HTMLButtonElement;
 
     expect(desktopButton).toBeTruthy();
-    expect(desktopButton.querySelector('fa-icon')).toBeTruthy();
+    expect(desktopButton.querySelector('app-icon')).toBeTruthy();
     desktopButton.click();
 
     expect(hostFixture.componentInstance.onActionClick).toHaveBeenCalledTimes(1);
@@ -134,7 +134,7 @@ describe('SideNavComponent', () => {
     const routerLinkItem = Array.from(hostFixture.nativeElement.querySelectorAll('[data-cy="sideNavDesktop"] a'))
       .find((el: any) => el.textContent.includes('NS._offers')) as HTMLAnchorElement;
 
-    expect(routerLinkItem.querySelector('fa-icon')).toBeNull();
+    expect(routerLinkItem.querySelector('app-icon')).toBeNull();
   });
 
   it('should close the mobile drawer when an onClick item inside it is clicked', () => {

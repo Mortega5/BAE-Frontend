@@ -93,7 +93,7 @@ export interface UsageSpecDetail extends UsageSpecification {
         </dl>
 
         <div class="flex flex-wrap gap-2">
-          <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [appNewTabLink]="editPath">
+          <app-button variant="primary" size="sm" prefixIcon="edit" [appNewTabLink]="editPath">
             {{ 'OFFERINGS._detail_open' | translate }}
           </app-button>
         </div>

@@ -1,8 +1,7 @@
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, ChangeDetectorRef, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faEye, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
@@ -15,7 +14,7 @@ export interface LifecycleExtraAction {
   id: string;
   /** i18n key of its text. */
   label: string;
-  icon: IconDefinition;
+  icon: AppIconName;
   dataCy?: string;
   disabled?: boolean;
 }
@@ -26,13 +25,13 @@ export interface LifecycleExtraAction {
  * and `_publish_confirm_title`/`_message` and `_delete_confirm_title`/`_message`. */
 @Component({
     selector: 'app-lifecycle-actions',
-    imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [RouterLink, TranslatePipe, IconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (canPublish || canDelete || editPath || extraActions.length > 0) {
       <div class="flex items-center gap-1">
         @if (canPublish && !compact) {
-          <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishAction"
+          <app-button variant="primary" size="sm" prefixIcon="rocket" dataCy="publishAction"
             [disabled]="busy" (click)="showPublishConfirm = true">
             {{ textKey + '._publish' | translate }}
           </app-button>
@@ -40,7 +39,7 @@ export interface LifecycleExtraAction {
 
         @if (canDelete || editPath || extraActions.length > 0 || (compact && canPublish)) {
           <div class="relative">
-            <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="actionsMenu"
+            <app-button variant="ghost" size="sm" prefixIcon="dots-vertical" dataCy="actionsMenu"
               [disabled]="busy" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
@@ -51,14 +50,14 @@ export interface LifecycleExtraAction {
               @if (compact && canPublish) {
                 <button type="button" role="menuitem" data-cy="publishMenuAction" [disabled]="busy" (click)="menuOpen = false; showPublishConfirm = true"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content disabled:opacity-50">
-                  <fa-icon [icon]="faPublish" aria-hidden="true"></fa-icon>
+                  <app-icon name="rocket" />
                   <span>{{ textKey + '._publish' | translate }}</span>
                 </button>
               }
               @if (editPath) {
                 <a role="menuitem" data-cy="editAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="closeMenuAfterLink()"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
-                  <fa-icon [icon]="editLabel ? faView : faEdit" aria-hidden="true"></fa-icon>
+                  <app-icon [name]="editLabel ? 'eye' : 'edit'" />
                   <span>{{ (editLabel ?? 'OFFERINGS._detail_open') | translate }}</span>
                 </a>
               }
@@ -66,7 +65,7 @@ export interface LifecycleExtraAction {
                 <button type="button" role="menuitem" [attr.data-cy]="action.dataCy ?? 'extraAction-' + action.id"
                   [disabled]="busy || action.disabled" (click)="menuOpen = false; extra.emit(action.id)"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content disabled:opacity-50">
-                  <fa-icon [icon]="action.icon" aria-hidden="true"></fa-icon>
+                  <app-icon [name]="action.icon" />
                   <span>{{ action.label | translate }}</span>
                 </button>
               }
@@ -76,7 +75,7 @@ export interface LifecycleExtraAction {
               @if (canDelete) {
                 <button type="button" role="menuitem" data-cy="deleteAction"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
-                  <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+                  <app-icon name="trash" />
                   <span>{{ textKey + '._delete' | translate }}</span>
                 </button>
               }
@@ -134,10 +133,6 @@ export class LifecycleActionsComponent implements OnChanges, OnDestroy {
   showPublishConfirm = false;
   showDeleteConfirm = false;
   menuOpen = false;
-  protected readonly faTrash = faTrash;
-  protected readonly faEdit = faPenToSquare;
-  protected readonly faView = faEye;
-  protected readonly faPublish = faRocketLaunch;
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;

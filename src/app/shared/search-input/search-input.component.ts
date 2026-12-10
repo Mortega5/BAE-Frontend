@@ -2,17 +2,16 @@ import { Component, ChangeDetectorRef, DestroyRef, EventEmitter, Input, Output, 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faMagnifyingGlass, faSpinnerThird, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Shared search box: text input, a clear button shown while there's text, and a
  * submit button. The caller owns the `FormControl` and reacts to it — `search` fires
  * on submit (Enter or the magnifier), and clearing just resets the control, so the
  * caller's own `valueChanges` subscription decides what an emptied search means. */
 @Component({
     selector: 'app-search-input',
-    imports: [ReactiveFormsModule, FontAwesomeModule, TranslatePipe],
+    imports: [IconComponent, ReactiveFormsModule, TranslatePipe],
     templateUrl: './search-input.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './search-input.component.scss'
@@ -38,9 +37,6 @@ export class SearchInputComponent {
   @Input() loading = false;
   @Output() searched = new EventEmitter<void>();
 
-  protected readonly faMagnifyingGlass = faMagnifyingGlass;
-  protected readonly faSpinnerThird = faSpinnerThird;
-  protected readonly faXmark = faXmark;
 
   /** Plain (submit) instead of (ngSubmit): that needs FormsModule's NgForm, and without it
    * the browser would do a native, page-reloading submit. */

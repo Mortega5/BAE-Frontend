@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { faCopy, faToggleOff, faToggleOn } from '@fortawesome/pro-solid-svg-icons';
 import { TranslateService } from '@ngx-translate/core';
 import { TemplateBase } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -73,14 +72,14 @@ export class TemplateActionsComponent implements OnChanges {
   ngOnChanges(): void {
     const actions: LifecycleExtraAction[] = [];
     if (this.template && this.duplicator) {
-      actions.push({ id: 'duplicate', label: `${this.textKey}._duplicate`, icon: faCopy, dataCy: 'duplicateAction' });
+      actions.push({ id: 'duplicate', label: `${this.textKey}._duplicate`, icon: 'copy', dataCy: 'duplicateAction' });
     }
     if (this.template && this.switcher) {
       const on = this.template.enabled !== false;
       actions.push({
         id: on ? 'disable' : 'enable',
         label: `${this.textKey}._${on ? 'disable' : 'enable'}`,
-        icon: on ? faToggleOff : faToggleOn,
+        icon: on ? 'toggle-left' : 'toggle-right',
         dataCy: on ? 'disableAction' : 'enableAction',
       });
     }

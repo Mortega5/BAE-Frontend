@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-icons';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -11,6 +10,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { SpecContentItem, SpecContentItemType, buildSpecContentItemColumns } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/spec-content-item-columns';
 import { ProductDetails } from './product-details.utils';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface DetailSection {
   type: SpecContentItemType;
   list: 'keyFeatures' | 'businessBenefits' | 'useCases';
@@ -23,7 +23,7 @@ interface DetailSection {
 /** Edits the structured product details: how it works, key features, business benefits and use cases. It edits the given object in place. */
 @Component({
     selector: 'app-product-details-form',
-    imports: [CommonModule, FormsModule, TranslatePipe, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
+    imports: [IconComponent, CommonModule, FormsModule, TranslatePipe, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
     templateUrl: './product-details-form.component.html'
 })
 export class ProductDetailsFormComponent {

@@ -33,7 +33,7 @@
     @if (launchCheck === 'blocked') {
     <span class="self-center text-xs text-content-muted" data-cy="publishBlockedHint">{{ 'UPDATE_OFFER._publish_blocked' | translate }}</span>
     }
-    <app-button type="button" size="sm" [disabled]="loading || publishBlocked" prefixIcon="rocket-launch"
+    <app-button type="button" size="sm" [disabled]="loading || publishBlocked" prefixIcon="rocket"
       (click)="showPublishConfirm = true">
       {{ 'UPDATE_OFFER._publish' | translate }}
     </app-button>

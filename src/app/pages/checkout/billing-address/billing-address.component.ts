@@ -1,5 +1,4 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
-import { faCheck } from '@fortawesome/pro-solid-svg-icons';
 import {billingAccountCart} from "../../../models/interfaces";
 import { TranslatePipe } from "@ngx-translate/core";
 import {NgClass} from "@angular/common";
@@ -10,16 +9,16 @@ import {EventMessageService} from "../../../services/event-message.service";
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ItemCardComponent } from '../../../shared/item-card/item-card.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ButtonComponent } from '../../../shared/button/button.component';
 import { ModalComponent } from '../../../shared/modal/modal.component';
 import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'app-billing-address',
     templateUrl: './billing-address.component.html',
     styleUrl: './billing-address.component.css',
-    imports: [ItemCardComponent, NgClass, FaIconComponent, ButtonComponent, ModalComponent, BillingAccountFormComponent, ConfirmModalComponent, TranslatePipe]
+    imports: [IconComponent, ItemCardComponent, NgClass, ButtonComponent, ModalComponent, BillingAccountFormComponent, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingAddressComponent implements OnDestroy {
   private localStorage = inject(LocalStorageService);
@@ -28,7 +27,6 @@ export class BillingAddressComponent implements OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
 
-  readonly faCheck = faCheck;
 
   @Input() position = 0;
   @Input() data: billingAccountCart = {

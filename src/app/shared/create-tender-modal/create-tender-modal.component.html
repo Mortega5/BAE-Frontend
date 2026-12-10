@@ -5,7 +5,7 @@
         <h2 class="text-2xl font-bold text-primary-100 dark:text-content">
           {{ (editingTenderId ? 'TENDERS.CREATE._title_edit' : 'TENDERS.CREATE._title_create') | translate }}
         </h2>
-        <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="closeTenderModal()">
+        <app-button type="button" variant="ghost" size="sm" prefixIcon="x" (click)="closeTenderModal()">
           <span class="sr-only">{{ 'TENDERS.CREATE._close' | translate }}</span>
         </app-button>
       </div>
@@ -236,7 +236,7 @@
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
           <p class="text-sm text-content-muted">{{ 'TENDERS.CREATE._candidates' | translate }}: {{ availableProviders.length }}</p>
-          <app-button type="button" variant="link" size="sm" prefixIcon="rotate" (click)="clearFilters()">
+          <app-button type="button" variant="link" size="sm" prefixIcon="refresh" (click)="clearFilters()">
             {{ 'TENDERS.CREATE._clear_filters' | translate }}
           </app-button>
         </div>

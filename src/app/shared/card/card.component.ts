@@ -2,7 +2,6 @@ import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, 
 import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import type { Organization } from 'src/app/models/tmf/party-catalog';
 import type { CharacteristicChange } from '../characteristic/characteristic.component';
-import { faAtom, faClose, faEllipsis } from "@fortawesome/pro-solid-svg-icons";
 type Product = ProductOffering;
 import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
@@ -24,7 +23,6 @@ import { getShortOfferDescription, getVisibleOfferDescription } from './offer-ca
 import { NgClass, DecimalPipe } from '@angular/common';
 import { PricePlanDrawerComponent } from '../price-plan-drawer/price-plan-drawer.component';
 import { ButtonComponent } from '../button/button.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { BadgeComponent } from '../badge/badge.component';
 import { MarkdownComponent } from 'ngx-markdown';
 import { CartCardComponent } from '../cart-card/cart-card.component';
@@ -33,12 +31,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'bae-off-card',
     templateUrl: './card.component.html',
     styleUrl: './card.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ActivateDirective, NgClass, PricePlanDrawerComponent, ButtonComponent, FaIconComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
+    imports: [IconComponent, ActivateDirective, NgClass, PricePlanDrawerComponent, ButtonComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   private cdr = inject(ChangeDetectorRef);
@@ -85,9 +84,6 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   descLineClampList = 2;
   private descResizeObserver?: ResizeObserver;
   check_logged=false;
-  protected readonly faAtom = faAtom;
-  protected readonly faClose = faClose;
-  protected readonly faEllipsis = faEllipsis;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
   checkMoreCats=false;
   closeCats=false;

@@ -1,6 +1,4 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
-import { faCircle } from "@fortawesome/pro-regular-svg-icons";
-import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -9,17 +7,17 @@ import { Category } from "../../models/interfaces";
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
 import { NgClass } from '@angular/common';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CategoryItemComponent } from '../category-item/category-item.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'bae-categories-filter',
     templateUrl: './categories-filter.component.html',
     styleUrl: './categories-filter.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ActivateDirective, NgClass, FaIconComponent, CategoryItemComponent, TranslatePipe]
+    imports: [IconComponent, ActivateDirective, NgClass, CategoryItemComponent, TranslatePipe]
 })
 export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   private localStorage = inject(LocalStorageService);
@@ -64,8 +62,6 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
     return result;
   }
 
-  protected readonly faCircleCheck = faCircleCheck;
-  protected readonly faCircle = faCircle;
   protected readonly iconForCategory = iconForCategory;
 
   private destroy$ = new Subject<void>();

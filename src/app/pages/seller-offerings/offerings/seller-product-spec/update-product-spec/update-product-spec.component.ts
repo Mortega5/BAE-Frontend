@@ -19,7 +19,6 @@ import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
 import type { SoftwareSpecification } from 'src/app/models/tmf/software-catalog';
 import { errorDetail } from '../spec-error';
 import type { UploadedAttachment } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
-import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { isSoldKindCharacteristic, productSpecKindOf } from '../product-spec-type';
 import { productSpecPathsOf } from 'src/app/pages/seller-offerings/seller-offerings.paths';
@@ -107,13 +106,13 @@ import { ResourceSpecFormComponent } from '../../seller-resource-spec/resource-s
 import { UnsavedChangesModalComponent as UnsavedChangesModalComponent_1 } from '../../../../../shared/unsaved-changes-modal/unsaved-changes-modal.component';
 import { ConfirmModalComponent } from '../../../../../shared/confirm-modal/confirm-modal.component';
 import { ComplianceEvidence, RequestValidationModalComponent } from './request-validation-modal/request-validation-modal.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'update-product-spec',
     templateUrl: './update-product-spec.component.html',
     styleUrl: './update-product-spec.component.css',
     providers: [DatePipe],
-    imports: [ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, FaIconComponent, TranslatePipe, RevealComponent]
+    imports: [IconComponent, ButtonComponent, BadgeComponent, NotFoundStateComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, AttachmentUploadComponent, MarkdownTextareaComponent, TableInputComponent, DatasetFilePanelComponent, CredentialsConfigSectionComponent, DatasetUploadProgressComponent, ApiSourceComponent, PaginatedTableComponent_1, CharacteristicsStepComponent, ServiceSpecsPickerComponent, AlertComponent, LoadingSpinnerComponent, BlueprintProductFormComponent, NgClass, ModalComponent, ResourceSpecFormComponent, UnsavedChangesModalComponent_1, ConfirmModalComponent, RequestValidationModalComponent, TranslatePipe, RevealComponent]
 })
 export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, LeaveConfirmable {
   private api = inject(ApiServiceService);
@@ -187,7 +186,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     {
       header: 'UPDATE_PROD_SPEC._actions', type: 'actions', width: 'w-24',
       actions: [{
-        icon: faTrash, tooltip: 'CREATE_PROD_SPEC._delete', dataCy: 'productSpecDeleteRelationship',
+        icon: 'trash', tooltip: 'CREATE_PROD_SPEC._delete', dataCy: 'productSpecDeleteRelationship',
         buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white', onClick: (rel: ProdRelationship) => this.deleteRel(rel),
       }],
     },
@@ -199,7 +198,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     {
       header: 'CREATE_PROD_SPEC._actions', type: 'actions', width: 'w-24',
       actions: [{
-        icon: faTrash, tooltip: '_delete', dataCy: 'removeEndpointUrl',
+        icon: 'trash', tooltip: '_delete', dataCy: 'removeEndpointUrl',
         buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
         onClick: (item: EndpointUrl) => this.removeEndpointUrl(this.endpointUrls.indexOf(item)),
       }],

@@ -103,7 +103,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
         </dl>
 
         <div class="flex flex-wrap gap-2">
-          <app-button variant="primary" size="sm" [prefixIcon]="policy.editable === false ? 'eye' : 'pen-to-square'" [appNewTabLink]="editPath">
+          <app-button variant="primary" size="sm" [prefixIcon]="policy.editable === false ? 'eye' : 'edit'" [appNewTabLink]="editPath">
             {{ (policy.editable === false ? 'POLICY_TEMPLATES._view' : 'OFFERINGS._detail_open') | translate }}
           </app-button>
         </div>

@@ -1,6 +1,5 @@
 import { Component, OnInit, ViewChild, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faCommentDots, faDownload } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
@@ -120,9 +119,9 @@ export class TenderDetailComponent implements OnInit {
       {
         header: 'TENDERS._actions', type: 'actions', width: 'w-32',
         actions: [
-          { icon: faCommentDots, tooltip: 'TENDERS._chat', onClick: offer => this.openChat(offer), dataCy: 'offerChat' },
+          { icon: 'message-dots', tooltip: 'TENDERS._chat', onClick: offer => this.openChat(offer), dataCy: 'offerChat' },
           {
-            icon: faDownload, tooltip: 'TENDERS._download', onClick: offer => this.downloadAttachment(offer), dataCy: 'offerAttachment',
+            icon: 'download', tooltip: 'TENDERS._download', onClick: offer => this.downloadAttachment(offer), dataCy: 'offerAttachment',
             showIf: offer => !!offer.quoteItem?.some(item => item.attachment?.length),
           },
         ],

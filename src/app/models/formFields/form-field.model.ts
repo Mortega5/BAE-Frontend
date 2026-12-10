@@ -1,4 +1,4 @@
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { ValidatorFn } from '@angular/forms';
 import { CompletionSource } from '@codemirror/autocomplete';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -19,7 +19,7 @@ export interface HelpTooltip {
 interface BaseFormField {
   name: string;
   label: string;
-  icon?: IconDefinition;
+  icon?: AppIconName;
   required?: boolean;
   readonly?: boolean;
   colSpan?: number;

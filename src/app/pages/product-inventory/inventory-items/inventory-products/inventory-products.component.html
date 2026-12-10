@@ -73,7 +73,7 @@
         </div>
       </app-tile-card>
       } @empty {
-      <app-empty-state class="col-span-full" [icon]="faBoxOpen" heading="PRODUCT_INVENTORY._not_found"
+      <app-empty-state class="col-span-full" icon="package" heading="PRODUCT_INVENTORY._not_found"
         description="PRODUCT_INVENTORY._not_found_desc">
         <app-button variant="primary" suffixIcon="arrow-right" (click)="goToMarketplace()">
           {{ 'DASHBOARD._browse_serv' | translate }}
@@ -116,7 +116,7 @@
     <div appCardHeader class="flex items-center justify-between">
       <h3 class="text-xl font-semibold text-primary-100 dark:text-content">{{ 'PRODUCT_INVENTORY._select_billing' |
         translate }}</h3>
-      <app-button type="button" (click)="showBillingSelector = false" variant="ghost" size="sm" prefixIcon="xmark">
+      <app-button type="button" (click)="showBillingSelector = false" variant="ghost" size="sm" prefixIcon="x">
         <span class="sr-only">{{ 'PRODUCT_INVENTORY._close_modal' | translate }}</span>
       </app-button>
     </div>

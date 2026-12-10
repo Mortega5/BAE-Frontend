@@ -7,7 +7,7 @@
           @if (guideUrl) {
           <a [href]="guideUrl" target="_blank" rel="noopener noreferrer" [title]="'TENDERS._guide' | translate"
             data-cy="tenderGuide" class="text-content-muted hover:text-content transition-colors">
-            <fa-icon [icon]="faCircleQuestion" aria-hidden="true" />
+            <app-icon name="help-circle" />
             <span class="sr-only">{{ 'TENDERS._guide' | translate }}</span>
           </a>
           }
@@ -16,7 +16,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3">
-        <app-button dataCy="refreshTenders" variant="secondary" prefixIcon="rotate" (click)="refreshTenders()">
+        <app-button dataCy="refreshTenders" variant="secondary" prefixIcon="refresh" (click)="refreshTenders()">
           {{ 'TENDERS._refresh' | translate }}
         </app-button>
         @if (selectedRole === 'customer') {
@@ -28,9 +28,9 @@
     </div>
 
     <app-tabs [activeTab]="selectedRole" (activeTabChange)="onRoleChange($event)" [fullWidth]="true">
-      <ng-template appTab="TENDERS._as_buyer" tabId="customer" tabIcon="person-arrow-down-to-line"
+      <ng-template appTab="TENDERS._as_buyer" tabId="customer" tabIcon="arrow-bar-down"
         dataCy="tendersAsBuyerTab"></ng-template>
-      <ng-template appTab="TENDERS._as_provider" tabId="seller" tabIcon="person-arrow-up-from-line"
+      <ng-template appTab="TENDERS._as_provider" tabId="seller" tabIcon="arrow-bar-up"
         [tabHidden]="!isSeller" dataCy="tendersAsProviderTab"></ng-template>
 
       <div class="w-full h-fit mb-4 p-4">

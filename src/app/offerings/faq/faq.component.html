@@ -20,7 +20,7 @@
 
         @if (canManageEntry()) {
         <div class="flex shrink-0 items-center">
-          <app-button type="button" (click)="goToUpdate(faq)" variant="ghost" size="sm" prefixIcon="pen-to-square"
+          <app-button type="button" (click)="goToUpdate(faq)" variant="ghost" size="sm" prefixIcon="edit"
             [title]="'FAQ._edit_faq' | translate">
             <span class="sr-only">{{ 'FAQ._edit_faq' | translate }}</span>
           </app-button>
@@ -34,7 +34,7 @@
         <!-- The question button above is the accessible toggle; the caret is just a second click target. -->
         <button type="button" class="flex shrink-0 items-center p-2 text-content-muted" tabindex="-1" aria-hidden="true"
           (click)="toggleFaq(getEntryId(faq))">
-          <fa-icon [icon]="faChevronDown" class="transition-transform" [class.rotate-180]="isOpen(getEntryId(faq))"></fa-icon>
+          <app-icon name="chevron-down" class="transition-transform" [class.rotate-180]="isOpen(getEntryId(faq))" />
         </button>
       </div>
 
@@ -43,7 +43,7 @@
       }
     </app-card>
     } @empty {
-    <app-empty-state [icon]="faCircleQuestion" heading="FAQ._no_faqs" />
+    <app-empty-state icon="help-circle" heading="FAQ._no_faqs" />
     }
   </div>
 </div>

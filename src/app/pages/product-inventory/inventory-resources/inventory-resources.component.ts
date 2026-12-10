@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
 import { RESOURCE_STATES } from 'src/app/pages/product-inventory/inventory-states';
 import {EventMessageService} from "src/app/services/event-message.service";
-import {faSwatchbook} from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -42,7 +41,7 @@ export class InventoryResourcesComponent implements OnInit, OnDestroy {
       name: 'status',
       label: 'OFFERINGS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: [],
       options: RESOURCE_STATES.map(s => ({ value: s.value, label: s.label })),

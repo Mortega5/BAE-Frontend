@@ -1,10 +1,10 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { AfterContentChecked, AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { TabDirective } from './tab.directive';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface IndicatorPlacement { x: number; y: number; width: number; height: number; }
 
 /** Where the indicator of the last strip of each continuity group stopped, and when that strip was destroyed. */
@@ -18,7 +18,7 @@ const CONTINUITY_MS = 1500;
  * followed by anything projected directly (a body shared by every tab). */
 @Component({
     selector: 'app-tabs',
-    imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslatePipe],
+    imports: [IconComponent, NgClass, NgTemplateOutlet, TranslatePipe],
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './tabs.component.scss'

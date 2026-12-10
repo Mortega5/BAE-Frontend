@@ -62,7 +62,7 @@
               (click)="onCategoryClick(category)"
               class="flex h-[72px] items-center gap-3 rounded-2xl border border-transparent bg-surface px-6 text-left shadow-[0_0_16px_rgba(45,88,167,0.24)] transition hover:border-primary-100 hover:shadow-[0_0_22px_rgba(45,88,167,0.35)]"
             >
-              <fa-icon [icon]="iconForCategory(category.name)" class="text-[20px] text-primary-100"></fa-icon>
+              <app-icon [name]="iconForCategory(category.name)" class="text-[20px] text-primary-100" />
               <span class="text-[15px] font-semibold text-content sm:text-[16px]">{{ category.name }}</span>
             </button>
           }
@@ -101,7 +101,7 @@
                 class="popular-arrow popular-arrow-left"
                 [attr.aria-label]="'COMMON._previous' | translate"
               >
-                <fa-icon [icon]="faChevronLeft"></fa-icon>
+                <app-icon name="chevron-left" />
               </button>
             }
 
@@ -139,7 +139,7 @@
                 class="popular-arrow popular-arrow-right"
                 [attr.aria-label]="'COMMON._next' | translate"
               >
-                <fa-icon [icon]="faChevronRight"></fa-icon>
+                <app-icon name="chevron-right" />
               </button>
             }
           </div>

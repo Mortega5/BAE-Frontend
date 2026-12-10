@@ -6,14 +6,14 @@ import { ButtonComponent } from './button.component';
 @Component({
     imports: [ButtonComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
-    template: `<app-button prefixIcon="xmark">Label text</app-button>`
+    template: `<app-button prefixIcon="x">Label text</app-button>`
 })
 class HostComponent {}
 
 @Component({
     imports: [ButtonComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
-    template: `<app-button prefixIcon="plus" suffixIcon="xmark">Spread label</app-button>`
+    template: `<app-button prefixIcon="plus" suffixIcon="x">Spread label</app-button>`
 })
 class SpreadHostComponent {}
 
@@ -84,12 +84,12 @@ describe('ButtonComponent', () => {
   });
 
   it('should render a prefix icon before the content', () => {
-    component.prefixIcon = 'xmark';
+    component.prefixIcon = 'x';
     fixture.detectChanges();
 
     const button = buttonEl();
     const group = button.querySelector('.app-button-group');
-    expect(group?.firstElementChild?.tagName.toLowerCase()).toBe('fa-icon');
+    expect(group?.firstElementChild?.tagName.toLowerCase()).toBe('app-icon');
   });
 
   it('should still project the content text alongside a prefix icon', async () => {
@@ -98,29 +98,29 @@ describe('ButtonComponent', () => {
 
     const button: HTMLButtonElement = hostFixture.nativeElement.querySelector('button');
     expect(button.textContent?.trim()).toContain('Label text');
-    expect(button.querySelector('fa-icon')).toBeTruthy();
+    expect(button.querySelector('app-icon')).toBeTruthy();
   });
 
   it('should render a suffix icon after the content', () => {
-    component.suffixIcon = 'xmark';
+    component.suffixIcon = 'x';
     fixture.detectChanges();
 
     const button = buttonEl();
-    expect(button.lastElementChild?.tagName.toLowerCase()).toBe('fa-icon');
+    expect(button.lastElementChild?.tagName.toLowerCase()).toBe('app-icon');
   });
 
   it('should render no icon when none is provided', () => {
     fixture.detectChanges();
-    expect(buttonEl().querySelector('fa-icon')).toBeNull();
+    expect(buttonEl().querySelector('app-icon')).toBeNull();
   });
 
   it('should render both a prefix and a suffix icon and mark the button as spread', () => {
     component.prefixIcon = 'plus';
-    component.suffixIcon = 'xmark';
+    component.suffixIcon = 'x';
     fixture.detectChanges();
 
     const button = buttonEl();
-    const icons = button.querySelectorAll('fa-icon');
+    const icons = button.querySelectorAll('app-icon');
     expect(icons.length).toBe(2);
     expect(button.hasAttribute('data-spread')).toBeTrue();
   });
@@ -131,11 +131,11 @@ describe('ButtonComponent', () => {
 
     const button: HTMLButtonElement = hostFixture.nativeElement.querySelector('button');
     expect(button.textContent?.trim()).toContain('Spread label');
-    expect(button.querySelectorAll('fa-icon').length).toBe(2);
+    expect(button.querySelectorAll('app-icon').length).toBe(2);
   });
 
   it('should not mark the button as spread when only one icon is set', () => {
-    component.prefixIcon = 'xmark';
+    component.prefixIcon = 'x';
     fixture.detectChanges();
 
     expect(buttonEl().hasAttribute('data-spread')).toBeFalse();

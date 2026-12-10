@@ -2,8 +2,6 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faDownload } from "@fortawesome/pro-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -44,7 +42,7 @@ interface AppliedRate extends AppliedCustomerBillingRate {
 
 @Component({
     selector: 'app-invoices-info',
-    imports: [LocaleDatePipe, TranslatePipe, FontAwesomeModule, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
+    imports: [LocaleDatePipe, TranslatePipe, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
     providers: [DatePipe],
     templateUrl: './invoices-info.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -88,7 +86,7 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy {
     { header: 'INVOICES._billno', getValue: item => item.billNo ?? '-', sortKey: 'billNo' },
     { header: 'INVOICES._tax_included_amount', getValue: item => `${item.taxIncludedAmount?.value ?? ''}${item.taxIncludedAmount?.unit ?? ''}`, hideOnMobile: true },
     { header: 'INVOICES._status', getValue: item => item.state ?? '-', hideOnMobile: true, sortKey: 'state' },
-    { header: 'INVOICES._actions', type: 'icon-button', icon: faDownload, tooltip: 'INVOICES._download', dataCy: 'downloadInvoice', onClick: item => this.downloadInvoice(item), width: 'w-24' },
+    { header: 'INVOICES._actions', type: 'icon-button', icon: 'download', tooltip: 'INVOICES._download', dataCy: 'downloadInvoice', onClick: item => this.downloadInvoice(item), width: 'w-24' },
   ];
 
   constructor() {

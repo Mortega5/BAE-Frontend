@@ -2,7 +2,7 @@
   <div appCardHeader class="flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-extrabold text-content">{{ (confirmOnly ? 'CREATE_OFFER._create_confirm_title' : 'CREATE_OFFER._preview') | translate }}</h2>
-        <app-button type="button" (click)="close()" variant="ghost" size="sm" prefixIcon="xmark" />
+        <app-button type="button" (click)="close()" variant="ghost" size="sm" prefixIcon="x" />
       </div>
 
       @if (!confirmOnly) {
@@ -135,7 +135,7 @@
       <app-button type="button" variant="secondary" data-cy="previewSaveDraft" (click)="submit('draft')">
         {{ 'PUBLISH_DRAFT_MODAL._save_draft' | translate }}
       </app-button>
-      <app-button type="button" data-cy="confirmPublish" prefixIcon="rocket-launch" (click)="submit('publish')">
+      <app-button type="button" data-cy="confirmPublish" prefixIcon="rocket" (click)="submit('publish')">
         {{ 'PUBLISH_DRAFT_MODAL._publish' | translate }}
       </app-button>
       } @else {

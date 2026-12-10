@@ -5,7 +5,7 @@
       ? 'border-primary-100 dark:border-primary-50 bg-primary-100 dark:bg-primary-50'
       : 'border-line-input'">
     @if (data.selected) {
-      <fa-icon [icon]="faCheck" class="text-[10px] text-on-primary"></fa-icon>
+      <app-icon name="check" class="text-[10px] text-on-primary" />
     }
   </div>
   <div class="min-w-0 flex-1 pr-8">
@@ -16,7 +16,7 @@
     <p class="mt-1 text-sm text-content-muted line-clamp-8 text-wrap break-words">{{ data.postalAddress.street }}, {{ data.postalAddress.postCode }}, {{ data.postalAddress.city}}, {{ data.postalAddress.stateOrProvince }}, {{ data.postalAddress.country }}</p>
   </div>
   <div class="absolute inset-y-0 right-4 flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-    <app-button type="button" (click)="editBill=true;$event.stopPropagation();" variant="ghost" size="sm" prefixIcon="pen-to-square">
+    <app-button type="button" (click)="editBill=true;$event.stopPropagation();" variant="ghost" size="sm" prefixIcon="edit">
       <span class="sr-only">{{ 'BILLING._edit' | translate }}</span>
     </app-button>
   </div>
@@ -32,7 +32,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ 'BILLING._edit' | translate }}
     </h3>
-    <app-button (click)="requestCloseEditBill()" type="button" variant="ghost" size="sm" prefixIcon="xmark">
+    <app-button (click)="requestCloseEditBill()" type="button" variant="ghost" size="sm" prefixIcon="x">
       <span class="sr-only">{{ 'CARD._close' | translate }}</span>
     </app-button>
   </div>
@@ -44,7 +44,7 @@
       {{ 'BILLING._cancel' | translate }}
     </app-button>
     <app-button type="button" (click)="billingAccountForm.updateBilling()"
-      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="floppy-disk">
+      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="device-floppy">
       {{ 'BILLING._update' | translate }}
     </app-button>
   </div>
@@ -58,7 +58,7 @@
 @if (deleteBill) {
 <app-modal [visible]="true" width="max-w-md" (closed)="deleteBill=false">
   <div appCardHeader class="flex justify-end">
-    <app-button type="button" (click)="deleteBill=false" variant="ghost" size="sm" prefixIcon="xmark">
+    <app-button type="button" (click)="deleteBill=false" variant="ghost" size="sm" prefixIcon="x">
       <span class="sr-only">{{ 'BILLING._close_modal' | translate }}</span>
     </app-button>
   </div>

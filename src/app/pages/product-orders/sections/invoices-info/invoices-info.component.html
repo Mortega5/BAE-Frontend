@@ -5,8 +5,8 @@
   </div>
 
   <app-tabs [activeTab]="role" (activeTabChange)="onRoleChange($event)" [fullWidth]="true">
-    <ng-template appTab="INVOICES._as_customer" [tabId]="buyerRole" tabIcon="person-arrow-down-to-line"></ng-template>
-    <ng-template appTab="INVOICES._as_provider" [tabId]="sellerRole" tabIcon="person-arrow-up-from-line" [tabHidden]="!isSeller"></ng-template>
+    <ng-template appTab="INVOICES._as_customer" [tabId]="buyerRole" tabIcon="arrow-bar-down"></ng-template>
+    <ng-template appTab="INVOICES._as_provider" [tabId]="sellerRole" tabIcon="arrow-bar-up" [tabHidden]="!isSeller"></ng-template>
 
     <div class="w-full h-fit mb-4 p-4">
       <app-paginated-table data-cy="invoicesTable" [columns]="invoiceColumns" [fetchPage]="fetchInvoices" [clickable]="true"
@@ -23,7 +23,7 @@
     <div appCardHeader class="flex items-center justify-between">
       <h2 class="md:text-3xl lg:text-4xl font-bold text-primary-100 dark:text-content">{{
         'INVOICES._invoice_details' | translate }}</h2>
-      <app-button (click)="showInvoiceDetails=false;" type="button" variant="ghost" size="sm" prefixIcon="xmark">
+      <app-button (click)="showInvoiceDetails=false;" type="button" variant="ghost" size="sm" prefixIcon="x">
         <span class="sr-only">{{ 'CARD._close' | translate }}</span>
       </app-button>
     </div>
@@ -35,14 +35,14 @@
         <input [(ngModel)]="editableInvoiceName" [ngModelOptions]="{ standalone: true }" type="text" id="invoicename" [disabled]="!isEditingBillNo"
           class="border-line-input bg-surface-input border text-content text-sm rounded-lg focus:ring-focus focus:border-primary-100 p-2.5 w-64 disabled:opacity-60 disabled:cursor-not-allowed" />
         @if (isEditingBillNo) {
-        <app-button data-cy="saveInvoice" (click)="saveInvoice()" type="button" prefixIcon="floppy-disk">
+        <app-button data-cy="saveInvoice" (click)="saveInvoice()" type="button" prefixIcon="device-floppy">
           {{ 'INVOICES._save' | translate }}
         </app-button>
         <app-button data-cy="cancelEditInvoice" (click)="cancelEditBillNo()" type="button" variant="ghost" size="sm">
           {{ 'INVOICES._cancel' | translate }}
         </app-button>
         } @else if (role === sellerRole) {
-        <app-button data-cy="editInvoice" (click)="editInvoice()" type="button" variant="link" prefixIcon="pen-to-square">
+        <app-button data-cy="editInvoice" (click)="editInvoice()" type="button" variant="link" prefixIcon="edit">
           {{ 'INVOICES._edit' | translate }}
         </app-button>
         }

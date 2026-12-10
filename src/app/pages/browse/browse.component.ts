@@ -4,8 +4,6 @@ import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faArrowRight, faChevronLeft, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { Category } from 'src/app/models/interfaces';
@@ -14,6 +12,7 @@ import { searchCategoriesConfig, SEARCH_ACTIVE_CATEGORY_STORAGE_KEY } from 'src/
 import { getShortOfferDescription } from 'src/app/shared/card/offer-card-text.util';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface PopularOffer {
   id: string;
   name: string;
@@ -23,7 +22,7 @@ interface PopularOffer {
 
 @Component({
     selector: 'app-browse',
-    imports: [FormsModule, TranslatePipe, FontAwesomeModule, ButtonComponent],
+    imports: [IconComponent, FormsModule, TranslatePipe, ButtonComponent],
     templateUrl: './browse.component.html',
     styleUrl: './browse.component.css'
 })
@@ -36,9 +35,6 @@ export class BrowseComponent implements OnInit {
   categories: Category[] = [];
   searchQuery = '';
   loading = true;
-  faArrowRight = faArrowRight;
-  faChevronLeft = faChevronLeft;
-  faChevronRight = faChevronRight;
   iconForCategory = iconForCategory;
 
   private readonly POPULAR_PER_PAGE = 3;

@@ -14,7 +14,7 @@ import { formatBytes, TextPreview } from './text-preview';
     <app-modal [visible]="visible" width="max-w-4xl" (closed)="closed.emit()">
       <div appCardHeader class="flex items-center justify-between gap-3">
         <h3 class="text-xl font-bold text-content break-all" data-cy="textPreviewTitle">{{ title }}</h3>
-        <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="closed.emit()" />
+        <app-button type="button" variant="ghost" size="sm" prefixIcon="x" (click)="closed.emit()" />
       </div>
       @if (loading) {
       <p class="text-sm text-content-muted" data-cy="textPreviewLoading">{{ 'FORMS.TEXT_PREVIEW._loading' | translate }}</p>

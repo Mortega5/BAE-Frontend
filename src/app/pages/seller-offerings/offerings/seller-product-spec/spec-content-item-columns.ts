@@ -1,4 +1,3 @@
-import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { findIconByName } from 'src/app/config/popular-icons';
 import { TableColumn } from 'src/app/models/table-column.model';
 
@@ -23,9 +22,9 @@ export function buildSpecContentItemColumns(
     {
       header: 'CREATE_PROD_SPEC._actions', type: 'actions', width: 'w-36',
       actions: [
-        { icon: faEdit, tooltip: 'CREATE_PROD_SPEC._edit', dataCy: `edit-${type}`, onClick: onEdit },
+        { icon: 'edit', tooltip: 'CREATE_PROD_SPEC._edit', dataCy: `edit-${type}`, onClick: onEdit },
         {
-          icon: faTrash, tooltip: 'CREATE_PROD_SPEC._delete', dataCy: `delete-${type}`,
+          icon: 'trash', tooltip: 'CREATE_PROD_SPEC._delete', dataCy: `delete-${type}`,
           buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
           onClick: onDelete,
         },

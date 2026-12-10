@@ -12,7 +12,7 @@
         <div class="flex items-start gap-3">
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-50 text-primary-100">
             @if (iconOf(shortcut.icon); as icon) {
-            <fa-icon [icon]="icon"></fa-icon>
+            <app-icon [name]="icon" />
             }
           </span>
           <div>
@@ -41,7 +41,7 @@
         <p class="mt-1 text-sm text-content-muted">{{ 'WORKSPACE._latest_products_subtitle' | translate }}</p>
       </div>
       <div class="flex items-center gap-2">
-        <app-button dataCy="refreshProducts" variant="secondary" size="sm" prefixIcon="rotate" (click)="refreshProducts()">
+        <app-button dataCy="refreshProducts" variant="secondary" size="sm" prefixIcon="refresh" (click)="refreshProducts()">
           {{ 'WORKSPACE._refresh' | translate }}
         </app-button>
         <app-button variant="link" suffixIcon="arrow-right" dataCy="viewAllProducts" (click)="goToProducts()">

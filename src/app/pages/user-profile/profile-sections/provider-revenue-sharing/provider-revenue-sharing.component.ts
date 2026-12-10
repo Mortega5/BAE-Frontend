@@ -1,7 +1,6 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Report } from 'src/app/models/interfaces';
 import { LocalStorageService } from "src/app/services/local-storage.service";
@@ -13,7 +12,7 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
     selector: 'provider-revenue-sharing',
-    imports: [AlertComponent, TranslatePipe, FontAwesomeModule, RevenueReportComponent, LoadingSpinnerComponent, ContentCardComponent],
+    imports: [AlertComponent, TranslatePipe, RevenueReportComponent, LoadingSpinnerComponent, ContentCardComponent],
     templateUrl: './provider-revenue-sharing.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './provider-revenue-sharing.component.css'

@@ -1,21 +1,20 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { NotificationService, NotificationType } from '../../services/notification.service';
 
-const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
-  success: faCircleCheck,
-  info: faCircleInfo,
-  warning: faTriangleExclamation,
-  error: faCircleXmark,
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+const NOTIFICATION_ICONS: Record<NotificationType, AppIconName> = {
+  success: 'circle-check',
+  info: 'info-circle',
+  warning: 'alert-triangle',
+  error: 'circle-x',
 };
 
 @Component({
     selector: 'app-notification',
-    imports: [CommonModule, TranslatePipe, FaIconComponent],
+    imports: [IconComponent, CommonModule, TranslatePipe],
     templateUrl: './notification.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './notification.component.scss'
@@ -23,14 +22,13 @@ const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
 export class NotificationComponent {
   notificationService = inject(NotificationService);
 
-  protected readonly faXmark = faXmark;
 
   /** Ids of notifications whose error details are currently expanded. Purely
    * view state (not part of NotificationService's model) — expanding one also
    * pauses its auto-dismiss timer via notificationService.pauseTimer(). */
   private expandedIds = new Set<number>();
 
-  protected icon(type: NotificationType): IconDefinition {
+  protected icon(type: NotificationType): AppIconName {
     return NOTIFICATION_ICONS[type];
   }
 

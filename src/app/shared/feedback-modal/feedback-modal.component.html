@@ -2,7 +2,7 @@
     <div class="relative w-full max-w-7xl max-h-full rounded-t-lg" (click)="$event.stopPropagation();">
         <!-- Modal content -->
         <div class="relative sm:m-8 bg-surface rounded-lg shadow dark:border-line bg-cover bg-right-bottom rounded-lg overflow-y-auto max-h-[calc(100vh-10rem)]">
-          <app-button type="button" (click)="hide();$event.stopPropagation();" variant="ghost" size="sm" prefixIcon="xmark"
+          <app-button type="button" (click)="hide();$event.stopPropagation();" variant="ghost" size="sm" prefixIcon="x"
             class="absolute top-4 right-4 z-50">
             <span class="sr-only">{{ 'CARD._close' | translate }}</span>
           </app-button>
@@ -20,7 +20,7 @@
                 <!-- START HEADER CARD -->
             <div class="w-full rounded-t-lg p-8">
                 
-                <fa-icon [icon]="faMessagePen" class="text-5xl text-primary-50 align-middle mr-2"></fa-icon>
+                <app-icon name="message-2" class="text-5xl text-primary-50 align-middle mr-2" />
                 @if(!addComment){
                 <h5 class="md:text-3xl lg:text-4xl font-semibold tracking-tight text-secondary-100 dark:text-content text-wrap break-words">{{rateMessage}}</h5>
                 }@else{
@@ -79,13 +79,13 @@
         } @else if(showThanksMessage()){
             <div class="w-full mb-4 rounded-t-lg p-8">
                 
-                <fa-icon [icon]="faHandsHoldingHeart" class="text-5xl text-primary-50 align-middle mr-2"></fa-icon>
+                <app-icon name="heart-handshake" class="text-5xl text-primary-50 align-middle mr-2" />
                 <h5 class="md:text-3xl lg:text-4xl mt-2 font-semibold tracking-tight text-secondary-100 dark:text-content text-wrap break-words">{{ 'FEEDBACK._thanks' | translate }}</h5>
 
             </div>
         } @else if(checkCampaing){
             <div class="w-full rounded-t-lg p-8">
-                <fa-icon [icon]="faMessagePen" class="text-5xl text-primary-50 align-middle mr-2"></fa-icon>
+                <app-icon name="message-2" class="text-5xl text-primary-50 align-middle mr-2" />
                 <h5 class="md:text-3xl lg:text-4xl font-semibold tracking-tight text-secondary-100 dark:text-content text-wrap break-words">Would you like to provide feedback?</h5>
                 <div class="justify-start mt-4">
                     <div class="flex gap-4">

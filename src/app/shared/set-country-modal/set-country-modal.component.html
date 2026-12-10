@@ -1,7 +1,7 @@
 <app-modal data-cy="setCountryModal" [visible]="visible" width="max-w-md" (closed)="close()">
   <div appCardHeader class="flex items-center justify-between">
     <h3 class="text-xl font-bold text-content">{{ 'PRICE_PLAN_DRAWER._set_country_title' | translate }}</h3>
-    <app-button type="button" (click)="close()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="close()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
 
   <p class="text-sm text-content-muted mb-4">{{ 'PRICE_PLAN_DRAWER._set_country_desc' | translate }}</p>

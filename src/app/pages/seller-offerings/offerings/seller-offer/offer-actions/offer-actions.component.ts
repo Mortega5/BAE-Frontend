@@ -1,8 +1,6 @@
 
 import { Component, ChangeDetectorRef, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowUpRightFromSquare, faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { offerKindOf, OFFER_KIND_API, OFFER_KIND_DATASET } from 'src/app/models/offer-kind.model';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -16,11 +14,12 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { environment } from 'src/environments/environment';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** What can be done to the offer open in the dock of the offers list: publish it (a draft), see it in the marketplace (once
  * published) and delete it, the last two behind an overflow menu so that deleting is not one stray click away. Meant for the actions slot of the dock header, so it is always in view. */
 @Component({
     selector: 'app-offer-actions',
-    imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [IconComponent, RouterLink, TranslatePipe, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './offer-actions.component.html'
 })
@@ -44,14 +43,10 @@ export class OfferActionsComponent implements OnChanges, OnDestroy {
   menuOpen = false;
   /** With launch validation on, what the proxy says about publishing this draft; the button waits for `allowed`. */
   launchCheck: 'idle' | 'checking' | 'allowed' | 'blocked' = 'idle';
-  protected readonly faTrash = faTrash;
-  protected readonly faEdit = faPenToSquare;
-  protected readonly faPublish = faRocketLaunch;
   /** Where the fixed menu goes (compact): under the dots, or above them when there is no room below. */
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;
-  protected readonly faMarketplace = faArrowUpRightFromSquare;
 
   get editPath(): string {
     return SellerOfferingsPaths.offers.edit(this.offer!.id!);

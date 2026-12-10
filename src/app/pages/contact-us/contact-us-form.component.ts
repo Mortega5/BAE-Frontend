@@ -8,14 +8,13 @@ import {
   Validators
 } from "@angular/forms";
 import { Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faThumbsUp } from '@fortawesome/pro-regular-svg-icons';
 import { TranslatePipe } from "@ngx-translate/core";
 import { Subject, takeUntil } from 'rxjs';
 import { CONTACT_US_SUPPORT_TYPES } from "src/app/models/contact-us.constants";
 import { NotificationService } from '../../services/notification.service';
 import { ContactUsService } from '../../services/contactUs.service';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export interface IContactUs {
   supportType: string;
   firstName: string;
@@ -34,10 +33,9 @@ export type IContactUsForm = {
 
 @Component({
     selector: "app-contact-us",
-    imports: [
+    imports: [IconComponent, 
     ReactiveFormsModule,
-    TranslatePipe,
-    FontAwesomeModule
+    TranslatePipe
 ],
     templateUrl: "./contact-us-form.component.html",
     styleUrl: "./contact-us-form.component.css"
@@ -49,7 +47,6 @@ export class ContactUsFormComponent implements OnDestroy {
   private readonly notificationService = inject(NotificationService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  faThumbsUp = faThumbsUp;
 
   unsub = new Subject<void>();
 

@@ -9,7 +9,7 @@
     </form>
 
     <div class="mt-6 flex justify-end">
-      <app-button data-cy="adminTestEmail" type="button" [disabled]="busy" (click)="testConfig()" prefixIcon="rotate">
+      <app-button data-cy="adminTestEmail" type="button" [disabled]="busy" (click)="testConfig()" prefixIcon="refresh">
         {{ (testing ? 'ADMIN._emailTesting' : 'ADMIN._emailTest') | translate }}
       </app-button>
     </div>

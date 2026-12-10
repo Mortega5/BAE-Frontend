@@ -1,14 +1,13 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { CommonModule, DatePipe } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, DoCheck, ElementRef, EventEmitter, forwardRef, HostListener, inject, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faChevronDown } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn, TableColumnAction, TableSort } from 'src/app/models/table-column.model';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** The `id` of a row, when it has one: rows are told apart by identity or by it. */
 function idOf(row: unknown): unknown {
   return (row as { id?: unknown } | null | undefined)?.id;
@@ -21,7 +20,7 @@ const MIN_FIT_HEIGHT_PX = 240;
 
 @Component({
   selector: 'app-table-input',
-  imports: [CommonModule, TranslatePipe, FaIconComponent, BadgeComponent, RouterLink],
+  imports: [IconComponent, CommonModule, TranslatePipe, BadgeComponent, RouterLink],
   templateUrl: './table-input.component.html',
   styleUrl: './table-input.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,7 +136,6 @@ export class TableInputComponent<T = unknown> implements ControlValueAccessor, O
   tooltipPosition = { top: 0, left: 0 };
   private isDisabled = false;
 
-  protected readonly faChevronDown = faChevronDown;
 
   get isReadonly(): boolean {
     return this.readonly || this.isDisabled;
@@ -292,7 +290,7 @@ export class TableInputComponent<T = unknown> implements ControlValueAccessor, O
     return this.datePipe.transform(column.getValue(item), column.format ?? DEFAULT_DATE_FORMAT) ?? '-';
   }
 
-  getIconValue(column: TableColumn, item: T): IconDefinition | null {
+  getIconValue(column: TableColumn, item: T): AppIconName | null {
     if (column.type !== 'icon') return null;
     return column.getValue(item) ?? null;
   }

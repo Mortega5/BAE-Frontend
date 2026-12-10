@@ -40,7 +40,7 @@ export function fieldOfPlaceholder(placeholder: PolicyPlaceholder): FormField {
     <app-modal [visible]="true" width="max-w-xl" (closed)="cancelled.emit()">
       <div class="flex items-start justify-between gap-3">
         <h3 class="text-lg font-bold text-content">{{ 'FORMS.ODRL_POLICY._values_title' | translate: { name: template.name } }}</h3>
-        <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="cancelled.emit()">
+        <app-button type="button" variant="ghost" size="sm" prefixIcon="x" (click)="cancelled.emit()">
           <span class="sr-only">{{ 'CARD._close' | translate }}</span>
         </app-button>
       </div>

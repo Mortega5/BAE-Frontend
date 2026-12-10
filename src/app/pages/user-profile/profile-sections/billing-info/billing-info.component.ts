@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChil
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
-import { faEdit } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
@@ -361,7 +360,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
       ...(!this.isReadOnly ? [{
         type: 'actions', header: 'BILLING._action',
         width: 'w-28',
-        actions: [{ icon: faEdit, onClick: (bill: billingAccountCart) => this.toggleEditBill(bill), dataCy: 'billingEdit' }],
+        actions: [{ icon: 'edit', onClick: (bill: billingAccountCart) => this.toggleEditBill(bill), dataCy: 'billingEdit' }],
       } as TableColumn<billingAccountCart>] : []),
     ];
   }

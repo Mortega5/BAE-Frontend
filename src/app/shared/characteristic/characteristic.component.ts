@@ -5,9 +5,8 @@ import { MarkdownComponent } from "ngx-markdown";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { DynamicFormComponent } from '../forms/dynamic-form/dynamic-form.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faLock } from '@fortawesome/pro-solid-svg-icons';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 type CharacteristicValue = NonNullable<ProductSpecificationCharacteristic["productSpecCharacteristicValue"]>[number];
 
 /** What kind of widget this characteristic renders as, decided once in ngOnInit
@@ -23,19 +22,17 @@ export interface CharacteristicChange {
 
 @Component({
     selector: 'app-characteristic',
-    imports: [
+    imports: [IconComponent, 
         NgClass,
         ReactiveFormsModule,
         MarkdownComponent,
         DynamicFormComponent,
-        FaIconComponent,
     ],
     templateUrl: './characteristic.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './characteristic.component.css'
 })
 export class CharacteristicComponent implements OnInit, OnChanges {
-  protected readonly faLock = faLock;
 
   @Input() characteristic!: ProductSpecificationCharacteristic;
   @Input() readOnly = false;

@@ -1,8 +1,7 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faMinus, faPlus } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface FaqItem {
   id: string;
   questionKey: string;
@@ -12,14 +11,12 @@ interface FaqItem {
 
 @Component({
     selector: "app-landing-page-providers-faqs",
-    imports: [TranslatePipe, FontAwesomeModule],
+    imports: [IconComponent, TranslatePipe],
     templateUrl: "./landing-providers-faqs.component.html",
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-faqs.component.css"
 })
 export class LandingPageProvidersFaqsComponent {
-  faPlus = faPlus;
-  faMinus = faMinus;
 
   openFaqId = '';
 

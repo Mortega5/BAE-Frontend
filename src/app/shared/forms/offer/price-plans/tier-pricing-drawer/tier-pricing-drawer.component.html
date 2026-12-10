@@ -74,7 +74,7 @@
                       (input)="onMarkerChange(i, $event)"
                       class="w-20 p-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100"
                       />
-                    <app-button type="button" (click)="removeMarker(i)" variant="danger" shape="pill" size="sm" prefixIcon="xmark">
+                    <app-button type="button" (click)="removeMarker(i)" variant="danger" shape="pill" size="sm" prefixIcon="x">
                       <span class="sr-only">{{ 'CREATE_OFFER._tp_remove_marker' | translate }}</span>
                     </app-button>
                   </div>
@@ -130,7 +130,7 @@
                           (click)="openPriceForm(i)"
                           size="sm"
                           [variant]="subRange.priceComponent ? 'primary' : 'secondary'"
-                          [prefixIcon]="subRange.priceComponent ? 'pen-to-square' : 'plus'"
+                          [prefixIcon]="subRange.priceComponent ? 'edit' : 'plus'"
                           >
                           {{ (subRange.priceComponent ? 'CREATE_OFFER._tp_edit' : 'CREATE_OFFER._tp_configure') | translate }}
                         </app-button>

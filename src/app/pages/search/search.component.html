@@ -5,7 +5,7 @@
     <nav class="flex items-center gap-2 pt-4 pb-4 text-[16px] text-content-muted">
       <a [routerLink]="marketplaceHomeUrl"
         class="hover:text-link transition-colors">{{ 'HEADER._marketplaceH' | translate }}</a>
-      <fa-icon [icon]="faChevronRight" class="text-xs" aria-hidden="true"></fa-icon>
+      <app-icon name="chevron-right" class="text-xs" />
       <span class="font-medium text-link">{{ activeCategoryName || ('DASHBOARD._categories' | translate)
         }}</span>
     </nav>
@@ -43,7 +43,7 @@
       @if (showDrawer) {
       <div (click)="$event.stopPropagation();"
         class="fixed h-screen w-3/4 top-0 left-0 z-50 p-4 overflow-y-auto bg-surface" tabindex="-1" role="presentation">
-        <app-button type="button" (click)="showDrawer=!showDrawer" variant="ghost" size="sm" prefixIcon="xmark"
+        <app-button type="button" (click)="showDrawer=!showDrawer" variant="ghost" size="sm" prefixIcon="x"
           class="absolute top-2.5 end-2.5">
           <span class="sr-only">{{ 'DASHBOARD._close_menu' | translate }}</span>
         </app-button>
@@ -79,7 +79,7 @@
           <div class="col-span-full flex flex-col items-center justify-center text-center py-16 px-4">
             <div
               class="flex h-16 w-16 items-center justify-center rounded-full bg-surface-inset mb-4">
-              <fa-icon [icon]="faMagnifyingGlassPlus" class="text-2xl text-link" aria-hidden="true"></fa-icon>
+              <app-icon name="zoom-in" class="text-2xl text-link" />
             </div>
             <p class="text-base font-semibold text-content mb-1">{{ 'DASHBOARD._not_found' |
               translate }}</p>
@@ -89,7 +89,7 @@
         </ng-template>
 
         <app-button (click)="showDrawer=!showDrawer; $event.stopPropagation();" type="button" variant="secondary"
-          prefixIcon="bars" class="mb-4 md:hidden">
+          prefixIcon="menu-2" class="mb-4 md:hidden">
           {{ 'DASHBOARD._filters' | translate }}
         </app-button>
 

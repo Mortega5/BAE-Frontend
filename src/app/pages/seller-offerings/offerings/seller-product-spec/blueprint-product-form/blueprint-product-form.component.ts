@@ -1,7 +1,6 @@
 import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewContainerRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
-import { faCopy, faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import * as yaml from 'js-yaml';
 import { Subject } from 'rxjs';
@@ -149,17 +148,17 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
         header: 'BLUEPRINT_PROD._actions', type: 'actions', width: 'w-48',
         actions: [
           {
-            icon: faCopy, tooltip: 'BLUEPRINT_PROD._copy_step_id', dataCy: 'copyStepId',
+            icon: 'copy', tooltip: 'BLUEPRINT_PROD._copy_step_id', dataCy: 'copyStepId',
             buttonClass: 'bg-content-muted hover:bg-content-secondary focus:ring-focus',
             onClick: (s: OrchestrationStep) => this.copyStepId(s),
           },
           {
-            icon: faEdit, tooltip: 'BLUEPRINT_PROD._edit_step', dataCy: 'editStep',
+            icon: 'edit', tooltip: 'BLUEPRINT_PROD._edit_step', dataCy: 'editStep',
             buttonClass: 'bg-primary-100 hover:bg-primary-50 focus:ring-focus',
             onClick: (s: OrchestrationStep) => this.editStep(this.orchestrationSteps.indexOf(s)),
           },
           {
-            icon: faTrash, tooltip: 'BLUEPRINT_PROD._delete_step', dataCy: 'deleteStep',
+            icon: 'trash', tooltip: 'BLUEPRINT_PROD._delete_step', dataCy: 'deleteStep',
             buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
             onClick: (s: OrchestrationStep) => this.deleteStep(this.orchestrationSteps.indexOf(s)),
           },

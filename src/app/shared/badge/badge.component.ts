@@ -1,7 +1,5 @@
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {FaIconComponent} from '@fortawesome/angular-fontawesome';
-import {faAddressCard} from "@fortawesome/sharp-solid-svg-icons";
-import {faCloud} from "@fortawesome/pro-solid-svg-icons";
 import type { Category } from 'src/app/models/tmf/product-catalog';
 
 export type BadgeStatus = 'success' | 'info' | 'warning' | 'danger' | 'neutral';
@@ -152,7 +150,7 @@ export function orderItemActionBadgeVariant(action: string): BadgeStatus {
 
 @Component({
     selector: 'bae-badge',
-    imports: [FaIconComponent],
+    imports: [IconComponent],
     templateUrl: './badge.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './badge.component.css'
@@ -174,6 +172,4 @@ export class BadgeComponent {
   @Input() truncate = false;
   /** `sm` is a smaller `plain` badge (less padding and text), for a cell that has to fit several on one line. */
   @Input() size: 'md' | 'sm' = 'md';
-    protected readonly faAddressCard = faAddressCard;
-  protected readonly faCloud = faCloud;
 }

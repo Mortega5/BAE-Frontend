@@ -6,7 +6,7 @@
         {{ 'CHAT_MODAL._title' | translate }}
         <span class="text-sm font-normal text-content-muted">{{ getShortQuoteId() }}</span>
       </h2>
-      <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="closeModal()">
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="x" (click)="closeModal()">
         <span class="sr-only">{{ 'CHAT_MODAL._close' | translate }}</span>
       </app-button>
     </div>
@@ -17,7 +17,7 @@
       } @else if (error) {
       <p class="text-center text-sm text-danger">{{ 'CHAT_MODAL._load_error' | translate }}</p>
       } @else if (messages.length === 0) {
-      <app-empty-state class="flex h-full items-center justify-center" [icon]="faComments" heading="CHAT_MODAL._empty"
+      <app-empty-state class="flex h-full items-center justify-center" icon="messages" heading="CHAT_MODAL._empty"
         description="CHAT_MODAL._empty_desc" />
       } @else {
       @for (message of messages; track $index) {
@@ -41,7 +41,7 @@
         [disabled]="isSending" [placeholder]="'CHAT_MODAL._placeholder' | translate"
         (keydown.enter)="onEnterKey($event)"
         class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5" />
-      <app-button type="submit" dataCy="chatSendButton" class="shrink-0" prefixIcon="paper-plane"
+      <app-button type="submit" dataCy="chatSendButton" class="shrink-0" prefixIcon="send"
         [disabled]="isSending || !newMessage.trim()" [title]="(isSending ? 'CHAT_MODAL._sending' : 'CHAT_MODAL._send') | translate">
         <span class="sr-only">{{ (isSending ? 'CHAT_MODAL._sending' : 'CHAT_MODAL._send') | translate }}</span>
       </app-button>

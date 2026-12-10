@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, merge } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -186,7 +185,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
       cols.push({
         header: '', type: 'actions', width: 'w-24',
         actions: [{
-          icon: faXmark, tooltip: '_delete', dataCy: 'removeCharValue',
+          icon: 'x', tooltip: '_delete', dataCy: 'removeCharValue',
           buttonClass: '!w-7 !h-7 bg-red-500 hover:bg-red-600 focus:ring-red-300',
           onClick: (v: CharacteristicValueSpecification) => this.removeValue(this.savedValues.indexOf(v)),
         }],

@@ -2,14 +2,13 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Component, HostListener, Input, OnDestroy, OnInit, Renderer2, DOCUMENT, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck, inject } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SideNavItem, SideNavSection } from './side-nav.model';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Shared sidebar-nav + content shell, consolidating the near-identical
  * "desktop sidebar list + mobile off-canvas drawer + router-outlet" layout
  * duplicated across seller-offerings, product-orders, product-inventory,
@@ -18,7 +17,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
  * is projected in, not owned by this component. */
 @Component({
     selector: 'app-side-nav',
-    imports: [ActivateDirective, NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslatePipe],
+    imports: [IconComponent, ActivateDirective, NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './side-nav.component.html'
 })
@@ -52,8 +51,6 @@ export class SideNavComponent implements OnInit, DoCheck, OnDestroy {
   protected mobileMenuOpen = false;
   /** Shown next to the label of every `onClick` item — those open an
    * external URL in a new tab rather than navigating within the app. */
-  protected readonly externalLinkIcon = faArrowUpRightFromSquare;
-  protected readonly chevronIcon = faChevronDown;
   /** The items of a section with a title hang from a line on the left: no continuous one, each item has its own mark (`markClass`). */
   protected readonly guideClass = 'ml-4 pl-4';
   /** The mark of an item: grey at rest, in the primary colour while the pointer is over the item or it is the page being shown. It sits 6px in from

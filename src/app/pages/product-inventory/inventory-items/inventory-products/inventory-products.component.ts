@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faBoxOpen, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -74,14 +73,13 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   unsubscribeModal = false;
   prodToUnsubscribe: InventoryProduct | undefined;
   filters: string[] = ['active', 'created'];
-  protected readonly faBoxOpen = faBoxOpen;
 
   productFilters: FormField[] = [
     {
       name: 'status',
       label: 'OFFERINGS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: [...this.filters],
       options: [

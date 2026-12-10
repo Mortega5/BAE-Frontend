@@ -14,7 +14,6 @@ import {ApiServiceService} from "../../services/product-service.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import { ProductOrdersPaths } from 'src/app/pages/product-orders/product-orders.paths';
 import {billingAccountCart, cartProduct, LoginInfo} from "../../models/interfaces";
-import { faCartShopping } from "@fortawesome/sharp-solid-svg-icons";
 import {environment} from "../../../environments/environment";
 import {TYPES} from "../../models/types.const";
 import {AccountServiceService} from "../../services/account-service.service";
@@ -30,11 +29,11 @@ import { ButtonComponent } from '../../shared/button/button.component';
 import { FormsModule } from '@angular/forms';
 import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
 import { ItemCardComponent } from '../../shared/item-card/item-card.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ModalComponent } from '../../shared/modal/modal.component';
 import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
 import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** The pricing of a cart item: the plan the buyer picked, or, once the price has been calculated or when it comes from the price-plan drawer, the list of price lines (hence the list members). */
 type CartPricing = ProductOfferingPrice & PriceLine[];
 
@@ -64,7 +63,7 @@ interface OrderItemPayload {
     selector: 'app-checkout',
     templateUrl: './checkout.component.html',
     styleUrl: './checkout.component.css',
-    imports: [ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, FaIconComponent, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
+    imports: [IconComponent, ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
@@ -80,7 +79,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private notificationService = inject(NotificationService);
 
-  protected readonly faCartShopping = faCartShopping;
   public static BASE_URL: string = environment.BASE_URL;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
   TAX_RATE: number = environment.TAX_RATE;

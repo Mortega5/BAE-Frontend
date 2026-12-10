@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, Type, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { faBuilding, faChevronDown, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -12,7 +11,6 @@ import { CatalogsPageConfig } from 'src/app/themes';
 import { environment } from 'src/environments/environment';
 import type { Catalog } from 'src/app/models/tmf/product-catalog';
 import type { RelatedParty } from 'src/app/models/product.model';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgComponentOutlet, NgClass } from '@angular/common';
 import { SearchInputComponent } from '../../shared/search-input/search-input.component';
 import { DropdownPanelComponent } from '../../shared/dropdown-panel/dropdown-panel.component';
@@ -22,6 +20,7 @@ import { TileCardComponent } from '../../shared/tile-card/tile-card.component';
 import { ButtonComponent } from '../../shared/button/button.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface ProviderCard { id: string; name: string; description: string; logo: string; owner: string; }
 /** What a catalogue card shows about its owning organization (null = not set). */
 interface OwnerInfo { logo: string | null; name: string | null; }
@@ -30,7 +29,7 @@ interface OwnerInfo { logo: string | null; name: string | null; }
     selector: 'app-catalogs',
     templateUrl: './catalogs.component.html',
     styleUrl: './catalogs.component.css',
-    imports: [RouterLink, FaIconComponent, NgComponentOutlet, SearchInputComponent, NgClass, DropdownPanelComponent, ViewToggleComponent, LoadingSpinnerComponent, TileCardComponent, ButtonComponent, TranslatePipe]
+    imports: [IconComponent, RouterLink, NgComponentOutlet, SearchInputComponent, NgClass, DropdownPanelComponent, ViewToggleComponent, LoadingSpinnerComponent, TileCardComponent, ButtonComponent, TranslatePipe]
 })
 export class CatalogsComponent implements OnInit, OnDestroy {
   private router = inject(Router);
@@ -73,9 +72,6 @@ export class CatalogsComponent implements OnInit, OnDestroy {
 
   viewMode: 'grid' | 'list' = 'grid';
 
-  protected readonly faBuilding = faBuilding;
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faChevronRight = faChevronRight;
   defaultCatalogLogoUrl = '';
   sortOption: 'recent' | 'name_asc' | 'name_desc' = 'recent';
   showSortDropdown = false;

@@ -1,6 +1,5 @@
 import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
-import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
@@ -47,11 +46,11 @@ export class PricePlansTableComponent {
       header: 'FORMS.PRICE_PLANS._actions', type: 'actions', width: 'w-36',
       actions: [
         {
-          icon: faEdit, tooltip: 'FORMS.PRICE_PLANS._edit', dataCy: 'editPricePlan',
+          icon: 'edit', tooltip: 'FORMS.PRICE_PLANS._edit', dataCy: 'editPricePlan',
           onClick: (plan: PricePlan) => this.editPricePlan(plan),
         },
         {
-          icon: faTrash, tooltip: 'FORMS.PRICE_PLANS._delete', dataCy: 'deletePricePlan',
+          icon: 'trash', tooltip: 'FORMS.PRICE_PLANS._delete', dataCy: 'deletePricePlan',
           buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
           onClick: (plan: PricePlan) => this.confirmDelete(plan, this.pricePlans.indexOf(plan)),
         },

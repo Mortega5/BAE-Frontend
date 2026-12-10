@@ -7,7 +7,7 @@
       <input #fileInput type="file" class="hidden" [accept]="accept" [multiple]="multiple" [disabled]="dropDisabled"
         (change)="onFilesSelected($event)" />
       <div class="w-full flex flex-col justify-items-center justify-center py-2">
-        <fa-icon [icon]="faCloudArrowUp" class="block text-5xl text-center text-primary-100 dark:text-primary-50" aria-hidden="true" />
+        <app-icon name="cloud-upload" class="block text-5xl text-center text-primary-100 dark:text-primary-50" />
         <div class="flex w-full justify-center">
           <p class="text-content-muted mr-2 w-fit">{{ dropLabel | translate }}
             <button type="button" [attr.data-cy]="dataCy ? dataCy + 'SelectFile' : null" [disabled]="dropDisabled"
@@ -30,7 +30,7 @@
     <div class="relative shrink-0 w-28 snap-start" [attr.data-cy]="dataCy ? dataCy + 'Uploading' : null">
       <div
         class="relative w-28 h-20 rounded-lg overflow-hidden bg-surface-muted dark:bg-secondary-300 border border-line flex items-center justify-center">
-        <fa-icon [icon]="faSpinnerThird" animation="spin" class="text-2xl text-primary-100 dark:text-primary-50" aria-hidden="true" />
+        <app-icon name="loader-2" class="animate-spin text-2xl text-primary-100 dark:text-primary-50" />
       </div>
       <p class="mt-1 text-xs text-content-muted text-center truncate">{{ 'FORMS.ATTACHMENT._uploading' |
         translate }} {{ uploadProgress }}%</p>
@@ -49,7 +49,7 @@
         <img [src]="att.url" [alt]="att.name" class="w-full h-full object-cover" />
         } @else {
         <div class="flex flex-col items-center gap-1">
-          <fa-icon [icon]="faFile" class="text-3xl text-primary-100 dark:text-primary-50" aria-hidden="true" />
+          <app-icon name="file" class="text-3xl text-primary-100 dark:text-primary-50" />
           @if (fileExtension(att)) {
           <span
             class="px-1.5 py-0.5 text-[10px] leading-none font-bold uppercase tracking-wide text-primary-100 dark:text-primary-50 bg-surface border border-primary-100/40 dark:border-primary-50/40 rounded">
@@ -60,7 +60,7 @@
         }
         @if (!isReadonly) {
         <app-button type="button" (click)="$event.stopPropagation(); remove(att)" [attr.data-cy]="dataCy ? dataCy + 'Remove' : null"
-          variant="danger" size="xs" shape="pill" prefixIcon="xmark" class="z-10 absolute top-1 right-1 shadow" />
+          variant="danger" size="xs" shape="pill" prefixIcon="x" class="z-10 absolute top-1 right-1 shadow" />
         }
       </div>
       <p class="mt-1 text-xs text-content-secondary text-center truncate" [title]="att.name">{{ att.name }}

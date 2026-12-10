@@ -23,7 +23,7 @@
 
       <div class="flex flex-wrap items-center gap-3 shrink-0">
         @if (devButtonsEnabled && state === 'inProgress') {
-        <app-button variant="secondary" size="sm" prefixIcon="rocket-launch" dataCy="tenderDevStart" (click)="startTender()">
+        <app-button variant="secondary" size="sm" prefixIcon="rocket" dataCy="tenderDevStart" (click)="startTender()">
           {{ 'TENDERS._dev_start' | translate }}
         </app-button>
         }
@@ -33,7 +33,7 @@
         </app-button>
         }
         @if (isDraft) {
-        <app-button [outline]="true" size="sm" prefixIcon="pen-to-square" dataCy="tenderEdit" (click)="editTender()">
+        <app-button [outline]="true" size="sm" prefixIcon="edit" dataCy="tenderEdit" (click)="editTender()">
           {{ 'TENDERS._edit' | translate }}
         </app-button>
         }

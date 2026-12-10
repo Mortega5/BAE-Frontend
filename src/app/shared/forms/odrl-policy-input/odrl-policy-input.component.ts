@@ -1,7 +1,6 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyUse } from 'src/app/models/policy-template.model';
 import { environment } from 'src/environments/environment';
@@ -28,9 +27,10 @@ export const EMPTY_POLICY: Record<string, unknown> = {
 import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'app-odrl-policy-input',
-    imports: [FormsModule, TranslatePipe, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
+    imports: [IconComponent, FormsModule, TranslatePipe, ButtonComponent, ModalComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     templateUrl: './odrl-policy-input.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +41,7 @@ import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component'
 export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy {
   @Input() label = '';
   @Input() required = false;
-  @Input() icon?: IconDefinition;
+  @Input() icon?: AppIconName;
   /** The translation key of what is wrong with the policy, drawn right under the editor. */
   @Input() error?: string | null;
   /** Text of the "(?)" next to the title, when the field needs an explanation. */

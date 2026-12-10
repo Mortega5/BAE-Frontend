@@ -1,23 +1,21 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, input, inject } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { ProductOffering } from '../../../models/product.model';
 import { CarouselComponent } from '../../../shared/carousel/carousel.component';
 import { getShortOfferDescription } from '../../../shared/card/offer-card-text.util';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'app-landing-services',
     templateUrl: './landing-services.component.html',
     styleUrl: './landing-services.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FontAwesomeModule, TranslatePipe, CarouselComponent, RouterLink]
+    imports: [IconComponent, TranslatePipe, CarouselComponent, RouterLink]
 })
 export class LandingServicesComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
-  faArrowRight = faArrowRight;
   productOfferings = input.required<ProductOffering[]>();
   visibleItems = 3;
 

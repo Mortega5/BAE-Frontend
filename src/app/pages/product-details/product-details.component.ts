@@ -6,7 +6,6 @@ import { soldAccessOf } from 'src/app/shared/access-info/sold-access';
 import { licenseTermOf, termsFilesOf } from 'src/app/models/offering-terms';
 import { ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild, inject, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faArrowProgress, faArrowRightArrowLeft, faAtom, faBook, faDownload, faGlobe, faMinus, faObjectExclude, faPlus, faScaleBalanced, faShieldHalved, faSwap } from "@fortawesome/pro-solid-svg-icons";
 import { findIconByName } from 'src/app/config/popular-icons';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import type { AttachmentRefOrValue, CharacteristicValueSpecification, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, ProductSpecificationCharacteristic, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
@@ -39,7 +38,6 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { TabsComponent } from '../../shared/tabs/tabs.component';
 import { TabDirective } from '../../shared/tabs/tab.directive';
 import { ContentCardComponent } from '../../shared/content-card/content-card.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CarouselComponent } from '../../shared/carousel/carousel.component';
 import { CardComponent } from '../../shared/card/card.component';
 import { CartCardComponent } from '../../shared/cart-card/cart-card.component';
@@ -51,6 +49,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LocaleDatePipe } from '../../shared/pipes/locale-date.pipe';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface UsageMetricCard {
   id: string;
   usageSpecId: string;
@@ -62,7 +61,7 @@ interface UsageMetricCard {
     selector: 'app-product-details',
     templateUrl: './product-details.component.html',
     styleUrl: './product-details.component.css',
-    imports: [ActivateDirective, LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, FaIconComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
+    imports: [IconComponent, ActivateDirective, LoadingSpinnerComponent, NotFoundStateComponent, ButtonComponent, BadgeComponent, NgClass, MarkdownComponent, TabsComponent, TabDirective, ContentCardComponent, NgTemplateOutlet, CarouselComponent, CardComponent, CartCardComponent, ErrorMessageComponent, QuoteRequestModalComponent, ModalComponent, PricePlanDrawerComponent, CurrencyPipe, TranslatePipe, LocaleDatePipe]
 })
 export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChecked {
   private cdr = inject(ChangeDetectorRef);
@@ -222,18 +221,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy, AfterViewChec
   activeTab = 'overview';
 
 
-  protected readonly faScaleBalanced = faScaleBalanced;
-  protected readonly faArrowProgress = faArrowProgress;
-  protected readonly faArrowRightArrowLeft = faArrowRightArrowLeft;
-  protected readonly faObjectExclude = faObjectExclude;
-  protected readonly faSwap = faSwap;
-  protected readonly faGlobe = faGlobe;
-  protected readonly faBook = faBook;
-  protected readonly faShieldHalved = faShieldHalved;
-  protected readonly faAtom = faAtom;
-  protected readonly faDownload = faDownload;
-  protected readonly faPlus = faPlus;
-  protected readonly faMinus = faMinus;
 
   stepsElements: string[] = ['step-chars', 'step-price', 'step-terms', 'step-checkout'];
   stepsText: string[] = ['text-chars', 'text-price', 'text-terms', 'text-checkout'];

@@ -4,8 +4,7 @@
     aria-labelledby="drawer-right-label">
 
     <div class="flex items-center pb-2">
-      <fa-icon [icon]="faCircleInfo" class="w-4 h-4 me-2.5 text-content-muted"
-        aria-hidden="true"></fa-icon>
+      <app-icon name="info-circle" class="w-4 h-4 me-2.5 text-content-muted" />
       <h5 id="drawer-right-label" [ngClass]="{
       'break-all': hasLongWord(productOff?.name, 20),
       'break-words': !hasLongWord(productOff?.name, 20)
@@ -14,7 +13,7 @@
         {{productOff?.name}}
         {{ mode === 'modify' ? '' : ('PRICE_PLAN_DRAWER._to_cart_suffix' | translate) }}
       </h5>
-      <app-button type="button" (click)="onClose()" variant="ghost" size="sm" prefixIcon="xmark">
+      <app-button type="button" (click)="onClose()" variant="ghost" size="sm" prefixIcon="x">
         <span class="sr-only">{{ 'PRICE_PLAN_DRAWER._close' | translate }}</span>
       </app-button>
     </div>

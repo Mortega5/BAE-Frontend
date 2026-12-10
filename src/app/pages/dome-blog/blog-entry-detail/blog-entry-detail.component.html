@@ -28,7 +28,7 @@
                 <h1 class="text-3xl font-bold text-secondary-200 dark:text-content break-words">{{entry.title}}</h1>
                 @if(canManageEntry()){
                     <div class="flex items-center gap-2">
-                        <app-button type="button" (click)="goToUpdate()" shape="pill" prefixIcon="pen-to-square" [title]="'BLOG_ENTRY._edit_entry' | translate">
+                        <app-button type="button" (click)="goToUpdate()" shape="pill" prefixIcon="edit" [title]="'BLOG_ENTRY._edit_entry' | translate">
                           <span class="sr-only">{{ 'BLOG_ENTRY._edit_entry' | translate }}</span>
                         </app-button>
                         <app-button type="button" (click)="openDeleteDialog()" [disabled]="deleting"

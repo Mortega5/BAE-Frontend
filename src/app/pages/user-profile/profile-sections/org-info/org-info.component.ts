@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AbstractControl, FormControl, ValidatorFn, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { faEdit, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -189,9 +188,9 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
       ...(!this.isReadOnly ? [{
         type: 'actions', header: 'PROFILE._actions', width: 'w-32',
         actions: [
-          { icon: faEdit, onClick: medium => this.showEdit(medium), dataCy: 'editContact' },
+          { icon: 'edit', onClick: medium => this.showEdit(medium), dataCy: 'editContact' },
           {
-            icon: faTrash, onClick: medium => this.removeMedium(medium), dataCy: 'deleteContact',
+            icon: 'trash', onClick: medium => this.removeMedium(medium), dataCy: 'deleteContact',
             buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
           },
         ],

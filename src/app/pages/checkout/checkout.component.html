@@ -107,7 +107,7 @@
                   }
                </div>
                <div class="shrink-0">
-                  <app-button type="button" (click)="deleteProduct(item)" variant="ghost" size="sm" prefixIcon="xmark">
+                  <app-button type="button" (click)="deleteProduct(item)" variant="ghost" size="sm" prefixIcon="x">
                     <span class="sr-only">{{ 'SHOPPING_CART._remove_item' | translate }}</span>
                   </app-button>
                </div>
@@ -115,7 +115,7 @@
           } @empty {
           <div class="w-full rounded-2xl flex flex-col items-center justify-center px-6 py-6 text-center">
             <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
-              <fa-icon [icon]="faCartShopping" class="text-3xl text-primary-100 dark:text-primary-50"></fa-icon>
+              <app-icon name="shopping-cart" class="text-3xl text-primary-100 dark:text-primary-50" />
             </div>
             <p class="text-base font-semibold text-content mb-1">{{ 'SHOPPING_CART._no_items' | translate }}</p>
           </div>
@@ -177,7 +177,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ 'BILLING._add' | translate }}
     </h3>
-    <app-button (click)="requestCloseAddBill()" type="button" variant="ghost" size="sm" prefixIcon="xmark">
+    <app-button (click)="requestCloseAddBill()" type="button" variant="ghost" size="sm" prefixIcon="x">
       <span class="sr-only">{{ 'CARD._close' | translate }}</span>
     </app-button>
   </div>
@@ -189,7 +189,7 @@
       {{ 'BILLING._cancel' | translate }}
     </app-button>
     <app-button type="button" (click)="billingAccountForm.createBilling()"
-      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="floppy-disk">
+      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="device-floppy">
       {{ 'BILLING._add' | translate }}
     </app-button>
   </div>

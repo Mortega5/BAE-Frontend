@@ -2,8 +2,6 @@ import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
 import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faFile } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import type { AttachmentRefOrValue, ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
@@ -18,12 +16,13 @@ import { OfferKindDetailComponent } from '../../seller-offer/offer-kind-detail/o
 import { isSoftwareProductSpec, isSoldKindCharacteristic, productSpecKindOf, productSpecTypeLabel } from '../product-spec-type';
 import { productSpecPathsOf, SellerOfferingsPaths } from '../../../seller-offerings.paths';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** The detail of a product specification shown in the bottom dock of its list: what it carries (the list already has all of it, so it
  * makes no request of its own) plus jumps to the specifications it is made of. A dataset, an API or a blueprint also show what they
  * sell, the same way their offers do. */
 @Component({
     selector: 'app-product-spec-detail',
-    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent, FaIconComponent],
+    imports: [IconComponent, NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './product-spec-detail.component.html'
 })
@@ -34,7 +33,6 @@ export class ProductSpecDetailComponent implements OnChanges {
 
   /** Which long lists are open past their first items. */
   readonly vis = new ExpandableList();
-  protected readonly faFile = faFile;
 
   ngOnChanges(): void {
     this.vis.reset();

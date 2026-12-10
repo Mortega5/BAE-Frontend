@@ -25,9 +25,7 @@
           <button type="button" class="table-input-sort-btn group inline-flex items-center gap-1.5 px-2 py-1 rounded"
             [class.font-bold]="col.sortKey === sort?.key" (click)="onSortClick(col)">
             {{ col.header | translate }}
-            <fa-icon [icon]="faChevronDown" class="transition-all" [class.rotate-180]="isSortAscending(col)"
-              [class.opacity-0]="col.sortKey !== sort?.key"
-              [class.group-hover:opacity-100]="col.sortKey !== sort?.key"></fa-icon>
+            <app-icon name="chevron-down" class="transition-all" [class.rotate-180]="isSortAscending(col)" [class.opacity-0]="col.sortKey !== sort?.key" [class.group-hover:opacity-100]="col.sortKey !== sort?.key" />
           </button>
           } @else {
           {{ col.header | translate }}
@@ -73,7 +71,7 @@
             class="w-9 h-9 flex items-center justify-center focus:ring-4 focus:outline-none font-medium rounded-full me-2 table-input-action-text"
             (mouseenter)="showTooltip($event, col.tooltip)" (mouseleave)="hideTooltip()"
             (click)="onColumnAction(col, item, $event)">
-            <fa-icon [icon]="col.icon"></fa-icon>
+            <app-icon [name]="col.icon" />
           </button>
           }
           } @else if (col.type === 'actions') {
@@ -85,7 +83,7 @@
               class="w-9 h-9 flex items-center justify-center focus:ring-4 focus:outline-none font-medium rounded-full me-2 table-input-action-text"
               (mouseenter)="showTooltip($event, action.tooltip)" (mouseleave)="hideTooltip()"
               (click)="onActionClick(action, item, $event)">
-              <fa-icon [icon]="action.icon"></fa-icon>
+              <app-icon [name]="action.icon" />
             </button>
             } @empty {
             @if (getActionsEmptyLabel(col, item)) {
@@ -107,7 +105,7 @@
           {{ getDateValue(col, item) }}
           } @else if (col.type === 'icon') {
           @if (getIconValue(col, item); as icon) {
-          <fa-icon [icon]="icon" class="table-input-icon"></fa-icon>
+          <app-icon [name]="icon" class="table-input-icon" />
           }
           } @else if (col.type === 'link') {
           @if (getLinkHref(col, item); as href) {

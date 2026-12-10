@@ -1,21 +1,20 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faBuildingColumns, faCloud, faPuzzlePiece, faRocket } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { VerticalScrollCardsComponent } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards.component';
 import { VerticalScrollCardsDirective } from '../../../../shared/vertical-scroll-cards/vertical-scroll-cards-directive';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface ProviderGoodFitCard {
   titleKey: string;
   descKey: string;
-  icon: IconDefinition;
+  icon: AppIconName;
 }
 
 @Component({
     selector: "app-landing-page-providers-fit",
-    imports: [TranslatePipe, FontAwesomeModule, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
+    imports: [IconComponent, TranslatePipe, VerticalScrollCardsComponent, VerticalScrollCardsDirective],
     templateUrl: "./landing-providers-fit.component.html",
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-providers-fit.component.css"
@@ -31,22 +30,22 @@ export class LandingPageProvidersFitComponent {
     {
       titleKey: "LANDINGPAGE.providers.goodFit.cards.cloud.title",
       descKey: "LANDINGPAGE.providers.goodFit.cards.cloud.desc",
-      icon: faCloud
+      icon: 'cloud'
     },
     {
       titleKey: "LANDINGPAGE.providers.goodFit.cards.saas.title",
       descKey: "LANDINGPAGE.providers.goodFit.cards.saas.desc",
-      icon: faPuzzlePiece
+      icon: 'puzzle'
     },
     {
       titleKey: "LANDINGPAGE.providers.goodFit.cards.deepTech.title",
       descKey: "LANDINGPAGE.providers.goodFit.cards.deepTech.desc",
-      icon: faRocket
+      icon: 'rocket'
     },
     {
       titleKey: "LANDINGPAGE.providers.goodFit.cards.publicSector.title",
       descKey: "LANDINGPAGE.providers.goodFit.cards.publicSector.desc",
-      icon: faBuildingColumns
+      icon: 'building-bank'
     }
   ];
 }

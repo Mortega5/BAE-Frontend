@@ -1,5 +1,5 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { TemplateRef } from '@angular/core';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { BadgeStatus } from 'src/app/shared/badge/badge.component';
 
 /** A function of a row of the table. Declared as a method of an object so that a table of `Foo` rows still fits where a table of unknown rows is expected: the column is only ever called with a row of its own table. */
@@ -45,7 +45,7 @@ export interface StatusBadgeTableColumn<T = unknown> extends BaseTableColumn<T> 
 
 export interface IconButtonTableColumn<T = unknown> extends BaseTableColumn<T> {
   type: 'icon-button';
-  icon: IconDefinition;
+  icon: AppIconName;
   onClick: RowFn<T, void>;
   /** Defaults to always visible when omitted. */
   showIf?: RowFn<T, boolean>;
@@ -55,7 +55,7 @@ export interface IconButtonTableColumn<T = unknown> extends BaseTableColumn<T> {
 }
 
 export interface TableColumnAction<T = unknown> {
-  icon: IconDefinition;
+  icon: AppIconName;
   onClick: RowFn<T, void>;
   /** Defaults to always visible when omitted. */
   showIf?: RowFn<T, boolean>;
@@ -83,7 +83,7 @@ export interface DateTableColumn<T = unknown> extends BaseTableColumn<T> {
  * leaves the cell empty, so items without an icon don't need a placeholder. */
 export interface IconTableColumn<T = unknown> extends BaseTableColumn<T> {
   type: 'icon';
-  getValue: RowFn<T, IconDefinition | null | undefined>;
+  getValue: RowFn<T, AppIconName | null | undefined>;
 }
 
 /** Text that links out when `getHref` returns a URL (opened in a new tab), and renders as plain

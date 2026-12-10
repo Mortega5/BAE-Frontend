@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DomeBlogEntry, DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { CarouselComponent } from 'src/app/shared/carousel/carousel.component';
@@ -11,6 +9,7 @@ import {
 } from '../../dome-blog/blog-entry.util';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export const NEWS_WIDGET_CARD_COUNT = 3;
 
 /** Latest news on the DOME dashboard, one at a time. Hidden when there are none or they fail to load. */
@@ -18,14 +17,13 @@ export const NEWS_WIDGET_CARD_COUNT = 3;
     selector: 'app-landing-news',
     templateUrl: './landing-news.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [LocaleDatePipe, TranslatePipe, RouterLink, FontAwesomeModule, CarouselComponent, TileCardComponent]
+    imports: [IconComponent, LocaleDatePipe, TranslatePipe, RouterLink, CarouselComponent, TileCardComponent]
 })
 export class LandingNewsComponent implements OnInit {
   private domeBlogService = inject(DomeBlogServiceService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
-  protected readonly faArrowRight = faArrowRight;
   readonly routeBase = '/news';
   entries: DomeBlogEntry[] = [];
 

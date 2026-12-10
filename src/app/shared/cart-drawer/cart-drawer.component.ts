@@ -1,7 +1,4 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectorRef, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
-import {
-  faCartShopping
-} from "@fortawesome/sharp-solid-svg-icons";
 import {LocalStorageService} from "../../services/local-storage.service";
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import {EventMessageService} from "../../services/event-message.service";
@@ -16,12 +13,12 @@ import { environment } from 'src/environments/environment';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { DrawerComponent } from '../drawer/drawer.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ButtonComponent } from '../button/button.component';
 import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.component';
 import { NgClass } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** A cart item as the cart API returns it. The stored `pricing` is iterated by the template as a list of prices; the provider (`relatedParty`) is filled in by `getProviderInfo`. */
 interface CartItem extends Omit<cartProduct, 'options'> {
   options: { characteristics?: cartProduct['options']['characteristics']; pricing?: PriceLine[] };
@@ -33,7 +30,7 @@ interface CartItem extends Omit<cartProduct, 'options'> {
     templateUrl: './cart-drawer.component.html',
     styleUrl: './cart-drawer.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [DrawerComponent, FaIconComponent, ButtonComponent, LoadingSpinnerComponent, NgClass, TranslatePipe]
+    imports: [IconComponent, DrawerComponent, ButtonComponent, LoadingSpinnerComponent, NgClass, TranslatePipe]
 })
 export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
   private localStorage = inject(LocalStorageService);
@@ -49,7 +46,6 @@ export class CartDrawerComponent implements OnInit, OnChanges, OnDestroy {
    * so the cart needs to be refetched every time it's opened, not just once on init. */
   @Input() isOpen = false;
 
-  protected readonly faCartShopping = faCartShopping;
   items: CartItem[] = [];
   groupedItems: CartItem[][] = [];
   showBackDrop=true;

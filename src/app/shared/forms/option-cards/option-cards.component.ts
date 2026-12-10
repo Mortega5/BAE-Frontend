@@ -1,10 +1,10 @@
 import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Single-choice selector shown as a row of cards, each with an icon, a title, an optional badge and description, and a
  * radio mark in the corner. For a choice between a few options that are really different things, where a dropdown would
  * hide what each one means. A control value accessor, so it binds with `formControlName`. It behaves as a radio group:
@@ -13,7 +13,7 @@ let nextId = 0;
 
 @Component({
     selector: 'app-option-cards',
-    imports: [FaIconComponent, TranslatePipe],
+    imports: [IconComponent, TranslatePipe],
     templateUrl: './option-cards.component.html',
     styleUrl: './option-cards.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

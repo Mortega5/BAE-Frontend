@@ -13,9 +13,9 @@ Adopt it incrementally when touching a file for another reason; it's not meant t
   {{ 'NS._delete' | translate }}
 </app-button>
 
-<app-button variant="ghost" size="sm" prefixIcon="xmark" dataCy="closeModal" (click)="close()" />
+<app-button variant="ghost" size="sm" prefixIcon="x" dataCy="closeModal" (click)="close()" />
 
-<app-button variant="neutral" prefixIcon="file-lines" suffixIcon="download" (click)="download()">
+<app-button variant="neutral" prefixIcon="file-text" suffixIcon="download" (click)="download()">
   {{ 'NS._download_template' | translate }}
 </app-button>
 ```
@@ -72,8 +72,8 @@ Each variable has a default on `body` (light) and, where it differs, an override
 | `outline` | `boolean` | `false` | Transparent background with a colored border/text (using the variant's own bg color) that fills solid on hover. Only has a visible effect on `primary` and `danger` — `link`/`ghost` have no fill to outline, and `secondary` already reads as an outline style |
 | `type` | `'button' \| 'submit'` | `'button'` | Native `<button>` type |
 | `disabled` | `boolean` | `false` | Native disabled state |
-| `prefixIcon` | `IconName` (FontAwesome) | `undefined` | Icon before the content, by name — resolved via `findButtonIcon` in [popular-icons.ts](../../config/popular-icons.ts). Only names already in that registry render; add new ones there when a button needs an icon that isn't preloaded yet |
-| `suffixIcon` | `IconName` | `undefined` | Icon after the content. Set alongside `prefixIcon` when a button needs an icon on both sides (e.g. a file icon before the label and a download icon after) — when both resolve, the button automatically switches to `justify-between` (full width, prefix+content hugging the left, the suffix icon pinned to the right), that's the `[data-spread]` attribute in `button.component.css` |
+| `prefixIcon` | `AppIconName` (Tabler) | `undefined` | Icon before the content, by name — a name registered in [icon/icons.ts](../icon/icons.ts), drawn with `app-icon`. Only names already in that registry render; add new ones there when a button needs an icon that isn't preloaded yet |
+| `suffixIcon` | `AppIconName` | `undefined` | Icon after the content. Set alongside `prefixIcon` when a button needs an icon on both sides (e.g. a file icon before the label and a download icon after) — when both resolve, the button automatically switches to `justify-between` (full width, prefix+content hugging the left, the suffix icon pinned to the right), that's the `[data-spread]` attribute in `button.component.css` |
 | `dataCy` | `string` | `undefined` | Forwarded to the native `<button>` as `data-cy`, for e2e tests |
 
 There's no `click` output — bind `(click)` directly on `<app-button>` and it's picked up via native DOM event bubbling from the inner `<button>`, same as any other component host.
@@ -81,7 +81,7 @@ There's no `click` output — bind `(click)` directly on `<app-button>` and it's
 **`class` doesn't reach the inner `<button>`.** Angular applies a static/bound `class` on `<app-button>` to the *host* element (the `<app-button>` tag itself), which is a separate DOM node wrapping the real `<button class="app-button">` rendered by this component's own template — the two never merge. Spacing/sizing utilities that only need a box the same size as the button (`mt-2`, `me-2`, `shrink-0`) happen to look right because the host has no border/padding of its own and tightly wraps its one child, but anything that needs to affect the *button's own* box — a width constraint like `max-w-[420px]`, or a border/background you want the button itself to carry — has no effect on `<app-button>` and needs a wrapping element in the caller's template instead:
 ```html
 <div class="max-w-[420px]">
-  <app-button variant="neutral" prefixIcon="file-lines" suffixIcon="download">
+  <app-button variant="neutral" prefixIcon="file-text" suffixIcon="download">
     {{ 'NS._download_template' | translate }}
   </app-button>
 </div>

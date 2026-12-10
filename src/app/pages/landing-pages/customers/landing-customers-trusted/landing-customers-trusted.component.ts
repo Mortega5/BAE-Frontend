@@ -1,8 +1,8 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faCircleCheck, faFileLines, faGlobe, faTableCellsLarge, faThumbsUp, IconDefinition } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface ValueItem {
   key: string;
 }
@@ -10,18 +10,17 @@ interface ValueItem {
 interface InfoCard {
   titleKey: string;
   descKey: string;
-  icon: IconDefinition;
+  icon: AppIconName;
 }
 
 @Component({
     selector: "app-landing-customers-trusted",
-    imports: [TranslatePipe, FontAwesomeModule],
+    imports: [IconComponent, TranslatePipe],
     templateUrl: "./landing-customers-trusted.component.html",
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers-trusted.component.css"
 })
 export class LandingCustomersTrustedComponent {
-  faCircleCheck = faCircleCheck;
 
   values: ValueItem[] = [
     { key: "LANDINGPAGE.customers.trusted.values.trustStandardised" },
@@ -33,12 +32,12 @@ export class LandingCustomersTrustedComponent {
     {
       titleKey: "LANDINGPAGE.customers.trusted.cards.verifiedServices.title",
       descKey: "LANDINGPAGE.customers.trusted.cards.verifiedServices.desc",
-      icon: faTableCellsLarge,
+      icon: 'table',
     },
     {
       titleKey: "LANDINGPAGE.customers.trusted.cards.trustIndicators.title",
       descKey: "LANDINGPAGE.customers.trusted.cards.trustIndicators.desc",
-      icon: faThumbsUp,
+      icon: 'thumb-up',
     },
   ];
 
@@ -46,12 +45,12 @@ export class LandingCustomersTrustedComponent {
     {
       titleKey: "LANDINGPAGE.customers.trusted.cards.documentation.title",
       descKey: "LANDINGPAGE.customers.trusted.cards.documentation.desc",
-      icon: faFileLines,
+      icon: 'file-text',
     },
     {
       titleKey: "LANDINGPAGE.customers.trusted.cards.crossBorderAccess.title",
       descKey: "LANDINGPAGE.customers.trusted.cards.crossBorderAccess.desc",
-      icon: faGlobe,
+      icon: 'world',
     },
   ];
 }

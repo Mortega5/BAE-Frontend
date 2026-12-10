@@ -3,8 +3,6 @@ import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/ht
 import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCloudArrowUp, faFile, faSpinnerThird } from '@fortawesome/pro-solid-svg-icons';
 import { lastValueFrom } from 'rxjs';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -13,6 +11,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { PREVIEW_MAX_BYTES, previewOfBlob, saveBlob, TextPreview, totalBytesOf } from 'src/app/shared/text-preview/text-preview';
 import { TextPreviewModalComponent } from 'src/app/shared/text-preview/text-preview-modal.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export interface UploadedAttachment {
   name: string;
   url: string;
@@ -35,7 +34,7 @@ export interface UploadedAttachment {
  * the `.attachment-dropzone` class in this component's css; a theme overrides the tokens. */
 @Component({
     selector: 'app-attachment-upload',
-    imports: [TranslatePipe, FaIconComponent, ButtonComponent, TextPreviewModalComponent],
+    imports: [IconComponent, TranslatePipe, ButtonComponent, TextPreviewModalComponent],
     templateUrl: './attachment-upload.component.html',
     styleUrl: './attachment-upload.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -172,9 +171,6 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     return match ? match[1].toUpperCase() : '';
   }
 
-  readonly faCloudArrowUp = faCloudArrowUp;
-  readonly faSpinnerThird = faSpinnerThird;
-  readonly faFile = faFile;
 
   /** True while a drag is hovering the drop zone, to highlight it. */
   dragging = false;

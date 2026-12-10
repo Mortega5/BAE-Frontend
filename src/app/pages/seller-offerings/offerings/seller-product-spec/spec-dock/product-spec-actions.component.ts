@@ -1,8 +1,6 @@
 
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
 import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
@@ -14,17 +12,18 @@ import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-moda
 import { placeFixedMenu } from 'src/app/shared/dropdown-panel/fixed-menu-placement';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** What can be done to the product specification open in the dock of its list: publish it (a draft) and delete it, behind an overflow
  * menu so that deleting is not one stray click away. Meant for the actions slot of the dock header. */
 @Component({
     selector: 'app-product-spec-actions',
-    imports: [RouterLink, TranslatePipe, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    imports: [IconComponent, RouterLink, TranslatePipe, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (spec) {
       <div class="flex items-center gap-1">
         @if (isDraft && !compact) {
-          <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishSpecAction"
+          <app-button variant="primary" size="sm" prefixIcon="rocket" dataCy="publishSpecAction"
             [disabled]="acting" (click)="showPublishConfirm = true">
             {{ 'UPDATE_PROD_SPEC._publish' | translate }}
           </app-button>
@@ -32,7 +31,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 
         @if (compact || isDraft || isPublished) {
           <div class="relative">
-            <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="specActionsMenu"
+            <app-button variant="ghost" size="sm" prefixIcon="dots-vertical" dataCy="specActionsMenu"
               [disabled]="acting" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
@@ -43,20 +42,20 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
                 @if (compact && isDraft) {
                   <button type="button" role="menuitem" data-cy="publishSpecMenuAction" (click)="menuOpen = false; showPublishConfirm = true"
                     class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
-                    <fa-icon [icon]="faPublish" aria-hidden="true"></fa-icon>
+                    <app-icon name="rocket" />
                     <span>{{ 'UPDATE_PROD_SPEC._publish' | translate }}</span>
                   </button>
                 }
                 <a role="menuitem" data-cy="editSpecAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
-                  <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
+                  <app-icon name="edit" />
                   <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
                 </a>
                 @if (isDraft || isPublished) {
                   <div role="separator" class="my-1 border-t border-line"></div>
                   <button type="button" role="menuitem" data-cy="deleteSpecAction"
                     class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
-                    <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+                    <app-icon name="trash" />
                     <span>{{ 'UPDATE_PROD_SPEC._delete' | translate }}</span>
                   </button>
                 }
@@ -96,9 +95,6 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   showPublishConfirm = false;
   showDeleteConfirm = false;
   menuOpen = false;
-  protected readonly faTrash = faTrash;
-  protected readonly faEdit = faPenToSquare;
-  protected readonly faPublish = faRocketLaunch;
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;

@@ -1,6 +1,4 @@
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import { faCircle } from "@fortawesome/pro-regular-svg-icons";
-import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { Category } from "../../models/interfaces";
@@ -8,15 +6,15 @@ import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
 import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'bae-category-item',
     templateUrl: './category-item.component.html',
     styleUrl: './category-item.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ActivateDirective, FormsModule, NgClass, FaIconComponent]
+    imports: [IconComponent, ActivateDirective, FormsModule, NgClass]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
   private localStorage = inject(LocalStorageService);
@@ -24,8 +22,6 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
 
-  protected readonly faCircleCheck = faCircleCheck;
-  protected readonly faCircle = faCircle;
   checked = false;
   option: string | undefined;
   checkedCategories: (string | undefined)[] = [];

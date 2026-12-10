@@ -23,7 +23,7 @@
 
         <div class="flex items-center gap-4">
           <div class="flex items-center justify-center w-8 h-8">
-            <fa-icon [icon]="faCircleCheck" class="text-primary-100 text-[32px]"></fa-icon>
+            <app-icon name="circle-check" class="text-primary-100 text-[32px]" />
           </div>
 
           <span class="text-[18px] font-semibold leading-6 text-content lg:text-[20px]">
@@ -40,8 +40,7 @@
           @for (card of leftCards; track card.titleKey) {
           <div class="min-h-[221px] rounded-[16px] bg-surface p-6">
             <div class="mb-6 text-primary-100">
-              <fa-icon [icon]="card.icon" class="h-10 w-10 text-[40px]">
-              </fa-icon>
+              <app-icon [name]="card.icon" class="h-10 w-10 text-[40px]" />
             </div>
 
             <div class="flex flex-col gap-2">
@@ -61,8 +60,7 @@
           @for (card of rightCards; track card.titleKey) {
           <div class="min-h-[221px] rounded-[16px] bg-surface p-6">
             <div class="mb-6 text-primary-100">
-              <fa-icon [icon]="card.icon" class="flex items-center justify-center w-10 h-10 text-[26px]">
-              </fa-icon>
+              <app-icon [name]="card.icon" class="flex items-center justify-center w-10 h-10 text-[26px]" />
             </div>
 
             <div class="flex flex-col gap-2">

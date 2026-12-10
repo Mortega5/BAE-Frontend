@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, inject }
 import { FormControl } from '@angular/forms';
 
 import { ActivatedRoute, NavigationStart, Router, RouterLink } from '@angular/router';
-import { faChevronRight, faMagnifyingGlassPlus } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FeedbackInfo } from 'src/app/models/interfaces';
@@ -19,7 +18,6 @@ import { fetchAllPages } from 'src/app/models/pagination.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { ThemeService } from 'src/app/services/theme.service';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SearchInputComponent } from '../../shared/search-input/search-input.component';
 import { SearchSelectComponent } from '../../shared/search-select/search-select.component';
 import { ButtonComponent } from '../../shared/button/button.component';
@@ -35,11 +33,12 @@ import { FeedbackModalComponent } from '../../shared/feedback-modal/feedback-mod
 import { TranslatePipe } from '@ngx-translate/core';
 import { addDuration, nowEpochSeconds } from 'src/app/shared/date-utils';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'bae-search',
     templateUrl: './search.component.html',
     styleUrl: './search.component.css',
-    imports: [RouterLink, FaIconComponent, SearchInputComponent, SearchSelectComponent, ButtonComponent, NgTemplateOutlet, ViewToggleComponent, ContentCardComponent, TabsComponent, TabDirective, SortDropdownComponent, LoadingSpinnerComponent, NgClass, CardComponent, FeedbackModalComponent, TranslatePipe]
+    imports: [IconComponent, RouterLink, SearchInputComponent, SearchSelectComponent, ButtonComponent, NgTemplateOutlet, ViewToggleComponent, ContentCardComponent, TabsComponent, TabDirective, SortDropdownComponent, LoadingSpinnerComponent, NgClass, CardComponent, FeedbackModalComponent, TranslatePipe]
 })
 export class SearchComponent implements OnInit, OnDestroy {
   private api = inject(ApiServiceService);
@@ -66,8 +65,6 @@ export class SearchComponent implements OnInit, OnDestroy {
 
   viewMode: 'grid' | 'list' = 'grid';
 
-  protected readonly faChevronRight = faChevronRight;
-  protected readonly faMagnifyingGlassPlus = faMagnifyingGlassPlus;
   marketplaceHomeUrl = '/search';
 
   // Sidebar filters

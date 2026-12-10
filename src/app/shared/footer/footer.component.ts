@@ -1,17 +1,11 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import {
-  faLinkedin,
-  faXTwitter,
-  faYoutube,
-} from '@fortawesome/free-brands-svg-icons';
 import { Subject, takeUntil } from 'rxjs';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ThemeService } from 'src/app/services/theme.service';
 import { EventMessageService } from '../../services/event-message.service';
 import { NavHeaderLink, NavLink } from '../../themes';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { EuropeTrademarkComponent } from '../europe-trademark/europe-trademark.component';
 import { NgClass } from '@angular/common';
 import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
@@ -19,12 +13,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 
 import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'bae-footer',
     templateUrl: './footer.component.html',
     styleUrls: ['./footer.component.css'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ActivateDirective, FaIconComponent, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
+    imports: [IconComponent, ActivateDirective, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
 })
 export class FooterComponent implements OnInit, OnDestroy {
   private themeService = inject(ThemeService);
@@ -33,16 +28,13 @@ export class FooterComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
-  protected readonly faLinkedin = faLinkedin;
-  protected readonly faYoutube = faYoutube;
-  protected readonly faXTwitter = faXTwitter;
   private unSub = new Subject();
 
   checkLogged = false;
   feedback = false;
   isDomeTheme = false;
 
-  socialLinks: { icon: IconDefinition; url: string }[] = [];
+  socialLinks: { icon: AppIconName; url: string }[] = [];
   footerLinks: NavHeaderLink[] = [];
   defaultFooterLinks: NavLink[] = [];
   columns: number;
@@ -88,19 +80,19 @@ export class FooterComponent implements OnInit, OnDestroy {
         if (theme?.links?.linkedin) {
           this.socialLinks.push({
             url: theme.links.linkedin,
-            icon: this.faLinkedin,
+            icon: 'brand-linkedin',
           });
         }
         if (theme?.links?.twitter) {
           this.socialLinks.push({
             url: theme.links.twitter,
-            icon: this.faXTwitter,
+            icon: 'brand-x',
           });
         }
         if (theme?.links?.youtube) {
           this.socialLinks.push({
             url: theme.links.youtube,
-            icon: this.faYoutube,
+            icon: 'brand-youtube',
           });
         }
         this.cdr.markForCheck();

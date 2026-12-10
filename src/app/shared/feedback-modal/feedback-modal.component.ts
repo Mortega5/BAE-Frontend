@@ -1,5 +1,4 @@
 import { Component, HostListener, Input, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { faMessagePen, faHandsHoldingHeart } from "@fortawesome/pro-solid-svg-icons";
 import {EventMessageService} from "../../services/event-message.service";
 import { FeedbackServiceService } from "src/app/services/feedback-service.service"
 import {LocalStorageService} from "../../services/local-storage.service";
@@ -8,17 +7,17 @@ import { lastValueFrom } from 'rxjs';
 import { FeedbackInfo } from 'src/app/models/interfaces';
 import { environment } from 'src/environments/environment';
 import { ButtonComponent } from '../button/button.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
     selector: 'feedback-modal',
     templateUrl: './feedback-modal.component.html',
     styleUrl: './feedback-modal.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ButtonComponent, FaIconComponent, NgClass, FormsModule, TranslatePipe]
+    imports: [IconComponent, ButtonComponent, NgClass, FormsModule, TranslatePipe]
 })
 export class FeedbackModalComponent implements OnInit {
   private eventMessage = inject(EventMessageService);
@@ -29,8 +28,6 @@ export class FeedbackModalComponent implements OnInit {
   @Input() rateMessage: string
   @Input() writeMessage: string
   @Input() type: string
-  protected readonly faMessagePen = faMessagePen;
-  protected readonly faHandsHoldingHeart = faHandsHoldingHeart;
   rating = 0; // Current rating
   addComment=false;
   /** A signal: it is set after the request answers, where OnPush would not notice a plain field. */

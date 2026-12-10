@@ -122,7 +122,7 @@
         @if(check_logged){
         @if (!isCustom()) {
         <app-button data-cy="openAddToCartDrawer" type="button" (click)="openDrawer()"
-          [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="cart-shopping"
+          [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="shopping-cart"
           class="hidden md:flex shrink-0 mx-3">
           {{ 'CARD._add_cart' | translate }}
         </app-button>
@@ -137,7 +137,7 @@
       @if(check_logged) {
       @if (!isCustom()) {
       <app-button data-cy="openAddToCartDrawer" type="button" (click)="openDrawer()"
-        [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="cart-shopping"
+        [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="shopping-cart"
         class="flex md:hidden mt-3 w-fit">
         {{ 'CARD._add_cart' | translate }}
       </app-button>
@@ -367,7 +367,7 @@
               @if(resolveIcon(feat.icon)){
               <div
                 class="shrink-0 w-10 h-10 flex items-center justify-center text-[32px] leading-none text-primary-100 dark:text-primary-50">
-                <fa-icon [icon]="resolveIcon(feat.icon)!"></fa-icon>
+                <app-icon [name]="resolveIcon(feat.icon)!" />
               </div>
               }
               <div class="min-w-0 flex flex-col gap-2">
@@ -499,13 +499,13 @@
           <div class="flex items-center justify-between">
             <p class="text-[14px] pd-body-text">{{rel.relationshipType}}</p>
             @if(rel.relationshipType === 'dependency'){
-            <fa-icon [icon]="faArrowProgress" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
+            <app-icon name="route" class="text-xl text-primary-100 dark:text-primary-50" />
             } @else if(rel.relationshipType === 'migration'){
-            <fa-icon [icon]="faArrowRightArrowLeft" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
+            <app-icon name="arrows-exchange" class="text-xl text-primary-100 dark:text-primary-50" />
             } @else if(rel.relationshipType === 'exclusivity'){
-            <fa-icon [icon]="faObjectExclude" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
+            <app-icon name="layers-subtract" class="text-xl text-primary-100 dark:text-primary-50" />
             } @else if(rel.relationshipType === 'substitution'){
-            <fa-icon [icon]="faSwap" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
+            <app-icon name="replace" class="text-xl text-primary-100 dark:text-primary-50" />
             }
           </div>
         </app-card>
@@ -527,7 +527,7 @@
                 faq.question }}</span>
               <span class="faq-icon w-10 h-10 rounded-md flex items-center justify-center shrink-0 transition-colors"
                 [ngClass]="isFaqOpen($index) ? 'bg-primary-100 text-on-primary' : 'pd-chip text-primary-100 dark:text-primary-50'">
-                <fa-icon [icon]="isFaqOpen($index) ? faMinus : faPlus"></fa-icon>
+                <app-icon [name]="isFaqOpen($index) ? 'minus' : 'plus'" />
               </span>
             </button>
             <div class="faq-answer" [class.faq-answer--open]="isFaqOpen($index)">
@@ -833,7 +833,7 @@
         @for (char of complianceProf; track char.id) {
         <app-card class="cursor-pointer" (click)="goToLink(char.href)">
           <div class="flex h-12 w-12 items-center justify-center rounded-xl pd-chip mb-4">
-            <fa-icon [icon]="faAtom" class="text-primary-100 dark:text-primary-50 text-xl"></fa-icon>
+            <app-icon name="atom" class="text-primary-100 dark:text-primary-50 text-xl" />
           </div>
           <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content mb-1">{{char.name}}</h3>
         </app-card>
@@ -850,7 +850,7 @@
         @for (char of additionalCerts; track char.id) {
         <app-card class="cursor-pointer" (click)="goToLink(char.productSpecCharacteristicValue?.at(0)?.value)">
           <div class="flex h-12 w-12 items-center justify-center rounded-xl pd-chip mb-4">
-            <fa-icon [icon]="faAtom" class="text-primary-100 dark:text-primary-50 text-xl"></fa-icon>
+            <app-icon name="atom" class="text-primary-100 dark:text-primary-50 text-xl" />
           </div>
           <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content mb-1">{{normalizeName(char.name)}}</h3>
         </app-card>
@@ -866,7 +866,7 @@
     @if(licenseTerm && licenseTerm?.description !== ''){
     <app-card [ngClass]="termsFileAttachments.length > 0 ? 'mb-4' : 'mb-8'">
       <div class="flex justify-end mb-4">
-        <fa-icon [icon]="faScaleBalanced" class="text-2xl text-primary-100 dark:text-primary-50"></fa-icon>
+        <app-icon name="scale" class="text-2xl text-primary-100 dark:text-primary-50" />
       </div>
       <div #termsText [class.line-clamp-5]="!showTermsMore" class="overflow-hidden">
         <markdown [ngClass]="{
@@ -892,7 +892,7 @@
             class="text-[18px] font-bold text-secondary-100 dark:text-content break-words">{{att.name}}</h3>
           <button (click)="goToLink(att.url)"
             class="flex items-center justify-center h-10 w-10 rounded-full bg-secondary-50 dark:bg-secondary-200 hover:bg-secondary-50/80 dark:hover:bg-secondary-200/80 transition-colors text-primary-100 dark:text-primary-50 shrink-0 ml-4">
-            <fa-icon [icon]="faDownload" class="text-lg"></fa-icon>
+            <app-icon name="download" class="text-lg" />
           </button>
         </div>
       </app-card>
@@ -918,7 +918,7 @@
             class="text-[18px] font-bold text-secondary-100 dark:text-content break-words">{{att.name}}</h3>
           <button (click)="goToLink(att.url)"
             class="flex items-center justify-center h-10 w-10 rounded-full pd-chip pd-chip-hover transition-colors text-primary-100 dark:text-primary-50 shrink-0 ml-4">
-            <fa-icon [icon]="faDownload" class="text-lg"></fa-icon>
+            <app-icon name="download" class="text-lg" />
           </button>
         </div>
       </app-card>
@@ -974,7 +974,7 @@
       <button type="button" (click)="deleteProduct(lastAddedProd)"
         class="px-3 py-2 text-xs font-medium text-center text-content-muted hover:text-content rounded-lg focus:ring-2 focus:ring-focus p-1.5 hover:bg-surface-muted ">{{
         'CARD._undo' | translate }}</button>
-      <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="xmark"
+      <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="x"
         [attr.aria-label]="'COMMON._close' | translate" class="ms-auto">
         <span class="sr-only">{{ 'CARD._close_toast' | translate }}</span>
       </app-button>
@@ -1009,7 +1009,7 @@
 <app-modal [visible]="showDescriptionModal" width="max-w-2xl" (closed)="closeDescriptionModal()">
   <div appCardHeader class="flex items-center justify-between">
     <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content break-words pr-8">{{productOff?.name}}</h3>
-    <app-button (click)="closeDescriptionModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button (click)="closeDescriptionModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
   <markdown [ngClass]="{
         'break-all': hasLongWord(productOff?.description, 20),

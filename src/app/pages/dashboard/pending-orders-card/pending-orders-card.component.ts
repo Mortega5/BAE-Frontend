@@ -1,6 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { faCircleCheck, faStickyNote } from '@fortawesome/pro-solid-svg-icons';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -63,7 +62,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
   /** Reading them again, from the refresh button. */
   refreshing = false;
 
-  readonly checkIcon = faCircleCheck;
+  readonly checkIcon = 'circle-check';
   readonly pageSizeOptions = [5];
 
   @ViewChild('ordersTable') private ordersTable?: PaginatedTableComponent<ProductOrder>;
@@ -80,7 +79,7 @@ export class PendingOrdersCardComponent implements OnInit, OnDestroy {
     { header: 'PRODUCT_ORDERS._date', type: 'date', getValue: item => item.orderDate },
     {
       header: 'PRODUCT_ORDERS._actions', type: 'actions', width: 'w-[100px]',
-      actions: [{ icon: faStickyNote, tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: item => this.orderDetails?.openNotes(item) }],
+      actions: [{ icon: 'note', tooltip: 'PRODUCT_ORDERS._show_notes', dataCy: 'orderNotesButton', onClick: item => this.orderDetails?.openNotes(item) }],
     },
   ];
 

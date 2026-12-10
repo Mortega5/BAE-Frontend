@@ -4,7 +4,7 @@ Friendly placeholder for a list or grid with nothing to show: an icon in a circl
 heading, an optional description and optional actions.
 
 ```html
-<app-empty-state class="col-span-full" [icon]="faBoxOpen" heading="PRODUCT_INVENTORY._not_found"
+<app-empty-state class="col-span-full" icon="package" heading="PRODUCT_INVENTORY._not_found"
   description="PRODUCT_INVENTORY._not_found_desc">
   <app-button suffixIcon="arrow-right" (click)="goToMarketplace()">{{ 'DASHBOARD._browse_serv' | translate }}</app-button>
 </app-empty-state>
@@ -14,7 +14,7 @@ heading, an optional description and optional actions.
 |---|---|
 | `heading` (required) | i18n key for the title. Named `heading`, not `title`, so it never turns into a native tooltip. |
 | `description` | i18n key for the explanation line. |
-| `icon` | Any fa `IconDefinition`; defaults to `faInbox`. |
+| `icon` | A registered `AppIconName` (see [icon/icons.ts](../icon/icons.ts)); defaults to `'inbox'`. |
 | projected content | Actions (buttons/links), centered under the text. Nothing projected → no gap. |
 
 Inside a CSS grid, put `class="col-span-full"` on the tag so it spans every column.

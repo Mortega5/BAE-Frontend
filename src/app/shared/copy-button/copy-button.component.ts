@@ -1,6 +1,5 @@
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 import { Component, Input, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCheck, faCopy } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 
@@ -9,7 +8,7 @@ import { NotificationService } from 'src/app/services/notification.service';
  * into a check for a moment once copied. */
 @Component({
     selector: 'app-copy-button',
-    imports: [FaIconComponent, TranslatePipe],
+    imports: [IconComponent, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <button type="button" class="inline-flex shrink-0 items-center text-xs leading-none"
@@ -17,7 +16,7 @@ import { NotificationService } from 'src/app/services/notification.service';
       [attr.aria-label]="(copied() ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
       [attr.title]="(copied() ? 'COPY_BUTTON._copied' : 'COPY_BUTTON._copy') | translate"
       (click)="copy($event)">
-      <fa-icon [icon]="copied() ? faCheck : faCopy"></fa-icon>
+      <app-icon [name]="copied() ? 'check' : 'copy'" />
     </button>
   `
 })
@@ -27,8 +26,6 @@ export class CopyButtonComponent implements OnDestroy {
   /** The text that goes to the clipboard. */
   @Input({ required: true }) value = '';
 
-  protected readonly faCopy = faCopy;
-  protected readonly faCheck = faCheck;
   /** A signal: it is set after the clipboard answers and cleared by a timer. */
   protected readonly copied = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;

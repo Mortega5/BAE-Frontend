@@ -48,8 +48,8 @@ for every tab.
 `appTab` directive (on `<ng-template>`)
 - `appTab`: i18n key for the label.
 - `tabId`: identifier emitted by `activeTabChange`.
-- `tabIcon?`: `IconName`, resolved via `findButtonIcon` (same registry as
-  `app-button`; register new icons in `config/popular-icons.ts`).
+- `tabIcon?`: `AppIconName` (same registry as `app-button`; register new icons in
+  `shared/icon/icons.ts`).
 - `tabHidden`: hides the tab, e.g. the provider tab for a session without the
   seller role.
 - `dataCy?`: `data-cy` on the tab button.

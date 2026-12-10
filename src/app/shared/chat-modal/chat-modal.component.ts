@@ -1,7 +1,6 @@
 import { Component, ChangeDetectorRef, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { faComments } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
@@ -32,7 +31,6 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   @Input() quoteId: string | null = null;
   @Output() closed = new EventEmitter<void>();
 
-  protected readonly faComments = faComments;
 
   @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLElement>;
 

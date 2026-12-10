@@ -1,19 +1,18 @@
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export type AlertVariant = 'info' | 'danger' | 'warning' | 'success';
 /** md: p-4, the standalone notice. sm: p-3, for a notice inside a form or a panel. */
 export type AlertSize = 'md' | 'sm';
 
 /** The icon of each variant, the same ones the toasts (app-notification) use. */
-const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
-  info: faCircleInfo,
-  danger: faCircleXmark,
-  warning: faTriangleExclamation,
-  success: faCircleCheck,
+const VARIANT_ICONS: Record<AlertVariant, AppIconName> = {
+  info: 'info-circle',
+  danger: 'circle-x',
+  warning: 'alert-triangle',
+  success: 'circle-check',
 };
 
 /** Inline notice (banner) with an icon and a message: replaces the `bg-*-soft rounded-lg p-4 ... <svg>` blocks copied
@@ -26,7 +25,7 @@ const VARIANT_ICONS: Record<AlertVariant, IconDefinition> = {
  */
 @Component({
     selector: 'app-alert',
-    imports: [FaIconComponent, TranslatePipe],
+    imports: [IconComponent, TranslatePipe],
     templateUrl: './alert.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './alert.component.css'
@@ -37,14 +36,13 @@ export class AlertComponent {
   @Input() bordered = false;
   @Input() showIcon = true;
   /** Replaces the icon of the variant. */
-  @Input() icon?: IconDefinition;
+  @Input() icon?: AppIconName;
   /** Shows a close button; the host decides what closing means. */
   @Input() dismissible = false;
   @Output() dismissed = new EventEmitter<void>();
 
-  protected readonly faXmark = faXmark;
 
-  get resolvedIcon(): IconDefinition {
+  get resolvedIcon(): AppIconName {
     return this.icon ?? VARIANT_ICONS[this.variant];
   }
 

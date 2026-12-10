@@ -11,7 +11,7 @@
       <div class="flex items-center gap-3 shrink-0">
         <bae-badge data-cy="globalState" variant="status" [status]="orderStateBadgeVariant(orderToShow.state)"
         [label]="orderStateLabel(orderToShow.state) | translate"></bae-badge>
-        <app-button (click)="showOrderDetails=false;" type="button" variant="ghost" size="sm" prefixIcon="xmark">
+        <app-button (click)="showOrderDetails=false;" type="button" variant="ghost" size="sm" prefixIcon="x">
           <span class="sr-only">{{ 'CARD._close' | translate }}</span>
         </app-button>
       </div>
@@ -108,7 +108,7 @@
                           </path>
                         </svg>
                       } @else {
-                        <fa-icon [icon]="action.icon"></fa-icon>
+                        <app-icon [name]="action.icon" />
                       }
                       <span>{{ (action.bulkTooltip ?? action.tooltip ?? '') | translate }}</span>
                     </button>
@@ -139,7 +139,7 @@
                         @if (item.productOrderItem.action !== 'add') {
                           <p class="mt-2 flex items-center gap-1.5 text-xs font-medium"
                             [ngClass]="item.productOrderItem.action === 'delete' ? 'text-danger' : 'text-warning'">
-                            <fa-icon [icon]="item.productOrderItem.action === 'delete' ? faTrash : faEdit"></fa-icon>
+                            <app-icon [name]="item.productOrderItem.action === 'delete' ? 'trash' : 'edit'" />
                             {{ ('PRODUCT_ORDERS._action_' + item.productOrderItem.action + '_desc') | translate }}
                           </p>
                         }
@@ -163,7 +163,7 @@
                                   </path>
                                 </svg>
                               } @else {
-                                <fa-icon [icon]="action.icon"></fa-icon>
+                                <app-icon [name]="action.icon" />
                               }
                               <span>{{ (action.tooltip ?? '') | translate }}</span>
                             </button>
@@ -190,7 +190,7 @@
       <h3 class="text-xl font-semibold text-content">
         {{ 'PRODUCT_ORDERS._confirm_action' | translate }}
       </h3>
-      <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" (click)="closeModal()" />
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="x" (click)="closeModal()" />
     </div>
     <p class="text-content-muted text-center">
       {{ 'PRODUCT_ORDERS._confirm_update_prefix' | translate }} <strong>{{ actionType }}</strong>{{ 'PRODUCT_ORDERS._confirm_update_suffix' | translate }}
@@ -229,7 +229,7 @@
         {{ 'PRODUCT_ORDERS._order_notes' | translate }}
       </h5>
 
-      <app-button type="button" (click)="closeDrawer()" variant="ghost" size="sm" prefixIcon="xmark" />
+      <app-button type="button" (click)="closeDrawer()" variant="ghost" size="sm" prefixIcon="x" />
     </div>
 
 

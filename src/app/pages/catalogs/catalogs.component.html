@@ -2,9 +2,9 @@
   <div class="mx-auto w-full max-w-[1440px] px-8">
     <nav class="flex items-center gap-2 pt-4 pb-4 text-[16px] text-content-muted">
       <a [routerLink]="['/']" class="hover:text-link transition-colors">{{ 'CATALOGS._bc_home' | translate }}</a>
-      <fa-icon [icon]="faChevronRight" class="text-xs" aria-hidden="true"></fa-icon>
+      <app-icon name="chevron-right" class="text-xs" />
       <a [routerLink]="marketplaceHomeUrl" class="hover:text-link transition-colors">{{ 'CATALOGS._bc_marketplace' | translate }}</a>
-      <fa-icon [icon]="faChevronRight" class="text-xs" aria-hidden="true"></fa-icon>
+      <app-icon name="chevron-right" class="text-xs" />
       <span class="font-medium text-link">{{ (directoryMode === 'provider' ? 'CATALOGS._providers_bc_current' : 'CATALOGS._bc_current') | translate }}</span>
     </nav>
   </div>
@@ -35,7 +35,7 @@
           <span class="text-[14px] font-normal leading-[24px] text-content">{{ 'CATALOGS._sort_by' | translate }}:</span>
           <button (click)="toggleSortDropdown($event)" class="flex items-center gap-[4px] text-[14px] font-semibold leading-[16px] tracking-[0.5px] text-link">
             {{ sortLabel | translate }}
-            <fa-icon [icon]="faChevronDown" class="inline-flex text-xs transition-transform" [ngClass]="showSortDropdown ? 'rotate-180' : ''" aria-hidden="true"></fa-icon>
+            <app-icon name="chevron-down" class="inline-flex text-xs transition-transform" [ngClass]="showSortDropdown ? 'rotate-180' : ''" />
           </button>
           @if (showSortDropdown) {
             <app-dropdown-panel (click)="$event.stopPropagation()" class="absolute right-0 sm:left-0 sm:right-auto top-full z-50 mt-2 w-[200px]">
@@ -61,7 +61,7 @@
             <div class="flex flex-col gap-[8px]">
               @if (prov.owner) {
               <div class="flex min-w-0 items-center gap-2 text-[14px] text-content-muted">
-                <fa-icon [icon]="faBuilding" class="shrink-0" aria-hidden="true"></fa-icon>
+                <app-icon name="building" class="shrink-0" />
                 <span data-cy="cataloguesOwner" class="min-w-0 truncate" [title]="prov.owner">{{ prov.owner }}</span>
               </div>
               }

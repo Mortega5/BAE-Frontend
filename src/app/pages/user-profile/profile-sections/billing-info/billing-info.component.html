@@ -51,7 +51,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ (billToUpdate ? 'BILLING._edit' : 'BILLING._add') | translate }}
     </h3>
-    <app-button type="button" (click)="requestCloseBillingModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="requestCloseBillingModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
 
   <app-billing-account-form #billingAccountForm [billAcc]="billToUpdate" [preferred]="preferred"
@@ -63,7 +63,7 @@
     </app-button>
     <app-button type="button"
       (click)="billToUpdate ? billingAccountForm.updateBilling() : billingAccountForm.createBilling()"
-      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="floppy-disk">
+      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="device-floppy">
       {{ (billToUpdate ? 'BILLING._update' : 'BILLING._add') | translate }}
     </app-button>
   </div>
@@ -78,7 +78,7 @@
 @if (deleteBill) {
 <app-modal [visible]="true" width="max-w-md" (closed)="deleteBill=false">
   <div appCardHeader class="flex justify-end">
-    <app-button type="button" (click)="deleteBill=false" variant="ghost" size="sm" prefixIcon="xmark">
+    <app-button type="button" (click)="deleteBill=false" variant="ghost" size="sm" prefixIcon="x">
       <span class="sr-only">{{ 'COMMON._close_modal' | translate }}</span>
     </app-button>
   </div>

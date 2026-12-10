@@ -19,7 +19,7 @@ interface SideNavItem {
   label: string;              // i18n key
   routerLink?: string | string[]; // required unless `onClick` is set instead
   onClick?: () => void;        // non-navigational item (e.g. opens an external URL) — renders as a <button>, no active-state
-  icon?: IconName;             // resolved via findButtonIcon, same registry app-button uses
+  icon?: AppIconName;          // a name registered in icon/icons.ts, same registry app-button uses
   count?: number;              // omit to hide the badge — the caller computes this however it needs to
   exact?: boolean;              // [routerLinkActiveOptions] — defaults to {exact: false}, ignored for onClick items
   dataCy?: string;
@@ -36,7 +36,7 @@ fetch a URL and `window.open` it rather than navigating anywhere — there's no
 route for `routerLinkActive` to match, so those items render as a plain
 `<button>` (same padding/hover/rounded-2xl look, just never highlighted). Any
 `onClick` item automatically gets a small external-link icon
-(`faArrowUpRightFromSquare`) next to its label, signalling it opens something
+(`external-link`) next to its label, signalling it opens something
 rather than navigating in place — this is fixed, not a per-item `icon` you set.
 
 **The component never fetches anything itself.** Every existing page computes

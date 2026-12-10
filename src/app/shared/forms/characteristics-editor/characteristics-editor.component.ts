@@ -1,6 +1,5 @@
 
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
-import { faXmark } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { BadgeStatus } from '../../badge/badge.component';
@@ -99,7 +98,7 @@ export class CharacteristicsEditorComponent {
       cols.push({
         header: 'CHAR_SPEC._actions', type: 'actions', width: 'w-24',
         actions: [{
-          icon: faXmark, tooltip: '_delete', dataCy: 'deleteChar',
+          icon: 'x', tooltip: '_delete', dataCy: 'deleteChar',
           buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
           onClick: (c: CharacteristicItem) => this.deleteChar(c),
         }],

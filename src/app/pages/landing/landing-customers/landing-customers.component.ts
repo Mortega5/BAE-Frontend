@@ -1,16 +1,14 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, input, ChangeDetectionStrategy } from "@angular/core";
-import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
-import { faCircleCheck, faEye } from "@fortawesome/free-regular-svg-icons";
-import { faBoltLightning, faDiagramProject } from "@fortawesome/free-solid-svg-icons";
 import { TranslatePipe } from '@ngx-translate/core';
 
-interface FeatureCard { html: string; hoverText: string; icon: IconDefinition }
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface FeatureCard { html: string; hoverText: string; icon: AppIconName }
 interface Step { num: string; title: string; desc: string }
 
 @Component({
     selector: "app-landing-customers",
-    imports: [FontAwesomeModule, TranslatePipe],
+    imports: [IconComponent, TranslatePipe],
     templateUrl: "./landing-customers.component.html",
     changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: "./landing-customers.component.css"
@@ -22,22 +20,22 @@ export class LandingCustomersComponent {
     {
       html: 'DASHBOARD.customers._cards.access.title',
       hoverText: 'DASHBOARD.customers._cards.access.desc',
-      icon: faCircleCheck
+      icon: 'circle-check'
     },
     {
       html: 'DASHBOARD.customers._cards.discovery.title',
       hoverText: 'DASHBOARD.customers._cards.discovery.desc',
-      icon: faEye
+      icon: 'eye'
     },
     {
       html: 'DASHBOARD.customers._cards.procurement.title',
       hoverText: 'DASHBOARD.customers._cards.procurement.desc',
-      icon: faBoltLightning
+      icon: 'bolt'
     },
     {
       html: 'DASHBOARD.customers._cards.ecosystem.title',
       hoverText: 'DASHBOARD.customers._cards.ecosystem.desc',
-      icon: faDiagramProject
+      icon: 'hierarchy-2'
     }
   ];
 

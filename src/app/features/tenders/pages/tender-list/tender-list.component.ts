@@ -1,7 +1,5 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleQuestion, faCommentDots, faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -29,6 +27,7 @@ import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { QuoteService } from '../../../quotes/services/quote.service';
 import { TendersPaths } from '../../tenders.paths';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 type TenderRole = 'customer' | 'seller';
 
 /** A tender row with the names and state the table shows, resolved once when the role's tenders load. */
@@ -41,7 +40,7 @@ const STATUS_FILTER_STATES: string[] = [
 
 @Component({
     selector: 'app-tender-list',
-    imports: [TranslatePipe, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
+    imports: [IconComponent, TranslatePipe, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
         FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent, CreateTenderModalComponent],
     templateUrl: './tender-list.component.html'
 })
@@ -55,7 +54,6 @@ export class TenderListComponent implements OnInit {
   private themeService = inject(ThemeService);
   private auth = inject(AuthGuard);
 
-  protected readonly faCircleQuestion = faCircleQuestion;
 
   @ViewChild(FilteredPaginatedTableComponent) private table?: FilteredPaginatedTableComponent<TenderRow>;
 
@@ -202,7 +200,7 @@ export class TenderListComponent implements OnInit {
         },
         {
           header: 'TENDERS._actions', type: 'actions', width: 'w-28',
-          actions: [{ icon: faCommentDots, tooltip: 'TENDERS._chat', onClick: row => this.openChat(row), dataCy: 'tenderChat' }],
+          actions: [{ icon: 'message-dots', tooltip: 'TENDERS._chat', onClick: row => this.openChat(row), dataCy: 'tenderChat' }],
         },
       ];
     }
@@ -211,7 +209,7 @@ export class TenderListComponent implements OnInit {
       name: 'status',
       label: 'TENDERS._filter_status',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       options: STATUS_FILTER_STATES.map(state => ({
         value: state,

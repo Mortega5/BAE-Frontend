@@ -217,7 +217,7 @@
       <!-- Modal content -->
       <div
         class="relative sm:m-8 bg-surface rounded-lg shadow dark:border-line dark:bg-tertiary-100 bg-cover bg-right-bottom rounded-lg overflow-y-auto max-h-[calc(100vh-10rem)]">
-        <app-button (click)="hideModal();" type="button" variant="ghost" size="sm" prefixIcon="xmark"
+        <app-button (click)="hideModal();" type="button" variant="ghost" size="sm" prefixIcon="x"
           class="absolute top-4 right-4 z-50">
           <span class="sr-only">{{ 'CARD._close' | translate }}</span>
         </app-button>
@@ -248,7 +248,7 @@
             <div class="h-fit overflow-x-hidden flex items-center flex-wrap">
               @if(complianceLevel==='NL'){
               <a class="text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-md mb-2 mr-2 bg-danger-soft text-danger">
-                <fa-icon [icon]="faAtom" class="mr-2 text-danger"></fa-icon>
+                <app-icon name="atom" class="mr-2 text-danger" />
                 {{ 'CARD._no_level' | translate }}
               </a>
               }@else if(complianceLevel==='BL'){
@@ -272,13 +272,13 @@
               @if(checkMoreCats){
               <a (click)="loadMoreCategories()"
                 class="cursor-pointer text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-md text-secondary-50 bg-primary-100 dark:bg-secondary-50 dark:text-primary-100 mb-2">
-                <fa-icon [icon]="faEllipsis" class="text-secondary-50 dark:text-primary-100"></fa-icon>
+                <app-icon name="dots" class="text-secondary-50 dark:text-primary-100" />
               </a>
               }
               @if(closeCats){
               <a (click)="closeCategories()"
                 class="cursor-pointer text-xs font-medium inline-flex items-center px-2.5 py-0.5 rounded-md text-secondary-50 bg-primary-100 dark:bg-secondary-50 dark:text-primary-100 mb-2">
-                <fa-icon [icon]="faClose" class="text-secondary-50 dark:text-primary-100"></fa-icon>
+                <app-icon name="x" class="text-secondary-50 dark:text-primary-100" />
               </a>
               }
             </div>
@@ -365,7 +365,7 @@
           @if(check_logged){
           @if(!isCustom()) {
           <app-button data-cy="addToCart" (click)="openDrawer()" [disabled]="!PURCHASE_ENABLED || productAlreadyInCart"
-            type="button" prefixIcon="cart-shopping" class="m-4 w-fit me-2">
+            type="button" prefixIcon="shopping-cart" class="m-4 w-fit me-2">
             {{ 'CARD._add_cart' | translate }}
           </app-button>
           } @else if(quotesEnabled){

@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, forwardRef, Input, ChangeDetectionStrategy, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, NG_VALUE_ACCESSOR, ReactiveFormsModule, Validators } from "@angular/forms";
-import { faTrash } from '@fortawesome/pro-solid-svg-icons';
 import { TranslatePipe } from "@ngx-translate/core";
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { FormChangeState } from 'src/app/models/interfaces';
@@ -84,7 +83,7 @@ export class UsageSpecMetricsComponent implements OnInit {
       type: 'actions', header: 'USAGE_SPECS._actions', width: 'w-28',
       actions: [
         {
-          icon: faTrash, onClick: (metric: UsageMetric) => this.deleteMetric(metric), dataCy: 'deleteMetric',
+          icon: 'trash', onClick: (metric: UsageMetric) => this.deleteMetric(metric), dataCy: 'deleteMetric',
           tooltip: 'USAGE_SPECS._delete_metric',
           buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
         },

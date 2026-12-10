@@ -38,7 +38,7 @@
     </div>
 
     <div class="flex items-center gap-1">
-      <app-button type="button" variant="ghost" size="sm" prefixIcon="angles-left"
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="chevrons-left"
         [disabled]="currentPage === 1" (click)="goToPage(1)">
         <span class="sr-only">{{ 'FORMS.PAGINATED_TABLE._first' | translate }}</span>
       </app-button>
@@ -58,7 +58,7 @@
         <span class="sr-only">{{ 'FORMS.PAGINATED_TABLE._next' | translate }}</span>
       </app-button>
 
-      <app-button type="button" variant="ghost" size="sm" prefixIcon="angles-right"
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="chevrons-right"
         [disabled]="currentPage === totalPages" (click)="goToPage(totalPages)">
         <span class="sr-only">{{ 'FORMS.PAGINATED_TABLE._last' | translate }}</span>
       </app-button>

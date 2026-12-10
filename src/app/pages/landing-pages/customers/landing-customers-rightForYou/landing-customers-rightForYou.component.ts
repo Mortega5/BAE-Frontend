@@ -1,29 +1,21 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
-import {
-  faBuilding,
-  faFileShield,
-  faLandmark,
-  faScaleBalanced,
-  faShieldHalved
-} from "@fortawesome/free-solid-svg-icons";
 import { TranslatePipe } from "@ngx-translate/core";
 
 import { VerticalScrollCardsComponent } from "../../../../shared/vertical-scroll-cards/vertical-scroll-cards.component";
 import { VerticalScrollCardsDirective } from "../../../../shared/vertical-scroll-cards/vertical-scroll-cards-directive";
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface RightForYouCard {
   titleKey: string;
   descKey: string;
-  icon: IconDefinition;
+  icon: AppIconName;
 }
 
 @Component({
     selector: "app-landingpage-customers-right-for-you",
-    imports: [
+    imports: [IconComponent, 
     TranslatePipe,
-    FontAwesomeModule,
     VerticalScrollCardsComponent,
     VerticalScrollCardsDirective
 ],
@@ -43,27 +35,27 @@ export class LandingpageCustomersRightForYouComponent {
     {
       titleKey: "LANDINGPAGE.customers.rightForYou._regulatedIndustriesTitle",
       descKey: "LANDINGPAGE.customers.rightForYou._regulatedIndustriesDesc",
-      icon: faShieldHalved
+      icon: 'shield-half'
     },
     {
       titleKey: "LANDINGPAGE.customers.rightForYou._enterprisesTitle",
       descKey: "LANDINGPAGE.customers.rightForYou._enterprisesDesc",
-      icon: faBuilding
+      icon: 'building'
     },
     {
       titleKey: "LANDINGPAGE.customers.rightForYou._publicSectorTitle",
       descKey: "LANDINGPAGE.customers.rightForYou._publicSectorDesc",
-      icon: faLandmark
+      icon: 'building-bank'
     },
     {
       titleKey: "LANDINGPAGE.customers.rightForYou._complianceTeamsTitle",
       descKey: "LANDINGPAGE.customers.rightForYou._complianceTeamsDesc",
-      icon: faScaleBalanced
+      icon: 'scale'
     },
     {
       titleKey: "LANDINGPAGE.customers.rightForYou._structuredProcurementTitle",
       descKey: "LANDINGPAGE.customers.rightForYou._structuredProcurementDesc",
-      icon: faFileShield
+      icon: 'file-check'
     }
   ];
 }

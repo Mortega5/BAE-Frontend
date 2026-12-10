@@ -3,8 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck, inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
 import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
@@ -24,6 +22,7 @@ import { OdrlPolicyInputComponent } from '../odrl-policy-input/odrl-policy-input
 import { MultipleSelectComponent } from 'src/app/shared/multiple-select/multiple-select.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Written out in full, not built as `col-span-${n}`: Tailwind only generates classes it finds
  * literally in the source, so an interpolated one that is never spelled elsewhere (e.g. col-span-4)
  * silently has no CSS and the field collapses to one column. */
@@ -38,7 +37,7 @@ const COL_SPAN_CLASSES: Record<number, string> = {
     selector: 'app-dynamic-form',
     templateUrl: './dynamic-form.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, ReactiveFormsModule, TranslatePipe, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent]
+    imports: [IconComponent, CommonModule, ReactiveFormsModule, TranslatePipe, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent]
 })
 export class DynamicFormComponent implements DoCheck {
   private cdr = inject(ChangeDetectorRef);
@@ -47,8 +46,6 @@ export class DynamicFormComponent implements DoCheck {
   @Input() formGroup!: FormGroup;
   @Input() columns = 1;
 
-  readonly faEye = faEye;
-  readonly faEyeSlash = faEyeSlash;
   /** The password fields shown in the clear right now (by name). It lasts as long as the form does: nothing is kept anywhere. */
   private readonly revealed = new Set<string>();
 

@@ -43,7 +43,7 @@ import { policiesFor, renewPolicyIds } from './predefined-policies';
       </app-search-select>
     </div>
     @if (canEditValues) {
-    <app-button type="button" variant="neutral" size="sm" prefixIcon="pen" class="shrink-0" dataCy="predefinedPolicyEditValues"
+    <app-button type="button" variant="neutral" size="sm" prefixIcon="pencil" class="shrink-0" dataCy="predefinedPolicyEditValues"
       (click)="editValues()">{{ 'FORMS.ODRL_POLICY._edit_values' | translate }}</app-button>
     }
     </div>
