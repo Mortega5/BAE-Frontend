@@ -31,10 +31,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   workspaceHelpAction?: WorkspaceHelpConfig;
 
-  sections: SideNavSection[] = this.buildSections();
-
   /** The dashboards of the analytics that the active session can see; they are the entries of the Analytics menu. */
   private analyticsDashboards: AnalyticsDashboard[] = [];
+
+  // After the fields that buildSections reads: the initializers run in the order they are written
+  sections: SideNavSection[] = this.buildSections();
 
   private destroy$ = new Subject<void>();
 
