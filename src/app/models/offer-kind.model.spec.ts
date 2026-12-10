@@ -1,5 +1,5 @@
 import { environment } from 'src/environments/environment';
-import { isSystemCategoryId, kindCategoryFilter, offerKindLabelKey, productKindOf, systemCategoryIdOf, withKindCategory } from './offer-kind.model';
+import { isSystemCategoryId, kindCategoryFilter, offerKindLabelKey, productKindOf, systemCategoryIdOf, WithCategories, withKindCategory } from './offer-kind.model';
 
 describe('offer kind', () => {
   describe('told by the system category', () => {
@@ -24,7 +24,7 @@ describe('offer kind', () => {
     });
 
     it('does not take the offerKind of an offer into account any more', () => {
-      expect(productKindOf({ offerKind: 'dataset' })).toBe('product');
+      expect(productKindOf({ offerKind: 'dataset' } as WithCategories)).toBe('product');
     });
 
     it('is a product while the ids of the system categories are not known', () => {

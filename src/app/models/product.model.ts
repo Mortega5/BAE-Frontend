@@ -69,7 +69,7 @@ export interface ProductSpecificationCharacteristicValue {
   valueTo?: number;
   valueType?: string;
   validFor?: TimePeriod;
-  value?: any;
+  value?: unknown;
   '@baseType'?: string;
   '@schemaLocation'?: string;
   '@type'?: string;

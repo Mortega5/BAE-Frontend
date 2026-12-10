@@ -341,7 +341,7 @@ export interface Characteristic {
   id?: string;
   name: string;
   valueType?: string;
-  value?: any;
+  value?: unknown;
   '@baseType'?: string;
   '@schemaLocation'?: string;
   '@type'?: string;

@@ -15,9 +15,14 @@ export function offerKindLabelKey(kind: OfferKind): string {
   return `WORKSPACE._type_${kind}`;
 }
 
+/** Anything that carries categories: an offer as the TM Forum answers it, or the shape a form keeps. */
+export interface WithCategories {
+  category?: { id?: string }[] | null;
+}
+
 /** The kind of an offer, told by the system category it carries; null for any other offer, or while the ids of the system categories are not known. */
-export function offerKindOf(offer: any): OfferKind | null {
-  const ids: string[] = (offer?.category ?? []).map((category: any) => category?.id);
+export function offerKindOf(offer: WithCategories | null | undefined): OfferKind | null {
+  const ids = (offer?.category ?? []).map(category => category?.id);
   const kinds: OfferKind[] = [OFFER_KIND_DATASET, OFFER_KIND_API, OFFER_KIND_BLUEPRINT, OFFER_KIND_SOFTWARE];
   return kinds.find(kind => !!systemCategoryIdOf(kind) && ids.includes(systemCategoryIdOf(kind) as string)) ?? null;
 }
@@ -25,7 +30,7 @@ export function offerKindOf(offer: any): OfferKind | null {
 /** What an offer is for a list that tells them apart: its kind, or a plain product when it has none. */
 export type ProductKind = OfferKind | 'product';
 
-export function productKindOf(offer: any): ProductKind {
+export function productKindOf(offer: WithCategories | null | undefined): ProductKind {
   return offerKindOf(offer) ?? 'product';
 }
 

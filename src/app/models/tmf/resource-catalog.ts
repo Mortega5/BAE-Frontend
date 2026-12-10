@@ -9,3 +9,4 @@ export type CharacteristicValueSpecification = NonNullable<
 >[number];
 export type ResourceSpecification_Create = C['schemas']['ResourceSpecification_Create'];
 export type ResourceSpecification_Update = C['schemas']['ResourceSpecification_Update'];
+export type ResourceSpecification = C['schemas']['ResourceSpecification'];
