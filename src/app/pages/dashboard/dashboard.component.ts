@@ -4,6 +4,7 @@ import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
+import { AnalyticsDashboard, AnalyticsDashboardsService } from 'src/app/services/analytics-dashboards.service';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { ThemeService } from 'src/app/services/theme.service';
@@ -30,6 +31,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   workspaceHelpAction?: WorkspaceHelpConfig;
 
+  /** The dashboards of the analytics that the active session can see; they are the entries of the Analytics menu. */
+  private analyticsDashboards: AnalyticsDashboard[] = [];
+
+  // After the fields that buildSections reads: the initializers run in the order they are written
   sections: SideNavSection[] = this.buildSections();
 
   private destroy$ = new Subject<void>();
@@ -40,6 +45,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private themeService: ThemeService,
     private authGuard: AuthGuard,
     private eventMessage: EventMessageService,
+    private analyticsService: AnalyticsDashboardsService,
   ) {
     this.router.events
       .pipe(
@@ -53,9 +59,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.sections = this.buildSections();
+          this.loadAnalyticsDashboards();
         }
       });
     this.updateIsListView();
+    this.loadAnalyticsDashboards();
   }
 
   async ngOnInit() {
@@ -84,6 +92,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const targetUrl = environment.KNOWLEDGE_BASE_URL || environment.KB_GUIDELNES_URL;
     if (!targetUrl) return;
     window.open(targetUrl, '_blank', 'noopener');
+  }
+
+  private loadAnalyticsDashboards(): void {
+    if (!environment.analyticsEnabled) {
+      return;
+    }
+    this.analyticsService.list().pipe(takeUntil(this.destroy$)).subscribe({
+      next: dashboards => {
+        this.analyticsDashboards = dashboards;
+        this.sections = this.buildSections();
+      },
+      error: () => {
+        this.analyticsDashboards = [];
+        this.sections = this.buildSections();
+      },
+    });
   }
 
   private updateIsListView() {
@@ -199,16 +223,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
       sections.push({ label: 'WORKSPACE._negotiation', items: negotiation });
     }
 
-    if (environment.analyticsEnabled) {
+    // The entries are the dashboards that the proxy says the user can see; with none there is nothing to show
+    if (environment.analyticsEnabled && this.analyticsDashboards.length > 0) {
       sections.push({
         label: 'ANALYTICS._analytics',
         defaultCollapsed: true,
-        items: [
-          { label: 'ANALYTICS._business_insights', routerLink: AnalyticsPaths.businessInsights(), icon: 'chart-line' as IconName, dataCy: 'analyticsBusinessInsights' },
-          ...(this.authGuard.hasAnyRole(['admin'])
-            ? [{ label: 'ANALYTICS._usage_monitor', routerLink: AnalyticsPaths.usageMonitor(), icon: 'display-chart-up' as IconName, dataCy: 'analyticsUsageMonitor' }]
-            : []),
-        ],
+        items: this.analyticsDashboards.map((dashboard, index) => ({
+          label: dashboard.label,
+          routerLink: AnalyticsPaths.dashboard(dashboard.dashboardId),
+          icon: 'chart-line' as IconName,
+          dataCy: `analyticsDashboard${index}`,
+        })),
       });
     }
 

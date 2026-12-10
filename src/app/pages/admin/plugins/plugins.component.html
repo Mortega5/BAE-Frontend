@@ -1,0 +1,57 @@
+<app-card data-cy="adminPlugins">
+  <div appCardHeader>
+    <div>
+      <h2 class="text-2xl font-bold text-content">{{ 'ADMIN_PLUGINS._title' | translate }}</h2>
+      <p class="mt-1 text-sm text-content-muted">{{ 'ADMIN_PLUGINS._description' | translate }}</p>
+    </div>
+  </div>
+
+  <div appCardContent class="flex flex-col gap-8">
+    <section class="flex flex-col gap-3" [attr.aria-busy]="installing">
+      <h3 class="text-lg font-semibold text-content">{{ 'ADMIN_PLUGINS._install_title' | translate }}</h3>
+      <app-dynamic-form class="block" [fields]="installFields" [formGroup]="installForm" />
+      <div>
+        <app-button dataCy="adminInstallPlugin" [disabled]="!canInstall" prefixIcon="plus" (click)="install()">
+          {{ (installing ? 'ADMIN_PLUGINS._installing' : 'ADMIN_PLUGINS._install') | translate }}
+        </app-button>
+      </div>
+      @if (installError) {
+        <app-alert variant="danger" class="whitespace-pre-line">{{ installError }}</app-alert>
+      }
+      @if (uncertain) {
+        <app-alert variant="warning">{{ 'ADMIN_PLUGINS._uncertain' | translate }}</app-alert>
+      }
+      @if (successMessage) {
+        <app-alert variant="success">{{ successMessage }}</app-alert>
+      }
+    </section>
+
+    <section class="flex flex-col gap-3">
+      <h3 class="text-lg font-semibold text-content">{{ 'ADMIN_PLUGINS._installed' | translate }}</h3>
+      @if (deleteError) {
+        <app-alert variant="danger" class="whitespace-pre-line">{{ deleteError }}</app-alert>
+      }
+      @if (deleteSuccess) {
+        <app-alert variant="success">{{ deleteSuccess }}</app-alert>
+      }
+      @if (deleteUncertain) {
+        <app-alert variant="warning">{{ 'ADMIN_PLUGINS._delete_uncertain' | translate }}</app-alert>
+      }
+      @if (listError) {
+        <app-alert variant="danger" class="whitespace-pre-line">{{ listError }}</app-alert>
+      }
+      <app-filtered-paginated-table data-cy="adminPluginsTable" [columns]="columns" [fetchPage]="fetchPlugins"
+        [emptyMessage]="'ADMIN_PLUGINS._empty'" [defaultSort]="{ key: 'name', direction: 'asc' }" />
+    </section>
+  </div>
+</app-card>
+
+<app-confirm-modal [visible]="!!pendingDeletion" data-cy="adminDeletePluginModal" [title]="'ADMIN_PLUGINS._delete'"
+  [message]="pendingDeletion ? ('ADMIN_PLUGINS._delete_confirm' | translate:{ name: pendingDeletion.name, version: pendingDeletion.version }) : ''"
+  confirmLabel="ADMIN_PLUGINS._delete" cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="danger"
+  (resolved)="onDeleteResolved($event)" (closed)="pendingDeletion = null" />
+
+<!-- The cell of the column of actions of each row: the menu with what can be done to the plugin, which does not select the row -->
+<ng-template #rowMenu let-plugin>
+  <admin-plugin-actions [disabled]="!canModify" (delete)="requestDelete(plugin)" />
+</ng-template>

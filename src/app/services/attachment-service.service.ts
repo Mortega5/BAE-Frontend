@@ -9,6 +9,20 @@ import {LocalStorageService} from "./local-storage.service";
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 
+/** What the charging backend says about the file of an asset (a plugin keeps the file of a service or a resource there). */
+export interface FileInfo {
+  id: string;
+  contentType: string;
+  location: string;
+}
+
+export interface ManagedFileUpload {
+  id: string;
+  href: string;
+  content: string;
+  contentType: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -21,6 +35,28 @@ export class AttachmentServiceService {
     //POST - El file va en el body de la petición
     let url = `${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/uploadJob`;
     return this.http.post<any>(url, file);
+  }
+
+  /** Uploads a file as an asset of the charging backend, which keeps it and gives back its id; the proxy sends the multipart on as it comes. */
+  uploadManagedFile(file: File, metadata: { contentType: string; isPublic: boolean }): Observable<ManagedFileUpload> {
+    const body = new FormData();
+    body.append('file', file, file.name);
+    body.append('json', JSON.stringify(metadata));
+    return this.http.post<ManagedFileUpload>(`${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/uploadJob`, body);
+  }
+
+  getFileInfo(id: string): Observable<FileInfo> {
+    return this.http.get<FileInfo>(`${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/${encodeURIComponent(id)}`);
+  }
+
+  /** The bytes of a managed file. The location may use the internal host name of the charging backend, so only its path is used, through our
+   * own base, where the interceptor gives the request the session of the user. */
+  downloadManagedFile(file: FileInfo): Observable<Blob> {
+    const location = new URL(file.location, 'http://charging.local');
+    if (!location.pathname.startsWith('/charging/media/assets/')) {
+      throw new Error('Invalid managed file location');
+    }
+    return this.http.get(`${AttachmentServiceService.BASE_URL}${location.pathname}${location.search}`, { responseType: 'blob' });
   }
 
   /** Same upload, but as a stream of HttpEvents (reportProgress) so callers can render upload progress. */

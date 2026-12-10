@@ -59,6 +59,15 @@
       </div>
     </ng-template>
 
+    <!-- A service of a type of asset (a plugin): its file and its fields -->
+    @if (pluginMode) {
+    <ng-template stepperStep="{{ 'CREATE_SERV_SPEC._step_service_details' | translate }}" stepId="plugin">
+      <app-asset-type-details [type]="assetDetails.type!" i18nPrefix="CREATE_SERV_SPEC" [fileFields]="assetDetails.fileFields"
+        [fileForm]="assetDetails.fileForm" [metadataFields]="assetDetails.metadataFields" [metadataForm]="assetDetails.metadataForm"
+        [storedFileId]="assetDetails.storedFileId" [pickedFile]="assetDetails.pendingFile !== null" />
+    </ng-template>
+    }
+
     <!-- Dataset: where the data is (a file or an address) and who can read it (create), or its file or address to replace (update) -->
     @if (datasetMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._datasets' | translate }}" stepId="dataset">

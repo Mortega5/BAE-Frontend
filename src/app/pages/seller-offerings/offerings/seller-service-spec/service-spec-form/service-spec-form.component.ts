@@ -2,8 +2,12 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { lastValueFrom, Subject } from 'rxjs';
+import { catchError, lastValueFrom, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { AssetType } from 'src/app/models/asset-type.model';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
+import { AssetTypeDetailsComponent } from 'src/app/shared/forms/asset-type-details/asset-type-details.component';
+import { AssetTypeDetails, SERVICE_ASSET_KIND } from 'src/app/shared/forms/asset-type-details/asset-type-details.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -48,19 +52,22 @@ export const DATASET_TEMPLATE = 'dataset';
 export const API_TEMPLATE = 'api';
 const SERVICE_TEMPLATE = '';
 
+/** The options of the plugins are told apart from the local ones by this prefix, followed by the id of the plugin. */
+const PLUGIN_PREFIX = 'plugin:';
+
 const TEMPLATE_NONE = { value: SERVICE_TEMPLATE, label: 'CREATE_SERV_SPEC._template_none' };
 const TEMPLATE_DATASET = { value: DATASET_TEMPLATE, label: 'Dataset' };
 const TEMPLATE_API = { value: API_TEMPLATE, label: 'API' };
 
 const GENERAL_FORM_FIELDS_CREATE: FormField[] = [
   { type: 'string', name: 'name', label: 'CREATE_SERV_SPEC._name', required: true, maxLength: 100, dataCy: 'servSpecName', placeholder: 'CREATE_SERV_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._base_template', options: [], dataCy: 'servSpecTemplate' },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._service_type', options: [], dataCy: 'servSpecTemplate' },
   { type: 'markdownTextarea', name: 'description', label: 'CREATE_SERV_SPEC._description', placeholder: 'CREATE_SERV_SPEC._description_placeholder' },
 ];
 
 const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
   { type: 'string', name: 'name', label: 'UPDATE_SERV_SPEC._name', required: true, maxLength: 100, dataCy: 'servSpecName', placeholder: 'CREATE_SERV_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._base_template', options: [], readonly: true, dataCy: 'servSpecTemplate' },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_SERV_SPEC._service_type', options: [], readonly: true, dataCy: 'servSpecTemplate' },
   { type: 'markdownTextarea', name: 'description', label: 'UPDATE_SERV_SPEC._description', placeholder: 'CREATE_SERV_SPEC._description_placeholder' },
 ];
 
@@ -80,6 +87,7 @@ const FILE_VISIBILITY_FIELDS: FormField[] = [DATASET_VISIBILITY_FIELD];
     StepperComponent,
     StepperStepDirective,
     DynamicFormComponent,
+    AssetTypeDetailsComponent,
     CharacteristicsEditorComponent,
     DatasetFilePanelComponent,
     DatasetFileFormatComponent,
@@ -122,15 +130,29 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   get generalFormFields(): FormField[] {
     const fields = this.isUpdate ? GENERAL_FORM_FIELDS_UPDATE : GENERAL_FORM_FIELDS_CREATE;
-    const available = !this.embedded && this.templateAvailable;
-    const key = `${this.isUpdate}|${available}|${this.datasetTemplateAvailable}|${this.apiTemplateAvailable}`;
+    const plugins = this.assetTypes.filter(type => !!type.categoryId);
+    const available = (!this.embedded && this.templateAvailable) || plugins.length > 0;
+    const key = `${this.isUpdate}|${this.embedded}|${this.datasetTemplateAvailable}|${this.apiTemplateAvailable}|${this.assetTypesVersion}`;
     if (this.generalFieldsKey !== key) {
       this.generalFieldsKey = key;
-      const options = [TEMPLATE_NONE, ...(this.datasetTemplateAvailable ? [TEMPLATE_DATASET] : []), ...(this.apiTemplateAvailable ? [TEMPLATE_API] : [])];
+      // One list of types: the local ones (a dataset, an API) and the ones that a plugin brings
+      const local = this.embedded ? [] : [...(this.datasetTemplateAvailable ? [TEMPLATE_DATASET] : []), ...(this.apiTemplateAvailable ? [TEMPLATE_API] : [])];
+      const options = [TEMPLATE_NONE, ...local, ...plugins.map(type => ({ value: PLUGIN_PREFIX + type.id, label: type.name }))];
       this.generalFieldsCache = (available ? fields : fields.filter(field => field.name !== 'baseTemplate'))
         .map((field): FormField => field.name === 'baseTemplate' ? ({ ...field, options } as FormField) : field);
     }
     return this.generalFieldsCache;
+  }
+
+  /** What the plugin the service is of asks for (a file, fields), once a type is chosen. */
+  readonly assetDetails = new AssetTypeDetails(SERVICE_ASSET_KIND);
+  /** The types of asset that a service can be of. A new array each time they are loaded, so the field of the type is made again. */
+  assetTypes: AssetType[] = [];
+  private assetTypesVersion = 0;
+
+  /** The service is of a type of asset: it has a step for what the plugin needs. */
+  get pluginMode(): boolean {
+    return !!this.assetDetails.type && !this.datasetMode && !this.apiMode;
   }
 
   /** The general fields that come before the description, which is the last of them: the ones of an API go between. */
@@ -261,6 +283,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     private router: Router,
     private notificationService: NotificationService,
     private translate: TranslateService,
+    private attachmentService: AttachmentServiceService,
   ) {
     this.upload = new DatasetUploadTracker(notificationService);
     this.eventMessage.messages$
@@ -280,6 +303,8 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
   async ngOnInit(): Promise<void> {
     this.mode = this.route.snapshot.data['mode'] ?? 'create';
     this.initPartyInfo();
+    this.generalForm.controls.baseTemplate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => this.onServiceTypeChange(this.pluginIdOf(value)));
+    this.loadAssetTypes();
     if (this.isUpdate) {
       this.loading = true;
       const id = this.route.snapshot.paramMap.get('id')!;
@@ -295,6 +320,71 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     }
   }
 
+  /** The types of asset that the platform has; with none, or when they cannot be read, the service is a plain one. */
+  private loadAssetTypes(): void {
+    this.servSpecService.getAssetTypes().pipe(takeUntil(this.destroy$)).subscribe({
+      next: types => {
+        this.assetTypes = [...types];
+        this.assetTypesVersion++;
+        this.restoreAssetType();
+      },
+      error: () => this.notificationService.showError('CREATE_SERV_SPEC._service_types_error'),
+    });
+  }
+
+  /** What the specification already has (on update), once both it and the types are known: the type, its file and its fields. */
+  private restoreAssetType(): void {
+    const saved: any[] = this.serv?.specCharacteristic ?? [];
+    if (!this.isUpdate || saved.length === 0 || this.assetDetails.type) return;
+    const category = saved.find(item => item.name?.toLowerCase() === SERVICE_ASSET_KIND.typeCharacteristic.toLowerCase())?.characteristicValueSpecification?.[0]?.value;
+    const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
+    if (!type) return;
+    this.generalForm.controls.baseTemplate.setValue(PLUGIN_PREFIX + type.id, { emitEvent: false });
+    this.assetDetails.select(type, saved);
+    this.prodChars = this.withoutManaged(saved);
+    this.characteristicItems = this.buildCharacteristicItems();
+    this.loadedCharsSnapshot = JSON.stringify(this.prodChars);
+  }
+
+  /** The type is chosen: what the plugin asks for starts again, and the characteristics that it manages leave the editor. */
+  private onServiceTypeChange(id: string | null): void {
+    if ((this.assetDetails.type?.id ?? null) === id) return;
+    this.assetDetails.select(this.assetTypes.find(type => type.id === id));
+    this.prodChars = this.withoutManaged(this.prodChars);
+    this.characteristicItems = this.buildCharacteristicItems();
+  }
+
+  /** The id of the plugin that an option of the type stands for, or nothing when it is a local one. */
+  private pluginIdOf(value: string | null | undefined): string | null {
+    return value?.startsWith(PLUGIN_PREFIX) ? value.slice(PLUGIN_PREFIX.length) : null;
+  }
+
+  private withoutManaged(chars: ServiceSpecificationCharacteristic[]): ServiceSpecificationCharacteristic[] {
+    const managed = this.assetDetails.managedNames();
+    return chars.filter(item => !managed.has((item.name ?? '').toLowerCase()));
+  }
+
+  /** The file of the plugin goes to the charging backend, which keeps it and gives back the id that the specification points at. It is sent
+   * when the specification is saved, and not when it is picked. Resolves to false when it could not be sent, after saying so. */
+  private prepareAssetFile(): Observable<boolean> {
+    const file = this.pluginMode ? this.assetDetails.pendingFile : null;
+    if (!file) return of(true);
+    return this.attachmentService.uploadManagedFile(file, { contentType: file.type || 'application/octet-stream', isPublic: false }).pipe(
+      map(uploaded => {
+        if (typeof uploaded?.id !== 'string' || !uploaded.id.trim()) throw new Error('The charging backend did not return the id of the file');
+        this.assetDetails.storedFileId = uploaded.id;
+        // The file is kept now: a new try does not send it again
+        this.assetDetails.fileForm.get('file')?.setValue('');
+        return true;
+      }),
+      catchError(error => {
+        this.notificationService.showError(error?.status === 413 ? 'CREATE_SERV_SPEC._asset_file_size_error' : 'CREATE_SERV_SPEC._asset_upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.loading = false;
+        return of(false);
+      }),
+    );
+  }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
@@ -302,6 +392,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   get canAdvance(): boolean {
     if (this.currentStepId === 'general') return (this.generalForm?.valid ?? false) && (!this.apiMode || this.apiSource.form.valid);
+    if (this.currentStepId === 'plugin') return this.assetDetails.valid;
     if (this.currentStepId === 'dataset' && !this.isUpdate) return this.datasetValid;
     if (this.currentStepId === 'api') return this.apiSource.newValid;
     return true;
@@ -309,7 +400,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   /** What is needed to save: on create a dataset asks for its visibility and where its data is, which are in a step of their own. */
   get submittable(): boolean {
-    return this.generalForm.valid && (!this.apiMode || this.apiSource.form.valid) && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiSource.newValid);
+    return this.generalForm.valid && (!this.pluginMode || this.assetDetails.valid) && (!this.apiMode || this.apiSource.form.valid) && (!this.datasetMode || this.isUpdate || this.datasetValid) && (!this.apiMode || this.apiSource.newValid);
   }
 
   private initPartyInfo(): void {
@@ -342,6 +433,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.prodChars = this.serv.specCharacteristic;
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
+    this.restoreAssetType();
   }
 
   /** The dataset API knows its address and visibility; the address is shown in the form to change it. */
@@ -378,14 +470,15 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     if (this.datasetMode) {
       return this.generalForm.dirty || this.upload.uploading || (this.isUpdate ? !!this.replacement : this.datasetForm.dirty || this.datasetUrlForm.dirty || !!this.datasetFileForm.value.file);
     }
+    const detailsChanged = this.pluginMode && (this.assetDetails.fileForm.dirty || this.assetDetails.metadataForm.dirty);
     if (this.isUpdate) {
-      return this.generalForm.dirty || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
+      return this.generalForm.dirty || detailsChanged || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
     }
-    return this.generalForm.dirty || this.prodChars.length > 0;
+    return this.generalForm.dirty || detailsChanged || this.prodChars.length > 0;
   }
 
   get canSaveDraft(): boolean {
-    return !this.loading && this.generalForm.valid;
+    return !this.loading && this.generalForm.valid && (!this.pluginMode || this.assetDetails.valid);
   }
 
   /** Back to the list, on the tab of the status of what was made, when it is known. */
@@ -427,7 +520,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       description: this.generalForm.value.description ?? '',
       lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
       // An API keeps its address and operations in the characteristics of its specification, and has a version to start with
-      specCharacteristic: this.apiMode ? buildApiCharacteristics({ name: '', version: '', ...this.apiSource.connection(), operations: this.apiSource.operations, ...(this.credentialsEnabled && this.apiSource.credentialsObject && { credentialsConfiguration: this.apiSource.credentialsObject }) }) : this.prodChars,
+      specCharacteristic: this.pluginMode ? this.assetDetails.characteristics(this.prodChars, this.assetDetails.storedFileId) : this.apiMode ? buildApiCharacteristics({ name: '', version: '', ...this.apiSource.connection(), operations: this.apiSource.operations, ...(this.credentialsEnabled && this.apiSource.credentialsObject && { credentialsConfiguration: this.apiSource.credentialsObject }) }) : this.prodChars,
       ...(this.apiMode && !this.isUpdate && { version: '1.0' }),
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
@@ -448,8 +541,16 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
     this.setServiceData();
     if (this.isUpdate) {
       this.loading = true;
-      this.servSpecService.updateServSpec(this.serviceData as ServiceSpecification_Update, this.serv.id).subscribe({
-        next: () => {
+      this.prepareAssetFile().pipe(
+        switchMap(ready => {
+          if (!ready) return of(undefined);
+          // The id of the file is known now, so the characteristics are made again
+          this.setServiceData();
+          return this.servSpecService.updateServSpec(this.serviceData as ServiceSpecification_Update, this.serv.id).pipe(map(() => true));
+        }),
+      ).subscribe({
+        next: done => {
+          if (!done) return;
           this.loading = false;
           this.notificationService.showSuccess('CREATE_SERV_SPEC._update_success');
           this.leaveAllowed = true;
@@ -531,10 +632,18 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   private createService(lifecycleStatus: 'Active' | 'Launched'): void {
     if (!this.serviceData) return;
-    (this.serviceData as any).lifecycleStatus = lifecycleStatus;
     this.loading = true;
-    this.servSpecService.postServSpec(this.serviceData as ServiceSpecification_Create).subscribe({
+    this.prepareAssetFile().pipe(
+      switchMap(ready => {
+        if (!ready) return of(undefined);
+        // The id of the file is known now, so the characteristics are made again
+        this.setServiceData();
+        (this.serviceData as any).lifecycleStatus = lifecycleStatus;
+        return this.servSpecService.postServSpec(this.serviceData as ServiceSpecification_Create);
+      }),
+    ).subscribe({
       next: created => {
+        if (!created) return;
         this.loading = false;
         this.showPublishDraftModal = false;
         this.notificationService.showSuccess('CREATE_SERV_SPEC._create_success');

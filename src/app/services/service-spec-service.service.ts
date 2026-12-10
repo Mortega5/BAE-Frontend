@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
+import { AssetType } from '../models/asset-type.model';
 import { LocalStorageService } from "./local-storage.service";
 
 export type ProductSpecType = 'ProductSpecification' | 'BlueprintProductSpecification'
@@ -63,6 +64,15 @@ export class ServiceSpecServiceService {
     let url = `${ServiceSpecServiceService.BASE_URL}${ServiceSpecServiceService.SERVICE}${ServiceSpecServiceService.API_SERVICE_SPEC}/${id}`;
 
     return lastValueFrom(this.http.get<any>(url));
+  }
+
+  /** The types of asset (plugins) that a service can be of. */
+  getAssetTypes() {
+    return this.http.get<AssetType[]>(`${ServiceSpecServiceService.BASE_URL}${environment.CHARGING}/api/assetManagement/assetTypes`, { params: { type: 'service' } });
+  }
+
+  getAssetType(id: string) {
+    return this.http.get<AssetType>(`${ServiceSpecServiceService.BASE_URL}${environment.CHARGING}/api/assetManagement/assetTypes/${encodeURIComponent(id)}`);
   }
 
   postServSpec(body: any) {

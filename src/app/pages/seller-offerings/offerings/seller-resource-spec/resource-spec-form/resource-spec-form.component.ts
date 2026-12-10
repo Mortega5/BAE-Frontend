@@ -3,9 +3,13 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { initFlowbite } from 'flowbite';
-import { Subject } from 'rxjs';
+import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { AssetType } from 'src/app/models/asset-type.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
+import { AssetTypeDetailsComponent } from 'src/app/shared/forms/asset-type-details/asset-type-details.component';
+import { AssetTypeDetails, RESOURCE_ASSET_KIND } from 'src/app/shared/forms/asset-type-details/asset-type-details.model';
 import { components } from 'src/app/models/resource-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -40,6 +44,9 @@ type ResourceSpecification_Update = components['schemas']['ResourceSpecification
 type CharacteristicValueSpecification = components['schemas']['ResourceSpecificationCharacteristicValue'];
 type ResourceSpecificationCharacteristic = components['schemas']['ResourceSpecificationCharacteristic'];
 
+/** The options of the plugins are told apart from the TMF types by this prefix, followed by the id of the plugin. */
+const PLUGIN_PREFIX = 'plugin:';
+
 const BASE_TEMPLATE_OPTIONS = [
   { value: '', label: 'None' },
   { value: 'SoftwareSpecification', label: 'Software Specification' },
@@ -51,13 +58,13 @@ const BASE_TEMPLATE_OPTIONS = [
 
 const GENERAL_FORM_FIELDS_CREATE: FormField[] = [
   { type: 'string', name: 'name', label: 'CREATE_RES_SPEC._name', required: true, maxLength: 100, dataCy: 'resSpecName', placeholder: 'CREATE_RES_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._base_template', options: BASE_TEMPLATE_OPTIONS },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._resource_type', options: BASE_TEMPLATE_OPTIONS },
   { type: 'markdownTextarea', name: 'description', label: 'CREATE_RES_SPEC._description', placeholder: 'CREATE_RES_SPEC._description_placeholder' },
 ];
 
 const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
   { type: 'string', name: 'name', label: 'UPDATE_RES_SPEC._name', required: true, maxLength: 100, dataCy: 'resSpecName', placeholder: 'CREATE_RES_SPEC._name_placeholder' },
-  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._base_template', readonly: true, options: BASE_TEMPLATE_OPTIONS },
+  { type: 'select', name: 'baseTemplate', label: 'CREATE_RES_SPEC._resource_type', readonly: true, options: BASE_TEMPLATE_OPTIONS },
   { type: 'markdownTextarea', name: 'description', label: 'UPDATE_RES_SPEC._description', placeholder: 'CREATE_RES_SPEC._description_placeholder' },
 ];
 
@@ -73,6 +80,7 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
     StepperComponent,
     StepperStepDirective,
     DynamicFormComponent,
+    AssetTypeDetailsComponent,
     CharacteristicsEditorComponent,
     SoftwarePackageConfigComponent,
     ConfirmModalComponent,
@@ -108,20 +116,39 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   currentStepId = 'general'
   get generalFormFields(): FormField[] {
     const fields = this.isUpdate ? GENERAL_FORM_FIELDS_UPDATE : GENERAL_FORM_FIELDS_CREATE;
-    const options = this.templateOptions;
-    const key = `${this.isUpdate}|${options.length}`;
+    const key = `${this.isUpdate}|${this.assetTypesVersion}`;
     if (this.generalFieldsKey !== key) {
       this.generalFieldsKey = key;
+      // One list of types: the ones of TMF that the form knows and the ones that a plugin brings
+      const options = [...BASE_TEMPLATE_OPTIONS, ...this.assetTypes.filter(type => !!type.categoryId).map(type => ({ value: PLUGIN_PREFIX + type.id, label: type.name }))];
       this.generalFieldsCache = fields.map(field => field.name === 'baseTemplate' ? { ...field, options } as FormField : field);
     }
     return this.generalFieldsCache;
   }
 
+  /** What the plugin the resource is of asks for (a file, fields), once a type is chosen. */
+  readonly assetDetails = new AssetTypeDetails(RESOURCE_ASSET_KIND);
+  /** The types of asset that a resource can be of. A new array each time they are loaded, so the field of the type is made again. */
+  assetTypes: AssetType[] = [];
+  private assetTypesVersion = 0;
+
+  /** The resource is of a type of asset: it has a step for what the plugin needs. */
+  get pluginMode(): boolean {
+    return !!this.assetDetails.type && !this.requiresPackageDeployment;
+  }
+
   private generalFieldsKey = '';
   private generalFieldsCache: FormField[] = [];
 
-  private get templateOptions() {
-    return BASE_TEMPLATE_OPTIONS;
+  /** The TMF type that the form picked, which is none when what it picked is a plugin. */
+  private get templateType(): string {
+    const value: string = this.generalForm.value.baseTemplate ?? '';
+    return value.startsWith(PLUGIN_PREFIX) ? '' : value;
+  }
+
+  /** The id of the plugin that the option picked stands for, or nothing when it is a TMF type. */
+  private pluginIdOf(value: string | null | undefined): string | null {
+    return value?.startsWith(PLUGIN_PREFIX) ? value.slice(PLUGIN_PREFIX.length) : null;
   }
   get generalValid(): boolean {
     return this.generalForm.valid;
@@ -135,7 +162,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   private originalDeploymentChar: SoftwareCharacteristic | null = null;
 
   get requiresPackageDeployment(): boolean {
-    const type = this.isUpdate ? this.res?.['@type'] : this.generalForm.value.baseTemplate;
+    const type = this.isUpdate ? this.res?.['@type'] : this.templateType;
     return type === 'SoftwareSpecification';
   }
 
@@ -171,6 +198,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     private router: Router,
     private notificationService: NotificationService,
     private translate: TranslateService,
+    private attachmentService: AttachmentServiceService,
   ) {
     // Known before the first render, so an update never shows the create form while loading
     this.mode = this.route.snapshot.data?.['mode'] ?? 'create';
@@ -192,6 +220,8 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   async ngOnInit(): Promise<void> {
     this.initPartyInfo();
     this.mode = this.route.snapshot.data['mode'] ?? 'create';
+    this.generalForm.controls.baseTemplate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => this.onResourceTypeChange(this.pluginIdOf(value)));
+    this.loadAssetTypes();
     if (this.isUpdate) {
       const id = this.route.snapshot.paramMap.get('id')!;
       try {
@@ -206,6 +236,66 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       }
     }
 
+  }
+
+  /** The types of asset that the platform has; with none, or when they cannot be read, the resource is a plain one. */
+  private loadAssetTypes(): void {
+    this.resSpecService.getAssetTypes().pipe(takeUntil(this.destroy$)).subscribe({
+      next: types => {
+        this.assetTypes = [...types];
+        this.assetTypesVersion++;
+        this.restoreAssetType();
+      },
+      error: () => this.notificationService.showError('CREATE_RES_SPEC._resource_types_error'),
+    });
+  }
+
+  /** What the specification already has (on update), once both it and the types are known: the type, its file and its fields. */
+  private restoreAssetType(): void {
+    const saved: any[] = this.res?.resourceSpecCharacteristic ?? [];
+    if (!this.isUpdate || saved.length === 0 || this.assetDetails.type) return;
+    const category = saved.find(item => item.name?.toLowerCase() === RESOURCE_ASSET_KIND.typeCharacteristic.toLowerCase())?.resourceSpecCharacteristicValue?.[0]?.value;
+    const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
+    if (!type) return;
+    this.generalForm.controls.baseTemplate.setValue(PLUGIN_PREFIX + type.id, { emitEvent: false });
+    this.assetDetails.select(type, saved);
+    this.prodChars = this.withoutManaged(saved);
+    this.characteristicItems = this.buildCharacteristicItems();
+    this.loadedCharsSnapshot = JSON.stringify(this.prodChars);
+  }
+
+  /** The type is chosen: what the plugin asks for starts again, and the characteristics that it manages leave the editor. */
+  private onResourceTypeChange(id: string | null): void {
+    if ((this.assetDetails.type?.id ?? null) === id) return;
+    this.assetDetails.select(this.assetTypes.find(type => type.id === id));
+    this.prodChars = this.withoutManaged(this.prodChars);
+    this.characteristicItems = this.buildCharacteristicItems();
+  }
+
+  private withoutManaged(chars: ResourceSpecificationCharacteristic[]): ResourceSpecificationCharacteristic[] {
+    const managed = this.assetDetails.managedNames();
+    return chars.filter(item => !managed.has((item.name ?? '').toLowerCase()));
+  }
+
+  /** The file of the plugin goes to the charging backend, which keeps it and gives back the id that the specification points at. It is sent
+   * when the specification is saved, and not when it is picked. Resolves to false when it could not be sent, after saying so. */
+  private prepareAssetFile(): Observable<boolean> {
+    const file = this.pluginMode ? this.assetDetails.pendingFile : null;
+    if (!file) return of(true);
+    return this.attachmentService.uploadManagedFile(file, { contentType: file.type || 'application/octet-stream', isPublic: false }).pipe(
+      map(uploaded => {
+        if (typeof uploaded?.id !== 'string' || !uploaded.id.trim()) throw new Error('The charging backend did not return the id of the file');
+        this.assetDetails.storedFileId = uploaded.id;
+        // The file is kept now: a new try does not send it again
+        this.assetDetails.fileForm.get('file')?.setValue('');
+        return true;
+      }),
+      catchError(error => {
+        this.notificationService.showError(error?.status === 413 ? 'CREATE_RES_SPEC._asset_file_size_error' : 'CREATE_RES_SPEC._asset_upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.loading = false;
+        return of(false);
+      }),
+    );
   }
 
   ngOnDestroy(): void {
@@ -245,6 +335,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.prodChars = this.res.resourceSpecCharacteristic ?? [];
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
+    this.restoreAssetType();
 
     if (type === 'SoftwareSpecification') this.templateConfigForm.patchValue(this.res);
 
@@ -282,18 +373,19 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   hasUnsavedChanges(): boolean {
+    const detailsChanged = this.pluginMode && (this.assetDetails.fileForm.dirty || this.assetDetails.metadataForm.dirty);
     if (this.isUpdate) {
-      return this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty
+      return this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty || detailsChanged
       || JSON.stringify(this.prodChars ?? []) !== this.loadedCharsSnapshot;
     }
-    return this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty
+    return this.generalForm.dirty || this.templateConfigForm.dirty || !!this.deploymentForm?.dirty || detailsChanged
       || this.prodChars.length > 0;
   }
 
   get canSaveDraft(): boolean {
     return !this.loading && this.generalValid
       && (!this.requiresPackageDeployment || !!this.deploymentForm?.valid)
-;
+      && (!this.pluginMode || this.assetDetails.valid);
   }
 
   /** Back to the list, on the tab of the status of what was made or changed, when it is known. */
@@ -402,7 +494,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       name: this.generalForm.value.name,
       description: this.generalForm.value.description ?? '',
       lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
-      resourceSpecCharacteristic: this.prodChars,
+      resourceSpecCharacteristic: this.pluginMode ? this.assetDetails.characteristics(this.prodChars, this.assetDetails.storedFileId) : this.prodChars,
       ...(deploymentChars.length > 0 && { resourceCharacteristic: deploymentChars }),
       ...(!this.isUpdate && {
         relatedParty: [{ id: this.partyId, role: environment.SELLER_ROLE, '@referredType': '' }],
@@ -411,7 +503,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
     const type = this.isUpdate
       ? this.res?.['@type']
-      : this.generalForm.value.baseTemplate;
+      : this.templateType;
 
     const baseType = this.isUpdate
       ? this.res?.['@baseType']
@@ -430,9 +522,16 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.prepareData();
     if (this.isUpdate) {
       this.loading = true;
-      this.resSpecService.updateResSpec(this.resourceData as ResourceSpecification_Update, this.res.id, this.res?.['@type'] as ResourceSpecType)
-        .subscribe({
-          next: () => {
+      this.prepareAssetFile().pipe(
+        switchMap(ready => {
+          if (!ready) return of(undefined);
+          // The id of the file is known now, so the characteristics are made again
+          this.prepareData();
+          return this.resSpecService.updateResSpec(this.resourceData as ResourceSpecification_Update, this.res.id, this.res?.['@type'] as ResourceSpecType).pipe(map(() => true));
+        }),
+      ).subscribe({
+          next: done => {
+            if (!done) return;
             this.loading = false;
             this.notificationService.showSuccess('CREATE_RES_SPEC._update_success');
             this.leaveAllowed = true;
@@ -455,11 +554,18 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private createResource(lifecycleStatus: 'Active' | 'Launched'): void {
     if (!this.resourceData) return;
-    (this.resourceData as any).lifecycleStatus = lifecycleStatus;
     this.loading = true;
-    this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, (this.resourceData as any)?.['@type'] as ResourceSpecType)
-      .subscribe({
+    this.prepareAssetFile().pipe(
+      switchMap(ready => {
+        if (!ready) return of(undefined);
+        // The id of the file is known now, so the characteristics are made again
+        this.prepareData();
+        (this.resourceData as any).lifecycleStatus = lifecycleStatus;
+        return this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, (this.resourceData as any)?.['@type'] as ResourceSpecType);
+      }),
+    ).subscribe({
         next: created => {
+          if (!created) return;
           this.loading = false;
           this.showPublishDraftModal = false;
           this.notificationService.showSuccess('CREATE_RES_SPEC._create_success');
@@ -540,6 +646,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   get canAdvance(): boolean {
     if (this.currentStepId === 'general') return this.generalValid;
+    if (this.currentStepId === 'plugin') return this.assetDetails.valid;
     if (this.currentStepId === 'packageDeployment') {
       return !this.requiresPackageDeployment || (this.deploymentForm?.valid ?? false);
     }

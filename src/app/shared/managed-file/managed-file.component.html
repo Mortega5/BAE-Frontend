@@ -1,0 +1,17 @@
+<div class="mt-2 flex flex-col items-start gap-1 text-sm text-content-secondary" aria-live="polite">
+  @if (loading) {
+    <p>{{ 'MANAGED_FILE._loading' | translate }}</p>
+  } @else if (loadError) {
+    <p role="alert" class="text-danger">{{ 'MANAGED_FILE._load_error' | translate }}</p>
+    <app-button dataCy="managedFileRetry" variant="link" size="sm" (click)="loadFile()">{{ 'MANAGED_FILE._retry' | translate }}</app-button>
+  } @else if (file) {
+    <p data-cy="managedFileName" class="break-all">{{ 'MANAGED_FILE._current_file' | translate }} {{ fileName || ('MANAGED_FILE._unnamed' | translate) }}</p>
+    <p class="text-content-muted">{{ file.contentType }}</p>
+    <app-button dataCy="managedFileDownload" variant="secondary" size="sm" prefixIcon="download" [disabled]="downloading" (click)="download()">
+      {{ (downloading ? 'MANAGED_FILE._downloading' : 'MANAGED_FILE._download') | translate }}
+    </app-button>
+    @if (downloadError) {
+      <p role="alert" class="text-danger">{{ 'MANAGED_FILE._download_error' | translate }}</p>
+    }
+  }
+</div>

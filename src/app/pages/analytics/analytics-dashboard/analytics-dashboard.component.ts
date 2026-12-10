@@ -1,65 +1,52 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { embedDashboard, type EmbeddedDashboard } from '@superset-ui/embedded-sdk';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { AnalyticsDashboardsService } from 'src/app/services/analytics-dashboards.service';
+import { AnalyticsPaths } from '../analytics.paths';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 
-type AnalyticsTabKey = 'businessInsights' | 'usageMonitor';
-
-interface AnalyticsTabConfig {
-  label: string;
-  description: string;
-}
-
-const TAB_CONFIG: Record<AnalyticsTabKey, AnalyticsTabConfig> = {
-  businessInsights: {
-    label: 'ANALYTICS._business_insights',
-    description: 'ANALYTICS._business_insights_desc',
-  },
-  usageMonitor: {
-    label: 'ANALYTICS._usage_monitor',
-    description: 'ANALYTICS._usage_monitor_desc',
-  },
-};
-
-/** One tab's worth of content from the old analytics.component — the tab bar
- * itself is gone, replaced by app-side-nav items that route here (see
- * analytics.routes.ts); this component only knows how to embed the dashboard
- * for whichever tab its route data says it is. */
+/** One dashboard of the analytics: the route says which (the first of the ones the user can see when it does not), and this component
+ * embeds it. The menu with the dashboards lives in the dashboard shell. */
 @Component({
   selector: 'app-analytics-dashboard',
   standalone: true,
   imports: [CommonModule, TranslateModule, ContentCardComponent],
   templateUrl: './analytics-dashboard.component.html',
-  styleUrl: './analytics-dashboard.component.css'
+  styleUrl: './analytics-dashboard.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;
 
-  readonly tab: AnalyticsTabKey = (this.route.snapshot.data['tab'] as AnalyticsTabKey) ?? 'businessInsights';
-  readonly tabConfig: AnalyticsTabConfig = TAB_CONFIG[this.tab];
-
+  /** The label of the dashboard that is shown, which is the one of its tab. */
+  title = '';
   loading = false;
   errorMessage = '';
   statusMessage = '';
 
   private embeddedDashboard: EmbeddedDashboard | null = null;
   private embedSequence = 0;
+  private routeSub?: Subscription;
 
   constructor(
-    private http: HttpClient,
+    private dashboards: AnalyticsDashboardsService,
     private route: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngAfterViewInit(): void {
-    void this.embedSelectedDashboard();
+    this.routeSub = this.route.paramMap.subscribe(params => {
+      void this.embedSelectedDashboard(params.get(AnalyticsPaths.dashboardParam));
+    });
   }
 
   ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+    this.embedSequence++;
     this.unmountDashboard();
   }
 
@@ -75,7 +62,7 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
     return this.analyticsEnabled && Boolean(this.supersetDomain);
   }
 
-  private async embedSelectedDashboard(): Promise<void> {
+  private async embedSelectedDashboard(requestedId: string | null): Promise<void> {
     const sequence = ++this.embedSequence;
     const mountPoint = this.supersetMount?.nativeElement;
 
@@ -91,20 +78,39 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
     if (!this.analyticsEnabled) {
       this.loading = false;
       this.statusMessage = 'Analytics is disabled.';
+      this.cdr.markForCheck();
       return;
     }
 
     if (!this.supersetDomain) {
       this.loading = false;
       this.statusMessage = 'Dashboard configuration is missing.';
+      this.cdr.markForCheck();
       return;
     }
 
     this.loading = true;
     this.statusMessage = 'Loading dashboard...';
 
+    this.cdr.markForCheck();
+
     try {
-      const guestToken = await this.fetchGuestToken(this.tab);
+      const available = await firstValueFrom(this.dashboards.list());
+      const dashboard = available.find(item => item.dashboardId === requestedId) ?? (requestedId === null ? available[0] : undefined);
+
+      if (sequence !== this.embedSequence) {
+        return;
+      }
+      if (!dashboard) {
+        this.title = '';
+        this.statusMessage = '';
+        this.errorMessage = requestedId === null ? 'There are no dashboards for you.' : 'This dashboard does not exist or is not for you.';
+        return;
+      }
+      this.title = dashboard.label;
+      this.cdr.markForCheck();
+
+      const guestToken = await this.fetchGuestToken(dashboard.dashboardId);
 
       if (sequence !== this.embedSequence) {
         return;
@@ -149,43 +155,16 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
       if (sequence === this.embedSequence) {
         this.loading = false;
       }
+      this.cdr.markForCheck();
     }
   }
 
-  private async fetchGuestToken(tab: AnalyticsTabKey): Promise<{ dashboardId: string; token: string }> {
-    const endpoint = this.resolveBackendUrl(environment.analyticsGuestTokenEndpoint);
-    const response = await firstValueFrom(this.http.post<any>(endpoint, { tab }));
-    const dashboardId = response?.dashboardId ?? response?.dashboard_id ?? response?.id ?? '';
-    const token = this.extractGuestToken(response);
-
-    if (!dashboardId) {
-      throw new Error('Guest token endpoint did not return a dashboard id.');
-    }
-    if (!token) {
+  private async fetchGuestToken(dashboardId: string): Promise<{ dashboardId: string; token: string }> {
+    const response = await firstValueFrom(this.dashboards.guestToken(dashboardId));
+    if (!response?.token) {
       throw new Error('Guest token endpoint did not return a token.');
     }
-
-    return { dashboardId, token };
-  }
-
-  private extractGuestToken(response: any): string {
-    if (typeof response === 'string') {
-      return response;
-    }
-
-    return response?.token
-      ?? response?.guestToken
-      ?? response?.guest_token
-      ?? '';
-  }
-
-  private resolveBackendUrl(endpoint: string): string {
-    if (/^https?:\/\//i.test(endpoint)) {
-      return endpoint;
-    }
-
-    const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-    return `${environment.BASE_URL}${normalizedEndpoint}`;
+    return { dashboardId: response.dashboardId || dashboardId, token: response.token };
   }
 
   private unmountDashboard(): void {

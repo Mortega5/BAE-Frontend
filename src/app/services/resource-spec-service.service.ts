@@ -5,6 +5,7 @@ import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
 import { components } from "../models/resource-catalog";
 import { SoftwareSupportPackage, SoftwareSupportPackageSpecification } from "../models/software.model";
+import { AssetType } from '../models/asset-type.model';
 import { LocalStorageService } from "./local-storage.service";
 
 type ResourceSpecification_Create = components["schemas"]["ResourceSpecification_Create"];
@@ -97,6 +98,11 @@ export class ResourceSpecServiceService {
     const items = response.body ?? [];
     const total = Number(response.headers.get('X-Total-Count') ?? items.length);
     return { items, total };
+  }
+
+  /** The types of asset (plugins) that a resource can be of. */
+  getAssetTypes() {
+    return this.http.get<AssetType[]>(`${ResourceSpecServiceService.BASE_URL}${environment.CHARGING}/api/assetManagement/assetTypes`, { params: { type: 'resource' } });
   }
 
   getResSpecById(id: any, type: ResourceSpecType = 'ResourceSpecification') {
