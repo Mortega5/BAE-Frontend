@@ -45,7 +45,7 @@ const LONG_DESCRIPTION = 320;
     selector: 'app-product-inv-detail',
     templateUrl: './product-inv-detail.component.html',
     styleUrl: './product-inv-detail.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, FaIconComponent, BadgeComponent, MarkdownComponent, NgClass, AccessInfoComponent, TableInputComponent, TranslatePipe, LocaleDatePipe, AlertComponent]
 })
 export class ProductInvDetailComponent implements OnInit, OnDestroy {

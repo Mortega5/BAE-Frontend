@@ -21,7 +21,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     selector: 'inventory-services',
     templateUrl: './inventory-services.component.html',
     styleUrl: './inventory-services.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, InventoryTabsComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class InventoryServicesComponent implements OnInit, OnDestroy {

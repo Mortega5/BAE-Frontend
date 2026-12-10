@@ -48,7 +48,7 @@ interface AppliedRate extends AppliedCustomerBillingRate {
     imports: [LocaleDatePipe, TranslatePipe, FontAwesomeModule, FormsModule, PaginatedTableComponent, LoadingSpinnerComponent, ButtonComponent, ModalComponent, TabsComponent, TabDirective, ContentCardComponent],
     providers: [DatePipe],
     templateUrl: './invoices-info.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './invoices-info.component.css'
 })
 export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -98,6 +98,7 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -170,6 +171,7 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
       console.error('Error fetching applied customer billing rates:', error);
     } finally {
       this.loadingACBRs = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -198,9 +200,11 @@ export class InvoicesInfoComponent implements OnInit, OnDestroy, AfterViewInit {
     }, invoice.id!).subscribe({
       next: () => {
         this.notificationService.showSuccess('INVOICES._update_billno_success');
+        this.cdr.markForCheck();
       },
       error: (error: HttpErrorResponse) => {
         invoice.billNo = oldName;
+        this.cdr.markForCheck();
         const detail = error?.error?.error || error?.error?.message || error?.message;
         this.notificationService.showError('INVOICES._update_billno_error', detail ? { details: detail } : undefined);
         console.error('There was an error while updating!', error);

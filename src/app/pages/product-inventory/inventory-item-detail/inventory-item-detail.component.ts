@@ -26,7 +26,7 @@ export type InventoryItemKind = 'service' | 'resource';
     selector: 'app-inventory-item-detail',
     templateUrl: './inventory-item-detail.component.html',
     styleUrl: './inventory-item-detail.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, BadgeComponent, MarkdownComponent, NgClass, TranslatePipe, LocaleDatePipe]
 })
 export class InventoryItemDetailComponent implements OnInit, OnDestroy {

@@ -50,7 +50,7 @@ const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
     selector: 'inventory-products',
     templateUrl: './inventory-products.component.html',
     styleUrl: './inventory-products.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ContentCardComponent, InventoryTabsComponent, FilterBarComponent, LoadingSpinnerComponent, TileCardComponent, BadgeComponent, DropdownPanelComponent, MarkdownComponent, EmptyStateComponent, ButtonComponent, ConfirmModalComponent, PricePlanDrawerComponent, ModalComponent, BillingAddressComponent, TranslatePipe]
 })
 export class InventoryProductsComponent implements OnInit, OnDestroy {
@@ -217,6 +217,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     this.total = data.total;
     this.loading = false;
     this.loading_more = false;
+    this.cdr.markForCheck();
   }
 
   goToMarketplace(): void {
@@ -238,6 +239,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       await this.getInventory(true);
     } finally {
       this.loading_more = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -311,12 +313,14 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   async openModifyFromCard(inv: InventoryProduct) {
     await this.loadModifyData(inv);
     this.isModifyDrawerOpen = true;
+    this.cdr.markForCheck();
   }
 
   async onModifySubmit(orderItem: ModifyOrderItem) {
     this.pendingModifyPayload = orderItem;
     await this.getBilling();
     this.showBillingSelector = true;
+    this.cdr.markForCheck();
   }
 
   async getBilling() {
@@ -408,6 +412,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       this.notificationService.showError('PRODUCT_INVENTORY._modify_error', details ? { details } : undefined);
     }
     this.showBillingSelector = false;
+    this.cdr.markForCheck();
   }
 
 }

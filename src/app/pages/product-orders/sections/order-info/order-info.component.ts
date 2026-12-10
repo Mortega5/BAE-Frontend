@@ -25,7 +25,7 @@ import { TabDirective } from 'src/app/shared/tabs/tab.directive';
     selector: 'app-order-info',
     imports: [TranslatePipe, FontAwesomeModule, ContentCardComponent, TabsComponent, TabDirective, FilteredPaginatedTableComponent, OrderDetailsComponent],
     templateUrl: './order-info.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './order-info.component.css'
 })
 export class OrderInfoComponent implements OnInit, OnDestroy {
@@ -102,6 +102,7 @@ export class OrderInfoComponent implements OnInit, OnDestroy {
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
         }
       })
   }
