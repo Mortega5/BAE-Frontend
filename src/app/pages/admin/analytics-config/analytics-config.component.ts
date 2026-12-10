@@ -40,7 +40,7 @@ interface AnalyticsConfigPayload {
 interface RawAnalyticsConfig {
   analytics?: unknown;
   analyticsEnabled?: unknown;
-  analyticsDashboards?: Partial<Record<AnalyticsDashboardKey, unknown>>;
+  analyticsDashboards?: unknown;
   analyticsSuperset?: { guestTokenPath?: unknown };
 }
 
@@ -187,18 +187,18 @@ export class AnalyticsConfigComponent implements OnInit {
     });
   }
 
-  private readDashboards(value: any): AnalyticsDashboardConfig[] {
+  private readDashboards(value: unknown): AnalyticsDashboardConfig[] {
     if (!Array.isArray(value)) {
       return [];
     }
-    return value.map(item => ({
+    return value.map((item: { label?: unknown; dashboardId?: unknown; roles?: unknown } | null) => ({
       label: this.readString(item?.label),
       dashboardId: this.readString(item?.dashboardId),
       roles: Array.isArray(item?.roles) ? item.roles.filter((role: unknown): role is DashboardRole => DASHBOARD_ROLES.includes(role as DashboardRole)) : []
     }));
   }
 
-  private requireDashboards(value: any): AnalyticsDashboardConfig[] {
+  private requireDashboards(value: unknown): AnalyticsDashboardConfig[] {
     if (!Array.isArray(value)) {
       throw new Error('Dashboards must be a list.');
     }

@@ -1,6 +1,6 @@
 import { HttpResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { PluginInfo } from 'src/app/models/asset-type.model';
 import { PluginManagementService } from 'src/app/services/plugin-management.service';
@@ -24,8 +24,8 @@ describe('PluginsComponent', () => {
     api = jasmine.createSpyObj<PluginManagementService>('PluginManagementService', ['listPlugins', 'installPlugin', 'deletePlugin']);
     api.listPlugins.and.returnValue(of([]));
     await TestBed.configureTestingModule({
-      imports: [PluginsComponent, TranslateModule.forRoot()],
-      providers: [{ provide: PluginManagementService, useValue: api }]
+      imports: [PluginsComponent],
+      providers: [provideTranslateService(), { provide: PluginManagementService, useValue: api }]
     }).compileComponents();
     fixture = TestBed.createComponent(PluginsComponent);
     component = fixture.componentInstance;

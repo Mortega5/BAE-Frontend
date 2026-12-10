@@ -241,6 +241,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.assetTypes = [...types];
         this.assetTypesVersion++;
         this.restoreAssetType();
+        this.cdr.markForCheck();
       },
       error: () => this.notificationService.showError('CREATE_RES_SPEC._resource_types_error'),
     });
@@ -248,7 +249,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   /** What the specification already has (on update), once both it and the types are known: the type, its file and its fields. */
   private restoreAssetType(): void {
-    const saved: any[] = this.res?.resourceSpecCharacteristic ?? [];
+    const saved = this.res?.resourceSpecCharacteristic ?? [];
     if (!this.isUpdate || saved.length === 0 || this.assetDetails.type) return;
     const category = saved.find(item => item.name?.toLowerCase() === RESOURCE_ASSET_KIND.typeCharacteristic.toLowerCase())?.resourceSpecCharacteristicValue?.[0]?.value;
     const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
@@ -289,6 +290,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       catchError(error => {
         this.notificationService.showError(error?.status === 413 ? 'CREATE_RES_SPEC._asset_file_size_error' : 'CREATE_RES_SPEC._asset_upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
         this.loading = false;
+        this.cdr.markForCheck();
         return of(false);
       }),
     );
@@ -560,8 +562,8 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         if (!ready) return of(undefined);
         // The id of the file is known now, so the characteristics are made again
         this.prepareData();
-        this.resourceData.lifecycleStatus = lifecycleStatus;
-        return this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, this.resourceData['@type'] as ResourceSpecType);
+        this.resourceData!.lifecycleStatus = lifecycleStatus;
+        return this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, this.resourceData!['@type'] as ResourceSpecType);
       }),
     ).subscribe({
         next: created => {

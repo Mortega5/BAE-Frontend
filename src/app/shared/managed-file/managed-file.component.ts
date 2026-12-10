@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnChanges, OnDestroy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, finalize } from 'rxjs';
 import { AttachmentServiceService, FileInfo } from 'src/app/services/attachment-service.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -8,7 +8,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 @Component({
   selector: 'app-managed-file',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent],
+  imports: [TranslatePipe, ButtonComponent],
   templateUrl: './managed-file.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -24,7 +24,8 @@ export class ManagedFileComponent implements OnChanges, OnDestroy {
   private downloadRequest?: Subscription;
   private downloadUrl?: string;
 
-  constructor(private attachments: AttachmentServiceService, private cdr: ChangeDetectorRef) {}
+  private readonly attachments = inject(AttachmentServiceService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngOnChanges(): void {
     this.loadFile();

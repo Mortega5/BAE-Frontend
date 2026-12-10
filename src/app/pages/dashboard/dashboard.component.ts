@@ -111,10 +111,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: dashboards => {
         this.analyticsDashboards = dashboards;
         this.sections = this.buildSections();
+        this.cdr.markForCheck();
       },
       error: () => {
         this.analyticsDashboards = [];
         this.sections = this.buildSections();
+        this.cdr.markForCheck();
       },
     });
   }

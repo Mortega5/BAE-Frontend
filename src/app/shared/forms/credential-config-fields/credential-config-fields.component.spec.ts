@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { TranslateModule, provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { pathSyntaxError } from 'src/app/shared/credential-validator/credential-validator';
 import { emptyClaim } from './credential-config.codec';
 import { CredentialConfigFieldsComponent } from './credential-config-fields.component';
@@ -262,7 +262,7 @@ describe('CredentialConfigFieldsComponent', () => {
     });
 
     it('does not draw the type and the format when the one that holds it does, with its own fields and group', () => {
-      TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent, TranslateModule.forRoot()] });
+      TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent], providers: [provideTranslateService()] });
       fixture = TestBed.createComponent(CredentialConfigFieldsComponent);
       component = fixture.componentInstance;
       control = new FormControl<string | null>(text(OPERATOR));

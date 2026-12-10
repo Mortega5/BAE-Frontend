@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { CredentialConfigFieldsComponent } from './credential-config-fields.component';
 
 /** The editor of the description of the credential, as it is used: inside the fields of the configuration, which write what it edits. */
@@ -10,7 +10,7 @@ describe('the description of the credential, in the fields of the configuration'
   let host: HTMLElement;
 
   const createFields = (config: unknown) => {
-    TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [CredentialConfigFieldsComponent], providers: [provideTranslateService()] });
     fixture = TestBed.createComponent(CredentialConfigFieldsComponent);
     control = new FormControl<string | null>(JSON.stringify(config));
     fixture.componentRef.setInput('control', control);

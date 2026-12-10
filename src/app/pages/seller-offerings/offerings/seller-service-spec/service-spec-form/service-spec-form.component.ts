@@ -329,6 +329,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         this.assetTypes = [...types];
         this.assetTypesVersion++;
         this.restoreAssetType();
+        this.cdr.markForCheck();
       },
       error: () => this.notificationService.showError('CREATE_SERV_SPEC._service_types_error'),
     });
@@ -336,7 +337,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
 
   /** What the specification already has (on update), once both it and the types are known: the type, its file and its fields. */
   private restoreAssetType(): void {
-    const saved: any[] = this.serv?.specCharacteristic ?? [];
+    const saved = this.serv?.specCharacteristic ?? [];
     if (!this.isUpdate || saved.length === 0 || this.assetDetails.type) return;
     const category = saved.find(item => item.name?.toLowerCase() === SERVICE_ASSET_KIND.typeCharacteristic.toLowerCase())?.characteristicValueSpecification?.[0]?.value;
     const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
@@ -382,6 +383,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
       catchError(error => {
         this.notificationService.showError(error?.status === 413 ? 'CREATE_SERV_SPEC._asset_file_size_error' : 'CREATE_SERV_SPEC._asset_upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
         this.loading = false;
+        this.cdr.markForCheck();
         return of(false);
       }),
     );
@@ -648,7 +650,7 @@ export class ServiceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirm
         if (!ready) return of(undefined);
         // The id of the file is known now, so the characteristics are made again
         this.setServiceData();
-        this.serviceData.lifecycleStatus = lifecycleStatus;
+        this.serviceData!.lifecycleStatus = lifecycleStatus;
         return this.servSpecService.postServSpec(this.serviceData as ServiceSpecification_Create);
       }),
     ).subscribe({

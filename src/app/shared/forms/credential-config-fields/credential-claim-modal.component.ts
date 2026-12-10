@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -36,7 +36,7 @@ const numbersCheck: ValidatorFn = (control: AbstractControl): ValidationErrors |
 @Component({
   selector: 'app-credential-claim-modal',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, ModalComponent, DynamicFormComponent],
+  imports: [TranslatePipe, ButtonComponent, ModalComponent, DynamicFormComponent],
   templateUrl: './credential-claim-modal.component.html',
 })
 export class CredentialClaimModalComponent implements OnChanges, OnDestroy {

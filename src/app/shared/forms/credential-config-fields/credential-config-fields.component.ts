@@ -201,6 +201,7 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
       this.view = 'form';
     }
     this.control.updateValueAndValidity({ emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   /** Opens the check with the configuration as it is now (what is typed while it is open is not followed: the modal covers the form). */

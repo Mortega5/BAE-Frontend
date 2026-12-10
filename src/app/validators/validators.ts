@@ -182,5 +182,6 @@ export const disjointValueChannelsValidator: ValidatorFn = (group: AbstractContr
 // JavaScript equivalent of the backend filename regex: (?![\s\S]) enforces
 // Python's absolute \Z end, and U+FEFF is non-whitespace in Python.
 export function isValidFileName(name: string): boolean {
+  // eslint-disable-next-line no-control-regex, no-irregular-whitespace
   return /^(?!\.{1,2}$)(?=.*(?:\S|﻿))[^/\\#?%\x00-\x1f\x7f-\x9f]+(?![\s\S])/su.test(name);
 }

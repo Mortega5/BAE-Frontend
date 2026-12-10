@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, inject, Input, OnDestroy, Output } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 import { placeFixedMenu } from 'src/app/shared/dropdown-panel/fixed-menu-placement';
@@ -10,7 +10,7 @@ import { placeFixedMenu } from 'src/app/shared/dropdown-panel/fixed-menu-placeme
 @Component({
   selector: 'admin-plugin-actions',
   standalone: true,
-  imports: [TranslateModule, FaIconComponent, ButtonComponent, DropdownPanelComponent],
+  imports: [TranslatePipe, FaIconComponent, ButtonComponent, DropdownPanelComponent],
   templateUrl: './plugin-actions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -18,13 +18,14 @@ export class PluginActionsComponent implements OnDestroy {
   @Input() disabled = false;
   @Output() delete = new EventEmitter<void>();
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   menuOpen = false;
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;
   protected readonly faTrash = faTrash;
-
-  constructor(private host: ElementRef<HTMLElement>, private cdr: ChangeDetectorRef) {}
 
   toggleMenu(event: Event): void {
     this.menuOpen = !this.menuOpen;

@@ -21,7 +21,6 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
   private dashboards = inject(AnalyticsDashboardsService);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
-  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;
 

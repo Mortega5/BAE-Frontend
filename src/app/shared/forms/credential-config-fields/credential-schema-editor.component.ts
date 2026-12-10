@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { defaultBasePath, isValidBasePath, SchemaNode } from './credential-schema';
 import { CredentialSchemaTreeComponent } from './credential-schema-tree.component';
@@ -21,7 +21,7 @@ export interface CredentialDescription {
 @Component({
   selector: 'app-credential-schema-editor',
   standalone: true,
-  imports: [TranslateModule, ButtonComponent, CredentialSchemaTreeComponent],
+  imports: [TranslatePipe, ButtonComponent, CredentialSchemaTreeComponent],
   templateUrl: './credential-schema-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

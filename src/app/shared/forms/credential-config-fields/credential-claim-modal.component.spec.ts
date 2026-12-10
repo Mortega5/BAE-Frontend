@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ClaimModel, emptyClaim } from './credential-config.codec';
 import { CredentialClaimModalComponent } from './credential-claim-modal.component';
 import { CredentialDescription } from './credential-schema-editor.component';
@@ -27,7 +27,7 @@ describe('CredentialClaimModalComponent', () => {
   const set = (value: Record<string, unknown>) => component.group?.patchValue(value);
 
   const open = (description: CredentialDescription, claim?: ClaimModel) => {
-    TestBed.configureTestingModule({ imports: [CredentialClaimModalComponent, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ imports: [CredentialClaimModalComponent], providers: [provideTranslateService()] });
     fixture = TestBed.createComponent(CredentialClaimModalComponent);
     component = fixture.componentInstance;
     saved = [];

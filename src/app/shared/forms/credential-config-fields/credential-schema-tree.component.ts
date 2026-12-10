@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
@@ -29,7 +29,7 @@ export const ROLE_NODE_NAME = 'roles';
 @Component({
   selector: 'app-credential-schema-tree',
   standalone: true,
-  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SearchSelectComponent],
+  imports: [NgTemplateOutlet, TranslatePipe, ButtonComponent, SearchSelectComponent],
   templateUrl: './credential-schema-tree.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
