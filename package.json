@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "lint": "ng lint",
     "gen:types": "node scripts/gen-tmf-types.mjs",
     "e2e": "ng serve & npx cypress open --e2e",
     "e2e:deploy": "bash -c 'ng serve & SERVER_PID=$!; trap \"kill $SERVER_PID\" EXIT; until curl -sf http://localhost:4200 > /dev/null; do sleep 1; done; npx cypress run --e2e --headless --config defaultCommandTimeout=10000'"
