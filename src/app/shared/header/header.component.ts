@@ -218,6 +218,15 @@ export class HeaderComponent implements OnInit, DoCheck, OnDestroy {
 
   /** The organisations submenu opens on hover (as before) and on click for touch screens; it closes a moment after the pointer leaves
    * so the pointer can cross from the "change session" item to the submenu. */
+  /** Distance from the top of the account menu to the "change session" item, so the submenu opens beside that item (to the
+   * left of the menu, vertically centred on it) and not at the top of the menu. */
+  orgsMenuTop = 0;
+
+  placeOrgsDropdown(trigger: HTMLElement, menu: HTMLElement): void {
+    const item = trigger.getBoundingClientRect();
+    this.orgsMenuTop = item.top + item.height / 2 - menu.getBoundingClientRect().top;
+  }
+
   openOrgsDropdown(): void {
     clearTimeout(this.orgsCloseTimer);
     this.orgsDropdownOpen = true;

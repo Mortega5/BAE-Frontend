@@ -287,7 +287,7 @@
       </span>
     </button>
 
-    <div class="relative">
+    <div class="relative" #accountMenu>
       <button data-cy="loggedAcc" id="loggedAcc" type="button" aria-haspopup="menu" [attr.aria-expanded]="userDropdownOpen"
         class="ml-1 inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/15 header-text cursor-pointer select-none"
         [attr.aria-label]="'HEADER._aria_user_menu' | translate" (click)="toggleUserDropdown($event)">
@@ -335,8 +335,9 @@
 
         <div class="flex flex-col">
           @if (orgs.length > 0 && isAdmin) {
-          <button data-cy="changeSession" type="button" class="dropdown-item" aria-haspopup="menu" [attr.aria-expanded]="orgsDropdownOpen"
-            (click)="toggleOrgsDropdown($event)" (mouseenter)="openOrgsDropdown()" (mouseleave)="scheduleOrgsDropdownClose()">
+          <button #changeSessionButton data-cy="changeSession" type="button" class="dropdown-item" aria-haspopup="menu" [attr.aria-expanded]="orgsDropdownOpen"
+            (click)="placeOrgsDropdown(changeSessionButton, accountMenu); toggleOrgsDropdown($event)"
+            (mouseenter)="placeOrgsDropdown(changeSessionButton, accountMenu); openOrgsDropdown()" (mouseleave)="scheduleOrgsDropdownClose()">
             <app-icon name="chevrons-left" class="mr-2" />{{ 'HEADER._change_session' | translate }}
           </button>
           }
@@ -349,7 +350,7 @@
       }
 
       @if (orgsDropdownOpen) {
-      <app-dropdown-panel data-cy="orgsDropdown" id="orgs-dropdown" class="absolute right-[260px] top-full mt-2 z-50 w-[260px] p-2"
+      <app-dropdown-panel data-cy="orgsDropdown" id="orgs-dropdown" class="absolute right-[252px] z-50 w-[260px] p-2 -translate-y-1/2" [style.top.px]="orgsMenuTop"
         (mouseenter)="openOrgsDropdown()" (mouseleave)="scheduleOrgsDropdownClose()" (click)="$event.stopPropagation()">
       <ul class="flex flex-col">
         @for (org of orgs; track org.id; let idx = $index) {
