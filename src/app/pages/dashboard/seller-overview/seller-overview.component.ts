@@ -10,7 +10,7 @@ type OverviewOffer = ProductOffering & { kind: ProductKind };
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
-import { findButtonIcon } from 'src/app/config/popular-icons';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -29,7 +29,7 @@ import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface CreateShortcut {
   label: string;
   description: string;
-  icon: string;
+  icon: AppIconName;
   dataCy: string;
   path: string;
 }
@@ -103,10 +103,6 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     return { items, total: page.total };
   };
 
-  iconOf(name: string) {
-    return findButtonIcon(name);
-  }
-
   /** Reads the latest products again; the table shows its own loading. */
   refreshProducts(): void {
     this.productsTable?.refresh(true);
@@ -133,7 +129,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
   /** One shortcut per kind of product the marketplace has enabled, and the one for a product of no particular kind. */
   private buildShortcuts(): CreateShortcut[] {
     const shortcuts: CreateShortcut[] = [
-      { label: 'WORKSPACE._create_plain_product', description: 'WORKSPACE._create_plain_product_desc', icon: 'layer-group', dataCy: 'createProduct', path: SellerOfferingsPaths.offers.new() },
+      { label: 'WORKSPACE._create_plain_product', description: 'WORKSPACE._create_plain_product_desc', icon: 'stack-2', dataCy: 'createProduct', path: SellerOfferingsPaths.offers.new() },
     ];
     if (environment.DATASETS_ENABLED) {
       shortcuts.push({ label: 'WORKSPACE._create_dataset', description: 'WORKSPACE._create_dataset_desc', icon: 'database', dataCy: 'createDataset', path: SellerOfferingsPaths.datasets.new() });
@@ -144,7 +140,7 @@ export class SellerOverviewComponent implements OnInit, OnDestroy {
     if (environment.BLUEPRINTS_ENABLED) {
       shortcuts.push({ label: 'WORKSPACE._create_blueprint', description: 'WORKSPACE._create_blueprint_desc', icon: 'server', dataCy: 'createBlueprint', path: SellerOfferingsPaths.blueprints.new() });
     }
-    if (environment.SOFTWARE_ENABLED) shortcuts.push({ label: 'WORKSPACE._create_software', description: 'WORKSPACE._create_software_desc', icon: 'laptop-code', dataCy: 'createSoftware', path: SellerOfferingsPaths.software.new() });
+    if (environment.SOFTWARE_ENABLED) shortcuts.push({ label: 'WORKSPACE._create_software', description: 'WORKSPACE._create_software_desc', icon: 'device-laptop', dataCy: 'createSoftware', path: SellerOfferingsPaths.software.new() });
     return shortcuts;
   }
 }

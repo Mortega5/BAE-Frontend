@@ -8,11 +8,11 @@
 
 /* The chevron lives inside app-button's template, so it is reached through ::ng-deep,
    scoped under this component's own wrapper. */
-.split-button ::ng-deep fa-icon {
+.split-button ::ng-deep app-icon {
   transition: transform 200ms;
 }
 
-.split-button.is-open ::ng-deep app-button:last-of-type fa-icon {
+.split-button.is-open ::ng-deep app-button:last-of-type app-icon {
   transform: rotate(180deg);
 }
 

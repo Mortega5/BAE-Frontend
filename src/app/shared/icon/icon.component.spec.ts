@@ -29,4 +29,10 @@ describe('IconComponent', () => {
     fixture.componentRef.changeDetectorRef.markForCheck();
     expect(component.svgAttributes).toEqual({ role: 'img', 'aria-label': 'Publish' });
   });
+
+  it('should draw nothing, without failing, for a name that is not registered', () => {
+    component.name = 'not-an-icon' as never;
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('svg')).toBeNull();
+  });
 });

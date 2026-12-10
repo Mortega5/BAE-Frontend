@@ -1,7 +1,7 @@
 # app-icon (`IconComponent`)
 
 The app's icon: an inline SVG from [Tabler Icons](https://tabler.io/icons), through `@tabler/icons-angular`.
-It replaced Font Awesome (`fa-icon`), so it keeps its sizing: the icon is 1em, which means the font size of
+It replaced Font Awesome (`fa-icon`), so it keeps its sizing: the icon is a bit over 1em (`--app-icon-size`, 1.2em), so the font size of
 its context sets how big it is.
 
 ```html

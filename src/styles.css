@@ -23,16 +23,22 @@
   font-family: "Blinker", system-ui, sans-serif;
 }
 
-/* app-icon is sized by the font size of its context (1em), like the Font Awesome icons it replaced, so
-   text-xl / text-2xl on the tag resize it; the SVG inside fills the box and takes the text colour. */
+/* app-icon is sized from the font size of its context, so text-xl / text-2xl on the tag resize it; the SVG
+   inside fills the box and takes the text colour. A Tabler icon draws inside a margin of its box, so it is a
+   bit larger than 1em to look as big as the Font Awesome icons did: --app-icon-size is that size. */
 app-icon {
   display: inline-flex;
   flex-shrink: 0;
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
+  width: var(--app-icon-size);
+  height: var(--app-icon-size);
+  vertical-align: -0.25em;
 }
-app-icon tabler-icon,
+/* !important on tabler-icon: the component sets width/height (24px) as inline styles, which beat any rule here. */
+app-icon tabler-icon {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
 app-icon svg {
   display: block;
   width: 100%;
@@ -46,6 +52,8 @@ app-icon svg {
    an outside override, since it's closer to the consuming elements than anything
    in a global stylesheet could be. */
 body {
+  /* app-icon box, as a multiple of the font size of its context. */
+  --app-icon-size: 1.2em;
   /* app-attachment-upload drop zone border: idle and while a drag hovers it. */
   --attachment-drop-border: rgb(var(--theme-primary-100));
   --attachment-drop-border-active: rgb(var(--theme-primary-50));

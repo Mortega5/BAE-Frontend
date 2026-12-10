@@ -204,7 +204,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
               ? [{ label: 'WORKSPACE._credential_configs', routerLink: SellerOfferingsPaths.credentialConfigs.list(), icon: 'id' as const, dataCy: 'credentialConfigSection' }]
               : []),
             ...(environment.POLICY_TEMPLATES_ENABLED
-              ? [{ label: 'WORKSPACE._policy_templates', routerLink: SellerOfferingsPaths.policyTemplates.list(), icon: 'shield-half' as const, dataCy: 'policyTemplateSection' }]
+              ? [{ label: 'WORKSPACE._policy_templates', routerLink: SellerOfferingsPaths.policyTemplates.list(), icon: 'shield-key' as const, dataCy: 'policyTemplateSection' }]
               : []),
           ],
         },
@@ -227,7 +227,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         ? [{ label: 'WORKSPACE._tenders', routerLink: DashboardPaths.tenders(), icon: 'scale' as const, dataCy: 'tendersSection' }]
         : []),
       ...(environment.QUOTES_ENABLED
-        ? [{ label: 'WORKSPACE._quotes', routerLink: DashboardPaths.quotes(), icon: 'friends' as const, dataCy: 'quotesSection' }]
+        ? [{ label: 'WORKSPACE._quotes', routerLink: DashboardPaths.quotes(), icon: 'contract' as const, dataCy: 'quotesSection' }]
         : []),
     ];
     if (negotiation.length > 0) {

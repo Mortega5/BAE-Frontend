@@ -20,8 +20,10 @@ export class IconComponent {
   /** Accessible name, only when the icon carries meaning on its own. */
   @Input() label?: string;
 
+  /** Undefined for a name that is not registered (it can come from stored data): nothing is drawn, instead of
+   * the error Tabler throws for an unknown icon. */
   get icon() {
-    return APP_ICONS[this.name];
+    return APP_ICONS[this.name] as (typeof APP_ICONS)[AppIconName] | undefined;
   }
 
   get svgAttributes(): Record<string, string> {
