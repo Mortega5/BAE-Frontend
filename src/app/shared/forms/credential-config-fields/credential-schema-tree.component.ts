@@ -85,7 +85,9 @@ export class CredentialSchemaTreeComponent {
   }
 
   /** Changes what a field (or the elements of a list) is, keeping what the new type has in common and dropping the rest. */
-  retype(shape: SchemaShape, type: string): void {
+  retype(shape: SchemaShape, type: unknown): void {
+    // The select emits `unknown` (an array when it is multiple); these ones are single, so anything but a string is ignored
+    if (typeof type !== 'string') return;
     const next = type as SchemaNodeType;
     shape.type = next;
     if (next === 'object') {
