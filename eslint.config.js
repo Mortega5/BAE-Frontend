@@ -14,10 +14,10 @@ module.exports = defineConfig([
       tseslint.configs.stylistic,
       angular.configs.tsRecommended
     ],
-    processor: angular.processInlineTemplates,
+    processor: angular.createProcessor(),
     rules: {
       // An empty arrow function is a normal no-op (ControlValueAccessor onChange/onTouched, spies, callbacks).
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@typescript-eslint/no-empty-function': ['error', { allow: ['arrowFunctions'] }],
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -27,8 +27,12 @@ module.exports = defineConfig([
   },
   {
     // Specs mock and spy on untyped shapes; `any` there is reported but does not fail the lint.
+    // The host components of a spec may be Eager on purpose, so the test can change their properties and call detectChanges().
     files: ['**/*.spec.ts'],
-    rules: { '@typescript-eslint/no-explicit-any': 'warn' }
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off'
+    }
   },
   {
     files: ['**/*.html'],
