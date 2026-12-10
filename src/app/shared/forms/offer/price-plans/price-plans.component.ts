@@ -38,7 +38,7 @@ import type { PlanSubType, PriceComponent, PriceComponentChange, PricePlan, Pric
         ReactiveFormsModule,
         ButtonComponent
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -659,6 +659,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   writeValue(value: Partial<PricePlan>[] | null): void {
     this.pricePlansForm.clear();
     value?.forEach(plan => this.addPricePlan(plan));
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: PricePlan[]) => void): void {

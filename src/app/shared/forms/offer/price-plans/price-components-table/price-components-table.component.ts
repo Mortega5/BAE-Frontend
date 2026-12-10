@@ -10,7 +10,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 @Component({
     selector: 'app-price-components-table',
     templateUrl: './price-components-table.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe,
         ButtonComponent,

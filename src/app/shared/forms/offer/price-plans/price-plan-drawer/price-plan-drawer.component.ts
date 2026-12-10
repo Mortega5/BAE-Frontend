@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit, HostListener, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, HostListener, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {MarkdownTextareaComponent} from "../../../markdown-textarea/markdown-textarea.component";
 import {TranslatePipe} from "@ngx-translate/core";
@@ -10,7 +10,7 @@ import {
   ConfigurationProfileDrawerComponent
 } from "../configuration-profile-drawer/configuration-profile-drawer.component";
 import {TierPricingDrawerComponent} from "../tier-pricing-drawer/tier-pricing-drawer.component";
-import {Subject} from "rxjs";
+import {Subject, merge} from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
@@ -56,11 +56,12 @@ interface RangeCoverage {
     ContentCardComponent,
     PaginatedTableComponent
 ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './price-plan-drawer.component.css'
 })
 export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
 
 
   @Input() formGroup!: FormGroup;  // Receive the parent form
@@ -97,6 +98,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.isOpen = true;
       document.body.style.overflow = 'hidden';
+      this.cdr.markForCheck();
     }, 50);
 
     if (!this.formGroup) {
@@ -121,6 +123,12 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
     .subscribe(() => {
       this.formGroup.markAsTouched();
     });
+
+    // The template reads the form's values and validity directly, and the form is also patched by
+    // nested drawers and children, so any change has to schedule a check.
+    merge(this.formGroup.valueChanges, this.formGroup.statusChanges)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(() => this.cdr.markForCheck());
 
     // Deshabilitar el control paymentOnline al inicio
     const paymentOnlineControl = this.formGroup.get('paymentOnline');
@@ -278,7 +286,8 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
 
   closePriceComponentDrawer(updatedComponent: PriceComponent | null) {
     if (updatedComponent) {
-      const components: PriceComponent[] = this.formGroup.get('priceComponents')?.value || [];
+      // Copy: the table is OnPush and only notices a new array reference
+      const components: PriceComponent[] = [...(this.formGroup.get('priceComponents')?.value || [])];
       if (this.editingComponent) {
         // Editar componente existente
         const index = components.findIndex(c => c.id === this.editingComponent!.id);
@@ -496,7 +505,7 @@ export class PricePlanDrawerComponent implements OnInit, OnDestroy {
   closeTierPricingDrawer(priceComponents: PriceComponent[] | null) {
     if (priceComponents && Array.isArray(priceComponents)) {
       // Add all tier pricing components to the price components array
-      const components: PriceComponent[] = this.formGroup.get('priceComponents')?.value || [];
+      const components: PriceComponent[] = [...(this.formGroup.get('priceComponents')?.value || [])];
       components.push(...priceComponents);
       this.formGroup.get('priceComponents')?.setValue(components);
       console.log('Tier pricing components added:', priceComponents);

@@ -15,7 +15,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
         ModalComponent,
         TableInputComponent
     ],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './price-plans-table.component.html'
 })
 export class PricePlansTableComponent {
