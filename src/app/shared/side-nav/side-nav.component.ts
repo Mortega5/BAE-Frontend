@@ -1,6 +1,7 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, Input, OnDestroy, Renderer2, DOCUMENT, ChangeDetectionStrategy, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, HostListener, Input, OnDestroy, OnInit, Renderer2, DOCUMENT, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck, inject } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -18,15 +19,18 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
     selector: 'app-side-nav',
     imports: [ActivateDirective, NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslatePipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './side-nav.component.html'
 })
-export class SideNavComponent implements OnDestroy {
+export class SideNavComponent implements OnInit, DoCheck, OnDestroy {
   private localStorage = inject(LocalStorageService);
   private renderer = inject(Renderer2);
   private document = inject<Document>(DOCUMENT);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
+  private navigationSub?: Subscription;
+  private lastSectionsSignature = '';
 
   @Input() sections: SideNavSection[] = [];
   /** i18n key for the heading shown above the desktop list and inside the
@@ -67,9 +71,28 @@ export class SideNavComponent implements OnDestroy {
     this.closeMobileMenu();
   }
 
+  /** A section that starts collapsed opens on its own while the page being shown is one of its items, so a navigation has to be drawn. */
+  ngOnInit() {
+    this.navigationSub = this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) this.cdr.markForCheck();
+    });
+  }
+
+  /** The hosts may change their sections in place, which does not come through the input: what is drawn of them is compared on every pass. */
+  ngDoCheck() {
+    const signature = (this.sections ?? [])
+      .map(section => `${section.label}|${section.collapsible}|${section.divider}|${section.items.map(item => `${item.label}|${item.routerLink}|${item.icon}|${item.dataCy}`).join(',')}`)
+      .join(';');
+    if (signature !== this.lastSectionsSignature) {
+      this.lastSectionsSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
+
   /** Guards against a body-scroll-lock leak if this instance is torn down
    * (e.g. the page it's on is navigated away from) while the drawer is open. */
   ngOnDestroy() {
+    this.navigationSub?.unsubscribe();
     this.renderer.removeClass(this.document.body, 'overflow-hidden');
   }
 

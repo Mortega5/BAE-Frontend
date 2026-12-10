@@ -15,6 +15,6 @@
 
 @if(child.children && child.children.length>0){
     @for(innerchild of child.children; track innerchild){
-        <categories-recursion class="w-full text-wrap break-all" [child]="innerchild" [selected]="selected" [parent]="child" [path]="path+' / '+child.name"></categories-recursion>
+        <categories-recursion class="w-full text-wrap break-all" [child]="innerchild" [selected]="selected" [path]="path+' / '+child.name"></categories-recursion>
     }
 }

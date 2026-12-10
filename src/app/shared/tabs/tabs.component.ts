@@ -1,5 +1,5 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterContentChecked, AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
@@ -20,11 +20,13 @@ const CONTINUITY_MS = 1500;
     selector: 'app-tabs',
     imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslatePipe],
     templateUrl: './tabs.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './tabs.component.scss'
 })
-export class TabsComponent implements AfterViewChecked, OnDestroy {
+export class TabsComponent implements AfterContentChecked, AfterViewChecked, OnDestroy {
   private zone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
+  private lastTabsSignature = '';
 
   /** tabId of the active tab. Falls back to the first visible tab when unset or hidden. */
   @Input() activeTab?: string;
@@ -50,6 +52,16 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
   private observing = false;
   private lastPlacement = '';
   private placed?: IndicatorPlacement;
+
+  /** The tabs are declared by the host as directives: their inputs (a count, a hidden flag) change in the host's own pass, not through
+   * an input of this component (and the host sets them after this component's own DoCheck), so what the strip draws from them is compared once the content is checked and a check is scheduled when it moved. */
+  ngAfterContentChecked(): void {
+    const signature = (this.tabs?.map(tab => [tab.tabId, tab.appTab, tab.tabHidden, tab.tabCount, tab.tabIcon, tab.dataCy].join('|')) ?? []).join(';');
+    if (signature !== this.lastTabsSignature) {
+      this.lastTabsSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
 
   ngAfterViewChecked(): void {
     this.placeIndicator();
