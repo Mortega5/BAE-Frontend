@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
@@ -16,7 +16,6 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     selector: 'app-blog-entry-detail',
     imports: [LocaleDatePipe, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslatePipe],
     templateUrl: './blog-entry-detail.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './blog-entry-detail.component.css'
 })
 export class BlogEntryDetailComponent implements OnInit {
@@ -27,6 +26,7 @@ export class BlogEntryDetailComponent implements OnInit {
   private titleService = inject(Title);
   private metaService = inject(Meta);
   private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   entry: Partial<DomeBlogEntry> = {};
   blogId = '';
@@ -46,6 +46,7 @@ export class BlogEntryDetailComponent implements OnInit {
     this.blogId = this.route.snapshot.paramMap.get('slugOrId') || this.route.snapshot.paramMap.get('id')!;
     this.entry = await this.getEntryBySlugOrId(this.blogId);
     this.applySeoMetadata();
+    this.cdr.markForCheck();
   }
 
   goBack(){
@@ -96,6 +97,7 @@ export class BlogEntryDetailComponent implements OnInit {
       console.error('There was an error while deleting the entry!', error);
     } finally {
       this.deleting = false;
+      this.cdr.markForCheck();
     }
   }
 

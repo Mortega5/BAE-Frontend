@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
@@ -34,7 +35,8 @@ describe('DomeBlogComponent', () => {
         { provide: EventMessageService, useValue: eventMessage },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: DomeBlogServiceService, useValue: domeBlogService },
-        { provide: TranslateService, useValue: translateService }
+        { provide: TranslateService, useValue: translateService },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new DomeBlogComponent());

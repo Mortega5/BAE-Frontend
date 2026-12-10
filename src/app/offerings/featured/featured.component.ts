@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
 import {EventMessageService} from "../../services/event-message.service";
 import { Router } from '@angular/router';
@@ -14,7 +14,6 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
     selector: 'bae-off-featured',
     templateUrl: './featured.component.html',
     styleUrl: './featured.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {
@@ -23,6 +22,7 @@ export class FeaturedComponent implements OnInit {
   private router = inject(Router);
   private api = inject(ApiServiceService);
   private themeService = inject(ThemeService);
+  private cdr = inject(ChangeDetectorRef);
 
   categories: Category[] = [];
 
@@ -37,6 +37,8 @@ export class FeaturedComponent implements OnInit {
           this.categories.push(item)
         }
       }
+      this.categories = [...this.categories];
+      this.cdr.markForCheck();
     })
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { DomeBlogEntry, DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { extractBlogEntries, matchesBlogContentType } from 'src/app/pages/dome-blog/blog-entry.util';
@@ -16,7 +16,6 @@ import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.comp
     selector: 'app-faq',
     imports: [TranslatePipe, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
         ContentCardComponent, EmptyStateComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './faq.component.html'
 })
 export class FaqComponent implements OnInit {
@@ -24,6 +23,7 @@ export class FaqComponent implements OnInit {
   private domeBlogService = inject(DomeBlogServiceService);
   private localStorage = inject(LocalStorageService);
   private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   protected readonly faChevronDown = faChevronDown;
   protected readonly faCircleQuestion = faCircleQuestion;
@@ -48,6 +48,8 @@ export class FaqComponent implements OnInit {
       this.faqs = extractBlogEntries(response).filter((entry) => matchesBlogContentType(entry, 'faq'));
     } catch {
       this.faqs = [];
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -116,6 +118,7 @@ export class FaqComponent implements OnInit {
       console.error('There was an error while deleting the FAQ entry!', error);
     } finally {
       this.deletingEntryId = null;
+      this.cdr.markForCheck();
     }
   }
 

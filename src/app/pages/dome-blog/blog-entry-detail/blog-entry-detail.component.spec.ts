@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -50,7 +51,8 @@ describe('BlogEntryDetailComponent', () => {
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: Title, useValue: titleService },
         { provide: Meta, useValue: metaService },
-        { provide: TranslateService, useValue: translateService }
+        { provide: TranslateService, useValue: translateService },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new BlogEntryDetailComponent());

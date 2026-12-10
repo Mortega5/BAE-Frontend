@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {EventMessageService} from "src/app/services/event-message.service";
@@ -15,7 +15,6 @@ import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
     selector: 'app-dome-blog',
     imports: [LocaleDatePipe, CommonModule, ConfirmModalComponent, ButtonComponent, TranslatePipe],
     templateUrl: './dome-blog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dome-blog.component.css'
 })
 export class DomeBlogComponent implements OnInit, OnDestroy {
@@ -25,6 +24,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
   private domeBlogService = inject(DomeBlogServiceService);
   private translate = inject(TranslateService);
   private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   private readonly pageLimit = 9;
 
@@ -32,6 +32,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     this.eventMessage.messages$.subscribe(ev => {
       if(ev.type === 'ChangedSession') {
         this.initPartyInfo();
+        this.cdr.markForCheck();
       }
     })
   }
@@ -136,6 +137,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
       console.error('There was an error while deleting the entry!', error);
     } finally {
       this.deletingEntryId = null;
+      this.cdr.markForCheck();
     }
   }
 
@@ -153,6 +155,8 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
     } catch {
       this.entries = [];
       this.hasMoreEntries = false;
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -177,6 +181,7 @@ export class DomeBlogComponent implements OnInit, OnDestroy {
       this.hasMoreEntries = false;
     } finally {
       this.loadingMore = false;
+      this.cdr.markForCheck();
     }
   }
 

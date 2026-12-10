@@ -1,5 +1,5 @@
 
-import { Component, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, OnDestroy, ChangeDetectorRef } from "@angular/core";
 import {
   FormBuilder,
   FormControl,
@@ -40,7 +40,6 @@ export type IContactUsForm = {
     FontAwesomeModule
 ],
     templateUrl: "./contact-us-form.component.html",
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: "./contact-us-form.component.css"
 })
 export class ContactUsFormComponent implements OnDestroy {
@@ -48,6 +47,7 @@ export class ContactUsFormComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly contactUsService = inject(ContactUsService)
   private readonly notificationService = inject(NotificationService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   faThumbsUp = faThumbsUp;
 
@@ -93,6 +93,7 @@ export class ContactUsFormComponent implements OnDestroy {
     this.contactUsService.sendEmail(rawValue).pipe(takeUntil(this.unsub)).subscribe({
       next: () => {
         this.submittedSuccessfully = true;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('There was an error while sending the contact us message!', error);

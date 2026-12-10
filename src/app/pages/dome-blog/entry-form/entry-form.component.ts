@@ -1,4 +1,4 @@
-import { inject, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { inject, Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import {LocalStorageService} from "src/app/services/local-storage.service";
@@ -25,7 +25,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
         ContentCardComponent, DynamicFormComponent, UnsavedChangesModalComponent
     ],
     templateUrl: './entry-form.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './entry-form.component.css'
 })
 export class EntryFormComponent implements OnInit, LeaveConfirmable {
@@ -35,6 +34,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
   private domeBlogService = inject(DomeBlogServiceService);
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   private readonly slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -102,6 +102,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       this.entryForm.controls['slug'].setValue(this.slugify(this.entryForm.value.title || ''), { emitEvent: false });
     }
     this.initPartyInfo();
+    this.cdr.markForCheck();
   }
 
   get leaveNeedsConfirmation(): boolean {
@@ -126,6 +127,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       return true;
     } catch (error: unknown) {
       this.loading = false;
+      this.cdr.markForCheck();
       const httpError = error as HttpErrorResponse | undefined;
       this.notificationService.showError('FORMS.ATTACHMENT._upload_error', { details: httpError?.error?.error || httpError?.message || undefined });
       return false;
@@ -158,6 +160,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       error: error => {
         console.error('There was an error while creating!', error);
         this.loading=false;
+        this.cdr.markForCheck();
         const details = error?.error?.error || error?.message || undefined;
         this.notificationService.showError('BLOG_ENTRY._create_error', { details });
       }
@@ -215,6 +218,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
 
     this.closeDeleteDialog();
     this.loading = true;
+    this.cdr.markForCheck();
     try {
       await this.domeBlogService.deleteBlogEntry(this.blogId);
       this.loading=false;
@@ -223,6 +227,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       this.goBack();
     } catch (error: unknown) {
       this.loading=false;
+      this.cdr.markForCheck();
       const httpError = error as HttpErrorResponse | undefined;
       const details = httpError?.error?.error || httpError?.message || undefined;
       this.notificationService.showError('BLOG_ENTRY._delete_error', { details });
@@ -251,6 +256,7 @@ export class EntryFormComponent implements OnInit, LeaveConfirmable {
       this.existingEntries = [];
     }
     this.entryForm.controls['slug'].updateValueAndValidity({ emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   setupSlugHandlers() {

@@ -1,3 +1,4 @@
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DomeBlogEntry } from 'src/app/services/dome-blog-service.service';
 import { EntryFormComponent } from './entry-form.component';
@@ -58,7 +59,8 @@ describe('EntryFormComponent', () => {
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: DomeBlogServiceService, useValue: domeBlogService },
         { provide: NotificationService, useValue: notificationService },
-        { provide: TranslateService, useValue: translateService }
+        { provide: TranslateService, useValue: translateService },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }
       ]
     });
 
