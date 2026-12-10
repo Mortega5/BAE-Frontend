@@ -12,8 +12,8 @@ export class FeedbackServiceService {
 
   public static BASE_URL: string = environment.BASE_URL;
 
-  sendFeedback(feedback:any) {
+  sendFeedback(feedback: Record<string, unknown>) {
     const url = `${FeedbackServiceService.BASE_URL}/feedback`;
-    return this.http.post<any>(url, feedback);
+    return this.http.post<unknown>(url, feedback);
   }
 }

@@ -25,7 +25,7 @@ describe('api definition', () => {
     const characteristics = buildApiCharacteristics(definition);
 
     expect(characteristics.map(c => c.name)).toEqual(['apiOperations', 'apiUrl']);
-    expect(characteristics[1].characteristicValueSpecification[0].value).toBe('https://api.acme.example/v1');
+    expect(characteristics[1].characteristicValueSpecification?.[0].value).toBe('https://api.acme.example/v1');
   });
 
   it('reads back what it wrote', () => {
@@ -71,8 +71,8 @@ describe('api product', () => {
 
     expect(spec.serviceSpecification).toEqual([{ id: service.id, href: service.href, name: 'Inventory API' }]);
     expect(spec.resourceSpecification).toEqual([]);
-    expect(spec.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['apiAccess', 'authorizationPolicy']);
-    expect(spec.productSpecCharacteristic[1].productSpecCharacteristicValue[0].value.length).toBe(2);
+    expect(spec.productSpecCharacteristic?.map(c => c.name)).toEqual(['apiAccess', 'authorizationPolicy']);
+    expect((spec.productSpecCharacteristic?.[1].productSpecCharacteristicValue?.[0].value as unknown[]).length).toBe(2);
   });
 
   it('carries the metadata and the configuration options of the seller after the marker and the policy, and the API keeps none of them', () => {
@@ -81,7 +81,7 @@ describe('api product', () => {
 
     const spec = buildApiProductSpec(service, definition, 'party-1', 'Active', [], undefined, [license, seats]);
 
-    expect(spec.productSpecCharacteristic.map((c: any) => c.name)).toEqual(['apiAccess', 'authorizationPolicy', 'License', 'Seats']);
+    expect(spec.productSpecCharacteristic?.map(c => c.name)).toEqual(['apiAccess', 'authorizationPolicy', 'License', 'Seats']);
     expect(buildApiCharacteristics(definition).map((c: any) => c.name)).toEqual(['apiOperations', 'apiUrl']);
   });
 
@@ -139,17 +139,17 @@ describe('credentials configuration kept by the API itself', () => {
 
   it('writes it as a characteristic of the service specification, and reads it back', () => {
     const spec = buildApiServiceSpec(definition, 'party-1');
-    const stored = spec.specCharacteristic.find((c: any) => c.valueType === 'credentialsConfiguration');
+    const stored = spec.specCharacteristic?.find(c => c.valueType === 'credentialsConfiguration');
 
-    expect(stored.characteristicValueSpecification).toEqual([{ isDefault: true, value: credentialsConfiguration }]);
-    expect(stored['@schemaLocation']).toContain('credentialConfigCharacteristic.json');
+    expect(stored?.characteristicValueSpecification).toEqual([{ isDefault: true, value: credentialsConfiguration }]);
+    expect(stored?.['@schemaLocation']).toContain('credentialConfigCharacteristic.json');
     expect(readApiDefinition(spec).credentialsConfiguration).toEqual(credentialsConfiguration);
   });
 
   it('writes none when the API has none, so an edit that does not know it does not invent it', () => {
     const spec = buildApiServiceSpec({ ...definition, credentialsConfiguration: undefined }, 'party-1');
 
-    expect(spec.specCharacteristic.some((c: any) => c.valueType === 'credentialsConfiguration')).toBeFalse();
+    expect(spec.specCharacteristic?.some(c => c.valueType === 'credentialsConfiguration')).toBeFalse();
     expect('credentialsConfiguration' in readApiDefinition(spec)).toBeFalse();
   });
 });

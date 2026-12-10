@@ -13,11 +13,11 @@ export async function pagedGet<T>(
   params: PageRequest,
   filters: Record<string, unknown> = {},
 ): Promise<PageResult<T>> {
-  const query: Record<string, any> = { limit: params.limit, offset: params.offset };
+  const query: Record<string, string | number | boolean | readonly (string | number | boolean)[]> = { limit: params.limit, offset: params.offset };
   applySort(params, query);
   for (const [key, value] of Object.entries(filters)) {
     // A filter that was cleared is not sent
-    if (value !== undefined && value !== null && value !== '') query[key] = value;
+    if (value !== undefined && value !== null && value !== '') query[key] = value as string | number | boolean | readonly (string | number | boolean)[];
   }
   const response = await firstValueFrom(
     http.get<T[]>(url, { params: new HttpParams({ fromObject: query }), observe: 'response' }),

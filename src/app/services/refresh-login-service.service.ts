@@ -20,7 +20,7 @@ export class RefreshLoginServiceService {
 
   private intervalSubscription: Subscription | undefined;
 
-  startInterval(intervalDuration: number, _data: any): void {
+  startInterval(intervalDuration: number, _data: unknown): void {
     // Always cancel whatever was scheduled before, regardless of what the
     // caller already did — makes concurrent/overlapping calls (e.g. a
     // LoginProcess reaction racing this service's own reschedule) safe
@@ -79,7 +79,7 @@ export class RefreshLoginServiceService {
   private logout(): void {
     this.stopInterval();
     // Only logout if user is logged
-    const aux = this.localStorage.getObject('login_items') as any;
+    const aux = this.localStorage.getObject('login_items') as Partial<LoginInfo> | null;
     if (aux && Object.keys(aux).length > 0) {
       this.localStorage.removeLoginInfo();
       this.eventMessage.emitLogin({} as LoginInfo);

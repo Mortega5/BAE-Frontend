@@ -4,6 +4,21 @@ import { lastValueFrom, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { v4 as uuidv4 } from 'uuid';
 
+/** Body of an upload job: the file content as base64 plus how it is published. */
+export interface UploadJob {
+  content: { name: string; data: string };
+  contentType: string;
+  isPublic: boolean;
+}
+
+/** An attachment as a form keeps it: when it has a local `file` it is still to be uploaded. */
+interface PendingAttachment {
+  file?: File;
+  url?: unknown;
+  name?: string;
+  attachmentType?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -12,23 +27,23 @@ export class AttachmentServiceService {
 
   public static BASE_URL: string = environment.BASE_URL;
 
-  uploadFile(file:any){
+  uploadFile(file: UploadJob){
     //POST - El file va en el body de la petición
     const url = `${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/uploadJob`;
-    return this.http.post<any>(url, file);
+    return this.http.post<{ content: string }>(url, file);
   }
 
   /** Same upload, but as a stream of HttpEvents (reportProgress) so callers can render upload progress. */
-  uploadFileWithProgress(file: any): Observable<HttpEvent<any>> {
+  uploadFileWithProgress(file: unknown): Observable<HttpEvent<{ content: string }>> {
     const url = `${AttachmentServiceService.BASE_URL}/charging/api/assetManagement/assets/uploadJob`;
-    return this.http.post<any>(url, file, { reportProgress: true, observe: 'events' as const });
+    return this.http.post<{ content: string }>(url, file, { reportProgress: true, observe: 'events' as const });
   }
 
   /** Uploads the files that were only picked (deferUpload) and returns the attachments as they are kept: the one value or the list, with a stored
    * attachment (no local `file`) left as it is. Nothing is uploaded until this is called, which is when the form is saved. */
   async uploadPending<T>(value: T): Promise<T> {
     if (Array.isArray(value)) return Promise.all(value.map(item => this.uploadPending(item))) as Promise<T>;
-    const local = value as any;
+    const local = value as PendingAttachment | null | undefined;
     if (!local?.file) return value;
     const { file, ...rest } = local;
     const url = await this.uploadLocalFile(file as File);

@@ -7,6 +7,8 @@ import { fileContentUrl, FileService, StoredFile } from 'src/app/services/file.s
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ServiceSpecServiceService } from 'src/app/services/service-spec-service.service';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { CharacteristicSpecification, ServiceSpecification, ServiceSpecification_Create } from 'src/app/models/tmf/service-catalog';
 import { environment } from 'src/environments/environment';
 
 /** How a dataset is made: a file the marketplace keeps (only when it has a file service), or the address where the seller serves it.
@@ -141,18 +143,18 @@ export const DATASET_URL_CHARACTERISTIC = 'datasetUrl';
 export const DATASET_FILE_CHARACTERISTIC = 'fileId';
 
 /** True for a service specification that is a dataset: it has the characteristic of its address or the one of its file. */
-export const isDatasetServiceSpec = (spec: any): boolean =>
-  (spec?.specCharacteristic ?? []).some((characteristic: any) =>
+export const isDatasetServiceSpec = (spec: Pick<ServiceSpecification, 'specCharacteristic'> | null | undefined): boolean =>
+  (spec?.specCharacteristic ?? []).some(characteristic =>
     characteristic?.name === DATASET_URL_CHARACTERISTIC || characteristic?.name === DATASET_FILE_CHARACTERISTIC);
 
 /** The ids of the specifications a product references that can be its dataset: a service (the older datasets that are a file are resources). */
-export const datasetReferenceIds = (productSpec: any): string[] =>
+export const datasetReferenceIds = (productSpec: { resourceSpecification?: { id?: string }[]; serviceSpecification?: { id?: string }[] } | null | undefined): string[] =>
   [...(productSpec?.resourceSpecification ?? []), ...(productSpec?.serviceSpecification ?? [])]
-    .map((reference: any) => reference?.id)
-    .filter((id: any): id is string => typeof id === 'string' && id !== '');
+    .map(reference => reference?.id)
+    .filter((id): id is string => typeof id === 'string' && id !== '');
 
 /** How a product references its dataset: by the kind of specification the id says it is (a service, or a resource for the older datasets that are a file). */
-export const datasetReference = (dataset: Dataset): { resourceSpecification: any[]; serviceSpecification: any[] } => {
+export const datasetReference = (dataset: Dataset): { resourceSpecification: { id: string; href: string }[]; serviceSpecification: { id: string; href: string }[] } => {
   const reference = [{ id: dataset.id, href: dataset.id }];
   return dataset.id.includes(':service-specification:')
     ? { resourceSpecification: [], serviceSpecification: reference }
@@ -251,8 +253,8 @@ const serviceCharacteristic = (name: string, value: string) => ({
   characteristicValueSpecification: [{ isDefault: true, value }],
 });
 
-const characteristicValue = (spec: any, name: string): string | undefined => {
-  const found = (spec?.specCharacteristic ?? []).find((characteristic: any) => characteristic?.name === name);
+const characteristicValue = (spec: Pick<ServiceSpecification, 'specCharacteristic'> | null | undefined, name: string): string | undefined => {
+  const found = (spec?.specCharacteristic ?? []).find(characteristic => characteristic?.name === name);
   const value = found?.characteristicValueSpecification?.[0]?.value;
   return typeof value === 'string' ? value : undefined;
 };
@@ -268,8 +270,8 @@ const formatOfFile = (stored: StoredFile): string => {
 };
 
 /** The characteristics of a specification with one set, replacing it or adding it. */
-const withCharacteristic = (spec: any, name: string, value: string): any[] => {
-  const characteristics: any[] = spec.specCharacteristic ?? [];
+const withCharacteristic = (spec: Pick<ServiceSpecification, 'specCharacteristic'>, name: string, value: string): CharacteristicSpecification[] => {
+  const characteristics: CharacteristicSpecification[] = spec.specCharacteristic ?? [];
   return characteristics.some(characteristic => characteristic?.name === name)
     ? characteristics.map(characteristic => characteristic?.name === name ? serviceCharacteristic(name, value) : characteristic)
     : [...characteristics, serviceCharacteristic(name, value)];
@@ -302,32 +304,32 @@ export class DatasetService {
     const info = this.localStorage.getValidLoginInfo();
     if (!info) return '';
     if (info.logged_as === info.id) return info.partyId;
-    return info.organizations?.find((organization: { id: any }) => organization.id === info.logged_as)?.partyId ?? '';
+    return info.organizations?.find((organization: { id: string }) => organization.id === info.logged_as)?.partyId ?? '';
   }
 
   /** The dataset a service specification is, completed with what the file service knows of its file; without it (the file service
    * cannot be reached) the dataset is flagged as incomplete. */
-  private toDataset(spec: any, stored?: StoredFile | null): Dataset {
-    const view: any = {
-      id: spec.id,
-      name: spec.name,
+  private toDataset(spec: ServiceSpecification, stored?: StoredFile | null): Dataset {
+    const view: Omit<Dataset, 'fileId' | 'filename'> = {
+      id: spec.id!,
+      name: spec.name!,
       description: spec.description,
-      version: spec.version,
-      lifecycleStatus: spec.lifecycleStatus,
+      version: spec.version!,
+      lifecycleStatus: spec.lifecycleStatus!,
       visibility: (characteristicValue(spec, VISIBILITY_CHARACTERISTIC) as DatasetVisibility | undefined) ?? 'private',
       format: characteristicValue(spec, FORMAT_CHARACTERISTIC),
     };
     const fileId = characteristicValue(spec, DATASET_FILE_CHARACTERISTIC);
     if (!fileId) {
       // Served by the seller: there is no file, so nothing to ask the file service and nothing missing
-      return { ...view, url: characteristicValue(spec, DATASET_URL_CHARACTERISTIC) };
+      return { ...view, url: characteristicValue(spec, DATASET_URL_CHARACTERISTIC) } as Dataset;
     }
     const withFile = { ...view, fileId, filename: characteristicValue(spec, FILENAME_CHARACTERISTIC) };
-    if (!stored) return { ...withFile, incomplete: true };
-    return { ...withFile, url: stored.url, checksum: stored.checksum, size: stored.size, mimeType: stored.mimeType, originalName: stored.originalName };
+    if (!stored) return { ...withFile, incomplete: true } as Dataset;
+    return { ...withFile, url: stored.url, checksum: stored.checksum, size: stored.size, mimeType: stored.mimeType, originalName: stored.originalName } as Dataset;
   }
 
-  private async withMetadata(specs: any[]): Promise<Dataset[]> {
+  private async withMetadata(specs: ServiceSpecification[]): Promise<Dataset[]> {
     const datasets: Dataset[] = [];
     for (let i = 0; i < specs.length; i += METADATA_CONCURRENCY) {
       datasets.push(...await Promise.all(specs.slice(i, i + METADATA_CONCURRENCY).map(async spec => {
@@ -343,7 +345,7 @@ export class DatasetService {
    * the pages of each are read until one comes back short. */
   async listAll(): Promise<Dataset[]> {
     const partyId = this.partyId();
-    const ofKind = (characteristic: string) => fetchAllPages<any>(params =>
+    const ofKind = (characteristic: string) => fetchAllPages<ServiceSpecification>(params =>
       this.servSpecs.getServiceSpecByUserPaged(params, { 'specCharacteristic.name': characteristic }, ['Launched'], partyId));
     const [files, addresses] = await Promise.all([ofKind(DATASET_FILE_CHARACTERISTIC), ofKind(DATASET_URL_CHARACTERISTIC)]);
     return this.withMetadata([...files, ...addresses].filter(spec => isDatasetServiceSpec(spec)));
@@ -354,11 +356,11 @@ export class DatasetService {
     return defer(() => from(this.getOwnedSpec(id).then(spec => this.withMetadata([spec]).then(([dataset]) => dataset))));
   }
 
-  private async getOwnedSpec(id: string): Promise<any> {
+  private async getOwnedSpec(id: string): Promise<ServiceSpecification> {
     // A dataset is a service specification; the ones the product references that are another kind cannot be one
     if (!id.includes(':service-specification:')) throw datasetError(404);
     const spec = await this.servSpecs.getServSpecById(id);
-    const owned = (spec?.relatedParty ?? []).some((party: any) => party?.id === this.partyId());
+    const owned = (spec?.relatedParty ?? []).some(party => party?.id === this.partyId());
     if (!isDatasetServiceSpec(spec) || !owned || String(spec.lifecycleStatus ?? '').toLowerCase() !== 'launched') throw datasetError(404);
     return spec;
   }
@@ -380,7 +382,7 @@ export class DatasetService {
     // A custom dataset is a private file whose policy is written by the seller
     return this.files.upload(file, visibility === 'public' ? 'public' : 'private').pipe(
       concatMap((event): Observable<HttpEvent<Dataset>> => {
-        if (event.type !== HttpEventType.Response) return of(event as HttpEvent<any>);
+        if (event.type !== HttpEventType.Response) return of(event as HttpEvent<Dataset>);
         const stored = event.body as StoredFile;
         return this.servSpecs.postServSpec(this.newSpec(data, [
           serviceCharacteristic(DATASET_FILE_CHARACTERISTIC, stored.fileId),
@@ -399,7 +401,7 @@ export class DatasetService {
     );
   }
 
-  private newSpec(data: DatasetCreate, specCharacteristic: any[]): any {
+  private newSpec(data: DatasetCreate, specCharacteristic: CharacteristicSpecification[]): ServiceSpecification_Create {
     return {
       name: data.name,
       description: data.description ?? '',
@@ -419,7 +421,7 @@ export class DatasetService {
         if (!fileId) return throwError(() => datasetError(422, 'The dataset has no file: change its url instead'));
         return this.files.replace(fileId, file).pipe(
           concatMap((event): Observable<HttpEvent<Dataset>> => {
-            if (event.type !== HttpEventType.Response) return of(event as HttpEvent<any>);
+            if (event.type !== HttpEventType.Response) return of(event as HttpEvent<Dataset>);
             const stored = event.body as StoredFile;
             const format = formatOfFile(stored);
             // The new content may be of another format: the one of the dataset follows it
@@ -441,7 +443,7 @@ export class DatasetService {
     return defer(() => from((async () => {
       const spec = await this.getOwnedSpec(id);
       if (characteristicValue(spec, DATASET_FILE_CHARACTERISTIC)) throw datasetError(422, 'Only a dataset made from a url can change its url or its format: replace its file instead');
-      let specCharacteristic: any[] = spec.specCharacteristic ?? [];
+      let specCharacteristic: CharacteristicSpecification[] = spec.specCharacteristic ?? [];
       if (change.url !== undefined) {
         const stored = characteristicValue(spec, DATASET_URL_CHARACTERISTIC) ?? '';
         if (pathnameOf(change.url) !== pathnameOf(stored)) {
@@ -471,7 +473,7 @@ export class DatasetService {
   }
 
   /** The product specifications of the organization that sell the dataset and are not retired or obsolete. */
-  private async productsSelling(datasetId: string): Promise<any[]> {
+  private async productsSelling(datasetId: string): Promise<ProductSpecification[]> {
     const products = await this.prodSpecs.getProdSpecsSelling(datasetId, this.partyId());
     return products.filter(product => !INACTIVE_PRODUCT_STATES.includes(String(product.lifecycleStatus ?? '').toLowerCase()));
   }

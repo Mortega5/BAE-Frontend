@@ -29,8 +29,8 @@ describe('AttachmentServiceService', () => {
   });
 
   it('uploadFile should POST to the uploadJob endpoint with the provided payload', () => {
-    const payload = { fileName: 'test.pdf', fileContent: 'abc' };
-    const responseBody = { id: 'job-1' };
+    const payload = { content: { name: 'test.pdf', data: 'abc' }, contentType: 'application/pdf', isPublic: false };
+    const responseBody = { content: 'job-1' };
 
     service.uploadFile(payload).subscribe((response) => {
       expect(response).toEqual(responseBody);

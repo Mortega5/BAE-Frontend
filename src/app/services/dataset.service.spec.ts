@@ -10,6 +10,8 @@ import { environment } from 'src/environments/environment';
 
 const char = (name: string, value: string) => ({ name, characteristicValueSpecification: [{ value }] });
 const PARTY = 'org-1';
+type Chars = { name: string; characteristicValueSpecification: { value: unknown }[] }[];
+const charsOf = (body: unknown): Chars => (body as { specCharacteristic: Chars }).specCharacteristic;
 
 describe('DatasetService', () => {
   let service: DatasetService;
@@ -53,8 +55,8 @@ describe('DatasetService', () => {
       const body = servSpecs.postServSpec.calls.mostRecent().args[0];
       expect(body).toEqual(jasmine.objectContaining({ name: 'URL', description: 'd', version: '1.0', lifecycleStatus: 'Launched', isBundle: false }));
       expect(body.relatedParty).toEqual([{ id: PARTY, role: environment.SELLER_ROLE, '@referredType': '' }]);
-      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility', 'datasetFormat']);
-      expect(body.specCharacteristic[2].characteristicValueSpecification[0].value).toBe('NGSI-LD');
+      expect(charsOf(body).map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility', 'datasetFormat']);
+      expect(charsOf(body)[2].characteristicValueSpecification[0].value).toBe('NGSI-LD');
       expect(files.upload).not.toHaveBeenCalled();
       expect(event instanceof HttpResponse).toBeTrue();
       expect(event.body).toEqual(jasmine.objectContaining({ id: 'urn:ngsi-ld:service-specification:2', url: 'https://dsp.example.org/data/a', visibility: 'custom', format: 'NGSI-LD' }));
@@ -71,9 +73,9 @@ describe('DatasetService', () => {
       expect(files.upload).toHaveBeenCalledWith(file, 'private');
       expect(events[0]).toBe(progress as any);
       const body = servSpecs.postServSpec.calls.mostRecent().args[0];
-      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['fileId', 'filename', 'visibility', 'datasetFormat', 'fileUrl']);
-      expect(body.specCharacteristic[0].characteristicValueSpecification[0].value).toBe('f-1');
-      expect(body.specCharacteristic[3].characteristicValueSpecification[0].value).toBe('text/csv');
+      expect(charsOf(body).map((c: any) => c.name)).toEqual(['fileId', 'filename', 'visibility', 'datasetFormat', 'fileUrl']);
+      expect(charsOf(body)[0].characteristicValueSpecification[0].value).toBe('f-1');
+      expect(charsOf(body)[3].characteristicValueSpecification[0].value).toBe('text/csv');
       expect(events[events.length - 1].body).toEqual(jasmine.objectContaining({ fileId: 'f-1', checksum: 'sha256:x', size: 12, mimeType: 'text/csv', url: stored.url, format: 'text/csv' }));
     });
 
@@ -163,7 +165,7 @@ describe('DatasetService', () => {
 
       const [body, id] = servSpecs.updateServSpec.calls.mostRecent().args;
       expect(Object.keys(body)).toEqual(['specCharacteristic']);
-      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility']);
+      expect(charsOf(body).map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility']);
       expect(id).toBe(urlSpec().id);
       expect(dataset.url).toBe('https://other.example.org/data/a');
       expect(prodSpecs.getProdSpecsSelling).not.toHaveBeenCalled();
@@ -193,8 +195,8 @@ describe('DatasetService', () => {
 
       const [body, id] = servSpecs.updateServSpec.calls.mostRecent().args;
       expect(id).toBe(fileSpec().id);
-      expect(body.specCharacteristic.find((c: any) => c.name === 'datasetFormat').characteristicValueSpecification[0].value).toBe('application/json');
-      expect(body.specCharacteristic.length).toBe(fileSpec().specCharacteristic.length + 1);
+      expect(charsOf(body).find((c: any) => c.name === 'datasetFormat')?.characteristicValueSpecification[0].value).toBe('application/json');
+      expect(charsOf(body).length).toBe(fileSpec().specCharacteristic.length + 1);
       expect(event.body.format).toBe('application/json');
     });
 
@@ -214,7 +216,7 @@ describe('DatasetService', () => {
 
       await last(service.replaceFile(fileSpec().id, new File(['x'], 'b.csv')));
 
-      expect(servSpecs.updateServSpec.calls.mostRecent().args[0].specCharacteristic.map((c: any) => c.name)).toContain('datasetFormat');
+      expect(charsOf(servSpecs.updateServSpec.calls.mostRecent().args[0]).map((c: any) => c.name)).toContain('datasetFormat');
     });
 
     it('is the seller\'s choice for an address, changed without touching its address or asking for products', async () => {
@@ -224,8 +226,8 @@ describe('DatasetService', () => {
       const dataset = await lastValueFrom(service.updateExternal(urlSpec().id, { format: 'XML' }));
 
       const body = servSpecs.updateServSpec.calls.mostRecent().args[0];
-      expect(body.specCharacteristic.map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility', 'datasetFormat']);
-      expect(body.specCharacteristic[0].characteristicValueSpecification[0].value).toBe('https://dsp.example.org/data/a');
+      expect(charsOf(body).map((c: any) => c.name)).toEqual(['datasetUrl', 'visibility', 'datasetFormat']);
+      expect(charsOf(body)[0].characteristicValueSpecification[0].value).toBe('https://dsp.example.org/data/a');
       expect(dataset.format).toBe('XML');
       expect(prodSpecs.getProdSpecsSelling).not.toHaveBeenCalled();
     });

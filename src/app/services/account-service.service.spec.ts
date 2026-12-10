@@ -5,7 +5,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment';
 import { LocalStorageService } from './local-storage.service';
 
-import { AccountServiceService } from './account-service.service';
+import { AccountServiceService, BillingAccount } from './account-service.service';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('AccountServiceService', () => {
@@ -38,7 +38,7 @@ describe('AccountServiceService', () => {
   });
 
   it('getBillingAccount should perform GET on billingAccount collection', async () => {
-    const responseBody = [{ id: 'ba-1' }];
+    const responseBody = [{ id: 'ba-1' }] as BillingAccount[];
 
     const promise = service.getBillingAccount();
     const req = httpMock.expectOne(`${environment.BASE_URL}${environment.ACCOUNT}/billingAccount/`);
@@ -51,7 +51,7 @@ describe('AccountServiceService', () => {
 
   it('getBillingAccountById should perform GET on billingAccount by id', async () => {
     const id = 'ba-123';
-    const responseBody = { id };
+    const responseBody = { id } as BillingAccount;
 
     const promise = service.getBillingAccountById(id);
     const req = httpMock.expectOne(`${environment.BASE_URL}${environment.ACCOUNT}/billingAccount/${id}`);
@@ -71,7 +71,7 @@ describe('AccountServiceService', () => {
       httpMock.expectOne(url('ba-1')).flush({ id: 'ba-1' });
 
       for (const promise of promises) {
-        await expectAsync(promise).toBeResolvedTo({ id: 'ba-1' });
+        await expectAsync(promise).toBeResolvedTo({ id: 'ba-1' } as BillingAccount);
       }
     });
 
@@ -82,8 +82,8 @@ describe('AccountServiceService', () => {
       httpMock.expectOne(url('ba-1')).flush({ id: 'ba-1' });
       httpMock.expectOne(url('ba-2')).flush({ id: 'ba-2' });
 
-      await expectAsync(first).toBeResolvedTo({ id: 'ba-1' });
-      await expectAsync(second).toBeResolvedTo({ id: 'ba-2' });
+      await expectAsync(first).toBeResolvedTo({ id: 'ba-1' } as BillingAccount);
+      await expectAsync(second).toBeResolvedTo({ id: 'ba-2' } as BillingAccount);
     });
 
     it('serves a settled account from cache, then reads it again once the cache expires', async () => {
@@ -94,13 +94,13 @@ describe('AccountServiceService', () => {
       httpMock.expectOne(url('ba-1')).flush({ id: 'ba-1', name: 'First' });
       await first;
 
-      await expectAsync(service.getBillingAccountById('ba-1')).toBeResolvedTo({ id: 'ba-1', name: 'First' });
+      await expectAsync(service.getBillingAccountById('ba-1')).toBeResolvedTo({ id: 'ba-1', name: 'First' } as BillingAccount);
       httpMock.expectNone(url('ba-1'));
 
       now += 60_001;
       const second = service.getBillingAccountById('ba-1');
       httpMock.expectOne(url('ba-1')).flush({ id: 'ba-1', name: 'Updated' });
-      await expectAsync(second).toBeResolvedTo({ id: 'ba-1', name: 'Updated' });
+      await expectAsync(second).toBeResolvedTo({ id: 'ba-1', name: 'Updated' } as BillingAccount);
     });
 
     it('does not keep a failure: the next call asks again', async () => {
@@ -110,7 +110,7 @@ describe('AccountServiceService', () => {
 
       const retry = service.getBillingAccountById('ba-1');
       httpMock.expectOne(url('ba-1')).flush({ id: 'ba-1' });
-      await expectAsync(retry).toBeResolvedTo({ id: 'ba-1' });
+      await expectAsync(retry).toBeResolvedTo({ id: 'ba-1' } as BillingAccount);
     });
 
     it('drops the cached account when it is edited or deleted from the app', async () => {
@@ -128,14 +128,14 @@ describe('AccountServiceService', () => {
 
         const again = service.getBillingAccountById(id);
         httpMock.expectOne(url(id)).flush({ id, name: 'fresh' });
-        await expectAsync(again).toBeResolvedTo({ id, name: 'fresh' });
+        await expectAsync(again).toBeResolvedTo({ id, name: 'fresh' } as BillingAccount);
       }
     });
   });
 
   it('postBillingAccount should perform POST with payload', () => {
     const payload = { name: 'Billing A' };
-    const responseBody = { id: 'new-id' };
+    const responseBody = { id: 'new-id' } as BillingAccount;
 
     service.postBillingAccount(payload).subscribe((response) => {
       expect(response).toEqual(responseBody);
@@ -150,7 +150,7 @@ describe('AccountServiceService', () => {
   it('updateBillingAccount should perform PATCH with payload', () => {
     const id = 'ba-123';
     const payload = { name: 'Updated billing' };
-    const responseBody = { id, ...payload };
+    const responseBody = { id, ...payload } as BillingAccount;
 
     service.updateBillingAccount(id, payload).subscribe((response) => {
       expect(response).toEqual(responseBody);

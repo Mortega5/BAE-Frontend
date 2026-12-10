@@ -15,6 +15,6 @@ export class StatsServiceService {
 
   getStats() {
     const url = `${StatsServiceService.BASE_URL}/stats`;
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<{ services?: string[]; organizations?: string[] }>(url));
   }
 }

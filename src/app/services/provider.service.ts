@@ -26,6 +26,14 @@ export interface Provider {
   }[];
 }
 
+/** What the CORS proxy answers when the party API is called through it: the real answer as text. */
+interface CorsProxyResponse {
+  contents: string;
+}
+
+/** A list that the search backend sends as is, or wrapped in `data`. */
+type ListOrWrapped<T> = T[] | { data?: T[] };
+
 @Injectable({
   providedIn: 'root'
 })
@@ -83,10 +91,10 @@ export class ProviderService {
     const isExternalUrl = targetUrl.startsWith('https://');
     const url = isExternalUrl ? `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}` : targetUrl;
 
-    return this.http.get<any>(url).pipe(
+    return this.http.get<Provider | CorsProxyResponse>(url).pipe(
       map(response => {
         // Parse CORS proxy response if used
-        return isExternalUrl ? JSON.parse(response.contents) : response;
+        return isExternalUrl ? JSON.parse((response as CorsProxyResponse).contents) : response as Provider;
       }),
       catchError((error) => {
         console.warn('Provider by ID API failed:', error);
@@ -102,10 +110,10 @@ export class ProviderService {
     const isExternalUrl = targetUrl.startsWith('https://');
     const url = isExternalUrl ? `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}` : targetUrl;
 
-    return this.http.get<any>(url).pipe(
+    return this.http.get<Provider[] | CorsProxyResponse>(url).pipe(
       map(response => {
         // Parse CORS proxy response if used
-        const data = isExternalUrl ? JSON.parse(response.contents) : response;
+        const data = isExternalUrl ? JSON.parse((response as CorsProxyResponse).contents) : response;
         return Array.isArray(data) ? data : [];
       }),
       catchError((error) => {
@@ -128,10 +136,10 @@ export class ProviderService {
     const baseUrl = this.buildBackendUrl(environment.searchOrganizationsEndpoint).split('?')[0];
 
     const fetchPage = (page: number): Observable<{ items: Provider[]; page: number }> =>
-      this.http.post<any>(`${baseUrl}?page=${page}&size=${PAGE_SIZE}`, filters).pipe(
+      this.http.post<ListOrWrapped<Provider>>(`${baseUrl}?page=${page}&size=${PAGE_SIZE}`, filters).pipe(
         map(response => {
-          const items: Provider[] = Array.isArray(response) ? response as Provider[] :
-            (response?.data && Array.isArray(response.data) ? response.data as Provider[] : []);
+          const items: Provider[] = Array.isArray(response) ? response :
+            (response?.data && Array.isArray(response.data) ? response.data : []);
           return { items, page };
         })
       );
@@ -164,7 +172,7 @@ export class ProviderService {
   //TODO: Check if this is still necessary after we change the main endpoint
   getFilterOptions(): Observable<FilterOptions> {
     const base = this.buildBackendUrl(environment.searchOrganizationsEndpoint).replace(/\/searchOrganizations.*$/, '');
-    const categories$ = this.http.get<any>(`${base}/categories`).pipe(
+    const categories$ = this.http.get<ListOrWrapped<string>>(`${base}/categories`).pipe(
       map(res => (Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [])),
       catchError(err => {
         console.warn('Categories API failed:', err);
@@ -172,7 +180,7 @@ export class ProviderService {
       })
     );
 
-    const countries$ = this.http.get<any>(`${base}/countries`).pipe(
+    const countries$ = this.http.get<ListOrWrapped<string>>(`${base}/countries`).pipe(
       map(res => (Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [])),
       catchError(err => {
         console.warn('Countries API failed:', err);
@@ -180,7 +188,7 @@ export class ProviderService {
       })
     );
 
-    const complianceLevels$ = this.http.get<any>(`${base}/complianceLevels`).pipe(
+    const complianceLevels$ = this.http.get<ListOrWrapped<string>>(`${base}/complianceLevels`).pipe(
       map(res => (Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [])),
       catchError(err => {
         console.warn('ComplianceLevels API failed:', err);

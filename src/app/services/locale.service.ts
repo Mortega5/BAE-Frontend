@@ -23,7 +23,7 @@ export class LocaleService {
   private lang$ = new BehaviorSubject<string>(DEFAULT_LANG);
   readonly currentLang$: Observable<string> = this.lang$.asObservable();
 
-  init(): Observable<any> {
+  init(): Observable<unknown> {
     this.translate.addLangs(AVAILABLE_LANGS);
     this.translate.setFallbackLang(DEFAULT_LANG);
 

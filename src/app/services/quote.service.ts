@@ -45,8 +45,8 @@ export class QuoteService {
     customerIdRef: string;
     providerIdRef: string;
     productOfferingId: string;
-  }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData);
+  }): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData);
   }
 
   /**
@@ -244,7 +244,7 @@ export class QuoteService {
   /**
    * @deprecated Use addNoteToQuote instead
    */
-  addNoteToQuoteOld(id: string, note: string): Observable<any> {
+  addNoteToQuoteOld(id: string, note: string): Observable<Quote> {
     return this.addNoteToQuote(id, note);
   }
 
