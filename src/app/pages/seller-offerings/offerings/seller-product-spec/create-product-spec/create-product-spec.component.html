@@ -196,6 +196,13 @@
     }
 
     @if (apiMode) {
+    <ng-template stepperStep="{{ 'SPEC_STEPS._metadata' | translate }}" stepId="metadata">
+      <app-characteristics-step role="metadata" [items]="characteristicItems" [otherNames]="otherCharacteristicNames"
+        [kindMode]="kindMode" (itemsChange)="onCharacteristicsChange($event)" />
+    </ng-template>
+    }
+
+    @if (apiMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._policy' | translate }}" stepId="apis">
       <div class="flex flex-col gap-5">
         <div>
@@ -343,10 +350,12 @@
     }
 
     <!-- Metadata and configuration options -->
+    @if (!apiMode) {
     <ng-template stepperStep="{{ 'SPEC_STEPS._metadata' | translate }}" stepId="metadata">
       <app-characteristics-step role="metadata" [items]="characteristicItems" [otherNames]="otherCharacteristicNames"
         [kindMode]="kindMode" (itemsChange)="onCharacteristicsChange($event)" />
     </ng-template>
+    }
 
     <ng-template stepperStep="{{ 'SPEC_STEPS._configuration_options' | translate }}" stepId="characteristics">
       <app-characteristics-step role="options" [items]="characteristicItems" [otherNames]="otherCharacteristicNames"

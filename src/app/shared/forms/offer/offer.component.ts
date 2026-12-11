@@ -215,8 +215,12 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   get characteristicsEdited(): boolean {
     return characteristicsChanged(this.characteristics, this.loadedCharacteristics);
   }
+  /** The offer asks for the definition of an API (its endpoint and operations): a new one, or the one the offer edits. */
+  get hasApiStep(): boolean {
+    return (this.apiOffer && !this.apiExisting) || this.apiProduct;
+  }
   get hasCharacteristicsStep(): boolean {
-    return (this.apiOffer && !this.apiExisting) || this.apiProduct || this.datasetProduct || (this.dataset && !this.existingSource) || this.softwareOffer || this.softwareProduct;
+    return this.hasApiStep || this.datasetProduct || (this.dataset && !this.existingSource) || this.softwareOffer || this.softwareProduct;
   }
   onCharacteristicsChange(characteristics: any[]): void {
     this.characteristics = characteristics;
