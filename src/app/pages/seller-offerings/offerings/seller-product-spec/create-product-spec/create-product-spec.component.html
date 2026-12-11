@@ -28,8 +28,22 @@
         </div>
         <app-dynamic-form class="block" [fields]="generalFieldsBeforeDescription" [formGroup]="generalForm"
           [columns]="2" />
+        @if (apiMode) {
+        <app-dynamic-form class="block" [fields]="apiSource.sourceFields" [formGroup]="apiSource.sourceForm" />
+        }
+        @if (apiMode && apiSource.existing) {
+        <div @swap class="w-full">
+          <app-paginated-table data-cy="tableApis" [columns]="apiColumns" [fetchPage]="fetchApis" [selectable]="true"
+            [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
+          </app-paginated-table>
+          @if (!selectedApi) {
+          <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' |
+            translate }}</p>
+          }
+        </div>
+        }
         @if (apiMode && !apiSource.existing) {
-        <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+        <app-dynamic-form @swap class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
         }
         <app-dynamic-form class="block" [fields]="descriptionFields" [formGroup]="generalForm" [columns]="2" />
 
@@ -188,15 +202,7 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource" [credentials]="DATA_SPACE_ENABLED" [credentialsOnExisting]="true">
-          <app-paginated-table data-cy="tableApis" [columns]="apiColumns" [fetchPage]="fetchApis" [selectable]="true"
-            [selected]="selectedApi" (selectedChange)="onApiChange($event)" emptyMessage="CREATE_PROD_SPEC._apis_empty">
-          </app-paginated-table>
-          @if (!selectedApi) {
-          <p data-cy="apiRequired" class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._api_required' |
-            translate }}</p>
-          }
-        </app-api-source>
+        <app-api-source [model]="apiSource" [choice]="false" [credentials]="DATA_SPACE_ENABLED" [credentialsOnExisting]="true" />
       </div>
     </ng-template>
     }

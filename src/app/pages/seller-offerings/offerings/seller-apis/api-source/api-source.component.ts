@@ -17,7 +17,7 @@ import { ApiSourceModel } from './api-source.model';
     @if (choice) {
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     }
-    @if (choice && model.existing) {
+    @if (model.existing) {
     <div @swap class="w-full">
       <ng-content />
     </div>

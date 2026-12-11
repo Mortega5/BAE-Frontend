@@ -1,4 +1,5 @@
 import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { swap } from 'src/app/shared/animations/swap.animation';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, DoCheck, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, Optional, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -88,7 +89,7 @@ const BLUEPRINT_TEMPLATE = 'BlueprintProductSpecification';
 /** Not a TMF @type: it only switches the wizard to dataset mode (a dataset ProductSpec has no custom @type). */
 export const DATASET_TEMPLATE = 'dataset';
 @Component({
-  animations: [reveal],
+  animations: [reveal, swap],
   selector: 'create-product-spec',
   standalone: true,
   imports: [
@@ -442,7 +443,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
   }
 
   get canAdvance(): boolean {
-    if (this.currentStepId === 'general') return (this.generalForm?.valid ?? false) && this.apiConnectionValid;
+    if (this.currentStepId === 'general') return (this.generalForm?.valid ?? false) && this.apiConnectionValid && (!this.apiMode || !this.apiSource.existing || !!this.selectedApi);
     if (this.currentStepId === 'bundle') {
       return !(this.bundleChecked && this.prodSpecsBundle.length < 2);
     }
@@ -456,7 +457,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       return this.datasetValid;
     }
     if (this.currentStepId === 'apis') {
-      return this.apiSource.existing ? !!this.selectedApi && this.apiSource.credentials.valid : this.apiSource.newValid;
+      return this.apiSource.existing ? this.apiSource.credentials.valid : this.apiSource.newValid;
     }
 
     if (this.currentStepId === 'orchestrationPlan') {

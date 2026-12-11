@@ -1,5 +1,6 @@
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { swap } from 'src/app/shared/animations/swap.animation';
 import { characteristicsChanged } from 'src/app/shared/forms/spec-characteristics/spec-characteristics';
 import { SpecCharacteristicsComponent } from 'src/app/shared/forms/spec-characteristics/spec-characteristics.component';
 import { ApiDefinition } from 'src/app/models/api-access.model';
@@ -82,7 +83,7 @@ import { ProductDetails, composeDescription, emptyProductDetails, hasProductDeta
 import { previewPricesFromPlans } from './offer-preview.util';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 @Component({
-  animations: [reveal],
+  animations: [reveal, swap],
   selector: 'app-offer-form',
   standalone: true,
   imports: [
@@ -893,7 +894,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   validateCurrentStep(): boolean {
     switch (this.currentStepId) {
       case 'general':
-        return (this.productOfferForm.get('generalInfo')?.valid || false) && this.apiConnectionValid;
+        return (this.productOfferForm.get('generalInfo')?.valid || false) && this.apiConnectionValid && (!this.apiExisting || !!this.selectedExistingApiProdSpec);
       case 'productSpec':
         return !!this.productOfferForm.get('prodSpec')?.value;
       case 'dataset':

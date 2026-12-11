@@ -61,8 +61,20 @@
         <app-general-info-form [data]="offer" [formType]="formType" [form]="productOfferForm.controls['generalInfo']"
           [catalogSelectionRequired]="catalogSelectionRequired()" [availableCatalogs]="availableCatalogs"
           (catalogCreated)="onCatalogCreated($event)">
+          @if (apiOffer) {
+          <app-dynamic-form class="block" [fields]="apiSource.sourceFields" [formGroup]="apiSource.sourceForm" />
+          }
+          @if (apiExisting) {
+          <div @swap class="w-full" data-cy="existingApiProdSpecs">
+            <app-paginated-table data-cy="tableExistingApiProdSpecs" [columns]="existingApiProdSpecColumns" [fetchPage]="fetchExistingApiProdSpecs"
+              [selectable]="true" [selected]="selectedExistingApiProdSpec" (selectedChange)="onExistingApiProdSpecChange($event)"
+              emptyMessage="API_ACCESS._empty_reuse">
+            </app-paginated-table>
+            <p data-cy="existingApiProdSpecHint" class="text-sm text-content-muted mt-2">{{ (selectedExistingApiProdSpec ? 'API_ACCESS._reuse_policy_hint' : 'API_ACCESS._reuse_required') | translate }}</p>
+          </div>
+          }
           @if ((apiOffer || apiProduct) && !apiExisting) {
-          <app-dynamic-form class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+          <app-dynamic-form @swap class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
           }
           @if (datasetProduct && storedDataset?.fileId && storedDataset?.url; as fileUrl) {
           <div data-cy="datasetFileUrl">
@@ -162,20 +174,14 @@
       </div>
     </ng-template>
 
-    @if (apiOffer || apiProduct) {
+    @if ((apiOffer && !apiExisting) || apiProduct) {
     <ng-template stepperStep="SPEC_STEPS._policy" stepId="api">
       <div class="flex flex-col gap-5">
         <div>
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'API_ACCESS._step_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource" [choice]="apiOffer" [credentials]="credentialsEnabled">
-          <app-paginated-table data-cy="tableExistingApiProdSpecs" [columns]="existingApiProdSpecColumns" [fetchPage]="fetchExistingApiProdSpecs"
-            [selectable]="true" [selected]="selectedExistingApiProdSpec" (selectedChange)="onExistingApiProdSpecChange($event)"
-            emptyMessage="API_ACCESS._empty_reuse">
-          </app-paginated-table>
-          <p data-cy="existingApiProdSpecHint" class="text-sm text-content-muted mt-2">{{ (selectedExistingApiProdSpec ? 'API_ACCESS._reuse_policy_hint' : 'API_ACCESS._reuse_required') | translate }}</p>
-        </app-api-source>
+        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" />
       </div>
     </ng-template>
     } @else if (blueprintOffer) {
