@@ -21,6 +21,13 @@
       "src/*": ["./src/*"]
     }
   },
+  /* Cypress loads cypress.config.ts through ts-node with module=commonjs, which means moduleResolution=node10, an error since TypeScript 6.
+     Only ts-node reads this: the Angular builds do not. */
+  "ts-node": {
+    "compilerOptions": {
+      "ignoreDeprecations": "6.0"
+    }
+  },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
     "strictInjectionParameters": true,

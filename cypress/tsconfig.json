@@ -4,5 +4,7 @@
   "compilerOptions": {
     "types": ["cypress"],
     "lib": ["es2022", "dom"],
+    // Cypress's own preprocessor adds downlevelIteration, which TypeScript 6 reports as deprecated
+    "ignoreDeprecations": "6.0",
   }
 }
