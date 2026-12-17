@@ -51,7 +51,7 @@ export class PricePlansTableComponent {
         },
         {
           icon: 'trash', tooltip: 'FORMS.PRICE_PLANS._delete', dataCy: 'deletePricePlan',
-          buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+          variant: 'danger',
           onClick: (plan: PricePlan) => this.confirmDelete(plan, this.pricePlans.indexOf(plan)),
         },
       ],

@@ -71,7 +71,7 @@ export class SoftwareCharacteristicsComponent implements OnInit, OnDestroy {
         actions: [
           {
             icon: 'x', tooltip: 'CREATE_SOFTWARE._delete', dataCy: 'deleteChar',
-            buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+            variant: 'danger',
             onClick: (c: Characteristic) => this.deleteChar(this.characteristics.findIndex(item => item.id === c.id)),
           },
         ],

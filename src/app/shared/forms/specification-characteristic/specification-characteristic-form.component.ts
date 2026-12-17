@@ -186,7 +186,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
         header: '', type: 'actions', width: 'w-24',
         actions: [{
           icon: 'x', tooltip: '_delete', dataCy: 'removeCharValue',
-          buttonClass: '!w-7 !h-7 bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring',
+          variant: 'danger', buttonClass: '!w-7 !h-7',
           onClick: (v: CharacteristicValueSpecification) => this.removeValue(this.savedValues.indexOf(v)),
         }],
       });

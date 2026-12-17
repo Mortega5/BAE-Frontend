@@ -2,6 +2,19 @@ import { AppIconName } from 'src/app/shared/icon/icons';
 import { TemplateRef } from '@angular/core';
 import { BadgeStatus } from 'src/app/shared/badge/badge.component';
 
+export type ActionVariant = 'danger' | 'success';
+
+const ACTION_VARIANT_CLASS: Record<ActionVariant, string> = {
+  danger: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+  success: 'bg-success-solid hover:bg-success-solid-hover focus:ring-success-solid-ring text-white',
+};
+
+/** Classes of an action button in a table: its variant, else the default primary background, plus `buttonClass`. */
+export function actionButtonClass(action: { variant?: ActionVariant; buttonClass?: string }): string {
+  const base = action.variant ? ACTION_VARIANT_CLASS[action.variant] : action.buttonClass ? '' : 'table-input-action-bg';
+  return `${base} ${action.buttonClass ?? ''}`.trim();
+}
+
 /** A function of a row of the table. Declared as a method of an object so that a table of `Foo` rows still fits where a table of unknown rows is expected: the column is only ever called with a row of its own table. */
 export type RowFn<T, R> = { fn(item: T): R }['fn'];
 
@@ -50,7 +63,9 @@ export interface IconButtonTableColumn<T = unknown> extends BaseTableColumn<T> {
   /** Defaults to always visible when omitted. */
   showIf?: RowFn<T, boolean>;
   tooltip?: string;
-  /** Tailwind classes for the button background/focus ring. Defaults to the primary color. */
+  /** Solid colour of the button for destructive / confirming actions. Defaults to the primary colour. */
+  variant?: ActionVariant;
+  /** Extra Tailwind classes. Without a `variant` they replace the default primary background. */
   buttonClass?: string;
 }
 
@@ -61,7 +76,9 @@ export interface TableColumnAction<T = unknown> {
   showIf?: RowFn<T, boolean>;
   tooltip?: string;
   dataCy?: string;
-  /** Tailwind classes for the button background/focus ring. Defaults to the primary color. */
+  /** Solid colour of the button for destructive / confirming actions. Defaults to the primary colour. */
+  variant?: ActionVariant;
+  /** Extra Tailwind classes. Without a `variant` they replace the default primary background. */
   buttonClass?: string;
 }
 

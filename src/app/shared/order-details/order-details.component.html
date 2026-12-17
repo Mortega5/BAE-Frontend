@@ -97,7 +97,7 @@
                 <div class="flex flex-wrap justify-end gap-2">
                   @for (action of bulkItemActions; track action.dataCy) {
                     <button type="button" [attr.data-cy]="(action.dataCy ?? '') + 'All'"
-                      [ngClass]="action.buttonClass ?? 'table-input-action-bg'"
+                      [ngClass]="actionClass(action)"
                       class="flex items-center gap-2 px-3 h-9 text-sm font-medium rounded-full focus:ring-4 focus:ring-focus focus:outline-hidden table-input-action-text disabled:opacity-60 disabled:cursor-not-allowed"
                       [disabled]="!!bulkActionLoading" (click)="runBulkAction(action)">
                       @if (bulkActionLoading === (action.dataCy ?? action.state)) {
@@ -150,7 +150,7 @@
                         @for (action of orderItemActions; track action.tooltip) {
                           @if (!action.showIf || action.showIf(item)) {
                             <button type="button" [attr.data-cy]="action.dataCy"
-                              [ngClass]="action.buttonClass ?? 'table-input-action-bg'"
+                              [ngClass]="actionClass(action)"
                               class="flex items-center gap-2 px-3 h-9 text-sm font-medium rounded-full focus:ring-4 focus:ring-focus focus:outline-hidden table-input-action-text disabled:opacity-60 disabled:cursor-not-allowed"
                               [disabled]="loadingAction?.itemId === item.productOrderItem.id || !!bulkActionLoading"
                               (click)="action.onClick(item)">

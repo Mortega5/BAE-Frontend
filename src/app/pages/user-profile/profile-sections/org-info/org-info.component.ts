@@ -191,7 +191,7 @@ export class OrgInfoComponent implements OnInit, OnDestroy {
           { icon: 'edit', onClick: medium => this.showEdit(medium), dataCy: 'editContact' },
           {
             icon: 'trash', onClick: medium => this.removeMedium(medium), dataCy: 'deleteContact',
-            buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+            variant: 'danger',
           },
         ],
       } as TableColumn<ContactMediumRow>] : []),

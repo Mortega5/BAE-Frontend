@@ -159,7 +159,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
           },
           {
             icon: 'trash', tooltip: 'BLUEPRINT_PROD._delete_step', dataCy: 'deleteStep',
-            buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+            variant: 'danger',
             onClick: (s: OrchestrationStep) => this.deleteStep(this.orchestrationSteps.indexOf(s)),
           },
         ],

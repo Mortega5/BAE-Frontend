@@ -4,7 +4,7 @@ import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, D
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { TableColumn, TableColumnAction, TableSort } from 'src/app/models/table-column.model';
+import { actionButtonClass, TableColumn, TableColumnAction, TableSort } from 'src/app/models/table-column.model';
 import { BadgeComponent, BadgeStatus } from 'src/app/shared/badge/badge.component';
 
 import { IconComponent } from 'src/app/shared/icon/icon.component';
@@ -113,6 +113,8 @@ export class TableInputComponent<T = unknown> implements ControlValueAccessor, O
   }
 
   @HostListener('window:resize')
+  protected readonly actionClass = actionButtonClass;
+
   protected fit(): void {
     if (!this.reserveBelow) {
       this.fittedPx = null;

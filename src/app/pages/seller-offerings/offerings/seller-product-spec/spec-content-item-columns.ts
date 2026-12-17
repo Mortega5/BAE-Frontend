@@ -25,7 +25,7 @@ export function buildSpecContentItemColumns(
         { icon: 'edit', tooltip: 'CREATE_PROD_SPEC._edit', dataCy: `edit-${type}`, onClick: onEdit },
         {
           icon: 'trash', tooltip: 'CREATE_PROD_SPEC._delete', dataCy: `delete-${type}`,
-          buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+          variant: 'danger',
           onClick: onDelete,
         },
       ],

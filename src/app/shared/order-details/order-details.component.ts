@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TableColumnAction } from 'src/app/models/table-column.model';
+import { actionButtonClass, TableColumnAction } from 'src/app/models/table-column.model';
 import type { ProductOffering, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
 import type { Note, ProductOrder } from 'src/app/models/tmf/product-order';
 import { AccountServiceService, BillingAccount, BillingContactMedium } from 'src/app/services/account-service.service';
@@ -57,6 +57,7 @@ import { IconComponent } from 'src/app/shared/icon/icon.component';
   templateUrl: './order-details.component.html'
 })
 export class OrderDetailsComponent implements OnInit, OnDestroy {
+  protected readonly actionClass = actionButtonClass;
   private localStorage = inject(LocalStorageService);
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
@@ -93,7 +94,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
   protected readonly orderItemActions: OrderItemAction[] = [
     {
       state: 'cancelled', icon: 'x', tooltip: 'PRODUCT_ORDERS._reject_order', dataCy: 'rejectOrder',
-      buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+      variant: 'danger',
       onClick: (item: EnrichedOrderItem) => this.openModal('cancelled', item),
       showIf: (item: EnrichedOrderItem) => this.canAcknowledgeOrReject(item),
       // Goes through the confirm modal (see onClick above), so it's excluded from
@@ -111,7 +112,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
     {
       state: 'inProgress', icon: 'player-play', tooltip: 'PRODUCT_ORDERS._start_treatment', dataCy: 'startOrderTreatment',
       bulkTooltip: 'PRODUCT_ORDERS._start_treatment_all',
-      buttonClass: 'bg-success-solid hover:bg-success-solid-hover focus:ring-success-solid-ring text-white',
+      variant: 'success',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('inProgress', item, 'startOrderTreatment'),
       showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'acknowledged',
       bulkable: true,
@@ -119,7 +120,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
     {
       state: 'failed', icon: 'x', tooltip: 'PRODUCT_ORDERS._fail_order', dataCy: 'failOrder',
       bulkTooltip: 'PRODUCT_ORDERS._fail_order_all',
-      buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+      variant: 'danger',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('failed', item, 'failOrder'),
       showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
       bulkable: true,
@@ -127,7 +128,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
     {
       state: 'completed', icon: 'check', tooltip: 'PRODUCT_ORDERS._complete_order', dataCy: 'completeOrder',
       bulkTooltip: 'PRODUCT_ORDERS._complete_order_all',
-      buttonClass: 'bg-success-solid hover:bg-success-solid-hover focus:ring-success-solid-ring text-white',
+      variant: 'success',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('completed', item, 'completeOrder'),
       showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
       bulkable: true,

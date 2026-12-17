@@ -99,7 +99,7 @@ export class CharacteristicsEditorComponent {
         header: 'CHAR_SPEC._actions', type: 'actions', width: 'w-24',
         actions: [{
           icon: 'x', tooltip: '_delete', dataCy: 'deleteChar',
-          buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
+          variant: 'danger',
           onClick: (c: CharacteristicItem) => this.deleteChar(c),
         }],
       });
