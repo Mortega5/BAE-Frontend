@@ -77,6 +77,12 @@
   --color-success: var(--theme-success-text);
   --color-success-soft: var(--theme-success-bg);
   --color-success-border: var(--theme-success-border);
+  --color-danger-solid: var(--theme-danger-solid);
+  --color-danger-solid-hover: var(--theme-danger-solid-hover);
+  --color-danger-solid-ring: var(--theme-danger-solid-ring);
+  --color-success-solid: var(--theme-success-solid);
+  --color-success-solid-hover: var(--theme-success-solid-hover);
+  --color-success-solid-ring: var(--theme-success-solid-ring);
   --color-warning: var(--theme-warning-text);
   --color-warning-soft: var(--theme-warning-bg);
   --color-warning-border: var(--theme-warning-border);

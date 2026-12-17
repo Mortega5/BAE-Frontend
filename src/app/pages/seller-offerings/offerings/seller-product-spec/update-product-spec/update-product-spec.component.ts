@@ -187,7 +187,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       header: 'UPDATE_PROD_SPEC._actions', type: 'actions', width: 'w-24',
       actions: [{
         icon: 'trash', tooltip: 'CREATE_PROD_SPEC._delete', dataCy: 'productSpecDeleteRelationship',
-        buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white', onClick: (rel: ProdRelationship) => this.deleteRel(rel),
+        buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white', onClick: (rel: ProdRelationship) => this.deleteRel(rel),
       }],
     },
   ];
@@ -199,7 +199,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       header: 'CREATE_PROD_SPEC._actions', type: 'actions', width: 'w-24',
       actions: [{
         icon: 'trash', tooltip: '_delete', dataCy: 'removeEndpointUrl',
-        buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+        buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
         onClick: (item: EndpointUrl) => this.removeEndpointUrl(this.endpointUrls.indexOf(item)),
       }],
     },

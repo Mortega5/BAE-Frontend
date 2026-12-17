@@ -93,7 +93,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
   protected readonly orderItemActions: OrderItemAction[] = [
     {
       state: 'cancelled', icon: 'x', tooltip: 'PRODUCT_ORDERS._reject_order', dataCy: 'rejectOrder',
-      buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+      buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
       onClick: (item: EnrichedOrderItem) => this.openModal('cancelled', item),
       showIf: (item: EnrichedOrderItem) => this.canAcknowledgeOrReject(item),
       // Goes through the confirm modal (see onClick above), so it's excluded from
@@ -111,7 +111,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
     {
       state: 'inProgress', icon: 'player-play', tooltip: 'PRODUCT_ORDERS._start_treatment', dataCy: 'startOrderTreatment',
       bulkTooltip: 'PRODUCT_ORDERS._start_treatment_all',
-      buttonClass: 'bg-green-500 hover:bg-green-600 focus:ring-green-300 text-white',
+      buttonClass: 'bg-success-solid hover:bg-success-solid-hover focus:ring-success-solid-ring text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('inProgress', item, 'startOrderTreatment'),
       showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'acknowledged',
       bulkable: true,
@@ -119,7 +119,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
     {
       state: 'failed', icon: 'x', tooltip: 'PRODUCT_ORDERS._fail_order', dataCy: 'failOrder',
       bulkTooltip: 'PRODUCT_ORDERS._fail_order_all',
-      buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+      buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('failed', item, 'failOrder'),
       showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
       bulkable: true,
@@ -127,7 +127,7 @@ export class OrderDetailsComponent implements OnInit, OnDestroy {
     {
       state: 'completed', icon: 'check', tooltip: 'PRODUCT_ORDERS._complete_order', dataCy: 'completeOrder',
       bulkTooltip: 'PRODUCT_ORDERS._complete_order_all',
-      buttonClass: 'bg-green-500 hover:bg-green-600 focus:ring-green-300 text-white',
+      buttonClass: 'bg-success-solid hover:bg-success-solid-hover focus:ring-success-solid-ring text-white',
       onClick: (item: EnrichedOrderItem) => this.runItemAction('completed', item, 'completeOrder'),
       showIf: (item: EnrichedOrderItem) => this.isSellerTreatingManualItem(item) && item.productOrderItem.state === 'inProgress',
       bulkable: true,

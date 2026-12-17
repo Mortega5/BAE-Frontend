@@ -38,7 +38,7 @@ export class PriceComponentsTableComponent {
         },
         {
           icon: 'trash', tooltip: 'FORMS.PRICE_PLAN_COMPONENT._delete', dataCy: 'ppDeletePriceComponent',
-          buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+          buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
           onClick: (component: PriceComponent) => this.confirmDelete(component),
         },
       ],

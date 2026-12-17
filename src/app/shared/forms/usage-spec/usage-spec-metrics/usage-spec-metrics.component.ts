@@ -85,7 +85,7 @@ export class UsageSpecMetricsComponent implements OnInit {
         {
           icon: 'trash', onClick: (metric: UsageMetric) => this.deleteMetric(metric), dataCy: 'deleteMetric',
           tooltip: 'USAGE_SPECS._delete_metric',
-          buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+          buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
         },
       ],
     },

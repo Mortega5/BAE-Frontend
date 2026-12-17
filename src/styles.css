@@ -116,6 +116,13 @@ body {
   --theme-success-text: rgb(21 128 61);
   --theme-success-bg: rgb(240 253 244);
   --theme-success-border: rgb(187 247 208);
+  /* Solid fills for destructive / confirming action buttons (white text on top), with hover and focus ring. */
+  --theme-danger-solid: rgb(239 68 68);
+  --theme-danger-solid-hover: rgb(220 38 38);
+  --theme-danger-solid-ring: rgb(252 165 165);
+  --theme-success-solid: rgb(34 197 94);
+  --theme-success-solid-hover: rgb(22 163 74);
+  --theme-success-solid-ring: rgb(134 239 172);
   --theme-warning-text: rgb(180 83 9);
   --theme-warning-bg: rgb(255 251 235);
   --theme-warning-border: rgb(253 230 138);
