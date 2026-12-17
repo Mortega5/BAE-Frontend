@@ -1,7 +1,6 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faCommentDots, faDownload } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { LoginInfo } from 'src/app/models/interfaces';
@@ -34,15 +33,15 @@ type OfferRow = Quote & { providerName: string; primaryState: string };
 
 /** Buyer's page for one tender: its request, its actions, and the offers of the invited providers. */
 @Component({
-  selector: 'app-tender-detail',
-  standalone: true,
-  imports: [LocaleDatePipe, TranslateModule, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
-    NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
-    CreateTenderModalComponent],
-  templateUrl: './tender-detail.component.html',
+    selector: 'app-tender-detail',
+    imports: [LocaleDatePipe, TranslatePipe, ContentCardComponent, ButtonComponent, BadgeComponent, LoadingSpinnerComponent,
+        NotFoundStateComponent, PaginatedTableComponent, ConfirmModalComponent, QuoteDetailsModalComponent, ChatModalComponent,
+        CreateTenderModalComponent],
+    templateUrl: './tender-detail.component.html'
 })
 export class TenderDetailComponent implements OnInit {
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private quoteService = inject(QuoteService);
   private localStorage = inject(LocalStorageService);
@@ -107,7 +106,7 @@ export class TenderDetailComponent implements OnInit {
     if (aux && aux.logged_as == aux.id) {
       this.currentUserId = aux.partyId;
     } else if (aux?.logged_as) {
-      this.currentUserId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId ?? null;
+      this.currentUserId = aux.organizations.find((element) => element.id == aux.logged_as)?.partyId ?? null;
     }
 
     this.offerColumns = [
@@ -120,9 +119,9 @@ export class TenderDetailComponent implements OnInit {
       {
         header: 'TENDERS._actions', type: 'actions', width: 'w-32',
         actions: [
-          { icon: faCommentDots, tooltip: 'TENDERS._chat', onClick: offer => this.openChat(offer), dataCy: 'offerChat' },
+          { icon: 'message-dots', tooltip: 'TENDERS._chat', onClick: offer => this.openChat(offer), dataCy: 'offerChat' },
           {
-            icon: faDownload, tooltip: 'TENDERS._download', onClick: offer => this.downloadAttachment(offer), dataCy: 'offerAttachment',
+            icon: 'download', tooltip: 'TENDERS._download', onClick: offer => this.downloadAttachment(offer), dataCy: 'offerAttachment',
             showIf: offer => !!offer.quoteItem?.some(item => item.attachment?.length),
           },
         ],
@@ -140,6 +139,7 @@ export class TenderDetailComponent implements OnInit {
       return;
     }
     this.loading = true;
+    this.cdr.markForCheck();
     try {
       const tender = await firstValueFrom(this.quoteService.getQuoteById(id));
       if (tender?.category !== QUOTE_CATEGORIES.COORDINATOR) {
@@ -153,6 +153,7 @@ export class TenderDetailComponent implements OnInit {
       this.notFound = true;
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -209,7 +210,7 @@ export class TenderDetailComponent implements OnInit {
   downloadAttachment(quote: Quote) {
     this.quoteService.downloadAttachment(quote).subscribe({
       next: () => this.notificationService.showSuccess('TENDERS._download_started'),
-      error: (error: any) => this.notificationService.showError('TENDERS._download_error', { details: error?.message }),
+      error: (error: Error) => this.notificationService.showError('TENDERS._download_error', { details: error?.message }),
     });
   }
 
@@ -288,7 +289,7 @@ export class TenderDetailComponent implements OnInit {
         this.notificationService.showSuccess(success);
         void this.loadTender();
       },
-      error: (error: any) => this.notificationService.showError(failure, { details: error?.message }),
+      error: (error: Error) => this.notificationService.showError(failure, { details: error?.message }),
     });
   }
 
@@ -309,7 +310,7 @@ export class TenderDetailComponent implements OnInit {
       return Promise.resolve(id);
     }
     return this.accountService.getOrgInfo(id).then(
-      (org: any) => org?.tradingName || org?.name || id,
+      (org) => org?.tradingName || org?.name || id,
       () => id,
     );
   }

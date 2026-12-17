@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 type GoogleTagManagerWindow = Window & {
-  dataLayer?: Array<Record<string, unknown>>;
+  dataLayer?: Record<string, unknown>[];
 };
 
 @Injectable({

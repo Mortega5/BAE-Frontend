@@ -1,26 +1,38 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { finalize, lastValueFrom, Observable, shareReplay } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { components } from "../models/product-catalog";
 import { LocalStorageService } from "./local-storage.service";
-type ProductOffering = components["schemas"]["ProductOffering"];
+import { LoginInfo } from '../models/interfaces';
+
+/** What the proxy answers to `/logintoken`. */
+export interface LoginTokenResponse {
+  id: string;
+  username: string;
+  email: string;
+  accessToken: string;
+  expire: number;
+  partyId: string;
+  roles: LoginInfo['roles'];
+  organizations: LoginInfo['organizations'];
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class LoginServiceService {
-  public static BASE_URL: String = environment.BASE_URL;
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
 
-  private loginRequest$: Observable<any> | null = null;
+  public static BASE_URL: string = environment.BASE_URL;
 
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
+  private loginRequest$: Observable<LoginTokenResponse> | null = null;
 
-  getLogin(token: any) {
+  getLogin(token: string) {
     // Share the in-flight request instead of firing a duplicate one if a
     // call is already pending; the cache is cleared once it settles.
     if (!this.loginRequest$) {
-      let url = `${LoginServiceService.BASE_URL}/logintoken`;
+      const url = `${LoginServiceService.BASE_URL}/logintoken`;
 
       let header = {}
 
@@ -33,7 +45,7 @@ export class LoginServiceService {
         }
       }
 
-      this.loginRequest$ = this.http.get<any>(url, header).pipe(
+      this.loginRequest$ = this.http.get<LoginTokenResponse>(url, header).pipe(
         shareReplay(1),
         finalize(() => { this.loginRequest$ = null; })
       );
@@ -43,10 +55,10 @@ export class LoginServiceService {
   }
 
   doLogin() {
-    let url = `${LoginServiceService.BASE_URL}/login`;
+    const url = `${LoginServiceService.BASE_URL}/login`;
     console.log('-- login --')
     this.http
-      .get<any>(url, { observe: "response" })
+      .get<unknown>(url, { observe: "response" })
       .subscribe({
         next: (v) => console.log(v),
         error: (e) => console.error(e),
@@ -56,8 +68,8 @@ export class LoginServiceService {
   }
 
   logout() {
-    let url = `${LoginServiceService.BASE_URL}/logout`;
+    const url = `${LoginServiceService.BASE_URL}/logout`;
     console.log('-- logout --')
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<unknown>(url));
   }
 }

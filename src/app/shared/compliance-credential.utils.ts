@@ -2,7 +2,16 @@ import { jwtDecode } from 'jwt-decode';
 
 const ALLOWED_COMPLIANCE_LEVELS = ['NL', 'BL', 'P', 'PP'];
 
-function extractCredential(decoded: any): any {
+interface VerifiableCredentialLike {
+  credentialSubject?: Record<string, unknown>;
+}
+
+interface DecodedVcToken extends VerifiableCredentialLike {
+  verifiableCredential?: VerifiableCredentialLike;
+  vc?: VerifiableCredentialLike;
+}
+
+function extractCredential(decoded: DecodedVcToken | null | undefined): VerifiableCredentialLike | null {
   if (!decoded) return null;
 
   if (decoded.verifiableCredential) return decoded.verifiableCredential;
@@ -12,7 +21,7 @@ function extractCredential(decoded: any): any {
   return null;
 }
 
-export function extractComplianceLevelFromVcToken(vcToken: any): string {
+export function extractComplianceLevelFromVcToken(vcToken: unknown): string {
   if (!vcToken || typeof vcToken !== 'string') return 'NL';
 
   try {

@@ -1,19 +1,19 @@
 import { HttpClient } from '@angular/common/http';
-import { TranslateLoader } from '@ngx-translate/core';
+import { TranslateLoader, TranslationObject } from '@ngx-translate/core';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, switchMap, take } from 'rxjs/operators';
 import { ThemeService } from './theme.service';
 
 export class ThemeAwareTranslateLoader implements TranslateLoader {
 
-  private cache = new Map<string, Observable<any>>();
+  private cache = new Map<string, Observable<TranslationObject>>();
 
   constructor(
     private http: HttpClient,
     private themeService: ThemeService
   ) {}
 
-  public getTranslation(lang: string): Observable<any> {
+  public getTranslation(lang: string): Observable<TranslationObject> {
     return this.themeService.currentTheme$.pipe(
       filter(theme => theme !== null),
       take(1),
@@ -25,11 +25,11 @@ export class ThemeAwareTranslateLoader implements TranslateLoader {
           return this.cache.get(cacheKey)!;
         }
 
-        const common$ = this.http.get(`assets/i18n/${lang}.json`);
+        const common$ = this.http.get<TranslationObject>(`assets/i18n/${lang}.json`);
         const translation$ = themeName
           ? forkJoin([
               common$,
-              this.http.get(`assets/i18n/themes/${lang}-${themeName}.json`).pipe(catchError(() => of({})))
+              this.http.get<TranslationObject>(`assets/i18n/themes/${lang}-${themeName}.json`).pipe(catchError(() => of({} as TranslationObject)))
             ]).pipe(map(([common, theme]) => this.deepMerge(common, theme)))
           : common$;
 
@@ -40,17 +40,19 @@ export class ThemeAwareTranslateLoader implements TranslateLoader {
     );
   }
 
-  private deepMerge(target: any, source: any): any {
-    const output = { ...target };
+  private deepMerge(target: TranslationObject, source: TranslationObject): TranslationObject {
+    const output: TranslationObject = { ...target };
     for (const key of Object.keys(source)) {
-      output[key] = this.isObject(source[key]) && this.isObject(target?.[key])
-        ? this.deepMerge(target[key], source[key])
-        : source[key];
+      const sourceValue = source[key];
+      const targetValue = target?.[key];
+      output[key] = this.isObject(sourceValue) && this.isObject(targetValue)
+        ? this.deepMerge(targetValue, sourceValue)
+        : sourceValue;
     }
     return output;
   }
 
-  private isObject(value: any): boolean {
+  private isObject(value: unknown): value is TranslationObject {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
   }
 }

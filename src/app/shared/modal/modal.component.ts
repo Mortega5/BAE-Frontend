@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { filter } from 'rxjs/operators';
@@ -13,10 +13,10 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
  * carousel track) can't mispositon it; the CDK handles the backdrop, Escape and
  * scroll blocking. */
 @Component({
-  selector: 'app-modal',
-  standalone: true,
-  imports: [ContentCardComponent],
-  templateUrl: './modal.component.html',
+    selector: 'app-modal',
+    imports: [ContentCardComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './modal.component.html'
 })
 export class ModalComponent implements OnChanges, OnDestroy {
   @Input() visible = false;
@@ -35,7 +35,11 @@ export class ModalComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible']) {
-      this.visible ? this.open() : this.close();
+      if (this.visible) {
+        this.open();
+      } else {
+        this.close();
+      }
     }
   }
 

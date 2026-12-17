@@ -1,30 +1,32 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { applySort, PageRequest, PageResult } from '../models/pagination.model';
-import { components } from "../models/resource-catalog";
-import { SoftwareSupportPackage, SoftwareSupportPackageSpecification } from "../models/software.model";
+import type { ResourceSpecification, ResourceSpecification_Create, ResourceSpecification_Update } from 'src/app/models/tmf/resource-catalog';
+import { SoftwareSpecification, SoftwareSupportPackage, SoftwareSupportPackageSpecification } from "../models/software.model";
 import { AssetType } from '../models/asset-type.model';
 import { LocalStorageService } from "./local-storage.service";
 
-type ResourceSpecification_Create = components["schemas"]["ResourceSpecification_Create"];
 
 export type ResourceSpecType = 'ResourceSpecification' | 'SoftwareSpecification' | 'SoftwareSupportPackageSpecification';
 
-export interface PaginationParams<T = Record<string, any>> {
+export interface PaginationParams<T = Record<string, unknown>> {
   page?: number;
   limit?: number;
   sort?: string;
-  filter?: Partial<Record<keyof T | 'q', any>>;
+  filter?: Partial<Record<keyof T | 'q', string | string[]>>;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class ResourceSpecServiceService {
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
 
-  public static BASE_URL: String = environment.BASE_URL;
+
+  public static BASE_URL: string = environment.BASE_URL;
   public static RES_SPEC_LIMIT: number = environment.RES_SPEC_LIMIT;
 
   private readonly RESOURCE_API = {
@@ -45,14 +47,13 @@ export class ResourceSpecServiceService {
       spec: environment.RESOURCE_SPEC
     }
   } as const;
-  constructor(private http: HttpClient, private localStorage: LocalStorageService) { }
 
-  private getType(data: any) {
+  private getType(data: Record<string, string | undefined>) {
 
     return data['@type'] ? data['@type'] : 'ResourceSpecification';
   }
 
-  getResourceSpecByUser(page: any, status: any[], partyId: any, sort?: any, type: ResourceSpecType = 'ResourceSpecification') {
+  getResourceSpecByUser(page: number, status: string[], partyId: string, sort?: string, type: ResourceSpecType = 'ResourceSpecification') {
 
     const resource = this.RESOURCE_API[type]?.resource;
     const spec = this.RESOURCE_API[type].spec;
@@ -74,14 +75,14 @@ export class ResourceSpecServiceService {
       url = url + '&lifecycleStatus=' + lifeStatus;
     }
 
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<ResourceSpecification[]>(url));
   }
 
-  async getResourceSpecByUserPaged(params: PageRequest, filter: Record<string, string> | undefined, status: any[], partyId: any, type: ResourceSpecType = 'ResourceSpecification'): Promise<PageResult<any>> {
+  async getResourceSpecByUserPaged(params: PageRequest, filter: Record<string, string> | undefined, status: string[], partyId: string, type: ResourceSpecType = 'ResourceSpecification'): Promise<PageResult<ResourceSpecification>> {
     const resource = this.RESOURCE_API[type]?.resource;
     const spec = this.RESOURCE_API[type].spec;
 
-    const codeParams: Record<string, any> = {
+    const codeParams: Record<string, string | number> = {
       limit: params.limit,
       offset: params.offset,
       'relatedParty.id': partyId,
@@ -94,7 +95,7 @@ export class ResourceSpecServiceService {
     const queryParams = { ...filter, ...codeParams };
 
     const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}`;
-    const response = await lastValueFrom(this.http.get<any[]>(url, { params: queryParams, observe: 'response' }));
+    const response = await lastValueFrom(this.http.get<ResourceSpecification[]>(url, { params: queryParams, observe: 'response' }));
     const items = response.body ?? [];
     const total = Number(response.headers.get('X-Total-Count') ?? items.length);
     return { items, total };
@@ -105,35 +106,37 @@ export class ResourceSpecServiceService {
     return this.http.get<AssetType[]>(`${ResourceSpecServiceService.BASE_URL}${environment.CHARGING}/api/assetManagement/assetTypes`, { params: { type: 'resource' } });
   }
 
-  getResSpecById(id: any, type: ResourceSpecType = 'ResourceSpecification') {
+  getResSpecById(id: string, type: 'SoftwareSpecification'): Promise<SoftwareSpecification>;
+  getResSpecById(id: string, type?: ResourceSpecType): Promise<ResourceSpecification>;
+  getResSpecById(id: string, type: ResourceSpecType = 'ResourceSpecification'): Promise<ResourceSpecification | SoftwareSpecification> {
 
     const resource = this.RESOURCE_API[type].resource;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
 
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<ResourceSpecification | SoftwareSpecification>(url));
   }
 
   postResSpec(body: ResourceSpecification_Create, type: ResourceSpecType = 'ResourceSpecification') {
 
     const resource = this.RESOURCE_API[type]?.resource || type;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}`;
-    return this.http.post<any>(url, body);
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}`;
+    return this.http.post<ResourceSpecification>(url, body);
   }
 
-  updateResSpec(body: any, id: any, type: ResourceSpecType = 'ResourceSpecification') {
+  updateResSpec(body: ResourceSpecification_Update, id: string, type: ResourceSpecType = 'ResourceSpecification') {
     const resource = this.RESOURCE_API[type].resource;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
-    return this.http.patch<any>(url, body);
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
+    return this.http.patch<ResourceSpecification>(url, body);
   }
 
-  deleteResSpec(id: any, type: ResourceSpecType = 'ResourceSpecification') {
+  deleteResSpec(id: string, type: ResourceSpecType = 'ResourceSpecification') {
     const resource = this.RESOURCE_API[type].resource;
     const spec = this.RESOURCE_API[type].spec;
-    let url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
-    return this.http.delete<any>(url);
+    const url = `${ResourceSpecServiceService.BASE_URL}${resource}${spec}/${id}`;
+    return this.http.delete<unknown>(url);
   }
 
   // TODO: review partyId
@@ -142,7 +145,7 @@ export class ResourceSpecServiceService {
     const limit = pagination.limit || ResourceSpecServiceService.RES_SPEC_LIMIT;
     const page = pagination.page || 0;
 
-    const params: Record<string, string> = {
+    const params: Record<string, string | string[]> = {
       resourceStatus: 'available',
       ...pagination.filter,
       'relatedParty.id': partyId,
@@ -161,7 +164,7 @@ export class ResourceSpecServiceService {
 
   async getSoftwareSupportPackagesPaged(params: PageRequest, partyId: string): Promise<PageResult<SoftwareSupportPackage>> {
     const { resource, spec } = this.RESOURCE_API['SoftwareSupportPackage'];
-    const codeParams: Record<string, any> = {
+    const codeParams: Record<string, string | number> = {
       limit: params.limit,
       offset: params.offset,
       resourceStatus: 'available',
@@ -196,7 +199,7 @@ export class ResourceSpecServiceService {
     const limit = pagination.limit || ResourceSpecServiceService.RES_SPEC_LIMIT;
     const page = pagination.page || 0;
 
-    const params: Record<string, string> = {
+    const params: Record<string, string | string[]> = {
       lifecycleStatus: ['Active', 'Launched'],
       ...pagination.filter,
       'relatedParty.id': partyId,

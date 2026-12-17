@@ -1,16 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-type HeroLogo = { name: string; file: string; height: number };
+interface HeroLogo { name: string; file: string; height: number }
 
 @Component({
-  selector: 'app-landing-hero',
-  standalone: true,
-  templateUrl: './landing-hero.component.html',
-  styleUrl: './landing-hero.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule, RouterLink]
+    selector: 'app-landing-hero',
+    templateUrl: './landing-hero.component.html',
+    styleUrl: './landing-hero.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslatePipe, RouterLink]
 })
 export class LandingHeroComponent {
   heroLogos: HeroLogo[] = [

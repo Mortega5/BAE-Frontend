@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Blinker:wght@300;400;600;700&display=swap');
-
 .chatbot-widget, .chatbot-widget * {
     box-sizing: border-box;
     margin: 0;
@@ -16,9 +14,9 @@
 .chatbot-widget * {
     --primaryBoxShadow: 0px 10px 15px rgba(0, 0, 0, 0.1);
     --secondaryBoxShadow: 0px -10px 15px rgba(0, 0, 0, 0.1);
-    --primary-dark-blue: rgb(var(--theme-primary-100));
-    --secondary-dark-blue: rgb(var(--theme-secondary-100));
-    --secondary-light-blue: rgb(var(--theme-secondary-50));
+    --primary-dark-blue: var(--theme-primary-100);
+    --secondary-dark-blue: var(--theme-secondary-100);
+    --secondary-light-blue: var(--theme-secondary-50);
     --type-white: #FFFFFF; /* the panel is a light surface in both modes */
 }
 

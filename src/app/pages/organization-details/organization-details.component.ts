@@ -1,13 +1,14 @@
-import { Location } from '@angular/common';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
+import { Location, NgClass } from '@angular/common';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { faEarthAmericas } from '@fortawesome/free-solid-svg-icons';
-import { faCheck, faChevronDown, faChevronRight, faEnvelope, faGlobe, faGrid2, faLocationDot, faPhone } from '@fortawesome/pro-solid-svg-icons';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { availableFilters, searchCategoriesConfig } from 'src/app/data/availableFilters';
 import { iconForCategory } from 'src/app/data/categoryIcons';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { ContactMedium, Organization } from 'src/app/models/tmf/party-catalog';
+import type { RelatedParty } from 'src/app/models/product.model';
 import { Category } from 'src/app/models/interfaces';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -15,8 +16,20 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
 import { EventMessageService } from "../../services/event-message.service";
 import { ThemeService } from '../../services/theme.service';
+import { ContentCardComponent } from '../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { DropdownPanelComponent } from '../../shared/dropdown-panel/dropdown-panel.component';
+import { SearchInputComponent } from '../../shared/search-input/search-input.component';
+import { CategoriesFilterComponent } from '../../shared/categories-filter/categories-filter.component';
+import { TabsComponent } from '../../shared/tabs/tabs.component';
+import { TabDirective } from '../../shared/tabs/tab.directive';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { CardComponent } from '../../shared/card/card.component';
+import { ModalComponent } from '../../shared/modal/modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
-type ToolbarFilter = {
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface ToolbarFilter {
   key: string;
   label: string;
   source: 'configured' | 'categoryRoot';
@@ -25,7 +38,7 @@ type ToolbarFilter = {
   selectedIds: string[];
   open: boolean;
   dropTop?: number | null;
-};
+}
 
 type OrganizationDetailsMode = 'catalog' | 'organization';
 type ContactMediumKind = 'email' | 'phone' | 'address' | 'website';
@@ -40,17 +53,29 @@ interface DisplayContactMedium {
 }
 
 @Component({
-  selector: 'app-organization-details',
-  templateUrl: './organization-details.component.html',
-  styleUrl: './organization-details.component.css'
+    selector: 'app-organization-details',
+    templateUrl: './organization-details.component.html',
+    styleUrl: './organization-details.component.css',
+    imports: [IconComponent, NgClass, RouterLink, ContentCardComponent, ButtonComponent, DropdownPanelComponent, SearchInputComponent, CategoriesFilterComponent, TabsComponent, TabDirective, LoadingSpinnerComponent, CardComponent, ModalComponent, TranslatePipe]
 })
 export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private accService = inject(AccountServiceService);
+  private location = inject(Location);
+  private api = inject(ApiServiceService);
+  private renderer = inject(Renderer2);
+  private themeService = inject(ThemeService);
 
-  id: any;
+
+  id: string | null;
   mode: OrganizationDetailsMode = 'organization';
   notFound = false;
-  orgInfo: any;
-  logo: any = undefined;
+  orgInfo: Organization | undefined;
+  logo: string | undefined = undefined;
 
   get defaultLogo(): string | undefined {
     return this.themeService.getCurrentThemeConfig()?.assets.defaultLogoUrl;
@@ -65,29 +90,20 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
   get hasContact(): boolean { return this.supportContacts.length > 0; }
   get contactCount(): number { return this.supportContacts.length; }
-  description: any = undefined;
-  website: any;
-  country: any;
-  email: string = '';
-  phone: string = '';
-  address: string = '';
-  servicesCount: number = 0;
-  protected readonly faEarthAmericas = faEarthAmericas;
-  protected readonly faCheck = faCheck;
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faChevronRight = faChevronRight;
-  protected readonly faEnvelope = faEnvelope;
-  protected readonly faGlobe = faGlobe;
-  protected readonly faGrid2 = faGrid2;
-  protected readonly faLocationDot = faLocationDot;
-  protected readonly faPhone = faPhone;
+  description: string | undefined = undefined;
+  website: string | undefined;
+  country: string | undefined;
+  email = '';
+  phone = '';
+  address = '';
+  servicesCount = 0;
   protected readonly iconForCategory = iconForCategory;
 
   serviceSearch = new FormControl();
   serviceKeywords: string | undefined;
   toolbarFilters: ToolbarFilter[] = [];
 
-  services: any[] = [];
+  services: ProductOffering[] = [];
   /** Total matching offerings for the current filters/keywords, from X-Total-Count. */
   serviceTotal = 0;
   servicesLoading = false;
@@ -135,27 +151,18 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private accService: AccountServiceService,
-    private location: Location,
-    private api: ApiServiceService,
-    private renderer: Renderer2,
-    private themeService: ThemeService
-  ) {
+  constructor() {
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'FiltersCommitted') {
         this.reloadServices();
         this.cdr.detectChanges();
+        this.cdr.markForCheck();
       } else if (ev.type === 'ChangedSession') {
         // Private offers depend on who is logged in
         this.offerTab = 'public';
         this.hasPrivateOffers = false;
         this.reloadServices();
+        this.cdr.markForCheck();
       }
     });
   }
@@ -163,6 +170,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   ngOnInit(): void {
     this.serviceSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => {
       if (!v) { this.serviceKeywords = undefined; this.syncUrl(); this.reloadServices(); }
+      this.cdr.markForCheck();
     });
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.id = params.get('id');
@@ -170,6 +178,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.resetPageState();
       this.applyQueryParams();
       this.loadPage();
+      this.cdr.markForCheck();
     });
   }
 
@@ -240,19 +249,20 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   private async loadCatalogPage(): Promise<void> {
     const catalogId = this.id;
     const requestKey = this.currentRequestKey();
-    let owner: any;
+    let owner: RelatedParty | undefined;
     try {
-      const catalog = await this.api.getCatalog(catalogId);
+      const catalog = await this.api.getCatalog(catalogId as string);
       if (this.currentRequestKey() !== requestKey) { return; }
-      const parties: any[] = catalog?.relatedParty ?? [];
-      owner = parties.find((p: any) => p?.role === environment.SELLER_ROLE)
-        ?? parties.find((p: any) => p?.id && String(p.id).includes('organization'));
+      const parties = catalog?.relatedParty ?? [];
+      owner = parties.find(p => p?.role === environment.SELLER_ROLE)
+        ?? parties.find(p => p?.id && String(p.id).includes('organization'));
     } catch (err) {
       console.warn('Catalog unavailable:', err);
     }
     if (this.currentRequestKey() !== requestKey) { return; }
     if (!owner?.id) {
       this.notFound = true;
+      this.cdr.markForCheck();
       return;
     }
     await this.loadOwnerInfo(owner.id, requestKey);
@@ -268,6 +278,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
 
     if (!orgId) {
       this.notFound = true;
+      this.cdr.markForCheck();
       return;
     }
 
@@ -288,15 +299,15 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.orgInfo = org;
       console.log(this.orgInfo)
       const chars = this.orgInfo?.partyCharacteristic ?? [];
-      for (let i = 0; i < chars.length; i++) {
-        if (chars[i].name == 'logo') {
-          this.logo = chars[i].value
+      for (const item of chars) {
+        if (item.name == 'logo') {
+          this.logo = item.value as string
         }
-        if (chars[i].name == 'website') {
-          this.website = chars[i].value
+        if (item.name == 'website') {
+          this.website = item.value as string
         }
-        if (chars[i].name == 'description') {
-          this.description = chars[i].value
+        if (item.name == 'description') {
+          this.description = item.value as string
         }
       }
       if (!this.logo) {
@@ -317,15 +328,18 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
         const el = this.descPara?.nativeElement;
         this.descTruncated = !!el && el.scrollHeight > el.clientHeight + 1;
         this.cdr.detectChanges();
+        this.cdr.markForCheck();
       });
+      this.cdr.markForCheck();
     }).catch(err => {
       if (this.currentRequestKey() !== requestKey) { return; }
       console.warn('Organization unavailable:', err);
       this.notFound = true;
+      this.cdr.markForCheck();
     })
   }
 
-  private buildContactMediums(contactMedium: any[] | undefined): DisplayContactMedium[] {
+  private buildContactMediums(contactMedium: ContactMedium[] | undefined): DisplayContactMedium[] {
     if (!Array.isArray(contactMedium)) return [];
 
     const grouped = new Map<ContactMediumKind, DisplayContactMedium[]>(
@@ -341,7 +355,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
     return CONTACT_MEDIUM_KIND_ORDER.flatMap(kind => grouped.get(kind) ?? []);
   }
 
-  private toDisplayContactMedium(medium: any): DisplayContactMedium | null {
+  private toDisplayContactMedium(medium: ContactMedium): DisplayContactMedium | null {
     const characteristic = medium?.characteristic ?? {};
     const contactType = characteristic?.contactType;
     const title = typeof contactType === 'string' ? contactType.trim() : '';
@@ -489,7 +503,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
       if (searchCategoriesConfig.primaryCategoriesMode === 'catalogFirstLevel') {
         primaryCategories = list;
       } else {
-        const primaryRoot = list.find((c: any) => c?.name === searchCategoriesConfig.primaryRootName);
+        const primaryRoot = list.find(c => c?.name === searchCategoriesConfig.primaryRootName);
         if (primaryRoot?.id) {
           const children = await this.api.getCategoriesByParentId(primaryRoot.id).catch(() => []);
           primaryCategories = Array.isArray(children) ? children : [];
@@ -499,7 +513,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.toolbarFilters
           .filter(f => f.source === 'categoryRoot')
           .map(async f => {
-            const root = list.find((c: any) => c?.name === f.rootName);
+            const root = list.find(c => c?.name === f.rootName);
             const children = root?.id ? await this.api.getCategoriesByParentId(root.id).catch(() => []) : [];
             f.options = Array.isArray(children) ? children : [];
           })
@@ -508,6 +522,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
     } catch {
       this.rootCategories = [];
     }
+    this.cdr.markForCheck();
   }
 
   isToolbarOptionSelected(filter: ToolbarFilter, option: Category): boolean {
@@ -564,7 +579,7 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   get categoryFilterCatalogId(): string | undefined {
-    return this.mode === 'catalog' ? this.id : undefined;
+    return this.mode === 'catalog' ? this.id ?? undefined : undefined;
   }
 
   async next(): Promise<void> {
@@ -646,10 +661,11 @@ export class OrganizationDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.serviceTotal = 0;
       }
     } finally {
-      if (this.currentRequestKey() !== requestKey) { return; }
-      this.servicesLoading = false;
-      this.loading_more = false;
-      this.cdr.detectChanges();
+      if (this.currentRequestKey() === requestKey) {
+        this.servicesLoading = false;
+        this.loading_more = false;
+        this.cdr.markForCheck();
+      }
     }
   }
 

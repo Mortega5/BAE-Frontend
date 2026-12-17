@@ -39,12 +39,17 @@ for every tab.
   (lighter background and a shadow); `'underline'` is the classic strip with a line under the active tab.
 - `fullWidth` (default `false`): the tabs share the whole width of the strip instead
   of sitting at their natural width on the left.
+- `continuityKey` (optional): for strips that replace each other when the route changes (one routed list per tab,
+  each with its own strip, as in the inventory). Strips with the same key continue the indicator from where the
+  previous one stopped, so it slides instead of appearing in place. It only continues if the previous strip was
+  destroyed less than 1.5 seconds before, so coming back to the page later draws it in place. Without a key
+  nothing changes.
 
 `appTab` directive (on `<ng-template>`)
 - `appTab`: i18n key for the label.
 - `tabId`: identifier emitted by `activeTabChange`.
-- `tabIcon?`: `IconName`, resolved via `findButtonIcon` (same registry as
-  `app-button`; register new icons in `config/popular-icons.ts`).
+- `tabIcon?`: `AppIconName` (same registry as `app-button`; register new icons in
+  `shared/icon/icons.ts`).
 - `tabHidden`: hides the tab, e.g. the provider tab for a session without the
   seller role.
 - `dataCy?`: `data-cy` on the tab button.

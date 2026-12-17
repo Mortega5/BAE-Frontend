@@ -1,9 +1,9 @@
-import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { AfterViewInit, Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { PLACEHOLDER_KEY, PLACEHOLDER_TYPES, PlaceholderType, PolicyPlaceholder } from 'src/app/models/policy-template.model';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -66,12 +66,11 @@ const optionsFieldsOf = (type: string): FormField[] => {
  * the text changes and a row goes when its token does. Its result is the list in `control` (what the form sends).
  */
 @Component({
-  selector: 'app-placeholders-editor',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent],
-  animations: [reveal],
-  template: `
-    <section class="flex flex-col gap-3" data-cy="placeholdersEditor" [@.disabled]="animationsOff">
+    selector: 'app-placeholders-editor',
+    imports: [TranslatePipe, DynamicFormComponent, RevealComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+    <section class="flex flex-col gap-3" data-cy="placeholdersEditor">
       <div>
         <h3 class="text-sm font-medium text-content">{{ 'POLICY_TEMPLATES._ph_title' | translate }}</h3>
         <p class="text-xs text-content-muted">{{ 'POLICY_TEMPLATES._ph_hint' | translate: { example: example } }}</p>
@@ -85,10 +84,10 @@ const optionsFieldsOf = (type: string): FormField[] => {
           <button type="button" (click)="row.open = !row.open" [attr.data-cy]="'placeholderToggle-' + row.key" [attr.aria-expanded]="row.open"
             [attr.aria-controls]="'placeholder-body-' + row.key" class="flex w-full items-center justify-between gap-3 p-4 text-left">
             <span class="flex min-w-0 items-baseline gap-3">
-              <code class="shrink-0 text-sm text-primary-100 dark:text-primary-50">{{ marker(row.key) }}</code>
+              <code class="shrink-0 text-sm text-accent">{{ marker(row.key) }}</code>
               <span class="truncate text-sm text-content-muted">{{ row.group.get('name')?.value }}</span>
             </span>
-            <svg class="h-4 w-4 shrink-0 text-primary-100 transition-transform duration-500 ease-out dark:text-primary-50"
+            <svg class="size-4 shrink-0 text-primary-100 transition-transform duration-500 ease-out dark:text-primary-50"
               [style.transform]="row.open ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
               height="24" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
@@ -102,9 +101,9 @@ const optionsFieldsOf = (type: string): FormField[] => {
               <app-dynamic-form [fields]="fields" [formGroup]="row.group" [columns]="5" />
               @if (row.optionsFields.length > 0) {
               <!-- The space above is inside the animated block (it is the gap of the form above), so it grows with it instead of jumping -->
-              <div class="block" @reveal>
+              <app-reveal [animate.enter]="animationsOn ? 'anim-reveal-in' : ''" [animate.leave]="animationsOn ? 'anim-reveal-out' : ''">
                 <div class="pt-4"><app-dynamic-form [fields]="row.optionsFields" [formGroup]="row.group" [columns]="5" /></div>
-              </div>
+              </app-reveal>
               }
               @if (row.badOptions.length > 0) {
               <p class="mt-2 text-sm text-danger" role="alert" data-cy="placeholderBadOptions">{{ 'POLICY_TEMPLATES._ph_bad_options' | translate: { type: (typeLabel(row.group.get('type')?.value) | translate), values: row.badOptions.join(', ') } }}</p>
@@ -117,7 +116,7 @@ const optionsFieldsOf = (type: string): FormField[] => {
       <p class="text-sm text-content-muted" data-cy="placeholdersEmpty">{{ 'POLICY_TEMPLATES._ph_empty' | translate: { example: example } }}</p>
       }
     </section>
-  `,
+  `
 })
 export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, OnDestroy {
   /** Holds the list of placeholders (`PolicyPlaceholder[]`); the policy text is read from `odrlText`. */
@@ -131,7 +130,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
   /** The fields the group is made from: the base ones and the allowed values. */
   private readonly allFields = [...baseFields(), ...optionsFieldsOf('string')];
   /** The animations are off until the first view is there, so the rows of a template that was loaded do not all open one by one. */
-  animationsOff = true;
+  animationsOn = false;
 
   typeLabel(type: string): string {
     return `POLICY_TEMPLATES._ph_type_${String(type).replace(':', '_')}`;
@@ -141,6 +140,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
     return '{{' + key + '}}';
   }
 
+  private readonly cdr = inject(ChangeDetectorRef);
   rows: Row[] = [];
   private statusSubscription?: Subscription;
   invalidKeys: string[] = [];
@@ -156,7 +156,10 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
 
   ngAfterViewInit(): void {
     // After the first pass: from then on a block that comes or goes animates
-    setTimeout(() => (this.animationsOff = false));
+    setTimeout(() => {
+      this.animationsOn = true;
+      this.cdr.markForCheck();
+    });
   }
 
   ngOnDestroy(): void {
@@ -183,6 +186,7 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
       if (this.control.disabled && group.enabled) group.disable({ emitEvent: false });
       else if (this.control.enabled && group.disabled) group.enable({ emitEvent: false });
     }
+    this.cdr.markForCheck();
   }
 
   private makeRow(key: string, definition?: PolicyPlaceholder): Row {
@@ -228,5 +232,6 @@ export class PlaceholdersEditorComponent implements OnChanges, AfterViewInit, On
     });
     this.rows.forEach((row, index) => (row.badOptions = badOptionsOf(list[index]!)));
     this.control.setValue(list);
+    this.cdr.markForCheck();
   }
 }

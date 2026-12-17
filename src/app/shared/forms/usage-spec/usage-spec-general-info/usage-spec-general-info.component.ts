@@ -1,12 +1,12 @@
-import {Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges} from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, OnChanges, Output, EventEmitter, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import {AbstractControl, FormControl, FormGroup, ValidationErrors} from "@angular/forms";
 import {EventMessageService} from "../../../../services/event-message.service";
 import {FormChangeState} from "../../../../models/interfaces";
 import {Observable, Subject, catchError, map, of, switchMap, timer} from "rxjs";
 import {debounceTime, takeUntil} from "rxjs/operators";
 import { noWhitespaceValidator } from 'src/app/validators/validators';
-import { UsageServiceService } from 'src/app/services/usage-service.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { UsageServiceService, UsageSpecification } from 'src/app/services/usage-service.service';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 
@@ -16,21 +16,25 @@ interface GeneralInfo {
 }
 
 @Component({
-  selector: 'usage-spec-general-info',
-  standalone: true,
-  imports: [
-    DynamicFormComponent,
-    TranslateModule
-  ],
-  templateUrl: './usage-spec-general-info.component.html',
-  styleUrl: './usage-spec-general-info.component.css'
+    selector: 'usage-spec-general-info',
+    imports: [
+        DynamicFormComponent,
+        TranslatePipe
+    ],
+    templateUrl: './usage-spec-general-info.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './usage-spec-general-info.component.css'
 })
 export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChanges {
+  private eventMessage = inject(EventMessageService);
+  private usageService = inject(UsageServiceService);
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data?: UsageSpecification;
   /** The provider whose usage specs the name has to be different from. */
-  @Input() partyId: any;
+  @Input() partyId = '';
   /** The usage spec being edited, which does not clash with itself. */
   @Input() currentSpecId?: string;
   @Output() formChange = new EventEmitter<FormChangeState>();
@@ -40,9 +44,6 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
   private originalValue!: GeneralInfo;
   private isEditMode = false;
   private destroy$ = new Subject<void>();
-
-  constructor(private eventMessage: EventMessageService, private usageService: UsageServiceService) {
-  }
 
   /** The name control, once the step has built it: it is PENDING while the API is asked if the name is taken. */
   get nameControl(): AbstractControl | null {
@@ -58,8 +59,8 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
 
     if (this.isEditMode && this.data) {
       this.originalValue = {
-        name: this.data.name,
-        description: this.data.description
+        name: this.data.name!,
+        description: this.data.description!
       };
 
       this.formGroup.valueChanges.pipe(
@@ -92,6 +93,9 @@ export class UsageSpecGeneralInfoComponent implements OnInit, OnDestroy, OnChang
       }));
       this.formGroup.addControl('description', new FormControl<string>(this.data?.description ?? ''));
       this.buildFields();
+      // Built in a microtask, after the first check; the name is also PENDING while the API is asked
+      this.formGroup.statusChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.cdr.markForCheck());
+      this.cdr.markForCheck();
     });
   }
 

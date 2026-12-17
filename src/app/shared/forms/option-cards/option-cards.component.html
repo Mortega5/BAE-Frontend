@@ -8,7 +8,7 @@
     (click)="select(option)" (blur)="touched()"
     (keydown)="onKeydown($event, i)">
     @if (iconOf(option); as icon) {
-    <span class="option-card__icon" aria-hidden="true"><fa-icon [icon]="icon" /></span>
+    <span class="option-card__icon" aria-hidden="true"><app-icon [name]="icon" /></span>
     }
     <span class="option-card__body">
       <span class="text-base font-semibold text-content">{{ option.label | translate }}</span>

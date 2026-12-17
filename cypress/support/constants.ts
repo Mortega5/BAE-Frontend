@@ -1,4 +1,3 @@
-import moment = require("moment")
 
 export const init_config = {
     'siop': {
@@ -124,7 +123,7 @@ export const login_token = () => {
             "extra": ""
         },
         "username": "admin",
-        "expire": moment().unix() + 100,
+        "expire": Math.floor(Date.now() / 1000) + 100,
         "partyId": "urn:ngsi-ld:individual:b73dd8ce-b63f-4c5b-be07-ca7ea10ad78e",
         "accessToken": "f10d5c048d9eaf400f3a5d0702e19ebe11172338",
         "refreshToken": "a957fb1afc717c1f44fc6d4523482643019ce58b",
@@ -243,7 +242,11 @@ export const checkHeaderPreLogin = () => {
     })
     //cy.intercept('GET', '**/catalog/category/urn:ngsi-ld:category:*', category_dft).as('category');
     cy.intercept({method: 'GET', url: '**/catalog/catalog*'}, default_catalog).as('catalog')
+    // The default catalog is read by its id (/catalog/catalog/<id>): a `*` does not cross a slash, so it needs its own pattern
+    cy.intercept({method: 'GET', url: '**/catalog/catalog/**'}, default_catalog).as('catalogById')
     cy.intercept( {method: 'GET', url: '**/catalog/category*'}, category_dft).as('category')
+    // A category read by its id (/catalog/category/<id>) has one more segment, which `*` does not cross
+    cy.intercept( {method: 'GET', url: '**/catalog/category/*'}, category_dft).as('categoryById')
     // Verify mocks are called 1 time
     cy.visit('/', {onBeforeLoad(win) {
         win.localStorage.setItem('color-theme', 'dark');

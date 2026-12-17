@@ -5,7 +5,7 @@
 
   @if(loading){
   <div appCardContent>
-    <app-loading-spinner containerClass="w-full h-full flex justify-center align-middle py-6" />
+    <app-loading-spinner containerClass="size-full flex justify-center align-middle py-6" />
   </div>
   } @else {
   <div appCardContent data-cy="adminFeaturesConfig" class="flex flex-col gap-4">
@@ -25,7 +25,7 @@
           <div class="flex-1 min-w-0">
             <p class="font-semibold text-content">{{ getDefinition(flagControl.get('key')?.value ?? '')?.labelKey ?? '' | translate }}</p>
             <p class="text-sm text-content-muted">{{ getDefinition(flagControl.get('key')?.value ?? '')?.descriptionKey ?? '' | translate }}</p>
-            <p class="mt-1 font-mono text-xs text-content-muted">{{ flagControl.get('key')?.value }}</p>
+            <p class="mt-1 text-xs text-content-muted">{{ flagControl.get('key')?.value }}</p>
           </div>
 
           <label class="inline-flex items-center cursor-pointer shrink-0">

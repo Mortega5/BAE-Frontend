@@ -1,8 +1,8 @@
 @if(loading_purchase){
-  <div class="absolute bg-surface dark:bg-opacity-60 bg-opacity-60 z-10 h-full w-full flex items-center justify-center">
+  <div class="absolute bg-surface z-10 size-full flex items-center justify-center">
     <div class="flex items-center">
       <span class="text-3xl text-bold mr-4 text-primary-100">{{ 'SHOPPING_CART._loading_purchase' | translate }}</span>
-      <svg class="animate-spin h-8 w-8 text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none"
+      <svg class="animate-spin size-8 text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none"
         viewBox="0 0 24 24">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
         <path class="opacity-75" fill="currentColor"
@@ -13,14 +13,14 @@
   </div>
 }
 <div class="container mx-auto px-4 py-8 lg:py-10 lg:px-8 xl:py-14 xl:px-16 2xl:px-20">
-  <h1 class="mb-4 pb-2 mt-4 text-4xl font-extrabold leading-none tracking-tight text-content md:text-4xl lg:text-5xl w-full"><span class="underline underline-offset-3 decoration-8 decoration-primary-100 dark:decoration-primary-100">{{ 'SHOPPING_CART._checkout' | translate }}</span></h1>
+  <h1 class="mb-4 pb-2 mt-4 text-4xl font-extrabold leading-none tracking-tight text-content md:text-4xl lg:text-5xl w-full"><span class="underline decoration-8 decoration-primary-100 dark:decoration-primary-100">{{ 'SHOPPING_CART._checkout' | translate }}</span></h1>
   <div class="m-auto flex w-full flex-col items-center rtl:space-x-reverse lg:flex-row lg:items-start lg:space-x-8">
     
     <div class="w-full space-y-6 ">
       <app-card>
         <div appCardHeader class="flex items-center justify-between">
           <div class="flex items-center space-x-3 rtl:space-x-reverse md:space-x-4"><span
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-base text-on-primary lg:text-xl">1</span>
+            class="flex size-8 items-center justify-center rounded-full bg-primary-100 text-base text-on-primary lg:text-xl">1</span>
             <p class="text-lg capitalize text-heading lg:text-xl text-content">{{ 'SHOPPING_CART._contact' | translate }}</p>
           </div>
         </div>
@@ -30,7 +30,7 @@
       <app-card>
         <div appCardHeader class="flex items-center justify-between">
           <div class="flex items-center space-x-3 rtl:space-x-reverse md:space-x-4"><span
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-base text-on-primary lg:text-xl">2</span>
+            class="flex size-8 items-center justify-center rounded-full bg-primary-100 text-base text-on-primary lg:text-xl">2</span>
             <p class="text-lg capitalize text-heading lg:text-xl text-content">{{ 'SHOPPING_CART._billingAddress' | translate }}</p></div>
           @if (billingAddresses.length > 0) {
             <app-button data-cy="orderAddBill" type="button" (click)="addBill=true;$event.stopPropagation();"
@@ -41,7 +41,7 @@
         </div>
 
         <div id="billing-addresses" role="radiogroup" aria-labelledby="billing-addresses">
-          <label class="sr-only" id="billing-addresses-label" role="none">{{ 'SHOPPING_CART._billingAddress' | translate }}</label>
+          <span class="sr-only" id="billing-addresses-label" role="none">{{ 'SHOPPING_CART._billingAddress' | translate }}</span>
           @if (billingAddresses.length > 0) {
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" role="none">
               @for(baddr of billingAddresses; track baddr.id; let pos = $index) {
@@ -56,11 +56,11 @@
       <app-card>
         <div appCardHeader class="flex items-center justify-between">
           <div class="flex items-center space-x-3 rtl:space-x-reverse md:space-x-4"><span
-            class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-base text-on-primary lg:text-xl">3</span>
+            class="flex size-8 items-center justify-center rounded-full bg-primary-100 text-base text-on-primary lg:text-xl">3</span>
             <p class="text-lg capitalize text-heading lg:text-xl text-content">{{ 'SHOPPING_CART._order_note' | translate }}</p></div>
         </div>
         <textarea id="large-input" name="orderNote" [(ngModel)]="orderNote"
-          class="flex w-full min-h-fit text-content dark:bg-secondary-300 dark:border-secondary-200 dark:focus:border-primary-100 items-center rounded px-4 py-3 text-sm text-heading transition duration-300 ease-in-out focus:outline-0 focus:ring-0 border border-border-base focus:border-accent"
+          class="flex w-full min-h-fit text-content dark:bg-secondary-300 dark:border-secondary-200 dark:focus:border-primary-100 items-center rounded-sm px-4 py-3 text-sm text-heading transition duration-300 ease-in-out focus:outline-0 focus:ring-0 border border-border-base focus:border-accent"
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           rows="4">
         </textarea>
@@ -79,9 +79,9 @@
               <app-item-card data-cy="checkoutOffering" [selected]="true">
                 <button type="button" (click)="goToProdDetails(item)" class="shrink-0">
                   @if (item.image) {
-                     <img class="rounded-xl w-20 h-20 object-cover" src="{{item.image}}" alt="">
+                     <img class="rounded-xl size-20 object-cover" src="{{item.image}}" alt="">
                   } @else {
-                     <img class="rounded-xl w-20 h-20 object-cover" src="https://placehold.co/600x400/svg" alt="">
+                     <img class="rounded-xl size-20 object-cover" src="https://placehold.co/600x400/svg" alt="">
                   }
                </button>
                <div class="min-w-0 flex-1">
@@ -94,10 +94,10 @@
                         @for (price of item.options.pricing; track price) {
                           <span class="text-xs text-content-muted">
                             <span class="font-semibold text-content">{{ price['priceType'] }}:</span>
-                            @if(price['priceType'] == 'usage'){
+                            @if(price['priceType'] === 'usage'){
                               Estimated price:
                             }
-                            {{ price['price']['taxIncludedAmount']['value'] }} {{ price['price']['taxIncludedAmount']['unit'] }}
+                            {{ price['price']!['taxIncludedAmount']['value'] }} {{ price['price']!['taxIncludedAmount']['unit'] }}
                              @if(hasKey(price, 'recurringChargePeriod')){
                                 / {{ price['recurringChargePeriod'] }}
                              }
@@ -107,15 +107,15 @@
                   }
                </div>
                <div class="shrink-0">
-                  <app-button type="button" (click)="deleteProduct(item)" variant="ghost" size="sm" prefixIcon="xmark">
+                  <app-button type="button" (click)="deleteProduct(item)" variant="ghost" size="sm" prefixIcon="x">
                     <span class="sr-only">{{ 'SHOPPING_CART._remove_item' | translate }}</span>
                   </app-button>
                </div>
             </app-item-card>
           } @empty {
           <div class="w-full rounded-2xl flex flex-col items-center justify-center px-6 py-6 text-center">
-            <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
-              <fa-icon [icon]="faCartShopping" class="text-3xl text-primary-100 dark:text-primary-50"></fa-icon>
+            <div class="size-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
+              <app-icon name="shopping-cart" class="text-3xl text-accent" />
             </div>
             <p class="text-base font-semibold text-content mb-1">{{ 'SHOPPING_CART._no_items' | translate }}</p>
           </div>
@@ -146,7 +146,7 @@
         -->
         @if(!validBillAddr){
           <div class="flex items-center p-4 text-sm text-primary-50" role="alert">
-            <svg class="flex-shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="shrink-0 inline size-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
             </svg>
             <span class="sr-only">{{ 'FORMS.PRICE_PLANS._info' | translate }}</span>
@@ -177,7 +177,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ 'BILLING._add' | translate }}
     </h3>
-    <app-button (click)="requestCloseAddBill()" type="button" variant="ghost" size="sm" prefixIcon="xmark">
+    <app-button (click)="requestCloseAddBill()" type="button" variant="ghost" size="sm" prefixIcon="x">
       <span class="sr-only">{{ 'CARD._close' | translate }}</span>
     </app-button>
   </div>
@@ -189,7 +189,7 @@
       {{ 'BILLING._cancel' | translate }}
     </app-button>
     <app-button type="button" (click)="billingAccountForm.createBilling()"
-      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="floppy-disk">
+      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="device-floppy">
       {{ 'BILLING._add' | translate }}
     </app-button>
   </div>

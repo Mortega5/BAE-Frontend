@@ -4,9 +4,9 @@
     <!--Only first 8 categories-->
     @for(cat of categories.slice(0, 8); track cat.id){
     <div
-      class="flex flex-col w-full h-full bg-secondary-50 dark:bg-secondary-100 rounded-lg dark:border-secondary-100 border-secondary-50 border">
+      class="flex flex-col size-full bg-secondary-50 dark:bg-secondary-100 rounded-lg dark:border-secondary-100 border-secondary-50 border">
 
-      <div class="featured-background flex-1 h-full bg-cover bg-right-bottom bg-opacity-25 rounded-lg"
+      <div class="featured-background flex-1 h-full bg-cover bg-right-bottom rounded-lg"
         [style.background-image]="'url(' + cardDefaultBgUrl + ')'">
         <div data-cy="categoryItem"
           class="flex-1 h-full px-5 py-5 bg-secondary-50/95 dark:bg-secondary-100/95 rounded-lg">
@@ -15,7 +15,7 @@
               class="text-xl font-semibold line-clamp-2 tracking-tight text-primary-100 dark:text-content text-wrap break-words">
               {{cat.name}}</h5>
           </a>
-          <markdown class="min-h-19 h-19 line-clamp-4 text-content-muted">
+          <markdown class="line-clamp-4 text-content-muted">
             {{cat?.description}}
           </markdown>
 

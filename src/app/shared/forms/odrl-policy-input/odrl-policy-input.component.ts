@@ -1,8 +1,7 @@
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild } from '@angular/core';
+import { AppIconName } from 'src/app/shared/icon/icons';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyUse } from 'src/app/models/policy-template.model';
 import { environment } from 'src/environments/environment';
 import { ButtonComponent } from '../../button/button.component';
@@ -28,20 +27,21 @@ export const EMPTY_POLICY: Record<string, unknown> = {
 import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'app-odrl-policy-input',
-  standalone: true,
-  imports: [FormsModule, TranslateModule, ButtonComponent, ModalComponent, FaIconComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './odrl-policy-input.component.html',
-  providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OdrlPolicyInputComponent), multi: true },
-  ],
+    selector: 'app-odrl-policy-input',
+    imports: [IconComponent, FormsModule, TranslatePipe, ButtonComponent, ModalComponent, CodeEditorComponent, PredefinedPolicyPickerComponent, HelpIconComponent, FieldErrorComponent],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './odrl-policy-input.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OdrlPolicyInputComponent), multi: true },
+    ]
 })
 export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy {
   @Input() label = '';
   @Input() required = false;
-  @Input() icon?: IconDefinition;
+  @Input() icon?: AppIconName;
   /** The translation key of what is wrong with the policy, drawn right under the editor. */
   @Input() error?: string | null;
   /** Text of the "(?)" next to the title, when the field needs an explanation. */
@@ -118,7 +118,10 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
 
   registerOnChange(fn: (v: string) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-  setDisabledState(disabled: boolean): void { this.isDisabled = disabled; }
+  setDisabledState(disabled: boolean): void {
+    this.isDisabled = disabled;
+    this.cdr.markForCheck();
+  }
 
   onInput(text: string): void {
     this.value = text;
@@ -142,7 +145,7 @@ export class OdrlPolicyInputComponent implements ControlValueAccessor, OnDestroy
       this.startedEmpty = this.value.trim() === '';
       this.editorPolicy = this.startedEmpty ? { ...EMPTY_POLICY } : this.parse(this.value);
       this.editorTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-      this.editorLocale = (this.translate.currentLang || this.translate.defaultLang || 'en').slice(0, 2);
+      this.editorLocale = (this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'en').slice(0, 2);
       this.draft = null;
       this.editorOpen = true;
     } catch {

@@ -1,17 +1,17 @@
-import { Component, input } from "@angular/core";
-import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
-import { faEarthEurope, faHandshake, faLayerGroup, faScrewdriverWrench } from "@fortawesome/free-solid-svg-icons";
-import { TranslateModule } from "@ngx-translate/core";
+import { AppIconName } from 'src/app/shared/icon/icons';
+import { Component, input, ChangeDetectionStrategy } from "@angular/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
-type FeatureCard = { html: string; hoverText: string; icon: any };
-type Step = { num: string; title: string; desc: string };
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface FeatureCard { html: string; hoverText: string; icon: AppIconName }
+interface Step { num: string; title: string; desc: string }
 
 @Component({
-  selector: "app-landing-providers",
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule],
-  templateUrl: "./landing-providers.component.html",
-  styleUrl: "./landing-providers.component.css",
+    selector: "app-landing-providers",
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: "./landing-providers.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./landing-providers.component.css"
 })
 export class LandingProvidersComponent {
   providersLink = input.required<string>();
@@ -20,22 +20,22 @@ export class LandingProvidersComponent {
     {
       html: "DASHBOARD.providers.features.market.title",
       hoverText: "DASHBOARD.providers.features.market.desc",
-      icon: faEarthEurope
+      icon: 'world'
     },
     {
       html: "DASHBOARD.providers.features.trust.title",
       hoverText: "DASHBOARD.providers.features.trust.desc",
-      icon: faHandshake
+      icon: 'friends'
     },
     {
       html: "DASHBOARD.providers.features.tools.title",
       hoverText: "DASHBOARD.providers.features.tools.desc",
-      icon: faScrewdriverWrench
+      icon: 'tools'
     },
     {
       html: "DASHBOARD.providers.features.portfolio.title",
       hoverText: "DASHBOARD.providers.features.portfolio.desc",
-      icon: faLayerGroup
+      icon: 'stack-2'
     }
   ];
 

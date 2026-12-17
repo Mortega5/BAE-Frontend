@@ -1,19 +1,23 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {
   AfterContentInit,
+  ChangeDetectorRef,
   Component,
   ContentChildren,
   EventEmitter,
   Input,
   Output,
   QueryList,
+  ChangeDetectionStrategy,
+  inject
 } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-spinner.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { StepperStepDirective } from './stepper-step.directive';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 export interface StepChangedEvent {
   step: number;
   isLastStep: boolean;
@@ -22,11 +26,11 @@ export interface StepChangedEvent {
 }
 
 @Component({
-  selector: 'app-stepper',
-  templateUrl: './stepper.component.html',
-  styleUrl: './stepper.component.css',
-  standalone: true,
-  imports: [NgClass, NgTemplateOutlet, TranslateModule, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent],
+    selector: 'app-stepper',
+    templateUrl: './stepper.component.html',
+    styleUrl: './stepper.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ActivateDirective, NgClass, NgTemplateOutlet, TranslatePipe, LoadingSpinnerComponent, ButtonComponent, ContentCardComponent]
 })
 export class StepperComponent implements AfterContentInit {
   /** If true, all steps are accessible from the start (e.g. edit mode). */
@@ -56,6 +60,7 @@ export class StepperComponent implements AfterContentInit {
   animateContent = true;
   /** True while beforeNext is running. */
   advancing = false;
+  private readonly cdr = inject(ChangeDetectorRef);
 
   ngAfterContentInit(): void {
     if (this.startAt > 0) {
@@ -96,11 +101,13 @@ export class StepperComponent implements AfterContentInit {
     if (this.isLastStep || !this.canAdvance || this.advancing) return;
     if (this.beforeNext) {
       this.advancing = true;
-      let proceed = false;
+      let proceed: boolean;
       try {
         proceed = await this.beforeNext(this.stepTemplates.get(this.currentStep)?.stepId);
       } finally {
         this.advancing = false;
+        // Cleared after an await: OnPush would not notice it
+        this.cdr.markForCheck();
       }
       if (!proceed) return;
     }
@@ -126,6 +133,7 @@ export class StepperComponent implements AfterContentInit {
     this.animateContent = false;
     requestAnimationFrame(() => {
       this.animateContent = true;
+      this.cdr.markForCheck();
     });
   }
 }

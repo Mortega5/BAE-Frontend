@@ -1,28 +1,23 @@
-import { Component, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import {Category} from "../../models/interfaces";
 import {EventMessageService} from "src/app/services/event-message.service";
-import {DatePipe, NgClass} from "@angular/common";
-import {TranslateModule} from "@ngx-translate/core";
+import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
 @Component({
-  selector: 'categories-recursion',
-  templateUrl: './categories-recursion.component.html',
-  styleUrl: './categories-recursion.component.css'
+    selector: 'categories-recursion',
+    templateUrl: './categories-recursion.component.html',
+    styleUrl: './categories-recursion.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [LocaleDatePipe]
 })
 export class CategoriesRecursionComponent {
+  private eventMessage = inject(EventMessageService);
+
   @Input() child: Category;
-  @Input() parent: Category;
   @Input() selected: Category[];
   @Input() path: string;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private eventMessage: EventMessageService,
-  ) {
-
-  }
-
-  isCategorySelected(cat:any){
+  isCategorySelected(cat: Category){
     if(this.selected!=undefined){
       const index = this.selected.findIndex(item => item.id === cat.id);
       if (index !== -1) {
@@ -35,7 +30,7 @@ export class CategoriesRecursionComponent {
     }
   }
 
-  addCategory(cat:any){
+  addCategory(cat: Category){
     this.eventMessage.emitCategoryAdded(cat);
   }
 

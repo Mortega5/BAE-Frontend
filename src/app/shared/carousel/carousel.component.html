@@ -3,8 +3,7 @@
   <!-- Arrows stay in the layout but hidden when every item already fits on screen. -->
   <button (click)="prev()" [disabled]="!loop && index === 0" [class]="leftButtonClass" [class.invisible]="pages <= 1">
 
-    <fa-icon [icon]="faChevronLeft">
-    </fa-icon>
+    <app-icon name="chevron-left" />
 
   </button>
 
@@ -27,8 +26,7 @@
 
   <button (click)="next()" [disabled]="!loop && index === maxIndex" [class]="rightButtonClass" [class.invisible]="pages <= 1">
 
-    <fa-icon [icon]="faChevronRight">
-    </fa-icon>
+    <app-icon name="chevron-right" />
 
   </button>
 
@@ -42,7 +40,7 @@
 
   @for (i of [].constructor(pages); track $index) {
 
-  <button (click)="goTo($index)" class="h-3 w-3 rounded-full transition" [class]="dotClass(index === $index)">
+  <button (click)="goTo($index)" class="size-3 rounded-full transition" [class]="dotClass(index === $index)">
   </button>
 
   }

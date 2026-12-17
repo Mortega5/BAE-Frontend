@@ -1,8 +1,8 @@
-import { Component, Input, OnChanges } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ApiDefinition, ApiOperation } from 'src/app/models/api-access.model';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { ApiService, apiIdOf } from 'src/app/services/api.service';
-import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -12,10 +12,10 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
 
 /** The API an offer sells: where it is served and the access it grants (action and path of each operation). One request, to the API service. */
 @Component({
-  selector: 'app-api-detail',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
-  template: `
+    selector: 'app-api-detail',
+    imports: [TranslatePipe, CopyButtonComponent, LoadingSpinnerComponent, ShowMoreComponent, TableInputComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._api' | translate }}</h4>
       @if (definition; as d) {
@@ -23,7 +23,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
           <span class="text-content-muted">{{ 'OFFER_KIND_DETAIL._url' | translate }}</span>
           @if (d.url) {
             <app-copy-button [value]="d.url"></app-copy-button>
-            <span class="truncate font-mono text-xs text-content" [attr.title]="d.url">{{ d.url }}</span>
+            <span class="truncate text-xs text-content" [attr.title]="d.url">{{ d.url }}</span>
           } @else { - }
         </div>
         @if (d.operations.length) {
@@ -42,19 +42,20 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
         <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._none' | translate }}</p>
       }
     </section>
-  `,
+  `
 })
 export class ApiDetailComponent implements OnChanges {
+  private apis = inject(ApiService);
+  private cdr = inject(ChangeDetectorRef);
+
   /** The product specification that sells the API. */
-  @Input() spec: any;
+  @Input() spec?: ProductSpecification;
   /** The id of the API itself (its service specification), for whoever shows that specification (which has no product to follow). */
   @Input() specId?: string;
   definition?: ApiDefinition;
   loading = false;
   failed = false;
   private requestId = 0;
-
-  constructor(private apis: ApiService) { }
 
   readonly vis = new ExpandableList();
 
@@ -64,7 +65,7 @@ export class ApiDetailComponent implements OnChanges {
     {
       header: 'OFFER_KIND_DETAIL._url', width: 'w-1/3',
       getValue: operation => (operation.action === ('custom' as string) ? 'OFFER_KIND_DETAIL._custom_policy' : operation.path),
-      cellClass: operation => (operation.action === ('custom' as string) ? 'italic text-content-muted' : 'break-all font-mono text-xs'),
+      cellClass: operation => (operation.action === ('custom' as string) ? 'italic text-content-muted' : 'break-all text-xs'),
     },
     { header: 'OFFERINGS._detail_description', getValue: operation => operation.description ?? '', cellClass: 'truncate' },
   ];
@@ -89,5 +90,7 @@ export class ApiDetailComponent implements OnChanges {
       if (request === this.requestId) this.failed = true;
     }
     if (request === this.requestId) this.loading = false;
+    // What was read above comes after an await, outside any event of this view
+    this.cdr.markForCheck();
   }
 }

@@ -1,8 +1,7 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, map, Observable, of, Subject, switchMap } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AssetType } from 'src/app/models/asset-type.model';
@@ -10,7 +9,8 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { AssetTypeDetailsComponent } from 'src/app/shared/forms/asset-type-details/asset-type-details.component';
 import { AssetTypeDetails, RESOURCE_ASSET_KIND } from 'src/app/shared/forms/asset-type-details/asset-type-details.model';
-import { components } from 'src/app/models/resource-catalog';
+import { errorDetail } from '../../seller-product-spec/spec-error';
+import type { CharacteristicValueSpecification, ResourceSpecification, ResourceSpecificationCharacteristic, ResourceSpecification_Create, ResourceSpecification_Update } from 'src/app/models/tmf/resource-catalog';
 import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -38,11 +38,6 @@ import { SoftwareCharacteristic, SoftwareDeploymentDefinition, SoftwareSpecifica
 import { CharValueType } from '../../../../../shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { lifecycleTabParams } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-state';
 
-import { AlertComponent } from 'src/app/shared/alert/alert.component';
-type ResourceSpecification_Create = components['schemas']['ResourceSpecification_Create'];
-type ResourceSpecification_Update = components['schemas']['ResourceSpecification_Update'];
-type CharacteristicValueSpecification = components['schemas']['ResourceSpecificationCharacteristicValue'];
-type ResourceSpecificationCharacteristic = components['schemas']['ResourceSpecificationCharacteristic'];
 
 /** The options of the plugins are told apart from the TMF types by this prefix, followed by the id of the plugin. */
 const PLUGIN_PREFIX = 'plugin:';
@@ -69,37 +64,44 @@ const GENERAL_FORM_FIELDS_UPDATE: FormField[] = [
 ];
 
 @Component({
-  selector: 'app-resource-spec-form',
-  standalone: true,
-  imports: [
-    AlertComponent,
-    TranslateModule,
-    ButtonComponent,
-    BadgeComponent,
-    NotFoundStateComponent,
-    StepperComponent,
-    StepperStepDirective,
-    DynamicFormComponent,
-    AssetTypeDetailsComponent,
-    CharacteristicsEditorComponent,
-    SoftwarePackageConfigComponent,
-    ConfirmModalComponent,
-    UnsavedChangesModalComponent,
-    LoadingSpinnerComponent,
-  ],
-  templateUrl: './resource-spec-form.component.html',
-
+    selector: 'app-resource-spec-form',
+    imports: [
+        TranslatePipe,
+        ButtonComponent,
+        BadgeComponent,
+        NotFoundStateComponent,
+        StepperComponent,
+        StepperStepDirective,
+        DynamicFormComponent,
+        AssetTypeDetailsComponent,
+        CharacteristicsEditorComponent,
+        SoftwarePackageConfigComponent,
+        ConfirmModalComponent,
+        UnsavedChangesModalComponent,
+        LoadingSpinnerComponent,
+    ],
+    templateUrl: './resource-spec-form.component.html'
 })
 export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfirmable {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+  private attachmentService = inject(AttachmentServiceService);
+  private cdr = inject(ChangeDetectorRef);
+
   /** True when embedded inside another flow (e.g. the product spec form's resource picker)
    * instead of routed to as its own page — swaps navigating away for emitting `created`. */
   @Input() embedded = false;
-  @Output() created = new EventEmitter<any>();
+  @Output() created = new EventEmitter<ResourceSpecification | SoftwareSpecification>();
   /** Only emitted in embedded mode, when the seller backs out instead of creating one. */
   @Output() cancelled = new EventEmitter<void>();
 
   mode: 'create' | 'update' = 'create';
-  res?: any;
+  res?: ResourceSpecification;
 
   get isUpdate(): boolean { return this.mode === 'update'; }
   get i18nPrefix(): string { return this.isUpdate ? 'UPDATE_RES_SPEC' : 'CREATE_RES_SPEC'; }
@@ -108,7 +110,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   get notFound(): boolean { return this.isUpdate && !this.loadingRes && !this.res; }
   get isDraft(): boolean { return this.res?.lifecycleStatus === 'Active'; }
 
-  partyId: any = '';
+  partyId = '';
 
   resourceData: ResourceSpecification_Create | ResourceSpecification_Update | undefined;
 
@@ -190,16 +192,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private resSpecService: ResourceSpecServiceService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private notificationService: NotificationService,
-    private translate: TranslateService,
-    private attachmentService: AttachmentServiceService,
-  ) {
+  constructor() {
     // Known before the first render, so an update never shows the create form while loading
     this.mode = this.route.snapshot.data?.['mode'] ?? 'create';
     this.loadingRes = this.isUpdate;
@@ -208,6 +201,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       .subscribe(ev => {
         if (ev.type === 'ChangedSession') {
           this.initPartyInfo();
+          this.cdr.markForCheck();
           if (!belongsToParty(this.res, this.partyId)) {
             this.notificationService.showInfo(this.translate.instant('UPDATE_RES_SPEC._wrong_org_notice'));
             this.leaveAllowed = true;
@@ -228,11 +222,11 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.res = await this.fetchResSpecById(id);
         this.generalForm.get('baseTemplate')!.disable();
         this.populateResInfo();
-        initFlowbite();
       } catch (error) {
         console.error('Error loading resource spec', error);
       } finally {
         this.loadingRes = false;
+        this.cdr.markForCheck();
       }
     }
 
@@ -245,6 +239,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         this.assetTypes = [...types];
         this.assetTypesVersion++;
         this.restoreAssetType();
+        this.cdr.markForCheck();
       },
       error: () => this.notificationService.showError('CREATE_RES_SPEC._resource_types_error'),
     });
@@ -252,7 +247,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   /** What the specification already has (on update), once both it and the types are known: the type, its file and its fields. */
   private restoreAssetType(): void {
-    const saved: any[] = this.res?.resourceSpecCharacteristic ?? [];
+    const saved = this.res?.resourceSpecCharacteristic ?? [];
     if (!this.isUpdate || saved.length === 0 || this.assetDetails.type) return;
     const category = saved.find(item => item.name?.toLowerCase() === RESOURCE_ASSET_KIND.typeCharacteristic.toLowerCase())?.resourceSpecCharacteristicValue?.[0]?.value;
     const type = this.assetTypes.find(item => !!item.categoryId && item.categoryId === category);
@@ -293,6 +288,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       catchError(error => {
         this.notificationService.showError(error?.status === 413 ? 'CREATE_RES_SPEC._asset_file_size_error' : 'CREATE_RES_SPEC._asset_upload_error', { details: error?.error?.error || error?.error?.message || error?.message });
         this.loading = false;
+        this.cdr.markForCheck();
         return of(false);
       }),
     );
@@ -303,7 +299,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     this.destroy$.complete();
   }
 
-  private async fetchResSpecById(id: string): Promise<any> {
+  private async fetchResSpecById(id: string): Promise<ResourceSpecification> {
     const primaryType: ResourceSpecType = id.startsWith('urn:ngsi-ld:software-') ? 'SoftwareSpecification' : 'ResourceSpecification';
     const fallbackType: ResourceSpecType = primaryType === 'ResourceSpecification' ? 'SoftwareSpecification' : 'ResourceSpecification';
     try {
@@ -319,7 +315,7 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -327,17 +323,17 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   }
 
   private populateResInfo(): void {
-    const type = (this.res['@baseType'] ? this.res['@type'] : '') as ResourceSpecType;
-    this.generalForm.controls['name'].setValue(this.res.name);
-    this.generalForm.controls['description'].setValue(this.res.description);
-    this.generalForm.controls['baseTemplate'].setValue(this.res['@baseType'] ? this.res['@type'] : '');
-    this.generalForm.controls['lifecycleStatus'].setValue(this.res.lifecycleStatus);
-    this.prodChars = this.res.resourceSpecCharacteristic ?? [];
+    const type = (this.res!['@baseType'] ? this.res!['@type'] : '') as ResourceSpecType;
+    this.generalForm.controls['name'].setValue(this.res!.name ?? null);
+    this.generalForm.controls['description'].setValue(this.res!.description ?? null);
+    this.generalForm.controls['baseTemplate'].setValue(this.res!['@baseType'] ? this.res!['@type'] ?? null : '');
+    this.generalForm.controls['lifecycleStatus'].setValue(this.res!.lifecycleStatus ?? null);
+    this.prodChars = this.res!.resourceSpecCharacteristic ?? [];
     this.characteristicItems = this.buildCharacteristicItems();
     this.loadedCharsSnapshot = JSON.stringify(this.prodChars ?? []);
     this.restoreAssetType();
 
-    if (type === 'SoftwareSpecification') this.templateConfigForm.patchValue(this.res);
+    if (type === 'SoftwareSpecification') this.templateConfigForm.patchValue(this.res!);
 
     if (type === 'SoftwareSpecification') {
       const packageId = (this.res as SoftwareSpecification).softwareSupportPackage?.id;
@@ -347,10 +343,11 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
             const pkgChars = (pkg.resourceCharacteristic ?? []) as SoftwareCharacteristic[];
             const found = pkgChars.find(c => c.valueType?.toLowerCase() === 'deployment');
             // The broker may round-trip the value as a one-element array.
-            const raw = (found as any)?.value;
+            const raw = found?.value;
             const value = Array.isArray(raw) ? raw[0] : raw;
             this.originalDeploymentChar = found ? { ...found, value } as SoftwareCharacteristic : null;
             this.deploymentInitialValue = value as SoftwareDeploymentDefinition | undefined;
+            this.cdr.markForCheck();
           });
       }
     }
@@ -425,8 +422,10 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
     // The step is destroyed when the user moves away, so keep the latest value to re-seed the next instance.
     form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
       if (this.deploymentForm === form) this.deploymentInitialValue = structuredClone(form.getRawValue());
+      this.cdr.markForCheck();
     });
     if (form.pristine && this.deploymentInitialValue && !this.isUpdate) form.markAsDirty();
+    this.cdr.markForCheck();
   }
 
   /**
@@ -435,14 +434,14 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
    * `properties`, and the API now rejects a deploymentDefinition that declares either. The original
    * characteristic is left untouched — only the copy sent to the API is migrated.
    */
-  private stripReleaseIdentity(char: SoftwareCharacteristic): any {
-    const definition = (char as any).value as SoftwareDeploymentDefinition | undefined;
-    const properties = definition?.properties as Record<string, any> | undefined;
+  private stripReleaseIdentity(char: SoftwareCharacteristic): SoftwareCharacteristic {
+    const definition = char.value as SoftwareDeploymentDefinition | undefined;
+    const properties = definition?.properties as Record<string, unknown> | undefined;
     if (!properties || !('releaseName' in properties || 'namespace' in properties)) return char;
 
     const { releaseName, namespace, ...rest } = properties;
     return {
-      ...(char as any),
+      ...char,
       value: { ...definition, properties: rest },
       // The stored pin still points at the gist revision that required releaseName; the migrated
       // value only validates against the current one.
@@ -454,10 +453,10 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
    * These go under `resourceCharacteristic` (the Resource-instance field), not the
    * spec's own `resourceSpecCharacteristic`: the proxy moves them onto the software
    * support package resource automatically, for both create and update. */
-  private buildDeploymentCharacteristics(): any[] {
+  private buildDeploymentCharacteristics(): SoftwareCharacteristic[] {
     if (!this.requiresPackageDeployment) return [];
 
-    const chars: any[] = [];
+    const chars: SoftwareCharacteristic[] = [];
     let deployValue: SoftwareDeploymentDefinition | undefined;
 
     if (this.deploymentForm) {
@@ -509,8 +508,8 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       ? this.res?.['@baseType']
       : type ? 'ResourceSpecification' : undefined;
 
-    if (type) (this.resourceData as any)['@type'] = type;
-    if (baseType) (this.resourceData as any)['@baseType'] = baseType;
+    if (type) this.resourceData!['@type'] = type;
+    if (baseType) this.resourceData!['@baseType'] = baseType;
 
     // A new software: its package, its configuration and the installed software schema, as the offer form makes them
     if (type === 'SoftwareSpecification' && !this.isUpdate && this.deploymentForm) {
@@ -527,12 +526,13 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
           if (!ready) return of(undefined);
           // The id of the file is known now, so the characteristics are made again
           this.prepareData();
-          return this.resSpecService.updateResSpec(this.resourceData as ResourceSpecification_Update, this.res.id, this.res?.['@type'] as ResourceSpecType).pipe(map(() => true));
+          return this.resSpecService.updateResSpec(this.resourceData as ResourceSpecification_Update, this.res!.id!, this.res?.['@type'] as ResourceSpecType).pipe(map(() => true));
         }),
       ).subscribe({
           next: done => {
             if (!done) return;
             this.loading = false;
+            this.cdr.markForCheck();
             this.notificationService.showSuccess('CREATE_RES_SPEC._update_success');
             this.leaveAllowed = true;
             this.goBack(this.res?.lifecycleStatus);
@@ -560,13 +560,14 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
         if (!ready) return of(undefined);
         // The id of the file is known now, so the characteristics are made again
         this.prepareData();
-        (this.resourceData as any).lifecycleStatus = lifecycleStatus;
-        return this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, (this.resourceData as any)?.['@type'] as ResourceSpecType);
+        this.resourceData!.lifecycleStatus = lifecycleStatus;
+        return this.resSpecService.postResSpec(this.resourceData as ResourceSpecification_Create, this.resourceData!['@type'] as ResourceSpecType);
       }),
     ).subscribe({
         next: created => {
           if (!created) return;
           this.loading = false;
+          this.cdr.markForCheck();
           this.showPublishDraftModal = false;
           this.notificationService.showSuccess('CREATE_RES_SPEC._create_success');
           if (this.embedded) {
@@ -580,12 +581,13 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
       });
   }
 
-  private handleError(error: any): void {
+  private handleError(error: unknown): void {
     console.error(`There was an error while ${this.isUpdate ? 'updating' : 'creating'} the resource specification!`, error);
     const key = this.isUpdate ? 'CREATE_RES_SPEC._update_error' : 'CREATE_RES_SPEC._create_error';
-    this.notificationService.showError(key, { details: error?.error?.error || error?.error?.message || error?.message });
+    this.notificationService.showError(key, { details: errorDetail(error) });
     this.loading = false;
     this.showPublishDraftModal = false;
+    this.cdr.markForCheck();
   }
 
   statusBadgeVariant(status: string): BadgeStatus {
@@ -612,34 +614,38 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
 
   private deleteResource(): void {
     this.loading = true;
-    this.resSpecService.deleteResSpec(this.res.id, this.res?.['@type'] as ResourceSpecType).subscribe({
+    this.resSpecService.deleteResSpec(this.res!.id!, this.res?.['@type'] as ResourceSpecType).subscribe({
       next: () => {
         this.loading = false;
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_RES_SPEC._delete_success');
         this.leaveAllowed = true;
         this.goBack(this.res?.lifecycleStatus);
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while deleting the resource specification!', error);
         this.loading = false;
-        this.notificationService.showError('UPDATE_RES_SPEC._delete_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.cdr.markForCheck();
+        this.notificationService.showError('UPDATE_RES_SPEC._delete_error', { details: errorDetail(error) });
       },
     });
   }
 
   private publishResource(): void {
     this.loading = true;
-    this.resSpecService.updateResSpec({ lifecycleStatus: 'Launched' }, this.res.id, this.res?.['@type'] as ResourceSpecType).subscribe({
+    this.resSpecService.updateResSpec({ lifecycleStatus: 'Launched' }, this.res!.id!, this.res?.['@type'] as ResourceSpecType).subscribe({
       next: () => {
         this.loading = false;
-        this.res.lifecycleStatus = 'Launched';
+        this.res!.lifecycleStatus = 'Launched';
         this.generalForm.patchValue({ lifecycleStatus: 'Launched' });
+        this.cdr.markForCheck();
         this.notificationService.showSuccess('UPDATE_RES_SPEC._publish_success');
       },
-      error: (error: any) => {
+      error: (error: unknown) => {
         console.error('There was an error while publishing the resource specification!', error);
         this.loading = false;
-        this.notificationService.showError('UPDATE_RES_SPEC._publish_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.cdr.markForCheck();
+        this.notificationService.showError('UPDATE_RES_SPEC._publish_error', { details: errorDetail(error) });
       },
     });
   }
@@ -656,7 +662,6 @@ export class ResourceSpecFormComponent implements OnInit, OnDestroy, LeaveConfir
   onStepChanged(event: StepChangedEvent): void {
     this.currentStep = event.step;
     this.currentStepId = event.stepId ?? 'general';
-    if (this.currentStepId === 'characteristics' && this.isUpdate) setTimeout(() => initFlowbite(), 100);
     if (event.isLastStep) this.prepareData();
   }
 }

@@ -10,7 +10,7 @@ class PriceComponent {
 
 }
 
-describe('/my-offerings',{
+describe('/dashboard/offerings/offers',{
     viewportHeight: 1080,
     viewportWidth: 1920,
   },
@@ -31,31 +31,13 @@ describe('/my-offerings',{
         interceptors(productSpec, productOffering, newCatalog, catalog_launched[0], category_dft, undefined)
 
         // Starting the form filling
-        cy.visit('/my-offerings')
-        cy.wait('@catalogs')
-        cy.get('@catalogs.all').its('length').should('be.gte', 1)
-
-        cy.getBySel('offerSection').click()
+        cy.visit('/dashboard/offerings/offers')
         cy.wait('@productOff')
         cy.get('@productOff.all').its('length').should('be.gte', 1)
 
         cy.getBySel('newOffering').click()
 
-        step1(productOffering)
-
-        step2(0, length = 1)
-
-        step3(0, length = 1)
-
-        step4(0, length = 1)
-
-        step5('description test')
-
-        step6()
-
-        step7()
-
-        step8()
+        fillOffer(productOffering, newCatalog)
 
         cy.wait('@offPOST').then((interception) => {
             const payload = interception.request.body
@@ -63,12 +45,13 @@ describe('/my-offerings',{
             expect(payload).to.have.property('description', productOffering.description).and.be.a('string')
             expect(payload).to.have.property('lifecycleStatus', productOffering.lifecycleStatus).and.be.a('string')
         });
-        cy.getBySel('offers').should('have.length', 1)
+        cy.getBySel('offers').find('tbody tr').should('have.length', 1)
         cy.getBySel('offers').find('td').eq(0).should('contain.text', productOffering.name)
-        cy.getBySel('offers').find('td').eq(1).should('contain.text', productOffering.lifecycleStatus)
-        cy.getBySel('offers').find('td').eq(2).should('contain.text', 'Bundle')
-        cy.getBySel('offers').find('td').eq(3).should('include.text', 'Friday, 16/05/25, 11:28')
-        cy.getBySel('offers').find('td').eq(4).find('button').should('have.length', 1)
+        // The list has no column of status or of type any more: it opens on the Draft tab (the status is in the URL)
+        // and its columns are the name, the categories, the last update and the row menu
+        cy.location('search').should('contain', 'status=' + productOffering.lifecycleStatus)
+        cy.getBySel('offers').find('td').eq(2).should('include.text', '16/05/25, 11:28')
+        cy.getBySel('offers').find('td').eq(3).find('button').should('have.length', 1)
 
     })
     it('should create a offering with recurring price plan correctly', () => {
@@ -93,31 +76,13 @@ describe('/my-offerings',{
 
         interceptors(productSpec, productOffering, newCatalog, catalog_launched[0], category_dft, {usage:[]})
 
-        cy.visit('/my-offerings')
-        cy.wait('@catalogs')
-        cy.get('@catalogs.all').its('length').should('be.gte', 1)
-
-        cy.getBySel('offerSection').click()
+        cy.visit('/dashboard/offerings/offers')
         cy.wait('@productOff')
         cy.get('@productOff.all').its('length').should('be.gte', 1)
 
         cy.getBySel('newOffering').click()
 
-        step1(productOffering)
-
-        step2(0, length = 1)
-
-        step3(0, length = 1)
-
-        step4(0, length = 1)
-
-        step5('description test')
-
-        step6(true, pricePlan, priceComponent)
-
-        step7()
-
-        step8()
+        fillOffer(productOffering, newCatalog, pricePlan, priceComponent)
 
 
         cy.wait('@offPricePOST').then((interception) => {
@@ -142,12 +107,13 @@ describe('/my-offerings',{
             expect(payload).to.have.property('description', productOffering.description).and.be.a('string')
             expect(payload).to.have.property('lifecycleStatus', productOffering.lifecycleStatus).and.be.a('string')
         });
-        cy.getBySel('offers').should('have.length', 1)
+        cy.getBySel('offers').find('tbody tr').should('have.length', 1)
         cy.getBySel('offers').find('td').eq(0).should('contain.text', productOffering.name)
-        cy.getBySel('offers').find('td').eq(1).should('contain.text', productOffering.lifecycleStatus)
-        cy.getBySel('offers').find('td').eq(2).should('contain.text', 'Bundle')
-        cy.getBySel('offers').find('td').eq(3).should('include.text', 'Friday, 16/05/25, 11:28')
-        cy.getBySel('offers').find('td').eq(4).find('button').should('have.length', 1)
+        // The list has no column of status or of type any more: it opens on the Draft tab (the status is in the URL)
+        // and its columns are the name, the categories, the last update and the row menu
+        cy.location('search').should('contain', 'status=' + productOffering.lifecycleStatus)
+        cy.getBySel('offers').find('td').eq(2).should('include.text', '16/05/25, 11:28')
+        cy.getBySel('offers').find('td').eq(3).find('button').should('have.length', 1)
 
     })
     it('should create a offering with per usage price plan correctly', () => {
@@ -164,6 +130,8 @@ describe('/my-offerings',{
                 "href": "urn:ngsi-ld:usageSpecification:mock",
                 "description": "u1",
                 "name": "u1",
+                // Only the published metrics can be priced
+                "lifecycleStatus": "Launched",
                 "relatedParty": [
                     {
                         "id": "mock:organization",
@@ -201,31 +169,13 @@ describe('/my-offerings',{
 
         interceptors(productSpec, productOffering, newCatalog, catalog_launched[0], category_dft, {usage:usageSpecs})
 
-        cy.visit('/my-offerings')
-        cy.wait('@catalogs')
-        cy.get('@catalogs.all').its('length').should('be.gte', 1)
-
-        cy.getBySel('offerSection').click()
+        cy.visit('/dashboard/offerings/offers')
         cy.wait('@productOff')
         cy.get('@productOff.all').its('length').should('be.gte', 1)
 
         cy.getBySel('newOffering').click()
 
-        step1(productOffering)
-
-        step2(0, length = 1)
-        
-        step3(0, length = 1)
-
-        step4(0, length = 1)
-
-        step5('description test')
-
-        step6(true, pricePlan, priceComponent)
-
-        step7()
-
-        step8()
+        fillOffer(productOffering, newCatalog, pricePlan, priceComponent)
 
         cy.wait('@offPricePOST').then((interception) => {
             const payload = interception.request.body
@@ -250,12 +200,13 @@ describe('/my-offerings',{
             expect(payload).to.have.property('description', productOffering.description).and.be.a('string')
             expect(payload).to.have.property('lifecycleStatus', productOffering.lifecycleStatus).and.be.a('string')
         });
-        cy.getBySel('offers').should('have.length', 1)
+        cy.getBySel('offers').find('tbody tr').should('have.length', 1)
         cy.getBySel('offers').find('td').eq(0).should('contain.text', productOffering.name)
-        cy.getBySel('offers').find('td').eq(1).should('contain.text', productOffering.lifecycleStatus)
-        cy.getBySel('offers').find('td').eq(2).should('contain.text', 'Bundle')
-        cy.getBySel('offers').find('td').eq(3).should('include.text', 'Friday, 16/05/25, 11:28')
-        cy.getBySel('offers').find('td').eq(4).find('button').should('have.length', 1)
+        // The list has no column of status or of type any more: it opens on the Draft tab (the status is in the URL)
+        // and its columns are the name, the categories, the last update and the row menu
+        cy.location('search').should('contain', 'status=' + productOffering.lifecycleStatus)
+        cy.getBySel('offers').find('td').eq(2).should('include.text', '16/05/25, 11:28')
+        cy.getBySel('offers').find('td').eq(3).find('button').should('have.length', 1)
 
     })
     it('should create a offering with recurring-prepaid price plan correctly', () => {
@@ -280,31 +231,13 @@ describe('/my-offerings',{
 
         interceptors(productSpec, productOffering, newCatalog, catalog_launched[0], category_dft, {usage: []})
 
-        cy.visit('/my-offerings')
-        cy.wait('@catalogs')
-        cy.get('@catalogs.all').its('length').should('be.gte', 1)
-
-        cy.getBySel('offerSection').click()
+        cy.visit('/dashboard/offerings/offers')
         cy.wait('@productOff')
         cy.get('@productOff.all').its('length').should('be.gte', 1)
 
         cy.getBySel('newOffering').click()
 
-        step1(productOffering)
-
-        step2(0, length = 1)
-
-        step3(0, length = 1)
-
-        step4(0, length = 1)
-
-        step5('description test')
-
-        step6(true, pricePlan, priceComponent)
-
-        step7()
-
-        step8()
+        fillOffer(productOffering, newCatalog, pricePlan, priceComponent)
 
         cy.wait('@offPricePOST').then((interception) => {
             const payload = interception.request.body
@@ -329,12 +262,13 @@ describe('/my-offerings',{
             expect(payload).to.have.property('description', productOffering.description).and.be.a('string')
             expect(payload).to.have.property('lifecycleStatus', productOffering.lifecycleStatus).and.be.a('string')
         });
-        cy.getBySel('offers').should('have.length', 1)
+        cy.getBySel('offers').find('tbody tr').should('have.length', 1)
         cy.getBySel('offers').find('td').eq(0).should('contain.text', productOffering.name)
-        cy.getBySel('offers').find('td').eq(1).should('contain.text', productOffering.lifecycleStatus)
-        cy.getBySel('offers').find('td').eq(2).should('contain.text', 'Bundle')
-        cy.getBySel('offers').find('td').eq(3).should('include.text', 'Friday, 16/05/25, 11:28')
-        cy.getBySel('offers').find('td').eq(4).find('button').should('have.length', 1)
+        // The list has no column of status or of type any more: it opens on the Draft tab (the status is in the URL)
+        // and its columns are the name, the categories, the last update and the row menu
+        cy.location('search').should('contain', 'status=' + productOffering.lifecycleStatus)
+        cy.getBySel('offers').find('td').eq(2).should('include.text', '16/05/25, 11:28')
+        cy.getBySel('offers').find('td').eq(3).find('button').should('have.length', 1)
 
     })
   })
@@ -343,123 +277,100 @@ describe('/my-offerings',{
 
 const interceptors = (productSpec:any, productOfferingPOST:any, newCatalog:any, defaultCatalog: any, defaultCategory:any, offPricePOST:any) => {
     const specResponse = [[productSpec], []]
-    const sr = [[newCatalog],[],[newCatalog], []]
     let specCall = 0
-    let scall = 0
     let offeringCreated = false
 
-    cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/catalog?*'}, (res)=>{
-        res.reply({
-            statusCode: 200,
-            body: sr[scall++]
-        })
-    }).as('catalogs')
-    cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/productOffering?*'}, (res)=>{
+    // The catalogues the seller can publish to (the catalogue picker of the first step)
+    cy.intercept({method: 'GET', url: '**/catalog/catalog?*'}, {statusCode: 200, body: [newCatalog]}).as('catalogs')
+    cy.intercept({method: 'GET', url: '**/catalog/productOffering?*'}, (res)=>{
         res.reply({
             statusCode: 200,
             body: offeringCreated ? [productOfferingPOST] : []
         })
     }).as('productOff')
-    cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/productSpecification?*'}, (res)=>{
+    cy.intercept({method: 'GET', url: '**/catalog/productSpecification?*'}, (res)=>{
         res.reply({
             statusCode: 200,
-            body: specResponse[specCall++]
+            body: specResponse[Math.min(specCall++, specResponse.length - 1)]
         })
     }).as('productSpec')
 
+    cy.intercept({method: 'GET', url: '**/catalog/catalog/urn:ngsi-ld:catalog:32828e1d-4652-4f4c-b13e-327450ce83c6'}, {statusCode: 200, body: defaultCatalog}).as('defaultCatalog')
+    cy.intercept({method: 'GET', url: '**/catalog/category/urn:ngsi-ld:category:*'}, {statusCode: 200, body: defaultCategory}).as('defaultCategory')
+    cy.intercept({method: 'GET', url: '**/catalog/category?*'}, {statusCode: 200, body: []}).as('categories')
 
-    cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/catalog/urn:ngsi-ld:catalog:32828e1d-4652-4f4c-b13e-327450ce83c6'}, (res)=>{
-        res.reply({
-            statusCode: 200,
-            body: defaultCatalog
-        })
-    }).as('defaultCatalog')
-
-    cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/category/urn:ngsi-ld:category:26435cca-2707-4c89-8f0c-79464573c9e2'}, (res)=>{
-        res.reply({
-            statusCode: 200,
-            body: defaultCategory
-        })
-    }).as('defaultCategory')
-
-
-    cy.intercept({method: 'POST', url: `http://proxy.docker:8004/catalog/catalog/${newCatalog.id}/productOffering`}, (req)=>{
+    cy.intercept({method: 'POST', url: `**/catalog/catalog/${newCatalog.id}/productOffering`}, (req)=>{
         offeringCreated = true
         req.reply({statusCode: 201, body: productOfferingPOST})
     }).as('offPOST')
-    if (offPricePOST){
-        cy.intercept({method: 'GET', url: 'http://proxy.docker:8004//usage/usageSpecification?*'}, (res)=>{
-        res.reply({
-            statusCode: 200,
-            body: offPricePOST.usage
-        })
-    }).as('usageGET')
-        cy.intercept({method: 'POST', url: 'http://proxy.docker:8004/catalog//productOfferingPrice'}, {statusCode: 201, body: offPricePOST}).as('offPricePOST')
-
-    }
-
+    // Requests of the dashboard shell
+    cy.intercept({method: 'GET', url: '**/analytics/dashboards'}, {statusCode: 200, body: []}).as('dashboards')
+    cy.intercept({method: 'GET', url: '**/paymentInfo'}, {statusCode: 200, body: []}).as('paymentInfo')
+    // The usage specifications that can be priced and the price components / plans that are created
+    cy.intercept({method: 'GET', url: '**/usage/usageSpecification?*'}, {statusCode: 200, body: offPricePOST?.usage ?? []}).as('usageGET')
+    cy.intercept({method: 'GET', url: '**/usage/usageSpecification/*'}, {statusCode: 200, body: offPricePOST?.usage?.[0] ?? {}}).as('usageByIdGET')
+    cy.intercept({method: 'POST', url: '**/catalog/productOfferingPrice'}, {statusCode: 201, body: offPricePOST ?? {}}).as('offPricePOST')
 }
 
-const step1 = (productOffering: any) => {
+// Fills the whole wizard of a generic offer (step by step) and saves it as a draft
+const fillOffer = (productOffering: any, catalog: any, pricePlan: any = null, priceComponent: PriceComponent | null = null) => {
+    generalStep(productOffering, catalog)
+    categoryStep()
+    productSpecStep()
+    licenseStep()
+    priceStep(pricePlan, priceComponent)
+    procurementStep()
+}
 
+const next = () => cy.getBySel('stepperNext').click()
+
+const generalStep = (productOffering: any, catalog: any) => {
     cy.getBySel('offerName').type(productOffering.name)
     cy.getBySel('offerVersion').should('have.value', productOffering.version)
+    cy.getBySel('offerCatalogSelect').click()
+    cy.contains(catalog.name).click()
     cy.getBySel('textArea').type(productOffering.description)
-    cy.getBySel('offerNext').click()
+    next()
 }
 
-const step2 = (pos: number, length: number) => {
-    cy.wait('@productSpec')
-    cy.getBySel('prodSpecs').should('have.length', length)
-    cy.getBySel('prodSpecs').eq(pos).click()
-    cy.getBySel('offerNext').click()
-}
-
-const step3 = (pos: number, length: number) => {
-    cy.wait('@catalogs')
-    cy.getBySel('catalogList').should('have.length', length)
-    cy.getBySel('catalogList').eq(pos).click()
-    cy.getBySel('offerNext').click()
-}
-
-const step4 = (pos: number, length: number) => {
+const categoryStep = () => {
     cy.wait('@defaultCatalog')
     cy.wait('@defaultCategory')
-    cy.getBySel('categoryList').should('have.length', length)
-    cy.getBySel('categoryList').eq(pos).click()
-    cy.getBySel('offerNext').click()
+    cy.getBySel('offerRootCategorySelect').click()
+    cy.contains(category_dft.name).click()
+    next()
 }
 
-const step5 = (description: string) => {
-    //cy.getBySel('treatment').type(treatment)
-    cy.getBySel('textArea').type(description)
-    cy.getBySel('offerNext').click()
+const productSpecStep = () => {
+    cy.wait('@productSpec')
+    cy.getBySel('prodSpecs').find('tbody tr').should('have.length', 1)
+    cy.getBySel('prodSpecs').find('tbody tr').eq(0).click()
+    next()
 }
 
-const step6 = (online: boolean=false, pricePlan:any = null, priceComponent:PriceComponent = null) => {
-    if(online){
+const licenseStep = () => {
+    next()
+}
+
+const priceStep = (pricePlan: any = null, priceComponent: PriceComponent | null = null) => {
+    if (pricePlan) {
         cy.getBySel('pricePlanTypePaid').click()
-    }
-    if(pricePlan){
         cy.getBySel('newPricePlan').click()
-        if(online){
-            // Paid plans require choosing Standard/Flex first; Flex needs no configuration profile to save.
-            cy.getBySel('planSubtypeFlex').click()
-            cy.getBySel('planSubtypeContinue').click()
-        }
+        // Paid plans require choosing Standard/Flex first; Flex needs no configuration profile to save.
+        cy.getBySel('planSubtypeFlex').click()
+        cy.getBySel('planSubtypeContinue').click()
         cy.getBySel('pricePlanName').type(pricePlan.name)
         cy.getBySel('textArea').type(pricePlan.description)
-        cy.getBySel('savePricePlan').should('have.attr', 'disabled')
-        if(priceComponent){
+        cy.getBySel('savePricePlan').find('button').should('be.disabled')
+        if (priceComponent) {
             cy.getBySel('newPriceComponent').click()
             cy.getBySel('priceComponentName').type(priceComponent.name)
             cy.getBySel('priceComponentDescription').find('[data-cy="textArea"]').type(priceComponent.description)
             cy.getBySel('price').type(String(priceComponent.price))
             cy.getBySel('priceType').select(priceComponent.type)
-            if (priceComponent.recurringType){
+            if (priceComponent.recurringType) {
                 cy.getBySel('recurringType-' + priceComponent.recurringType).click()
-            }
-            else if (priceComponent.usageInput){
+            } else if (priceComponent.usageInput) {
                 cy.wait('@usageGET')
                 cy.getBySel('usageInput').select(priceComponent.usageInput[0])
                 cy.getBySel('usageMetric').select(priceComponent.usageInput[1])
@@ -468,13 +379,11 @@ const step6 = (online: boolean=false, pricePlan:any = null, priceComponent:Price
         }
         cy.getBySel('savePricePlan').click()
     }
-    cy.getBySel('offerNext').click()
+    next()
 }
 
-const step7 = () => {
-    cy.getBySel('offerNext').click()
-}
-
-const step8 = () => {
-    cy.getBySel('offerFinish').click()
+const procurementStep = () => {
+    cy.getBySel('stepperSubmit').click()
+    // The preview of the offer asks whether to publish it or to keep it as a draft (a draft is created as Active)
+    cy.getBySel('previewSaveDraft').click()
 }

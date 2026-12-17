@@ -1,7 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
-import { faCircle } from "@fortawesome/pro-regular-svg-icons";
-import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
-import { initFlowbite } from 'flowbite';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { ApiServiceService } from 'src/app/services/product-service.service';
@@ -9,13 +6,25 @@ import { iconForCategory } from '../../data/categoryIcons';
 import { Category } from "../../models/interfaces";
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
+import { NgClass } from '@angular/common';
+import { CategoryItemComponent } from '../category-item/category-item.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'bae-categories-filter',
-  templateUrl: './categories-filter.component.html',
-  styleUrl: './categories-filter.component.css'
+    selector: 'bae-categories-filter',
+    templateUrl: './categories-filter.component.html',
+    styleUrl: './categories-filter.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent, ActivateDirective, NgClass, CategoryItemComponent, TranslatePipe]
 })
 export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+
 
   classListFirst = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3';
   classListLast = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3';
@@ -25,17 +34,16 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   classListLastChecked = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-2 border-primary-50 focus:ring-4 focus:ring-focus dark:border-primary-50 hover:bg-surface-muted gap-3';
   classListChecked = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-2 border-primary-50 focus:ring-4 focus:ring-focus dark:border-primary-50 hover:bg-surface-muted gap-3';
 
-  labelClass: string = "text-content-muted bg-surface border-2 rounded-lg cursor-pointer border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
+  labelClass = "text-content-muted bg-surface border-2 rounded-lg cursor-pointer border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
   categories: Category[] = [];
-  checkedCategories: any[] = [];
+  checkedCategories: (string | undefined)[] = [];
   selected: Category[] = [];
-  dismissSubject: Subject<any> = new Subject();
-  catalog: any;
+  dismissSubject = new Subject<Category>();
   cs: Category[] = [];
   @Output() selectedCategories = new EventEmitter<Category[]>();
-  @Input() catalogId: any = undefined;
-  @Input() showTitle: boolean = true;
-  @Input() simpleMode: boolean = false;
+  @Input() catalogId: string | null | undefined = undefined;
+  @Input() showTitle = true;
+  @Input() simpleMode = false;
   @Input() selectedRootId: string | null | undefined = undefined;
   @Input() selectedRootName: string | null | undefined = undefined;
 
@@ -54,18 +62,11 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
     return result;
   }
 
-  protected readonly faCircleCheck = faCircleCheck;
-  protected readonly faCircle = faCircle;
   protected readonly iconForCategory = iconForCategory;
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef
-  ) {
+  constructor() {
     this.categories = [];
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
@@ -85,18 +86,26 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   async ngOnInit() {
-    this.selected = this.localStorage.getObject('selected_categories') as Category[] || [];
-    for (let i = 0; i < this.selected.length; i++) {
-      this.checkedCategories.push(this.selected[i].id)
+    // getObject returns {} (truthy, not iterable) when nothing is stored
+    const stored = this.localStorage.getObject('selected_categories');
+    this.selected = Array.isArray(stored) ? (stored as Category[]) : [];
+    for (const entry of this.selected) {
+      this.checkedCategories.push(entry.id)
     }
 
     await this.loadCatalogCategories();
-    this.cdr.detectChanges();
-    initFlowbite();
+    this.cdr.markForCheck();
   }
 
-  ngAfterViewInit() {
-    initFlowbite();
+  /** Indexes of the categories whose children are shown; several can be open at once. */
+  private expanded = new Set<number>();
+
+  isExpanded(idx: number): boolean {
+    return this.expanded.has(idx);
+  }
+
+  toggleExpanded(idx: number): void {
+    if (!this.expanded.delete(idx)) this.expanded.add(idx);
   }
 
   ngOnDestroy() {
@@ -104,8 +113,8 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
     this.destroy$.complete();
   }
 
-  findChildren(parent: any, data: any[]) {
-    let childs = data.filter((p => p.parentId === parent.id));
+  findChildren(parent: Category, data: Category[]) {
+    const childs = data.filter((p => p.parentId === parent.id));
     parent["children"] = childs;
     if (parent.isRoot == true) {
       this.categories.push(parent)
@@ -113,21 +122,21 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
       this.saveChildren(this.categories, parent)
     }
     if (childs.length != 0) {
-      for (let i = 0; i < childs.length; i++) {
-        this.findChildren(childs[i], data)
+      for (const entry of childs) {
+        this.findChildren(entry, data)
       }
     }
   }
 
-  saveChildren(superCategories: any[], parent: any) {
-    for (let i = 0; i < superCategories.length; i++) {
-      let children = superCategories[i].children;
+  saveChildren(superCategories: Category[], parent: Category) {
+    for (const entry of superCategories) {
+      const children = entry.children;
       if (children != undefined) {
-        let check = children.find((element: { id: any; }) => element.id == parent.id)
+        const check = children.find((element) => element.id == parent.id)
         if (check != undefined) {
-          let idx = children.findIndex((element: { id: any; }) => element.id == parent.id)
+          const idx = children.findIndex((element) => element.id == parent.id)
           children[idx] = parent
-          superCategories[i].children = children
+          entry.children = children
         }
         this.saveChildren(children, parent)
       }
@@ -166,9 +175,9 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
-  isRoot(cat: Category, idx: any) {
+  isRoot(cat: Category, _idx: number) {
     const index = this.categories.indexOf(cat, 0);
-    let children = this.categories[index].children;
+    const children = this.categories[index].children;
 
     if (children != undefined && children.length > 0) {
       return children
@@ -242,12 +251,12 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   isChildsChecked(childs: Category[] | undefined): boolean {
     let check = false
     if (childs != undefined) {
-      for (let i = 0; i < childs.length; i++) {
-        if (this.isCheckedCategory(childs[i])) {
+      for (const entry of childs) {
+        if (this.isCheckedCategory(entry)) {
           check = true
           return check;
         } else {
-          check = this.isChildsChecked(childs[i].children)
+          check = this.isChildsChecked(entry.children)
           if (check == true) {
             return check;
           }
@@ -258,7 +267,7 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   checkClasses(first: boolean, last: boolean, cat: Category) {
-    let categoryCheck = this.isChildsChecked(cat.children);
+    const categoryCheck = this.isChildsChecked(cat.children);
     if (last == true) {
       if (categoryCheck) {
         return this.classListLastChecked
@@ -300,11 +309,11 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
     const hasCatalogId = this.catalogId !== undefined && this.catalogId !== null && String(this.catalogId).trim() !== '';
 
     if (hasCatalogId) {
-      const data = await this.api.getCatalog(this.catalogId).catch(() => null);
-      const catalogCategoryRefs: any[] = Array.isArray(data?.category) ? data.category : [];
+      const data = await this.api.getCatalog(this.catalogId!).catch(() => null);
+      const catalogCategoryRefs = Array.isArray(data?.category) ? data.category : [];
       if (catalogCategoryRefs.length > 0) {
         const rootTrees = await Promise.all(
-          catalogCategoryRefs.map(async (categoryRef: any) => {
+          catalogCategoryRefs.map(async (categoryRef) => {
             if (!categoryRef?.id) {
               return null;
             }
@@ -332,17 +341,17 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   async ngOnChanges(changes: SimpleChanges) {
     const rootChange = changes['selectedRootId'];
     if (rootChange && !rootChange.firstChange) {
+      this.expanded.clear();
       await this.loadCatalogCategories();
-      this.cdr.detectChanges();
-      initFlowbite();
+      this.cdr.markForCheck();
     }
   }
 
-  private async loadCategorySubtree(parent: any): Promise<Category> {
-    const children = await this.api.getCategoriesByParentId(parent.id).catch(() => []);
+  private async loadCategorySubtree(parent: Category): Promise<Category> {
+    const children = await this.api.getCategoriesByParentId(parent.id!).catch(() => []);
     const childList = Array.isArray(children) ? children : [];
     const resolvedChildren = await Promise.all(
-      childList.map((child: any) => this.loadCategorySubtree(child))
+      childList.map((child) => this.loadCategorySubtree(child))
     );
 
     return {

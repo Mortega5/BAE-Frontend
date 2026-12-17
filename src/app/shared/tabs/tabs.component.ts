@@ -1,22 +1,33 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
-import { AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { AfterContentChecked, AfterViewChecked, Component, ContentChildren, ElementRef, EventEmitter, Input, NgZone, OnDestroy, Output, QueryList, ViewChild, ViewChildren, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { TabDirective } from './tab.directive';
+
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface IndicatorPlacement { x: number; y: number; width: number; height: number; }
+
+/** Where the indicator of the last strip of each continuity group stopped, and when that strip was destroyed. */
+const lastPlacements = new Map<string, IndicatorPlacement & { at: number }>();
+/** How long after a strip is destroyed the next one of its group still continues from where it stopped: long enough for a route change. */
+const CONTINUITY_MS = 1500;
 
 /** Shared tab strip (a muted track with a raised active pill, or the classic underline), consolidating the hand-rolled "As customer / As provider"
  * tabs duplicated across product-orders and quotes. Tabs are declared as
  * `<ng-template appTab>` children; the active one's template is rendered below the strip,
  * followed by anything projected directly (a body shared by every tab). */
 @Component({
-  selector: 'app-tabs',
-  standalone: true,
-  imports: [NgClass, NgTemplateOutlet, FaIconComponent, TranslateModule],
-  templateUrl: './tabs.component.html',
-  styleUrl: './tabs.component.scss',
+    selector: 'app-tabs',
+    imports: [IconComponent, NgClass, NgTemplateOutlet, TranslatePipe],
+    templateUrl: './tabs.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './tabs.component.css'
 })
-export class TabsComponent implements AfterViewChecked, OnDestroy {
+export class TabsComponent implements AfterContentChecked, AfterViewChecked, OnDestroy {
+  private zone = inject(NgZone);
+  private cdr = inject(ChangeDetectorRef);
+  private lastTabsSignature = '';
+
   /** tabId of the active tab. Falls back to the first visible tab when unset or hidden. */
   @Input() activeTab?: string;
   @Output() activeTabChange = new EventEmitter<string>();
@@ -28,6 +39,9 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
   /** Tighter tabs (less padding on each and a smaller gap to what is under them), for panels such as the docks. The gap is the tabs' own:
    * whoever uses them adds no spacing of their own. */
   @Input() dense = false;
+  /** Tab strips that replace each other when the route changes (a list per tab, each with its own strip) share a key: the indicator of the new one
+   * slides from where the old one stopped, as it does when the strip stays. Without a key, a new strip draws its indicator in place. */
+  @Input() continuityKey?: string;
 
   @ContentChildren(TabDirective) tabs!: QueryList<TabDirective>;
   @ViewChild('strip') private strip?: ElementRef<HTMLElement>;
@@ -37,8 +51,17 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
   private resizeObserver?: ResizeObserver;
   private observing = false;
   private lastPlacement = '';
+  private placed?: IndicatorPlacement;
 
-  constructor(private zone: NgZone) {}
+  /** The tabs are declared by the host as directives: their inputs (a count, a hidden flag) change in the host's own pass, not through
+   * an input of this component (and the host sets them after this component's own DoCheck), so what the strip draws from them is compared once the content is checked and a check is scheduled when it moved. */
+  ngAfterContentChecked(): void {
+    const signature = (this.tabs?.map(tab => [tab.tabId, tab.appTab, tab.tabHidden, tab.tabCount, tab.tabIcon, tab.dataCy].join('|')) ?? []).join(';');
+    if (signature !== this.lastTabsSignature) {
+      this.lastTabsSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
 
   ngAfterViewChecked(): void {
     this.placeIndicator();
@@ -54,6 +77,7 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
+    if (this.continuityKey && this.placed) lastPlacements.set(this.continuityKey, { ...this.placed, at: Date.now() });
   }
 
   /** Puts the indicator (the raised pill) behind the active tab. Written straight to the element: it is a presentation detail, and
@@ -76,11 +100,29 @@ export class TabsComponent implements AfterViewChecked, OnDestroy {
     if (placement === this.lastPlacement) return;
     const first = this.lastPlacement === '';
     this.lastPlacement = placement;
-    indicator.style.width = `${width}px`;
-    indicator.style.height = pill ? `${height}px` : '';
-    indicator.style.transform = `translate(${x}px, ${y}px)`;
+    const from = first ? this.previousPlacement() : undefined;
+    if (from) {
+      // Starts where the strip it replaces stopped, then moves to its tab with the transition on
+      this.draw(indicator, from, pill);
+      void indicator.offsetWidth;
+      indicator.classList.add('is-placed');
+    }
+    this.placed = { x, y, width, height };
+    this.draw(indicator, this.placed, pill);
     // The first position is set without a transition, then it is turned on
-    if (first) requestAnimationFrame(() => indicator.classList.add('is-placed'));
+    if (first && !from) requestAnimationFrame(() => indicator.classList.add('is-placed'));
+  }
+
+  private draw(indicator: HTMLElement, at: IndicatorPlacement, pill: boolean): void {
+    indicator.style.width = `${at.width}px`;
+    indicator.style.height = pill ? `${at.height}px` : '';
+    indicator.style.transform = `translate(${at.x}px, ${at.y}px)`;
+  }
+
+  /** Where the strip of the same group that was destroyed just before this one stopped, if it was a moment ago. */
+  private previousPlacement(): IndicatorPlacement | undefined {
+    const last = this.continuityKey ? lastPlacements.get(this.continuityKey) : undefined;
+    return last && Date.now() - last.at < CONTINUITY_MS ? last : undefined;
   }
 
   get isPill(): boolean {

@@ -1,6 +1,6 @@
 import { OptionCardsComponent } from 'src/app/shared/forms/option-cards/option-cards.component';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
-import { Component, Input, OnInit, forwardRef, ChangeDetectorRef, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnInit, forwardRef, ChangeDetectorRef, OnDestroy, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
 import {
   ControlValueAccessor, FormArray,
   FormBuilder,
@@ -10,99 +10,50 @@ import {
   FormControl
 } from '@angular/forms';
 import {PricePlansTableComponent} from "./price-plans-table/price-plans-table.component";
-import {TranslateModule} from "@ngx-translate/core";
+import {TranslatePipe} from "@ngx-translate/core";
 import {PricePlanDrawerComponent} from "./price-plan-drawer/price-plan-drawer.component";
 import {PlanSubtypeModalComponent} from "./plan-subtype-modal/plan-subtype-modal.component";
 import { isProfileSelectableCharacteristic } from "./profile-value.util";
-import { v4 as uuidv4 } from 'uuid';
 import {pricePlanValidator, uniqueNameValidatorFactory} from "../../../../validators/validators";
 import { ReactiveFormsModule } from '@angular/forms';
-import { NgClass } from "@angular/common";
 import { EventMessageService } from "src/app/services/event-message.service";
 import { FormChangeState, PricePlanChangeState } from "src/app/models/interfaces";
 import { Subscription, debounceTime, distinctUntilChanged, filter, Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
-
-interface PriceComponent {
-  id: string;
-  name: string;
-  price: number;
-  currency: string;
-  recurringPeriod?: string;
-  usageUnit?: string;
-}
-
-interface PricePlan {
-  id: string;
-  name: string;
-  description: string;
-  isBundle: boolean;
-  lastUpdate: string | null;
-  lifecycleStatus: string;
-  paymentOnline: boolean;
-  priceType: string;
-  planSubType: 'standard' | 'flex' | null;
-  currency: string;
-  unitOfMeasure: string | null;
-  validFor: any | null;
-  priceComponents: PriceComponent[];
-  forbiddenCharacteristic: any[];
-  constraintPriceId: string | null;
-}
-
-interface PriceComponentChange {
-  id: string;
-  name: string;
-  price: number;
-  currency: string;
-  recurringPeriod?: string;
-  usageUnit?: string;
-  modifiedFields: string[];
-  oldValue?: PriceComponent;
-  newValue?: PriceComponent;
-}
-
-interface PricePlanChange {
-  id: string;
-  isNew: boolean;
-  modifiedFields: string[];
-  oldValue?: PricePlan;
-  newValue?: PricePlan;
-  priceComponents: {
-    added: PriceComponentChange[];
-    modified: PriceComponentChange[];
-    deleted: string[];
-  };
-}
+import type { ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { PlanSubType, PriceComponent, PriceComponentChange, PricePlan, PricePlanChange } from './price-plan.model';
 
 @Component({
-  selector: 'app-price-plans-form',
-  standalone: true,
-  templateUrl: './price-plans.component.html',
-  styleUrl: './price-plans.component.css',
-  imports: [
-    PricePlansTableComponent,
-    TranslateModule,
-    PricePlanDrawerComponent,
-    PlanSubtypeModalComponent,
-    OptionCardsComponent,
-    ReactiveFormsModule,
-    NgClass,
-    ButtonComponent
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => PricePlansComponent),
-      multi: true
-    }
-  ]
+    selector: 'app-price-plans-form',
+    templateUrl: './price-plans.component.html',
+    styleUrl: './price-plans.component.css',
+    imports: [
+        PricePlansTableComponent,
+        TranslatePipe,
+        PricePlanDrawerComponent,
+        PlanSubtypeModalComponent,
+        OptionCardsComponent,
+        ReactiveFormsModule,
+        ButtonComponent
+    ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => PricePlansComponent),
+            multi: true
+        }
+    ]
 })
 export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAccessor {
+  private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+  private eventMessage = inject(EventMessageService);
+
   @Input() form!: FormGroup;  // Recibe el formulario del padre
-  @Input() prodSpec: any | null = null;  // Y con este se acceder a prodSpec
-  @Input() custom:boolean = false;
+  @Input() prodSpec: ProductSpecification | null = null;  // Y con este se acceder a prodSpec
+  @Input() custom = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
   /** Whether the product spec has configuration options a standard plan's profile can pick from. */
@@ -114,23 +65,21 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   paymentOnline = false;  // Estado global del checkbox
   paymentOnlineControl = new FormControl({ value: false, disabled: false });
 
-  pricePlans: any[] = [];
+  pricePlans: PricePlan[] = [];
   existingPlanNames: string[] = [];
-  selectedPricePlan: any | null = null;
+  selectedPricePlan: FormGroup | null = null;
   showDrawer = false;
   pricePlanForm!: FormGroup;  // This will be passed to the drawer
   action = 'create'; // What are we doing?
-  originalValue: any;
+  originalValue: unknown;
   formSubscription: Subscription | null = null;
-  priceType:string='free';
+  priceType='free';
   showSubtypeModal = false;
 
   private originalPricePlans: PricePlan[] = [];
-  private originalPriceComponents: { [key: string]: any[] } = {};
+  private originalPriceComponents: Record<string, PriceComponent[]> = {};
   private lastKnownState: PricePlan[] = [];
   private destroy$ = new Subject<void>();
-
-  constructor(private fb: FormBuilder, private cdr: ChangeDetectorRef, private eventMessage: EventMessageService) {}
 
   ngOnInit() {
     console.log('🔄 Initializing PricePlansComponent');
@@ -391,7 +340,6 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
         );
       })
       .map(comp => {
-        const originalComp = originalComponents['find'](o => o['id'] === comp['id']);
         const lastKnownComp = lastKnownComponents['find'](l => l['id'] === comp['id']);
         return {
           id: comp['id'],
@@ -418,13 +366,13 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
         return false;
       }
 
-      const originalValue = (original as any)[key];
-      const currentValue = (current as any)[key];
+      const originalValue = (original as object as Record<string, unknown>)[key];
+      const currentValue = (current as object as Record<string, unknown>)[key];
 
       // Si alguno de los valores es un FormGroup o FormArray, comparar sus valores
       if (originalValue instanceof FormGroup || currentValue instanceof FormGroup ||
           originalValue instanceof FormArray || currentValue instanceof FormArray) {
-        return JSON.stringify(originalValue?.value) !== JSON.stringify(currentValue?.value);
+        return JSON.stringify(this.valueOf(originalValue)) !== JSON.stringify(this.valueOf(currentValue));
       }
 
       // Para otros tipos de valores, comparar directamente
@@ -432,11 +380,16 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     });
   }
 
+  private valueOf(value: unknown): unknown {
+    return (value as { value?: unknown } | null | undefined)?.value;
+  }
+
   private checkProfileChanges(): boolean {
-    const pricePlans = this.pricePlansForm.get('pricePlans')?.value || [];
-    return pricePlans.some((plan: any) => 
-      plan.productProfile?.dirty || plan.productProfile?.touched
-    );
+    // `pricePlansForm` is the FormArray itself and each plan holds `productProfile` as a control: the flags are the control's, not the value's.
+    return this.pricePlansForm.controls.some(plan => {
+      const profile = plan.get('productProfile');
+      return !!(profile?.dirty || profile?.touched);
+    });
   }
 
   private tierOptions?: { custom: boolean; options: OptionCardOption[] };
@@ -462,14 +415,14 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   }
 
   /** Frontend-only field: the backend doesn't persist it, so it must be re-derived for plans loaded from an existing offer. */
-  private inferPlanSubType(plan: any): 'standard' | 'flex' | null {
+  private inferPlanSubType(plan: Partial<PricePlan> | null): PlanSubType | null {
     if (!plan?.paymentOnline) return null;
     if (plan?.planSubType === 'standard' || plan?.planSubType === 'flex') return plan.planSubType;
-    const hasProfile = (plan?.prodSpecCharValueUse?.length > 0) || (plan?.productProfile?.selectedValues?.length > 0);
+    const hasProfile = ((plan?.prodSpecCharValueUse?.length ?? 0) > 0) || ((plan?.productProfile?.selectedValues?.length ?? 0) > 0);
     return hasProfile ? 'standard' : 'flex';
   }
 
-  private createPricePlanForm(plan: any = null): FormGroup {
+  private createPricePlanForm(plan: Partial<PricePlan> | null = null): FormGroup {
     return this.fb.group(
       {
         id: [plan?.id || this.generateId()],
@@ -501,7 +454,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     );
   }
 
-  private mapProductProfile(prodSpecCharValueUse: any[]): FormGroup {
+  private mapProductProfile(prodSpecCharValueUse: ProductSpecificationCharacteristic[]): FormGroup {
     return this.fb.group({
       selectedValues: this.fb.array(
         prodSpecCharValueUse.map(spec =>
@@ -509,7 +462,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
             id: [spec.id],
             name: [spec.name],
             selectedValue: [
-              spec.productSpecCharacteristicValue.find((v: { isDefault: boolean }) => v.isDefault)?.value ?? null,
+              spec.productSpecCharacteristicValue?.find(v => v.isDefault)?.value ?? null,
               Validators.required
             ]
           })
@@ -518,7 +471,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     });
   }
 
-  addPricePlan(plan?: any) {
+  addPricePlan(plan?: Partial<PricePlan>) {
     console.log('add plan')
     // Determinar el valor correcto de paymentOnline
     const paymentOnlineValue = plan?.paymentOnline ?? this.paymentOnline;
@@ -554,7 +507,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     }
   }
 
-  savePricePlan(plan: any) {
+  savePricePlan(plan: Partial<PricePlan>) {
     const index = this.pricePlansForm.controls.findIndex(p => p.getRawValue().id === this.selectedPricePlan?.getRawValue().id);
 
     // Determinar el valor correcto de paymentOnline
@@ -577,13 +530,15 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     this.syncPricePlans();
     this.showDrawer = false;
     this.selectedPricePlan = null;
+    // detectChanges() above clears the dirty flag, so what is set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   private generateId(): string {
-    return `temp-id:${uuidv4()}`; // Generates a random ID
+    return `temp-id:${crypto.randomUUID()}`; // Generates a random ID
   }
 
-  openPricePlanDrawer(plan: any = null) {
+  openPricePlanDrawer(plan: PricePlan | null = null) {
     if (plan) {
       console.log('📝 Editing existing price plan:', plan);
 
@@ -595,8 +550,9 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
       } else {
         // Si no lo encuentra, creamos un nuevo FormGroup con los datos del plan
         this.selectedPricePlan = this.createPricePlanForm(plan);
+        const editedId = this.selectedPricePlan.value.id;
         this.existingPlanNames = this.pricePlans
-        .filter((p: PricePlan) => p.id !== this.selectedPricePlan.value.id) // exclude the one being edited
+        .filter((p: PricePlan) => p.id !== editedId) // exclude the one being edited
         .map(p => p.name)
         .filter(name => !!name);
         this.form.updateValueAndValidity();
@@ -621,6 +577,7 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
       this.pricePlansForm.push(this.selectedPricePlan);
       this.showDrawer = true;
     }
+    this.cdr.markForCheck();
   }
 
   onSubtypeSelected(subType: 'standard' | 'flex') {
@@ -636,10 +593,12 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     this.form.updateValueAndValidity();
     this.pricePlansForm.push(this.selectedPricePlan);
     this.showDrawer = true;
+    this.cdr.markForCheck();
   }
 
   closeSubtypeModal() {
     this.showSubtypeModal = false;
+    this.cdr.markForCheck();
   }
 
   closeDrawer() {
@@ -647,9 +606,11 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     if(this.action == 'create'){
       this.removePricePlan(this.pricePlansForm.length - 1);
     }
+    // detectChanges() above clears the dirty flag, so what is set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
-  editPricePlan(plan: any) {
+  editPricePlan(plan: PricePlan | null) {
     console.log('Editing Price Plan:', plan);
 
     if (plan) {
@@ -660,8 +621,9 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
         paymentOnline: plan.paymentOnline // Asegurarse de mantener el valor original
       });
 
+      const editedId = this.selectedPricePlan.value.id;
       this.existingPlanNames = this.pricePlans
-      .filter((p: PricePlan) => p.id !== this.selectedPricePlan.value.id) // exclude the one being edited
+      .filter((p: PricePlan) => p.id !== editedId) // exclude the one being edited
       .map(p => p.name)
       .filter(name => !!name);
       this.form.updateValueAndValidity();
@@ -679,6 +641,8 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
     console.log('📝 Form after patching:', this.selectedPricePlan.value);
     this.cdr.detectChanges();
     this.showDrawer = true;
+    // detectChanges() above clears the dirty flag, so what is set after it needs its own mark (the component is OnPush)
+    this.cdr.markForCheck();
   }
 
   private syncPricePlans() {
@@ -698,19 +662,20 @@ export class PricePlansComponent implements OnInit, OnDestroy, ControlValueAcces
   }
 
   // Métodos del ControlValueAccessor para conectar con `formControlName`
-  onChange: (value: any) => void = () => {};
+  onChange: (value: PricePlan[]) => void = () => {};
   onTouched: () => void = () => {};
 
-  writeValue(value: any): void {
+  writeValue(value: Partial<PricePlan>[] | null): void {
     this.pricePlansForm.clear();
-    value?.forEach((plan: any) => this.addPricePlan(plan));
+    value?.forEach(plan => this.addPricePlan(plan));
+    this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: PricePlan[]) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 }

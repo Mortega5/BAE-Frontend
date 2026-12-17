@@ -1,4 +1,4 @@
-import { Directive, ElementRef } from "@angular/core";
+import { Directive, ElementRef, inject } from "@angular/core";
 
 /*
   Marker directive used to identify elements
@@ -17,14 +17,5 @@ import { Directive, ElementRef } from "@angular/core";
   standalone: true
 })
 export class VerticalScrollCardsDirective {
-  /*
-    Reference to the actual DOM element.
-
-    Required to:
-    - measure offsetTop
-    - measure offsetHeight
-    - compute scroll snapping
-    - update indicator position
-  */
-  constructor(public elementRef: ElementRef<HTMLElement>) { }
+  elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 }

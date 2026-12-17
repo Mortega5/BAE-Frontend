@@ -1,27 +1,37 @@
-import {Component, HostBinding, OnInit} from '@angular/core';
-import { initFlowbite } from 'flowbite';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import {LocalStorageService} from "./services/local-storage.service";
-import {Category} from "./models/interfaces";
 import {EventMessageService} from "./services/event-message.service";
-import { NavigationEnd } from '@angular/router';
+import { NavigationEnd, RouterOutlet } from '@angular/router';
 import { Router } from '@angular/router';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { RefreshLoginServiceService } from "src/app/services/refresh-login-service.service";
-import moment from 'moment';
 import {ThemeService} from "./services/theme.service";
 import { LocaleService } from './services/locale.service';
 import {environment} from "../environments/environment";
 import { filter } from 'rxjs';
+import { HeaderComponent } from './shared/header/header.component';
+import { NotificationComponent } from './shared/notification/notification.component';
+import { OrganizationProfileNoticeComponent } from './shared/organization-profile-notice/organization-profile-notice.component';
+import { FooterComponent } from './shared/footer/footer.component';
+import { ChatbotWidgetComponent } from './chatbot-widget/chatbot-widget.component';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'], 
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.css'],
+    imports: [HeaderComponent, NotificationComponent, OrganizationProfileNoticeComponent, RouterOutlet, FooterComponent, ChatbotWidgetComponent]
 })
 export class AppComponent implements OnInit {
-  /** Turns every Angular animation off for whoever asks the system for less motion. */
-  @HostBinding('@.disabled') readonly reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  private localeService = inject(LocaleService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private themeService = inject(ThemeService);
+  private refreshApi = inject(RefreshLoginServiceService);
+
 
   title = 'BAE Marketplace';
   showPanel = false;
@@ -31,12 +41,7 @@ export class AppComponent implements OnInit {
   isWorkspaceRoute = false;
   private workspaceRoutes = ['/dashboard'];
 
-  constructor(private localeService: LocaleService,
-              private localStorage: LocalStorageService,
-              private eventMessage: EventMessageService,
-              private router: Router,
-              private themeService: ThemeService,
-              private refreshApi: RefreshLoginServiceService) {
+  constructor() {
     this.localeService.init().subscribe();
     if(!this.localStorage.getObject('selected_categories'))
       this.localStorage.setObject('selected_categories', []);
@@ -53,7 +58,6 @@ export class AppComponent implements OnInit {
     const providerThemeName = environment.providerThemeName;
     this.themeService.initializeProviderTheme(providerThemeName);
 
-    initFlowbite();
     if(!this.localStorage.getObject('selected_categories'))
       this.localStorage.setObject('selected_categories', []);
     if(!this.localStorage.getObject('cart_items'))
@@ -66,21 +70,19 @@ export class AppComponent implements OnInit {
     this.eventMessage.messages$.subscribe(ev => {
       if(ev.type === 'LoginProcess') {
         this.refreshApi.stopInterval();
-        let info = ev.value as LoginInfo;
+        const info = ev.value as LoginInfo;
 
         // An empty payload (logout) carries no expire; just stop the
         // refresh loop instead of scheduling one with a NaN duration.
         if (info?.expire) {
-          this.refreshApi.startInterval(((info.expire - moment().unix())-4)*1000, ev);
-          initFlowbite();
+          this.refreshApi.startInterval(((info.expire - nowEpochSeconds())-4)*1000, ev);
         }
       }
     })
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       this.refreshApi.stopInterval();
-      this.refreshApi.startInterval(((aux.expire - moment().unix())-4)*1000, aux);
-      initFlowbite();
+      this.refreshApi.startInterval(((aux.expire - nowEpochSeconds())-4)*1000, aux);
     }
 
     // Keep other open tabs in sync: a login/logout/session-switch there
@@ -101,6 +103,7 @@ export class AppComponent implements OnInit {
       )
       .subscribe((ev: NavigationEnd) => {
         this.isWorkspaceRoute = this.workspaceRoutes.some(r => ev.urlAfterRedirects.startsWith(r));
+        this.cdr.markForCheck();
         window.scrollTo({ top: 0, behavior: 'smooth' }); // or just window.scrollTo(0, 0);
       });
 

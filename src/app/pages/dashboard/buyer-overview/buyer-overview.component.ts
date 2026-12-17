@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -10,6 +10,18 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
 import { environment } from 'src/environments/environment';
 import { ProductInventoryPaths } from '../../product-inventory/product-inventory.paths';
+import { InventoryProduct } from '../../product-inventory/inventory-product.model';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { TileCardComponent } from '../../../shared/tile-card/tile-card.component';
+import { BadgeComponent } from '../../../shared/badge/badge.component';
+import { PendingOrdersCardComponent } from '../pending-orders-card/pending-orders-card.component';
+import { CardComponent } from '../../../shared/card/card.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../../shared/pipes/locale-date.pipe';
 
 /** How many latest offers and acquired products the overview shows. */
 const NEW_OFFERS = 4;
@@ -18,31 +30,34 @@ const ACQUIRED_PRODUCTS = 3;
 /** The overview of a user who buys: the marketplace to get new products from, what they have acquired, and their orders
  * that are still pending. */
 @Component({
-  selector: 'app-buyer-overview',
-  templateUrl: './buyer-overview.component.html',
+    selector: 'app-buyer-overview',
+    templateUrl: './buyer-overview.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ContentCardComponent, ButtonComponent, LoadingSpinnerComponent, EmptyStateComponent, TileCardComponent, BadgeComponent, PendingOrdersCardComponent, CardComponent, TranslatePipe, LocaleDatePipe]
 })
 export class BuyerOverviewComponent implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private paginationService = inject(PaginationService);
+
   readonly buyerRole = environment.BUYER_ROLE;
   readonly inventoryStatusBadgeVariant = inventoryStatusBadgeVariant;
   readonly inventoryStatusLabel = inventoryStatusLabel;
 
-  partyId: any;
-  newOffers: any[] = [];
+  partyId = '';
+  newOffers: ProductOffering[] = [];
   loadingOffers = true;
-  acquired: any[] = [];
+  acquired: InventoryProduct[] = [];
   loadingAcquired = true;
   /** Reading the acquired products again, from the refresh button. */
   refreshingAcquired = false;
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private router: Router,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private paginationService: PaginationService,
-  ) {
+  constructor() {
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
       if (ev.type === 'ChangedSession') {
         this.initPartyInfo();
@@ -66,7 +81,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getObject('login_items') as LoginInfo;
     this.partyId = aux.logged_as == aux.id
       ? aux.partyId
-      : aux.organizations?.find((element: { id: any }) => element.id == aux.logged_as)?.partyId;
+      : aux.organizations?.find(element => element.id == aux.logged_as)?.partyId as string;
   }
 
   /** The latest offers of the marketplace. */
@@ -82,6 +97,7 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
       this.newOffers = [];
     } finally {
       this.loadingOffers = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -92,14 +108,15 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
       this.acquired = await this.readAcquired();
     } finally {
       this.loadingAcquired = false;
+      this.cdr.markForCheck();
     }
   }
 
-  private async readAcquired(): Promise<any[]> {
+  private async readAcquired(): Promise<InventoryProduct[]> {
     try {
       const page = await this.paginationService.getInventoryPaged(
         { limit: ACQUIRED_PRODUCTS, offset: 0, orderBy: 'startDate', orderDirection: 'desc' }, undefined, ['active', 'created'], this.partyId);
-      return page.items;
+      return page.items as InventoryProduct[];
     } catch (error) {
       console.error('Error reading the inventory:', error);
       return [];
@@ -114,14 +131,15 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
       this.acquired = await this.readAcquired();
     } finally {
       this.refreshingAcquired = false;
+      this.cdr.markForCheck();
     }
   }
 
-  getProductImage(prod: any): string {
-    const pictures: any[] = prod?.attachment?.filter((item: any) => item.attachmentType === 'Picture') ?? [];
-    const profile = prod?.attachment?.filter((item: any) => item.name === 'Profile Picture') ?? [];
+  getProductImage(prod: InventoryProduct['product']): string {
+    const pictures = prod?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
+    const profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     const images = profile.length > 0 ? profile : pictures;
-    return images.length > 0 ? images[0].url : 'https://placehold.co/600x400/svg';
+    return images.length > 0 ? images[0].url! : 'https://placehold.co/600x400/svg';
   }
 
   goToMarketplace(): void {
@@ -129,8 +147,8 @@ export class BuyerOverviewComponent implements OnInit, OnDestroy {
   }
 
   /** Where the card of an acquired product goes: its own address, with the item it already has so it is not read again. */
-  acquiredPath(inv: any): string {
-    return ProductInventoryPaths.detail(inv.id);
+  acquiredPath(inv: InventoryProduct): string {
+    return ProductInventoryPaths.detail(inv.id!);
   }
 
   goToInventory(): void {

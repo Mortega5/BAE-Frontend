@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
@@ -16,70 +16,79 @@ import { LifecycleTabState } from 'src/app/shared/lifecycle-tabs/lifecycle-tab-s
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 import { resourceSpecTypeLabel } from './resource-spec-type';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { LifecycleTabsComponent } from '../../../../shared/lifecycle-tabs/lifecycle-tabs.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { ResourceSpecActionsComponent } from './spec-dock/resource-spec-actions.component';
+import { ResourceSpecDockComponent } from './spec-dock/resource-spec-dock.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: 'seller-resource-spec',
-  templateUrl: './seller-resource-spec.component.html',
-  styleUrl: './seller-resource-spec.component.css'
+    selector: 'seller-resource-spec',
+    templateUrl: './seller-resource-spec.component.html',
+    styleUrl: './seller-resource-spec.component.css',
+    imports: [ContentCardComponent, ButtonComponent, LifecycleTabsComponent, FilteredPaginatedTableComponent_1, ResourceSpecActionsComponent, ResourceSpecDockComponent, TranslatePipe]
 })
 export class SellerResourceSpecComponent implements OnInit, OnDestroy {
+  private resSpecService = inject(ResourceSpecServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
-  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: any }>;
-  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<any>;
+
+  @ViewChild('rowMenu', { static: true }) private rowMenu?: TemplateRef<{ $implicit: ResourceSpecification }>;
+  @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<ResourceSpecification>;
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  sort: any = undefined;
-  partyId: any;
+  sort: TableSort | undefined = undefined;
+  partyId = '';
   private destroy$ = new Subject<void>();
 
-  resSpecColumns: TableColumn<any>[];
+  resSpecColumns: TableColumn<ResourceSpecification>[];
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
   /** The Published / Draft / Deleted tab, kept in the URL. */
   readonly tabState: LifecycleTabState;
   /** The specification open in the bottom dock. */
-  readonly dock = new DockSelectionState();
+  readonly dock = new DockSelectionState<ResourceSpecification>();
 
-  constructor(
-    private resSpecService: ResourceSpecServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {
+  constructor() {
     this.tabState = new LifecycleTabState(this.router, this.route);
 
     this.resSpecColumns = [
       {
         header: 'OFFERINGS._name',
         type: 'router-link',
-        getValue: (item: any) => item.name ?? '-',
-        getRouterLink: (item: any) => SellerOfferingsPaths.resourceSpecs.edit(item.id),
+        getValue: (item: ResourceSpecification) => item.name ?? '-',
+        getRouterLink: (item: ResourceSpecification) => SellerOfferingsPaths.resourceSpecs.edit(item.id ?? ''),
         width: 'min-w-[120px]',
         sortKey: 'name',
-        cellClass: (item: any) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
+        cellClass: (item: ResourceSpecification) => this.hasLongWord(item.name, 20) ? 'break-all' : 'break-words',
       },
       {
         header: 'OFFERINGS._type',
-        getValue: (item: any) => resourceSpecTypeLabel(item),
+        getValue: (item: ResourceSpecification) => resourceSpecTypeLabel(item),
         width: 'w-[230px]',
         hideOnMobile: true,
         type: 'badge'
       },
       {
         header: 'OFFERINGS._status',
-        getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
+        getValue: (item: ResourceSpecification) => lifecycleStatusLabel(item.lifecycleStatus ?? ''),
         type: 'status-badge',
         width: 'w-[150px]',
         sortKey: 'lifecycleStatus',
-        getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
+        getStatus: (item: ResourceSpecification) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''),
       },
       {
         header: 'OFFERINGS._last_update',
         type: 'date',
         sortKey: 'lastUpdate',
-        getValue: (item: any) => item.lastUpdate,
+        getValue: (item: ResourceSpecification) => item.lastUpdate,
         width: 'w-[200px]',
       },
       {
@@ -96,6 +105,7 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy {
         if (ev.type === 'ChangedSession') {
           this.dock.close();
           this.initResources();
+          this.cdr.markForCheck();
         }
       })
   }
@@ -130,36 +140,33 @@ export class SellerResourceSpecComponent implements OnInit, OnDestroy {
   }
 
   initResources() {
-    let aux = this.localStorage.getObject('login_items') as LoginInfo;
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
-      this.partyId = loggedOrg.partyId
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)
+      this.partyId = loggedOrg?.partyId ?? ''
     }
 
     this.paginatedTable?.refresh(true);
-    let input = document.querySelector('[type=search]')
+    const input = document.querySelector('[type=search]')
     if (input != undefined) {
-      input.addEventListener('input', e => {
+      input.addEventListener('input', () => {
         // Easy way to get the value of the element who trigger the current `e` event
         console.log(`Input updated`)
         if (this.searchField.value == '') {
           this.filter = undefined;
           this.paginatedTable?.refresh(true);
+          this.cdr.markForCheck();
         }
       });
     }
-    initFlowbite();
   }
 
-  ngAfterViewInit() {
-    initFlowbite();
-  }
-
-  fetchResSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchResSpecs = (params: PageRequest): Promise<PageResult<ResourceSpecification>> => {
     // Another page, order or filter: the row that was open may no longer be in sight
     this.dock.close();
+    this.cdr.markForCheck();
     const status = this.tabState.statuses;
     return this.resSpecService.getResourceSpecByUserPaged(params, this.filter, status, this.partyId);
   }

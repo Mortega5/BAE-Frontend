@@ -18,8 +18,8 @@
     <div
       class="rounded-2xl border border-dashed border-line-input flex flex-col items-center justify-center px-6 py-12 text-center">
       <div
-        class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
-        <svg class="w-10 h-10 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg"
+        class="size-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
+        <svg class="size-10 text-accent" xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24" fill="currentColor">
           <path fill-rule="evenodd" clip-rule="evenodd"
             d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375z" />
@@ -51,7 +51,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ (billToUpdate ? 'BILLING._edit' : 'BILLING._add') | translate }}
     </h3>
-    <app-button type="button" (click)="requestCloseBillingModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="requestCloseBillingModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
 
   <app-billing-account-form #billingAccountForm [billAcc]="billToUpdate" [preferred]="preferred"
@@ -63,7 +63,7 @@
     </app-button>
     <app-button type="button"
       (click)="billToUpdate ? billingAccountForm.updateBilling() : billingAccountForm.createBilling()"
-      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="floppy-disk">
+      [disabled]="billingAccountForm.billingForm.invalid" suffixIcon="device-floppy">
       {{ (billToUpdate ? 'BILLING._update' : 'BILLING._add') | translate }}
     </app-button>
   </div>
@@ -78,13 +78,13 @@
 @if (deleteBill) {
 <app-modal [visible]="true" width="max-w-md" (closed)="deleteBill=false">
   <div appCardHeader class="flex justify-end">
-    <app-button type="button" (click)="deleteBill=false" variant="ghost" size="sm" prefixIcon="xmark">
+    <app-button type="button" (click)="deleteBill=false" variant="ghost" size="sm" prefixIcon="x">
       <span class="sr-only">{{ 'COMMON._close_modal' | translate }}</span>
     </app-button>
   </div>
   <div class="text-center">
 
-      <svg class="text-content-muted w-12 h-12 mb-3.5 mx-auto" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"
+      <svg class="text-content-muted size-12 mb-3.5 mx-auto" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg">
         <path fill-rule="evenodd"
           d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
@@ -92,14 +92,14 @@
       </svg>
 
       <p class="mb-4 text-content-muted">{{ 'BILLING._confirm_delete' | translate }}</p>
-      <p class="mb-4 text-content-muted text-wrap break-all"><b>{{billToDelete.name}}</b>:
-        {{billToDelete.postalAddress.street}}, {{billToDelete.postalAddress.city}},
-        {{billToDelete.postalAddress.country}}.</p>
+      <p class="mb-4 text-content-muted text-wrap break-all"><b>{{billToDelete?.name}}</b>:
+        {{billToDelete?.postalAddress.street}}, {{billToDelete?.postalAddress.city}},
+        {{billToDelete?.postalAddress.country}}.</p>
       <div class="flex justify-center items-center space-x-4">
         <app-button (click)="deleteBill=false;$event.stopPropagation();" type="button" variant="ghost" size="sm">
           {{ 'BILLING._cancel' | translate }}
         </app-button>
-        <app-button (click)="onDeletedBill(billToDelete)" type="submit" variant="danger">
+        <app-button (click)="onDeletedBill(billToDelete!)" type="submit" variant="danger">
           {{ 'BILLING._delete' | translate }}
         </app-button>
       </div>

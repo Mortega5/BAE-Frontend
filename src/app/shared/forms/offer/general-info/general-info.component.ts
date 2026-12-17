@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from "@angular/forms";
 import { Subject } from "rxjs";
 import { debounceTime, takeUntil } from "rxjs/operators";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -10,33 +10,37 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import {
   CreateCatalogComponent
 } from 'src/app/pages/seller-offerings/offerings/seller-catalogs/create-catalog/create-catalog.component';
+import type { Catalog, ProductOffering } from 'src/app/models/tmf/product-catalog';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 import { EventMessageService } from "../../../../services/event-message.service";
 
 interface GeneralInfo {
-  name: string;
-  status: string;
-  description: string;
-  version: string;
+  name?: string;
+  status?: string;
+  description?: string;
+  version?: string;
 }
 
 @Component({
-  selector: 'app-general-info-form',
-  standalone: true,
-  imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslateModule, CreateCatalogComponent],
-  templateUrl: './general-info.component.html',
-  styleUrl: './general-info.component.css'
+    selector: 'app-general-info-form',
+    imports: [DynamicFormComponent, ButtonComponent, ModalComponent, TranslatePipe, CreateCatalogComponent],
+    templateUrl: './general-info.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './general-info.component.css'
 })
 export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
+  private eventMessage = inject(EventMessageService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data: ProductOffering & { catalogue?: Catalog } = {};
   /** Only shown/added as a control in create mode when the org has catalog management enabled. */
   @Input() catalogSelectionRequired = false;
   @Input() availableCatalogs: SelectOption[] = [];
   /** Emitted once the embedded create-catalogue flow actually creates one — the parent
    * owns availableCatalogs, so it needs to know too. */
-  @Output() catalogCreated = new EventEmitter<any>();
+  @Output() catalogCreated = new EventEmitter<Catalog>();
 
   fields: FormField[] = [];
   descriptionFields: FormField[] = [];
@@ -52,11 +56,7 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
   /** Bridges search-select's Promise-based `onCreate` to <create-catalog>'s own
    * (created)/(cancelled) outputs: resolved on success, rejected on cancel (re-shows
    * the "Create…" prompt). */
-  private pendingCatalogCreate?: { resolve: (option: SelectOption) => void; reject: (reason?: any) => void };
-
-  constructor(
-    private eventMessage: EventMessageService,
-  ) { }
+  private pendingCatalogCreate?: { resolve: (option: SelectOption) => void; reject: (reason?: unknown) => void };
 
   get formGroup(): FormGroup {
     return this.form as FormGroup;
@@ -99,12 +99,13 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
       this.formGroup.addControl('name', new FormControl<string>(this.data?.name ?? '', [Validators.required, Validators.maxLength(100), noWhitespaceValidator]));
       this.formGroup.addControl('status', new FormControl<string>(this.data?.lifecycleStatus ?? 'Active'));
       if (this.catalogSelectionRequired) {
-        this.formGroup.addControl('catalogue', new FormControl<any>(this.data?.catalogue ?? null, Validators.required));
+        this.formGroup.addControl('catalogue', new FormControl<Catalog | null>(this.data?.catalogue ?? null, Validators.required));
       }
       this.formGroup.addControl('description', new FormControl<string>(this.data?.description ?? '', Validators.maxLength(100000)));
       this.formGroup.addControl('version', new FormControl<string>(this.data?.version ?? '0.1', [Validators.required, Validators.pattern('^-?[0-9]\\d*(\\.\\d*(\\.\\d*)?)?$'), noWhitespaceValidator]));
       this.controlsReady = true;
       this.buildFields();
+      this.cdr.markForCheck();
     });
   }
 
@@ -134,10 +135,10 @@ export class GeneralInfoComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  onCatalogCreated(created: any): void {
+  onCatalogCreated(created: Catalog): void {
     this.showCreateCatalogModal = false;
     this.catalogCreated.emit(created);
-    this.pendingCatalogCreate?.resolve({ value: created, label: created.name, subtitle: created.description || '-' });
+    this.pendingCatalogCreate?.resolve({ value: created, label: created.name!, subtitle: created.description || '-' });
     this.pendingCatalogCreate = undefined;
   }
 

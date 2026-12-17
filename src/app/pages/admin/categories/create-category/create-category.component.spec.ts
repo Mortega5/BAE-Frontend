@@ -1,64 +1,66 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { Category } from 'src/app/models/interfaces';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 
 import { CreateCategoryComponent } from './create-category.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CreateCategoryComponent', () => {
-  let component: CreateCategoryComponent;
-  let fixture: ComponentFixture<CreateCategoryComponent>;
-  let api: ApiServiceService;
-  let notifications: NotificationService;
+    let component: CreateCategoryComponent;
+    let fixture: ComponentFixture<CreateCategoryComponent>;
+    let api: ApiServiceService;
+    let notifications: NotificationService;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()],
-      declarations: [CreateCategoryComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(CreateCategoryComponent);
-    component = fixture.componentInstance;
-    api = TestBed.inject(ApiServiceService);
-    notifications = TestBed.inject(NotificationService);
-    fixture.detectChanges();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [CreateCategoryComponent],
+            providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(CreateCategoryComponent);
+        component = fixture.componentInstance;
+        api = TestBed.inject(ApiServiceService);
+        notifications = TestBed.inject(NotificationService);
+        fixture.detectChanges();
+    });
 
-  it('should offer a publish-or-draft choice when submitting', () => {
-    component.createCategory();
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-    expect(component.showPublishDraftModal).toBeTrue();
-  });
+    it('should offer a publish-or-draft choice when submitting', () => {
+        component.createCategory();
 
-  it('should create the category as a draft when saving without publishing', () => {
-    component.categoryToCreate = { name: 'Category', lifecycleStatus: 'Active' } as any;
-    spyOn(api, 'postCategory').and.returnValue(of({}));
-    spyOn(notifications, 'showSuccess');
-    spyOn(component, 'goBack');
+        expect(component.showPublishDraftModal).toBe(true);
+    });
 
-    component.saveDraft();
+    it('should create the category as a draft when saving without publishing', () => {
+        component.categoryToCreate = { name: 'Category', lifecycleStatus: 'Active' } as any;
+        vi.spyOn(api, 'postCategory').mockReturnValue(of({} as Category));
+        vi.spyOn(notifications, 'showSuccess').mockReturnValue(undefined);
+        vi.spyOn(component, 'goBack').mockReturnValue(undefined);
 
-    expect(api.postCategory).toHaveBeenCalledWith(jasmine.objectContaining({ lifecycleStatus: 'Active' }));
-  });
+        component.saveDraft();
 
-  it('should create the category as launched when publishing', () => {
-    component.categoryToCreate = { name: 'Category', lifecycleStatus: 'Active' } as any;
-    spyOn(api, 'postCategory').and.returnValue(of({}));
-    spyOn(notifications, 'showSuccess');
-    spyOn(component, 'goBack');
+        expect(api.postCategory).toHaveBeenCalledWith(expect.objectContaining({ lifecycleStatus: 'Active' }));
+    });
 
-    component.publish();
+    it('should create the category as launched when publishing', () => {
+        component.categoryToCreate = { name: 'Category', lifecycleStatus: 'Active' } as any;
+        vi.spyOn(api, 'postCategory').mockReturnValue(of({} as Category));
+        vi.spyOn(notifications, 'showSuccess').mockReturnValue(undefined);
+        vi.spyOn(component, 'goBack').mockReturnValue(undefined);
 
-    expect(api.postCategory).toHaveBeenCalledWith(jasmine.objectContaining({ lifecycleStatus: 'Launched' }));
-  });
+        component.publish();
+
+        expect(api.postCategory).toHaveBeenCalledWith(expect.objectContaining({ lifecycleStatus: 'Launched' }));
+    });
 });

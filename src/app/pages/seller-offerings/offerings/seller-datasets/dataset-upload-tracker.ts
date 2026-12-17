@@ -11,7 +11,8 @@ export class DatasetUploadTracker {
 
   private request?: Subscription;
 
-  constructor(private notificationService: NotificationService) { }
+  /** `onChange` runs after every state change that happens outside a template event (progress, completion, failure), so an OnPush owner can mark itself. */
+  constructor(private notificationService: NotificationService, private onChange: () => void = () => { }) { }
 
   /** Runs the request; `onDone` gets the dataset the proxy answered with. A previous one still running is dropped. */
   start(request: Observable<HttpEvent<Dataset>>, onDone: (dataset: Dataset) => void): void {
@@ -22,8 +23,10 @@ export class DatasetUploadTracker {
       next: event => {
         if (event.type === HttpEventType.UploadProgress && event.total) {
           this.progress = Math.round((100 * event.loaded) / event.total);
+          this.onChange();
         } else if (event.type === HttpEventType.Response) {
           this.uploading = false;
+          this.onChange();
           onDone(event.body as Dataset);
         }
       },
@@ -35,6 +38,7 @@ export class DatasetUploadTracker {
   cancel(): void {
     this.request?.unsubscribe();
     this.uploading = false;
+    this.onChange();
   }
 
   /** Shows the error of a failed dataset request (also used for requests that are not uploads). */
@@ -42,5 +46,6 @@ export class DatasetUploadTracker {
     this.uploading = false;
     const { key, message } = DatasetService.toError(err);
     this.notificationService.showError(key, { details: message });
+    this.onChange();
   }
 }

@@ -1,12 +1,22 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ModalComponent } from '../../../modal/modal.component';
+import { ButtonComponent } from '../../../button/button.component';
+import { TabsComponent } from '../../../tabs/tabs.component';
+import { TabDirective } from '../../../tabs/tab.directive';
+import { ProductDetailsComponent } from '../../../../pages/product-details/product-details.component';
+import { CardComponent } from '../../../card/card.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import type { PreviewProductOffering } from '../offer.model';
 
 @Component({
-  selector: 'app-offer-preview-modal',
-  templateUrl: './offer-preview-modal.component.html',
+    selector: 'app-offer-preview-modal',
+    templateUrl: './offer-preview-modal.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ModalComponent, ButtonComponent, TabsComponent, TabDirective, ProductDetailsComponent, CardComponent, TranslatePipe]
 })
 export class OfferPreviewModalComponent {
 
-  @Input() previewProductOff: any;
+  @Input() previewProductOff: PreviewProductOffering | null = null;
   /** Set when the preview is the last step before saving: shows the create (draft/publish) or update actions. */
   @Input() submitMode: 'create' | 'update' | null = null;
   @Output() closed = new EventEmitter<void>();

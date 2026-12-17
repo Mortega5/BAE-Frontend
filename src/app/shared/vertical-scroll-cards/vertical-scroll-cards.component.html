@@ -2,15 +2,15 @@
   <div class="vertical-snap-scroll-arrow-slot">
     @if (canScrollUp) {
     <button type="button" class="vertical-snap-scroll-arrow" (click)="scrollPrev()" [attr.aria-label]="'COMMON._scroll_up' | translate">
-      <fa-icon [icon]="faChevronUp"></fa-icon>
+      <app-icon name="chevron-up" />
     </button>
     }
   </div>
 
   <div class="vertical-snap-scroll-wrapper">
     <div class="vertical-snap-scroll-indicator" [style.left.px]="indicatorLeft"
-      [style.opacity]="indicatorVisible ? '1' : '0'" [style.transform]="'translateY(' + indicatorTop + 'px)'"
-      [style.height.px]="indicatorHeight">
+      [style.opacity]="indicatorVisible() ? '1' : '0'" [style.transform]="'translateY(' + indicatorTop() + 'px)'"
+      [style.height.px]="indicatorHeight()">
     </div>
 
     @if (showFade) {
@@ -20,8 +20,8 @@
 
     <div #scrollContainer class="vertical-snap-scroll-container" [style.height.px]="height" (wheel)="onWheel($event)"
       (scroll)="onScroll()">
-      <div class="vertical-snap-scroll-stack" [style.gap.px]="gap" [style.paddingTop.px]="stackPaddingTop"
-        [style.paddingBottom.px]="stackPaddingBottom">
+      <div class="vertical-snap-scroll-stack" [style.gap.px]="gap" [style.paddingTop.px]="stackPaddingTop()"
+        [style.paddingBottom.px]="stackPaddingBottom()">
         <ng-content></ng-content>
       </div>
     </div>
@@ -35,7 +35,7 @@
   <div class="vertical-snap-scroll-arrow-slot">
     @if (canScrollDown) {
     <button type="button" class="vertical-snap-scroll-arrow" (click)="scrollNext()" [attr.aria-label]="'COMMON._scroll_down' | translate">
-      <fa-icon [icon]="faChevronDown"></fa-icon>
+      <app-icon name="chevron-down" />
     </button>
     }
   </div>

@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialConfigTemplate, CredentialConfigTemplateForm } from 'src/app/models/credential-config.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
@@ -30,10 +30,10 @@ const buildForm = (fields: FormField[]): FormGroup => {
  * made COPIES it, and nothing links the product to the template afterwards. What every such page does is in `TemplateFormPage`.
  */
 @Component({
-  selector: 'app-credential-config-form',
-  standalone: true,
-  imports: [TranslateModule, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
-  templateUrl: './credential-config-form.component.html',
+    selector: 'app-credential-config-form',
+    imports: [TranslatePipe, CredentialConfigFieldsComponent, DynamicFormComponent, TemplateFormShellComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './credential-config-form.component.html'
 })
 export class CredentialConfigFormComponent extends TemplateFormPage<CredentialConfigTemplate, CredentialConfigTemplateForm> {
   protected readonly service = inject(CredentialConfigService);
@@ -54,7 +54,7 @@ export class CredentialConfigFormComponent extends TemplateFormPage<CredentialCo
     return { config: JSON.stringify(template.config, null, 2) };
   }
 
-  protected contentFromForm(value: Record<string, any>): Omit<CredentialConfigTemplateForm, 'name' | 'description'> {
-    return { config: JSON.parse(value['config']) };
+  protected contentFromForm(value: Record<string, unknown>): Omit<CredentialConfigTemplateForm, 'name' | 'description'> {
+    return { config: JSON.parse(value['config'] as string) };
   }
 }

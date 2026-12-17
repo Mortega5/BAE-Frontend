@@ -7,7 +7,7 @@
           @if (guideUrl) {
           <a [href]="guideUrl" target="_blank" rel="noopener noreferrer" [title]="'QUOTES._guide' | translate"
             data-cy="tailoredOfferingGuide" class="text-content-muted hover:text-content transition-colors">
-            <fa-icon [icon]="faCircleQuestion" aria-hidden="true" />
+            <app-icon name="help-circle" />
             <span class="sr-only">{{ 'QUOTES._guide' | translate }}</span>
           </a>
           }
@@ -15,15 +15,15 @@
         <p class="mt-1 text-sm text-content-muted">{{ 'QUOTES._subtitle' | translate }}</p>
       </div>
 
-      <app-button dataCy="refreshQuotes" variant="secondary" prefixIcon="rotate" (click)="refreshQuotes()">
+      <app-button dataCy="refreshQuotes" variant="secondary" prefixIcon="refresh" (click)="refreshQuotes()">
         {{ 'QUOTES._refresh' | translate }}
       </app-button>
     </div>
 
     <app-tabs [activeTab]="selectedRole" (activeTabChange)="onRoleChange($event)" [fullWidth]="true">
-      <ng-template appTab="QUOTES._as_customer" tabId="customer" tabIcon="person-arrow-down-to-line"
+      <ng-template appTab="QUOTES._as_customer" tabId="customer" tabIcon="arrow-bar-down"
         dataCy="quotesAsCustomerTab"></ng-template>
-      <ng-template appTab="QUOTES._as_provider" tabId="seller" tabIcon="person-arrow-up-from-line"
+      <ng-template appTab="QUOTES._as_provider" tabId="seller" tabIcon="arrow-bar-up"
         [tabHidden]="!isSeller" dataCy="quotesAsProviderTab"></ng-template>
 
       <div class="w-full h-fit mb-4 p-4">
@@ -37,7 +37,7 @@
 </div>
 
 <app-quote-details-modal [isOpen]="showQuoteDetailsModal" [quoteId]="selectedQuoteId" [currentUserRole]="selectedRole"
-  [currentUserId]="currentUserId || ''" (close)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
+  [currentUserId]="currentUserId || ''" (closed)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
 </app-quote-details-modal>
 
-<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (close)="closeChatModal()"></app-chat-modal>
+<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (closed)="closeChatModal()"></app-chat-modal>

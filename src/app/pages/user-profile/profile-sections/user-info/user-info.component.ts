@@ -1,29 +1,44 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import type { Individual } from 'src/app/models/tmf/party-catalog';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { NotificationService } from 'src/app/services/notification.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { DynamicFormComponent } from '../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: 'user-info',
-  templateUrl: './user-info.component.html',
-  styleUrl: './user-info.component.css'
+    selector: 'user-info',
+    templateUrl: './user-info.component.html',
+    styleUrl: './user-info.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [LoadingSpinnerComponent, ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class UserInfoComponent implements OnInit, OnDestroy {
-  loading: boolean = false;
-  orders: any[] = [];
-  profile: any;
-  partyId: any = '';
-  token: string = '';
-  email: string = '';
-  countries: any[] = countries;
+  private localStorage = inject(LocalStorageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+
+  loading = false;
+  orders: unknown[] = [];
+  profile: Individual | undefined;
+  partyId = '';
+  token = '';
+  email = '';
+  countries = countries;
 
   readonly accountFields: FormField[] = [
     { type: 'string', name: 'username', label: 'PROFILE._user_id', readonly: true, colSpan: 1 },
@@ -80,19 +95,12 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   userProfileForm = buildFormGroup([...this.profileFields, ...this.birthdateFields]);
 
   dateRange = new FormControl();
-  selectedDate: any;
-  preferred: boolean = false;
+  selectedDate: string | undefined;
+  preferred = false;
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -104,7 +112,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.loading = true;
-    let today = new Date();
+    const today = new Date();
     today.setMonth(today.getMonth() - 1);
     this.selectedDate = today.toISOString();
     this.initPartyInfo();
@@ -121,9 +129,9 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
-        this.accountService.getOrgInfo(this.partyId).then(data => {
+        this.accountService.getOrgInfo(this.partyId).then(_data => {
         })
       }
       this.token = aux.token;
@@ -147,7 +155,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
   }
 
   updateProfile() {
-    let profile = {
+    const profile = {
       "id": this.partyId,
       "href": this.partyId,
       "countryOfBirth": this.userProfileForm.value.country,
@@ -161,7 +169,7 @@ export class UserInfoComponent implements OnInit, OnDestroy {
       "birthDate": this.userProfileForm.value.birthdate
     }
     this.accountService.updateUserInfo(this.partyId, profile).subscribe({
-      next: data => {
+      next: () => {
         this.userProfileForm.reset();
         this.getProfile();
         this.notificationService.showSuccess('PROFILE._success');
@@ -173,7 +181,8 @@ export class UserInfoComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadProfileData(profile: any) {
+  // `nacionality` is not a field of Individual (it is `nationality`): it is read as is, so the field stays blank.
+  loadProfileData(profile: Partial<Individual> & { nacionality?: string }) {
     this.accountForm.controls['username'].setValue(profile.externalReference?.[0]?.name);
     this.userProfileForm.controls['name'].setValue(profile.givenName);
     this.userProfileForm.controls['lastname'].setValue(profile.familyName);

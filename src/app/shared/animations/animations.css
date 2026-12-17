@@ -1,0 +1,71 @@
+/* The animations of the app, in one place. Nothing here is Angular's: a template asks for them with `animate.enter` / `animate.leave`
+   (Angular puts the class on while the element comes or goes, and waits for the animation to end before it removes the element).
+
+   - anim-reveal-in / anim-reveal-out: a block that opens or closes. For the wrapper <app-reveal>: <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out">
+   - anim-swap: a block that takes the place of another: fades in, rising a little. The old one goes at once (both would take room at the
+     same time and the page would jump). Only `animate.enter`.
+   - anim-slide-in: a view that takes the place of another: fades in sliding from the side given by `--anim-from` (a negative value slides from
+     the left): `animate.enter="anim-slide-in" style="--anim-from: 16px"`. Only `animate.enter`.
+   For whoever asks the system for less motion the animations last a blink. */
+
+:root {
+  --anim-ease-in: cubic-bezier(0, 0, 0.2, 1);
+  --anim-ease-out: cubic-bezier(0.4, 0, 1, 1);
+  --anim-reveal-enter-duration: 200ms;
+  --anim-reveal-leave-duration: 150ms;
+  --anim-swap-duration: 180ms;
+  --anim-slide-in-duration: 250ms;
+}
+
+/* <app-reveal>: a grid with one row, whose height is the one of its content (1fr) when open. The overflow is hidden only while it moves, so the
+   dropdowns and the focus rings of what is inside are not clipped the rest of the time. */
+.anim-reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.anim-reveal > .anim-reveal-inner {
+  min-height: 0;
+}
+.anim-reveal-in > .anim-reveal-inner,
+.anim-reveal-out > .anim-reveal-inner {
+  overflow: hidden;
+}
+
+.anim-reveal-in {
+  animation: anim-reveal-in var(--anim-reveal-enter-duration) var(--anim-ease-in);
+}
+.anim-reveal-out {
+  animation: anim-reveal-out var(--anim-reveal-leave-duration) var(--anim-ease-out) forwards;
+}
+.anim-swap {
+  animation: anim-swap var(--anim-swap-duration) var(--anim-ease-in);
+}
+.anim-slide-in {
+  animation: anim-slide-in var(--anim-slide-in-duration) var(--anim-ease-in);
+}
+
+@keyframes anim-reveal-in {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes anim-reveal-out {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes anim-swap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes anim-slide-in {
+  from { opacity: 0; transform: translateX(var(--anim-from, 16px)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-reveal-in,
+  .anim-reveal-out,
+  .anim-swap,
+  .anim-slide-in {
+    animation-duration: 1ms;
+  }
+}

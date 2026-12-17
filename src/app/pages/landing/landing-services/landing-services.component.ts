@@ -1,26 +1,23 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, input } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faArrowRight } from '@fortawesome/pro-regular-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit, input, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { ProductOffering } from '../../../models/product.model';
 import { CarouselComponent } from '../../../shared/carousel/carousel.component';
 import { getShortOfferDescription } from '../../../shared/card/offer-card-text.util';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'app-landing-services',
-  standalone: true,
-  templateUrl: './landing-services.component.html',
-  styleUrl: './landing-services.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FontAwesomeModule, TranslateModule, CarouselComponent, RouterLink]
+    selector: 'app-landing-services',
+    templateUrl: './landing-services.component.html',
+    styleUrl: './landing-services.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent, TranslatePipe, CarouselComponent, RouterLink]
 })
 export class LandingServicesComponent implements OnInit {
-  faArrowRight = faArrowRight;
+  private cdr = inject(ChangeDetectorRef);
+
   productOfferings = input.required<ProductOffering[]>();
   visibleItems = 3;
-
-  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.updateVisibleItems();
@@ -46,7 +43,7 @@ export class LandingServicesComponent implements OnInit {
   }
 
   getProductImage(prod: ProductOffering): string {
-    let images: any[] = [];
+    let images: NonNullable<ProductOffering["attachment"]> = [];
 
     if (prod?.attachment) {
       const profile = prod.attachment.filter(item => item.name === 'Profile Picture') ?? [];
@@ -57,7 +54,7 @@ export class LandingServicesComponent implements OnInit {
       }
     }
 
-    return images.length > 0 ? images.at(0)?.url : 'https://placehold.co/600x400/svg';
+    return images.length > 0 ? images.at(0)!.url! : 'https://placehold.co/600x400/svg';
   }
 
   getShortDescription(description: string | undefined): string {

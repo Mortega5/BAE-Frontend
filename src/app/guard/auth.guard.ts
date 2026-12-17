@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import {LocalStorageService} from "../services/local-storage.service";
 import { Observable } from 'rxjs';
@@ -8,14 +8,15 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root',
 })
 export class AuthGuard implements CanActivate {
+  private localStorage = inject(LocalStorageService);
+  private router = inject(Router);
 
-  constructor(private localStorage: LocalStorageService, private router: Router) {}
 
   canActivate(
     route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot
+    _state: RouterStateSnapshot
   ): Observable<boolean> | Promise<boolean> | boolean {
-    const requiredRoles = route.data['roles'] as Array<string>;
+    const requiredRoles = route.data['roles'] as string[];
 
     if (!this.hasAnyRole(requiredRoles)) {
       this.router.navigate(['/']);  // Navigate to an access denied page or login page
@@ -40,7 +41,7 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    const roleMapper:any = {
+    const roleMapper: Record<string, string> = {
       'admin': environment.ADMIN_ROLE.toLowerCase(),
       'seller': environment.SELLER_ROLE.toLowerCase(),
       'buyer': environment.BUYER_ROLE.toLowerCase(),
@@ -49,7 +50,7 @@ export class AuthGuard implements CanActivate {
       'individual': 'individual'
     }
 
-    return requiredRoles.some((role: any) => userRoles.includes(roleMapper[role]));
+    return requiredRoles.some(role => userRoles.includes(roleMapper[role]));
   }
 
   /** Lowercased role names of the active session, or null when there's no usable session. */
@@ -59,17 +60,17 @@ export class AuthGuard implements CanActivate {
       return null;
     }
 
-    let userRoles: string[] = [];
+    const userRoles: string[] = [];
 
     if(aux.logged_as == aux.id){
       userRoles.push('individual')
-      aux.roles.forEach((role: any) => userRoles.push(role.name.toLowerCase()))
+      aux.roles.forEach(role => userRoles.push(role.name.toLowerCase()))
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)
       if (!loggedOrg) {
         return null;
       }
-      loggedOrg.roles.forEach((role: any) => userRoles.push(role.name.toLowerCase()))
+      loggedOrg.roles.forEach(role => userRoles.push(role.name.toLowerCase()))
 
       if(aux.roles.some(role => role.name.toLowerCase() === environment.ADMIN_ROLE.toLowerCase())){
         userRoles.push(environment.ADMIN_ROLE.toLowerCase())

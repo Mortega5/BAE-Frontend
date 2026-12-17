@@ -15,8 +15,8 @@
   <div class="flex items-center gap-3 shrink-0">
     @if (previewable) {
     <button type="button" data-cy="offerPreview" (click)="emitPreview()"
-      class="inline-flex items-center gap-2 text-sm font-semibold text-primary-100 dark:text-primary-50 hover:text-primary-50 dark:hover:text-primary-100">
-      <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+      class="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-primary-50 dark:hover:text-primary-100">
+      <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
         stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round"
           d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -33,7 +33,7 @@
     @if (launchCheck === 'blocked') {
     <span class="self-center text-xs text-content-muted" data-cy="publishBlockedHint">{{ 'UPDATE_OFFER._publish_blocked' | translate }}</span>
     }
-    <app-button type="button" size="sm" [disabled]="loading || publishBlocked" prefixIcon="rocket-launch"
+    <app-button type="button" size="sm" [disabled]="loading || publishBlocked" prefixIcon="rocket"
       (click)="showPublishConfirm = true">
       {{ 'UPDATE_OFFER._publish' | translate }}
     </app-button>
@@ -65,7 +65,7 @@
           <app-dynamic-form class="block" [fields]="apiSource.sourceFields" [formGroup]="apiSource.sourceForm" />
           }
           @if (apiExisting) {
-          <div @swap class="w-full" data-cy="existingApiProdSpecs">
+          <div animate.enter="anim-swap" class="w-full" data-cy="existingApiProdSpecs">
             <app-paginated-table data-cy="tableExistingApiProdSpecs" [columns]="existingApiProdSpecColumns" [fetchPage]="fetchExistingApiProdSpecs"
               [selectable]="true" [selected]="selectedExistingApiProdSpec" (selectedChange)="onExistingApiProdSpecChange($event)"
               emptyMessage="API_ACCESS._empty_reuse">
@@ -74,22 +74,22 @@
           </div>
           }
           @if ((apiOffer || apiProduct) && !apiExisting) {
-          <app-dynamic-form @swap class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
+          <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="apiSource.generalFields" [formGroup]="apiSource.form" [columns]="2" />
           }
           @if (datasetProduct && storedDataset?.fileId && storedDataset?.url; as fileUrl) {
           <div data-cy="datasetFileUrl">
             <span class="block text-sm font-semibold text-content mb-1">{{ 'OFFER_KIND_DETAIL._file_url' | translate }}</span>
             <div class="flex min-w-0 items-center gap-1.5">
               <app-copy-button [value]="fileUrl" />
-              <span class="truncate font-mono text-xs text-content-secondary" [attr.title]="fileUrl">{{ fileUrl }}</span>
+              <span class="truncate text-xs text-content-secondary" [attr.title]="fileUrl">{{ fileUrl }}</span>
             </div>
           </div>
           }
         </app-general-info-form>
         @if ((dataset || apiOffer || blueprintOffer || softwareOffer || datasetProduct || apiProduct) && !reusesProduct) {
         <div>
-          <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</label>
-          <app-attachment-upload [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
+          <span id="offer-product-image-label" class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._product_image' | translate }}</span>
+          <app-attachment-upload role="group" aria-labelledby="offer-product-image-label" [(ngModel)]="soldImage" [ngModelOptions]="{standalone: true}"
             data-cy="soldImage" accept="image/svg+xml,image/png,image/jpeg,image/gif" [multiple]="false" [validateImage]="true" [deferUpload]="true" />
         </div>
         @if ((dataset || apiOffer || datasetProduct || apiProduct) && !reusesProduct) {
@@ -98,8 +98,8 @@
             <button type="button" (click)="advancedConfigOpen = !advancedConfigOpen" data-cy="offerAdvancedConfig"
               class="flex items-center justify-between w-full p-5 font-medium text-content-muted gap-3"
               [attr.aria-expanded]="advancedConfigOpen" aria-controls="offer-advanced-config-body">
-              <span class="text-primary-100 dark:text-primary-50">{{ 'CREATE_OFFER._advanced_config' | translate }}</span>
-              <svg class="w-4 h-4 text-primary-100 dark:text-primary-50 transition-transform duration-500 ease-out"
+              <span class="text-accent">{{ 'CREATE_OFFER._advanced_config' | translate }}</span>
+              <svg class="size-4 text-accent transition-transform duration-500 ease-out"
                 [style.transform]="advancedConfigOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
@@ -112,8 +112,8 @@
               <div class="p-5 pt-0 flex flex-col gap-5">
                 <p class="text-sm text-content-muted">{{ 'CREATE_OFFER._advanced_config_desc' | translate }}</p>
                 <div>
-                  <label class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate }}</label>
-                  <app-attachment-upload [(ngModel)]="soldAttachments" [ngModelOptions]="{standalone: true}"
+                  <span id="offer-attachments-label" class="font-bold text-sm text-content block mb-2">{{ 'CREATE_PROD_SPEC._attachments' | translate }}</span>
+                  <app-attachment-upload role="group" aria-labelledby="offer-attachments-label" [(ngModel)]="soldAttachments" [ngModelOptions]="{standalone: true}"
                     data-cy="soldAttachments" accept=".pdf,.doc,.docx" [multiple]="true" [deferUpload]="true" />
                 </div>
                 <div>
@@ -143,9 +143,9 @@
         <div class="grid grid-cols-4 gap-4">
           <div class="col-span-2">
             <div class="flex items-center gap-2 mb-2">
-              <label class="block text-sm font-semibold text-content">
+              <span class="block text-sm font-semibold text-content">
                 {{ 'CREATE_OFFER._category' | translate }}@if (rootCategoryRequired) {<span class="text-danger ml-0.5">*</span>}
-              </label>
+              </span>
               @if (rootCategoryRequired && !selectedRootCategory?.id) {
               <p class="text-xs text-content-muted">{{ 'CREATE_OFFER._mandatory_field' | translate }}</p>
               }
@@ -155,11 +155,11 @@
               (selectionChange)="onRootCategoryChange($event)" />
           </div>
           <div class="col-span-2">
-            <label class="block text-sm font-semibold text-content mb-2">
+            <span id="offer-subcategory-label" class="block text-sm font-semibold text-content mb-2">
               {{ 'CREATE_OFFER._subcategory' | translate }}
-            </label>
+            </span>
             @if (selectedRootCategory?.id) {
-            <app-search-select data-cy="offerSubcategorySelect" [options]="subcategoryOptions" [multiple]="false"
+            <app-search-select role="group" aria-labelledby="offer-subcategory-label" data-cy="offerSubcategorySelect" [options]="subcategoryOptions" [multiple]="false"
               [placeholder]="'CREATE_OFFER._select'" [selected]="selectedSubcategory"
               (selectionChange)="onSubcategoryChange($event)" />
             } @else {

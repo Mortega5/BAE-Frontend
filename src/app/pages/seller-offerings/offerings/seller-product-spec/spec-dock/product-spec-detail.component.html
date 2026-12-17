@@ -5,7 +5,7 @@
         <div class="flex flex-col gap-5">
         <section class="flex gap-4">
           @if (image; as img) {
-          <img [src]="img.url" [alt]="spec.name" class="h-20 w-20 shrink-0 rounded-lg object-cover" />
+          <img [src]="img.url" [alt]="spec.name" class="size-20 shrink-0 rounded-lg object-cover" />
           }
           <div class="min-w-0">
             <h4 class="mb-1 text-xs font-semibold uppercase tracking-wider text-content-muted">
@@ -30,8 +30,8 @@
             <dd class="flex flex-wrap gap-x-4 gap-y-1">
               @for (b of vis.visible('bundled', spec.bundledProductSpecification, 5); track $index) {
               <span class="inline-flex min-w-0 items-center gap-1.5">
-                <app-copy-button [value]="b.id"></app-copy-button>
-                <a [routerLink]="specPath(b.id)" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
+                <app-copy-button [value]="b.id!"></app-copy-button>
+                <a [routerLink]="specPath(b.id!)" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ b.name ?? b.id }}</a>
               </span>
               }
           <app-show-more [hidden]="vis.hidden('bundled', spec.bundledProductSpecification, 5)" [expanded]="vis.isOpen('bundled')" (toggled)="vis.toggle('bundled')"></app-show-more>
@@ -42,8 +42,8 @@
             <dd class="flex flex-wrap gap-x-4 gap-y-1">
               @for (r of vis.visible('relationships', spec.productSpecificationRelationship, 5); track $index) {
               <span class="inline-flex min-w-0 items-center gap-1.5">
-                <app-copy-button [value]="r.id"></app-copy-button>
-                <a [routerLink]="specPath(r.id)" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
+                <app-copy-button [value]="r.id!"></app-copy-button>
+                <a [routerLink]="specPath(r.id!)" target="_blank" rel="noopener" class="break-words font-medium text-primary-100 hover:underline dark:text-primary-50">{{ r.name ?? r.id }}</a>
               </span>
               }
           <app-show-more [hidden]="vis.hidden('relationships', spec.productSpecificationRelationship, 5)" [expanded]="vis.isOpen('relationships')" (toggled)="vis.toggle('relationships')"></app-show-more>
@@ -85,7 +85,7 @@
     @if (showTabs) {
     <app-tabs variant="underline" [dense]="true" [activeTab]="tab" (activeTabChange)="tab = $event">
       <ng-template appTab="PROD_SPEC_DETAIL._tab_general" tabId="general">
-          <ng-container [ngTemplateOutlet]="general"></ng-container>
+          <ng-container *ngTemplateOutlet="general"></ng-container>
       </ng-template>
       <ng-template appTab="OFFER_KIND_DETAIL._software" tabId="software" [tabHidden]="!isSoftware">
           <app-offer-kind-detail [kind]="detailKind" [spec]="spec" [full]="true"></app-offer-kind-detail>
@@ -118,7 +118,7 @@
             <li class="min-w-0 max-w-full">
               <a [href]="a.url" target="_blank" rel="noopener" [attr.title]="a.name || a.url"
                 class="inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-1.5 font-medium text-primary-100 no-underline hover:underline dark:text-primary-50">
-                <fa-icon [icon]="faFile" class="shrink-0 text-content-muted"></fa-icon>
+                <app-icon name="file" class="shrink-0 text-content-muted" />
                 <span class="truncate">{{ a.name || a.url }}</span>
               </a>
             </li>
@@ -129,7 +129,7 @@
       </ng-template>
     </app-tabs>
     } @else {
-      <ng-container [ngTemplateOutlet]="general"></ng-container>
+      <ng-container *ngTemplateOutlet="general"></ng-container>
     }
   </div>
 
@@ -156,13 +156,13 @@
 
       <dt class="text-content-muted">ID</dt>
       <dd class="flex min-w-0 items-center gap-1.5 text-xs text-content-secondary">
-        <app-copy-button [value]="spec.id"></app-copy-button>
+        <app-copy-button [value]="spec.id ?? ''"></app-copy-button>
         <span class="truncate" [attr.title]="spec.id">{{ spec.id }}</span>
       </dd>
     </dl>
 
     <div class="flex flex-wrap gap-2">
-      <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [appNewTabLink]="editPath">
+      <app-button variant="primary" size="sm" prefixIcon="edit" [appNewTabLink]="editPath">
         {{ 'OFFERINGS._detail_open' | translate }}
       </app-button>
     </div>

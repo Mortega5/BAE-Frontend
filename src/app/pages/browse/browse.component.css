@@ -81,7 +81,7 @@
 }
 
 .popular-card:hover {
-  border-color: rgb(var(--theme-primary-100));
+  border-color: var(--theme-primary-100);
   box-shadow: 0 6px 20px rgba(45, 88, 167, 0.12);
 }
 
@@ -130,7 +130,7 @@
 }
 
 .popular-arrow:hover:not(:disabled) {
-  color: rgb(var(--theme-primary-100));
+  color: var(--theme-primary-100);
   box-shadow: 0 4px 18px rgba(45, 88, 167, 0.32);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .popular-dot-active {
-  background: rgb(var(--theme-primary-100));
+  background: var(--theme-primary-100);
   width: 28px;
 }
 

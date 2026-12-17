@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /** Shared visual shell for a single row/tile in a list — a billing address, a cart
  * line item, a price tier, etc. Purely presentational: it owns the resting/hover/
@@ -10,10 +10,19 @@ import { Component, Input } from '@angular/core';
   selector: 'app-item-card',
   standalone: true,
   templateUrl: './item-card.component.html',
-  styleUrl: './item-card.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './item-card.component.css',
 })
 export class ItemCardComponent {
   @Input() selected = false;
   @Input() clickable = false;
   @Input() shadow: 'none' | 'sm' | 'md' | 'lg' = 'none';
+
+  /** Written out in full so Tailwind finds each class in the source; a class built as 'shadow-' + size is never generated. */
+  protected readonly shadowClasses = {
+    none: 'shadow-none',
+    sm: 'shadow-xs',
+    md: 'shadow-md',
+    lg: 'shadow-lg',
+  } as const;
 }

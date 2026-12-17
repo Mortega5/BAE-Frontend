@@ -1,6 +1,6 @@
 import { category_launched, init_config, init_stat, local_items, login_token, loginAcc, product_offering } from "../support/constants"
 
-describe('/my-offerings',{
+describe('/dashboard/offerings/catalogues',{
     viewportHeight: 800,
     viewportWidth: 1080,
   },
@@ -21,22 +21,23 @@ describe('/my-offerings',{
         }}
         let calls = 0
         const response = [[], [], [newCatalog] , []]
-        cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/catalog?*'}, (res) => {
+        cy.intercept({method: 'GET', url: '**/catalog/catalog?*'}, (res) => {
             res.reply({
                 statusCode: 200,
                 body: response[calls++]
               });
         }).as('catalog')
-        cy.intercept({method: 'POST', url: 'http://proxy.docker:8004/catalog/catalog'}, {statusCode: 201, body: newCatalog}).as('catalogPOST')
+        cy.intercept({method: 'POST', url: '**/catalog/catalog'}, {statusCode: 201, body: newCatalog}).as('catalogPOST')
 
-        cy.visit('/my-offerings')
+        cy.visit('/dashboard/offerings/catalogues')
         cy.wait('@catalog')
         cy.get('@catalog.all').its('length').should('be.gte', 1)
         cy.getBySel('newCatalog').click()
         cy.getBySel('catalogName').type(name)
         cy.getBySel('catalogDsc').type(description)
-        cy.getBySel('catalogNext').click()
-        cy.getBySel('catalogFinish').click()
+        cy.getBySel('stepperSubmit').click()
+        // The modal asks whether to publish or to save a draft: the draft is created as Active
+        cy.getBySel('confirmModalCancel').click()
         cy.wait('@catalogPOST').then((interception) => {
             const payload = interception.request.body
             expect(payload).to.have.property('name', name).and.be.a('string')
@@ -62,22 +63,23 @@ describe('/my-offerings',{
         }}
         let calls = 0
         const response = [[], [], [getCatalog] , []]
-        cy.intercept({method: 'GET', url: 'http://proxy.docker:8004/catalog/catalog?*'}, (res) => {
+        cy.intercept({method: 'GET', url: '**/catalog/catalog?*'}, (res) => {
             res.reply({
                 statusCode: 200,
                 body: response[calls++]
               });
         }).as('catalog')
-        cy.intercept({method: 'POST', url: 'http://proxy.docker:8004/catalog/catalog'}, {statusCode: 201, body: newCatalog}).as('catalogPOST')
+        cy.intercept({method: 'POST', url: '**/catalog/catalog'}, {statusCode: 201, body: newCatalog}).as('catalogPOST')
 
-        cy.visit('/my-offerings')
+        cy.visit('/dashboard/offerings/catalogues')
         cy.wait('@catalog')
         cy.get('@catalog.all').its('length').should('be.gte', 1)
         cy.getBySel('newCatalog').click()
         cy.getBySel('catalogName').type(name)
         cy.getBySel('catalogDsc').type(description)
-        cy.getBySel('catalogNext').click()
-        cy.getBySel('catalogFinish').click()
+        cy.getBySel('stepperSubmit').click()
+        // The modal asks whether to publish or to save a draft: the draft is created as Active
+        cy.getBySel('confirmModalCancel').click()
         cy.wait('@catalogPOST').then((interception) => {
             const payload = interception.request.body
             expect(payload).to.have.property('name', check).and.be.a('string')

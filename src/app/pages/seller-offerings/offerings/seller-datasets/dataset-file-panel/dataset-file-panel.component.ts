@@ -1,7 +1,7 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { startWith, Subscription } from 'rxjs';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { Dataset, DATASET_FORMAT_FIELD, DATASET_FORMATS, datasetFileField, fileMediaType, datasetFileUrl, datasetFormat, datasetMediaType, DatasetReplacement, datasetSize, DatasetVisibility, isExternalDataset } from 'src/app/services/dataset.service';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -74,16 +74,17 @@ export const datasetFileName = (dataset?: Dataset): string => dataset?.originalN
  * Until there is a file (or when its format is not known) it says so instead of a format. It follows the `file` control of the form. While the
  * control holds the stored file of the dataset, not a picked one, it shows the format the dataset has (`stored`). */
 @Component({
-  selector: 'app-dataset-file-format',
-  standalone: true,
-  imports: [DynamicFormComponent],
-  template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`,
+    selector: 'app-dataset-file-format',
+    imports: [DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `<app-dynamic-form class="block" [fields]="fields" [formGroup]="shown" />`
 })
 export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) form!: FormGroup;
   /** The media type of the stored file, shown while the form holds it. */
   @Input() stored = '';
 
+  private readonly cdr = inject(ChangeDetectorRef);
   fields: FormField[] = [];
   readonly shown = new FormGroup({ format: new FormControl('') });
   /** What the form held when the format was last shown: the picked file, the stored one, or nothing. */
@@ -111,6 +112,7 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
     const media = file ? fileMediaType(file) : value ? this.stored : '';
     this.fields = [this.fieldFor(media)];
     this.shown.get('format')!.setValue(media);
+    this.cdr.markForCheck();
   }
 
   /** The select with the known formats, the placeholder as its empty option, and the media type itself when it is not a known one. */
@@ -124,10 +126,9 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
 /** The stored file of a dataset and the way to replace it, shown where a product or an offer sells one. The parent owns
  * the form (`DATASET_REPLACE_FIELDS` built with buildFormGroup) and sends the new file when it saves. */
 @Component({
-  selector: 'app-dataset-file-panel',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent],
-  template: `
+    selector: 'app-dataset-file-panel',
+    imports: [TranslatePipe, DynamicFormComponent, DatasetFileFormatComponent],
+    template: `
     <dl data-cy="datasetFileInfo" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       @if (external) {
       <div class="sm:col-span-2"><dt class="text-content-muted">{{ 'DATASETS._url' | translate }}</dt><dd class="text-content break-all">{{ dataset?.url }}</dd></div>
@@ -154,7 +155,8 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       }
     </div>
   `,
-  host: { class: 'flex flex-col gap-5' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'flex flex-col gap-5' }
 })
 export class DatasetFilePanelComponent {
   @Input() dataset?: Dataset;

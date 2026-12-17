@@ -1,14 +1,14 @@
-import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-loading-spinner',
-  imports: [TranslateModule],
-  standalone: true,
-  templateUrl: './loading-spinner.component.html',
-  styleUrl: './loading-spinner.component.css'
+    selector: 'app-loading-spinner',
+    imports: [TranslatePipe],
+    templateUrl: './loading-spinner.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './loading-spinner.component.css'
 })
 export class LoadingSpinnerComponent {
-  @Input() containerClass: string = 'w-full h-full flex justify-center align-middle';
-  @Input() label: string = "Loading..."
+  @Input() containerClass = 'size-full flex justify-center align-middle';
+  @Input() label = "Loading..."
 }

@@ -1,13 +1,21 @@
-import { Location } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Location, NgClass } from '@angular/common';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
-import { ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
+import { CharacteristicLike, CharacteristicRow, characteristicValueText } from 'src/app/models/product-characteristics';
+import { InventoryItem, ProductInventoryServiceService } from 'src/app/services/product-inventory-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { Subject, takeUntil } from 'rxjs';
 import { InventoryState, RESOURCE_STATES, SERVICE_STATES } from '../inventory-states';
 import { ProductInventoryPaths } from '../product-inventory.paths';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { LoadingSpinnerComponent } from '../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { BadgeComponent } from '../../../shared/badge/badge.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../../../shared/pipes/locale-date.pipe';
 
 export type InventoryItemKind = 'service' | 'resource';
 
@@ -15,27 +23,29 @@ export type InventoryItemKind = 'service' | 'resource';
  * says which of the two it is. Coming from the list, the item it already has goes along, so it is not read again; opened by
  * its address, it is read by its id. */
 @Component({
-  selector: 'app-inventory-item-detail',
-  templateUrl: './inventory-item-detail.component.html',
-  styleUrl: './inventory-item-detail.component.css'
+    selector: 'app-inventory-item-detail',
+    templateUrl: './inventory-item-detail.component.html',
+    styleUrl: './inventory-item-detail.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ButtonComponent, LoadingSpinnerComponent, ContentCardComponent, EmptyStateComponent, BadgeComponent, MarkdownComponent, NgClass, TranslatePipe, LocaleDatePipe]
 })
 export class InventoryItemDetailComponent implements OnInit, OnDestroy {
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private location = inject(Location);
+  private cdr = inject(ChangeDetectorRef);
+  private inventoryService = inject(ProductInventoryServiceService);
+  private notificationService = inject(NotificationService);
+  private eventMessage = inject(EventMessageService);
+
   kind: InventoryItemKind = 'service';
   id = '';
-  item: any;
+  item: InventoryItem | undefined;
   loading = true;
   notFound = false;
   idCopied = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private location: Location,
-    private cdr: ChangeDetectorRef,
-    private inventoryService: ProductInventoryServiceService,
-    private notificationService: NotificationService,
-    private eventMessage: EventMessageService,
-  ) {
+  constructor() {
     // The item belongs to the organization the user was acting as: with another one it is no longer theirs to see
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(event => {
       if (event.type === 'ChangedSession') this.router.navigate([this.listPath]);
@@ -57,7 +67,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.kind = this.route.snapshot.data['kind'] === 'resource' ? 'resource' : 'service';
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
-    const handedOver = history.state?.item;
+    const handedOver = history.state?.item as InventoryItem | undefined;
     const usingHandedOver = !!handedOver && String(handedOver.id) === this.id;
     try {
       this.item = usingHandedOver ? handedOver : await this.read();
@@ -81,7 +91,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  private read(): Promise<any> {
+  private read(): Promise<InventoryItem> {
     return this.kind === 'resource' ? this.inventoryService.getResourceItem(this.id) : this.inventoryService.getServiceItem(this.id);
   }
 
@@ -97,17 +107,17 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
   }
 
   get startDate(): string | undefined {
-    return this.kind === 'resource' ? this.item?.startOperatingDate : this.item?.startDate;
+    return (this.kind === 'resource' ? this.item?.['startOperatingDate'] : this.item?.startDate) as string | undefined;
   }
 
   /** Its characteristics, each with its value and unit. */
   get characteristics(): CharacteristicRow[] {
-    const chars: any[] = (this.kind === 'resource' ? this.item?.resourceCharacteristic : this.item?.serviceCharacteristic) ?? [];
+    const chars = ((this.kind === 'resource' ? this.item?.['resourceCharacteristic'] : this.item?.['serviceCharacteristic']) ?? []) as CharacteristicLike[];
     return chars
       .filter(char => char?.name)
       .map(char => {
         const text = characteristicValueText(char);
-        return { name: char.name, description: char.description, values: text === '' ? [] : [text] };
+        return { name: char.name!, description: char.description, values: text === '' ? [] : [text] };
       });
   }
 
@@ -121,7 +131,7 @@ export class InventoryItemDetailComponent implements OnInit, OnDestroy {
 
   /** Back to where the user came from; with no previous page in the app (opened by its address) to the list of its kind. */
   back(): void {
-    if (this.router.lastSuccessfulNavigation?.previousNavigation) {
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
       this.location.back();
     } else {
       this.router.navigate([this.listPath]);

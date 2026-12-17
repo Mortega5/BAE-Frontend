@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject, signal } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 
 /** Slide-out duration, kept in sync with the transition in the scss. */
@@ -56,11 +56,11 @@ let nextId = 0;
  * slot (scrollable body). While open it renders an in-flow spacer as tall as the
  * panel, unless `reserveSpace` is off, so the last rows of the page can be scrolled above it. */
 @Component({
-  selector: 'app-dock',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent],
-  templateUrl: './dock.component.html',
-  styleUrl: './dock.component.scss',
+    selector: 'app-dock',
+    imports: [TranslatePipe, ButtonComponent],
+    templateUrl: './dock.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './dock.component.css'
 })
 export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() isOpen = false;

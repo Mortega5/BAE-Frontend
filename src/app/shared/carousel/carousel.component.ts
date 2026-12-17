@@ -3,15 +3,12 @@ import {
   HostListener,
   Input,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import {
-  faChevronLeft,
-  faChevronRight
-} from '@fortawesome/pro-solid-svg-icons';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /**
  * Generic reusable horizontal carousel.
  *
@@ -58,10 +55,10 @@ import {
  */
 
 @Component({
-  selector: 'app-carousel',
-  standalone: true,
-  templateUrl: './carousel.component.html',
-  imports: [FontAwesomeModule]
+    selector: 'app-carousel',
+    templateUrl: './carousel.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent]
 })
 export class CarouselComponent<T> implements OnChanges {
 
@@ -154,8 +151,6 @@ export class CarouselComponent<T> implements OnChanges {
   /**
    * Navigation icons.
    */
-  faChevronRight = faChevronRight;
-  faChevronLeft = faChevronLeft;
 
   /**
    * Maximum allowed scroll index.
@@ -220,8 +215,8 @@ export class CarouselComponent<T> implements OnChanges {
    */
   get leftButtonClass(): string {
     return this.arrowTheme === 'dark'
-      ? 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
-      : 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
+      ? 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
+      : 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
   }
 
   /**
@@ -229,8 +224,8 @@ export class CarouselComponent<T> implements OnChanges {
    */
   get rightButtonClass(): string {
     return this.arrowTheme === 'dark'
-      ? 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
-      : 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
+      ? 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
+      : 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
   }
 
   /**
@@ -299,7 +294,7 @@ export class CarouselComponent<T> implements OnChanges {
    * when inputs change.
    */
   ngOnChanges(
-    changes: SimpleChanges
+    _changes: SimpleChanges
   ): void {
 
     this.index = Math.min(

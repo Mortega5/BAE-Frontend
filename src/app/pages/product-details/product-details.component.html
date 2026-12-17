@@ -16,11 +16,11 @@
     @if (!isPreviewMode) {
     <nav class="flex items-center gap-2 pt-4 pb-6 text-[16px] pd-body-text">
       <app-button (click)="back()" variant="link">{{ 'PRODUCT_DETAILS._all_categories' | translate }}</app-button>
-      <svg class="h-4 w-4 pd-body-text" xmlns="http://www.w3.org/2000/svg" fill="none"
+      <svg class="size-4 pd-body-text" xmlns="http://www.w3.org/2000/svg" fill="none"
         viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
       </svg>
-      <span class="font-medium text-primary-100 dark:text-primary-50">{{ 'PRODUCT_DETAILS._details' | translate
+      <span class="font-medium text-accent">{{ 'PRODUCT_DETAILS._details' | translate
         }}</span>
     </nav>
     }
@@ -35,7 +35,7 @@
         <h1 [ngClass]="{
             'break-all': hasLongWord(productOff?.name, 20),
             'break-words': !hasLongWord(productOff?.name, 20)
-          }" class="text-[32px] font-bold leading-tight text-secondary-100 dark:text-content mb-4">{{productOff?.name}}
+          }" class="text-[32px] font-bold leading-tight text-heading mb-4">{{productOff?.name}}
         </h1>
 
         <div class="mb-5">
@@ -48,7 +48,7 @@
           </div>
           @if (showDescriptionReadMore) {
           <button (click)="openDescriptionModal()"
-            class="mt-2 text-[14px] font-medium text-primary-100 dark:text-primary-50 hover:underline">
+            class="mt-2 text-[14px] font-medium text-accent hover:underline">
             {{ 'PRODUCT_DETAILS._read_more' | translate }}
           </button>
           }
@@ -60,7 +60,7 @@
           @for(contact of orgInfo.contactMedium; track contact){
           @if(contact.mediumType === 'Email'){
           <div class="flex items-center gap-2 text-[15px] pd-body-text">
-            <svg class="h-5 w-5 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            <svg class="size-5 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
@@ -70,13 +70,13 @@
           }
           }
           }
-          <div class="flex items-center gap-2 text-[15px] text-primary-100 dark:text-primary-50">
-            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+          <div class="flex items-center gap-2 text-[15px] text-accent">
+            <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
               stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
             </svg>
-            <a (click)="goToOrgDetails(orgInfo.id)" class="cursor-pointer hover:underline">{{orgInfo.tradingName}}</a>
+            <a appActivate (activated)="goToOrgDetails(orgInfo.id)" class="cursor-pointer hover:underline">{{orgInfo.tradingName}}</a>
           </div>
         </div>
         }
@@ -92,16 +92,16 @@
         <div class="relative rounded-2xl pd-placeholder aspect-[2/1] overflow-hidden">
           <div class="absolute inset-0 bg-cover bg-center opacity-75"
             [style.background-image]="'url(' + getSelectedImage() + ')'" style="filter: blur(20px);"></div>
-          <img class="relative z-10 h-full w-full object-contain" src="{{getSelectedImage()}}"
+          <img class="relative z-10 size-full object-contain" src="{{getSelectedImage()}}"
             [attr.alt]="'PRODUCT_DETAILS._product_image' | translate">
         </div>
         @if (images.length > 1) {
         <div class="flex gap-2 overflow-x-auto">
           @for (img of images; track img.id; let i = $index) {
           <button type="button" (click)="selectImage(i)"
-            class="shrink-0 h-14 w-14 rounded-lg overflow-hidden border-2 transition-colors"
+            class="shrink-0 size-14 rounded-lg overflow-hidden border-2 transition-colors"
             [ngClass]="i === selectedImageIndex ? 'border-primary-100 dark:border-primary-50' : 'border-transparent'">
-            <img class="h-full w-full object-cover" [src]="img.url"
+            <img class="size-full object-cover" [src]="img.url"
               [attr.alt]="'PRODUCT_DETAILS._product_image' | translate">
           </button>
           }
@@ -122,7 +122,7 @@
         @if(check_logged){
         @if (!isCustom()) {
         <app-button data-cy="openAddToCartDrawer" type="button" (click)="openDrawer()"
-          [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="cart-shopping"
+          [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="shopping-cart"
           class="hidden md:flex shrink-0 mx-3">
           {{ 'CARD._add_cart' | translate }}
         </app-button>
@@ -137,7 +137,7 @@
       @if(check_logged) {
       @if (!isCustom()) {
       <app-button data-cy="openAddToCartDrawer" type="button" (click)="openDrawer()"
-        [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="cart-shopping"
+        [disabled]="!PURCHASE_ENABLED || productAlreadyInCart" prefixIcon="shopping-cart"
         class="flex md:hidden mt-3 w-fit">
         {{ 'CARD._add_cart' | translate }}
       </app-button>
@@ -157,8 +157,8 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
@@ -167,14 +167,14 @@
           <div>
             <span class="text-[14px] pd-muted-text block">{{ 'PRODUCT_DETAILS._offer_version' |
               translate }}</span>
-            <span class="text-[16px] font-semibold text-secondary-100 dark:text-content">v{{productOff?.version ||
+            <span class="text-[16px] font-semibold text-heading">v{{productOff?.version ||
               '1.0'}}</span>
           </div>
         </div>
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
@@ -183,15 +183,15 @@
           <div>
             <span class="text-[14px] pd-muted-text block">{{ 'PRODUCT_DETAILS._last_update' |
               translate }}</span>
-            <span class="text-[16px] font-semibold text-secondary-100 dark:text-content">{{productOff?.lastUpdate |
+            <span class="text-[16px] font-semibold text-heading">{{productOff?.lastUpdate |
               localeDate:'dd/MM/yy,
               HH:mm'}}</span>
           </div>
         </div>
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
@@ -200,14 +200,14 @@
           <div>
             <span class="text-[14px] pd-muted-text block">{{ 'PRODUCT_DETAILS._product_name' |
               translate }}</span>
-            <span class="text-[16px] font-semibold text-secondary-100 dark:text-content">{{prodSpec.name}}</span>
+            <span class="text-[16px] font-semibold text-heading">{{prodSpec.name}}</span>
           </div>
         </div>
         @if(orgInfo!=undefined){
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
@@ -216,16 +216,16 @@
           <div>
             <span class="text-[14px] pd-muted-text block">{{ 'PRODUCT_DETAILS._owner' | translate
               }}</span>
-            <a (click)="goToOrgDetails(orgInfo.id)"
-              class="text-[16px] font-semibold text-primary-100 dark:text-primary-50 cursor-pointer hover:underline">{{orgInfo.tradingName}}</a>
+            <a appActivate (activated)="goToOrgDetails(orgInfo.id)"
+              class="text-[16px] font-semibold text-accent cursor-pointer hover:underline">{{orgInfo.tradingName}}</a>
           </div>
         </div>
         }
         @if(prodSpec.productNumber){
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M5.25 8.25h15m-16.5 7.5h15m-1.8-13.5-3.9 19.5m-2.1-19.5-3.9 19.5" />
@@ -234,15 +234,15 @@
           <div>
             <span class="text-[14px] pd-muted-text block">{{
               'PRODUCT_DETAILS._identification_number' | translate }}</span>
-            <span class="text-[16px] font-semibold text-secondary-100 dark:text-content">{{prodSpec.productNumber}}</span>
+            <span class="text-[16px] font-semibold text-heading">{{prodSpec.productNumber}}</span>
           </div>
         </div>
         }
         @if(prodSpec.brand){
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
@@ -251,15 +251,15 @@
           <div>
             <span class="text-[14px] pd-muted-text block">{{ 'PRODUCT_DETAILS._brand' | translate
               }}</span>
-            <span class="text-[16px] font-semibold text-secondary-100 dark:text-content">{{prodSpec.brand}}</span>
+            <span class="text-[16px] font-semibold text-heading">{{prodSpec.brand}}</span>
           </div>
         </div>
         }
         @if (soldAddress; as sold) {
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244" />
@@ -269,7 +269,7 @@
             <span class="text-[14px] pd-muted-text block">{{ sold.label | translate }}</span>
             <div class="flex items-center gap-1">
               <a [href]="sold.url" target="_blank" rel="noopener noreferrer" data-cy="soldAddress"
-                class="text-[16px] font-semibold break-all text-primary-100 dark:text-primary-50 hover:underline">{{ sold.url }}</a>
+                class="text-[16px] font-semibold break-all text-accent hover:underline">{{ sold.url }}</a>
               <app-button type="button" variant="link" size="sm" prefixIcon="copy" class="shrink-0" dataCy="copyDatasetAddress"
                 [attr.aria-label]="'PRODUCT_DETAILS._copy_dataset_address' | translate"
                 [attr.title]="'PRODUCT_DETAILS._copy_dataset_address' | translate" (click)="copyDatasetAddress(sold.url)" />
@@ -282,8 +282,8 @@
         @if (sold.openApiUrl) {
         <div class="flex items-center gap-4">
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full pd-chip">
-            <svg class="h-6 w-6 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg" fill="none"
+            class="flex size-12 shrink-0 items-center justify-center rounded-full pd-chip">
+            <svg class="size-6 text-accent" xmlns="http://www.w3.org/2000/svg" fill="none"
               viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -293,7 +293,7 @@
             <span class="text-[14px] pd-muted-text block">{{ 'PRODUCT_DETAILS._openapi_url' | translate }}</span>
             <div class="flex items-center gap-1">
               <a [href]="sold.openApiUrl" target="_blank" rel="noopener noreferrer" data-cy="soldOpenApiUrl"
-                class="text-[16px] font-semibold break-all text-primary-100 dark:text-primary-50 hover:underline">{{ sold.openApiUrl }}</a>
+                class="text-[16px] font-semibold break-all text-accent hover:underline">{{ sold.openApiUrl }}</a>
               <app-button type="button" variant="link" size="sm" prefixIcon="copy" class="shrink-0" dataCy="copyOpenApiUrl"
                 [attr.aria-label]="'PRODUCT_DETAILS._copy_dataset_address' | translate"
                 [attr.title]="'PRODUCT_DETAILS._copy_dataset_address' | translate" (click)="copyDatasetAddress(sold.openApiUrl)" />
@@ -309,7 +309,7 @@
 
       @if(specOverview){
       <div class="mt-6 mb-8">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._description' |
+        <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._description' |
           translate }}</h2>
         <div [ngClass]="descMoreOpen ? '' : 'line-clamp-[8]'" class="overflow-hidden">
           <markdown [ngClass]="{
@@ -320,9 +320,9 @@
         </div>
         @if(isLongText(specOverview)){
         <button (click)="descMoreOpen=!descMoreOpen"
-          class="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-primary-100 dark:text-primary-50 hover:underline">
+          class="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-accent hover:underline">
           {{ (descMoreOpen ? 'PRODUCT_DETAILS._read_less' : 'PRODUCT_DETAILS._read_more') | translate }}
-          <svg class="w-4 h-4 transition-transform" [class.rotate-180]="descMoreOpen" xmlns="http://www.w3.org/2000/svg"
+          <svg class="size-4 transition-transform" [class.rotate-180]="descMoreOpen" xmlns="http://www.w3.org/2000/svg"
             fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
           </svg>
@@ -334,7 +334,7 @@
 
       @if(howItWorks){
       <div class="mb-8">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._how_it_works' |
+        <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._how_it_works' |
           translate }}</h2>
         <div [ngClass]="howItWorksMoreOpen ? '' : 'line-clamp-[8]'" class="overflow-hidden">
           <markdown [ngClass]="{
@@ -345,9 +345,9 @@
         </div>
         @if(isLongText(howItWorks)){
         <button (click)="howItWorksMoreOpen=!howItWorksMoreOpen"
-          class="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-primary-100 dark:text-primary-50 hover:underline">
+          class="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-accent hover:underline">
           {{ (howItWorksMoreOpen ? 'PRODUCT_DETAILS._read_less' : 'PRODUCT_DETAILS._read_more') | translate }}
-          <svg class="w-4 h-4 transition-transform" [class.rotate-180]="howItWorksMoreOpen"
+          <svg class="size-4 transition-transform" [class.rotate-180]="howItWorksMoreOpen"
             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
           </svg>
@@ -358,7 +358,7 @@
 
       @if(keyFeatures.length > 0){
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-6">{{ 'PRODUCT_DETAILS._key_features' |
+        <h2 class="text-[24px] font-bold text-heading mb-6">{{ 'PRODUCT_DETAILS._key_features' |
           translate }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           @for(feat of keyFeatures; track feat){
@@ -366,8 +366,8 @@
             <div class="flex flex-row items-start gap-6">
               @if(resolveIcon(feat.icon)){
               <div
-                class="shrink-0 w-10 h-10 flex items-center justify-center text-[32px] leading-none text-primary-100 dark:text-primary-50">
-                <fa-icon [icon]="resolveIcon(feat.icon)!"></fa-icon>
+                class="shrink-0 size-10 flex items-center justify-center text-[32px] leading-none text-accent">
+                <app-icon [name]="resolveIcon(feat.icon)!" />
               </div>
               }
               <div class="min-w-0 flex flex-col gap-2">
@@ -389,15 +389,15 @@
 
       @if(businessBenefits.length > 0){
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-6">{{
+        <h2 class="text-[24px] font-bold text-heading mb-6">{{
           'PRODUCT_DETAILS._business_benefits' | translate }}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           @for(benefit of businessBenefits; track benefit){
           <app-card>
             <div class="flex flex-col items-start gap-4">
               <div
-                class="flex items-center justify-center w-14 h-14 p-3 bg-secondary-50 dark:bg-secondary-300 rounded-2xl text-primary-100 dark:text-primary-50">
-                <svg class="w-8 h-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                class="flex items-center justify-center size-14 p-3 bg-secondary-50 dark:bg-secondary-300 rounded-2xl text-accent">
+                <svg class="size-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                   <path fill-rule="evenodd"
                     d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
                     clip-rule="evenodd" />
@@ -422,13 +422,13 @@
 
       @if(useCases.length > 0){
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-6">{{ 'PRODUCT_DETAILS._use_cases' |
+        <h2 class="text-[24px] font-bold text-heading mb-6">{{ 'PRODUCT_DETAILS._use_cases' |
           translate }}</h2>
         <div class="flex flex-col gap-4">
           @for(uc of useCases; track uc){
           <app-card>
             <h3 [ngClass]="{'break-all': hasLongWord(uc.name, 20), 'break-words': !hasLongWord(uc.name, 20)}"
-              class="text-[18px] font-bold text-secondary-100 dark:text-content mb-2">{{uc.name}}</h3>
+              class="text-[18px] font-bold text-heading mb-2">{{uc.name}}</h3>
             @if(uc.description){
             <p [ngClass]="{'break-all': hasLongWord(uc.description, 20), 'break-words': !hasLongWord(uc.description, 20)}"
               class="text-[16px] leading-[24px] text-content-muted">{{uc.description}}</p>
@@ -441,11 +441,11 @@
 
       @if(serviceSpecs.length > 0){
       <div class="mb-6">
-        <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content mb-3">{{ 'PRODUCT_DETAILS._service_spec' |
+        <h3 class="text-[20px] font-bold text-heading mb-3">{{ 'PRODUCT_DETAILS._service_spec' |
           translate }}</h3>
         @for(service of serviceSpecs; track service.id){
         <div class="mb-2">
-          <span class="font-semibold text-secondary-100 dark:text-content">{{service.name}}</span>@if (service.description) {:
+          <span class="font-semibold text-heading">{{service.name}}</span>@if (service.description) {:
           <markdown class="text-[16px] pd-strong-text inline" [data]="service.description">
           </markdown>
           }
@@ -456,8 +456,8 @@
             <ul class="flex flex-col gap-1" data-cy="apiOperations">
               @for (operation of api.operations; track operation.id) {
               <li class="flex items-baseline gap-2 text-[15px]">
-                <span class="shrink-0 rounded pd-chip px-1.5 py-0.5 text-xs uppercase text-primary-100 dark:text-primary-50">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
-                <span class="shrink-0 max-w-[60%] font-mono text-[14px] break-all pd-strong-text">{{ operation.path }}</span>
+                <span class="shrink-0 rounded-sm pd-chip px-1.5 py-0.5 text-xs uppercase text-accent">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
+                <span class="shrink-0 max-w-[60%] text-[14px] break-all pd-strong-text">{{ operation.path }}</span>
                 @if (operation.description) {
                 <span class="min-w-0 flex-1 truncate pd-body-text" [title]="operation.description">{{ operation.description }}</span>
                 }
@@ -474,11 +474,11 @@
 
       @if(resourceSpecs.length > 0){
       <div class="mb-6">
-        <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content mb-3">{{ 'PRODUCT_DETAILS._resource_spec'
+        <h3 class="text-[20px] font-bold text-heading mb-3">{{ 'PRODUCT_DETAILS._resource_spec'
           | translate }}</h3>
         @for(resource of resourceSpecs; track resource.id){
         <div class="mb-2">
-          <span class="font-semibold text-secondary-100 dark:text-content">{{resource.name}}</span>@if (resource.description) {:
+          <span class="font-semibold text-heading">{{resource.name}}</span>@if (resource.description) {:
           <markdown class="text-[16px] pd-strong-text inline" [data]="resource.description">
           </markdown>
           }
@@ -489,23 +489,23 @@
 
       @if(prodSpec.productSpecificationRelationship != undefined &&
       prodSpec.productSpecificationRelationship.length>0){
-      <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._product_rels' |
+      <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._product_rels' |
         translate }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         @for (rel of prodSpec.productSpecificationRelationship; track rel.id) {
         <app-card>
           <h3 [ngClass]="{'break-all': hasLongWord(rel.name, 20), 'break-words': !hasLongWord(rel.name, 20)}"
-            class="text-[18px] font-bold text-secondary-100 dark:text-content mb-2 break-words">{{rel.name}}</h3>
+            class="text-[18px] font-bold text-heading mb-2 break-words">{{rel.name}}</h3>
           <div class="flex items-center justify-between">
             <p class="text-[14px] pd-body-text">{{rel.relationshipType}}</p>
-            @if(rel.relationshipType == 'dependency'){
-            <fa-icon [icon]="faArrowProgress" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
-            } @else if(rel.relationshipType == 'migration'){
-            <fa-icon [icon]="faArrowRightArrowLeft" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
-            } @else if(rel.relationshipType == 'exclusivity'){
-            <fa-icon [icon]="faObjectExclude" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
-            } @else if(rel.relationshipType == 'substitution'){
-            <fa-icon [icon]="faSwap" class="text-xl text-primary-100 dark:text-primary-50"></fa-icon>
+            @if(rel.relationshipType === 'dependency'){
+            <app-icon name="route" class="text-xl text-accent" />
+            } @else if(rel.relationshipType === 'migration'){
+            <app-icon name="arrows-exchange" class="text-xl text-accent" />
+            } @else if(rel.relationshipType === 'exclusivity'){
+            <app-icon name="layers-subtract" class="text-xl text-accent" />
+            } @else if(rel.relationshipType === 'substitution'){
+            <app-icon name="replace" class="text-xl text-accent" />
             }
           </div>
         </app-card>
@@ -515,19 +515,19 @@
 
       @if(faqs.length > 0){
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-6">{{ 'PRODUCT_DETAILS._faqs' |
+        <h2 class="text-[24px] font-bold text-heading mb-6">{{ 'PRODUCT_DETAILS._faqs' |
           translate }}</h2>
         <div class="flex flex-col gap-4">
           @for(faq of faqs; track $index){
           <app-card class="faq-card" [class.faq-card--open]="isFaqOpen($index)">
             <button type="button" class="faq-question" (click)="toggleFaq($index)"
               [attr.aria-expanded]="isFaqOpen($index)">
-              <span class="faq-question__title text-[18px] font-bold text-secondary-100 dark:text-content"
+              <span class="faq-question__title text-[18px] font-bold text-heading"
                 [ngClass]="{'break-all': hasLongWord(faq.question, 20), 'break-words': !hasLongWord(faq.question, 20)}">{{
                 faq.question }}</span>
-              <span class="faq-icon w-10 h-10 rounded-md flex items-center justify-center shrink-0 transition-colors"
-                [ngClass]="isFaqOpen($index) ? 'bg-primary-100 text-on-primary' : 'pd-chip text-primary-100 dark:text-primary-50'">
-                <fa-icon [icon]="isFaqOpen($index) ? faMinus : faPlus"></fa-icon>
+              <span class="faq-icon size-10 rounded-md flex items-center justify-center shrink-0 transition-colors"
+                [ngClass]="isFaqOpen($index) ? 'bg-primary-100 text-on-primary' : 'pd-chip text-accent'">
+                <app-icon [name]="isFaqOpen($index) ? 'minus' : 'plus'" />
               </span>
             </button>
             <div class="faq-answer" [class.faq-answer--open]="isFaqOpen($index)">
@@ -554,10 +554,10 @@
         <app-card [variant]="'accent'">
           <div class="flex items-start justify-between gap-2 mb-2">
             <h3 [ngClass]="{'break-all': hasLongWord(char.name, 20), 'break-words': !hasLongWord(char.name, 20)}"
-              class="text-[18px] font-bold text-secondary-100 dark:text-content break-words">{{char.name}}</h3>
+              class="text-[18px] font-bold text-heading break-words">{{char.name}}</h3>
             @if (isOptionalCharacteristic(char)) {
             <span
-              class="shrink-0 inline-flex items-center rounded-md pd-chip px-2 py-1 text-xs font-medium text-primary-100 dark:text-primary-50">{{
+              class="shrink-0 inline-flex items-center rounded-md pd-chip px-2 py-1 text-xs font-medium text-accent">{{
               'PRODUCT_DETAILS._optional' | translate }}</span>
             }
           </div>
@@ -582,7 +582,7 @@
               @for (val of char?.productSpecCharacteristicValue; track val.value) {
               @if (val?.isDefault) {
               <span [title]="getCharacteristicValueTitle(val)"
-                class="inline-flex items-center max-w-full min-w-0 break-all rounded-md pd-chip px-2.5 py-1 text-xs font-semibold text-primary-100 dark:text-primary-50">{{
+                class="inline-flex items-center max-w-full min-w-0 break-all rounded-md pd-chip px-2.5 py-1 text-xs font-semibold text-accent">{{
                 getCharacteristicValueDisplay(val) }}</span>
               } @else {
               <bae-badge variant="plain" [title]="getCharacteristicValueTitle(val)"
@@ -597,13 +597,13 @@
 
       @if (bundledProducts.length > 0) {
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._bundle_products'
+        <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._bundle_products'
           | translate }}</h2>
         <div class="flex flex-col gap-4">
           @for (product of bundledProducts; track product.id) {
           <app-card>
             <div class="flex items-center justify-between gap-2 mb-4">
-              <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content break-words">{{product.name}}</h3>
+              <h3 class="text-[20px] font-bold text-heading break-words">{{product.name}}</h3>
               @if (product.unavailable) {
               <bae-badge variant="status" status="danger" data-cy="offeringUnavailable"
                 [label]="'PRODUCT_INVENTORY._offering_unavailable' | translate"
@@ -642,7 +642,7 @@
 
       @if (configurableChars.length > 0) {
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{
+        <h2 class="text-[24px] font-bold text-heading mb-4">{{
           'PRODUCT_DETAILS._configurable_chars' | translate }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (char of configurableChars; track char.id) {
@@ -654,7 +654,7 @@
 
       @if (fixedChars.length > 0) {
       <div class="mb-10">
-        <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._fixed_chars' |
+        <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._fixed_chars' |
           translate }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           @for (char of fixedChars; track char.id) {
@@ -675,16 +675,16 @@
 
     @if (activeTab === 'pricing') {
     <app-card class="mt-8">
-      <h2 appCardHeader data-cy="pricePlanTitle" class="text-[24px] font-bold text-secondary-100 dark:text-content">{{
+      <h2 appCardHeader data-cy="pricePlanTitle" class="text-[24px] font-bold text-heading">{{
         'PRODUCT_DETAILS._product_pricing' | translate }}</h2>
       @if(productOff?.productOfferingPrice != undefined){
       @if(checkCustom){
       <div class="grid gap-4 mb-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         @for (price of productOff?.productOfferingPrice; track price.id) {
-        @if (price.priceType == 'custom') {
+        @if (price.priceType === 'custom') {
         <app-card [variant]="'accent'">
           <h3 [ngClass]="{'break-all': hasLongWord(price.name, 20), 'break-words': !hasLongWord(price.name, 20)}"
-            class="text-[20px] font-bold text-secondary-100 dark:text-content mb-2 break-words">{{price.name}}</h3>
+            class="text-[20px] font-bold text-heading mb-2 break-words">{{price.name}}</h3>
           <markdown
             [ngClass]="{'break-all': hasLongWord(price?.description, 20), 'break-words': !hasLongWord(price?.description, 20)}"
             class="text-[14px] pd-body-text" [data]="price?.description"></markdown>
@@ -696,7 +696,7 @@
             <ul class="space-y-1">
               @for (item of included; track item.name) {
               <li class="flex items-baseline justify-between gap-3 text-sm pd-body-text">
-                <span class="font-medium text-secondary-100 dark:text-content">{{item.name}}</span>
+                <span class="font-medium text-heading">{{item.name}}</span>
                 <span class="text-right">{{item.value}}</span>
               </li>
               }
@@ -707,10 +707,10 @@
         </app-card>
         }
         }
-        @if(productOff?.productOfferingPrice?.length==0){
+        @if(productOff?.productOfferingPrice?.length===0){
         <app-card>
           <div class="text-center">
-            <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content mb-2">{{ 'SHOPPING_CART._free' |
+            <h3 class="text-[20px] font-bold text-heading mb-2">{{ 'SHOPPING_CART._free' |
               translate
               }}</h3>
             <p class="text-[14px] pd-body-text">{{ 'SHOPPING_CART._free_desc' | translate }}</p>
@@ -723,9 +723,9 @@
         @for (price of productOff?.productOfferingPrice; track price.id) {
         <app-card variant="accent">
           <h3 [ngClass]="{'break-all': hasLongWord(price.name, 20), 'break-words': !hasLongWord(price.name, 20)}"
-            class="text-[18px] font-bold text-secondary-100 dark:text-content break-words mb-2">{{price.name}}</h3>
+            class="text-[18px] font-bold text-heading break-words mb-2">{{price.name}}</h3>
           @if (price.price?.value != null) {
-          <div class="text-[24px] font-bold text-secondary-100 dark:text-content mb-2">
+          <div class="text-[24px] font-bold text-heading mb-2">
             {{ price.price!.value | currency: price.price!.unit }}<span class="align-top text-[14px]">*</span>
             @if (price.priceType === 'recurring' && price.recurringChargePeriodType) {
             <span class="text-[14px] font-normal pd-body-text">/ {{
@@ -744,7 +744,7 @@
             <ul class="space-y-1">
               @for (item of included; track item.name) {
               <li class="flex items-baseline justify-between gap-3 text-sm pd-body-text">
-                <span class="font-medium text-secondary-100 dark:text-content">{{item.name}}</span>
+                <span class="font-medium text-heading">{{item.name}}</span>
                 <span class="text-right">{{item.value}}</span>
               </li>
               }
@@ -754,10 +754,10 @@
           }
         </app-card>
         }
-        @if(productOff?.productOfferingPrice?.length==0){
+        @if(productOff?.productOfferingPrice?.length===0){
         <div
           class="rounded-2xl bg-[color:var(--card-bg)] border border-[color:var(--card-border)] overflow-hidden text-center p-6">
-          <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content mb-2">{{ 'SHOPPING_CART._free' |
+          <h3 class="text-[18px] font-bold text-heading mb-2">{{ 'SHOPPING_CART._free' |
             translate }}</h3>
           <p class="text-[14px] pd-body-text">{{ 'SHOPPING_CART._free_desc' | translate }}</p>
         </div>
@@ -767,13 +767,13 @@
       }
 
       @if(usageMetrics.length > 0){
-      <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._usage_metrics' |
+      <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._usage_metrics' |
         translate }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         @for (metric of usageMetrics; track metric.id) {
         <app-card>
           <h3 [ngClass]="{'break-all': hasLongWord(metric.name, 20), 'break-words': !hasLongWord(metric.name, 20)}"
-            class="text-[18px] font-bold text-secondary-100 dark:text-content mb-2 break-words">{{metric.name}}</h3>
+            class="text-[18px] font-bold text-heading mb-2 break-words">{{metric.name}}</h3>
           <markdown
             [ngClass]="{'break-all': hasLongWord(metric.description, 20), 'break-words': !hasLongWord(metric.description, 20)}"
             class="text-[14px] pd-body-text" [data]="metric.description"></markdown>
@@ -789,28 +789,28 @@
 
     @if (activeTab === 'compliance') {
     <div class="mb-8">
-      <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._certification' |
+      <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._certification' |
         translate }}</h2>
       <div class="rounded-2xl pd-chip border pd-border p-6">
         <div class="flex items-center gap-4">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100">
-            <svg class="h-5 w-5 text-on-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+          <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-100">
+            <svg class="size-5 text-on-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
               stroke-width="2" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
             </svg>
           </div>
           <div>
-            @if(complianceLevel=='NL'){
-            <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._no_level' | translate }}
+            @if(complianceLevel==='NL'){
+            <h3 class="text-[18px] font-bold text-heading">{{ 'CARD._no_level' | translate }}
             </h3>
-            }@else if(complianceLevel=='BL'){
-            <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._baseline' | translate }}
+            }@else if(complianceLevel==='BL'){
+            <h3 class="text-[18px] font-bold text-heading">{{ 'CARD._baseline' | translate }}
             </h3>
-            } @else if(complianceLevel=='P') {
-            <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._professional' | translate
+            } @else if(complianceLevel==='P') {
+            <h3 class="text-[18px] font-bold text-heading">{{ 'CARD._professional' | translate
               }}</h3>
             } @else {
-            <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content">{{ 'CARD._professional_plus' |
+            <h3 class="text-[18px] font-bold text-heading">{{ 'CARD._professional_plus' |
               translate }}</h3>
             }
             <p class="text-[14px] pd-body-text">{{ complianceDescription | translate }}</p>
@@ -818,7 +818,7 @@
         </div>
         @if (selfAtt) {
         <a [href]="selfAtt" target="_blank"
-          class="inline-block mt-3 font-medium text-primary-100 dark:text-primary-50 hover:underline text-[14px]">
+          class="inline-block mt-3 font-medium text-accent hover:underline text-[14px]">
           {{ 'PRODUCT_DETAILS._self_attestation' | translate }}
         </a>
         }
@@ -827,15 +827,15 @@
 
     @if(complianceProf.length>0){
     <div class="mb-8">
-      <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._key_capabilities'
+      <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._key_capabilities'
         | translate }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @for (char of complianceProf; track char.id) {
         <app-card class="cursor-pointer" (click)="goToLink(char.href)">
-          <div class="flex h-12 w-12 items-center justify-center rounded-xl pd-chip mb-4">
-            <fa-icon [icon]="faAtom" class="text-primary-100 dark:text-primary-50 text-xl"></fa-icon>
+          <div class="flex size-12 items-center justify-center rounded-xl pd-chip mb-4">
+            <app-icon name="atom" class="text-accent text-xl" />
           </div>
-          <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content mb-1">{{char.name}}</h3>
+          <h3 class="text-[18px] font-bold text-heading mb-1">{{char.name}}</h3>
         </app-card>
         }
       </div>
@@ -844,15 +844,15 @@
 
     @if(additionalCerts.length>0){
     <div class="mb-8">
-      <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{
+      <h2 class="text-[24px] font-bold text-heading mb-4">{{
         'PRODUCT_DETAILS._additional_certifications' | translate }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @for (char of additionalCerts; track char.id) {
         <app-card class="cursor-pointer" (click)="goToLink(char.productSpecCharacteristicValue?.at(0)?.value)">
-          <div class="flex h-12 w-12 items-center justify-center rounded-xl pd-chip mb-4">
-            <fa-icon [icon]="faAtom" class="text-primary-100 dark:text-primary-50 text-xl"></fa-icon>
+          <div class="flex size-12 items-center justify-center rounded-xl pd-chip mb-4">
+            <app-icon name="atom" class="text-accent text-xl" />
           </div>
-          <h3 class="text-[18px] font-bold text-secondary-100 dark:text-content mb-1">{{normalizeName(char.name)}}</h3>
+          <h3 class="text-[18px] font-bold text-heading mb-1">{{normalizeName(char.name)}}</h3>
         </app-card>
         }
       </div>
@@ -860,13 +860,13 @@
     }
 
     @if(licenseTerm || termsFileAttachments.length > 0 || productOff?.serviceLevelAgreement){
-    @if((licenseTerm && licenseTerm?.description != '') || termsFileAttachments.length > 0){
-    <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'CREATE_OFFER._terms_conditions' |
+    @if((licenseTerm && licenseTerm?.description !== '') || termsFileAttachments.length > 0){
+    <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'CREATE_OFFER._terms_conditions' |
       translate }}</h2>
-    @if(licenseTerm && licenseTerm?.description != ''){
+    @if(licenseTerm && licenseTerm?.description !== ''){
     <app-card [ngClass]="termsFileAttachments.length > 0 ? 'mb-4' : 'mb-8'">
       <div class="flex justify-end mb-4">
-        <fa-icon [icon]="faScaleBalanced" class="text-2xl text-primary-100 dark:text-primary-50"></fa-icon>
+        <app-icon name="scale" class="text-2xl text-accent" />
       </div>
       <div #termsText [class.line-clamp-5]="!showTermsMore" class="overflow-hidden">
         <markdown [ngClass]="{
@@ -876,7 +876,7 @@
           class="text-[16px] pd-body-text break-words"></markdown>
       </div>
       @if(showReadMoreButton || isLongText(licenseTerm?.description)){
-      <button class="mt-4 text-primary-100 dark:text-primary-50 font-medium text-[14px] hover:underline"
+      <button class="mt-4 text-accent font-medium text-[14px] hover:underline"
         (click)="toggleTermsReadMore()">
         {{ (showTermsMore ? 'PRODUCT_DETAILS._read_less' : 'PRODUCT_DETAILS._read_more') | translate }}
       </button>
@@ -889,10 +889,10 @@
       <app-card>
         <div class="flex items-center justify-between">
           <h3 [ngClass]="{'break-all': hasLongWord(att.name, 20), 'break-words': !hasLongWord(att.name, 20)}"
-            class="text-[18px] font-bold text-secondary-100 dark:text-content break-words">{{att.name}}</h3>
+            class="text-[18px] font-bold text-heading break-words">{{att.name}}</h3>
           <button (click)="goToLink(att.url)"
-            class="flex items-center justify-center h-10 w-10 rounded-full bg-secondary-50 dark:bg-secondary-200 hover:bg-secondary-50/80 dark:hover:bg-secondary-200/80 transition-colors text-primary-100 dark:text-primary-50 shrink-0 ml-4">
-            <fa-icon [icon]="faDownload" class="text-lg"></fa-icon>
+            class="flex items-center justify-center size-10 rounded-full bg-secondary-50 dark:bg-secondary-200 hover:bg-secondary-50/80 dark:hover:bg-secondary-200/80 transition-colors text-accent shrink-0 ml-4">
+            <app-icon name="download" class="text-lg" />
           </button>
         </div>
       </app-card>
@@ -901,24 +901,24 @@
     }
     }
     @if(productOff?.serviceLevelAgreement){
-    <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._sla' | translate }}
+    <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._sla' | translate }}
     </h2>
     <p class="text-[16px] pd-body-text mb-8">{{productOff?.serviceLevelAgreement?.name}}.</p>
     }
     }
 
     @if(attatchments.length>0){
-    <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-4">{{ 'PRODUCT_DETAILS._product_att' |
+    <h2 class="text-[24px] font-bold text-heading mb-4">{{ 'PRODUCT_DETAILS._product_att' |
       translate }}</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
       @for (att of attatchments; track att.id) {
       <app-card>
         <div class="flex items-center justify-between">
           <h3 [ngClass]="{'break-all': hasLongWord(att.name, 20), 'break-words': !hasLongWord(att.name, 20)}"
-            class="text-[18px] font-bold text-secondary-100 dark:text-content break-words">{{att.name}}</h3>
+            class="text-[18px] font-bold text-heading break-words">{{att.name}}</h3>
           <button (click)="goToLink(att.url)"
-            class="flex items-center justify-center h-10 w-10 rounded-full pd-chip pd-chip-hover transition-colors text-primary-100 dark:text-primary-50 shrink-0 ml-4">
-            <fa-icon [icon]="faDownload" class="text-lg"></fa-icon>
+            class="flex items-center justify-center size-10 rounded-full pd-chip pd-chip-hover transition-colors text-accent shrink-0 ml-4">
+            <app-icon name="download" class="text-lg" />
           </button>
         </div>
       </app-card>
@@ -929,12 +929,12 @@
 
     @if (moreOfferings.length > 0) {
     <section data-cy="discoverMore" class="mt-8 mb-8">
-      <h2 class="text-[24px] font-bold text-secondary-100 dark:text-content mb-1">{{ 'PRODUCT_DETAILS._discover_more' | translate }}</h2>
+      <h2 class="text-[24px] font-bold text-heading mb-1">{{ 'PRODUCT_DETAILS._discover_more' | translate }}</h2>
       <p class="text-[16px] pd-body-text mb-6">{{ 'PRODUCT_DETAILS._discover_more_subtitle' | translate }}</p>
       <app-carousel [items]="moreOfferings" [visible]="moreVisibleItems">
         @for (off of moreOfferings; track off.id) {
         <div class="shrink-0 px-3" [style.width.%]="100 / moreVisibleItems">
-          <bae-off-card [productOff]="off" [cardId]="$index" [viewMode]="'grid'" class="w-full h-full"></bae-off-card>
+          <bae-off-card [productOff]="off" [cardId]="$index" [viewMode]="'grid'" class="size-full"></bae-off-card>
         </div>
         }
       </app-carousel>
@@ -959,10 +959,10 @@
 <!-- ADD TO CART TOAST -->
 @if (toastVisibility) {
 <div id="toast-add-cart"
-  class="flex grid grid-flow-row mr-2 items-center w-auto max-w-xs p-4 text-content-muted bg-surface rounded-lg shadow fixed top-1/2 right-0 z-50 justify-center"
+  class="flex grid grid-flow-row mr-2 items-center w-auto max-w-xs p-4 text-content-muted bg-surface rounded-lg shadow-sm fixed top-1/2 right-0 z-50 justify-center"
   role="alert">
   <div class="flex items-center justify-center">
-    <svg class="w-[18px] h-[18px] text-content mr-2" xmlns="http://www.w3.org/2000/svg" fill="none"
+    <svg class="size-[18px] text-content mr-2" xmlns="http://www.w3.org/2000/svg" fill="none"
       viewBox="0 0 18 20">
       <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
         d="M6 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 0h8m-8 0-1-4m9 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-9-4h10l2-7H3m2 7L3 4m0 0-.792-3H1" />
@@ -974,7 +974,7 @@
       <button type="button" (click)="deleteProduct(lastAddedProd)"
         class="px-3 py-2 text-xs font-medium text-center text-content-muted hover:text-content rounded-lg focus:ring-2 focus:ring-focus p-1.5 hover:bg-surface-muted ">{{
         'CARD._undo' | translate }}</button>
-      <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="xmark"
+      <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="x"
         [attr.aria-label]="'COMMON._close' | translate" class="ms-auto">
         <span class="sr-only">{{ 'CARD._close_toast' | translate }}</span>
       </app-button>
@@ -982,7 +982,7 @@
   </div>
   <div class="flex w-full mt-2 rounded-full h-2.5 bg-skeleton">
     <div id="progress-bar"
-      class="flex bg-success h-2.5 rounded-full transition-width delay-200 duration-3000 ease-out"
+      class="flex bg-success h-2.5 rounded-full transition-[width] delay-200 duration-3000 ease-out"
       style="width: 0px;"></div>
   </div>
 </div>
@@ -1008,8 +1008,8 @@
 @if (showDescriptionModal) {
 <app-modal [visible]="showDescriptionModal" width="max-w-2xl" (closed)="closeDescriptionModal()">
   <div appCardHeader class="flex items-center justify-between">
-    <h3 class="text-[20px] font-bold text-secondary-100 dark:text-content break-words pr-8">{{productOff?.name}}</h3>
-    <app-button (click)="closeDescriptionModal()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <h3 class="text-[20px] font-bold text-heading break-words pr-8">{{productOff?.name}}</h3>
+    <app-button (click)="closeDescriptionModal()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
   <markdown [ngClass]="{
         'break-all': hasLongWord(productOff?.description, 20),

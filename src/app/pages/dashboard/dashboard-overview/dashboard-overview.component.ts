@@ -1,11 +1,14 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { slideIn } from 'src/app/shared/animations/slide-in.animation';
 import { SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
+import { SegmentedToggleComponent } from '../../../shared/segmented-toggle/segmented-toggle.component';
+import { SellerOverviewComponent } from '../seller-overview/seller-overview.component';
+import { BuyerOverviewComponent } from '../buyer-overview/buyer-overview.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type OverviewView = 'seller' | 'buyer';
 
@@ -15,18 +18,23 @@ const VIEW_STORAGE_KEY = 'dashboard_overview_view';
  * both starts on the seller one and can switch from the toggle on the right of the title; the choice is remembered.
  * The roles are the configured ones, resolved by the guard. */
 @Component({
-  selector: 'app-dashboard-overview',
-  templateUrl: './dashboard-overview.component.html',
-  animations: [slideIn],
+    selector: 'app-dashboard-overview',
+    templateUrl: './dashboard-overview.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [SegmentedToggleComponent, SellerOverviewComponent, BuyerOverviewComponent, TranslatePipe]
 })
 export class DashboardOverviewComponent implements OnDestroy {
+  private authGuard = inject(AuthGuard);
+  private cdr = inject(ChangeDetectorRef);
+  private eventMessage = inject(EventMessageService);
+  private localStorage = inject(LocalStorageService);
+
   readonly viewOptions: SegmentedToggleOption[] = [
     { value: 'seller', label: 'WORKSPACE._view_as_seller', dataCy: 'viewAsSeller' },
     { value: 'buyer', label: 'WORKSPACE._view_as_buyer', dataCy: 'viewAsBuyer' },
   ];
   /** The views only animate when the user switches, not when the page opens (or for who prefers reduced motion). */
   switched = false;
-  readonly reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   hasSellerRole = false;
   hasBuyerRole = false;
   /** What a user with both roles chose to look at. */
@@ -34,11 +42,7 @@ export class DashboardOverviewComponent implements OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private authGuard: AuthGuard,
-    private eventMessage: EventMessageService,
-    private localStorage: LocalStorageService,
-  ) {
+  constructor() {
     this.readRoles();
     // The roles depend on the active session
     this.eventMessage.messages$.pipe(takeUntil(this.destroy$)).subscribe(ev => {
@@ -76,6 +80,7 @@ export class DashboardOverviewComponent implements OnDestroy {
   private readRoles(): void {
     this.hasSellerRole = this.authGuard.hasAnyRole(['seller']);
     this.hasBuyerRole = this.authGuard.hasAnyRole(['buyer']);
+    this.cdr.markForCheck();
   }
 
   private savedView(): OverviewView {

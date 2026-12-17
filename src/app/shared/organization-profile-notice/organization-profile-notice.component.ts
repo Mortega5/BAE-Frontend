@@ -1,14 +1,14 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
-import moment from 'moment';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from 'src/app/services/event-message.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
@@ -17,6 +17,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 interface OrganizationContext {
   /** Identifies session + organization + permission, to notice when any of them changes. */
@@ -33,12 +34,19 @@ const EMAIL_PATTERN = '^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$';
  * fill in the country and email right here; the payment gateway is set up in the payment
  * dashboard, and other members are only told what to ask their orgAdmin for. */
 @Component({
-  selector: 'app-organization-profile-notice',
-  standalone: true,
-  imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
-  templateUrl: './organization-profile-notice.component.html',
+    selector: 'app-organization-profile-notice',
+    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslatePipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './organization-profile-notice.component.html'
 })
 export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   isOpen = false;
   saving = false;
   canEdit = false;
@@ -55,14 +63,6 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
   /** Bumped on every (re)check, so a slow response for a previous organization is discarded. */
   private checkVersion = 0;
   private readonly destroy$ = new Subject<void>();
-
-  constructor(
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService,
-    private router: Router,
-  ) { }
 
   get hasFormFields(): boolean {
     return this.fields.length > 0;
@@ -107,6 +107,8 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
     this.saving = false;
     this.fields = [];
     this.missingCountry = this.missingEmail = this.missingPaymentInfo = false;
+    // Triggered by the router and the event bus, not by an event of this view
+    this.cdr.markForCheck();
     if (!context) return;
 
     this.canEdit = context.canEdit;
@@ -126,6 +128,8 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
       if (version !== this.checkVersion) return;
       this.loadFailed = true;
       this.isOpen = true;
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -160,14 +164,16 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
       this.buildFields();
       this.isOpen = this.missingPaymentInfo;
       this.eventMessage.emitOrganizationProfileUpdated(context.partyId);
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (version === this.checkVersion) {
+        const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
         this.notificationService.showError('PROFILE._update_error', {
-          details: error?.error?.error || error?.error?.message || error?.message
+          details: e?.error?.error || e?.error?.message || e?.message
         });
       }
     } finally {
       if (version === this.checkVersion) this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -197,9 +203,9 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
   private getContext(): OrganizationContext | null {
     const session = this.localStorage.getObject('login_items') as LoginInfo | null;
     if (!session?.id || !session.logged_as || session.logged_as === session.id) return null;
-    if (!Number.isFinite(session.expire) || session.expire <= moment().unix() + 4) return null;
+    if (!Number.isFinite(session.expire) || session.expire <= nowEpochSeconds() + 4) return null;
 
-    const organization = session.organizations?.find((item: any) => item.id === session.logged_as);
+    const organization = session.organizations?.find((item) => item.id === session.logged_as);
     if (!organization?.partyId) return null;
 
     const canEdit = (organization.roles ?? []).some((role: { name?: string }) => role.name === environment.ORG_ADMIN_ROLE);
@@ -211,11 +217,11 @@ export class OrganizationProfileNoticeComponent implements OnInit, OnDestroy {
     };
   }
 
-  private hasCountry(profile: any): boolean {
-    return (profile?.partyCharacteristic ?? []).some((item: any) => item?.name === 'country' && !!item.value);
+  private hasCountry(profile: Organization | null | undefined): boolean {
+    return (profile?.partyCharacteristic ?? []).some((item) => item?.name === 'country' && !!item.value);
   }
 
-  private hasEmail(profile: any): boolean {
-    return (profile?.contactMedium ?? []).some((medium: any) => medium?.mediumType?.toLowerCase() === 'email');
+  private hasEmail(profile: Organization | null | undefined): boolean {
+    return (profile?.contactMedium ?? []).some((medium) => medium?.mediumType?.toLowerCase() === 'email');
   }
 }

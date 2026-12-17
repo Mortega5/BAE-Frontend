@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { IconCategory, POPULAR_ICON_CATEGORIES } from 'src/app/config/popular-icons';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { MarkdownTextareaComponent } from 'src/app/shared/forms/markdown-textarea/markdown-textarea.component';
@@ -11,6 +10,7 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { SpecContentItem, SpecContentItemType, buildSpecContentItemColumns } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/spec-content-item-columns';
 import { ProductDetails } from './product-details.utils';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface DetailSection {
   type: SpecContentItemType;
   list: 'keyFeatures' | 'businessBenefits' | 'useCases';
@@ -22,10 +22,9 @@ interface DetailSection {
 
 /** Edits the structured product details: how it works, key features, business benefits and use cases. It edits the given object in place. */
 @Component({
-  selector: 'app-product-details-form',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, FaIconComponent, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
-  templateUrl: './product-details-form.component.html',
+    selector: 'app-product-details-form',
+    imports: [IconComponent, CommonModule, FormsModule, TranslatePipe, ButtonComponent, MarkdownTextareaComponent, TableInputComponent, ModalComponent],
+    templateUrl: './product-details-form.component.html'
 })
 export class ProductDetailsFormComponent {
   @Input({ required: true }) details!: ProductDetails;
@@ -66,7 +65,7 @@ export class ProductDetailsFormComponent {
   }
 
   openItemModal(type: SpecContentItemType, editIdx: number | null = null): void {
-    const existing: any = editIdx !== null ? this.listFor(type)[editIdx] : null;
+    const existing: SpecContentItem | null = editIdx !== null ? this.listFor(type)[editIdx] : null;
     this.itemModal = { type, name: existing?.name || '', description: existing?.description || '', icon: existing?.icon ?? null, editIdx };
   }
 
@@ -84,16 +83,22 @@ export class ProductDetailsFormComponent {
     if (!name || !type) return;
     const description = (this.itemModal.description || '').trim();
     const entry: SpecContentItem = type === 'benefit' ? { name, description } : { name, description, icon: this.itemModal.icon };
-    const list = this.listFor(type);
+    // A new array each time: the table is OnPush and does not see a list that changes in place.
+    const list = [...this.listFor(type)];
     if (this.itemModal.editIdx !== null) list[this.itemModal.editIdx] = entry;
     else list.push(entry);
+    this.setList(type, list);
     this.closeItemModal();
     this.changed.emit();
   }
 
   removeItem(type: SpecContentItemType, idx: number): void {
-    this.listFor(type).splice(idx, 1);
+    this.setList(type, this.listFor(type).filter((_, i) => i !== idx));
     this.changed.emit();
+  }
+
+  private setList(type: SpecContentItemType, list: SpecContentItem[]): void {
+    this.details[this.sections.find(s => s.type === type)!.list] = list;
   }
 
   private buildColumns(type: SpecContentItemType) {

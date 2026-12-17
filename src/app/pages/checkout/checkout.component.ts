@@ -1,6 +1,10 @@
-import {ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import type { ProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
+import type { PriceLine } from 'src/app/shared/price-plan-drawer/price-plan-drawer.component';
+import type { RelatedParty } from 'src/app/models/product.model';
+import type { PaymentConfirmationParams } from 'src/app/services/payment.service';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import {firstValueFrom, lastValueFrom} from 'rxjs';
-import {TranslateModule} from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
 import {NotificationService} from "../../services/notification.service";
@@ -10,69 +14,99 @@ import {ApiServiceService} from "../../services/product-service.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import { ProductOrdersPaths } from 'src/app/pages/product-orders/product-orders.paths';
 import {billingAccountCart, cartProduct, LoginInfo} from "../../models/interfaces";
-import { faCartShopping } from "@fortawesome/sharp-solid-svg-icons";
 import {environment} from "../../../environments/environment";
 import {TYPES} from "../../models/types.const";
 import {AccountServiceService} from "../../services/account-service.service";
-import {NumberFormatStyle} from "@angular/common";
-import moment from 'moment';
+import { NgClass } from "@angular/common";
 import {ProductOrderService} from "../../services/product-order-service.service";
 import {BillingAddressComponent} from "./billing-address/billing-address.component";
 import {BillingAccountFormComponent} from "../../shared/billing-account-form/billing-account-form.component";
 import { PaymentService } from 'src/app/services/payment.service';
-import { v4 as uuidv4 } from 'uuid';
-import { data } from 'jquery';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ContentCardComponent } from '../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { FormsModule } from '@angular/forms';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { ItemCardComponent } from '../../shared/item-card/item-card.component';
+import { ModalComponent } from '../../shared/modal/modal.component';
+import { ConfirmModalComponent } from '../../shared/confirm-modal/confirm-modal.component';
+import { ErrorMessageComponent } from '../../shared/error-message/error-message.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+/** The pricing of a cart item: the plan the buyer picked, or, once the price has been calculated or when it comes from the price-plan drawer, the list of price lines (hence the list members). */
+type CartPricing = ProductOfferingPrice & PriceLine[];
+
+/** A cart item as the cart API returns it, with the provider of its offer (`relatedParty`) filled in by `getProviderInfo`. */
+interface CheckoutItem extends Omit<cartProduct, 'options'> {
+  options: { characteristics?: cartProduct['options']['characteristics']; pricing?: CartPricing };
+  relatedParty?: RelatedParty[];
+}
+
+/** One line of the total: the prices of the same type, unit and text added up. */
+interface TotalPriceLine {
+  priceType?: string;
+  price?: number;
+  unit?: string;
+  text?: string;
+}
+
+interface OrderItemPayload {
+  id?: string;
+  action: string;
+  productOffering: { id?: string; href?: string };
+  itemTotalPrice: { productOfferingPrice: { id?: string; href?: string } }[];
+  product: { productCharacteristic?: unknown[] };
+}
 
 @Component({
-  selector: 'app-checkout',
-  templateUrl: './checkout.component.html',
-  styleUrl: './checkout.component.css'
+    selector: 'app-checkout',
+    templateUrl: './checkout.component.html',
+    styleUrl: './checkout.component.css',
+    imports: [IconComponent, ContentCardComponent, ButtonComponent, BillingAddressComponent, BillingAccountFormComponent, FormsModule, LoadingSpinnerComponent, ItemCardComponent, NgClass, ModalComponent, ConfirmModalComponent, ErrorMessageComponent, TranslatePipe]
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
-  protected readonly faCartShopping = faCartShopping;
-  public static BASE_URL: String = environment.BASE_URL;
+  private localStorage = inject(LocalStorageService);
+  private account = inject(AccountServiceService);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private priceService = inject(PriceServiceService);
+  private cartService = inject(ShoppingCartServiceService);
+  private paymentService = inject(PaymentService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private notificationService = inject(NotificationService);
+
+  public static BASE_URL: string = environment.BASE_URL;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
   TAX_RATE: number = environment.TAX_RATE;
-  items: any[] = [];
-  totalPrice: any;
-  showBackDrop: boolean = true;
+  items: CheckoutItem[] = [];
+  totalPrice: TotalPriceLine[] = [];
+  showBackDrop = true;
   billingAddresses: billingAccountCart[] = [];
-  selectedBillingAddress: any;
-  loading: boolean = false;
-  loading_baddrs: boolean = false;
-  addBill: boolean = false;
-  showDiscardConfirm: boolean = false;
+  selectedBillingAddress: billingAccountCart | null | undefined;
+  loading = false;
+  loading_baddrs = false;
+  addBill = false;
+  showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
-  relatedParty: string = '';
+  relatedParty = '';
   contact = {email: '', username: ''};
-  formatter: any;
-  preferred: boolean = false;
-  loading_purchase: boolean = false;
-  check_custom: boolean = false;
-  validBillAddr: boolean = true;
-  errorMessage: any = '';
-  showError: boolean = false;
-  providerId:any = null;
-  loadingItems:boolean=false;
-  orderNote: string = '';
+  formatter?: Intl.NumberFormat;
+  preferred = false;
+  loading_purchase = false;
+  check_custom = false;
+  validBillAddr = true;
+  errorMessage = '';
+  showError = false;
+  providerId: string | null = null;
+  loadingItems=false;
+  orderNote = '';
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private account: AccountServiceService,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private priceService: PriceServiceService,
-    private cartService: ShoppingCartServiceService,
-    private paymentService: PaymentService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private route: ActivatedRoute,
-    private notificationService: NotificationService) {
+  constructor() {
     // Bind the method to preserve context
     this.orderProduct = this.orderProduct.bind(this);
     this.eventMessage.messages$
@@ -83,6 +117,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       }
       if (ev.value == true) {
         this.addBill = false;
+        this.cdr.markForCheck();
       }
       if (ev.type === 'ChangedSession') {
         console.log('changing session...')
@@ -90,34 +125,38 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       }
       if(ev.type === 'AddedCartItem') {
         this.loadingItems=true;
+        this.cdr.markForCheck();
         console.log('Elemento añadido')
         this.cartService.getShoppingCart().then(async data => {
           console.log('---CARRITO API---')
           console.log(data)
-          this.items=data;
+          this.items=data as CheckoutItem[];
           if(this.providerId){
             await this.getProviderInfo();
             this.groupItemsByOwner(this.providerId);
           }
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
           this.getTotalPrice();
           this.loadingItems=false;
+          this.cdr.markForCheck();
           console.log('------------------')
         })
       }
       if(ev.type === 'RemovedCartItem') {
         this.loadingItems=true;
+        this.cdr.markForCheck();
         this.cartService.getShoppingCart().then(async data => {
           console.log('---CARRITO API---')
           console.log(data)
-          this.items=data;
+          this.items=data as CheckoutItem[];
           if(this.providerId){
             await this.getProviderInfo();
             this.groupItemsByOwner(this.providerId);
           }
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
           this.getTotalPrice();
           this.loadingItems=false;
+          this.cdr.markForCheck();
           console.log('------------------')
         })
       }
@@ -128,7 +167,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   onClick() {
     if (this.addBill == true) {
       this.requestCloseAddBill();
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
   }
 
@@ -151,11 +190,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.showDiscardConfirm = false;
   }
 
-  hasKey(obj: any, key: string): boolean {
+  hasKey(obj: object, key: string): boolean {
     return key in obj;
   }
 
-  getPrice(item: any) {
+  getPrice(item: CheckoutItem): TotalPriceLine | null {
     if (item.options.pricing != undefined) {
       if (item.options.pricing.priceType == 'custom') {
         this.check_custom = true;
@@ -175,26 +214,26 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   getTotalPrice() {
     this.totalPrice = [];
-    let insertCheck = false;
+    let insertCheck: boolean;
     this.check_custom = false;
-    this.cdr.detectChanges();
-    let priceInfo: any = {};
-    for (let i = 0; i < this.items.length; i++) {
+    this.cdr.markForCheck();
+    let priceInfo: TotalPriceLine | null = {};
+    for (const element of this.items) {
       console.log('totalprice')
-      console.log(this.items[i])
+      console.log(element)
       insertCheck = false;
       if (this.totalPrice.length == 0) {
-        priceInfo = this.getPrice(this.items[i]);
+        priceInfo = this.getPrice(element);
         if (priceInfo != null) {
           this.totalPrice.push(priceInfo);
           console.log('Añade primero')
         }
       } else {
-        for (let j = 0; j < this.totalPrice.length; j++) {
-          priceInfo = this.getPrice(this.items[i]);
+        for (const entry of this.totalPrice) {
+          priceInfo = this.getPrice(element);
           if (priceInfo != null) {
-            if (priceInfo.priceType == this.totalPrice[j].priceType && priceInfo.unit == this.totalPrice[j].unit && priceInfo.text == this.totalPrice[j].text) {
-              this.totalPrice[j].price = this.totalPrice[j].price + priceInfo.price;
+            if (priceInfo.priceType == entry.priceType && priceInfo.unit == entry.unit && priceInfo.text == entry.text) {
+              entry.price = entry.price! + priceInfo.price!;
               insertCheck = true;
               console.log('suma')
             }
@@ -204,7 +243,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }
         if (insertCheck == false && priceInfo != null) {
           this.totalPrice.push(priceInfo);
-          insertCheck = true;
           console.log('añade segundo')
         }
       }
@@ -219,9 +257,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async orderProduct() {
     console.log('buying');
-    console.log(moment().utc());
 
     this.loading_purchase = true;
+    this.cdr.markForCheck();
 
     const products = this.items
       .filter(item => item.options.pricing)
@@ -252,23 +290,24 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess('SHOPPING_CART._order_success');
         this.goToInventory();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error during purchase!', error);
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('SHOPPING_CART._order_error', detail ? { details: detail } : undefined);
     } finally {
       this.loading_purchase = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
   }
 
-  private createProductPayload(item: any) {
-    let itemTotalPrice: any = [];
-    if (item.options.pricing.length > 0) {
+  private createProductPayload(item: CheckoutItem): OrderItemPayload {
+    let itemTotalPrice: OrderItemPayload['itemTotalPrice'] = [];
+    if (item.options.pricing!.length! > 0) {
       itemTotalPrice = [{
         productOfferingPrice: {
-          id: item.options.pricing[0].id,
-          href: item.options.pricing[0].id
+          id: item.options.pricing![0]!.id,
+          href: item.options.pricing![0]!.id
         }
       }]
     }
@@ -287,9 +326,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     };
   }
 
-  private createProductOrder(products: any[]) {
+  private createProductOrder(products: OrderItemPayload[]) {
 
-      let po:any = {
+      const po: Record<string, unknown> = {
         productOrderItem: products,
         relatedParty: [
           {
@@ -300,16 +339,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         ],
         priority: '4',
         billingAccount: {
-          id: this.selectedBillingAddress.id,
-          href: this.selectedBillingAddress.id
+          id: this.selectedBillingAddress!.id,
+          href: this.selectedBillingAddress!.id
         },
-        notificationContact: this.selectedBillingAddress.email
+        notificationContact: this.selectedBillingAddress!.email
       };
 
       if(this.orderNote!=''){
         const newNote = {
           text: this.orderNote,
-          id: `urn:ngsi-ld:note:${uuidv4()}`,
+          id: `urn:ngsi-ld:note:${crypto.randomUUID()}`,
           author: this.relatedParty,
           date: new Date().toISOString()
         };
@@ -329,13 +368,18 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handleError(error: any, defaultMessage: string) {
+  private handleError(error: unknown, defaultMessage: string) {
     console.error(defaultMessage, error);
-    this.errorMessage = error?.error?.error
-      ? `Error: ${error.error.error}`
+    const errorText = (error as { error?: { error?: string } } | undefined)?.error?.error;
+    this.errorMessage = errorText
+      ? `Error: ${errorText}`
       : defaultMessage;
     this.showError = true;
-    setTimeout(() => (this.showError = false), 3000);
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.showError = false;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
 
@@ -355,21 +399,22 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     console.log(this.route.snapshot.queryParams);
 
     // Check if we are comming from a purchase
-    const qParams:any = this.route.snapshot.queryParams;
+    const qParams = this.route.snapshot.queryParams as PaymentConfirmationParams;
     if (qParams.client && qParams.action && qParams.ref) {
       // All the payment basic params are here
 
-      let params = {...qParams}
+      const params = {...qParams}
       // They are adding the jwt incorrect within the ref, so check for it
       if (params.ref.includes('?jwt')) {
-        let ref = params.ref.split('?jwt');
+        const ref = params.ref.split('?jwt');
         params.ref = ref[0];
-        params.jwt = ref[1];
+        params['jwt'] = ref[1];
       }
 
       this.loading_purchase = true;
       firstValueFrom(this.paymentService.completePayment(params)).then((response) => {
         this.loading_purchase = false;
+        this.cdr.markForCheck();
 
         console.log('--- Payment Response ---')
         console.log(response)
@@ -385,6 +430,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         }  
       }).catch((error) => {
         this.loading_purchase = true;
+        this.cdr.markForCheck();
         console.log('--- Payment Error ---')
         console.log(error)
         this.initCheckoutData();
@@ -402,7 +448,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async initCheckoutData() {
     this.providerId = this.route.snapshot.paramMap.get('id');
-    let aux = this.localStorage.getObject('login_items') as LoginInfo;
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
     if (aux) {
       this.contact.email = aux.email;
       this.contact.username = aux.username;
@@ -410,24 +456,24 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     if (aux.logged_as == aux.id) {
       this.relatedParty = aux.partyId;
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
       this.relatedParty = loggedOrg.partyId
     }
 
     console.log('--- Login Info ---')
     console.log(aux)
 
-    let data = await this.cartService.getShoppingCart();
+    const data = await this.cartService.getShoppingCart();
     //this.cartService.getShoppingCart().then(async data => {
       console.log('---CARRITO API---')
       console.log(data)
-      this.items = data;
+      this.items = data as CheckoutItem[];
       if(this.providerId){
         await this.getProviderInfo();
         this.groupItemsByOwner(this.providerId);
       }
       this.loadingItems=false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       this.getTotalPrice();
       console.log('------------------')
     //})
@@ -435,21 +481,22 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     console.log(this.items)
 
     this.loading_baddrs = true;
+    this.cdr.markForCheck();
     await this.getBilling();
   }
 
   async getProviderInfo(){
-    for(let i=0; i < this.items.length; i++){
-      let offer = await this.api.getProductById(this.items[i].id);
-      let product = await this.api.getProductSpecification(offer.productSpecification.id)
+    for (const item of this.items) {
+      const offer = await this.api.getProductById(item.id!);
+      const product = await this.api.getProductSpecification(offer.productSpecification!.id!)
       console.log(product)
-      this.items[i]['relatedParty']=product.relatedParty
+      item.relatedParty=product.relatedParty
     }
   }
 
-  groupItemsByOwner(ownerId: any) {
-    const itemsForOwner = this.items.filter((item: any) => {
-      const owner = item.relatedParty?.find((rp: any) => rp.role === environment.SELLER_ROLE)?.id;
+  groupItemsByOwner(ownerId: string | null) {
+    const itemsForOwner = this.items.filter((item) => {
+      const owner = item.relatedParty?.find((rp) => rp.role === environment.SELLER_ROLE)?.id;
       return owner === ownerId;
     });
   
@@ -460,11 +507,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   async getBilling() {
     this.selectedBillingAddress=null;
-    let isBillSelected = false;
+    let isBillSelected: boolean;
     this.billingAddresses = [];
-    let data = await this.account.getBillingAccount();
+    this.cdr.markForCheck();
+    const data = await this.account.getBillingAccount();
     //this.account.getBillingAccount().then(data => {
-      for (let i = 0; i < data.length; i++) {
+      for (const current of data) {
         isBillSelected = false;
         let email = ''
         let phone = ''
@@ -476,31 +524,31 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           "stateOrProvince": '',
           "street": ''
         }
-        if (data[i].contact) {
-          for (let j = 0; j < data[i].contact[0].contactMedium.length; j++) {
-            if (data[i].contact[0].contactMedium[j].mediumType == 'Email') {
-              email = data[i].contact[0].contactMedium[j].characteristic.emailAddress
-            } else if (data[i].contact[0].contactMedium[j].mediumType == 'PostalAddress') {
+        if (current.contact) {
+          for (const entry of current.contact[0].contactMedium) {
+            if (entry.mediumType == 'Email') {
+              email = entry.characteristic.emailAddress
+            } else if (entry.mediumType == 'PostalAddress') {
               address = {
-                "city": data[i].contact[0].contactMedium[j].characteristic.city,
-                "country": data[i].contact[0].contactMedium[j].characteristic.country,
-                "postCode": data[i].contact[0].contactMedium[j].characteristic.postCode,
-                "stateOrProvince": data[i].contact[0].contactMedium[j].characteristic.stateOrProvince,
-                "street": data[i].contact[0].contactMedium[j].characteristic.street1
+                "city": entry.characteristic.city,
+                "country": entry.characteristic.country,
+                "postCode": entry.characteristic.postCode,
+                "stateOrProvince": entry.characteristic.stateOrProvince,
+                "street": entry.characteristic.street1
               }
-            } else if (data[i].contact[0].contactMedium[j].mediumType == 'TelephoneNumber') {
-              phone = data[i].contact[0].contactMedium[j].characteristic.phoneNumber
-              phoneType = data[i].contact[0].contactMedium[j].characteristic.contactType
+            } else if (entry.mediumType == 'TelephoneNumber') {
+              phone = entry.characteristic.phoneNumber
+              phoneType = entry.characteristic.contactType
             }
-            if (data[i].contact[0].contactMedium[j].preferred == true) {
+            if (entry.preferred == true) {
               isBillSelected = true;
             }
           }
         }
         const baddr = {
-          "id": data[i].id,
-          "href": data[i].href,
-          "name": data[i].name,
+          "id": current.id,
+          "href": current.href,
+          "name": current.name,
           "email": email ?? '',
           "postalAddress": address ?? {},
           "telephoneNumber": phone ?? '',
@@ -510,7 +558,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.billingAddresses.push(baddr)
         if (isBillSelected) {
           this.selectedBillingAddress = baddr
-          this.cdr.detectChanges();
+          this.cdr.markForCheck();
         }
       }
       console.log('billing account...')
@@ -524,33 +572,34 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       }
     //})
     this.validBillAddr = !!this.selectedBillingAddress?.id;
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   async onSelected(baddr: billingAccountCart) {
+    this.cdr.markForCheck();
     try{
       this.validBillAddr = true
-      for (let ba of this.billingAddresses) {
+      for (const ba of this.billingAddresses) {
         ba.selected = false;
       }
       this.selectedBillingAddress = baddr;
       console.log('billing addr selected....')
       console.log(this.selectedBillingAddress)
-      const updatedItems = JSON.parse(JSON.stringify(this.items)); // we need a deep clone isntead of shallow clone
+      const updatedItems: CheckoutItem[] = JSON.parse(JSON.stringify(this.items)); // we need a deep clone isntead of shallow clone
 
       for (const cartItem of updatedItems){
         console.log('---- cart item ----')
         console.log(cartItem)
           const response = await lastValueFrom( this.priceService.calculatePrice({
                 "productOrder":{
-                    "id": uuidv4(),
+                    "id": crypto.randomUUID(),
                     "productOrderItem":[{
                       action: "add",
                       id: cartItem.id, // product offering id
-                      itemTotalPrice: cartItem.options.pricing.length == 0 ? [] : [{
+                      itemTotalPrice: cartItem.options.pricing!.length == 0 ? [] : [{
                         productOfferingPrice:{
-                          id: cartItem.options.pricing[0].id, //product offering price parent id
-                          href: cartItem.options.pricing[0].id,
+                          id: cartItem.options.pricing![0]!.id, //product offering price parent id
+                          href: cartItem.options.pricing![0]!.id,
                           name: "" // Not using the pricePlan name in backend, we can discard thiss
                       }}],
                       product: {productCharacteristic:  cartItem.options.characteristics},
@@ -558,15 +607,14 @@ export class CheckoutComponent implements OnInit, OnDestroy {
                       quantity: "1"
                     }],
                     billingAccount: {
-                      id: this.selectedBillingAddress.id,
-                      href: this.selectedBillingAddress.id
+                      id: this.selectedBillingAddress!.id,
+                      href: this.selectedBillingAddress!.id
                     }
                 },
                 "usage": await this.buildUsageFromCartItem(cartItem)
               }));
-          let pricing: any[] = response.orderTotalPrice;
-          pricing = pricing.map((data) =>{ return {...data, id: cartItem.options.pricing[0].id}});
-          cartItem.options.pricing = pricing;
+          const pricing = response.orderTotalPrice.map((data) =>{ return {...data, id: cartItem.options.pricing![0]!.id}});
+          cartItem.options.pricing = pricing as CartPricing;
         }
 
         // If all new prices were successfully collectedd, then we can commit the changes
@@ -576,25 +624,25 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           await this.cartService.addItemShoppingCart(cartItem);
         }
         this.getTotalPrice();
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
     } catch (error) {
       this.validBillAddr = false
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       this.handleError(error, 'Invalid biling address');
     }
   }
 
-   private async buildUsageFromCartItem(cartItem: any) {
+   private async buildUsageFromCartItem(cartItem: CheckoutItem) {
     if (!cartItem.options.pricing || cartItem.options.pricing.length === 0) {
       return [];
     }
 
-    let result: any[] = []
+    const result: unknown[] = []
 
-    const prodOffPrice = await this.api.getOfferingPrice(cartItem.options.pricing[0].id);
+    const prodOffPrice = await this.api.getOfferingPrice(cartItem.options.pricing[0]!.id!);
     if(prodOffPrice.isBundle){
-      for(const singleRef of prodOffPrice.bundledPopRelationship){
-        const singleOffPrice = await this.api.getOfferingPrice(singleRef.id);
+      for(const singleRef of prodOffPrice.bundledPopRelationship!){
+        const singleOffPrice = await this.api.getOfferingPrice(singleRef.id!);
         if (singleOffPrice.usageSpecId && singleOffPrice.unitOfMeasure) {
           result.push({
             usageSpecification: {
@@ -614,7 +662,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     return result;
   }
 
-  onDeleted(baddr: billingAccountCart) {
+  onDeleted(_baddr: billingAccountCart) {
     console.log('Deleting billing account')
     /*this.account.deleteBillingAccount(baddr).subscribe({
         next: result => {
@@ -640,15 +688,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       this.eventMessage.emitRemovedCartItem(product as cartProduct);
       this.notificationService.showSuccess('SHOPPING_CART._remove_item_success');
       const data = await this.cartService.getShoppingCart();
-      this.items = data;
+      this.items = data as CheckoutItem[];
       if(this.providerId){
         await this.getProviderInfo();
         this.groupItemsByOwner(this.providerId);
       }
       this.loadingItems=false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       this.getTotalPrice();
-    } catch (error) {
+    } catch {
       this.notificationService.showError('SHOPPING_CART._remove_item_error');
     }
   }

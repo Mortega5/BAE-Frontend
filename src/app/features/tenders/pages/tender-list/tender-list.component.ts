@@ -1,15 +1,13 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleQuestion, faCommentDots, faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { QUOTE_CATEGORIES, QUOTE_STATUSES, tenderStatusLabelKey } from 'src/app/models/quote.constants';
-import { Quote, QuoteStateType } from 'src/app/models/quote.model';
+import { Quote, QuoteItem, QuoteStateType } from 'src/app/models/quote.model';
 import { API_ROLES } from 'src/app/models/roles.constants';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { Tender, TenderStateType } from 'src/app/models/tender.model';
@@ -29,6 +27,7 @@ import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { QuoteService } from '../../../quotes/services/quote.service';
 import { TendersPaths } from '../../tenders.paths';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 type TenderRole = 'customer' | 'seller';
 
 /** A tender row with the names and state the table shows, resolved once when the role's tenders load. */
@@ -40,11 +39,10 @@ const STATUS_FILTER_STATES: string[] = [
 ];
 
 @Component({
-  selector: 'app-tender-list',
-  standalone: true,
-  imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
-    FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent, CreateTenderModalComponent],
-  templateUrl: './tender-list.component.html',
+    selector: 'app-tender-list',
+    imports: [IconComponent, TranslatePipe, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
+        FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent, CreateTenderModalComponent],
+    templateUrl: './tender-list.component.html'
 })
 export class TenderListComponent implements OnInit {
   private router = inject(Router);
@@ -56,7 +54,6 @@ export class TenderListComponent implements OnInit {
   private themeService = inject(ThemeService);
   private auth = inject(AuthGuard);
 
-  protected readonly faCircleQuestion = faCircleQuestion;
 
   @ViewChild(FilteredPaginatedTableComponent) private table?: FilteredPaginatedTableComponent<TenderRow>;
 
@@ -88,7 +85,7 @@ export class TenderListComponent implements OnInit {
     if (aux && aux.logged_as == aux.id) {
       this.currentUserId = aux.partyId;
     } else if (aux?.logged_as) {
-      this.currentUserId = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as)?.partyId ?? null;
+      this.currentUserId = aux.organizations.find((element) => element.id == aux.logged_as)?.partyId ?? null;
     }
     this.isSeller = this.auth.hasAnyRole(['seller']);
     // ?role=seller keeps the provider tab across reloads, same as quotes and product-orders
@@ -111,7 +108,7 @@ export class TenderListComponent implements OnInit {
     this.table?.refresh();
   }
 
-  fetchTenders = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<TenderRow>> => {
+  fetchTenders = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<TenderRow>> => {
     if (!this.currentUserId) {
       throw new Error('User not authenticated');
     }
@@ -203,7 +200,7 @@ export class TenderListComponent implements OnInit {
         },
         {
           header: 'TENDERS._actions', type: 'actions', width: 'w-28',
-          actions: [{ icon: faCommentDots, tooltip: 'TENDERS._chat', onClick: row => this.openChat(row), dataCy: 'tenderChat' }],
+          actions: [{ icon: 'message-dots', tooltip: 'TENDERS._chat', onClick: row => this.openChat(row), dataCy: 'tenderChat' }],
         },
       ];
     }
@@ -212,7 +209,7 @@ export class TenderListComponent implements OnInit {
       name: 'status',
       label: 'TENDERS._filter_status',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       options: STATUS_FILTER_STATES.map(state => ({
         value: state,
@@ -269,7 +266,7 @@ export class TenderListComponent implements OnInit {
     let name = this.organizationNames.get(id);
     if (!name) {
       name = this.accountService.getOrgInfo(id).then(
-        (org: any) => org?.tradingName || org?.name || id,
+        (org) => org?.tradingName || org?.name || id,
         () => id,
       );
       this.organizationNames.set(id, name);
@@ -278,7 +275,7 @@ export class TenderListComponent implements OnInit {
   }
 
   private mapTenderToQuote(tender: Tender): Quote {
-    const quoteItem: any = { state: this.mapTenderStateToQuoteState(tender.state) };
+    const quoteItem: QuoteItem = { state: this.mapTenderStateToQuoteState(tender.state) };
     if (tender.attachment) {
       quoteItem.attachment = [{
         name: tender.attachment.name,

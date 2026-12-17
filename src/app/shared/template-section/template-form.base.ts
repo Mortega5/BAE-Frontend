@@ -1,4 +1,4 @@
-import { Directive, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Directive, OnInit, ViewChild, inject } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -56,16 +56,17 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
     try {
       this.template = await this.service.setEnabled(this.template.id, enabled);
       this.notifications.showSuccess(`${this.textKey}._${enabled ? 'enabled' : 'disabled'}_success`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.notifications.showError(`${this.textKey}._switch_error`, { details: this.errorDetail(error) });
     }
+    this.cdr.markForCheck();
   }
   /** Makes the template with what the form says; in the administration it is the platform's. */
   protected createTemplate(body: F): Promise<T> {
     return this.platform ? this.service.createForPlatform(body) : this.service.create(body);
   }
   /** What of the form goes into the body besides the name and the description. */
-  protected abstract contentFromForm(value: Record<string, any>): Omit<F, keyof TemplateFormBase>;
+  protected abstract contentFromForm(value: Record<string, unknown>): Omit<F, keyof TemplateFormBase>;
 
   mode: 'create' | 'update' = 'create';
   template?: T;
@@ -78,6 +79,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
+  private readonly cdr = inject(ChangeDetectorRef);
   protected readonly notifications = inject(NotificationService);
 
   get isUpdate(): boolean { return this.mode === 'update'; }
@@ -123,6 +125,7 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
       console.error(`Error loading ${this.textKey}`, error);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -155,13 +158,14 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
       this.notifications.showSuccess(`${this.textKey}._save_success`);
       this.leaveAllowed = true;
       this.goBack();
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.notifications.showError(
-        error?.status === 409 ? `${this.textKey}._name_taken` : `${this.textKey}._save_error`,
-        { details: error?.status === 409 ? undefined : this.errorDetail(error) },
+        (error as { status?: number } | null)?.status === 409 ? `${this.textKey}._name_taken` : `${this.textKey}._save_error`,
+        { details: (error as { status?: number } | null)?.status === 409 ? undefined : this.errorDetail(error) },
       );
     } finally {
       this.saving = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -173,12 +177,13 @@ export abstract class TemplateFormPage<T extends TemplateBase, F extends Templat
       this.notifications.showSuccess(`${this.textKey}._delete_success`);
       this.leaveAllowed = true;
       this.goBack();
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.notifications.showError(`${this.textKey}._delete_error`, { details: this.errorDetail(error) });
     }
   }
 
-  private errorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
+  private errorDetail(error: unknown): string | undefined {
+    const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+    return e?.error?.error || e?.error?.message || e?.message || undefined;
   }
 }

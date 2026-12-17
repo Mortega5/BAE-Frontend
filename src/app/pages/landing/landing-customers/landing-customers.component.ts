@@ -1,19 +1,17 @@
-import { Component, input } from "@angular/core";
-import { RouterLink } from '@angular/router';
-import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
-import { faCircleCheck, faEye } from "@fortawesome/free-regular-svg-icons";
-import { faBoltLightning, faDiagramProject } from "@fortawesome/free-solid-svg-icons";
-import { TranslateModule } from '@ngx-translate/core';
+import { AppIconName } from 'src/app/shared/icon/icons';
+import { Component, input, ChangeDetectionStrategy } from "@angular/core";
+import { TranslatePipe } from '@ngx-translate/core';
 
-type FeatureCard = { html: string; hoverText: string; icon: any };
-type Step = { num: string; title: string; desc: string };
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface FeatureCard { html: string; hoverText: string; icon: AppIconName }
+interface Step { num: string; title: string; desc: string }
 
 @Component({
-  selector: "app-landing-customers",
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule, RouterLink],
-  templateUrl: "./landing-customers.component.html",
-  styleUrl: "./landing-customers.component.css"
+    selector: "app-landing-customers",
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: "./landing-customers.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./landing-customers.component.css"
 })
 export class LandingCustomersComponent {
   customerLink = input.required<string>();
@@ -22,22 +20,22 @@ export class LandingCustomersComponent {
     {
       html: 'DASHBOARD.customers._cards.access.title',
       hoverText: 'DASHBOARD.customers._cards.access.desc',
-      icon: faCircleCheck
+      icon: 'circle-check'
     },
     {
       html: 'DASHBOARD.customers._cards.discovery.title',
       hoverText: 'DASHBOARD.customers._cards.discovery.desc',
-      icon: faEye
+      icon: 'eye'
     },
     {
       html: 'DASHBOARD.customers._cards.procurement.title',
       hoverText: 'DASHBOARD.customers._cards.procurement.desc',
-      icon: faBoltLightning
+      icon: 'bolt'
     },
     {
       html: 'DASHBOARD.customers._cards.ecosystem.title',
       hoverText: 'DASHBOARD.customers._cards.ecosystem.desc',
-      icon: faDiagramProject
+      icon: 'hierarchy-2'
     }
   ];
 

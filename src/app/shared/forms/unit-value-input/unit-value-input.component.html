@@ -1,10 +1,10 @@
 <div class="flex flex-col gap-2">
   @if (!isReadonly) {
   <div class="flex gap-2 flex-wrap">
-    <input type="number" [(ngModel)]="inputValue" [placeholder]="valuePlaceholder | translate"
+    <input type="number" [(ngModel)]="inputValue" [ngModelOptions]="{ standalone: true }" [placeholder]="valuePlaceholder | translate"
       (keyup.enter)="add()"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg p-2.5 flex-1 min-w-24" />
-    <input type="text" [(ngModel)]="inputUnit" [placeholder]="unitPlaceholder | translate"
+    <input type="text" [(ngModel)]="inputUnit" [ngModelOptions]="{ standalone: true }" [placeholder]="unitPlaceholder | translate"
       (keyup.enter)="add()"
       class="bg-surface-input border border-line-input text-content text-sm rounded-lg p-2.5 w-28" />
     <app-button type="button" (click)="add()" [disabled]="!canAdd" size="sm" class="whitespace-nowrap">

@@ -1,13 +1,11 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subject, merge } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CREDENTIALS_SCHEMA_LOCATION } from 'src/app/models/product-characteristics';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from 'src/app/models/product-catalog';
+import type { CharacteristicValueSpecification } from 'src/app/models/tmf/product-catalog';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validators';
 import { CharacteristicValueSpecFormComponent, CharValueType, JSON_VALUE_TYPES } from '../characteristic-value-spec/characteristic-value-spec-form.component';
@@ -16,7 +14,6 @@ import { TableInputComponent } from '../table-input/table-input.component';
 import { ButtonComponent } from '../../button/button.component';
 import { TruncateValuePipe } from '../../pipes/truncate-value.pipe';
 
-type CharacteristicValueSpecification = components['schemas']['CharacteristicValueSpecification'];
 
 export interface CharacteristicFormValue {
   name: string;
@@ -59,32 +56,33 @@ const SCHEMA_LOCATIONS: Partial<Record<CharValueType, string>> = {
 };
 
 @Component({
-  selector: 'app-specification-characteristic-form',
-  templateUrl: './specification-characteristic-form.component.html',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, TranslateModule, FaIconComponent, DynamicFormComponent, CharacteristicValueSpecFormComponent, TableInputComponent, ButtonComponent],
+    selector: 'app-specification-characteristic-form',
+    templateUrl: './specification-characteristic-form.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FormsModule, ReactiveFormsModule, TranslatePipe, DynamicFormComponent, CharacteristicValueSpecFormComponent, TableInputComponent, ButtonComponent]
 })
 export class SpecificationCharacteristicFormComponent implements OnInit, OnChanges, OnDestroy {
 
-  @Input() editingKey: any = null;
+  @Input() editingKey: unknown = null;
   /** True while the parent's modal/drawer hosting this form is visible. Needed
    * alongside editingKey: creating a new characteristic twice in a row (save, then
    * "add new" again) keeps editingKey at null both times, so Angular never reports
    * it as changed - watching this transitioning to true instead catches that reopen
    * and resets the form to blank rather than leaving the previous entry's data. */
-  @Input() isOpen: boolean = false;
-  @Input() initialName: string = '';
-  @Input() initialDescription: string = '';
-  @Input() initialConfigurable: boolean = false;
+  @Input() isOpen = false;
+  @Input() initialName = '';
+  @Input() initialDescription = '';
+  @Input() initialConfigurable = false;
   /** When set, the characteristic is configurable or not by where it is edited, so the form does not ask and always writes this. */
   @Input() lockedConfigurable?: boolean;
   @Input() initialValueType: CharValueType = 'string';
   @Input() initialValues: CharacteristicValueSpecification[] = [];
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   @Input() supportedTypes: CharValueType[] = [];
-  @Input() maxObjectChars: number = 80
+  @Input() maxObjectChars = 80
   @Output() formChange = new EventEmitter<CharacteristicFormValue>();
 
+  private cdr = inject(ChangeDetectorRef);
   private destroy$ = new Subject<void>();
   private valueFormDestroy$ = new Subject<void>();
 
@@ -153,43 +151,43 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
     if (index !== -1) this.setDefault(index);
   }
 
-  get columns(): TableColumn[] {
-    const valueColumns: TableColumn[] = (() => {
+  get columns(): TableColumn<CharacteristicValueSpecification>[] {
+    const valueColumns: TableColumn<CharacteristicValueSpecification>[] = (() => {
       switch (this.valueType) {
         case 'string':
-          return [{ header: 'CHAR_SPEC._value', getValue: (v: any) => v.value, cellClass: () => 'break-all' }];
+          return [{ header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => v.value, cellClass: () => 'break-all' }];
         case 'number':
           return [
-            { header: 'CHAR_SPEC._value', getValue: (v: any) => v.value, cellClass: () => 'break-all' },
-            { header: 'CHAR_SPEC._unit', getValue: (v: any) => v.unitOfMeasure },
+            { header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => v.value, cellClass: () => 'break-all' },
+            { header: 'CHAR_SPEC._unit', getValue: (v: CharacteristicValueSpecification) => v.unitOfMeasure },
           ];
         case 'range':
           return [
-            { header: 'CHAR_SPEC._value_from', getValue: (v: any) => v.valueFrom },
-            { header: 'CHAR_SPEC._value_to', getValue: (v: any) => v.valueTo },
-            { header: 'CHAR_SPEC._unit', getValue: (v: any) => v.unitOfMeasure },
+            { header: 'CHAR_SPEC._value_from', getValue: (v: CharacteristicValueSpecification) => v.valueFrom },
+            { header: 'CHAR_SPEC._value_to', getValue: (v: CharacteristicValueSpecification) => v.valueTo },
+            { header: 'CHAR_SPEC._unit', getValue: (v: CharacteristicValueSpecification) => v.unitOfMeasure },
           ];
         case 'boolean':
-          return [{ header: 'CHAR_SPEC._value', getValue: (v: any) => v.value ? 'CHAR_SPEC._true' : 'CHAR_SPEC._false' }];
+          return [{ header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => v.value ? 'CHAR_SPEC._true' : 'CHAR_SPEC._false' }];
         default:
           if (JSON_VALUE_TYPES.includes(this.valueType)) {
             return [{
-              header: 'CHAR_SPEC._value', getValue: (v: any) => this.truncateValuePipe.transform(v.value),
-              cellClass: () => 'font-mono text-xs break-all',
+              header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => this.truncateValuePipe.transform(v.value),
+              cellClass: () => 'text-xs break-all',
             }];
           }
           return [];
       }
     })();
 
-    const cols: TableColumn[] = [...valueColumns];
+    const cols: TableColumn<CharacteristicValueSpecification>[] = [...valueColumns];
     if (!this.readonly && this.valueType !== 'boolean') {
       cols.push({
         header: '', type: 'actions', width: 'w-24',
         actions: [{
-          icon: faXmark, tooltip: '_delete', dataCy: 'removeCharValue',
-          buttonClass: '!w-7 !h-7 bg-red-500 hover:bg-red-600 focus:ring-red-300',
-          onClick: (v: any) => this.removeValue(this.savedValues.indexOf(v)),
+          icon: 'x', tooltip: '_delete', dataCy: 'removeCharValue',
+          variant: 'danger', buttonClass: '!w-7 !h-7',
+          onClick: (v: CharacteristicValueSpecification) => this.removeValue(this.savedValues.indexOf(v)),
         }],
       });
     }
@@ -288,6 +286,10 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
   private setValueForm(form: FormGroup): void {
     this.valueFormDestroy$.next();
     this.valueForm = form;
+    // The template reads the value form's validity (the add button); its controls are edited by children
+    merge(form.valueChanges, form.statusChanges)
+      .pipe(takeUntil(this.valueFormDestroy$), takeUntil(this.destroy$))
+      .subscribe(() => this.cdr.markForCheck());
     if (this.isSingleValueType) {
       form.valueChanges
         .pipe(takeUntil(this.valueFormDestroy$), takeUntil(this.destroy$))
@@ -315,8 +317,8 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
 
   private defaultBooleanValues(): CharacteristicValueSpecification[] {
     return [
-      { isDefault: true, value: true as any },
-      { isDefault: false, value: false as any },
+      { isDefault: true, value: true },
+      { isDefault: false, value: false },
     ];
   }
 

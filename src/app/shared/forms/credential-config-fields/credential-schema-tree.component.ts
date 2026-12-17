@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
@@ -29,7 +29,7 @@ export const ROLE_NODE_NAME = 'roles';
 @Component({
   selector: 'app-credential-schema-tree',
   standalone: true,
-  imports: [NgTemplateOutlet, TranslateModule, ButtonComponent, SearchSelectComponent],
+  imports: [NgTemplateOutlet, TranslatePipe, ButtonComponent, SearchSelectComponent],
   templateUrl: './credential-schema-tree.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -85,7 +85,9 @@ export class CredentialSchemaTreeComponent {
   }
 
   /** Changes what a field (or the elements of a list) is, keeping what the new type has in common and dropping the rest. */
-  retype(shape: SchemaShape, type: string): void {
+  retype(shape: SchemaShape, type: unknown): void {
+    // The select emits `unknown` (an array when it is multiple); these ones are single, so anything but a string is ignored
+    if (typeof type !== 'string') return;
     const next = type as SchemaNodeType;
     shape.type = next;
     if (next === 'object') {

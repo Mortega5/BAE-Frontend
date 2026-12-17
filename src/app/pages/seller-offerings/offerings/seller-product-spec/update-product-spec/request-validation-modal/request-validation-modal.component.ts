@@ -1,7 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { TableColumn } from 'src/app/models/table-column.model';
+import type { ProductSpecification, ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
+import type { ContactMedium, Organization } from 'src/app/models/tmf/party-catalog';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
@@ -11,40 +13,53 @@ import { DrawerComponent } from 'src/app/shared/drawer/drawer.component';
 import { TableInputComponent } from 'src/app/shared/forms/table-input/table-input.component';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
-type ValidationEvidenceRow = {
+/** A compliance document of the product: a standard the seller certifies, or an additional file. */
+export interface ComplianceEvidence {
+  id?: string;
+  name: string;
+  url: string;
+  mandatory?: boolean;
+  domesupported?: boolean;
+}
+type PostalAddress = NonNullable<ContactMedium['characteristic']>;
+interface ValidationEvidenceRow {
   type: string;
   name: string;
   value: string;
   missing: boolean;
-};
-type OrganizationInfoRow = {
+}
+interface OrganizationInfoRow {
   label: string;
   value: string;
   missing: boolean;
-};
-type OrganizationInfo = {
+}
+interface OrganizationInfo {
   organizationName: string;
   organizationVat: string;
   organizationAddress: string;
   organizationCountry: string;
   organizationWebsite: string;
   organizationEmail: string;
-};
+}
 
 @Component({
-  selector: 'request-validation-modal',
-  standalone: true,
-  imports: [AlertComponent, TranslateModule, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
-  templateUrl: './request-validation-modal.component.html'
+    selector: 'request-validation-modal',
+    imports: [AlertComponent, TranslatePipe, ButtonComponent, ContentCardComponent, DrawerComponent, TableInputComponent],
+    templateUrl: './request-validation-modal.component.html'
 })
 export class RequestValidationModalComponent implements OnChanges {
-  @Input() showModal: boolean = false;
-  @Input() productSpec: any;
-  @Input() selfAtt: any;
-  @Input() selectedISOS: any[] = [];
-  @Input() additionalISOS: any[] = [];
-  requestValidationLoading: boolean = false;
-  requestValidationError: string = '';
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+  private prodSpecService = inject(ProductSpecServiceService);
+  private cdr = inject(ChangeDetectorRef);
+
+  @Input() showModal = false;
+  @Input() productSpec: ProductSpecification | null | undefined;
+  @Input() selfAtt: ProductSpecificationCharacteristic | null | undefined;
+  @Input() selectedISOS: ComplianceEvidence[] = [];
+  @Input() additionalISOS: ComplianceEvidence[] = [];
+  requestValidationLoading = false;
+  requestValidationError = '';
   organizationInfo: OrganizationInfo = this.getEmptyOrganizationInfo();
 
   @Output() closeModal = new EventEmitter<void>();
@@ -72,12 +87,6 @@ export class RequestValidationModalComponent implements OnChanges {
     },
   ];
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService,
-    private prodSpecService: ProductSpecServiceService
-  ) {}
-
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['showModal']?.currentValue === true) {
       this.requestValidationError = '';
@@ -87,7 +96,7 @@ export class RequestValidationModalComponent implements OnChanges {
 
   get validationEvidenceRows(): ValidationEvidenceRow[] {
     const rows: ValidationEvidenceRow[] = [];
-    const selfAttestationValue = this.selfAtt?.productSpecCharacteristicValue?.[0]?.value ?? '';
+    const selfAttestationValue = (this.selfAtt?.productSpecCharacteristicValue?.[0]?.value ?? '') as string;
 
     rows.push({
       type: 'REQUEST_VALIDATION._type_self_attestation',
@@ -171,11 +180,13 @@ export class RequestValidationModalComponent implements OnChanges {
       next: () => {
         this.requestValidationLoading = false;
         this.closeModal.emit();
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('There was an error while requesting validation!', error);
         this.requestValidationLoading = false;
         this.requestValidationError = this.extractErrorMessage(error);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -193,6 +204,8 @@ export class RequestValidationModalComponent implements OnChanges {
     } catch (error) {
       console.error('There was an error while loading organization info!', error);
       this.organizationInfo = this.getEmptyOrganizationInfo();
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -208,17 +221,17 @@ export class RequestValidationModalComponent implements OnChanges {
     }
 
     const organizations = Array.isArray(loginInfo.organizations) ? loginInfo.organizations : [];
-    const loggedOrganization = organizations.find((organization: any) => organization?.id == loginInfo.logged_as);
+    const loggedOrganization = organizations.find((organization: { id?: string; partyId?: string }) => organization?.id == loginInfo.logged_as);
     return loggedOrganization?.partyId ?? '';
   }
 
-  private mapOrganizationInfo(organization: any): OrganizationInfo {
-    const contactMedium = Array.isArray(organization?.contactMedium) ? organization.contactMedium : [];
-    const partyCharacteristics = Array.isArray(organization?.partyCharacteristic) ? organization.partyCharacteristic : [];
-    const externalReferences = Array.isArray(organization?.externalReference) ? organization.externalReference : [];
+  private mapOrganizationInfo(organization: Organization | null | undefined): OrganizationInfo {
+    const contactMedium = organization?.contactMedium ?? [];
+    const partyCharacteristics = organization?.partyCharacteristic ?? [];
+    const externalReferences = organization?.externalReference ?? [];
 
-    const emailMedium = contactMedium.find((medium: any) => medium?.mediumType === 'Email');
-    const postalMedium = contactMedium.find((medium: any) => medium?.mediumType === 'PostalAddress');
+    const emailMedium = contactMedium.find(medium => medium?.mediumType === 'Email');
+    const postalMedium = contactMedium.find(medium => medium?.mediumType === 'PostalAddress');
     const postalCharacteristic = postalMedium?.characteristic ?? {};
     const characteristicCountry = this.getPartyCharacteristicValue(partyCharacteristics, 'country');
 
@@ -232,24 +245,24 @@ export class RequestValidationModalComponent implements OnChanges {
     };
   }
 
-  private getOrganizationVat(externalReferences: any[]): string {
+  private getOrganizationVat(externalReferences: NonNullable<Organization['externalReference']>): string {
     if (!externalReferences.length) {
       return '';
     }
 
-    const idmReference = externalReferences.find((reference: any) =>
+    const idmReference = externalReferences.find(reference =>
       (reference?.externalReferenceType ?? '').toLowerCase() === 'idm_id'
     );
 
     return idmReference?.name ?? '';
   }
 
-  private getPartyCharacteristicValue(characteristics: any[], key: string): string {
-    const characteristic = characteristics.find((item: any) => item?.name === key);
-    return characteristic?.value ?? '';
+  private getPartyCharacteristicValue(characteristics: NonNullable<Organization['partyCharacteristic']>, key: string): string {
+    const characteristic = characteristics.find(item => item?.name === key);
+    return (characteristic?.value ?? '') as string;
   }
 
-  private formatPostalAddress(address: any): string {
+  private formatPostalAddress(address: PostalAddress | undefined): string {
     if (!address) {
       return '';
     }
@@ -259,7 +272,7 @@ export class RequestValidationModalComponent implements OnChanges {
       address.postCode,
       address.city,
       address.stateOrProvince
-    ].filter((value: any) => !!value).join(', ');
+    ].filter(value => !!value).join(', ');
   }
 
   private getEmptyOrganizationInfo(): OrganizationInfo {
@@ -273,12 +286,13 @@ export class RequestValidationModalComponent implements OnChanges {
     };
   }
 
-  private buildRequestPayload(productSpec: any): any {
+  private buildRequestPayload(productSpec: ProductSpecification): ProductSpecification {
     return JSON.parse(JSON.stringify(productSpec));
   }
 
-  private extractErrorMessage(error: any): string {
-    const message = error?.error?.error ?? error?.error?.message ?? error?.message;
+  private extractErrorMessage(error: unknown): string {
+    const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+    const message = e?.error?.error ?? e?.error?.message ?? e?.message;
     return message ? `Error: ${message}` : 'Error: there was a problem requesting the validation.';
   }
 }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -15,6 +15,7 @@ import { ProviderService, Provider } from 'src/app/services/provider.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { Tender, TenderAttachment } from 'src/app/models/tender.model';
+import { Quote } from 'src/app/models/quote.model';
 import { Category, LoginInfo } from 'src/app/models/interfaces';
 import { API_ROLES } from 'src/app/models/roles.constants';
 import {
@@ -28,7 +29,7 @@ import {
   shouldUseUnfilteredProviderFallback,
 } from 'src/app/models/search-organizations-filters.model';
 import { ConfirmModalComponent } from '../confirm-modal/confirm-modal.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent, ButtonVariant } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
 import { DropdownPanelComponent } from '../dropdown-panel/dropdown-panel.component';
@@ -40,20 +41,20 @@ import {
   buildStableProviderCandidates,
 } from './tender-provider-selection.model';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
-  selector: 'app-create-tender-modal',
-  standalone: true,
-  imports: [NgClass, FormsModule, TranslateModule, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
-    ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
-  templateUrl: './create-tender-modal.component.html',
-  styleUrl: './create-tender-modal.component.scss',
+    selector: 'app-create-tender-modal',
+    imports: [ActivateDirective, NgClass, FormsModule, TranslatePipe, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
+        ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
+    templateUrl: './create-tender-modal.component.html',
+    styleUrl: './create-tender-modal.component.css'
 })
 export class CreateTenderModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;
-  @Input() customerId: string = '';
+  @Input() customerId = '';
   @Input() tenderToEdit: Tender | null = null;
   @Output() closeModal = new EventEmitter<void>();
-  @Output() tenderCreated = new EventEmitter<Tender>();
+  @Output() tenderCreated = new EventEmitter<Quote>();
   @Output() tenderUpdated = new EventEmitter<void>();
 
   private quoteService = inject(QuoteService);
@@ -63,11 +64,12 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   private api = inject(ApiServiceService);
   private accountService = inject(AccountServiceService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   // Properties for tender creation modal
   tenderProviders: Provider[] = [];
-  selectedProviders: Set<string> = new Set();
-  invitedProviders: Array<{ provider: Provider; quoteId: string }> = [];
+  selectedProviders = new Set<string>();
+  invitedProviders: { provider: Provider; quoteId: string }[] = [];
   tenderLoading = false;
   providerSearchLoading = false;
   providerInviteSaving = false;
@@ -124,15 +126,15 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   availableProviders: TenderProviderCandidate[] = [];
 
   // Tender form fields - Step 1: Title only
-  tenderTitle: string = '';
+  tenderTitle = '';
 
   // Step 2: Date fields and PDF upload
-  expectedCompletionDate: string = '';
-  requestedCompletionDate: string = '';
-  expectedDateSet: boolean = false;
-  requestedDateSet: boolean = false;
+  expectedCompletionDate = '';
+  requestedCompletionDate = '';
+  expectedDateSet = false;
+  requestedDateSet = false;
   selectedPdfFile: File | null = null;
-  pdfAttachmentSet: boolean = false;
+  pdfAttachmentSet = false;
 
   // Edit mode
   editingTenderId: string | null = null;
@@ -179,7 +181,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
   ];
 
   // Track tender creation steps
-  tenderCreationStep: number = 1; // 1 = Title, 2 = Dates, 3 = Providers
+  tenderCreationStep = 1; // 1 = Title, 2 = Dates, 3 = Providers
 
   // Expose constant to template
 
@@ -215,8 +217,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
       if (loginInfo && loginInfo.logged_as == loginInfo.id) {
         this.currentUserId = loginInfo.partyId;
       } else if (loginInfo && loginInfo.logged_as) {
-        const loggedOrg = loginInfo.organizations.find((element: { id: any; }) => element.id == loginInfo.logged_as);
-        this.currentUserId = loggedOrg?.partyId;
+        const loggedOrg = loginInfo.organizations.find((element) => element.id == loginInfo.logged_as);
+        this.currentUserId = loggedOrg?.partyId ?? null;
       }
     }
 
@@ -297,7 +299,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     title: string,
     message: string,
     callback: () => void,
-    buttonText: string = 'CONFIRM_MODAL._confirm',
+    buttonText = 'CONFIRM_MODAL._confirm',
     variant: ButtonVariant = 'primary'
   ) {
     this.genericConfirmTitle = title;
@@ -351,6 +353,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
     return new Promise(resolve => this.quoteService.createCoordinatorQuote(this.currentUserId!, this.tenderTitle.trim()).subscribe({
       next: (createdTender) => {
+        this.cdr.markForCheck();
         this.createdQuoteId = createdTender.id || null;
         this.editingTenderId = createdTender.id || null;
         this.notificationService.showSuccess('TENDERS.CREATE._created_next');
@@ -363,6 +366,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         resolve(true);
       },
       error: (error) => {
+        this.cdr.markForCheck();
         console.error('Error creating tender:', error);
         this.notificationService.showError('TENDERS.CREATE._create_error', { details: error?.message });
         this.tenderLoading = false;
@@ -393,14 +397,16 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     const formattedDate = this.formatDateForAPI(this.expectedCompletionDate);
 
     this.quoteService.updateQuoteDate(this.createdQuoteId, formattedDate, 'effective').subscribe({
-      next: (updatedTender: any) => {
+      next: () => {
+        this.cdr.markForCheck();
         this.expectedDateSet = true;
         this.notificationService.showSuccess('TENDERS.CREATE._end_date_saved');
         this.tenderLoading = false;
         // Emit update event so parent can refresh the tender list
         this.tenderUpdated.emit();
       },
-      error: (error: any) => {
+      error: (error: Error) => {
+        this.cdr.markForCheck();
         console.error('Error setting effective date:', error);
         this.notificationService.showError('TENDERS.CREATE._date_error', { details: error?.message });
         this.tenderLoading = false;
@@ -421,14 +427,16 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     const formattedDate = this.formatDateForAPI(this.requestedCompletionDate);
 
     this.quoteService.updateQuoteDate(this.createdQuoteId, formattedDate, 'expectedFulfillment').subscribe({
-      next: (updatedTender: any) => {
+      next: () => {
+        this.cdr.markForCheck();
         this.requestedDateSet = true;
         this.notificationService.showSuccess('TENDERS.CREATE._start_date_saved');
         this.tenderLoading = false;
         // Emit update event so parent can refresh the tender list
         this.tenderUpdated.emit();
       },
-      error: (error: any) => {
+      error: (error: Error) => {
+        this.cdr.markForCheck();
         console.error('Error setting expected fulfillment date:', error);
         this.notificationService.showError('TENDERS.CREATE._date_error', { details: error?.message });
         this.tenderLoading = false;
@@ -451,7 +459,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     this.tenderLoading = true;
 
     this.quoteService.addAttachmentToQuote(this.createdQuoteId, this.selectedPdfFile, '').subscribe({
-      next: (updatedQuote: any) => {
+      next: (updatedQuote) => {
+        this.cdr.markForCheck();
         this.setAttachmentFromQuoteOrFile(updatedQuote, this.selectedPdfFile);
 
         // Reset the file input to show the updated state
@@ -464,7 +473,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         this.notificationService.showSuccess('TENDERS.CREATE._pdf_uploaded');
         this.tenderLoading = false;
       },
-      error: (error: any) => {
+      error: (error: Error) => {
+        this.cdr.markForCheck();
         console.error('Error uploading PDF:', error);
         this.notificationService.showError('TENDERS.CREATE._pdf_error', { details: error?.message });
         this.tenderLoading = false;
@@ -472,10 +482,10 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     });
   }
 
-  private setAttachmentFromQuoteOrFile(updatedQuote: any, fallbackFile: File | null): void {
+  private setAttachmentFromQuoteOrFile(updatedQuote: Quote | null | undefined, fallbackFile: File | null): void {
     const attachment = updatedQuote?.quoteItem
-      ?.flatMap((item: any) => item?.attachment ?? [])
-      ?.find((item: any) => item);
+      ?.flatMap((item) => item?.attachment ?? [])
+      ?.find((item) => item);
 
     if (attachment) {
       this.existingAttachment = {
@@ -596,7 +606,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         return of(null);
       })
     ).subscribe({
-      next: (updatedQuote: any) => {
+      next: (updatedQuote) => {
+        this.cdr.markForCheck();
         if (pendingPdfFile) {
           this.setAttachmentFromQuoteOrFile(updatedQuote, pendingPdfFile);
           this.selectedPdfFile = null;
@@ -615,7 +626,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         this.loadTenderProviders();
         resolve(true);
       },
-      error: (error: any) => {
+      error: (error: Error) => {
+        this.cdr.markForCheck();
         this.tenderLoading = false;
         this.notificationService.showError('TENDERS.CREATE._details_error');
         console.error('Error saving tender step 2:', error);
@@ -655,6 +667,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
     this.providerService.getProvidersForTenderNew(this.orgFilters).subscribe({
       next: (providers) => {
+        this.cdr.markForCheck();
         if (!this.isCurrentProviderLoad(loadSequence)) return;
 
         this.tenderProviders = providers ?? [];
@@ -667,6 +680,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         }
       },
       error: (err) => {
+        this.cdr.markForCheck();
         if (!this.isCurrentProviderLoad(loadSequence)) return;
 
         if (!shouldUseUnfilteredProviderFallback(this.orgFilters)) {
@@ -682,6 +696,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         console.warn('Search endpoint returned an error, falling back to full provider list:', err);
         this.providerService.getProvidersForTender().subscribe({
           next: (fallbackProviders) => {
+            this.cdr.markForCheck();
             if (!this.isCurrentProviderLoad(loadSequence)) return;
 
             this.tenderProviders = fallbackProviders;
@@ -694,6 +709,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
             }
           },
           error: (fallbackErr) => {
+            this.cdr.markForCheck();
             if (!this.isCurrentProviderLoad(loadSequence)) return;
 
             this.tenderError = 'TENDERS.CREATE._providers_load_error';
@@ -758,7 +774,9 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     event?.stopPropagation();
     const resolutionSequence = ++this.serviceCategoryResolutionSequence;
     this.selectedServiceCategory = category;
+    this.cdr.markForCheck();
     const leafNames = category ? await this.resolveLeafNames(category) : [];
+    this.cdr.markForCheck();
 
     if (resolutionSequence !== this.serviceCategoryResolutionSequence) return;
 
@@ -784,11 +802,13 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     const resolutionSequence = ++this.sectorResolutionSequence;
     const id = option.id ?? option.name;
     this.selectedSectorIds = this.toggleValue(this.selectedSectorIds, id);
+    this.cdr.markForCheck();
     const leafNames = await this.resolveSelectedLeafNames(
       this.addressableSectorOptions,
       this.selectedSectorIds
     );
 
+    this.cdr.markForCheck();
     if (resolutionSequence !== this.sectorResolutionSequence) return;
 
     this.selectedSectorLeafNames = leafNames;
@@ -800,11 +820,13 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     const resolutionSequence = ++this.frameworkResolutionSequence;
     const id = option.id ?? option.name;
     this.selectedFrameworkIds = this.toggleValue(this.selectedFrameworkIds, id);
+    this.cdr.markForCheck();
     const leafNames = await this.resolveSelectedLeafNames(
       this.integrationFrameworkOptions,
       this.selectedFrameworkIds
     );
 
+    this.cdr.markForCheck();
     if (resolutionSequence !== this.frameworkResolutionSequence) return;
 
     this.selectedFrameworkLeafNames = leafNames;
@@ -935,6 +957,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
     this.quoteService.getTenderingQuotesByUser(this.currentUserId, API_ROLES.BUYER).subscribe({
       next: async (tenders) => {
+        this.cdr.markForCheck();
 
         // Filter tenders that match our coordinator quote as their parent
         const matchingTenders = tenders.filter(t => t.external_id === this.createdQuoteId && !!t.id);
@@ -975,6 +998,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         this.providerSearchLoading = false;
       },
       error: (error) => {
+        this.cdr.markForCheck();
         console.error('Error loading invited providers:', error);
         this.providerSearchLoading = false;
       }
@@ -1056,6 +1080,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
     Promise.all(requests)
       .then(results => {
+        this.cdr.markForCheck();
 
         // Add to invited providers list
         this.invitedProviders.push(...results);
@@ -1070,6 +1095,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         this.providerInviteSaving = false;
       })
       .catch(error => {
+        this.cdr.markForCheck();
         console.error('Error creating tendering quotes:', error);
         this.notificationService.showError('TENDERS.CREATE._invite_error', { details: error?.message });
         this.providerInviteSaving = false;
@@ -1090,6 +1116,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
         this.quoteService.deleteQuote(quoteId).subscribe({
           next: () => {
+            this.cdr.markForCheck();
 
             this.completeInvitedProviderRemoval(quoteId, providerId);
 
@@ -1097,6 +1124,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
             this.providerInviteSaving = false;
           },
           error: (error) => {
+            this.cdr.markForCheck();
             // TEMPORARY WORKAROUND — sandbox environment issue:
             // The TMForum/BAE backend can delete the quote and then return an error when a
             // downstream notification hop times out or is unreachable. In that case, the
@@ -1142,7 +1170,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     this.rebuildSelectionAndAvailable();
   }
 
-  private isKnownDeleteQuoteFalsePositive(error: any): boolean {
+  private isKnownDeleteQuoteFalsePositive(error: { status?: number; error?: { error?: string } } | null | undefined): boolean {
     return error?.status === 404 ||
       error?.status === 504 ||
       (error?.status === 500 && error?.error?.error === 'Service unreachable');
@@ -1176,7 +1204,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
     // Get the coordinator quote to extract the dates
     this.quoteService.getQuoteById(this.createdQuoteId!).pipe(
-      switchMap(coordinatorQuote => {
+      switchMap(_coordinatorQuote => {
 
         const formattedEffectiveDate = this.formatDateForAPI(this.expectedCompletionDate);
         const formattedExpectedFulfillmentDate = this.formatDateForAPI(this.requestedCompletionDate);
@@ -1198,13 +1226,14 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
         return forkJoin(dateUpdateObservables);
       }),
-      switchMap(dateUpdateResults => {
+      switchMap(_dateUpdateResults => {
 
         // Update coordinator quote status to "inProgress"
         return this.quoteService.updateQuoteStatus(this.createdQuoteId!, 'inProgress');
       })
     ).subscribe({
-      next: (updatedQuote: any) => {
+      next: (updatedQuote) => {
+        this.cdr.markForCheck();
 
         this.notificationService.showSuccess('TENDERS.CREATE._finalized');
 
@@ -1214,7 +1243,8 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
         // Emit success - parent component will refresh the list
         this.tenderCreated.emit(updatedQuote);
       },
-      error: (error: any) => {
+      error: (error: Error) => {
+        this.cdr.markForCheck();
         console.error('Error finalizing tender:', error);
         this.notificationService.showError('TENDERS.CREATE._finalize_error', { details: error?.message });
         this.tenderLoading = false;
@@ -1231,10 +1261,12 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
     this.countryOptionsLoading = true;
     this.providerService.getProviderCountryOptions().subscribe({
       next: (options) => {
+        this.cdr.markForCheck();
         this.countryOptions = options;
         this.countryOptionsLoading = false;
       },
       error: (err) => {
+        this.cdr.markForCheck();
         console.warn('Failed to load provider countries', err);
         this.countryOptions = [];
         this.countryOptionsLoading = false;
@@ -1246,6 +1278,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
 
   private async loadCatalogueFacetOptions(): Promise<void> {
     this.catalogueOptionsLoading = true;
+    this.cdr.markForCheck();
     try {
       const roots = await this.api.getDefaultCategories();
       const options = await resolveTenderCatalogueFacetOptions(
@@ -1263,6 +1296,7 @@ export class CreateTenderModalComponent implements OnInit, OnChanges {
       this.integrationFrameworkOptions = [];
     } finally {
       this.catalogueOptionsLoading = false;
+      this.cdr.markForCheck();
     }
   }
 }

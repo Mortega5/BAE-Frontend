@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PlatformTemplateFields, TemplateBase } from 'src/app/models/template.model';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 
@@ -9,10 +9,10 @@ import { BadgeComponent } from 'src/app/shared/badge/badge.component';
  * in the namespace of the kind (`textKey`): `_platform`, `_disabled` and `_read_only`.
  */
 @Component({
-  selector: 'app-template-origin',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent],
-  template: `
+    selector: 'app-template-origin',
+    imports: [TranslatePipe, BadgeComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     @if (template) {
       <div class="flex flex-wrap items-center gap-1.5" [attr.data-cy]="dataCy">
         @if (template.scope === 'platform' && !platform) {
@@ -26,7 +26,7 @@ import { BadgeComponent } from 'src/app/shared/badge/badge.component';
         }
       </div>
     }
-  `,
+  `
 })
 export class TemplateOriginComponent {
   @Input() template?: TemplateBase & Partial<PlatformTemplateFields>;

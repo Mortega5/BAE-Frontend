@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPenToSquare, faRocketLaunch, faTrash } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
+import type { ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import { errorDetail } from '../spec-error';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ProductSpecServiceService } from 'src/app/services/product-spec-service.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -12,17 +12,18 @@ import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-moda
 import { placeFixedMenu } from 'src/app/shared/dropdown-panel/fixed-menu-placement';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** What can be done to the product specification open in the dock of its list: publish it (a draft) and delete it, behind an overflow
  * menu so that deleting is not one stray click away. Meant for the actions slot of the dock header. */
 @Component({
-  selector: 'app-product-spec-actions',
-  standalone: true,
-  imports: [CommonModule, RouterLink, TranslateModule, FaIconComponent, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
-  template: `
+    selector: 'app-product-spec-actions',
+    imports: [IconComponent, RouterLink, TranslatePipe, ButtonComponent, ConfirmModalComponent, DropdownPanelComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     @if (spec) {
       <div class="flex items-center gap-1">
         @if (isDraft && !compact) {
-          <app-button variant="primary" size="sm" prefixIcon="rocket-launch" dataCy="publishSpecAction"
+          <app-button variant="primary" size="sm" prefixIcon="rocket" dataCy="publishSpecAction"
             [disabled]="acting" (click)="showPublishConfirm = true">
             {{ 'UPDATE_PROD_SPEC._publish' | translate }}
           </app-button>
@@ -30,7 +31,7 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
 
         @if (compact || isDraft || isPublished) {
           <div class="relative">
-            <app-button variant="ghost" size="sm" prefixIcon="ellipsis-vertical" dataCy="specActionsMenu"
+            <app-button variant="ghost" size="sm" prefixIcon="dots-vertical" dataCy="specActionsMenu"
               [disabled]="acting" [attr.aria-label]="'OFFERINGS._more_actions' | translate"
               [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu($event)" />
             @if (menuOpen) {
@@ -41,20 +42,20 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
                 @if (compact && isDraft) {
                   <button type="button" role="menuitem" data-cy="publishSpecMenuAction" (click)="menuOpen = false; showPublishConfirm = true"
                     class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
-                    <fa-icon [icon]="faPublish" aria-hidden="true"></fa-icon>
+                    <app-icon name="rocket" />
                     <span>{{ 'UPDATE_PROD_SPEC._publish' | translate }}</span>
                   </button>
                 }
                 <a role="menuitem" data-cy="editSpecAction" [routerLink]="editPath" target="_blank" rel="noopener" (click)="menuOpen = false"
                   class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-content">
-                  <fa-icon [icon]="faEdit" aria-hidden="true"></fa-icon>
+                  <app-icon name="edit" />
                   <span>{{ 'OFFERINGS._detail_open' | translate }}</span>
                 </a>
                 @if (isDraft || isPublished) {
                   <div role="separator" class="my-1 border-t border-line"></div>
                   <button type="button" role="menuitem" data-cy="deleteSpecAction"
                     class="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-danger" (click)="askDelete()">
-                    <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+                    <app-icon name="trash" />
                     <span>{{ 'UPDATE_PROD_SPEC._delete' | translate }}</span>
                   </button>
                 }
@@ -74,10 +75,15 @@ import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-p
         cancelLabel="CONFIRM_MODAL._cancel" confirmVariant="primary" (resolved)="onPublishResolved($event)"
         (closed)="showPublishConfirm = false" />
     }
-  `,
+  `
 })
 export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
-  @Input() spec: any;
+  private specs = inject(ProductSpecServiceService);
+  private notifications = inject(NotificationService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private cdr = inject(ChangeDetectorRef);
+
+  @Input() spec: ProductSpecification | null | undefined;
   /** The route of the edit page of the specification, which the menu opens in a new tab. */
   @Input() editPath = '';
   /** Only the three dots menu, with the publish action inside it too, for a row of a table: no button beside it, and the menu is fixed to the window. */
@@ -89,18 +95,9 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   showPublishConfirm = false;
   showDeleteConfirm = false;
   menuOpen = false;
-  protected readonly faTrash = faTrash;
-  protected readonly faEdit = faPenToSquare;
-  protected readonly faPublish = faRocketLaunch;
   protected menuTop: number | null = null;
   protected menuBottom: number | null = null;
   protected menuRight = 0;
-
-  constructor(
-    private specs: ProductSpecServiceService,
-    private notifications: NotificationService,
-    private host: ElementRef<HTMLElement>,
-  ) { }
 
   get isDraft(): boolean {
     return this.spec?.lifecycleStatus === 'Active';
@@ -134,6 +131,8 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
   private readonly closeOnScroll = (): void => {
     this.menuOpen = false;
     document.removeEventListener('scroll', this.closeOnScroll, true);
+    // A listener added by hand, not one of the template: nothing marks this view
+    this.cdr.markForCheck();
   };
 
   ngOnDestroy(): void {
@@ -162,14 +161,16 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
     if (!confirmed || !this.spec) return;
     this.acting = true;
     try {
-      await lastValueFrom(this.specs.updateProdSpec({ lifecycleStatus: 'Launched' }, this.spec.id));
+      await lastValueFrom(this.specs.updateProdSpec({ lifecycleStatus: 'Launched' }, this.spec.id!));
       this.notifications.showSuccess('UPDATE_PROD_SPEC._publish_success');
       this.changed.emit('published');
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while publishing the product specification!', error);
-      this.notifications.showError('UPDATE_PROD_SPEC._publish_error', { details: this.errorDetail(error) });
+      this.notifications.showError('UPDATE_PROD_SPEC._publish_error', { details: errorDetail(error) });
     } finally {
       this.acting = false;
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
   }
 
@@ -178,19 +179,16 @@ export class ProductSpecActionsComponent implements OnChanges, OnDestroy {
     if (!confirmed || !this.spec) return;
     this.acting = true;
     try {
-      await lastValueFrom(this.specs.deleteProdSpec(this.spec.id));
+      await lastValueFrom(this.specs.deleteProdSpec(this.spec.id!));
       this.notifications.showSuccess('UPDATE_PROD_SPEC._delete_success');
       this.changed.emit('deleted');
-    } catch (error: any) {
+    } catch (error) {
       console.error('There was an error while deleting the product specification!', error);
-      this.notifications.showError('UPDATE_PROD_SPEC._delete_error', { details: this.errorDetail(error) });
+      this.notifications.showError('UPDATE_PROD_SPEC._delete_error', { details: errorDetail(error) });
     } finally {
       this.acting = false;
+      // After an await, outside any event of this view
+      this.cdr.markForCheck();
     }
-  }
-
-  /** The raw backend detail the toast offers under "view details". */
-  private errorDetail(error: any): string | undefined {
-    return error?.error?.error || error?.error?.message || error?.message || undefined;
   }
 }

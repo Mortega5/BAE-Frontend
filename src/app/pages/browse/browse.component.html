@@ -23,14 +23,14 @@
             type="search"
             [(ngModel)]="searchQuery"
             name="searchQuery"
-            class="block w-full rounded-[16px] border border-line bg-surface py-4 pl-5 pr-14 text-[16px] text-content shadow-none placeholder:text-content-muted hover:shadow-[0_3px_16px_rgba(0,0,0,0.25)] focus:ring-2 focus:ring-primary-50 focus:border-primary-50 focus:shadow-none transition-shadow outline-none sm:text-[17px]"
+            class="block w-full rounded-[16px] border border-line bg-surface py-4 pl-5 pr-14 text-[16px] text-content shadow-none placeholder:text-content-muted hover:shadow-[0_3px_16px_rgba(0,0,0,0.25)] focus:ring-2 focus:ring-primary-50 focus:border-primary-50 focus:shadow-none transition-shadow outline-hidden sm:text-[17px]"
             placeholder="{{ 'BROWSE.searchPlaceholder' | translate }}"
           />
           <button
             type="submit"
-            class="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg text-content-muted hover:text-content-secondary transition-colors"
+            class="absolute right-3 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center rounded-lg text-content-muted hover:text-content-secondary transition-colors"
           >
-            <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <svg class="size-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
           </button>
@@ -50,7 +50,7 @@
 
       @if (loading) {
         <div class="flex justify-center py-12">
-          <svg class="h-8 w-8 animate-spin text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <svg class="size-8 animate-spin text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
@@ -62,7 +62,7 @@
               (click)="onCategoryClick(category)"
               class="flex h-[72px] items-center gap-3 rounded-2xl border border-transparent bg-surface px-6 text-left shadow-[0_0_16px_rgba(45,88,167,0.24)] transition hover:border-primary-100 hover:shadow-[0_0_22px_rgba(45,88,167,0.35)]"
             >
-              <fa-icon [icon]="iconForCategory(category.name)" class="text-[20px] text-primary-100"></fa-icon>
+              <app-icon [name]="iconForCategory(category.name)" class="text-[20px] text-primary-100" />
               <span class="text-[15px] font-semibold text-content sm:text-[16px]">{{ category.name }}</span>
             </button>
           }
@@ -87,7 +87,7 @@
 
         @if (popularLoading) {
           <div class="flex justify-center py-12">
-            <svg class="h-8 w-8 animate-spin text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <svg class="size-8 animate-spin text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
@@ -101,7 +101,7 @@
                 class="popular-arrow popular-arrow-left"
                 [attr.aria-label]="'COMMON._previous' | translate"
               >
-                <fa-icon [icon]="faChevronLeft"></fa-icon>
+                <app-icon name="chevron-left" />
               </button>
             }
 
@@ -115,7 +115,7 @@
                         <img
                           [src]="offer.imageUrl"
                           [alt]="offer.name"
-                          class="relative z-10 h-full w-full object-contain"
+                          class="relative z-10 size-full object-contain"
                         />
                       </div>
                       <div class="flex flex-1 flex-col gap-3 px-4 pt-6 pb-6">
@@ -139,7 +139,7 @@
                 class="popular-arrow popular-arrow-right"
                 [attr.aria-label]="'COMMON._next' | translate"
               >
-                <fa-icon [icon]="faChevronRight"></fa-icon>
+                <app-icon name="chevron-right" />
               </button>
             }
           </div>

@@ -1,36 +1,34 @@
-import { Component } from '@angular/core';
+import { AppIconName } from 'src/app/shared/icon/icons';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { faCircleCheck, faCircleInfo, faCircleXmark, faTriangleExclamation, faXmark } from '@fortawesome/pro-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationService, NotificationType } from '../../services/notification.service';
 
-const NOTIFICATION_ICONS: Record<NotificationType, IconDefinition> = {
-  success: faCircleCheck,
-  info: faCircleInfo,
-  warning: faTriangleExclamation,
-  error: faCircleXmark,
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+const NOTIFICATION_ICONS: Record<NotificationType, AppIconName> = {
+  success: 'circle-check',
+  info: 'info-circle',
+  warning: 'alert-triangle',
+  error: 'circle-x',
 };
 
 @Component({
-  selector: 'app-notification',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, FaIconComponent],
-  templateUrl: './notification.component.html',
-  styleUrl: './notification.component.scss',
+    selector: 'app-notification',
+    imports: [IconComponent, CommonModule, TranslatePipe],
+    templateUrl: './notification.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './notification.component.css'
 })
 export class NotificationComponent {
-  protected readonly faXmark = faXmark;
+  notificationService = inject(NotificationService);
+
 
   /** Ids of notifications whose error details are currently expanded. Purely
    * view state (not part of NotificationService's model) — expanding one also
    * pauses its auto-dismiss timer via notificationService.pauseTimer(). */
   private expandedIds = new Set<number>();
 
-  constructor(public notificationService: NotificationService) {}
-
-  protected icon(type: NotificationType): IconDefinition {
+  protected icon(type: NotificationType): AppIconName {
     return NOTIFICATION_ICONS[type];
   }
 

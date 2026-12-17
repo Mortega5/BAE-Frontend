@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, of, throwError } from 'rxjs';
 import { AttachmentRefOrValue, Quote, Quote_Create, Quote_Update, QuoteStateType } from 'src/app/models/quote.model';
@@ -13,9 +13,9 @@ interface DocumentSpecificationResponse {
   providedIn: 'root'
 })
 export class QuoteService {
-  private apiUrl = environment.quoteApi;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.quoteApi;
 
   private get documentApiUrl(): string {
     const documentApi = environment.documentApi;
@@ -45,8 +45,8 @@ export class QuoteService {
     customerIdRef: string;
     providerIdRef: string;
     productOfferingId: string;
-  }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData);
+  }): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData);
   }
 
   /**
@@ -244,7 +244,7 @@ export class QuoteService {
   /**
    * @deprecated Use addNoteToQuote instead
    */
-  addNoteToQuoteOld(id: string, note: string): Observable<any> {
+  addNoteToQuoteOld(id: string, note: string): Observable<Quote> {
     return this.addNoteToQuote(id, note);
   }
 

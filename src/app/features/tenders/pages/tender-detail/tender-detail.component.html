@@ -23,7 +23,7 @@
 
       <div class="flex flex-wrap items-center gap-3 shrink-0">
         @if (devButtonsEnabled && state === 'inProgress') {
-        <app-button variant="secondary" size="sm" prefixIcon="rocket-launch" dataCy="tenderDevStart" (click)="startTender()">
+        <app-button variant="secondary" size="sm" prefixIcon="rocket" dataCy="tenderDevStart" (click)="startTender()">
           {{ 'TENDERS._dev_start' | translate }}
         </app-button>
         }
@@ -33,7 +33,7 @@
         </app-button>
         }
         @if (isDraft) {
-        <app-button [outline]="true" size="sm" prefixIcon="pen-to-square" dataCy="tenderEdit" (click)="editTender()">
+        <app-button [outline]="true" size="sm" prefixIcon="edit" dataCy="tenderEdit" (click)="editTender()">
           {{ 'TENDERS._edit' | translate }}
         </app-button>
         }
@@ -87,10 +87,10 @@
 </div>
 
 <app-quote-details-modal [isOpen]="showQuoteDetailsModal" [quoteId]="selectedQuoteId" currentUserRole="customer"
-  [currentUserId]="currentUserId || ''" (close)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
+  [currentUserId]="currentUserId || ''" (closed)="closeQuoteDetailsModal()" (quoteUpdated)="onQuoteUpdated()">
 </app-quote-details-modal>
 
-<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (close)="closeChatModal()"></app-chat-modal>
+<app-chat-modal [isOpen]="showChatModal" [quoteId]="selectedChatQuoteId" (closed)="closeChatModal()"></app-chat-modal>
 
 <app-create-tender-modal [isOpen]="showEditModal" [customerId]="currentUserId || ''" [tenderToEdit]="tenderToEdit"
   (closeModal)="closeEditModal()" (tenderUpdated)="loadTender()">

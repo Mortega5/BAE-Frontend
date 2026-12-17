@@ -1,6 +1,6 @@
-import { Component, DoCheck, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DoCheck, inject, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, ValidatorFn } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { FormField, SelectOption } from 'src/app/models/formFields/form-field.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -51,15 +51,18 @@ const FORMAT_OPTIONS: SelectOption[] = [
  * `typeFields` with `topGroup` (a dynamic form, as any other), which lets a page put its own fields (the name, the description) around them.
  */
 @Component({
-  selector: 'app-credential-config-fields',
-  standalone: true,
-  imports: [
-    TranslateModule, ButtonComponent, CredentialCheckModalComponent, CredentialClaimModalComponent, CredentialSchemaEditorComponent,
-    DynamicFormComponent, SegmentedToggleComponent,
-  ],
-  templateUrl: './credential-config-fields.component.html',
+    selector: 'app-credential-config-fields',
+    imports: [
+        TranslatePipe, ButtonComponent, CredentialCheckModalComponent, CredentialClaimModalComponent, CredentialSchemaEditorComponent,
+        DynamicFormComponent, SegmentedToggleComponent,
+    ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './credential-config-fields.component.html',
 })
 export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private lastSignature = '';
+
   /** The control that keeps the configuration as JSON text. */
   @Input({ required: true }) control!: AbstractControl;
   /** Read only: the JSON, as it is, with no way to change it. */
@@ -150,6 +153,12 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
     // What the control has changed from outside (a template copied in, the configuration read, a reset), with or without an event
     const text = this.textOf(this.control);
     if (text !== this.lastText) this.read(text);
+    // OnPush: what is drawn comes from the control, so the view is checked again when its text or state changes
+    const signature = `${text}|${this.control.status}|${this.control.touched}|${this.control.dirty}`;
+    if (signature !== this.lastSignature) {
+      this.lastSignature = signature;
+      this.cdr.markForCheck();
+    }
     // A save that finds the configuration invalid touches the control: the fields show what is wrong in them too
     if (this.control.touched && !this.touchedApplied) {
       this.touchedApplied = true;
@@ -192,6 +201,7 @@ export class CredentialConfigFieldsComponent implements OnInit, DoCheck, OnDestr
       this.view = 'form';
     }
     this.control.updateValueAndValidity({ emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   /** Opens the check with the configuration as it is now (what is typed while it is open is not followed: the modal covers the form). */

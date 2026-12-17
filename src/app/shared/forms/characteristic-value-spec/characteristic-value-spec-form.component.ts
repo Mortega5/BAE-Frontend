@@ -1,6 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { environment } from 'src/environments/environment';
 import { CredentialConfigFieldsComponent } from '../credential-config-fields/credential-config-fields.component';
@@ -13,20 +13,20 @@ export type CharValueType = 'string' | 'number' | 'range' | 'boolean' | 'object'
 export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfiguration', 'authorizationPolicy'];
 
 @Component({
-  selector: 'app-characteristic-value-spec-form',
-  templateUrl: './characteristic-value-spec-form.component.html',
-  standalone: true,
-  imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslateModule],
+    selector: 'app-characteristic-value-spec-form',
+    templateUrl: './characteristic-value-spec-form.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslatePipe]
 })
 export class CharacteristicValueSpecFormComponent implements OnInit {
   @Input() valueType!: CharValueType;
   @Input() form!: FormGroup;
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   /** Whether the owning characteristic is configurable — when it is, its value gets
    * filled in downstream, so the value field(s) below aren't mandatory here either.
    * Purely cosmetic (the "*" marker): the actual required-ness lives on `form`'s own
    * validators, set by the caller. */
-  @Input() configurable: boolean = false;
+  @Input() configurable = false;
 
   /** The advanced section is always closed to begin with, even when there is a configuration to show: the forms that sell something (an API, a dataset) keep it so. */
   @Input() startClosed = false;

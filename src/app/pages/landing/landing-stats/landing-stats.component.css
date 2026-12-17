@@ -64,7 +64,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgb(var(--theme-primary-100)) 0%, color-mix(in srgb, rgb(var(--theme-primary-100)) 60%, white) 100%);
+  background: linear-gradient(135deg, var(--theme-primary-100) 0%, color-mix(in srgb, var(--theme-primary-100) 60%, white) 100%);
   opacity: 0;
   transition: opacity 0.35s ease;
   z-index: 0;
@@ -81,7 +81,7 @@
 
 .stats-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgb(var(--theme-primary-100) / 0.25);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--theme-primary-100) 25%, transparent);
 }
 
 .stats-number {
@@ -94,7 +94,7 @@
   font-size: 80px;
   line-height: 96px;
   letter-spacing: 1px;
-  color: rgb(var(--theme-primary-100));
+  color: var(--theme-primary-100);
   transition: color 0.3s ease;
 }
 

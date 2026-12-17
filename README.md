@@ -49,7 +49,7 @@ Colors in templates must follow the active theme, in light and dark mode. To ach
 | Borders and focus | `border-line`, `border-line-input`, `ring-focus` |
 | Status | `text-danger` / `bg-danger-soft` / `border-danger-border`, and the same for `success`, `warning`, `info` |
 
-Token values live in `src/styles.css` (light under `body`, dark under `.dark body`) and are exposed to Tailwind in `tailwind.config.js`. A theme can override any of them in its own block. Colors specific to one component are defined as a class in that component's stylesheet.
+Token values live in `src/styles.css` (light under `body`, dark under `.dark body`) and are exposed to Tailwind in `src/tailwind.css` (`@theme inline`; there is no `tailwind.config.js` in Tailwind 4). A theme can override any of them in its own block. Colors specific to one component are defined as a class in that component's stylesheet.
 
 Prefer the shared components in `src/app/shared` (`app-button`, `app-card`, `app-item-card`, `app-dropdown-panel`, `app-side-nav`, `app-tabs`, `app-empty-state`, `app-search-input`, `app-view-toggle`, `app-table-input`) over hand-written markup: they already apply these roles and each has its own README.
 
@@ -63,11 +63,11 @@ Follow these steps to add a new theme to the application. In this example, we wi
 
 First, locate the directory to add your theme's configuration files inside `src/app/themes/`.
 
-### 2. Create SCSS File
+### 2. Create the CSS file
 
-Inside your new directory, create a `.scss` file for your theme's CSS variables.
+Inside your new directory, create a `.css` file for your theme's CSS variables.
 
-**File:** `src/app/themes/galaxy.theme.scss`
+**File:** `src/app/themes/galaxy.theme.css`
 
 This file must define a selector for your theme (`body.theme-galaxy`) and override the global CSS custom properties for colors.
 
@@ -136,15 +136,16 @@ export const GALAXY_THEME_CONFIG: ThemeConfig = {
 ### 4. Register the Theme
 You must register the new theme in two places for it to be loaded by the application.
 
-**A. Register SCSS:** Import your new `.scss` file in the main `styles.css` file.
+**A. Register the CSS:** add your new `.css` file to the global `styles` of `angular.json`, before `src/tailwind.css`. It is not an `@import` of `styles.css` any more: Tailwind 4 resolves every `@import` of the stylesheet it processes by itself and cannot read these theme files.
 
-**File:** `src/styles.css`
-``` css
-/* ... */
-@import 'app/themes/dome.theme.scss';
-@import 'app/themes/bae.theme.scss';
-@import 'app/themes/galaxy.theme.scss'; /* Add this line */
-/* ... */
+**File:** `angular.json` (`projects.bae-frontend.architect.build.options.styles`)
+``` json
+"src/app/themes/dome.theme.css",
+"src/app/themes/bae.theme.css",
+"src/app/themes/galaxy.theme.css",
+"src/app/shared/animations/animations.css",
+"src/tailwind.css",
+"src/styles.css"
 ```
 
 **B. Register TypeScript Config:** Import your new config object into and add it to the array. `src/app/themes/index.ts``AVAILABLE_THEMES`
@@ -186,16 +187,22 @@ import { ThemeService } from '../../services/theme.service';
 @Component({
   selector: 'app-header',
   template: `
-    <ng-container *ngIf="themeService.currentTheme$ | async as theme">
+    @if (themeService.currentTheme$ | async; as theme) {
       <img [src]="theme.assets.logoUrl" alt="Logo">
       <!-- Access other theme properties here -->
-    </ng-container>
+    }
   `
 })
 export class HeaderComponent {
   constructor(public themeService: ThemeService) {}
 }
 ```
+
+## TMForum types
+
+The types of the TMForum APIs are generated from their OpenAPI specs and the app imports them by name from
+`src/app/models/tmf/`. See [docs/tmforum-types.md](docs/tmforum-types.md) for how to use them, add one, correct
+one and regenerate the files.
 
 ## Translations (i18n)
 The theming system is integrated with `ngx-translate` for internationalization. Notice that link labels in the theme 

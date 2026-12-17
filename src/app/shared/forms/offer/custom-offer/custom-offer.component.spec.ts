@@ -1,51 +1,53 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { CustomOfferComponent } from './custom-offer.component';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CustomOfferComponent', () => {
-  let component: CustomOfferComponent;
-  let fixture: ComponentFixture<CustomOfferComponent>;
+    let component: CustomOfferComponent;
+    let fixture: ComponentFixture<CustomOfferComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [CustomOfferComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(CustomOfferComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [CustomOfferComponent],
+            providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(CustomOfferComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('shows the preview before creating, then creates the offer with the status chosen there', () => {
-    const create = spyOn(component, 'createOffer').and.resolveTo();
-    const preview = spyOn(component.submitPreviewRequested, 'emit');
-    component.offer = {
-      name: 'Base offer', description: 'desc', category: [{ id: 'cat-1' }],
-      productOfferingTerm: [{ name: 'License', description: 'terms' }],
-    };
-    component.productOfferForm.patchValue({ partyInfo: { tradingName: 'Acme' } });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-    component.askPublishOrDraft();
-    expect(preview).toHaveBeenCalledWith(jasmine.objectContaining({
-      name: 'Base offer - Acme',
-      productOfferingTerm: jasmine.arrayContaining([{ name: 'License', description: 'terms' }]),
-    }));
-    expect(create).not.toHaveBeenCalled();
+    it('shows the preview before creating, then creates the offer with the status chosen there', () => {
+        const create = vi.spyOn(component, 'createOffer').mockResolvedValue();
+        const preview = vi.spyOn(component.submitPreviewRequested, 'emit').mockReturnValue(undefined);
+        component.offer = {
+            name: 'Base offer', description: 'desc', category: [{ id: 'cat-1' }],
+            productOfferingTerm: [{ name: 'License', description: 'terms' }],
+        };
+        component.productOfferForm.patchValue({ partyInfo: { tradingName: 'Acme' } });
 
-    component.publish();
-    expect(create).toHaveBeenCalledWith('Launched');
+        component.askPublishOrDraft();
+        expect(preview).toHaveBeenCalledWith(expect.objectContaining({
+            name: 'Base offer - Acme',
+            productOfferingTerm: expect.arrayContaining([{ name: 'License', description: 'terms' }]),
+        }));
+        expect(create).not.toHaveBeenCalled();
 
-    component.saveDraft();
-    expect(create).toHaveBeenCalledWith('Active');
-  });
+        component.publish();
+        expect(create).toHaveBeenCalledWith('Launched');
+
+        component.saveDraft();
+        expect(create).toHaveBeenCalledWith('Active');
+    });
 });

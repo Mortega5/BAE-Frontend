@@ -1,0 +1,48 @@
+body.theme-dome {
+  /* HEX: #00add3 */
+  --theme-primary-50: rgb(0 173 211);
+  /* HEX: #2d58a7 */
+  --theme-primary-100: rgb(45 88 167);
+  /* Text color for content placed on top of a solid primary-colored surface
+     (e.g. a filled button or icon). Doesn't need a light/dark variant here —
+     the primary color itself doesn't change between modes in this theme. */
+  --theme-primary-text: rgb(255 255 255);
+
+  /* HEX: #dde6f6 */
+  --theme-secondary-50: rgb(221 230 246);
+  /* HEX: #14274a */
+  --theme-secondary-100: rgb(20 39 74);
+  /* HEX: #0c1c38 */
+  --theme-secondary-200: rgb(12 28 56);
+  /* HEX: #182740 */
+  --theme-secondary-300: rgb(24 39 64);
+  /* HEX: #1D4184 */
+  --theme-secondary-400: rgb(29 65 132);
+  /* HEX: #131B25 -dark between gray and blue-*/
+  --theme-secondary-500: rgb(19 27 37);
+
+  /* BG COLOR */
+  --theme-tertiary-50: rgb(17 24 39);
+  /* CARD/MODAL BG COLOR */
+  --theme-tertiary-100: rgb(20 39 74);
+
+  /* Neutrals (light mode only: styles.css's `.dark body` block comes later and
+     wins in dark mode). DOME uses a navy-tinted neutral scale instead of the
+     default grays. */
+  /* HEX: #0b1528 */
+  --theme-default-text: rgb(11 21 40);
+  /* HEX: #324153 */
+  --theme-text-secondary: rgb(50 65 83);
+  /* HEX: #526179 */
+  --form-hint-text: rgb(82 97 121);
+  /* HEX: #ebf0f7 */
+  --theme-surface-muted: rgb(235 240 247);
+
+  /* Header v2 tokens (scoped to avoid collisions with shared theme tokens) */
+  --theme-header-v2-top-bg: #070f24;
+  --theme-header-v2-glass-bg: rgba(7, 18, 40, 0.55);
+}
+
+.dark body.theme-bae {
+  --theme-header-v2-top-bg: #070f24;
+}

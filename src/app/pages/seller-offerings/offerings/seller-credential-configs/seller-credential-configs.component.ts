@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { CredentialConfigService } from 'src/app/services/credential-config.service';
@@ -24,10 +24,10 @@ import { CredentialConfigDetailComponent } from './config-dock/credential-config
  * there are (`CredentialConfigService.types`); the page does not offer that filter yet.
  */
 @Component({
-  selector: 'seller-credential-configs',
-  standalone: true,
-  imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
-  templateUrl: './seller-credential-configs.component.html',
+    selector: 'seller-credential-configs',
+    imports: [TranslatePipe, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, CredentialConfigDetailComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './seller-credential-configs.component.html'
 })
 export class SellerCredentialConfigsComponent extends TemplateListPage<CredentialConfigTemplate> {
   readonly service = inject(CredentialConfigService);

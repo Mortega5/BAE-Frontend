@@ -1,19 +1,19 @@
-import { Component, input } from "@angular/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 
 import { RouterLink } from "@angular/router";
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-type Milestone = {
+interface Milestone {
   title: string;
   desc: string;
   active: boolean;
-};
+}
 
 @Component({
-  selector: "app-landing-ecosystem",
-  standalone: true,
-  templateUrl: "./landing-ecosystem.component.html",
-  imports: [TranslateModule, RouterLink]
+    selector: "app-landing-ecosystem",
+    templateUrl: "./landing-ecosystem.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslatePipe, RouterLink]
 })
 export class LandingEcosystemComponent {
 

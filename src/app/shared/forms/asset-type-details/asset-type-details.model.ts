@@ -21,7 +21,16 @@ export const RESOURCE_ASSET_KIND: AssetKind = { typeCharacteristic: 'Resource ty
 const FILE_CHARACTERISTIC = 'File';
 const FILE_CONTROL = 'file';
 
-type Characteristic = { name?: string } & Record<string, any>;
+interface CharacteristicValue {
+  value?: unknown;
+}
+
+/** A characteristic of a service or a resource specification: the service ones keep their values in one key and the resource ones in the other. */
+export interface Characteristic {
+  name?: string;
+  characteristicValueSpecification?: CharacteristicValue[];
+  resourceSpecCharacteristicValue?: CharacteristicValue[];
+}
 
 /**
  * What a service or a resource of a type of asset (a plugin) needs besides its general data: the file that the plugin works on, when it

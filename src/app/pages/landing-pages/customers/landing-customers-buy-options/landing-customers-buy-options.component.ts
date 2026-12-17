@@ -1,18 +1,18 @@
-import { Component } from "@angular/core";
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { TranslatePipe } from '@ngx-translate/core';
 
-type BuyOptionCard = {
+interface BuyOptionCard {
   key: string;
   featured?: boolean;
   badgeKey?: string;
-};
+}
 
 @Component({
-  selector: "app-landing-customers-buy-options",
-  standalone: true,
-  imports: [TranslateModule],
-  templateUrl: "./landing-customers-buy-options.component.html",
-  styleUrl: "./landing-customers-buy-options.component.css"
+    selector: "app-landing-customers-buy-options",
+    imports: [TranslatePipe],
+    templateUrl: "./landing-customers-buy-options.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./landing-customers-buy-options.component.css"
 })
 export class LandingCustomersBuyOptionsComponent {
   cards: BuyOptionCard[] = [

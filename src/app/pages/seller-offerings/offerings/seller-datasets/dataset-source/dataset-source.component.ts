@@ -1,7 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { swap } from 'src/app/shared/animations/swap.animation';
+import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { DatasetFileFormatComponent } from '../dataset-file-panel/dataset-file-panel.component';
@@ -10,30 +8,28 @@ import { DatasetSourceModel } from './dataset-source.model';
 /** The step of a form that sells a dataset: how it is had, what a new one is made from, and the policy for a custom one. What reusing a dataset
  * shows (the dataset or the product picked) is given by the form, as the content of this one. */
 @Component({
-  selector: 'app-dataset-source',
-  standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent],
-  animations: [reveal, swap],
-  host: { class: 'flex flex-col gap-5' },
-  template: `
+    selector: 'app-dataset-source',
+    imports: [DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent, RevealComponent],
+    host: { class: 'flex flex-col gap-5' },
+    template: `
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
     @if (model.existing) {
-    <div @swap>
+    <div animate.enter="anim-swap">
       <ng-content />
     </div>
     } @else {
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <app-dynamic-form class="block" [fields]="model.fields" [formGroup]="model.form" />
       @if (model.urlSource) {
-      <app-dynamic-form @swap class="block" [fields]="model.urlFormatFields" [formGroup]="model.urlForm" />
+      <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.urlFormatFields" [formGroup]="model.urlForm" />
       } @else {
-      <app-dataset-file-format @swap class="block" [form]="model.fileForm" />
+      <app-dataset-file-format animate.enter="anim-swap" class="block" [form]="model.fileForm" />
       }
     </div>
     @if (model.urlSource) {
-    <app-dynamic-form @swap class="block" [fields]="model.urlFields" [formGroup]="model.urlForm" />
+    <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.urlFields" [formGroup]="model.urlForm" />
     } @else {
-    <app-dynamic-form @swap class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
+    <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
     }
     }
     @if (credentials && (!model.existing || credentialsOnExisting)) {
@@ -42,13 +38,27 @@ import { DatasetSourceModel } from './dataset-source.model';
       descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
     }
     @if (custom) {
-    <div @reveal>
+    <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out">
       <app-dynamic-form [fields]="model.policyFields" [formGroup]="model.policyForm" />
-    </div>
+    </app-reveal>
     }
-  `,
+  `
 })
-export class DatasetSourceComponent {
+export class DatasetSourceComponent implements DoCheck {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private seen = '';
+
+  /** What the view reads of the model changes in the model (the forms it holds, set by the form that owns it): compared on every check of the parent. */
+  ngDoCheck(): void {
+    const m = this.model;
+    if (!m) return;
+    const seen = `${m.existing}|${m.urlSource}|${m.credentials.required}|${m.credentials.text}`;
+    if (seen !== this.seen) {
+      this.seen = seen;
+      this.cdr.markForCheck();
+    }
+  }
+
   @Input({ required: true }) model!: DatasetSourceModel;
   /** The dataset sold has the seller's policy: the one picked, or the one a new dataset is made with. */
   @Input() custom = false;

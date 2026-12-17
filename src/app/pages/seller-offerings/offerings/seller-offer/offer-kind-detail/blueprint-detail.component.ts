@@ -1,15 +1,27 @@
-import { Component, Input, OnChanges } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import type { ProductSpecification, ProductSpecificationRelationship } from 'src/app/models/tmf/product-catalog';
 import { ExpandableList } from 'src/app/shared/show-more/expandable-list';
 import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component';
 
 /** The blueprint an offer sells: the components it deploys and the steps of its orchestration plan, in order. It all comes
  * with the product specification, so it needs no request. */
+/** A step of the orchestration plan as it is stored: what it waits for is the id of a step, or a step. */
+interface BlueprintStep {
+  id: string;
+  componentProductSpec: string;
+  waitForHealthy?: boolean;
+  dependsOn?: (string | { id?: string })[];
+}
+
+// The orchestration plan is stored on the product specification, but the schema does not declare it.
+type BlueprintSpecification = ProductSpecification & { orchestrationPlan?: { steps?: BlueprintStep[] } };
+
 @Component({
-  selector: 'app-blueprint-detail',
-  standalone: true,
-  imports: [TranslateModule, ShowMoreComponent],
-  template: `
+    selector: 'app-blueprint-detail',
+    imports: [TranslatePipe, ShowMoreComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <section>
       <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-content-muted">{{ 'OFFER_KIND_DETAIL._blueprint' | translate }}</h4>
       @if (steps.length) {
@@ -38,27 +50,27 @@ import { ShowMoreComponent } from 'src/app/shared/show-more/show-more.component'
         <p class="text-sm italic text-content-muted">{{ 'OFFER_KIND_DETAIL._no_steps' | translate }}</p>
       }
     </section>
-  `,
+  `
 })
 export class BlueprintDetailComponent implements OnChanges {
-  @Input() spec: any;
+  @Input() spec?: BlueprintSpecification;
   readonly vis = new ExpandableList();
 
   ngOnChanges(): void {
     this.vis.reset();
   }
 
-  get steps(): any[] {
+  get steps(): BlueprintStep[] {
     return this.spec?.orchestrationPlan?.steps ?? [];
   }
 
   /** The components of the blueprint: the products it depends on. */
-  get components(): any[] {
+  get components(): ProductSpecificationRelationship[] {
     return this.spec?.productSpecificationRelationship ?? [];
   }
 
   get componentNames(): string[] {
-    return this.components.map(c => c.name ?? c.id);
+    return this.components.map(c => (c.name ?? c.id) as string);
   }
 
   componentName(id: string): string {
@@ -66,10 +78,10 @@ export class BlueprintDetailComponent implements OnChanges {
   }
 
   /** The names of the steps this one waits for. */
-  dependencies(step: any): string[] {
-    return (step.dependsOn ?? []).map((dep: any) => {
+  dependencies(step: BlueprintStep): string[] {
+    return (step.dependsOn ?? []).map((dep) => {
       const target = this.steps.find(s => s.id === (typeof dep === 'string' ? dep : dep?.id));
-      return target ? this.componentName(target.componentProductSpec) : (typeof dep === 'string' ? dep : dep?.id);
+      return target ? this.componentName(target.componentProductSpec) : (typeof dep === 'string' ? dep : dep?.id) as string;
     });
   }
 }

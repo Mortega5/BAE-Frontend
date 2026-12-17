@@ -1,8 +1,6 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faCircleQuestion, faCommentDots, faSwatchbook } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -27,17 +25,17 @@ import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { QuoteService } from '../../services/quote.service';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 type QuoteRole = 'customer' | 'seller';
 
 /** A quote row with the names the table shows, resolved once when the role's quotes load. */
 type QuoteRow = Quote & { otherPartyName: string; productName: string; primaryState: string };
 
 @Component({
-  selector: 'app-quote-list',
-  standalone: true,
-  imports: [TranslateModule, FaIconComponent, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
-    FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent],
-  templateUrl: './quote-list.component.html',
+    selector: 'app-quote-list',
+    imports: [IconComponent, TranslatePipe, ContentCardComponent, ButtonComponent, TabsComponent, TabDirective,
+        FilteredPaginatedTableComponent, QuoteDetailsModalComponent, ChatModalComponent],
+    templateUrl: './quote-list.component.html'
 })
 export class QuoteListComponent implements OnInit {
   private quoteService = inject(QuoteService);
@@ -50,7 +48,6 @@ export class QuoteListComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private themeService = inject(ThemeService);
 
-  protected readonly faCircleQuestion = faCircleQuestion;
 
   @ViewChild(FilteredPaginatedTableComponent) private table?: FilteredPaginatedTableComponent<QuoteRow>;
 
@@ -81,7 +78,7 @@ export class QuoteListComponent implements OnInit {
     if (aux.logged_as == aux.id) {
       this.currentUserId = aux.partyId;
     } else {
-      const loggedOrg = aux.organizations.find((element: { id: any }) => element.id == aux.logged_as);
+      const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as);
       this.currentUserId = loggedOrg?.partyId ?? null;
     }
     this.isSeller = this.auth.hasAnyRole(['seller']);
@@ -106,7 +103,7 @@ export class QuoteListComponent implements OnInit {
     this.table?.refresh();
   }
 
-  fetchQuotes = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<QuoteRow>> => {
+  fetchQuotes = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<QuoteRow>> => {
     if (!this.currentUserId) {
       throw new Error('User not authenticated');
     }
@@ -175,7 +172,7 @@ export class QuoteListComponent implements OnInit {
         type: 'actions',
         width: 'w-28',
         actions: [
-          { icon: faCommentDots, tooltip: 'QUOTES._chat', onClick: quote => this.openChat(quote), dataCy: 'quoteChat' },
+          { icon: 'message-dots', tooltip: 'QUOTES._chat', onClick: quote => this.openChat(quote), dataCy: 'quoteChat' },
         ],
       },
     ];
@@ -183,7 +180,7 @@ export class QuoteListComponent implements OnInit {
       name: 'status',
       label: 'QUOTES._filter_status',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       options: Object.entries(labels).map(([value, label]) => ({ value, label })),
     }];
@@ -214,7 +211,7 @@ export class QuoteListComponent implements OnInit {
     let name = this.organizationNames.get(id);
     if (!name) {
       name = this.accountService.getOrgInfo(id).then(
-        (org: any) => org?.tradingName || org?.name || id,
+        (org) => org?.tradingName || org?.name || id,
         () => id,
       );
       this.organizationNames.set(id, name);
@@ -234,7 +231,7 @@ export class QuoteListComponent implements OnInit {
     let name = this.productNames.get(productId);
     if (!name) {
       name = this.productService.getProductById(productId).then(
-        (product: any) => product?.name || '-',
+        (product) => product?.name || '-',
         () => '-',
       );
       this.productNames.set(productId, name);

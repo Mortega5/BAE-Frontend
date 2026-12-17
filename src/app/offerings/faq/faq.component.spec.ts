@@ -1,45 +1,50 @@
+import type { MockedObject } from "vitest";
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 
 import { FaqComponent } from './faq.component';
 
 describe('FaqComponent', () => {
-  let component: FaqComponent;
-  let fixture: ComponentFixture<FaqComponent>;
-  let domeBlogService: jasmine.SpyObj<DomeBlogServiceService>;
+    let component: FaqComponent;
+    let fixture: ComponentFixture<FaqComponent>;
+    let domeBlogService: MockedObject<DomeBlogServiceService>;
 
-  beforeEach(async () => {
-    domeBlogService = jasmine.createSpyObj<DomeBlogServiceService>('DomeBlogServiceService', ['getBlogEntries', 'deleteBlogEntry']);
-    domeBlogService.getBlogEntries.and.resolveTo([]);
-    domeBlogService.deleteBlogEntry.and.resolveTo({});
+    beforeEach(async () => {
+        domeBlogService = {
+            getBlogEntries: vi.fn().mockName("DomeBlogServiceService.getBlogEntries"),
+            deleteBlogEntry: vi.fn().mockName("DomeBlogServiceService.deleteBlogEntry")
+        } as unknown as MockedObject<DomeBlogServiceService>;
+        domeBlogService.getBlogEntries.mockResolvedValue([]);
+        domeBlogService.deleteBlogEntry.mockResolvedValue({});
 
-    await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslateModule.forRoot(), FaqComponent],
-      providers: [
-        { provide: DomeBlogServiceService, useValue: domeBlogService },
-        { provide: LocalStorageService, useValue: { getObject: jasmine.createSpy('getObject').and.returnValue({}) } }
-      ]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(FaqComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        await TestBed.configureTestingModule({
+            imports: [FaqComponent],
+            providers: [provideTranslateService(),
+                provideRouter([]),
+                { provide: DomeBlogServiceService, useValue: domeBlogService },
+                { provide: LocalStorageService, useValue: { getObject: vi.fn().mockName('getObject').mockReturnValue({}), getValidLoginInfo: vi.fn().mockName('getValidLoginInfo').mockReturnValue(null) } }
+            ]
+        })
+            .compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(FaqComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should open one FAQ at a time', () => {
-    component.toggleFaq('one');
-    expect(component.isOpen('one')).toBeTrue();
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-    component.toggleFaq('two');
-    expect(component.isOpen('one')).toBeFalse();
-    expect(component.isOpen('two')).toBeTrue();
-  });
+    it('should open one FAQ at a time', () => {
+        component.toggleFaq('one');
+        expect(component.isOpen('one')).toBe(true);
+
+        component.toggleFaq('two');
+        expect(component.isOpen('one')).toBe(false);
+        expect(component.isOpen('two')).toBe(true);
+    });
 });

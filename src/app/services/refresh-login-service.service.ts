@@ -1,28 +1,26 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import moment from 'moment';
 import { Subscription, timer } from 'rxjs';
 import { LoginServiceService } from 'src/app/services/login-service.service';
 import { LoginInfo } from '../models/interfaces';
 import { EventMessageService } from './event-message.service';
 import { LocalStorageService } from "./local-storage.service";
 import { NotificationService } from './notification.service';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RefreshLoginServiceService {
+  private localStorage = inject(LocalStorageService);
+  private api = inject(LoginServiceService);
+  private router = inject(Router);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+
   private intervalSubscription: Subscription | undefined;
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: LoginServiceService,
-    private router: Router,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService
-  ) { }
-
-  startInterval(intervalDuration: number, data: any): void {
+  startInterval(intervalDuration: number, _data: unknown): void {
     // Always cancel whatever was scheduled before, regardless of what the
     // caller already did — makes concurrent/overlapping calls (e.g. a
     // LoginProcess reaction racing this service's own reschedule) safe
@@ -36,7 +34,7 @@ export class RefreshLoginServiceService {
     console.debug(`Refresh token in ${delay}ms`)
 
     this.intervalSubscription = timer(delay).subscribe(() => {
-      let aux = this.localStorage.getObject('login_items') as LoginInfo;
+      const aux = this.localStorage.getObject('login_items') as LoginInfo;
       this.api.getLogin(aux['token']).then(refreshed => {
         console.debug("Token refreshed", refreshed);
         console.log(`Expire: ${new Date(refreshed.expire * 1000)}`,)
@@ -56,7 +54,7 @@ export class RefreshLoginServiceService {
 
         // Start the interval only if the token has been really refreshed
         // Otherwise close the session
-        const now = moment().unix();
+        const now = nowEpochSeconds();
         if (refreshed.expire > now + 4) {
           this.startInterval(((refreshed.expire - now) - 4) * 1000, refreshed)
           // Let components caching login state in memory (e.g. the header)
@@ -81,7 +79,7 @@ export class RefreshLoginServiceService {
   private logout(): void {
     this.stopInterval();
     // Only logout if user is logged
-    const aux = this.localStorage.getObject('login_items') as any;
+    const aux = this.localStorage.getObject('login_items') as Partial<LoginInfo> | null;
     if (aux && Object.keys(aux).length > 0) {
       this.localStorage.removeLoginInfo();
       this.eventMessage.emitLogin({} as LoginInfo);

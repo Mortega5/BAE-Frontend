@@ -3,7 +3,7 @@
   aria-labelledby="cart-drawer-label" aria-hidden="true">
 
   <div class="flex items-center">
-    <fa-icon class="mr-2 text-content-muted" [icon]="faCartShopping"></fa-icon>
+    <app-icon name="shopping-cart" class="mr-2 text-content-muted" />
     <h3 id="cart-drawer-label" class="text-base font-semibold text-content-muted text-xl"
       aria-hidden="true">
       {{ 'CART_DRAWER._title' | translate }}
@@ -13,7 +13,7 @@
   <hr class="h-px my-2 bg-skeleton border-0">
 
   <!-- close button -->
-  <app-button (click)="hideCart()" type="button" variant="ghost" size="sm" prefixIcon="xmark"
+  <app-button (click)="hideCart()" type="button" variant="ghost" size="sm" prefixIcon="x"
     class="absolute top-2.5 end-2.5">
     <span class="sr-only">{{ 'CART_DRAWER._close' | translate }}</span>
   </app-button>
@@ -23,8 +23,8 @@
   <!-- items per provider -->
   <div class="flex-1 w-full grid grid-flow-row auto-rows-max overflow-y-auto p-2">
 
-    @if(items.length > 0){
-      @for (providerItems of items; track providerItems) {
+    @if(groupedItems.length > 0){
+      @for (providerItems of groupedItems; track providerItems) {
         <div class="mb-6 border border-line-input rounded-lg p-3">
           <!--<h4 class="font-semibold text-content mb-2">
             {{ 'CART_DRAWER._provider' | translate }}
@@ -66,11 +66,11 @@
                           <span class="font-bold text-content dark:text-primary-50 mr-3">{{ price['priceType'] }}:</span>
                           <span
                             class="text-xs text-content dark:text-primary-50">
-                            @if(price['priceType'] == 'usage'){
+                            @if(price['priceType'] === 'usage'){
                               Estimated price:
                             }
-                            {{ price['price']['taxIncludedAmount']['value'] }}
-                            {{ price['price']['taxIncludedAmount']['unit'] }}
+                            {{ price['price']!['taxIncludedAmount']['value'] }}
+                            {{ price['price']!['taxIncludedAmount']['unit'] }}
                             @if(hasKey(price, 'recurringChargePeriod')){
                               / {{ price['recurringChargePeriod'] }}
                             }
@@ -85,8 +85,8 @@
               <!-- delete button -->
               <div class="p-2 flex items-center">
                 <button type="button" (click)="deleteProduct(item)"
-                  class="h-fit text-info hover:bg-surface-muted hover:text-danger focus:ring-4 font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center">
-                  <svg class="w-[12px] h-[12px] text-content-secondary" aria-hidden="true"
+                  class="h-fit text-info hover:bg-surface-muted hover:text-danger focus:ring-4 focus:ring-focus font-medium rounded-full text-sm p-2.5 text-center inline-flex items-center">
+                  <svg class="size-[12px] text-content-secondary" aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
@@ -100,7 +100,7 @@
           <!-- go to shopping cart per provider -->
           <div class="mt-4">
             <app-button data-cy="cartPurchase" (click)="goToShoppingCart(getSellerId(providerItems.at(0)))" type="button"
-              [disabled]="providerItems.length==0" suffixIcon="arrow-right" class="w-full">
+              [disabled]="providerItems.length===0" suffixIcon="arrow-right" class="w-full">
               {{ 'CART_DRAWER._purchase' | translate }}
             </app-button>
           </div>
@@ -108,8 +108,8 @@
       }
     } @else {
       <div class="w-full min-h-[33vh] rounded-2xl flex flex-col items-center justify-center px-6 py-6 text-center">
-        <div class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
-          <fa-icon [icon]="faCartShopping" class="text-3xl text-primary-100 dark:text-primary-50"></fa-icon>
+        <div class="size-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
+          <app-icon name="shopping-cart" class="text-3xl text-accent" />
         </div>
         <p class="text-base font-semibold text-content mb-1">{{ 'CART_DRAWER._empty' | translate }}</p>
         <p class="text-sm text-content-muted">{{ 'CART_DRAWER._empty_subtitle' | translate }}</p>

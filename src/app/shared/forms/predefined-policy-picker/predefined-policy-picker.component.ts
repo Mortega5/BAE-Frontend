@@ -1,5 +1,5 @@
-import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Component, EventEmitter, forwardRef, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate, PolicyUse } from 'src/app/models/policy-template.model';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 import { PolicyTemplateCatalog } from 'src/app/services/policy-template-catalog.service';
@@ -8,7 +8,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 import { fillPlaceholders, PlaceholderValues } from './policy-placeholders';
 import { PolicyValuesModalComponent } from './policy-values-modal.component';
-import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
+import { policiesFor, renewPolicyIds } from './predefined-policies';
 
 /**
  * Loads a predefined ODRL policy into a policy field: a searchable list of the organisation's predefined policies. It COPIES: it tells the
@@ -20,11 +20,11 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
  * decides what is valid where, so the rest is one click away. Without a use every policy is offered. Nothing is drawn when there are none.
  */
 @Component({
-  selector: 'app-predefined-policy-picker',
-  standalone: true,
-  // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
-  imports: [TranslateModule, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
-  template: `
+    selector: 'app-predefined-policy-picker',
+    // The modal draws a dynamic form, which draws the policy field this picker belongs to: a cycle, so the modal is resolved when used
+    imports: [TranslatePipe, SearchSelectComponent, ConfirmModalComponent, ButtonComponent, forwardRef(() => PolicyValuesModalComponent)],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     @if (all.length > 0) {
     <div class="flex items-center gap-1.5" data-cy="predefinedPolicyPicker">
     <div class="min-w-0 flex-1" [attr.title]="'FORMS.ODRL_POLICY._predefined_copy_notice' | translate">
@@ -33,7 +33,7 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
         @if (canToggle) {
         <label searchSelectFooter class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-content-secondary">
           <input type="checkbox" data-cy="predefinedPolicyShowAll" [checked]="showAll" (change)="showAll = $any($event.target).checked"
-            class="h-4 w-4 rounded border-line-input bg-surface-muted checked:bg-primary-100 focus:ring-primary-100" />
+            class="size-4 rounded-sm border-line-input bg-surface-muted checked:bg-primary-100 focus:ring-primary-100" />
           <span>{{ 'FORMS.ODRL_POLICY._predefined_show_all' | translate }}</span>
           @if (!showAll) {
           <span class="text-content-muted">{{ 'FORMS.ODRL_POLICY._predefined_hidden' | translate: { count: hiddenCount } }}</span>
@@ -43,7 +43,7 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
       </app-search-select>
     </div>
     @if (canEditValues) {
-    <app-button type="button" variant="neutral" size="sm" prefixIcon="pen" class="shrink-0" dataCy="predefinedPolicyEditValues"
+    <app-button type="button" variant="neutral" size="sm" prefixIcon="pencil" class="shrink-0" dataCy="predefinedPolicyEditValues"
       (click)="editValues()">{{ 'FORMS.ODRL_POLICY._edit_values' | translate }}</app-button>
     }
     </div>
@@ -55,9 +55,13 @@ import { appliesTo, policiesFor, renewPolicyIds } from './predefined-policies';
     <app-confirm-modal [visible]="!!pending" confirmVariant="primary" [title]="'FORMS.ODRL_POLICY._predefined_replace_title' | translate"
       [message]="'FORMS.ODRL_POLICY._predefined_replace_message' | translate: { name: pending?.name }"
       confirmLabel="FORMS.ODRL_POLICY._predefined_replace_confirm" (resolved)="onReplaceResolved($event)" />
-  `,
+  `
 })
 export class PredefinedPolicyPickerComponent implements OnInit {
+  private readonly catalog = inject(PolicyTemplateCatalog);
+  private readonly translate = inject(TranslateService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
   /** What the field is for, or `true` when it is not for one use in particular (every policy is offered, with no "Show all"). */
   @Input() use: PolicyUse | true | undefined;
   /** Whether the field already has text, which would be replaced. */
@@ -83,10 +87,9 @@ export class PredefinedPolicyPickerComponent implements OnInit {
   askValues: PlaceholderValues = {};
   editedByHand = false;
 
-  constructor(private readonly catalog: PolicyTemplateCatalog, private readonly translate: TranslateService) {}
-
   async ngOnInit(): Promise<void> {
     this.all = await this.catalog.list();
+    this.cdr.markForCheck();
   }
 
   private get usage(): PolicyUse | undefined {
@@ -112,7 +115,8 @@ export class PredefinedPolicyPickerComponent implements OnInit {
     return this.usage !== undefined && (this.hiddenCount > 0 || this.showAll);
   }
 
-  onPick(id: string | null): void {
+  onPick(value: unknown): void {
+    const id = value as string | null;
     const template = this.all.find((candidate) => candidate.id === id);
     if (!template) return;
     if (this.hasContent) {

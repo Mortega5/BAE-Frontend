@@ -1395,8 +1395,6 @@
     "_invalid_email": "Email is invalid.",
     "_no_billing": "There's no billing information.",
     "_need_valid_address": "You need to create at least one valid billing address.",
-    "_confirm_delete_named": "Are you sure you want to delete the billing address called {{name}}?",
-    "_yes_sure": "Yes, I'm sure",
     "_close_modal": "Close modal",
     "_mandatory": "This field is mandatory.",
     "_too_long": "This field is too long. Must be less than 250 characters.",

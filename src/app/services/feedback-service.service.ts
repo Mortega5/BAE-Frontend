@@ -1,6 +1,5 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { lastValueFrom, map } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import {LocalStorageService} from "./local-storage.service";
 
@@ -8,12 +7,13 @@ import {LocalStorageService} from "./local-storage.service";
   providedIn: 'root'
 })
 export class FeedbackServiceService {
-  public static BASE_URL: String = environment.BASE_URL;
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
 
-  constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
+  public static BASE_URL: string = environment.BASE_URL;
 
-  sendFeedback(feedback:any) {
-    let url = `${FeedbackServiceService.BASE_URL}/feedback`;
-    return this.http.post<any>(url, feedback);
+  sendFeedback(feedback: Record<string, unknown>) {
+    const url = `${FeedbackServiceService.BASE_URL}/feedback`;
+    return this.http.post<unknown>(url, feedback);
   }
 }

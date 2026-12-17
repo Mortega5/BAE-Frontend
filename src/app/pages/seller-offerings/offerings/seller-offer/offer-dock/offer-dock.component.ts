@@ -1,19 +1,20 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { BadgeComponent, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
 import { OfferActionsComponent } from '../offer-actions/offer-actions.component';
 import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
 
 /** The dock of a list of offers: the offer open in it with its actions and its detail, whatever the kind of offer (a dataset,
  * an API or a blueprint show what they sell inside the detail). The list owns which offer is open (see DockSelectionState). */
 @Component({
-  selector: 'app-offer-dock',
-  standalone: true,
-  imports: [TranslateModule, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
-  template: `
+    selector: 'app-offer-dock',
+    imports: [TranslatePipe, BadgeComponent, DockComponent, OfferActionsComponent, OfferDetailComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <app-dock [isOpen]="!!offer" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (offer; as o) {
@@ -31,23 +32,23 @@ import { OfferDetailComponent } from '../offer-detail/offer-detail.component';
 
       <app-offer-detail [value]="offer" (createCustom)="goToCreateCustom($event)"></app-offer-detail>
     </app-dock>
-  `,
+  `
 })
 export class OfferDockComponent {
+  private router = inject(Router);
+
   /** The offer to show; the dock is closed without one. */
-  @Input() offer?: any;
+  @Input() offer?: ProductOffering;
   /** The party the custom offers are made for the seller of. */
-  @Input() partyId: any;
+  @Input() partyId = '';
   @Output() closed = new EventEmitter<void>();
   /** The offer was published or deleted from the dock: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
 
-  constructor(private router: Router) { }
+  statusVariant = (offer?: ProductOffering) => lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
+  statusLabel = (offer?: ProductOffering) => lifecycleStatusLabel(offer?.lifecycleStatus ?? '');
 
-  statusVariant = (offer: any) => lifecycleStatusBadgeVariant(offer?.lifecycleStatus ?? '');
-  statusLabel = (offer: any) => lifecycleStatusLabel(offer?.lifecycleStatus ?? '');
-
-  goToCreateCustom(offer: any): void {
+  goToCreateCustom(offer: ProductOffering): void {
     this.router.navigate([SellerOfferingsPaths.offers.custom()], { queryParams: { offerId: offer.id, partyId: this.partyId } });
   }
 }

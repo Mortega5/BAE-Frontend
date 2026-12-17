@@ -1,8 +1,7 @@
-import { Component, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild } from '@angular/core';
+import { Component, ChangeDetectorRef, ElementRef, Input, Output, EventEmitter, OnInit, OnDestroy, OnChanges, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { faComments } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
@@ -10,24 +9,28 @@ import { LoadingSpinnerComponent } from '../loading-spinner/loading-spinner.comp
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
 import {LocalStorageService} from "src/app/services/local-storage.service";
 import { NotificationService } from '../../services/notification.service';
-import { Quote, Note } from '../../models/quote.model';
+import { Note } from '../../models/quote.model';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 
 type QuoteNote = Note;
 
 @Component({
-  selector: 'app-chat-modal',
-  standalone: true,
-  imports: [NgClass, LocaleDatePipe, FormsModule, TranslateModule, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
-  templateUrl: './chat-modal.component.html',
+    selector: 'app-chat-modal',
+    imports: [NgClass, LocaleDatePipe, FormsModule, TranslatePipe, ButtonComponent, ModalComponent, EmptyStateComponent, LoadingSpinnerComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './chat-modal.component.html'
 })
 export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
+  private quoteService = inject(QuoteService);
+  private localStorage = inject(LocalStorageService);
+  private notificationService = inject(NotificationService);
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() isOpen = false;
   @Input() quoteId: string | null = null;
-  @Output() close = new EventEmitter<void>();
+  @Output() closed = new EventEmitter<void>();
 
-  protected readonly faComments = faComments;
 
   @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLElement>;
 
@@ -38,21 +41,15 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   isSending = false;
   currentUserId: string | null = null;
   
-  private pollingInterval: any;
-
-  constructor(
-    private quoteService: QuoteService,
-    private localStorage: LocalStorageService,
-    private notificationService: NotificationService
-  ) {}
+  private pollingInterval: ReturnType<typeof setInterval> | undefined;
 
   ngOnInit() {
-    let aux = this.localStorage.getObject('login_items') as LoginInfo;
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
 
     if(aux.logged_as == aux.id){
       this.currentUserId = aux.partyId;
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+      const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
       this.currentUserId = loggedOrg.partyId
     }
     if (this.isOpen && this.quoteId) {
@@ -63,12 +60,12 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnChanges() {
     if (this.isOpen && this.quoteId) {
-      let aux = this.localStorage.getObject('login_items') as LoginInfo;
+      const aux = this.localStorage.getObject('login_items') as LoginInfo;
 
       if(aux.logged_as == aux.id){
         this.currentUserId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
         this.currentUserId = loggedOrg.partyId
       }
 
@@ -101,6 +98,8 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
       this.error = true;
     } finally {
       this.isLoading = false;
+      // Set after an await (or by the polling timer): OnPush does not notice it by itself
+      this.cdr.markForCheck();
     }
   }
 
@@ -116,11 +115,13 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
       this.newMessage = '';
       // Reload messages after sending
       await this.loadMessages();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error sending message:', err);
-      this.notificationService.showError('CHAT_MODAL._send_error', { details: err?.error?.error || err?.error?.message || err?.message });
+      const e = err as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+      this.notificationService.showError('CHAT_MODAL._send_error', { details: e?.error?.error || e?.error?.message || e?.message });
     } finally {
       this.isSending = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -139,7 +140,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   closeModal() {
-    this.close.emit();
+    this.closed.emit();
   }
 
   private startPolling() {
@@ -154,7 +155,7 @@ export class ChatModalComponent implements OnInit, OnDestroy, OnChanges {
   private stopPolling() {
     if (this.pollingInterval) {
       clearInterval(this.pollingInterval);
-      this.pollingInterval = null;
+      this.pollingInterval = undefined;
     }
   }
 

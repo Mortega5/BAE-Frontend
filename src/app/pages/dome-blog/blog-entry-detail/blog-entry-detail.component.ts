@@ -1,42 +1,40 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomeBlogServiceService } from "src/app/services/dome-blog-service.service"
 import { MarkdownComponent } from "ngx-markdown";
 import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ConfirmModalComponent } from "src/app/shared/confirm-modal/confirm-modal.component";
 import { Meta, Title } from "@angular/platform-browser";
-import { DomeBlogContentType } from "src/app/services/dome-blog-service.service";
+import { DomeBlogContentType, DomeBlogEntry } from "src/app/services/dome-blog-service.service";
 import { ButtonComponent } from 'src/app/shared/button/button.component';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
-import { blogEntryFeaturedImage, stripMarkdown, truncateText } from '../blog-entry.util';
+import { blogEntryFeaturedImage, extractBlogEntries, stripMarkdown, truncateText } from '../blog-entry.util';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 @Component({
-  selector: 'app-blog-entry-detail',
-  standalone: true,
-  imports: [LocaleDatePipe, CommonModule, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslateModule],
-  templateUrl: './blog-entry-detail.component.html',
-  styleUrl: './blog-entry-detail.component.css'
+    selector: 'app-blog-entry-detail',
+    imports: [LocaleDatePipe, MarkdownComponent, ConfirmModalComponent, ButtonComponent, TranslatePipe],
+    templateUrl: './blog-entry-detail.component.html',
+    styleUrl: './blog-entry-detail.component.css'
 })
 export class BlogEntryDetailComponent implements OnInit {
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private domeBlogService: DomeBlogServiceService,
-    private localStorage: LocalStorageService,
-    private titleService: Title,
-    private metaService: Meta,
-    private translate: TranslateService
-  ) {
-  }
-  entry:any={};
-  blogId:any='';
-  partyId:any='';
-  checkAdmin:boolean=false;
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private domeBlogService = inject(DomeBlogServiceService);
+  private localStorage = inject(LocalStorageService);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
+  private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
+
+  entry: Partial<DomeBlogEntry> = {};
+  blogId = '';
+  partyId = '';
+  checkAdmin=false;
   contentType: DomeBlogContentType = 'blog';
   routeBase = '/blog';
-  deleting:boolean=false;
+  deleting=false;
   showDeleteConfirm = false;
   deleteConfirmTitle = 'BLOG_ENTRY._delete_entry';
   deleteConfirmMessage = '';
@@ -48,6 +46,7 @@ export class BlogEntryDetailComponent implements OnInit {
     this.blogId = this.route.snapshot.paramMap.get('slugOrId') || this.route.snapshot.paramMap.get('id')!;
     this.entry = await this.getEntryBySlugOrId(this.blogId);
     this.applySeoMetadata();
+    this.cdr.markForCheck();
   }
 
   goBack(){
@@ -98,6 +97,7 @@ export class BlogEntryDetailComponent implements OnInit {
       console.error('There was an error while deleting the entry!', error);
     } finally {
       this.deleting = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -109,18 +109,19 @@ export class BlogEntryDetailComponent implements OnInit {
     if (this.isObjectId(slugOrId)) {
       try {
         return await this.domeBlogService.getBlogEntryById(slugOrId);
-      } catch (error) {
+      } catch {
+        // Not found by id: look it up by slug below
       }
     }
 
     try {
       const entriesResponse = await this.domeBlogService.getBlogEntries({ contentType: this.contentType });
-      const entries = this.extractEntries(entriesResponse);
-      const matchedEntry = entries.find((entry: any) => entry.slug === slugOrId);
+      const entries = extractBlogEntries(entriesResponse);
+      const matchedEntry = entries.find(entry => entry.slug === slugOrId);
       if (matchedEntry?._id) {
         try {
           return await this.domeBlogService.getBlogEntryById(matchedEntry._id);
-        } catch (error) {
+        } catch {
           return matchedEntry;
         }
       }
@@ -128,12 +129,13 @@ export class BlogEntryDetailComponent implements OnInit {
       if (matchedEntry) {
         return matchedEntry;
       }
-    } catch (error) {
+    } catch {
+      // The entries could not be listed: try the id once more below
     }
 
     try {
       return await this.domeBlogService.getBlogEntryById(slugOrId);
-    } catch (error) {
+    } catch {
       return {};
     }
   }
@@ -148,7 +150,7 @@ export class BlogEntryDetailComponent implements OnInit {
       if(aux.logged_as==aux.id){
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
       }
       this.checkAdmin=aux.roles.some(role =>
@@ -158,7 +160,7 @@ export class BlogEntryDetailComponent implements OnInit {
   }
 
   private applySeoMetadata() {
-    const title = (this.entry?.title || '').toString().trim();
+    const title = String(this.entry?.title || '').trim();
     const metaDescription = this.getEntryMetaDescription();
 
     if (title) {
@@ -174,15 +176,6 @@ export class BlogEntryDetailComponent implements OnInit {
     const routeContentType = this.route?.snapshot.data?.['contentType'] as DomeBlogContentType | undefined;
     this.contentType = routeContentType || 'blog';
     this.routeBase = this.contentType === 'news' ? '/news' : '/blog';
-  }
-
-  private extractEntries(response: any): any[] {
-    if (Array.isArray(response)) {
-      return response;
-    }
-
-    const possibleEntries = response?.items || response?.entries || response?.data || response?.results || response?.content;
-    return Array.isArray(possibleEntries) ? possibleEntries : [];
   }
 
   private getEntryMetaDescription(): string {

@@ -1,21 +1,21 @@
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { OptionCardsComponent } from 'src/app/shared/forms/option-cards/option-cards.component';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 @Component({
-  selector: 'app-plan-subtype-modal',
-  standalone: true,
-  templateUrl: './plan-subtype-modal.component.html',
-  imports: [TranslateModule, ButtonComponent, ModalComponent, OptionCardsComponent]
+    selector: 'app-plan-subtype-modal',
+    templateUrl: './plan-subtype-modal.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslatePipe, ButtonComponent, ModalComponent, OptionCardsComponent]
 })
 export class PlanSubtypeModalComponent {
 
   /** Standard plans price a configuration profile, so they need a product spec with configuration options. */
   @Input() standardAvailable = true;
-  @Output() select = new EventEmitter<'standard' | 'flex'>();
+  @Output() selected = new EventEmitter<'standard' | 'flex'>();
   @Output() closed = new EventEmitter<void>();
 
   selectedType: 'standard' | 'flex' | null = null;
@@ -44,7 +44,7 @@ export class PlanSubtypeModalComponent {
 
   confirm(): void {
     if (!this.selectedType) return;
-    this.select.emit(this.selectedType);
+    this.selected.emit(this.selectedType);
   }
 
   cancel(): void {

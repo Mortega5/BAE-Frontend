@@ -1,12 +1,12 @@
 import { DatePipe } from "@angular/common";
-import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   FormControl,
   FormsModule,
   NG_VALUE_ACCESSOR,
 } from "@angular/forms";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
 import { FormChangeState } from "src/app/models/interfaces";
 import { PageRequest, PageResult } from "src/app/models/pagination.model";
@@ -18,65 +18,59 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import type { ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
 import { productSpecTypeLabel } from 'src/app/pages/seller-offerings/offerings/seller-product-spec/product-spec-type';
 import { ProductSpecServiceService } from "../../../../services/product-spec-service.service";
 import { PaginatedTableComponent } from '../../paginated-table/paginated-table.component';
 import { TableInputComponent } from '../../table-input/table-input.component';
 
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
-interface ProductSpec {
-  id: string;
-  name: string;
-  description: string;
-  status: string;
-  isBundle: boolean;
-  lastUpdate: string | null;
-}
-
 @Component({
-  selector: 'app-prod-spec-form',
-  standalone: true,
-  imports: [
-    AlertComponent,
-    DatePipe,
-    TranslateModule,
-    FormsModule,
-    TableInputComponent,
-    PaginatedTableComponent,
-    ButtonComponent,
-    ModalComponent,
-    ConfirmModalComponent,
-    CreateProductSpecComponent,
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => ProdSpecComponent),
-      multi: true
-    },
-    DatePipe,
-  ],
-  templateUrl: './prod-spec.component.html',
-  styleUrl: './prod-spec.component.css'
+    selector: 'app-prod-spec-form',
+    imports: [
+        AlertComponent,
+        TranslatePipe,
+        FormsModule,
+        TableInputComponent,
+        PaginatedTableComponent,
+        ButtonComponent,
+        ModalComponent,
+        ConfirmModalComponent,
+        CreateProductSpecComponent,
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => ProdSpecComponent),
+            multi: true
+        },
+        DatePipe,
+    ],
+    templateUrl: './prod-spec.component.html',
+    styleUrl: './prod-spec.component.css'
 })
 export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestroy {
+  private prodSpecService = inject(ProductSpecServiceService);
+  private datePipe = inject(DatePipe);
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() formType!: string;
-  @Input() data: any;
-  @Input() partyId: any;
-  @Input() bundleChecked: boolean = false;
+  @Input() data: ProductOffering | null | undefined;
+  @Input() partyId!: string;
+  @Input() bundleChecked = false;
   /** Price plans are built against the selected spec's characteristics, so switching specs asks before dropping them. */
-  @Input() hasPricePlans: boolean = false;
+  @Input() hasPricePlans = false;
   @Output() formChange = new EventEmitter<FormChangeState>();
   @Output() pricePlansCleared = new EventEmitter<void>();
 
-  selectedProdSpecInternal: ProductSpec | null = null;
-  private originalValue: ProductSpec | null = null;
+  selectedProdSpecInternal: ProductSpecification | null = null;
+  private originalValue: ProductSpecification | null = null;
   private formSubscription: Subscription | null = null;
-  private hasBeenModified: boolean = false;
-  isEditMode: boolean = false;
+  private hasBeenModified = false;
+  isEditMode = false;
 
   showCreateProdSpecModal = false;
-  pendingProdSpec: ProductSpec | null = null;
+  pendingProdSpec: ProductSpecification | null = null;
   showProdSpecChangeConfirm = false;
   @ViewChild('prodSpecsTable') private prodSpecsTable?: PaginatedTableComponent;
 
@@ -84,17 +78,12 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
 
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
 
-  prodColumns: TableColumn[] = [
-    { header: 'Name', getValue: (item: any) => item.name ?? '-', sortKey: 'name' },
-    { header: 'Product Type', getValue: (item: any) => productSpecTypeLabel(item), hideOnMobile: true, type: 'badge' },
-    { header: 'Status', getValue: (item: any) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-40', type: 'status-badge', getStatus: (item: any) => lifecycleStatusBadgeVariant(item.lifecycleStatus), sortKey: 'lifecycleStatus' },
-    { header: 'Last update', getValue: (item: any) => this.datePipe.transform(item.lastUpdate, 'EEEE, dd/MM/yy, HH:mm') ?? '-', width: 'w-52', sortKey: 'lastUpdate' },
+  prodColumns: TableColumn<ProductSpecification>[] = [
+    { header: 'Name', getValue: (item: ProductSpecification) => item.name ?? '-', sortKey: 'name' },
+    { header: 'Product Type', getValue: (item: ProductSpecification) => productSpecTypeLabel(item), hideOnMobile: true, type: 'badge' },
+    { header: 'Status', getValue: (item: ProductSpecification) => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-40', type: 'status-badge', getStatus: (item: ProductSpecification) => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''), sortKey: 'lifecycleStatus' },
+    { header: 'Last update', getValue: (item: ProductSpecification) => this.datePipe.transform(item.lastUpdate, 'EEEE, dd/MM/yy, HH:mm') ?? '-', width: 'w-52', sortKey: 'lastUpdate' },
   ];
-
-  constructor(
-    private prodSpecService: ProductSpecServiceService,
-    private datePipe: DatePipe,
-  ) { }
 
   ngOnInit() {
     console.log('📝 Initializing form in', this.formType, 'mode');
@@ -129,11 +118,11 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
     }
   }
 
-  fetchProdSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchProdSpecs = (params: PageRequest): Promise<PageResult<ProductSpecification>> => {
     return this.prodSpecService.getProdSpecByUserPaged(params, undefined, ['Active', 'Launched'], this.partyId, undefined);
   }
 
-  onProdSpecChange(prod: ProductSpec | null): void {
+  onProdSpecChange(prod: ProductSpecification | null): void {
     const previous = this.selectedProdSpecInternal;
     if (this.hasPricePlans && previous && prod?.id !== previous.id) {
       this.pendingProdSpec = prod;
@@ -155,7 +144,7 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
     if (this.prodSpecsTable) this.prodSpecsTable.selected = pending;
   }
 
-  private applyProdSpec(prod: ProductSpec | null): void {
+  private applyProdSpec(prod: ProductSpecification | null): void {
     this.selectedProdSpecInternal = prod;
     this.onChange(prod);
     this.onTouched();
@@ -166,30 +155,31 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
     this.showCreateProdSpecModal = false;
   }
 
-  onProdSpecCreated(created: any): void {
+  onProdSpecCreated(created: ProductSpecification): void {
     this.showCreateProdSpecModal = false;
     this.onProdSpecChange(created);
     this.prodSpecsTable?.refresh(true);
   }
 
   // As ControlValueAccessor
-  onChange: (value: any) => void = () => { };
+  onChange: (value: ProductSpecification | null) => void = () => { };
   onTouched: () => void = () => { };
 
-  writeValue(prodSpec: ProductSpec): void {
+  writeValue(prodSpec: ProductSpecification): void {
     console.log('📝 Writing value:', prodSpec);
     this.selectedProdSpecInternal = prodSpec;
     if (this.isEditMode) {
       this.originalValue = prodSpec;
       this.hasBeenModified = false;
     }
+    this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: ProductSpecification | null) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
@@ -199,8 +189,8 @@ export class ProdSpecComponent implements ControlValueAccessor, OnInit, OnDestro
     }
 
     return Object.keys(this.selectedProdSpecInternal).filter(key => {
-      const currentValue = (this.selectedProdSpecInternal as any)[key];
-      const originalValue = (this.originalValue as any)[key];
+      const currentValue = this.selectedProdSpecInternal![key as keyof ProductSpecification];
+      const originalValue = this.originalValue![key as keyof ProductSpecification];
       return JSON.stringify(currentValue) !== JSON.stringify(originalValue);
     });
   }

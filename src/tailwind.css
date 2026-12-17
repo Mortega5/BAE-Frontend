@@ -1,0 +1,107 @@
+/* Tailwind 4 entry point and the only place its configuration lives (there is no tailwind.config.js).
+   Two consumers: angular.json loads it as a global stylesheet, and every component stylesheet that
+   uses @apply points an `@reference` at it, so @apply sees the same tokens and variants.
+
+   `source(none)` + `@source`: by default Tailwind 4 scans every non-ignored file from the project root
+   (docs, README, cypress...), which would turn words in prose into utilities. Only the templates and inline
+   templates under src/ (html, ts) hold classes, which is also what Tailwind 3 scanned. */
+@import "tailwindcss" source(none);
+@source "./**/*.{html,ts}";
+
+/* The app puts `.dark` on <html> (ThemeService), the same contract as `darkMode: 'class'` in Tailwind 3. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind 3 replaced its default font families with the project's config, so `font-sans`/`font-serif`/`font-mono`
+   generated nothing here. This keeps it that way (and Preflight's font stacks unchanged). No font utility is used
+   in the app: the page font is set on `html` in styles.css. */
+@theme {
+  --font-*: initial;
+}
+
+/* `inline` is not optional here. The tokens below are declared on `body` / `.dark body` (see styles.css and
+   the theme files), not on :root. Without `inline`, Tailwind would emit `--color-surface: var(--card-bg)` on
+   :root, where `--card-bg` does not exist, and dark mode could never reach it. With `inline` every utility
+   reads the token variable at the element itself, which is what Tailwind 3 did. */
+@theme inline {
+  /* Brand palette: full colours defined in the theme files. Opacity modifiers (bg-primary-50/40) are done by
+     Tailwind with color-mix(), so no <alpha-value> placeholder is needed. */
+  --color-primary-50: var(--theme-primary-50);
+  --color-primary-100: var(--theme-primary-100);
+  --color-primary-hover: var(--theme-primary-hover);
+  --color-primary-active: var(--theme-primary-active);
+
+  --color-secondary-50: var(--theme-secondary-50);
+  --color-secondary-100: var(--theme-secondary-100);
+  --color-secondary-200: var(--theme-secondary-200);
+  --color-secondary-300: var(--theme-secondary-300);
+  --color-secondary-400: var(--theme-secondary-400);
+  --color-secondary-500: var(--theme-secondary-500);
+
+  --color-hero-deep: var(--theme-hero-deep);
+  --color-hero-mid: var(--theme-hero-mid);
+
+  /* Background colors of the dark theme. */
+  --color-tertiary-50: var(--theme-tertiary-50);
+  --color-tertiary-100: var(--theme-tertiary-100);
+
+  /* Semantic roles backed by theme tokens in src/styles.css (light + dark). Use these instead of fixed palette
+     colors (gray-*, red-*...), see docs/theme-tokens.md. */
+  --color-content: var(--theme-default-text);
+  --color-content-secondary: var(--theme-text-secondary);
+  --color-content-muted: var(--theme-text-muted);
+  --color-accent: var(--theme-accent);
+  --color-heading: var(--theme-heading);
+
+  --color-surface: var(--card-bg);
+  --color-surface-input: var(--theme-input-bg);
+  --color-surface-muted: var(--theme-surface-muted);
+  --color-surface-inset: var(--card-inset-bg);
+  --color-surface-selected: var(--card-selected-bg);
+  --color-surface-hover: var(--dropdown-item-hover-bg);
+
+  --color-line: var(--card-border);
+  --color-line-input: var(--theme-input-border);
+
+  /* Text/icons on primary-colored surfaces (filled chips, active steps, selected options). */
+  --color-on-primary: var(--theme-primary-text);
+  /* Links and link-styled actions. */
+  --color-link: var(--button-link-text);
+  --color-page: var(--theme-page-bg);
+  --color-skeleton: var(--theme-skeleton);
+  --color-overlay: var(--theme-overlay);
+  --color-focus: var(--theme-focus-ring);
+
+  --color-danger: var(--theme-danger-text);
+  --color-danger-soft: var(--theme-danger-bg);
+  --color-danger-border: var(--theme-danger-border);
+  --color-success: var(--theme-success-text);
+  --color-success-soft: var(--theme-success-bg);
+  --color-success-border: var(--theme-success-border);
+  --color-danger-solid: var(--theme-danger-solid);
+  --color-danger-solid-hover: var(--theme-danger-solid-hover);
+  --color-danger-solid-ring: var(--theme-danger-solid-ring);
+  --color-success-solid: var(--theme-success-solid);
+  --color-success-solid-hover: var(--theme-success-solid-hover);
+  --color-success-solid-ring: var(--theme-success-solid-ring);
+  --color-warning: var(--theme-warning-text);
+  --color-warning-soft: var(--theme-warning-bg);
+  --color-warning-border: var(--theme-warning-border);
+  --color-info: var(--theme-info-text);
+  --color-info-soft: var(--theme-info-bg);
+  --color-info-border: var(--theme-info-border);
+}
+
+@theme {
+  --animate-stepIn: stepIn 0.3s ease-out;
+
+  @keyframes stepIn {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

@@ -1,77 +1,85 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FormGroup } from '@angular/forms';
 
 import { ProcurementModeComponent } from './procurement-mode.component';
 import { environment } from 'src/environments/environment';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('ProcurementModeComponent', () => {
-  let component: ProcurementModeComponent;
-  let fixture: ComponentFixture<ProcurementModeComponent>;
-  let httpMock: HttpTestingController;
+    beforeEach(() => {
+        vi.useFakeTimers({ advanceTimeDelta: 1, shouldAdvanceTime: true });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+    let component: ProcurementModeComponent;
+    let fixture: ComponentFixture<ProcurementModeComponent>;
+    let httpMock: HttpTestingController;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      schemas: [NO_ERRORS_SCHEMA],
-      imports: [ProcurementModeComponent, HttpClientTestingModule, RouterTestingModule, TranslateModule.forRoot()]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(ProcurementModeComponent);
-    component = fixture.componentInstance;
-    httpMock = TestBed.inject(HttpTestingController);
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [ProcurementModeComponent],
+            providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .compileComponents();
 
-  afterEach(() => {
-    httpMock.verify();
-  });
+        fixture = TestBed.createComponent(ProcurementModeComponent);
+        component = fixture.componentInstance;
+        httpMock = TestBed.inject(HttpTestingController);
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    afterEach(() => {
+        httpMock.verify();
+    });
 
-  it('should keep manual when selecting a non-manual mode before payment info is loaded', fakeAsync(() => {
-    component.form = new FormGroup({});
-    component.formType = 'create';
-    component.data = {};
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-    fixture.detectChanges();
+    it('should keep manual when selecting a non-manual mode before payment info is loaded', async () => {
+        component.form = new FormGroup({});
+        component.formType = 'create';
+        component.data = {};
 
-    const paymentInfoRequest = httpMock.expectOne(`${environment.BASE_URL}/paymentInfo`);
+        fixture.detectChanges();
 
-    component.selectProcurementMode('automatic');
+        const paymentInfoRequest = httpMock.expectOne(`${environment.BASE_URL}/paymentInfo`);
 
-    expect(component.formGroup.get('mode')?.value).toBe('manual');
-    expect(component.procurementMode).toBe('manual');
-    expect(component.errorMessageKey).toBe('FORMS.PROCUREMENT_MODE._payment_check_pending');
+        component.selectProcurementMode('automatic');
 
-    paymentInfoRequest.flush({ providerUrl: 'https://payments.example.com', gatewaysCount: 1 });
-    tick();
+        expect(component.formGroup.get('mode')?.value).toBe('manual');
+        expect(component.procurementMode).toBe('manual');
+        expect(component.errorMessageKey).toBe('FORMS.PROCUREMENT_MODE._payment_check_pending');
 
-    component.selectProcurementMode('automatic');
+        paymentInfoRequest.flush({ providerUrl: 'https://payments.example.com', gatewaysCount: 1 });
+        await vi.advanceTimersByTimeAsync(0);
 
-    expect(component.formGroup.get('mode')?.value).toBe('automatic');
-    expect(component.procurementMode).toBe('automatic');
-  }));
+        component.selectProcurementMode('automatic');
 
-  it('should block non-manual modes when payment info returns zero gateways', fakeAsync(() => {
-    component.form = new FormGroup({});
-    component.formType = 'create';
-    component.data = {};
+        expect(component.formGroup.get('mode')?.value).toBe('automatic');
+        expect(component.procurementMode).toBe('automatic');
+    });
 
-    fixture.detectChanges();
+    it('should block non-manual modes when payment info returns zero gateways', async () => {
+        component.form = new FormGroup({});
+        component.formType = 'create';
+        component.data = {};
 
-    const paymentInfoRequest = httpMock.expectOne(`${environment.BASE_URL}/paymentInfo`);
-    paymentInfoRequest.flush({ providerUrl: 'https://payments.example.com', gatewaysCount: 0 });
-    tick();
+        fixture.detectChanges();
 
-    component.selectProcurementMode('payment-automatic');
+        const paymentInfoRequest = httpMock.expectOne(`${environment.BASE_URL}/paymentInfo`);
+        paymentInfoRequest.flush({ providerUrl: 'https://payments.example.com', gatewaysCount: 0 });
+        await vi.advanceTimersByTimeAsync(0);
 
-    expect(component.formGroup.get('mode')?.value).toBe('manual');
-    expect(component.procurementMode).toBe('manual');
-    expect(component.errorMessageKey).toBe('FORMS.PROCUREMENT_MODE._payment_gateway_required');
-  }));
+        component.selectProcurementMode('payment-automatic');
+
+        expect(component.formGroup.get('mode')?.value).toBe('manual');
+        expect(component.procurementMode).toBe('manual');
+        expect(component.errorMessageKey).toBe('FORMS.PROCUREMENT_MODE._payment_gateway_required');
+    });
 });

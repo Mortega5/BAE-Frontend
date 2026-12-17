@@ -1,10 +1,8 @@
 import { OptionCardsComponent } from '../option-cards/option-cards.component';
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck, inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEye, faEyeSlash } from '@fortawesome/pro-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 import { SegmentedToggleComponent, SegmentedToggleOption } from 'src/app/shared/segmented-toggle/segmented-toggle.component';
 import { FieldErrorComponent } from 'src/app/shared/field-error/field-error.component';
 import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
@@ -24,6 +22,7 @@ import { OdrlPolicyInputComponent } from '../odrl-policy-input/odrl-policy-input
 import { MultipleSelectComponent } from 'src/app/shared/multiple-select/multiple-select.component';
 import { SearchSelectComponent } from 'src/app/shared/search-select/search-select.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Written out in full, not built as `col-span-${n}`: Tailwind only generates classes it finds
  * literally in the source, so an interpolated one that is never spelled elsewhere (e.g. col-span-4)
  * silently has no CSS and the field collapses to one column. */
@@ -35,20 +34,44 @@ const COL_SPAN_CLASSES: Record<number, string> = {
 };
 
 @Component({
-  selector: 'app-dynamic-form',
-  templateUrl: './dynamic-form.component.html',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, FaIconComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent],
+    selector: 'app-dynamic-form',
+    templateUrl: './dynamic-form.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent, CommonModule, ReactiveFormsModule, TranslatePipe, MarkdownTextareaComponent, StatusFieldComponent, OptionCardsComponent, MultiValueInputComponent, UnitValueInputComponent, RangeValueInputComponent, PhoneNumberInputComponent, TableInputComponent, PaginatedTableComponent, CodeEditorComponent, MultipleSelectComponent, SearchSelectComponent, AttachmentUploadComponent, OdrlPolicyInputComponent, HelpIconComponent, FieldErrorComponent, SegmentedToggleComponent]
 })
-export class DynamicFormComponent {
+export class DynamicFormComponent implements DoCheck {
+  private cdr = inject(ChangeDetectorRef);
+  private lastSignature = '';
   @Input() fields: FormField[] = [];
   @Input() formGroup!: FormGroup;
-  @Input() columns: number = 1;
+  @Input() columns = 1;
 
-  readonly faEye = faEye;
-  readonly faEyeSlash = faEyeSlash;
   /** The password fields shown in the clear right now (by name). It lasts as long as the form does: nothing is kept anywhere. */
   private readonly revealed = new Set<string>();
+
+  /**
+   * The form belongs to the parent, which patches it from code (some of them without emitting events), marks controls as touched and
+   * judges errors with closures (`externalError`), none of which comes through an input. So the state the template draws is compared
+   * on every pass of the parent and a check is scheduled when it moved.
+   */
+  ngDoCheck(): void {
+    const signature = this.stateSignature();
+    if (signature !== this.lastSignature) {
+      this.lastSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private stateSignature(): string {
+    if (!this.formGroup) return '';
+    return this.fields.map(field => {
+      const control = this.formGroup.get(field.name);
+      if (!control) return field.name;
+      let value: string;
+      try { value = JSON.stringify(control.value); } catch { value = String(control.value); }
+      return [field.name, value, control.status, control.touched, control.dirty, field.readonly, field.externalError?.()].join('|');
+    }).join(';');
+  }
 
   /** A password field gets the eye, unless the field says no. */
   canReveal(field: FormField): boolean {

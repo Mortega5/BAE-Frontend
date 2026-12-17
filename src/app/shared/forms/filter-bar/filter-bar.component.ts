@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -7,16 +7,16 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 
 @Component({
-  selector: 'app-filter-bar',
-  standalone: true,
-  imports: [CommonModule, DynamicFormComponent],
-  templateUrl: './filter-bar.component.html',
+    selector: 'app-filter-bar',
+    imports: [DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './filter-bar.component.html'
 })
 export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filters: FormField[] = [];
-  @Input() columns: number = 3;
-  @Input() debounceMs: number = 300;
-  @Output() filtersChange = new EventEmitter<Record<string, any>>();
+  @Input() columns = 3;
+  @Input() debounceMs = 300;
+  @Output() filtersChange = new EventEmitter<Record<string, unknown>>();
 
   form: FormGroup = new FormGroup({});
   private valueChangesSub?: Subscription;
@@ -51,7 +51,7 @@ export class FilterBarComponent implements OnInit, OnChanges, OnDestroy {
     this.filtersChange.emit(this.form.value);
   }
 
-  get value(): Record<string, any> {
+  get value(): Record<string, unknown> {
     return this.form.value;
   }
 }

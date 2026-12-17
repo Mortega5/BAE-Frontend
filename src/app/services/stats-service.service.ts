@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { lastValueFrom, map } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { lastValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {LocalStorageService} from "./local-storage.service";
 
@@ -8,12 +8,13 @@ import {LocalStorageService} from "./local-storage.service";
   providedIn: 'root'
 })
 export class StatsServiceService {
-  public static BASE_URL: String = environment.BASE_URL;
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
 
-  constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
+  public static BASE_URL: string = environment.BASE_URL;
 
   getStats() {
-    let url = `${StatsServiceService.BASE_URL}/stats`;
-    return lastValueFrom(this.http.get<any>(url));
+    const url = `${StatsServiceService.BASE_URL}/stats`;
+    return lastValueFrom(this.http.get<{ services?: string[]; organizations?: string[] }>(url));
   }
 }

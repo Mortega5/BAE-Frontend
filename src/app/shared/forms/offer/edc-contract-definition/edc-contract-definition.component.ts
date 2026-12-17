@@ -1,9 +1,10 @@
-import { reveal } from 'src/app/shared/animations/reveal.animation';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
+import type { ProductOffering, StoredProductOfferingTerm } from 'src/app/models/tmf/product-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { EventMessageService } from "src/app/services/event-message.service";
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -12,32 +13,33 @@ import { FormChangeState } from "../../../../models/interfaces";
 
 interface EdcContractDefinition {
   name: 'edc:contractDefinition';
-  accessPolicy: string;
-  contractPolicy: string;
+  // A string while editing; the stored term holds the parsed policy object (see StoredProductOfferingTerm).
+  accessPolicy: unknown;
+  contractPolicy: unknown;
   dspCompatible: boolean
 }
 
 @Component({
-  animations: [reveal],
-  selector: 'app-edc-contract-definition-form',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    TranslateModule,
-    DynamicFormComponent
-  ],
-  templateUrl: './edc-contract-definition.component.html',
-  styleUrl: './edc-contract-definition.component.css'
+    selector: 'app-edc-contract-definition-form',
+    imports: [
+        ReactiveFormsModule,
+        TranslatePipe,
+        DynamicFormComponent
+    , RevealComponent],
+    templateUrl: './edc-contract-definition.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './edc-contract-definition.component.css'
 })
 export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
+  private eventMessage = inject(EventMessageService);
+
   @Input() form!: AbstractControl;
   @Input() formType!: string;
-  @Input() data: any;
+  @Input() data: ProductOffering | null | undefined;
   @Output() formChange = new EventEmitter<FormChangeState>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private eventMessage: EventMessageService) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -67,8 +69,8 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
   }
 
   private originalValue: EdcContractDefinition | null = null;
-  private hasBeenModified: boolean = false;
-  private isEditMode: boolean = false;
+  private hasBeenModified = false;
+  private isEditMode = false;
 
   get formGroup(): FormGroup {
     return this.form as FormGroup;
@@ -116,9 +118,9 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
     const alreadyInitialized = this.formGroup.contains('accessPolicy');
 
     if (!alreadyInitialized) {
-      let contractDefinition = null;
+      let contractDefinition: StoredProductOfferingTerm | undefined;
       if (this.isEditMode && this.data?.productOfferingTerm && Array.isArray(this.data.productOfferingTerm)) {
-        contractDefinition = this.data.productOfferingTerm.find((el: { name: any }) => el.name === 'edc:contractDefinition');
+        contractDefinition = this.data.productOfferingTerm.find((el: StoredProductOfferingTerm) => el.name === 'edc:contractDefinition');
       }
 
       if (contractDefinition) {
@@ -127,7 +129,7 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
         this.formGroup.addControl('accessPolicy', new FormControl<string>(this.jsonToString(contractDefinition.accessPolicy), [Validators.required, jsonValidator]));
         this.formGroup.addControl('contractPolicy', new FormControl<string>(this.jsonToString(contractDefinition.contractPolicy), [Validators.required, jsonValidator]));
         this.originalValue = {
-          name: contractDefinition.name,
+          name: 'edc:contractDefinition',
           accessPolicy: contractDefinition.accessPolicy,
           contractPolicy: contractDefinition.contractPolicy,
           dspCompatible: true
@@ -190,18 +192,35 @@ export class EdcContractDefinitionComponent implements OnInit, OnDestroy {
       dirtyFields.push('name');
     }
 
-    if (currentValue.accessPolicy !== this.originalValue.accessPolicy) {
+    if (!this.samePolicy(currentValue.accessPolicy, this.originalValue.accessPolicy)) {
       dirtyFields.push('accessPolicy');
     }
 
-    if (currentValue.contractPolicy !== this.originalValue.contractPolicy) {
+    if (!this.samePolicy(currentValue.contractPolicy, this.originalValue.contractPolicy)) {
       dirtyFields.push('contractPolicy');
     }
 
     return dirtyFields;
   }
 
-  private jsonToString(json: any) {
+  /** The stored policy is an object and the form holds its text, so they are compared as JSON, not by reference. */
+  private samePolicy(a: unknown, b: unknown): boolean {
+    return this.canonicalPolicy(a) === this.canonicalPolicy(b);
+  }
+
+  private canonicalPolicy(policy: unknown): string {
+    if (typeof policy === 'string') {
+      if (policy.trim() === '') return '';
+      try {
+        return JSON.stringify(JSON.parse(policy));
+      } catch {
+        return policy;
+      }
+    }
+    return policy == null ? '' : JSON.stringify(policy);
+  }
+
+  private jsonToString(json: unknown) {
     try {
       return JSON.stringify(json, null, 2);
     } catch (err) {

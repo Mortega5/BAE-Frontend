@@ -1,14 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { RouterTestingModule } from '@angular/router/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { LifecycleActionsComponent } from './lifecycle-actions.component';
 
 @Component({
-  standalone: true,
-  imports: [LifecycleActionsComponent],
-  template: `<app-lifecycle-actions textKey="UPDATE_RES_SPEC" itemId="1" editPath="/edit/1" [canPublish]="true" [canDelete]="true" [compact]="compact"></app-lifecycle-actions>`,
+    imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `<app-lifecycle-actions textKey="UPDATE_RES_SPEC" itemId="1" editPath="/edit/1" [canPublish]="true" [canDelete]="true" [compact]="compact"></app-lifecycle-actions>`
 })
 class HostComponent {
   compact = false;
@@ -18,7 +18,7 @@ describe('LifecycleActionsComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HostComponent, RouterTestingModule, TranslateModule.forRoot()] });
+    TestBed.configureTestingModule({ providers: [provideTranslateService(), provideRouter([])], imports: [HostComponent] });
     fixture = TestBed.createComponent(HostComponent);
   });
 

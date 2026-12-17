@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnalyticsConfigComponent } from './analytics-config.component';
-import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
 
 describe('AnalyticsConfigComponent', () => {
@@ -23,10 +23,11 @@ describe('AnalyticsConfigComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule]
-    });
+    imports: [],
+    providers: [{ provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+});
 
-    component = new AnalyticsConfigComponent(TestBed.inject(HttpClient), TestBed.inject(NotificationService));
+    component = TestBed.runInInjectionContext(() => new AnalyticsConfigComponent());
     httpMock = TestBed.inject(HttpTestingController);
   });
 

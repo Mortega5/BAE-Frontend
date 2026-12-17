@@ -5,8 +5,8 @@
   </div>
 
   <app-tabs [activeTab]="role" (activeTabChange)="onRoleChange($event)" [fullWidth]="true">
-    <ng-template appTab="PRODUCT_ORDERS._as_customer" [tabId]="buyerRole" tabIcon="person-arrow-down-to-line" dataCy="asCustomerTab"></ng-template>
-    <ng-template appTab="PRODUCT_ORDERS._as_provider" [tabId]="sellerRole" tabIcon="person-arrow-up-from-line" [tabHidden]="!isSeller" dataCy="asProviderTab"></ng-template>
+    <ng-template appTab="PRODUCT_ORDERS._as_customer" [tabId]="buyerRole" tabIcon="arrow-bar-down" dataCy="asCustomerTab"></ng-template>
+    <ng-template appTab="PRODUCT_ORDERS._as_provider" [tabId]="sellerRole" tabIcon="arrow-bar-up" [tabHidden]="!isSeller" dataCy="asProviderTab"></ng-template>
 
     <div class="w-full h-fit mb-4 p-4">
       <app-filtered-paginated-table data-cy="ordersTable" [columns]="orderColumns" [fetchPage]="fetchOrders"

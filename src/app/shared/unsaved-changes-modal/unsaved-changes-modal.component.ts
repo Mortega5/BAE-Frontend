@@ -1,13 +1,13 @@
-import { Component, HostListener, Input } from '@angular/core';
+import { Component, ChangeDetectorRef, HostListener, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 
 /** "Leave without saving?" prompt for create forms: stay, discard, or save a draft first.
  * The host form calls `confirm()` from its `confirmLeave()` (see unsavedChangesGuard). */
 @Component({
-  selector: 'app-unsaved-changes-modal',
-  standalone: true,
-  imports: [ConfirmModalComponent],
-  templateUrl: './unsaved-changes-modal.component.html',
+    selector: 'app-unsaved-changes-modal',
+    imports: [ConfirmModalComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './unsaved-changes-modal.component.html'
 })
 export class UnsavedChangesModalComponent {
   /** Whether the form is complete enough to be saved (as a draft when creating). */
@@ -18,6 +18,7 @@ export class UnsavedChangesModalComponent {
   @Input() blockUnload = false;
 
   visible = false;
+  private readonly cdr = inject(ChangeDetectorRef);
   private resolveChoice?: (leave: boolean) => void;
   private saveDraft?: () => void;
 
@@ -40,6 +41,8 @@ export class UnsavedChangesModalComponent {
   confirm(saveDraft: () => void): Promise<boolean> {
     this.saveDraft = saveDraft;
     this.visible = true;
+    // Called by the host form (a router guard), not by an event of this view
+    this.cdr.markForCheck();
     return new Promise(resolve => this.resolveChoice = resolve);
   }
 

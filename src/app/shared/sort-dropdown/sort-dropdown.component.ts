@@ -1,10 +1,9 @@
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronDown } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { DropdownPanelComponent } from 'src/app/shared/dropdown-panel/dropdown-panel.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export interface SortOption {
   value: string;
   /** i18n key. */
@@ -14,10 +13,10 @@ export interface SortOption {
 /** "Sort by: <the chosen order> ▾", a link-style trigger that opens a menu with the orders to choose from. For the
  * results of a list (catalogs, search); the page decides what each value asks the server for. */
 @Component({
-  selector: 'app-sort-dropdown',
-  standalone: true,
-  imports: [NgClass, FaIconComponent, TranslateModule, DropdownPanelComponent],
-  templateUrl: './sort-dropdown.component.html',
+    selector: 'app-sort-dropdown',
+    imports: [IconComponent, NgClass, TranslatePipe, DropdownPanelComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './sort-dropdown.component.html'
 })
 export class SortDropdownComponent {
   @Input({ required: true }) options: SortOption[] = [];
@@ -28,7 +27,7 @@ export class SortDropdownComponent {
   @Output() valueChange = new EventEmitter<string>();
 
   open = false;
-  protected readonly chevron = faChevronDown;
+  protected readonly chevron = 'chevron-down';
 
   get selectedLabel(): string {
     return this.options.find(option => option.value === this.value)?.label ?? '';

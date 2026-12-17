@@ -1,5 +1,4 @@
 import { loginAcc, blogEntry, local_items } from "../support/constants"
-import moment from 'moment';
 
 describe('/blog',{
     viewportHeight: 800,

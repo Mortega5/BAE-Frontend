@@ -1,5 +1,5 @@
-import { Component, OnDestroy } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { Component, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
@@ -8,13 +8,20 @@ import { EventMessageService } from 'src/app/services/event-message.service';
 import { SideNavItem, SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories, canOpenAdminSection } from './admin.access';
 import { AdminPaths } from './admin.paths';
+import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
 
 @Component({
-  selector: 'app-admin',
-  templateUrl: './admin.component.html',
-  styleUrl: './admin.component.css'
+    selector: 'app-admin',
+    templateUrl: './admin.component.html',
+    styleUrl: './admin.component.css',
+    imports: [SideNavComponent, RouterOutlet]
 })
 export class AdminComponent implements OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private auth = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+
   readonly paths = AdminPaths;
 
   isListView = true;
@@ -23,13 +30,16 @@ export class AdminComponent implements OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private router: Router, private auth: AuthGuard, private eventMessage: EventMessageService) {
+  constructor() {
     this.router.events
       .pipe(
         filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),
         takeUntil(this.destroy$),
       )
-      .subscribe(() => this.updateIsListView());
+      .subscribe(() => {
+        this.updateIsListView();
+        this.cdr.markForCheck();
+      });
     this.updateIsListView();
 
     this.sections = this.buildSections();
@@ -42,6 +52,7 @@ export class AdminComponent implements OnDestroy {
       )
       .subscribe(() => {
         this.sections = this.buildSections();
+        this.cdr.markForCheck();
         if (!this.canOpenCurrentSection()) {
           this.router.navigateByUrl(this.paths.root());
         } else if (this.onForbiddenCategoryWrite()) {

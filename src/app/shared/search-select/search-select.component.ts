@@ -1,31 +1,32 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, forwardRef, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SelectOption } from 'src/app/models/formFields/form-field.model';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 /** Single/multi-select with a text input that filters `options` by label and subtitle as the user types. Whatever is inside the element with
  * the attribute `searchSelectFooter` is shown at the foot of the dropdown (a toggle that changes the options, for example).
  * Selected values, in multi mode, are shown as removable chips above the input — same pattern
  * as `MultipleSelectComponent`, minus the always-open dropdown. */
 @Component({
-  selector: 'app-search-select',
-  standalone: true,
-  imports: [CommonModule, TranslateModule],
-  templateUrl: './search-select.component.html',
-  styleUrl: './search-select.component.css',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => SearchSelectComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-search-select',
+    imports: [ActivateDirective, TranslatePipe],
+    templateUrl: './search-select.component.html',
+    styleUrl: './search-select.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => SearchSelectComponent),
+            multi: true,
+        },
+    ]
 })
 export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
-  @ViewChild('inputRow') private inputRowRef?: ElementRef<HTMLElement>;
+  private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
-  constructor(private translate: TranslateService, private cdr: ChangeDetectorRef) { }
+  @ViewChild('inputRow') private inputRowRef?: ElementRef<HTMLElement>;
 
   /** A label can be a translation key (the template translates it); plain names come back as they are. */
   private labelOf(option?: SelectOption): string {
@@ -37,45 +38,49 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
   }
 
   @Input() options: SelectOption[] = [];
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
+  @Input() multiple = false;
+  @Input() readonly = false;
   /** False turns it into a plain dropdown: the input cannot be typed in, so there is no search, and the selection cannot be cleared. */
-  @Input() typeable: boolean = true;
-  @Input() placeholder: string = '';
+  @Input() typeable = true;
+  @Input() placeholder = '';
   @Input() id?: string;
   @Input() dataCy?: string;
-  @Output() selectionChange = new EventEmitter<any>();
+  @Output() selectionChange = new EventEmitter<unknown>();
 
   /** Shows a "Create '<query>'" row when no option matches what the user typed. */
-  @Input() allowCreate: boolean = false;
+  @Input() allowCreate = false;
   /** The field-configured creation handler — resolves to the option to select, or rejects
    * with the error to surface via `createFailed`. */
   @Input() createHandler?: (query: string) => Promise<SelectOption>;
   @Output() createRequested = new EventEmitter<string>();
-  @Output() createFailed = new EventEmitter<{ query: string; error: any }>();
+  @Output() createFailed = new EventEmitter<{ query: string; error: unknown }>();
 
   isCreating = false;
 
   /** Plain, forms-independent binding — for consumers that manage selection state directly
    * instead of via `formControlName`/`ngModel` (mirrors `app-paginated-table`'s `[selected]`). */
   @Input()
-  set selected(value: any) {
+  set selected(value: unknown) {
     this.selectedValues = this.normalize(value);
   }
 
   isOpen = false;
   query = '';
-  selectedValues: any[] = [];
+  selectedValues: unknown[] = [];
   /** Computed from the input row's own bounding rect so the dropdown can render
    * `position: fixed` — anchored to the viewport instead of `absolute` within
    * `.search-select-root`, which otherwise gets clipped by any scrollable
    * ancestor (e.g. a modal's own overflow-y-auto content area). */
   dropdownPosition = { top: 0, left: 0, width: 0 };
 
-  private isDisabled: boolean = false;
-  private onChange: (value: any) => void = () => { };
+  private isDisabled = false;
+  private onChange: (value: unknown) => void = () => { };
   private onTouched: () => void = () => { };
-  private readonly repositionDropdown = () => this.updateDropdownPosition();
+  // A native scroll/resize listener: Angular does not know it ran
+  private readonly repositionDropdown = () => {
+    this.updateDropdownPosition();
+    this.cdr.markForCheck();
+  };
 
   get isReadonly(): boolean {
     return this.readonly || this.isDisabled;
@@ -175,8 +180,9 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
 
   /** Matches by reference, falling back to `.id` — options re-fetched from the server are
    * new object instances that still represent the same selected entity. */
-  private matches(a: any, b: any): boolean {
-    return a === b || (a?.id != null && a.id === b?.id);
+  private matches(a: unknown, b: unknown): boolean {
+    const idOf = (v: unknown) => (v as { id?: unknown } | null | undefined)?.id;
+    return a === b || (idOf(a) != null && idOf(a) === idOf(b));
   }
 
   isSelected(option: SelectOption): boolean {
@@ -216,6 +222,7 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
       this.createFailed.emit({ query, error });
     } finally {
       this.isCreating = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -241,25 +248,28 @@ export class SearchSelectComponent implements ControlValueAccessor, OnDestroy {
     this.selectionChange.emit(value);
   }
 
-  writeValue(value: any): void {
+  writeValue(value: unknown): void {
     this.selectedValues = this.normalize(value);
+    // The forms API writes from outside the view
+    this.cdr.markForCheck();
   }
 
-  private normalize(value: any): any[] {
+  private normalize(value: unknown): unknown[] {
     return this.multiple
       ? (Array.isArray(value) ? value : [])
       : (value != null ? [value] : []);
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: unknown) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
+    this.cdr.markForCheck();
   }
 }

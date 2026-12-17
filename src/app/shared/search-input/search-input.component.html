@@ -5,14 +5,14 @@
     @if (control.value) {
     <button type="button" class="app-search-input__clear" (click)="clear()"
       [attr.aria-label]="'ORGANIZATION._clear_search' | translate">
-      <fa-icon [icon]="faXmark"></fa-icon>
+      <app-icon name="x" />
     </button>
     }
     <button type="submit" class="app-search-input__submit" [attr.aria-label]="'DASHBOARD._search' | translate">
       @if (loading) {
-      <fa-icon [icon]="faSpinnerThird" animation="spin"></fa-icon>
+      <app-icon name="loader-2" class="animate-spin" />
       } @else {
-      <fa-icon [icon]="faMagnifyingGlass"></fa-icon>
+      <app-icon name="search" />
       }
     </button>
   </div>

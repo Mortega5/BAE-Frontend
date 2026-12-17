@@ -1,4 +1,4 @@
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { AppIconName } from 'src/app/shared/icon/icons';
 import { ValidatorFn } from '@angular/forms';
 import { CompletionSource } from '@codemirror/autocomplete';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -19,11 +19,11 @@ export interface HelpTooltip {
 interface BaseFormField {
   name: string;
   label: string;
-  icon?: IconDefinition;
+  icon?: AppIconName;
   required?: boolean;
   readonly?: boolean;
   colSpan?: number;
-  defaultValue?: any;
+  defaultValue?: unknown;
   dataCy?: string;
   /** Translation key for a short line under the control explaining what the field does. Use it when
    * the label alone cannot carry the meaning — two adjacent editors whose difference is semantic, say. */
@@ -86,7 +86,7 @@ export interface PhoneNumberFormField extends BaseFormField {
 }
 
 export interface SelectOption {
-  value: any;
+  value: unknown;
   label: string;
   /** Rendered under the label in a muted, smaller style — only honored by `app-search-select`. */
   subtitle?: string;
@@ -122,7 +122,7 @@ export interface BubbleSelectFormField extends BaseFormField {
 
 /** One card of an `optionCards` field. `label`, `description` and `badge` are i18n keys; `icon` is a name from the button icon registry. */
 export interface OptionCardOption {
-  value: any;
+  value: unknown;
   label: string;
   description?: string;
   badge?: string;
@@ -174,8 +174,7 @@ export interface StatusPickerFormField extends BaseFormField {
  * some old records still carry; it's excluded from SELECTABLE_LIFECYCLE_STATUSES
  * below since it's no longer offered as a target, but a status-picker step can
  * still match it via `matchValues` (see buildLifecycleStatusOptions). */
-const LIFECYCLE_STATUSES = ['Active', 'Launched', 'Retired', 'Obsolete'] as const;
-export type LifecycleStatus = typeof LIFECYCLE_STATUSES[number];
+export type LifecycleStatus = 'Active' | 'Launched' | 'Retired' | 'Obsolete';
 
 const SELECTABLE_LIFECYCLE_STATUSES = ['Active', 'Launched', 'Retired'] as const;
 
@@ -186,7 +185,7 @@ const LIFECYCLE_STATUS_ACTIVE_CLASSES: Record<LifecycleStatus, string> = {
   Obsolete: 'text-content-secondary',
 };
 
-export function buildLifecycleStatusOptions(dataCyPrefix: string = '', disabledStatuses: string[] = []): StatusPickerOption[] {
+export function buildLifecycleStatusOptions(dataCyPrefix = '', disabledStatuses: string[] = []): StatusPickerOption[] {
   return SELECTABLE_LIFECYCLE_STATUSES
     .filter(status => !disabledStatuses.includes(status))
     .map(status => ({
@@ -235,21 +234,23 @@ export interface SliderFormField extends BaseFormField {
 export interface TableFormField extends BaseFormField {
   type: 'table';
   columns: TableColumn[];
-  items: any[];
+  items: unknown[];
   multiple?: boolean;
   /** When provided, rows for which this returns false are disabled (no toggle, no row click). */
-  isSelectable?: (item: any) => boolean;
+  // A method, so that a function of the rows of the caller fits (the table only calls it with its own rows)
+  isSelectable?(item: unknown): boolean;
 }
 
 export interface PaginatedTableFormField extends BaseFormField {
   type: 'paginatedTable';
   columns: TableColumn[];
-  fetchPage: (params: PageRequest) => Promise<PageResult<any>>;
+  fetchPage: (params: PageRequest) => Promise<PageResult<unknown>>;
   multiple?: boolean;
   pageSizeOptions?: number[];
   defaultSort?: TableSort;
   /** When provided, rows for which this returns false are disabled (no toggle, no row click). */
-  isSelectable?: (item: any) => boolean;
+  // A method, so that a function of the rows of the caller fits (the table only calls it with its own rows)
+  isSelectable?(item: unknown): boolean;
 }
 
 export type CodeLanguage = 'json' | 'yaml' | 'typescript' | 'javascript';

@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { LifecycleTabsComponent } from './lifecycle-tabs.component';
 
 @Component({
-  standalone: true,
-  imports: [LifecycleTabsComponent],
-  template: `<app-lifecycle-tabs dataCyPrefix="thing" [activeTab]="active" (activeTabChange)="active = $event"><p class="body">table</p></app-lifecycle-tabs>`,
+    imports: [LifecycleTabsComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `<app-lifecycle-tabs dataCyPrefix="thing" [activeTab]="active" (activeTabChange)="active = $event"><p class="body">table</p></app-lifecycle-tabs>`
 })
 class HostComponent {
   active = 'Launched';
@@ -16,7 +16,9 @@ describe('LifecycleTabsComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [HostComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
   });

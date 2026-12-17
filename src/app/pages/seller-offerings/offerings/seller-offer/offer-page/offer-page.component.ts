@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
@@ -12,39 +12,49 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { OfferComponent } from 'src/app/shared/forms/offer/offer.component';
 import { belongsToParty } from 'src/app/shared/session-ownership.util';
 import { environment } from 'src/environments/environment';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { NotFoundStateComponent } from '../../../../../shared/not-found-state/not-found-state.component';
+import { LoadingSpinnerComponent } from '../../../../../shared/loading-spinner/loading-spinner.component';
+import { OfferComponent as OfferComponent_1 } from '../../../../../shared/forms/offer/offer.component';
+import { OfferPreviewModalComponent } from '../../../../../shared/forms/offer/offer-preview-modal/offer-preview-modal.component';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+import type { StoredOffering } from 'src/app/shared/forms/offer/offer.model';
 
 /** The page of the offer form, to make an offer (`.../new`) or to edit one (`.../:id`), in the section of offers, of
  * datasets or of APIs. The form does the work; the page knows the section it was opened from, the party it works for and,
  * when editing, loads the offer; and it hands the preview over to the form. */
 @Component({
-  selector: 'offer-page',
-  templateUrl: './offer-page.component.html',
+    selector: 'offer-page',
+    templateUrl: './offer-page.component.html',
+    imports: [ButtonComponent, NotFoundStateComponent, LoadingSpinnerComponent, OfferComponent_1, OfferPreviewModalComponent, TranslatePipe]
 })
 export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private api = inject(ApiServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
+
   /** The offer being edited, when there is one */
-  offer: any;
+  offer?: StoredOffering;
   loading = false;
-  previewProductOff: any = null;
+  previewProductOff: ProductOffering | null = null;
   previewSubmitMode: 'create' | 'update' | null = null;
-  partyId: any = '';
+  partyId = '';
 
   private destroy$ = new Subject<void>();
   @ViewChild(OfferComponent) private offerForm?: OfferComponent;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private api: ApiServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService,
-    private translate: TranslateService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
         if (ev.type !== 'ChangedSession') return;
         this.initPartyInfo();
+        this.cdr.markForCheck();
         // Another organization is not the one that owns the offer being edited
         if (this.isUpdate && !belongsToParty(this.offer, this.partyId)) {
           this.notificationService.showInfo(this.translate.instant('UPDATE_OFFER._wrong_org_notice'));
@@ -64,6 +74,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
       console.error('Error loading offer', error);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -107,7 +118,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as);
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as);
         if (!loggedOrg) return;
         this.partyId = loggedOrg.partyId;
       }
@@ -123,7 +134,7 @@ export class OfferPageComponent implements OnInit, OnDestroy, LeaveConfirmable {
     this.router.navigate([this.dataset ? SellerOfferingsPaths.datasets.list() : this.apiOffer ? SellerOfferingsPaths.apis.list() : this.blueprintOffer ? SellerOfferingsPaths.blueprints.list() : this.softwareOffer ? SellerOfferingsPaths.software.list() : SellerOfferingsPaths.offers.list()]);
   }
 
-  onPreviewRequested(productOff: any, submitMode: 'create' | 'update' | null = null): void {
+  onPreviewRequested(productOff: ProductOffering, submitMode: 'create' | 'update' | null = null): void {
     this.previewProductOff = productOff;
     this.previewSubmitMode = submitMode;
   }

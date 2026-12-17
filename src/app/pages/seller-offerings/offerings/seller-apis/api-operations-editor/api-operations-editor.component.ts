@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormGroup, ValidatorFn } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { API_ACTIONS, ApiAction, ApiOperation } from 'src/app/models/api-access.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -41,12 +41,14 @@ const ERROR_MESSAGES: Record<string, string> = {
 /** Rows of the API's policies: id, access, path and description, each row a dynamic form; a custom policy has the ODRL
  * policy to write instead of the path. Emits a new list on every edit; the parent owns the data. */
 @Component({
-  selector: 'app-api-operations-editor',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, DynamicFormComponent],
-  templateUrl: './api-operations-editor.component.html',
+    selector: 'app-api-operations-editor',
+    imports: [TranslatePipe, ButtonComponent, DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './api-operations-editor.component.html'
 })
 export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+
   @Input() operations: ApiOperation[] = [];
   @Output() operationsChange = new EventEmitter<ApiOperation[]>();
 
@@ -131,6 +133,7 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
       this.syncAccess(row);
       this.revalidate();
       this.emit();
+      this.cdr.markForCheck();
     });
     return row;
   }

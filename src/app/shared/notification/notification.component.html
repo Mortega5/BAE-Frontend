@@ -8,7 +8,7 @@
         role="status"
       >
         <div class="app-toast-icon">
-          <fa-icon [icon]="icon(notification.type)"></fa-icon>
+          <app-icon [name]="icon(notification.type)" />
         </div>
         <div class="app-toast-body">
           <p class="app-toast-message">{{ notification.message | translate: notification.params }}</p>
@@ -31,7 +31,7 @@
           (click)="notificationService.dismiss(notification.id)"
           [attr.aria-label]="'COMMON._close' | translate"
         >
-          <fa-icon [icon]="faXmark"></fa-icon>
+          <app-icon name="x" />
         </button>
         <div
           class="app-toast-progress"

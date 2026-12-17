@@ -1,33 +1,30 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewEncapsulation, inject, OnInit } from '@angular/core';
 import {NgClass} from "@angular/common";
 import { LocalStorageService } from '../services/local-storage.service';
 import { LoginInfo } from '../models/interfaces';
 import { environment } from 'src/environments/environment';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
-  selector: 'app-chatbot-widget',
-  standalone: true,
-  imports: [NgClass, TranslateModule],
-  templateUrl: './chatbot-widget.component.html',
-  styleUrl: './chatbot-widget.component.css',
-  encapsulation: ViewEncapsulation.None
+    selector: 'app-chatbot-widget',
+    imports: [ActivateDirective, NgClass, TranslatePipe],
+    templateUrl: './chatbot-widget.component.html',
+    styleUrl: './chatbot-widget.component.css',
+    encapsulation: ViewEncapsulation.None
 })
-export class ChatbotWidgetComponent {
+export class ChatbotWidgetComponent implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
+  private el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private localStorage = inject(LocalStorageService);
 
-  args: any;
-  state: Boolean;
-  messages: Array<any>;
-  chatbox: any;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private el: ElementRef,
-    private localStorage: LocalStorageService
-  ){}
+  state: boolean;
+  messages: { name: string; message: string; role?: string }[];
+  chatbox: HTMLElement;
 
   ngOnInit() {
-    this.chatbox = this.el.nativeElement.querySelector('.chatbox__support')
+    this.chatbox = this.el.nativeElement.querySelector<HTMLElement>('.chatbox__support')!
 
     this.state = false;
     this.messages = [];
@@ -42,8 +39,9 @@ export class ChatbotWidgetComponent {
   toggleState() {
     this.state = !this.state;
     this.cdr.detectChanges();
-    this.chatbox = this.el.nativeElement.querySelector('.chatbox__support')
+    this.chatbox = this.el.nativeElement.querySelector<HTMLElement>('.chatbox__support')!
     this.updateChatText();
+    this.cdr.markForCheck();
     // show or hides the box
     /*if(this.state) {
       this.chatbox.classList.add('chatbox--active')
@@ -54,8 +52,8 @@ export class ChatbotWidgetComponent {
   }
 
   onSendButton() {
-    const textField = this.chatbox.querySelector('input');
-    let text1 = textField.value
+    const textField = this.chatbox.querySelector('input')!;
+    const text1 = textField.value
 
     if (text1 === "") {
       return;
@@ -69,17 +67,17 @@ export class ChatbotWidgetComponent {
 
     // The user is logged in
     if (userInfo.id) {
-      let roles = []
+      let roles: string[]
       role = environment.BUYER_ROLE;
       name = userInfo.username
 
       if (userInfo.logged_as !== userInfo.id) {
-        let loggedOrg = userInfo.organizations.find((element: { id: any; }) => element.id == userInfo.logged_as)
-        roles = loggedOrg.roles.map((elem: any) => {
+        const loggedOrg = userInfo.organizations.find(element => element.id == userInfo.logged_as)!
+        roles = loggedOrg.roles.map(elem => {
           return elem.name
         })
       } else {
-        roles = userInfo.roles.map((elem: any) => {
+        roles = userInfo.roles.map(elem => {
           return elem.name
         })
       }
@@ -89,7 +87,7 @@ export class ChatbotWidgetComponent {
       }
     }
 
-    let msg1 = { name: name, message: text1, role: role }
+    const msg1 = { name: name, message: text1, role: role }
     this.messages.push(msg1);
 
     this.updateChatText()
@@ -105,7 +103,7 @@ export class ChatbotWidgetComponent {
     })
     .then(r => r.json())
     .then(r => {
-      let msg2 = { name: "DomeGPT", message: r.answer };
+      const msg2 = { name: "DomeGPT", message: r.answer };
       this.messages.push(msg2);
       this.updateChatText()
     }).catch((error) => {
@@ -115,8 +113,8 @@ export class ChatbotWidgetComponent {
   }
 
   updateChatText() {
-    var html = '';
-    this.messages.slice().reverse().forEach(function(item, index) {
+    let html = '';
+    this.messages.slice().reverse().forEach(function(item) {
       if (item.name === "DomeGPT") {
         html += '<div class="messages__item messages__item--visitor">' + item.message + '</div>'
       } else {
@@ -124,9 +122,10 @@ export class ChatbotWidgetComponent {
       }
     });
 
-    const chatmessage = this.chatbox.querySelector('.chatbox__messages');
+    const chatmessage = this.chatbox.querySelector('.chatbox__messages')!;
     chatmessage.innerHTML = html;
 
     this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 }

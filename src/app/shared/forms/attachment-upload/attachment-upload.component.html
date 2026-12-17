@@ -1,25 +1,22 @@
 <div class="w-full" [attr.data-cy]="dataCy">
   @if (canAddMore && !isReadonly) {
   <div class="flex w-full justify-center justify-items-center">
-    <ngx-file-drop class="m-4 p-4 w-full" [dropZoneClassName]="'rounded-2xl border border-dashed border-line-input'"
-      dropZoneLabel="Drop files here" [accept]="accept" [multiple]="multiple" [disabled]="uploading"
-      (onFileDrop)="dropped($event)">
-      <ng-template class="w-full" ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
-        <div class="w-full flex flex-col justify-items-center justify-center py-2">
-          <svg class="w-12 h-12 text-primary-100 dark:text-primary-50 mx-auto" aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M15 17h3a3 3 0 0 0 0-6h-.025a5.56 5.56 0 0 0 .025-.5A5.5 5.5 0 0 0 7.207 9.021C7.137 9.017 7.071 9 7 9a4 4 0 1 0 0 8h2.167M12 19v-9m0 0-2 2m2-2 2 2" />
-          </svg>
-          <div class="flex w-full justify-center">
-            <p class="text-content-muted mr-2 w-fit">{{ dropLabel | translate }}
-              <button type="button" [attr.data-cy]="dataCy ? dataCy + 'SelectFile' : null" (click)="openFileSelector()"
-                class="font-medium text-primary-100 dark:text-primary-50 hover:underline">{{ selectLabel | translate }}</button>
-            </p>
-          </div>
+    <div class="attachment-dropzone m-4 p-4 w-full rounded-2xl border border-dashed" [class.is-dragging]="dragging"
+      [class.opacity-60]="dropDisabled" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)">
+      <input #fileInput type="file" class="hidden" [accept]="accept" [multiple]="multiple" [disabled]="dropDisabled"
+        (change)="onFilesSelected($event)" />
+      <div class="w-full flex flex-col justify-items-center justify-center py-2">
+        <app-icon name="cloud-upload" class="block mx-auto text-5xl text-accent" />
+        <div class="flex w-full justify-center">
+          <p class="text-content-muted mr-2 w-fit">{{ dropLabel | translate }}
+            <button type="button" [attr.data-cy]="dataCy ? dataCy + 'SelectFile' : null" [disabled]="dropDisabled"
+              (click)="fileInput.click()"
+              class="font-medium text-accent hover:underline">{{ selectLabel | translate }}</button>
+          </p>
         </div>
-      </ng-template>
-    </ngx-file-drop>
+      </div>
+    </div>
   </div>
   }
 
@@ -33,12 +30,7 @@
     <div class="relative shrink-0 w-28 snap-start" [attr.data-cy]="dataCy ? dataCy + 'Uploading' : null">
       <div
         class="relative w-28 h-20 rounded-lg overflow-hidden bg-surface-muted dark:bg-secondary-300 border border-line flex items-center justify-center">
-        <svg class="w-6 h-6 text-primary-100 dark:text-primary-50 animate-spin" aria-hidden="true"
-          xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor"
-            d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647Z" />
-        </svg>
+        <app-icon name="loader-2" class="animate-spin text-2xl text-accent" />
       </div>
       <p class="mt-1 text-xs text-content-muted text-center truncate">{{ 'FORMS.ATTACHMENT._uploading' |
         translate }} {{ uploadProgress }}%</p>
@@ -54,17 +46,13 @@
         [attr.data-cy]="canPreview(att) && dataCy ? dataCy + 'Preview' : null"
         (click)="canPreview(att) && openPreview(att)" (keydown.enter)="canPreview(att) && openPreview(att)">
         @if (isImage(att)) {
-        <img [src]="att.url" [alt]="att.name" class="w-full h-full object-cover" />
+        <img [src]="att.url" [alt]="att.name" class="size-full object-cover" />
         } @else {
         <div class="flex flex-col items-center gap-1">
-          <svg class="w-8 h-8 text-primary-100 dark:text-primary-50" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-            fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round"
-              d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-          </svg>
+          <app-icon name="file" class="text-3xl text-accent" />
           @if (fileExtension(att)) {
           <span
-            class="px-1.5 py-0.5 text-[10px] leading-none font-bold uppercase tracking-wide text-primary-100 dark:text-primary-50 bg-surface border border-primary-100/40 dark:border-primary-50/40 rounded">
+            class="px-1.5 py-0.5 text-[10px] leading-none font-bold uppercase tracking-wide text-accent bg-surface border border-primary-100/40 dark:border-primary-50/40 rounded-sm">
             {{ fileExtension(att) }}
           </span>
           }
@@ -72,7 +60,7 @@
         }
         @if (!isReadonly) {
         <app-button type="button" (click)="$event.stopPropagation(); remove(att)" [attr.data-cy]="dataCy ? dataCy + 'Remove' : null"
-          variant="danger" size="xs" shape="pill" prefixIcon="xmark" class="z-10 absolute top-1 right-1 shadow" />
+          variant="danger" size="xs" shape="pill" prefixIcon="x" class="z-10 absolute top-1 right-1 shadow-sm" />
         }
       </div>
       <p class="mt-1 text-xs text-content-secondary text-center truncate" [title]="att.name">{{ att.name }}

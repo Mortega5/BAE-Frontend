@@ -1,11 +1,9 @@
-import { CommonModule } from '@angular/common';
-import { HttpClient, HttpEventType } from '@angular/common/http';
-import { Component, EventEmitter, Input, Output, forwardRef } from '@angular/core';
+
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
+import { Component, EventEmitter, Input, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { FileSystemFileEntry, NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
+import { TranslatePipe } from '@ngx-translate/core';
 import { lastValueFrom } from 'rxjs';
-import { v4 as uuidv4 } from 'uuid';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { environment } from 'src/environments/environment';
@@ -13,6 +11,7 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { PREVIEW_MAX_BYTES, previewOfBlob, saveBlob, TextPreview, totalBytesOf } from 'src/app/shared/text-preview/text-preview';
 import { TextPreviewModalComponent } from 'src/app/shared/text-preview/text-preview-modal.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export interface UploadedAttachment {
   name: string;
   url: string;
@@ -23,29 +22,43 @@ export interface UploadedAttachment {
 
 /** Drag-and-drop file upload, in the same visual language as the app's existing
  * attachment drop zones (create/update-product-spec). Single or multi-file, with a
- * configurable accept filter and drop/select label texts. */
+ * configurable accept filter and drop/select label texts.
+ *
+ * The drop zone is plain HTML5 (`dragover`/`dragleave`/`drop` on a div plus a hidden
+ * `<input type="file">` behind the "select" button), no third-party library:
+ * - folders dropped on the zone are ignored; only files are taken.
+ * - a single-file zone (`multiple` false) takes the first file only.
+ * - the zone is inert while an upload or image check runs, and hidden when readonly.
+ * - while a drag hovers it, it gets the `is-dragging` class (highlighted border).
+ * Theme: border colours are the `--attachment-drop-*` tokens declared in styles.css, read by
+ * the `.attachment-dropzone` class in this component's css; a theme overrides the tokens. */
 @Component({
-  selector: 'app-attachment-upload',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, NgxFileDropModule, ButtonComponent, TextPreviewModalComponent],
-  templateUrl: './attachment-upload.component.html',
-  styleUrl: './attachment-upload.component.css',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => AttachmentUploadComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-attachment-upload',
+    imports: [IconComponent, TranslatePipe, ButtonComponent, TextPreviewModalComponent],
+    templateUrl: './attachment-upload.component.html',
+    styleUrl: './attachment-upload.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => AttachmentUploadComponent),
+            multi: true,
+        },
+    ]
 })
 export class AttachmentUploadComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private http = inject(HttpClient);
+  private attachmentService = inject(AttachmentServiceService);
+  private notificationService = inject(NotificationService);
+
   /** File type filter passed straight to the native picker/drop zone, e.g. 'image/*', '.pdf,.docx'. */
-  @Input() accept: string = '*/*';
-  @Input() multiple: boolean = false;
-  @Input() readonly: boolean = false;
+  @Input() accept = '*/*';
+  @Input() multiple = false;
+  @Input() readonly = false;
   @Input() maxFileSize: number = environment.MAX_FILE_SIZE;
-  @Input() dropLabel: string = 'FORMS.ATTACHMENT._drop_label';
-  @Input() selectLabel: string = 'FORMS.ATTACHMENT._select_label';
+  @Input() dropLabel = 'FORMS.ATTACHMENT._drop_label';
+  @Input() selectLabel = 'FORMS.ATTACHMENT._select_label';
   @Input() dataCy?: string;
   /** Keep picked files local instead of uploading them to the media service right away: the
    * value carries the `File` (and a local preview URL) so the caller uploads it on save. */
@@ -55,11 +68,11 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   @Input() previewable = false;
   /** Also check that the picked file really decodes as an image (not just that its name/MIME says so). */
   @Input() validateImage = false;
-  @Output() filesChange = new EventEmitter<any>();
+  @Output() filesChange = new EventEmitter<UploadedAttachment | UploadedAttachment[] | null>();
 
   /** Plain, forms-independent binding — mirrors app-search-select's `[selected]`. */
   @Input()
-  set files(value: any) {
+  set files(value: UploadedAttachment | UploadedAttachment[] | null | undefined) {
     this.attachments = this.normalize(value);
   }
 
@@ -68,23 +81,17 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   preview: TextPreview | null = null;
   previewError: string | null = null;
   downloading = false;
-  uploading: boolean = false;
+  uploading = false;
   /** True while a picked image is being decoded to check it is a real image. */
   private checking = false;
   uploadProgress: number | null = null;
   errorMessage: string | null = null;
 
-  private isDisabled: boolean = false;
-  private onChange: (value: any) => void = () => { };
+  private isDisabled = false;
+  private onChange: (value: UploadedAttachment | UploadedAttachment[] | null) => void = () => { };
   private onTouched: () => void = () => { };
-  private errorTimeout: any;
+  private errorTimeout: ReturnType<typeof setTimeout> | undefined;
   private readonly filenameRegex = /^[A-Za-z0-9_.-]+$/;
-
-  constructor(
-    private http: HttpClient,
-    private attachmentService: AttachmentServiceService,
-    private notificationService: NotificationService,
-  ) { }
 
   /** The tile opens the preview when the field is `previewable` and there is something to read: the local file or its `url`. */
   canPreview(att: UploadedAttachment): boolean {
@@ -105,6 +112,8 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       if (this.previewing === att) this.preview = preview;
     } catch {
       if (this.previewing === att) this.previewError = 'FORMS.TEXT_PREVIEW._error';
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -134,6 +143,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       this.notificationService.showError('FORMS.TEXT_PREVIEW._download_error');
     } finally {
       this.downloading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -161,12 +171,55 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     return match ? match[1].toUpperCase() : '';
   }
 
-  dropped(files: NgxFileDropEntry[]): void {
-    if (this.isReadonly || this.uploading || this.checking) return;
-    for (const droppedFile of files) {
-      if (!droppedFile.fileEntry.isFile) continue;
-      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-      fileEntry.file(file => this.handleFile(file));
+
+  /** True while a drag is hovering the drop zone, to highlight it. */
+  dragging = false;
+
+  /** The drop zone is inert while an upload or an image check is running. */
+  get dropDisabled(): boolean {
+    return this.uploading || this.checking;
+  }
+
+  onDragOver(event: DragEvent): void {
+    // preventDefault is what makes the zone a valid drop target (and stops the browser opening the file)
+    event.preventDefault();
+    if (this.dropDisabled) return;
+    this.dragging = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    // dragleave also fires when the pointer moves onto a child element: only clear when it truly leaves the zone
+    const zone = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && zone.contains(event.relatedTarget)) return;
+    this.dragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = false;
+    const transfer = event.dataTransfer;
+    if (!transfer) return;
+    // Folders are skipped, as they always were: they show up as entries that are not files
+    const files = Array.from(transfer.items ?? [])
+      .filter(item => item.kind === 'file' && item.webkitGetAsEntry?.()?.isFile !== false)
+      .map(item => item.getAsFile())
+      .filter((file): file is File => !!file);
+    this.dropped(files.length > 0 || transfer.items?.length ? files : Array.from(transfer.files));
+  }
+
+  /** The native picker (`<input type="file">`) selection. */
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.dropped(Array.from(input.files ?? []));
+    // Reset so picking the same file again still fires `change`
+    input.value = '';
+  }
+
+  dropped(files: File[]): void {
+    if (this.isReadonly || this.dropDisabled) return;
+    // A single-file zone only takes one file, like the picker would
+    for (const file of this.multiple ? files : files.slice(0, 1)) {
+      this.handleFile(file);
     }
   }
 
@@ -188,6 +241,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       this.checking = false;
       if (valid) this.processFile(file);
       else this.showInlineUploadError('FORMS.ATTACHMENT._invalid_image');
+      this.cdr.markForCheck();
     });
   }
 
@@ -212,15 +266,15 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       return;
     }
 
-    const name = `${uuidv4()}_${file.name}`;
+    const name = `${crypto.randomUUID()}_${file.name}`;
     if (!this.filenameRegex.test(name)) {
       this.showInlineUploadError('FORMS.ATTACHMENT._invalid_name');
       return;
     }
 
     const reader = new FileReader();
-    reader.onload = (e: any) => {
-      const base64String: string = e.target.result.split(',')[1];
+    reader.onload = (e: ProgressEvent<FileReader>) => {
+      const base64String: string = (e.target?.result as string).split(',')[1];
       const fileBody = {
         content: { name, data: base64String },
         contentType: file.type,
@@ -228,6 +282,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
       };
       this.uploading = true;
       this.uploadProgress = 0;
+      this.cdr.markForCheck();
       this.attachmentService.uploadFileWithProgress(fileBody).subscribe({
         next: (event) => {
           if (event.type === HttpEventType.UploadProgress && event.total) {
@@ -236,19 +291,21 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
             this.uploading = false;
             this.uploadProgress = null;
             const data = event.body;
-            const uploaded: UploadedAttachment = { name: file.name, url: data.content, attachmentType: file.type };
+            const uploaded: UploadedAttachment = { name: file.name, url: data?.content ?? '', attachmentType: file.type };
             this.attachments = this.multiple ? [...this.attachments, uploaded] : [uploaded];
             this.emitChange();
             this.notificationService.showSuccess('FORMS.ATTACHMENT._upload_success');
           }
+          this.cdr.markForCheck();
         },
-        error: (error: any) => {
+        error: (error: HttpErrorResponse) => {
           this.uploading = false;
           this.uploadProgress = null;
           this.notificationService.showError(
             this.isSizeError(error) ? 'FORMS.ATTACHMENT._too_large' : 'FORMS.ATTACHMENT._upload_error',
             { details: error?.error?.error || error?.error?.message || error?.message }
           );
+          this.cdr.markForCheck();
         },
       });
     };
@@ -256,7 +313,7 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
   }
 
   /** A 413, or the 400 some backends (Django, Express) answer when the request body exceeds their limit. */
-  private isSizeError(error: any): boolean {
+  private isSizeError(error: HttpErrorResponse): boolean {
     if (error?.status === 413) return true;
     if (error?.status !== 400) return false;
     const body = error?.error;
@@ -286,8 +343,12 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
 
   private showInlineUploadError(key: string): void {
     this.errorMessage = key;
+    this.cdr.markForCheck();
     if (this.errorTimeout) clearTimeout(this.errorTimeout);
-    this.errorTimeout = setTimeout(() => { this.errorMessage = null; }, 3000);
+    this.errorTimeout = setTimeout(() => {
+      this.errorMessage = null;
+      this.cdr.markForCheck();
+    }, 3000);
   }
 
   private emitChange(): void {
@@ -297,24 +358,27 @@ export class AttachmentUploadComponent implements ControlValueAccessor {
     this.filesChange.emit(value);
   }
 
-  writeValue(value: any): void {
+  writeValue(value: UploadedAttachment | UploadedAttachment[] | null | undefined): void {
     this.attachments = this.normalize(value);
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
-  private normalize(value: any): UploadedAttachment[] {
+  private normalize(value: UploadedAttachment | UploadedAttachment[] | null | undefined): UploadedAttachment[] {
     if (!value) return [];
     return Array.isArray(value) ? value : [value];
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: UploadedAttachment | UploadedAttachment[] | null) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
+    this.cdr.markForCheck();
   }
 }

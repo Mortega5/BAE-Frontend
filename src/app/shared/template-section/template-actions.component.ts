@@ -1,5 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
-import { faCopy, faToggleOff, faToggleOn } from '@fortawesome/pro-solid-svg-icons';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { TemplateBase } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
@@ -20,7 +19,7 @@ export function copyNameOf(name: string, suffix: string, max = MAX_NAME): string
 
 /** What makes a copy of a template, for the kind that offers it: it asks for the name of each attempt (1, 2, 3…) while the proxy says it is taken. */
 export interface TemplateDuplicator {
-  duplicate(template: any, nameOf: (attempt: number) => string): Promise<TemplateBase>;
+  duplicate(template: TemplateBase, nameOf: (attempt: number) => string): Promise<TemplateBase>;
 }
 
 /** What switches a template of the platform on or off, for the kind that has them. */
@@ -38,16 +37,19 @@ type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
  * `_view` (for a template that cannot be changed, which opens the same page), `_duplicate`, `_duplicate_success`, `_duplicate_error`, `_copy_suffix`, `_copy_suffix_n` (with the number), `_enable`, `_disable`, `_enabled_success`,
  * `_disabled_success` and `_switch_error`. */
 @Component({
-  selector: 'app-template-actions',
-  standalone: true,
-  imports: [LifecycleActionsComponent],
-  template: `
+    selector: 'app-template-actions',
+    imports: [LifecycleActionsComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <app-lifecycle-actions [textKey]="textKey" [itemId]="template?.id" [editPath]="template ? editPath(template.id) : undefined" [editLabel]="template?.editable === false ? textKey + '._view' : undefined"
-      [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting" [deleteMessage]="deleteMessage"
+      [canDelete]="!!template && template.editable !== false" [compact]="compact" [busy]="acting()" [deleteMessage]="deleteMessage"
       [extraActions]="extraActions" (extra)="onExtra($event)" (delete)="remove()"></app-lifecycle-actions>
-  `,
+  `
 })
 export class TemplateActionsComponent implements OnChanges {
+  private notifications = inject(NotificationService);
+  private translate = inject(TranslateService);
+
   @Input() template?: ActedTemplate;
   /** What deletes it: the service of its kind. */
   @Input({ required: true }) service!: TemplateRemover;
@@ -63,25 +65,21 @@ export class TemplateActionsComponent implements OnChanges {
   @Input() switcher?: TemplateSwitcher;
   /** The template was deleted, copied or switched from here: the list has to reload. */
   @Output() changed = new EventEmitter<void>();
-  acting = false;
+  /** A signal: it is cleared after an await, where OnPush would not notice a plain field. */
+  readonly acting = signal(false);
   extraActions: LifecycleExtraAction[] = [];
-
-  constructor(
-    private notifications: NotificationService,
-    private translate: TranslateService,
-  ) {}
 
   ngOnChanges(): void {
     const actions: LifecycleExtraAction[] = [];
     if (this.template && this.duplicator) {
-      actions.push({ id: 'duplicate', label: `${this.textKey}._duplicate`, icon: faCopy, dataCy: 'duplicateAction' });
+      actions.push({ id: 'duplicate', label: `${this.textKey}._duplicate`, icon: 'copy', dataCy: 'duplicateAction' });
     }
     if (this.template && this.switcher) {
       const on = this.template.enabled !== false;
       actions.push({
         id: on ? 'disable' : 'enable',
         label: `${this.textKey}._${on ? 'disable' : 'enable'}`,
-        icon: on ? faToggleOff : faToggleOn,
+        icon: on ? 'toggle-left' : 'toggle-right',
         dataCy: on ? 'disableAction' : 'enableAction',
       });
     }
@@ -131,14 +129,15 @@ export class TemplateActionsComponent implements OnChanges {
 
   /** Runs an action with the menu busy; what it did is told to the user, and the list reloads. A failure is told with what the proxy said. */
   private async act(action: () => Promise<void>, errorKey: string): Promise<void> {
-    this.acting = true;
+    this.acting.set(true);
     try {
       await action();
       this.changed.emit();
-    } catch (error: any) {
-      this.notifications.showError(errorKey, { details: error?.error?.error || error?.error?.message || error?.message });
+    } catch (error: unknown) {
+      const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
+      this.notifications.showError(errorKey, { details: e?.error?.error || e?.error?.message || e?.message });
     } finally {
-      this.acting = false;
+      this.acting.set(false);
     }
   }
 }

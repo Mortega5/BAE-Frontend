@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-3">
   <div class="relative">
     <app-table-input [columns]="columns" [items]="items" [multiple]="multiple" [selectable]="selectable"
-      [clickable]="clickable" [readonly]="readonly || loading" [isSelectable]="isSelectable" [ngModel]="selected"
+      [clickable]="clickable" [readonly]="readonly || loading" [isSelectable]="isSelectable" [ngModel]="selected" [ngModelOptions]="{ standalone: true }"
       [sort]="sort" [activeItem]="activeItem" [maxHeight]="maxHeight" [reserveBelow]="reserveBelow" [selectedCount]="selectedCount" [emptyMessage]="emptyMessage"
       [selectedCountLabel]="'FORMS.PAGINATED_TABLE._selected_count' | translate: { count: selectedCount }"
       (ngModelChange)="onSelectionChange($event)" (rowClick)="onRowClick($event)"
@@ -26,7 +26,7 @@
       <span class="hidden sm:inline">{{ 'FORMS.PAGINATED_TABLE._rows_per_page' | translate }}</span>
       <select
         class="bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-focus focus:border-primary-100 p-1.5 text-center"
-        [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+        [ngModel]="pageSize" [ngModelOptions]="{ standalone: true }" (ngModelChange)="onPageSizeChange($event)">
         @for (size of pageSizeOptions; track size) {
         <option [ngValue]="size">{{ size }}</option>
         }
@@ -38,7 +38,7 @@
     </div>
 
     <div class="flex items-center gap-1">
-      <app-button type="button" variant="ghost" size="sm" prefixIcon="angles-left"
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="chevrons-left"
         [disabled]="currentPage === 1" (click)="goToPage(1)">
         <span class="sr-only">{{ 'FORMS.PAGINATED_TABLE._first' | translate }}</span>
       </app-button>
@@ -49,7 +49,7 @@
       </app-button>
 
       <span
-        class="inline-flex items-center justify-center min-w-[1.75rem] h-7 px-2 rounded-md text-xs font-semibold bg-primary-100/10 text-primary-100 dark:text-primary-50 border border-primary-100/30 dark:border-primary-50/30">
+        class="inline-flex items-center justify-center min-w-[1.75rem] h-7 px-2 rounded-md text-xs font-semibold bg-primary-100/10 text-accent border border-primary-100/30 dark:border-primary-50/30">
         {{ currentPage }}
       </span>
 
@@ -58,7 +58,7 @@
         <span class="sr-only">{{ 'FORMS.PAGINATED_TABLE._next' | translate }}</span>
       </app-button>
 
-      <app-button type="button" variant="ghost" size="sm" prefixIcon="angles-right"
+      <app-button type="button" variant="ghost" size="sm" prefixIcon="chevrons-right"
         [disabled]="currentPage === totalPages" (click)="goToPage(totalPages)">
         <span class="sr-only">{{ 'FORMS.PAGINATED_TABLE._last' | translate }}</span>
       </app-button>

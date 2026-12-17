@@ -1,28 +1,40 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
 import { TabDirective } from './tab.directive';
 import { TabsComponent } from './tabs.component';
 
 @Component({
-  standalone: true,
-  imports: [TabsComponent, TabDirective],
-  template: `
-    <app-tabs [(activeTab)]="active" [variant]="variant">
+    imports: [TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
+    <app-tabs [(activeTab)]="active" [variant]="variant()">
       <ng-template appTab="First" tabId="first" dataCy="firstTab"><p class="body">first body</p></ng-template>
-      <ng-template appTab="Second" tabId="second" [tabHidden]="hideSecond"><p class="body">second body</p></ng-template>
-      <ng-template appTab="Third" tabId="third" [tabCount]="thirdCount"></ng-template>
+      <ng-template appTab="Second" tabId="second" [tabHidden]="hideSecond()"><p class="body">second body</p></ng-template>
+      <ng-template appTab="Third" tabId="third" [tabCount]="thirdCount()"></ng-template>
       <p class="shared">shared body</p>
     </app-tabs>
-  `,
+  `
 })
 class HostComponent {
-  active?: string;
-  hideSecond = false;
-  variant: 'pill' | 'underline' = 'pill';
-  thirdCount: number | null | undefined = 7;
+  active = signal<string | undefined>(undefined);
+  hideSecond = signal(false);
+  variant = signal<'pill' | 'underline'>('pill');
+  thirdCount = signal<number | null | undefined>(7);
 }
+
+@Component({
+    imports: [TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
+    <app-tabs continuityKey="spec-group" activeTab="b">
+      <ng-template appTab="A" tabId="a"></ng-template>
+      <ng-template appTab="B" tabId="b"></ng-template>
+    </app-tabs>
+  `
+})
+class GroupHostComponent {}
 
 describe('TabsComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
@@ -30,8 +42,9 @@ describe('TabsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HostComponent, TranslateModule.forRoot()],
-    }).compileComponents();
+      imports: [HostComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
 
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
@@ -51,7 +64,7 @@ describe('TabsComponent', () => {
     tabButtons()[1].click();
     fixture.detectChanges();
 
-    expect(host.active).toBe('second');
+    expect(host.active()).toBe('second');
     expect(body()).toBe('second body');
   });
 
@@ -64,9 +77,9 @@ describe('TabsComponent', () => {
   });
 
   it('hides tabs marked as hidden and falls back when the active one is hidden', () => {
-    host.active = 'second';
+    host.active.set('second');
     fixture.detectChanges();
-    host.hideSecond = true;
+    host.hideSecond.set(true);
     fixture.detectChanges();
 
     expect(tabButtons().length).toBe(2);
@@ -83,7 +96,7 @@ describe('TabsComponent', () => {
   });
 
   it('can go back to the underline style', () => {
-    host.variant = 'underline';
+    host.variant.set('underline');
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.tabs-track')).toBeNull();
@@ -95,12 +108,24 @@ describe('TabsComponent', () => {
     expect(tabButtons()[2].textContent).toContain('7');
     expect(tabButtons()[0].textContent?.trim()).toBe('First');
 
-    host.thirdCount = 0;
+    host.thirdCount.set(0);
     fixture.detectChanges();
     expect(tabButtons()[2].textContent).toContain('0');
 
-    host.thirdCount = undefined;
+    host.thirdCount.set(undefined);
     fixture.detectChanges();
     expect(tabButtons()[2].textContent?.trim()).toBe('Third');
+  });
+
+  it('continues the indicator of the strip of its group that was destroyed a moment ago, so it slides instead of appearing in place', () => {
+    const first = TestBed.createComponent(GroupHostComponent);
+    first.detectChanges();
+    // a strip with nothing before it draws its indicator in place and turns the transition on a frame later
+    expect(first.nativeElement.querySelector('.tabs-indicator').classList).not.toContain('is-placed');
+    first.destroy();
+
+    const second = TestBed.createComponent(GroupHostComponent);
+    second.detectChanges();
+    expect(second.nativeElement.querySelector('.tabs-indicator').classList).toContain('is-placed');
   });
 });

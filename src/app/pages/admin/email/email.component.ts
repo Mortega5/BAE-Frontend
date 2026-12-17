@@ -1,6 +1,6 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import {
   CONTACT_US_SUPPORT_TYPES,
@@ -11,6 +11,10 @@ import { FormField } from 'src/app/models/formFields/form-field.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { emailAddressValidator, hostnameValidator, portValidator } from 'src/app/validators/validators';
 import { environment } from 'src/environments/environment';
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { DynamicFormComponent } from '../../../shared/forms/dynamic-form/dynamic-form.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface EmailConfig {
   smtpServer?: string;
@@ -29,11 +33,17 @@ type ContactUsDestinationControlName =
   | 'contactUsLegalEmail';
 
 @Component({
-  selector: 'email',
-  templateUrl: './email.component.html',
-  styleUrl: './email.component.css'
+    selector: 'email',
+    templateUrl: './email.component.html',
+    styleUrl: './email.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ContentCardComponent, DynamicFormComponent, FormsModule, ReactiveFormsModule, ButtonComponent, TranslatePipe]
 })
 export class EmailComponent implements OnInit {
+  private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
+  private notificationService = inject(NotificationService);
+
 
   private readonly configUrl = `${environment.BASE_URL}/charging/api/orderManagement/notify/config`;
 
@@ -100,11 +110,6 @@ export class EmailComponent implements OnInit {
     contactUsLegalEmail: new FormControl('', [emailAddressValidator])
   });
 
-  constructor(
-    private http: HttpClient,
-    private notificationService: NotificationService
-  ) { }
-
   ngOnInit() {
     this.getConfig();
   }
@@ -114,7 +119,7 @@ export class EmailComponent implements OnInit {
     return this.loading || !this.configLoaded || this.saving || this.testing;
   }
 
-  private getErrorDetails(error: any): string | undefined {
+  private getErrorDetails(error: HttpErrorResponse | undefined): string | undefined {
     return error?.error?.error || error?.message || undefined;
   }
 
@@ -133,7 +138,7 @@ export class EmailComponent implements OnInit {
         type: 'string', name: 'email', label: 'ADMIN._sourceEmail', placeholder: 'ADMIN._ph_sourceEmail', required: true, maxLength: 100,
         errorMessages: { invalidEmail: 'ADMIN._emailAddressInvalid' }, help: 'ADMIN._sourceEmailHelp', dataCy: 'adminSourceEmail'
       },
-      { type: 'string', name: 'emailUser', label: 'ADMIN._emailUser', placeholder: 'ADMIN._ph_emailUser', required: true, maxLength: 100, help: 'ADMIN._emailUserHelp', dataCy: 'adminEmailUser' },
+      { type: 'string', name: 'emailUser', label: 'ADMIN._emailUser', autocomplete: 'off', placeholder: 'ADMIN._ph_emailUser', required: true, maxLength: 100, help: 'ADMIN._emailUserHelp', dataCy: 'adminEmailUser' },
       {
         type: 'string', name: 'emailPassword', label: 'ADMIN._emailPass', inputType: 'password', autocomplete: 'new-password',
         required: !hasPassword, maxLength: 100, dataCy: 'adminEmailPass',
@@ -158,6 +163,7 @@ export class EmailComponent implements OnInit {
     } else {
       this.emailForm.enable({ emitEvent: false });
     }
+    this.cdr.markForCheck();
   }
 
   fillData(data: EmailConfig) {
@@ -190,6 +196,7 @@ export class EmailComponent implements OnInit {
       next: data => {
         this.fillData(data);
         this.configLoaded = true;
+        this.cdr.markForCheck();
       },
       error: error => {
         // Before the first configuration there is nothing stored: the form starts empty

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AssetType } from 'src/app/models/asset-type.model';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
@@ -14,7 +14,7 @@ import { ManagedFileComponent } from 'src/app/shared/managed-file/managed-file.c
 @Component({
   selector: 'app-asset-type-details',
   standalone: true,
-  imports: [TranslateModule, DynamicFormComponent, ManagedFileComponent],
+  imports: [TranslatePipe, DynamicFormComponent, ManagedFileComponent],
   templateUrl: './asset-type-details.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Observable, forkJoin, map, of, throwError } from 'rxjs';
 import { AttachmentRefOrValue, Quote, Quote_Create, Quote_Update, QuoteStateType } from 'src/app/models/quote.model';
@@ -16,6 +16,8 @@ interface DocumentSpecificationResponse {
   providedIn: 'root'
 })
 export class QuoteService {
+  private http = inject(HttpClient);
+
 
   // Use getter to always get the current value (in case it's updated by app-init)
   // If quoteApi is a relative path, prepend BASE_URL
@@ -47,8 +49,6 @@ export class QuoteService {
     };
   }
 
-  constructor(private http: HttpClient) {}
-
   // TMF 648 Quote Management API methods
 
   /**
@@ -68,8 +68,8 @@ export class QuoteService {
     customerIdRef: string;
     providerIdRef: string;
     productOfferingId: string;
-  }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData, this.httpOptions);
+  }): Observable<Quote> {
+    return this.http.post<Quote>(`${this.apiUrl}${environment.quoteEndpoints.createQuote}`, requestData, this.httpOptions);
   }
 
   /**
@@ -272,7 +272,7 @@ export class QuoteService {
   /**
    * @deprecated Use addNoteToQuote instead
    */
-  addNoteToQuoteOld(id: string, note: string): Observable<any> {
+  addNoteToQuoteOld(id: string, note: string): Observable<Quote> {
     return this.addNoteToQuote(id, note);
   }
 
@@ -546,7 +546,7 @@ export class QuoteService {
    */
   getTenderingQuotesByExternalId(userId: string, externalId: string, role: ApiRole): Observable<Quote[]> {
     const encodedUserId = encodeURIComponent(userId);
-    let params = new HttpParams()
+    const params = new HttpParams()
       .set('role', role)
       .set('externalId', externalId);
 
@@ -558,7 +558,7 @@ export class QuoteService {
    * Broadcast message to all tendering quotes with the same external ID
    * POST /quoteManagement/tendering/broadcastMessage
    */
-  broadcastMessage(externalId: string, userId: string, messageContent: string): Observable<any> {
+  broadcastMessage(externalId: string, userId: string, messageContent: string): Observable<unknown> {
     const payload = {
       externalId,
       userId,
@@ -566,7 +566,7 @@ export class QuoteService {
     };
 
     console.log('Broadcasting message to external ID:', externalId);
-    return this.http.post<any>(`${this.apiUrl}/tendering/broadcastMessage`, payload, this.httpOptions);
+    return this.http.post<unknown>(`${this.apiUrl}/tendering/broadcastMessage`, payload, this.httpOptions);
   }
 
   /**
@@ -626,10 +626,10 @@ export class QuoteService {
     }
 
     // Extract state from quoteItem (this is where the actual state is stored)
-    let quoteItemState: string = 'pending';
+    let quoteItemState = 'pending';
     if (quote.quoteItem && quote.quoteItem.length > 0) {
       const firstItem = quote.quoteItem[0];
-      quoteItemState = (firstItem as any).state || quote.state || 'pending';
+      quoteItemState = firstItem.state || quote.state || 'pending';
     } else if (quote.state) {
       quoteItemState = quote.state;
     }

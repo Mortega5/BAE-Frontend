@@ -1,9 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { faXmark } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TableColumn } from 'src/app/models/table-column.model';
-import { v4 as uuidv4 } from 'uuid';
 import { BadgeStatus } from '../../badge/badge.component';
 import { ButtonComponent } from '../../button/button.component';
 import { ModalComponent } from '../../modal/modal.component';
@@ -19,15 +17,16 @@ export interface CharacteristicItem extends CharacteristicFormValue {
 }
 
 @Component({
-  selector: 'app-characteristics-editor',
-  standalone: true,
-  imports: [AlertComponent, CommonModule, TranslateModule, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
-  templateUrl: './characteristics-editor.component.html',
+    selector: 'app-characteristics-editor',
+    imports: [AlertComponent, TranslatePipe, TableInputComponent, SpecificationCharacteristicFormComponent, ButtonComponent, ModalComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './characteristics-editor.component.html'
 })
 export class CharacteristicsEditorComponent {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() characteristics: CharacteristicItem[] = [];
   @Input() supportedTypes: CharValueType[] = [];
-  @Input() readonly: boolean = false;
+  @Input() readonly = false;
   /** Which of the two lists of a product specification this edits. Set, it decides if what is written is configurable, so the seller is not asked
    * and the column is not shown; left out, the seller says it for each characteristic. */
   @Input() role?: CharacteristicRole;
@@ -99,8 +98,8 @@ export class CharacteristicsEditorComponent {
       cols.push({
         header: 'CHAR_SPEC._actions', type: 'actions', width: 'w-24',
         actions: [{
-          icon: faXmark, tooltip: '_delete', dataCy: 'deleteChar',
-          buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+          icon: 'x', tooltip: '_delete', dataCy: 'deleteChar',
+          variant: 'danger',
           onClick: (c: CharacteristicItem) => this.deleteChar(c),
         }],
       });
@@ -125,14 +124,18 @@ export class CharacteristicsEditorComponent {
     if (duplicate) {
       this.errorMessage = 'CHAR_SPEC._duplicate_name';
       this.showError = true;
-      setTimeout(() => { this.showError = false; }, 3000);
+      this.cdr.markForCheck();
+      setTimeout(() => {
+        this.showError = false;
+        this.cdr.markForCheck();
+      }, 3000);
       return;
     }
 
     const item: CharacteristicItem = {
       // The charging backend matches price-plan profiles against characteristic ids,
       // so every characteristic needs one from the moment it's created.
-      id: this.editingChar?.id ?? `urn:ngsi-ld:characteristic:${uuidv4()}`,
+      id: this.editingChar?.id ?? `urn:ngsi-ld:characteristic:${crypto.randomUUID()}`,
       name: this.currentChar.name,
       description: this.currentChar.description ?? '',
       configurable: this.lockedConfigurable ?? this.currentChar.configurable,
@@ -166,7 +169,7 @@ export class CharacteristicsEditorComponent {
 
   private formatValues(c: CharacteristicItem): string {
     return (c.values ?? [])
-      .map((v: any) => {
+      .map(v => {
         if (v.value !== undefined && v.value !== null) {
           return v.unitOfMeasure ? `${this.truncateValuePipe.transform(v.value)} (${v.unitOfMeasure})` : this.truncateValuePipe.transform(v.value);
         }

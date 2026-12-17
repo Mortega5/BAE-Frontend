@@ -1,7 +1,6 @@
-import {Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild} from '@angular/core';
-import { faCheck } from '@fortawesome/pro-solid-svg-icons';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import {billingAccountCart} from "../../../models/interfaces";
-import {TranslateModule} from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import {NgClass} from "@angular/common";
 import {BillingAccountFormComponent} from "../../../shared/billing-account-form/billing-account-form.component";
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -9,17 +8,27 @@ import { LocalStorageService } from 'src/app/services/local-storage.service';
 import {EventMessageService} from "../../../services/event-message.service";
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ItemCardComponent } from '../../../shared/item-card/item-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { ModalComponent } from '../../../shared/modal/modal.component';
+import { ConfirmModalComponent } from '../../../shared/confirm-modal/confirm-modal.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'app-billing-address',
-  templateUrl: './billing-address.component.html',
-  styleUrl: './billing-address.component.css'
+    selector: 'app-billing-address',
+    templateUrl: './billing-address.component.html',
+    styleUrl: './billing-address.component.css',
+    imports: [IconComponent, ItemCardComponent, NgClass, ButtonComponent, ModalComponent, BillingAccountFormComponent, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingAddressComponent implements OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private accountService = inject(AccountServiceService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
 
-  readonly faCheck = faCheck;
 
-  @Input() position: number = 0;
+
+  @Input() position = 0;
   @Input() data: billingAccountCart = {
     id: '',
     href: '',
@@ -40,16 +49,13 @@ export class BillingAddressComponent implements OnDestroy {
   @Output() deletedEvent= new EventEmitter<billingAccountCart>();
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private accountService: AccountServiceService,
-    private eventMessage: EventMessageService
-  ) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {
       if(ev.value == false){
         this.editBill=false;
+        this.cdr.markForCheck();
       }
     })
   }
@@ -83,12 +89,12 @@ export class BillingAddressComponent implements OnDestroy {
     this.showDiscardConfirm = false;
   }
 
-  editBill: boolean = false;
-  deleteBill: boolean = false;
-  showDiscardConfirm: boolean = false;
+  editBill = false;
+  deleteBill = false;
+  showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
 
-  selectBillingAddress($event:Event){
+  selectBillingAddress(_$event:Event){
     this.selectedEvent.emit(this.data)
     this.data.selected = true;
   }
@@ -98,7 +104,7 @@ export class BillingAddressComponent implements OnDestroy {
     this.deletedEvent.emit(this.data)
   }
 
-  onDeletedBill(baddr: billingAccountCart) {
+  onDeletedBill(_baddr: billingAccountCart) {
     console.log('--- DELETE BILLING ADDRESS ---')
     /*this.accountService.deleteBillingAccount(baddr.id).subscribe(() => {
       this.eventMessage.emitBillAccChange(true);

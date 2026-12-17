@@ -1,6 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import { IconName } from '@fortawesome/fontawesome-svg-core';
+import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
@@ -16,14 +15,26 @@ import { ProductInventoryPaths } from '../product-inventory/product-inventory.pa
 import { ProductOrdersPaths } from '../product-orders/product-orders.paths';
 import { SellerOfferingsPaths } from '../seller-offerings/seller-offerings.paths';
 import { DashboardPaths } from './dashboard.paths';
+import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
+import { ButtonComponent } from '../../shared/button/button.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /** Shell of the user workspace: a side menu with everything the user owns and the routed page next to it. */
 @Component({
-  selector: 'app-dashboard',
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
+    selector: 'app-dashboard',
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.css',
+    imports: [SideNavComponent, RouterOutlet, ButtonComponent, TranslatePipe]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private quoteService = inject(QuoteService);
+  private themeService = inject(ThemeService);
+  private authGuard = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+  private analyticsService = inject(AnalyticsDashboardsService);
+
 
   catalogManagementEnabled: boolean = environment.CATALOG_MANAGEMENT_ENABLED;
   /** False on the create/edit pages of an offering, which take the full width (the mobile menu stays). */
@@ -39,20 +50,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private router: Router,
-    private quoteService: QuoteService,
-    private themeService: ThemeService,
-    private authGuard: AuthGuard,
-    private eventMessage: EventMessageService,
-    private analyticsService: AnalyticsDashboardsService,
-  ) {
+  constructor() {
     this.router.events
       .pipe(
         filter((ev): ev is NavigationEnd => ev instanceof NavigationEnd),
         takeUntil(this.destroy$),
       )
-      .subscribe(() => this.updateIsListView());
+      .subscribe(() => {
+        this.updateIsListView();
+        this.cdr.markForCheck();
+      });
     // The menu depends on the roles of the active session
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
@@ -60,6 +67,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         if (ev.type === 'ChangedSession') {
           this.sections = this.buildSections();
           this.loadAnalyticsDashboards();
+          this.cdr.markForCheck();
         }
       });
     this.updateIsListView();
@@ -74,7 +82,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (state && state.quoteId) {
       const quote = await firstValueFrom(this.quoteService.getQuoteById(state.quoteId));
       const offerId = quote?.quoteItem?.[0]?.productOffering?.id;
-      const quoteBuyer = quote?.relatedParty?.find((party: any) => party.role.toLowerCase() === environment.BUYER_ROLE.toLowerCase());
+      const quoteBuyer = quote?.relatedParty?.find(party => party.role!.toLowerCase() === environment.BUYER_ROLE.toLowerCase());
       if (offerId) {
         this.router.navigate([SellerOfferingsPaths.offers.custom()], {
           queryParams: { offerId, partyId: quoteBuyer?.id },
@@ -102,10 +110,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: dashboards => {
         this.analyticsDashboards = dashboards;
         this.sections = this.buildSections();
+        this.cdr.markForCheck();
       },
       error: () => {
         this.analyticsDashboards = [];
         this.sections = this.buildSections();
+        this.cdr.markForCheck();
       },
     });
   }
@@ -125,9 +135,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const sections: SideNavSection[] = [
       {
         items: [
-          { label: 'WORKSPACE._overview', routerLink: DashboardPaths.overview(), icon: 'chart-pie' as IconName, dataCy: 'overviewSection' },
+          { label: 'WORKSPACE._overview', routerLink: DashboardPaths.overview(), icon: 'chart-pie' as const, dataCy: 'overviewSection' },
           // One entry: products, services and resources are tabs inside the page
-          { label: 'PRODUCT_INVENTORY._inventory', routerLink: ProductInventoryPaths.root(), icon: 'layer-group' as IconName, dataCy: 'inventorySection' },
+          { label: 'PRODUCT_INVENTORY._inventory', routerLink: ProductInventoryPaths.root(), icon: 'stack-2' as const, dataCy: 'inventorySection' },
         ],
       },
     ];
@@ -138,18 +148,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
           label: 'WORKSPACE._offers',
           items: [
             // The product list: the offers the seller sells
-            { label: 'WORKSPACE._all_offers', routerLink: SellerOfferingsPaths.offers.list(), icon: 'box' as IconName, dataCy: 'offerSection' },
+            { label: 'WORKSPACE._all_offers', routerLink: SellerOfferingsPaths.offers.list(), icon: 'box' as const, dataCy: 'offerSection' },
             ...(environment.DATASETS_ENABLED
-              ? [{ label: 'WORKSPACE._datasets', routerLink: SellerOfferingsPaths.datasets.list(), icon: 'database' as IconName, dataCy: 'datasetSection' }]
+              ? [{ label: 'WORKSPACE._datasets', routerLink: SellerOfferingsPaths.datasets.list(), icon: 'database' as const, dataCy: 'datasetSection' }]
               : []),
             ...(environment.API_ACCESS_ENABLED
-              ? [{ label: 'WORKSPACE._apis', routerLink: SellerOfferingsPaths.apis.list(), icon: 'code' as IconName, dataCy: 'apiSection' }]
+              ? [{ label: 'WORKSPACE._apis', routerLink: SellerOfferingsPaths.apis.list(), icon: 'code' as const, dataCy: 'apiSection' }]
               : []),
             ...(environment.BLUEPRINTS_ENABLED
-              ? [{ label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprints.list(), icon: 'server' as IconName, dataCy: 'blueprintSection' }]
+              ? [{ label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprints.list(), icon: 'server' as const, dataCy: 'blueprintSection' }]
               : []),
             ...(environment.SOFTWARE_ENABLED
-              ? [{ label: 'WORKSPACE._software', routerLink: SellerOfferingsPaths.software.list(), icon: 'laptop-code' as IconName, dataCy: 'softwareSection' }]
+              ? [{ label: 'WORKSPACE._software', routerLink: SellerOfferingsPaths.software.list(), icon: 'device-laptop' as const, dataCy: 'softwareSection' }]
               : []),
           ],
         },
@@ -162,15 +172,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // The product specifications, divided like the offers: all of them, and the ones of each kind
           label: 'WORKSPACE._specs',
           items: [
-            { label: 'WORKSPACE._all_specs', routerLink: SellerOfferingsPaths.productSpecs.list(), icon: 'layer-group' as IconName, dataCy: 'prdSpecSection' },
+            { label: 'WORKSPACE._all_specs', routerLink: SellerOfferingsPaths.productSpecs.list(), icon: 'stack-2' as const, dataCy: 'prdSpecSection' },
             ...(environment.DATASETS_ENABLED
-              ? [{ label: 'WORKSPACE._datasets', routerLink: SellerOfferingsPaths.datasetSpecs.list(), icon: 'database' as IconName, dataCy: 'datasetSpecSection' }]
+              ? [{ label: 'WORKSPACE._datasets', routerLink: SellerOfferingsPaths.datasetSpecs.list(), icon: 'database' as const, dataCy: 'datasetSpecSection' }]
               : []),
             ...(environment.API_ACCESS_ENABLED
-              ? [{ label: 'WORKSPACE._apis', routerLink: SellerOfferingsPaths.apiSpecs.list(), icon: 'code' as IconName, dataCy: 'apiSpecSection' }]
+              ? [{ label: 'WORKSPACE._apis', routerLink: SellerOfferingsPaths.apiSpecs.list(), icon: 'code' as const, dataCy: 'apiSpecSection' }]
               : []),
             ...(environment.BLUEPRINTS_ENABLED
-              ? [{ label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprintSpecs.list(), icon: 'server' as IconName, dataCy: 'blueprintSpecSection' }]
+              ? [{ label: 'WORKSPACE._blueprints', routerLink: SellerOfferingsPaths.blueprintSpecs.list(), icon: 'server' as const, dataCy: 'blueprintSpecSection' }]
               : []),
           ],
         },
@@ -182,18 +192,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
               ? [{
                 label: 'OFFERINGS._catalogs',
                 routerLink: SellerOfferingsPaths.catalogues.list(),
-                icon: 'bars' as IconName,
+                icon: 'menu-2' as const,
                 dataCy: 'catalogSection',
               }]
               : []),
-            { label: 'WORKSPACE._service_spec', routerLink: SellerOfferingsPaths.serviceSpecs.list(), icon: 'plug-circle-plus' as IconName, dataCy: 'servSpecSection' },
-            { label: 'WORKSPACE._resource_spec', routerLink: SellerOfferingsPaths.resourceSpecs.list(), icon: 'server' as IconName, dataCy: 'resSpecSection' },
-            { label: 'USAGE_SPECS._usage_spec', routerLink: SellerOfferingsPaths.usageSpecs.list(), icon: 'chart-line' as IconName, dataCy: 'usageSpecSection' },
+            { label: 'WORKSPACE._service_spec', routerLink: SellerOfferingsPaths.serviceSpecs.list(), icon: 'plug-connected' as const, dataCy: 'servSpecSection' },
+            { label: 'WORKSPACE._resource_spec', routerLink: SellerOfferingsPaths.resourceSpecs.list(), icon: 'server' as const, dataCy: 'resSpecSection' },
+            { label: 'USAGE_SPECS._usage_spec', routerLink: SellerOfferingsPaths.usageSpecs.list(), icon: 'chart-line' as const, dataCy: 'usageSpecSection' },
             ...(environment.CREDENTIAL_TEMPLATES_ENABLED
-              ? [{ label: 'WORKSPACE._credential_configs', routerLink: SellerOfferingsPaths.credentialConfigs.list(), icon: 'id-card' as IconName, dataCy: 'credentialConfigSection' }]
+              ? [{ label: 'WORKSPACE._credential_configs', routerLink: SellerOfferingsPaths.credentialConfigs.list(), icon: 'id' as const, dataCy: 'credentialConfigSection' }]
               : []),
             ...(environment.POLICY_TEMPLATES_ENABLED
-              ? [{ label: 'WORKSPACE._policy_templates', routerLink: SellerOfferingsPaths.policyTemplates.list(), icon: 'shield-halved' as IconName, dataCy: 'policyTemplateSection' }]
+              ? [{ label: 'WORKSPACE._policy_templates', routerLink: SellerOfferingsPaths.policyTemplates.list(), icon: 'shield-key' as const, dataCy: 'policyTemplateSection' }]
               : []),
           ],
         },
@@ -204,8 +214,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       {
         label: 'WORKSPACE._billing',
         items: [
-          { label: 'PRODUCT_ORDERS._orders', routerLink: ProductOrdersPaths.orders(), icon: 'clipboard-list' as IconName, dataCy: 'ordersSection' },
-          { label: 'PRODUCT_ORDERS._invoices', routerLink: ProductOrdersPaths.invoice(), icon: 'file-lines' as IconName, dataCy: 'invoices' },
+          { label: 'PRODUCT_ORDERS._orders', routerLink: ProductOrdersPaths.orders(), icon: 'clipboard-list' as const, dataCy: 'ordersSection' },
+          { label: 'PRODUCT_ORDERS._invoices', routerLink: ProductOrdersPaths.invoice(), icon: 'file-text' as const, dataCy: 'invoices' },
         ],
       },
     );
@@ -213,10 +223,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     // Only what is enabled: without quotes nor tenders there is nothing to negotiate, so the section is not shown
     const negotiation = [
       ...(tendersEnabled
-        ? [{ label: 'WORKSPACE._tenders', routerLink: DashboardPaths.tenders(), icon: 'scale-balanced' as IconName, dataCy: 'tendersSection' }]
+        ? [{ label: 'WORKSPACE._tenders', routerLink: DashboardPaths.tenders(), icon: 'scale' as const, dataCy: 'tendersSection' }]
         : []),
       ...(environment.QUOTES_ENABLED
-        ? [{ label: 'WORKSPACE._quotes', routerLink: DashboardPaths.quotes(), icon: 'handshake' as IconName, dataCy: 'quotesSection' }]
+        ? [{ label: 'WORKSPACE._quotes', routerLink: DashboardPaths.quotes(), icon: 'contract' as const, dataCy: 'quotesSection' }]
         : []),
     ];
     if (negotiation.length > 0) {
@@ -231,7 +241,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         items: this.analyticsDashboards.map((dashboard, index) => ({
           label: dashboard.label,
           routerLink: AnalyticsPaths.dashboard(dashboard.dashboardId),
-          icon: 'chart-line' as IconName,
+          icon: 'chart-line' as const,
           dataCy: `analyticsDashboard${index}`,
         })),
       });

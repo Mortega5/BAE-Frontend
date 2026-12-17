@@ -1,9 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subject, merge } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import type { SoftwareDeploymentDefinition } from '../../../models/software.model';
 import { FormField, SelectOption } from '../../../models/formFields/form-field.model';
 import { disjointValueChannelsValidator, yamlValidator } from '../../../validators/validators';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
@@ -52,15 +53,16 @@ const DOCKER_FIELDS: FormField[] = [
 ];
 
 @Component({
-  selector: 'app-package-deployment',
-  templateUrl: './package-deployment.html',
-  standalone: true,
-  imports: [AlertComponent, CommonModule, ReactiveFormsModule, TranslateModule, DynamicFormComponent],
+    selector: 'app-package-deployment',
+    templateUrl: './package-deployment.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [AlertComponent, ReactiveFormsModule, TranslatePipe, DynamicFormComponent]
 })
 export class PackageDeploymentComponent implements OnInit, OnDestroy {
+  private readonly cdr = inject(ChangeDetectorRef);
 
   /** Existing deployment value to edit, shaped like this component's own form.value (`{type, version, properties}`). */
-  @Input() initialValue: any;
+  @Input() initialValue?: SoftwareDeploymentDefinition;
 
   @Output() formReady = new EventEmitter<FormGroup>();
 
@@ -81,7 +83,7 @@ export class PackageDeploymentComponent implements OnInit, OnDestroy {
   ngOnInit() {
     if (this.initialValue) {
       const type: DeploymentType = this.initialValue.type === 'docker' ? 'docker' : 'helm';
-      if (type === 'helm') {
+      if (this.initialValue.type === 'helm') {
         // The broker round-trips a single YAML string as a one-element array; both channels need unwrapping.
         const helmProps = this.initialValue.properties;
         if (Array.isArray(helmProps.values)) helmProps.values = helmProps.values[0];
@@ -96,6 +98,10 @@ export class PackageDeploymentComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(type => this.onTypeChange(type as DeploymentType));
 
+    // The form is also driven by whoever holds it (formReady): its errors and the fields that follow the type are drawn from it
+    merge(this.form.valueChanges, this.form.statusChanges)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.cdr.markForCheck());
     this.formReady.emit(this.form);
   }
 

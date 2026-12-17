@@ -1,41 +1,41 @@
-import { Component, HostListener, Input, forwardRef } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Component, HostListener, Input, forwardRef, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { NgClass, NgIf } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { MarkdownComponent } from "ngx-markdown";
 import { PickerComponent } from "@ctrl/ngx-emoji-mart";
-import {SharedModule} from "../../shared.module";
 
 @Component({
-  selector: 'app-markdown-textarea',
-  templateUrl: './markdown-textarea.component.html',
-  styleUrls: ['./markdown-textarea.component.css'],
-  standalone: true,
-  imports: [
-    NgIf,
+    selector: 'app-markdown-textarea',
+    templateUrl: './markdown-textarea.component.html',
+    styleUrls: ['./markdown-textarea.component.css'],
+    imports: [
     MarkdownComponent,
     NgClass,
     PickerComponent,
-    SharedModule
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => MarkdownTextareaComponent),
-      multi: true
-    }
-  ]
+    TranslatePipe,
+],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => MarkdownTextareaComponent),
+            multi: true
+        }
+    ]
 })
 export class MarkdownTextareaComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   private static nextEditorId = 0;
 
-  @Input() placeholder: string = 'Write your description here...';
-  @Input() rows: number = 8;
-  @Input() maxLength: number = 100000;
+  @Input() placeholder = 'Write your description here...';
+  @Input() rows = 8;
+  @Input() maxLength = 100000;
   /** Renders a plain rendered-markdown preview box with no toolbar/textarea at all,
    * instead of the usual editor dimmed via CSS — matches how org-info's profile
    * description used to look for non-admin (read-only) org members. */
   @Input() readonly = false;
-  value: string = '';
+  value = '';
   showPreview = false;
   showEmoji = false;
   editorId = `markdown-editor-${MarkdownTextareaComponent.nextEditorId++}`;
@@ -47,18 +47,20 @@ export class MarkdownTextareaComponent implements ControlValueAccessor {
     }
   }
 
-  onChange = (_: any) => {};
+  onChange: (value: string) => void = () => {};
   onTouched = () => {};
 
   writeValue(value: string): void {
     this.value = value || '';
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: string) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 
@@ -98,7 +100,7 @@ export class MarkdownTextareaComponent implements ControlValueAccessor {
       this.value += '\n| Syntax | Description |\n| ----------- | ----------- |\n| Header | Title |\n| Paragraph | Text |'
   }
 
-  addEmoji(event:any){
+  addEmoji(event: { emoji: { native: string } }){
       this.showEmoji=false;
       this.value += event.emoji.native
       this.onChange(this.value);

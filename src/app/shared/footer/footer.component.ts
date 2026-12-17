@@ -1,42 +1,43 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AppIconName } from 'src/app/shared/icon/icons';
+import { Component, ChangeDetectorRef, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  faLinkedin,
-  faXTwitter,
-  faYoutube,
-} from '@fortawesome/free-brands-svg-icons';
 import { Subject, takeUntil } from 'rxjs';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { ThemeService } from 'src/app/services/theme.service';
 import { EventMessageService } from '../../services/event-message.service';
 import { NavHeaderLink, NavLink } from '../../themes';
+import { EuropeTrademarkComponent } from '../europe-trademark/europe-trademark.component';
+import { NgClass } from '@angular/common';
+import { FeedbackModalComponent } from '../feedback-modal/feedback-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'bae-footer',
-  templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.css'],
+    selector: 'bae-footer',
+    templateUrl: './footer.component.html',
+    styleUrls: ['./footer.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent, ActivateDirective, EuropeTrademarkComponent, NgClass, FeedbackModalComponent, TranslatePipe]
 })
 export class FooterComponent implements OnInit, OnDestroy {
-  protected readonly faLinkedin = faLinkedin;
-  protected readonly faYoutube = faYoutube;
-  protected readonly faXTwitter = faXTwitter;
+  private themeService = inject(ThemeService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   private unSub = new Subject();
 
-  checkLogged: boolean = false;
-  feedback: boolean = false;
-  isDomeTheme: boolean = false;
+  checkLogged = false;
+  feedback = false;
+  isDomeTheme = false;
 
-  socialLinks: { icon: any; url: string }[] = [];
+  socialLinks: { icon: AppIconName; url: string }[] = [];
   footerLinks: NavHeaderLink[] = [];
   defaultFooterLinks: NavLink[] = [];
   columns: number;
-
-  constructor(
-    private themeService: ThemeService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router) { }
 
   ngOnInit() {
     this.getCurrentThemeData();
@@ -60,6 +61,8 @@ export class FooterComponent implements OnInit, OnDestroy {
         }
 
         this.checkIfLogged();
+        // Messages from other components, outside this view
+        this.cdr.markForCheck();
       })
   }
 
@@ -77,21 +80,22 @@ export class FooterComponent implements OnInit, OnDestroy {
         if (theme?.links?.linkedin) {
           this.socialLinks.push({
             url: theme.links.linkedin,
-            icon: this.faLinkedin,
+            icon: 'brand-linkedin',
           });
         }
         if (theme?.links?.twitter) {
           this.socialLinks.push({
             url: theme.links.twitter,
-            icon: this.faXTwitter,
+            icon: 'brand-x',
           });
         }
         if (theme?.links?.youtube) {
           this.socialLinks.push({
             url: theme.links.youtube,
-            icon: this.faYoutube,
+            icon: 'brand-youtube',
           });
         }
+        this.cdr.markForCheck();
       });
   }
 

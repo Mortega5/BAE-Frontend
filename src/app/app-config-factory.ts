@@ -6,7 +6,7 @@ export function appConfigFactory(
   appInitService: AppInitService,
   matomoInitializer: MatomoInitializerService,
   googleTagManager: GoogleTagManagerService
-): () => Promise<any> {
+): () => Promise<unknown> {
   return () => {
     return appInitService.init().then(conf => {
       googleTagManager.init(conf.googleTagManagerId);

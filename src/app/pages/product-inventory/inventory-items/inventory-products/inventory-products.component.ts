@@ -1,12 +1,13 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faBoxOpen, faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { Subject, firstValueFrom } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { billingAccountCart } from 'src/app/models/interfaces';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from "src/app/models/product-catalog";
+import type { AttachmentRefOrValue, ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import { HttpErrorResponse } from '@angular/common/http';
+import { InventoryProduct } from '../../inventory-product.model';
 import { ProductInventoryPaths } from 'src/app/pages/product-inventory/product-inventory.paths';
 import { ProductOrdersPaths } from 'src/app/pages/product-orders/product-orders.paths';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -18,33 +19,67 @@ import { ProductOrderService } from 'src/app/services/product-order-service.serv
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { BadgeStatus, inventoryStatusBadgeVariant, inventoryStatusLabel } from 'src/app/shared/badge/badge.component';
 import { environment } from 'src/environments/environment';
-type ProductOffering = components["schemas"]["ProductOffering"];
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { InventoryTabsComponent } from '../../inventory-tabs/inventory-tabs.component';
+import { FilterBarComponent } from '../../../../shared/forms/filter-bar/filter-bar.component';
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { TileCardComponent } from '../../../../shared/tile-card/tile-card.component';
+import { BadgeComponent } from '../../../../shared/badge/badge.component';
+import { DropdownPanelComponent } from '../../../../shared/dropdown-panel/dropdown-panel.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
+import { PricePlanDrawerComponent } from '../../../../shared/price-plan-drawer/price-plan-drawer.component';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { BillingAddressComponent } from '../../../checkout/billing-address/billing-address.component';
+
+/** The order item that asks to modify or cancel a product of the inventory. */
+interface ModifyOrderItem {
+  id: string;
+  action: string;
+  productOffering: { id: string; href: string };
+  product: { id?: string; productCharacteristic: unknown[] };
+}
 
 /** The states a product of the inventory can be filtered by. */
 const INVENTORY_STATUSES = ['created', 'active', 'suspended', 'terminated'];
 
 @Component({
-  selector: 'inventory-products',
-  templateUrl: './inventory-products.component.html',
-  styleUrl: './inventory-products.component.css'
+    selector: 'inventory-products',
+    templateUrl: './inventory-products.component.html',
+    styleUrl: './inventory-products.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ContentCardComponent, InventoryTabsComponent, FilterBarComponent, LoadingSpinnerComponent, TileCardComponent, BadgeComponent, DropdownPanelComponent, MarkdownComponent, EmptyStateComponent, ButtonComponent, ConfirmModalComponent, PricePlanDrawerComponent, ModalComponent, BillingAddressComponent, TranslatePipe]
 })
 export class InventoryProductsComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private paginationService = inject(PaginationService);
+  private accountService = inject(AccountServiceService);
+  private translate = inject(TranslateService);
+  private notificationService = inject(NotificationService);
 
 
-  inventory: any[] = [];
-  partyId: any = '';
-  loading: boolean = false;
-  unsubscribeModal: boolean = false;
-  prodToUnsubscribe: any;
+
+  inventory: InventoryProduct[] = [];
+  partyId = '';
+  loading = false;
+  unsubscribeModal = false;
+  prodToUnsubscribe: InventoryProduct | undefined;
   filters: string[] = ['active', 'created'];
-  protected readonly faBoxOpen = faBoxOpen;
 
   productFilters: FormField[] = [
     {
       name: 'status',
       label: 'OFFERINGS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: [...this.filters],
       options: [
@@ -55,40 +90,28 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       ],
     },
   ];
-  loading_more: boolean = false;
+  loading_more = false;
   /** 5 per page, not 6, so a 6th grid cell is free for the "load more" tile when there's more. */
-  pageSize: number = 5;
-  total: number = 0;
+  pageSize = 5;
+  total = 0;
 
   get hasMore(): boolean {
     return this.inventory.length < this.total;
   }
   /** Populated by loadModifyData() right before opening the "modify" price-plan drawer. */
-  selectedProduct: any;
-  productOff: any;
+  selectedProduct: InventoryProduct | undefined;
+  productOff: ProductOffering | undefined;
 
   private destroy$ = new Subject<void>();
 
-  isModifyDrawerOpen: boolean = false;
-  selectedProdSpec: any;
+  isModifyDrawerOpen = false;
+  selectedProdSpec: ProductSpecification | undefined;
   billingAddresses: billingAccountCart[] = [];
-  selectedBillingAddress: any = null;
-  showBillingSelector: boolean = false;
-  pendingModifyPayload: any = null;
+  selectedBillingAddress: billingAccountCart | null = null;
+  showBillingSelector = false;
+  pendingModifyPayload: ModifyOrderItem | null = null;
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private route: ActivatedRoute,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private paginationService: PaginationService,
-    private accountService: AccountServiceService,
-    private translate: TranslateService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -121,7 +144,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       if (aux.logged_as == aux.id) {
         this.partyId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId
       }
       this.getInventory(false);
@@ -155,10 +178,10 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     return inventoryStatusLabel(status);
   }
 
-  getProductImage(prod: ProductOffering) {
-    let images: any[] = []
+  getProductImage(prod: InventoryProduct['product']) {
+    let images: AttachmentRefOrValue[] = []
     if (prod?.attachment) {
-      let profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+      const profile = prod?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
       images = prod.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
       if (profile.length != 0) {
         images = profile;
@@ -168,8 +191,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   /** Where the card of a product goes: its own address. The card carries the item it already has, so it is not read again. */
-  detailPath(inv: any): string {
-    return ProductInventoryPaths.detail(inv.id);
+  detailPath(inv: InventoryProduct): string {
+    return ProductInventoryPaths.detail(inv.id!);
   }
 
   async getInventory(next: boolean) {
@@ -187,18 +210,20 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       this.partyId
     );
 
-    this.inventory = next ? [...this.inventory, ...data.items] : data.items;
+    const items = data.items as InventoryProduct[];
+    this.inventory = next ? [...this.inventory, ...items] : items;
     this.total = data.total;
     this.loading = false;
     this.loading_more = false;
+    this.cdr.markForCheck();
   }
 
   goToMarketplace(): void {
     this.router.navigate(['/search']);
   }
 
-  onFiltersChange(filters: Record<string, any>) {
-    const status: string[] = filters['status'] ?? [];
+  onFiltersChange(filters: Record<string, unknown>) {
+    const status = (filters['status'] as string[] | undefined) ?? [];
     // filter-bar also emits its defaults on init, which initInventory() already loaded.
     if (status.length === this.filters.length && status.every(s => this.filters.includes(s))) return;
     this.filters = [...status];
@@ -212,6 +237,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
       await this.getInventory(true);
     } finally {
       this.loading_more = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -224,13 +250,13 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   async unsubscribeProduct() {
-    const inv = this.prodToUnsubscribe;
-    const orderItem: any = {
-      id: inv.productOffering.id,
+    const inv = this.prodToUnsubscribe!;
+    const orderItem: ModifyOrderItem = {
+      id: inv.productOffering!.id,
       action: 'delete',
       productOffering: {
-        id: inv.productOffering.id,
-        href: inv.productOffering.id
+        id: inv.productOffering!.id,
+        href: inv.productOffering!.id
       },
       product: {
         id: inv.id,
@@ -241,7 +267,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     await this.onModifySubmit(orderItem);
   }
 
-  showUnsubscribeModal(inv: any) {
+  showUnsubscribeModal(inv: InventoryProduct) {
     this.unsubscribeModal = true;
     this.prodToUnsubscribe = inv;
   }
@@ -251,18 +277,18 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   }
 
   /** Fetches the product spec + offering data needed by the "modify" price-plan drawer. */
-  private async loadModifyData(prod: any) {
+  private async loadModifyData(prod: InventoryProduct) {
     this.selectedProduct = prod;
 
-    let spec = await this.api.getProductSpecification(this.selectedProduct.product.productSpecification.id)
+    const spec = await this.api.getProductSpecification(prod.product!.productSpecification!.id!)
     this.selectedProdSpec = spec;
 
-    let prodOff = await this.api.getProductById(this.selectedProduct.productOffering.id);
-    let prodPrices: any[] | undefined = prodOff.productOfferingPrice;
-    let prices: any[] = [];
+    const prodOff = await this.api.getProductById(prod.productOffering!.id);
+    const prodPrices = prodOff.productOfferingPrice;
+    const prices: Awaited<ReturnType<ApiServiceService['getProductPrice']>>[] = [];
     if (prodPrices !== undefined) {
-      for (let j = 0; j < prodPrices.length; j++) {
-        let price = await this.api.getProductPrice(prodPrices[j].id);
+      for (const entry of prodPrices) {
+        const price = await this.api.getProductPrice(entry.id!);
         prices.push(price);
       }
     }
@@ -282,22 +308,24 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     }
   }
 
-  async openModifyFromCard(inv: any) {
+  async openModifyFromCard(inv: InventoryProduct) {
     await this.loadModifyData(inv);
     this.isModifyDrawerOpen = true;
+    this.cdr.markForCheck();
   }
 
-  async onModifySubmit(orderItem: any) {
+  async onModifySubmit(orderItem: ModifyOrderItem) {
     this.pendingModifyPayload = orderItem;
     await this.getBilling();
     this.showBillingSelector = true;
+    this.cdr.markForCheck();
   }
 
   async getBilling() {
     this.selectedBillingAddress = null;
     this.billingAddresses = [];
-    let data = await this.accountService.getBillingAccount();
-    for (let i = 0; i < data.length; i++) {
+    const data = await this.accountService.getBillingAccount();
+    for (const element of data) {
       let isBillSelected = false;
       let email = '';
       let phone = '';
@@ -309,31 +337,31 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
         stateOrProvince: '',
         street: ''
       };
-      if (data[i].contact) {
-        for (let j = 0; j < data[i].contact[0].contactMedium.length; j++) {
-          if (data[i].contact[0].contactMedium[j].mediumType == 'Email') {
-            email = data[i].contact[0].contactMedium[j].characteristic.emailAddress;
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'PostalAddress') {
+      if (element.contact) {
+        for (const item of element.contact[0].contactMedium) {
+          if (item.mediumType == 'Email') {
+            email = item.characteristic.emailAddress;
+          } else if (item.mediumType == 'PostalAddress') {
             address = {
-              city: data[i].contact[0].contactMedium[j].characteristic.city,
-              country: data[i].contact[0].contactMedium[j].characteristic.country,
-              postCode: data[i].contact[0].contactMedium[j].characteristic.postCode,
-              stateOrProvince: data[i].contact[0].contactMedium[j].characteristic.stateOrProvince,
-              street: data[i].contact[0].contactMedium[j].characteristic.street1
+              city: item.characteristic.city,
+              country: item.characteristic.country,
+              postCode: item.characteristic.postCode,
+              stateOrProvince: item.characteristic.stateOrProvince,
+              street: item.characteristic.street1
             };
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'TelephoneNumber') {
-            phone = data[i].contact[0].contactMedium[j].characteristic.phoneNumber;
-            phoneType = data[i].contact[0].contactMedium[j].characteristic.contactType;
+          } else if (item.mediumType == 'TelephoneNumber') {
+            phone = item.characteristic.phoneNumber;
+            phoneType = item.characteristic.contactType;
           }
-          if (data[i].contact[0].contactMedium[j].preferred == true) {
+          if (item.preferred == true) {
             isBillSelected = true;
           }
         }
       }
       const baddr: billingAccountCart = {
-        id: data[i].id,
-        href: data[i].href,
-        name: data[i].name,
+        id: element.id,
+        href: element.href,
+        name: element.name,
         email: email ?? '',
         postalAddress: address ?? {},
         telephoneNumber: phone ?? '',
@@ -375,12 +403,14 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess('PRODUCT_INVENTORY._modify_success');
         this.router.navigate([ProductOrdersPaths.root()]);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error submitting modify order:', error);
-      const details = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as HttpErrorResponse;
+      const details = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('PRODUCT_INVENTORY._modify_error', details ? { details } : undefined);
     }
     this.showBillingSelector = false;
+    this.cdr.markForCheck();
   }
 
 }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TemplateBase } from 'src/app/models/template.model';
 import { TemplateRemover } from 'src/app/services/template-http.service';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
@@ -7,10 +7,10 @@ import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from '
 /** The dock of the list of saved templates of any kind: the one open in it, with its name, the actions to edit or delete it and, as its content,
  * the preview that the kind gives (`<app-template-dock><my-preview /></app-template-dock>`). The list owns which one is open (see DockSelectionState). */
 @Component({
-  selector: 'app-template-dock',
-  standalone: true,
-  imports: [DockComponent, TemplateActionsComponent],
-  template: `
+    selector: 'app-template-dock',
+    imports: [DockComponent, TemplateActionsComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <app-dock [isOpen]="!!template" (closed)="closed.emit()">
       <div dockHeader class="flex min-w-0 items-center gap-3">
         @if (template; as t) {
@@ -25,7 +25,7 @@ import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from '
 
       <ng-content></ng-content>
     </app-dock>
-  `,
+  `
 })
 export class TemplateDockComponent {
   /** The template to show; the dock is closed without one. */

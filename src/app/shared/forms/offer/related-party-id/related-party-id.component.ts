@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, forwardRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, forwardRef, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import type { Organization } from 'src/app/models/tmf/party-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -8,35 +9,34 @@ import { FormChangeState } from "../../../../models/interfaces";
 import { AccountServiceService } from "../../../../services/account-service.service";
 
 @Component({
-  selector: 'app-related-party-id',
-  standalone: true,
-  imports: [
-    FilteredPaginatedTableComponent
-  ],
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RelatedPartyIdComponent),
-      multi: true
-    }
-  ],
-  templateUrl: './related-party-id.component.html',
-  styleUrl: './related-party-id.component.css'
+    selector: 'app-related-party-id',
+    imports: [
+        FilteredPaginatedTableComponent
+    ],
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => RelatedPartyIdComponent),
+            multi: true
+        }
+    ],
+    templateUrl: './related-party-id.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './related-party-id.component.css'
 })
 export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
-  constructor(
-    private accService: AccountServiceService,
-  ) {
-  }
-  @Input() partyId: any;
+  private readonly cdr = inject(ChangeDetectorRef);
+  private accService = inject(AccountServiceService);
+
+  @Input() partyId: string | undefined;
   @Output() formChange = new EventEmitter<FormChangeState>();
 
-  selectedParty: any = null;
-  private incomingValue: any = null;
-  private allPartiesPromise?: Promise<any[]>;
+  selectedParty: Organization | null = null;
+  private incomingValue: Organization | null = null;
+  private allPartiesPromise?: Promise<Organization[]>;
 
-  partyColumns: TableColumn<any>[] = [
-    { header: 'OFFERINGS._name', getValue: (item: any) => item.tradingName ?? '-' },
+  partyColumns: TableColumn<Organization>[] = [
+    { header: 'OFFERINGS._name', getValue: (item: Organization) => item.tradingName ?? '-' },
   ];
 
   partyFilters: FormField[] = [
@@ -55,16 +55,18 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     } else if (this.incomingValue?.id) {
       this.selectedParty = this.incomingValue;
     }
+    // The party arrives after an await
+    this.cdr.markForCheck();
   }
 
-  private getAllParties(): Promise<any[]> {
+  private getAllParties(): Promise<Organization[]> {
     if (!this.allPartiesPromise) {
       this.allPartiesPromise = this.accService.getOrgList();
     }
     return this.allPartiesPromise;
   }
 
-  fetchParties = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<any>> => {
+  fetchParties = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<Organization>> => {
     const parties = await this.getAllParties();
     const term = (filters['search'] ?? '').toString().toLowerCase().trim();
     const filtered = term
@@ -77,28 +79,30 @@ export class RelatedPartyIdComponent implements OnInit, ControlValueAccessor {
     };
   }
 
-  onSelectedChange(value: any): void {
+  onSelectedChange(value: Organization | null): void {
     this.selectedParty = value;
     this.onChange(value);
     this.onTouched();
   }
 
   // As ControlValueAccessor
-  onChange: (value: any) => void = () => { };
+  onChange: (value: Organization | null) => void = () => { };
   onTouched: () => void = () => { };
 
-  writeValue(value: any): void {
+  writeValue(value: Organization | null): void {
     this.incomingValue = value;
     if (value) {
       this.selectedParty = value;
     }
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: any): void {
+  registerOnChange(fn: (value: Organization | null) => void): void {
     this.onChange = fn;
   }
 
-  registerOnTouched(fn: any): void {
+  registerOnTouched(fn: () => void): void {
     this.onTouched = fn;
   }
 }

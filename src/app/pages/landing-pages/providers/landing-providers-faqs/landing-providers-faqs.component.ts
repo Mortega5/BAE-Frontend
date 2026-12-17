@@ -1,25 +1,22 @@
-import { Component } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faMinus, faPlus } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-type FaqItem = {
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface FaqItem {
   id: string;
   questionKey: string;
   answerKey: string;
-};
+}
 
 
 @Component({
-  selector: "app-landing-page-providers-faqs",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-providers-faqs.component.html",
-  styleUrl: "./landing-providers-faqs.component.css"
+    selector: "app-landing-page-providers-faqs",
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: "./landing-providers-faqs.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./landing-providers-faqs.component.css"
 })
 export class LandingPageProvidersFaqsComponent {
-  faPlus = faPlus;
-  faMinus = faMinus;
 
   openFaqId = '';
 

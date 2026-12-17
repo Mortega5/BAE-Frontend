@@ -2,7 +2,7 @@ import { DatePipe, registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import { LOCALE_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { DynamicLocaleId, localeOfLang } from './dynamic-locale-id';
 import { LocaleService } from './locale.service';
 
@@ -17,8 +17,8 @@ describe('DynamicLocaleId', () => {
   beforeEach(() => {
     lang = 'en';
     TestBed.configureTestingModule({
-      imports: [TranslateModule.forRoot()],
-      providers: [{ provide: LOCALE_ID, useFactory: () => new DynamicLocaleId({ get currentLang() { return lang; } } as LocaleService) }],
+      imports: [],
+      providers: [provideTranslateService(), { provide: LOCALE_ID, useFactory: () => new DynamicLocaleId({ get currentLang() { return lang; } } as LocaleService) }],
     });
     // The same way a `date` pipe gets it from the injector
     pipe = new DatePipe(TestBed.inject(LOCALE_ID));

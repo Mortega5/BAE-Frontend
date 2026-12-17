@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { SOFTWARE_CONFIG_COLUMNS, SOFTWARE_CONFIG_FIELDS } from 'src/app/models/formFields/software-resource-fields';
 import { buildFormGroup } from '../dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
+import type { SoftwareDeploymentDefinition } from 'src/app/models/software.model';
 import { PackageDeploymentComponent } from '../package-deployment/package-deployment';
 
 /** What the resource specification of a software asks for, in one step: its package deployment (required) and, in a closed
@@ -14,20 +15,20 @@ import { PackageDeploymentComponent } from '../package-deployment/package-deploy
 export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_CONFIG_FIELDS);
 
 @Component({
-  selector: 'app-software-package-config',
-  standalone: true,
-  imports: [TranslateModule, PackageDeploymentComponent, DynamicFormComponent],
-  template: `
+    selector: 'app-software-package-config',
+    imports: [TranslatePipe, PackageDeploymentComponent, DynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <div class="flex flex-col gap-5">
-      <app-package-deployment [initialValue]="deploymentInitialValue" (formReady)="onDeploymentFormReady($event)" />
+      <app-package-deployment [initialValue]="deploymentDefinition" (formReady)="onDeploymentFormReady($event)" />
       @if (configFields.length) {
         <div class="w-full border border-line rounded-lg bg-surface">
           <h3>
             <button type="button" (click)="advancedConfigOpen = !advancedConfigOpen" data-cy="softwareAdvancedConfig"
               class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted gap-3"
               [attr.aria-expanded]="advancedConfigOpen" aria-controls="software-advanced-config-body">
-              <span class="text-primary-100 dark:text-primary-50">{{ 'CREATE_RES_SPEC._advanced_config' | translate }}</span>
-              <svg class="w-4 h-4 text-primary-100 dark:text-primary-50 transition-transform duration-500 ease-out"
+              <span class="text-accent">{{ 'CREATE_RES_SPEC._advanced_config' | translate }}</span>
+              <svg class="size-4 text-accent transition-transform duration-500 ease-out"
                 [style.transform]="advancedConfigOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
@@ -45,11 +46,16 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
         </div>
       }
     </div>
-  `,
+  `
 })
 export class SoftwarePackageConfigComponent {
   /** The deployment to start from, shaped like the form's own value. It keeps what was typed when the step is left and opened again. */
-  @Input() deploymentInitialValue?: any;
+  @Input() deploymentInitialValue?: unknown;
+
+  /** The host holds the value untyped (it is the form's own value); it is a deployment definition when it is there. */
+  get deploymentDefinition(): SoftwareDeploymentDefinition | undefined {
+    return this.deploymentInitialValue as SoftwareDeploymentDefinition | undefined;
+  }
   /** The form of the configuration, kept by the host so that it survives leaving the step. */
   @Input() configForm: FormGroup = buildSoftwareConfigForm();
   /** Both forms, once the deployment one exists. */

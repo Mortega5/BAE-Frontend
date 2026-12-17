@@ -1,7 +1,10 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import type { Mock, MockedObject } from "vitest";
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
+import { ModalStubComponent } from 'src/app/shared/testing/modal-stub.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA } from '@angular/core';
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 
@@ -20,387 +23,409 @@ import { environment } from '../../../environments/environment';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 
 describe('CheckoutComponent', () => {
-  let component: CheckoutComponent;
-  let fixture: ComponentFixture<CheckoutComponent>;
-  let localStorageSpy: jasmine.SpyObj<LocalStorageService>;
-  let accountSpy: jasmine.SpyObj<AccountServiceService>;
-  let orderServiceSpy: jasmine.SpyObj<ProductOrderService>;
-  let eventMessageSpy: jasmine.SpyObj<EventMessageService>;
-  let cartServiceSpy: jasmine.SpyObj<ShoppingCartServiceService>;
-  let paymentServiceSpy: jasmine.SpyObj<PaymentService>;
-  let apiServiceSpy: jasmine.SpyObj<ApiServiceService>;
-  let routerSpy: jasmine.SpyObj<Router>;
-  let messages$: Subject<any>;
-  let paramMapGetSpy: jasmine.Spy;
+    beforeEach(() => {
+        vi.useFakeTimers({ advanceTimeDelta: 1, shouldAdvanceTime: true });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+    let component: CheckoutComponent;
+    let fixture: ComponentFixture<CheckoutComponent>;
+    let localStorageSpy: MockedObject<LocalStorageService>;
+    let accountSpy: MockedObject<AccountServiceService>;
+    let orderServiceSpy: MockedObject<ProductOrderService>;
+    let eventMessageSpy: MockedObject<EventMessageService>;
+    let cartServiceSpy: MockedObject<ShoppingCartServiceService>;
+    let paymentServiceSpy: MockedObject<PaymentService>;
+    let apiServiceSpy: MockedObject<ApiServiceService>;
+    let routerSpy: MockedObject<Router>;
+    let messages$: Subject<any>;
+    let paramMapGetSpy: Mock;
 
-  const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-  beforeEach(async () => {
-    localStorageSpy = jasmine.createSpyObj<LocalStorageService>('LocalStorageService', ['getObject', 'getValidLoginInfo']);
-    accountSpy = jasmine.createSpyObj<AccountServiceService>('AccountServiceService', ['getBillingAccount']);
-    orderServiceSpy = jasmine.createSpyObj<ProductOrderService>('ProductOrderService', ['postProductOrder']);
-    eventMessageSpy = jasmine.createSpyObj<EventMessageService>('EventMessageService', ['emitRemovedCartItem']);
-    cartServiceSpy = jasmine.createSpyObj<ShoppingCartServiceService>('ShoppingCartServiceService', [
-      'getShoppingCart',
-      'emptyShoppingCart',
-      'removeItemShoppingCart',
-      'addItemShoppingCart',
-    ]);
-    paymentServiceSpy = jasmine.createSpyObj<PaymentService>('PaymentService', ['completePayment']);
-    apiServiceSpy = jasmine.createSpyObj<ApiServiceService>('ApiServiceService', [
-      'getProductById',
-      'getProductSpecification',
-      'getOfferingPrice',
-    ]);
-    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    beforeEach(async () => {
+        localStorageSpy = {
+            getObject: vi.fn().mockName("LocalStorageService.getObject"),
+            getValidLoginInfo: vi.fn().mockName("LocalStorageService.getValidLoginInfo")
+        } as unknown as MockedObject<LocalStorageService>;
+        accountSpy = {
+            getBillingAccount: vi.fn().mockName("AccountServiceService.getBillingAccount")
+        } as unknown as MockedObject<AccountServiceService>;
+        orderServiceSpy = {
+            postProductOrder: vi.fn().mockName("ProductOrderService.postProductOrder")
+        } as unknown as MockedObject<ProductOrderService>;
+        eventMessageSpy = {
+            emitRemovedCartItem: vi.fn().mockName("EventMessageService.emitRemovedCartItem")
+        } as unknown as MockedObject<EventMessageService>;
+        cartServiceSpy = {
+            getShoppingCart: vi.fn().mockName("ShoppingCartServiceService.getShoppingCart"),
+            emptyShoppingCart: vi.fn().mockName("ShoppingCartServiceService.emptyShoppingCart"),
+            removeItemShoppingCart: vi.fn().mockName("ShoppingCartServiceService.removeItemShoppingCart"),
+            addItemShoppingCart: vi.fn().mockName("ShoppingCartServiceService.addItemShoppingCart")
+        } as unknown as MockedObject<ShoppingCartServiceService>;
+        paymentServiceSpy = {
+            completePayment: vi.fn().mockName("PaymentService.completePayment")
+        } as unknown as MockedObject<PaymentService>;
+        apiServiceSpy = {
+            getProductById: vi.fn().mockName("ApiServiceService.getProductById"),
+            getProductSpecification: vi.fn().mockName("ApiServiceService.getProductSpecification"),
+            getOfferingPrice: vi.fn().mockName("ApiServiceService.getOfferingPrice")
+        } as unknown as MockedObject<ApiServiceService>;
+        routerSpy = {
+            navigate: vi.fn().mockName("Router.navigate")
+        } as unknown as MockedObject<Router>;
 
-    messages$ = new Subject<any>();
-    (eventMessageSpy as any).messages$ = messages$.asObservable();
+        messages$ = new Subject<any>();
+        (eventMessageSpy as any).messages$ = messages$.asObservable();
 
-    paramMapGetSpy = jasmine.createSpy('paramMap.get').and.returnValue(null);
+        paramMapGetSpy = vi.fn().mockName('paramMap.get').mockReturnValue(null);
 
-    const defaultLoginInfo = {
-      id: 'user-1',
-      user: 'user',
-      email: 'user@example.com',
-      token: 'token',
-      expire: 9999999999,
-      partyId: 'party-1',
-      username: 'username',
-      roles: [],
-      organizations: [{ id: 'org-1', partyId: 'party-org' }],
-      logged_as: 'user-1',
-    } as any;
-    localStorageSpy.getObject.and.returnValue(defaultLoginInfo);
-    localStorageSpy.getValidLoginInfo.and.returnValue(defaultLoginInfo);
+        const defaultLoginInfo = {
+            id: 'user-1',
+            user: 'user',
+            email: 'user@example.com',
+            token: 'token',
+            expire: 9999999999,
+            partyId: 'party-1',
+            username: 'username',
+            roles: [],
+            organizations: [{ id: 'org-1', partyId: 'party-org' }],
+            logged_as: 'user-1',
+        } as any;
+        localStorageSpy.getObject.mockReturnValue(defaultLoginInfo);
+        localStorageSpy.getValidLoginInfo.mockReturnValue(defaultLoginInfo);
 
-    accountSpy.getBillingAccount.and.resolveTo([]);
-    cartServiceSpy.getShoppingCart.and.resolveTo([]);
-    cartServiceSpy.emptyShoppingCart.and.resolveTo();
-    cartServiceSpy.removeItemShoppingCart.and.resolveTo();
-    cartServiceSpy.addItemShoppingCart.and.resolveTo();
-    paymentServiceSpy.completePayment.and.returnValue(of({ status: 200 } as any));
-    apiServiceSpy.getOfferingPrice.and.resolveTo({});
+        accountSpy.getBillingAccount.mockResolvedValue([]);
+        cartServiceSpy.getShoppingCart.mockResolvedValue([]);
+        cartServiceSpy.emptyShoppingCart.mockResolvedValue();
+        cartServiceSpy.removeItemShoppingCart.mockResolvedValue();
+        cartServiceSpy.addItemShoppingCart.mockResolvedValue();
+        paymentServiceSpy.completePayment.mockReturnValue(of({ status: 200 } as any));
+        apiServiceSpy.getOfferingPrice.mockResolvedValue({});
 
-    await TestBed.configureTestingModule({
-      declarations: [CheckoutComponent, BillingAccountFormComponent],
-      imports: [TranslateModule.forRoot()],
-      providers: [
-        { provide: LocalStorageService, useValue: localStorageSpy },
-        { provide: AccountServiceService, useValue: accountSpy },
-        { provide: ProductOrderService, useValue: orderServiceSpy },
-        { provide: EventMessageService, useValue: eventMessageSpy },
-        { provide: PriceServiceService, useValue: jasmine.createSpyObj<PriceServiceService>('PriceServiceService', ['calculatePrice']) },
-        { provide: ShoppingCartServiceService, useValue: cartServiceSpy },
-        { provide: PaymentService, useValue: paymentServiceSpy },
-        { provide: ApiServiceService, useValue: apiServiceSpy },
-        { provide: Router, useValue: routerSpy },
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              queryParams: {},
-              paramMap: { get: paramMapGetSpy },
+        await TestBed.configureTestingModule({
+            imports: [CheckoutComponent, BillingAccountFormComponent],
+            providers: [provideTranslateService(),
+                { provide: LocalStorageService, useValue: localStorageSpy },
+                { provide: AccountServiceService, useValue: accountSpy },
+                { provide: ProductOrderService, useValue: orderServiceSpy },
+                { provide: EventMessageService, useValue: eventMessageSpy },
+                { provide: PriceServiceService, useValue: {
+                        calculatePrice: vi.fn().mockName("PriceServiceService.calculatePrice")
+                    } },
+                { provide: ShoppingCartServiceService, useValue: cartServiceSpy },
+                { provide: PaymentService, useValue: paymentServiceSpy },
+                { provide: ApiServiceService, useValue: apiServiceSpy },
+                { provide: Router, useValue: routerSpy },
+                {
+                    provide: ActivatedRoute,
+                    useValue: {
+                        snapshot: {
+                            queryParams: {},
+                            paramMap: { get: paramMapGetSpy },
+                        },
+                    },
+                },],
+            schemas: [NO_ERRORS_SCHEMA],
+        })
+            .overrideComponent(CheckoutComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
+            .compileComponents();
+
+        fixture = TestBed.createComponent(CheckoutComponent);
+        component = fixture.componentInstance;
+    });
+
+    const refresh = () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+    };
+
+    afterEach(() => {
+        messages$.complete();
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
+
+    it('getPrice should return recurring pricing details and handle custom pricing', () => {
+        const recurring = component.getPrice({
+            options: {
+                pricing: {
+                    priceType: 'recurring',
+                    price: { value: 10, unit: 'EUR' },
+                    recurringChargePeriodType: 'month',
+                },
             },
-          },
-        },
-      ],
-      schemas: [NO_ERRORS_SCHEMA],
-    }).compileComponents();
+        } as never);
 
-    fixture = TestBed.createComponent(CheckoutComponent);
-    component = fixture.componentInstance;
-  });
+        expect(recurring).toEqual({
+            priceType: 'recurring',
+            price: 10,
+            unit: 'EUR',
+            text: 'month',
+        });
 
-  afterEach(() => {
-    messages$.complete();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('getPrice should return recurring pricing details and handle custom pricing', () => {
-    const recurring = component.getPrice({
-      options: {
-        pricing: {
-          priceType: 'recurring',
-          price: { value: 10, unit: 'EUR' },
-          recurringChargePeriodType: 'month',
-        },
-      },
+        const custom = component.getPrice({
+            options: {
+                pricing: { priceType: 'custom' },
+            },
+        } as never);
+        expect(custom).toBeNull();
+        expect(component.check_custom).toBe(true);
     });
 
-    expect(recurring).toEqual({
-      priceType: 'recurring',
-      price: 10,
-      unit: 'EUR',
-      text: 'month',
+    it('getTotalPrice should aggregate equal pricing entries', () => {
+        vi.spyOn((component as any).cdr, 'markForCheck').mockReturnValue(undefined);
+        component.items = [
+            { options: { pricing: { priceType: 'oneTime', price: { value: 10, unit: 'EUR' } } } },
+            { options: { pricing: { priceType: 'oneTime', price: { value: 15, unit: 'EUR' } } } },
+            { options: { pricing: { priceType: 'usage', price: { value: 3, unit: 'EUR' }, unitOfMeasure: { units: 'GB' } } } },
+        ] as any;
+
+        component.getTotalPrice();
+
+        expect(component.totalPrice.length).toBe(2);
+        expect(component.totalPrice[0].price).toBe(25);
+        expect(component.totalPrice[1]).toEqual({
+            priceType: 'usage',
+            price: 3,
+            unit: 'EUR',
+            text: '/ GB',
+        });
     });
 
-    const custom = component.getPrice({
-      options: {
-        pricing: { priceType: 'custom' },
-      },
+    it('onClick should close billing form and request change detection when open', () => {
+        const detectSpy = vi.spyOn((component as any).cdr, 'markForCheck').mockReturnValue(undefined);
+        component.addBill = true;
+
+        component.onClick();
+
+        expect(component.addBill).toBe(false);
+        expect(detectSpy).toHaveBeenCalled();
     });
-    expect(custom).toBeNull();
-    expect(component.check_custom).toBeTrue();
-  });
 
-  it('getTotalPrice should aggregate equal pricing entries', () => {
-    spyOn((component as any).cdr, 'detectChanges');
-    component.items = [
-      { options: { pricing: { priceType: 'oneTime', price: { value: 10, unit: 'EUR' } } } },
-      { options: { pricing: { priceType: 'oneTime', price: { value: 15, unit: 'EUR' } } } },
-      { options: { pricing: { priceType: 'usage', price: { value: 3, unit: 'EUR' }, unitOfMeasure: { units: 'GB' } } } },
-    ] as any;
+    it('should render an extra billing form for the add-billing modal only when addBill is true', () => {
+        fixture.detectChanges();
+        const initialCount = fixture.nativeElement.querySelectorAll('app-billing-account-form').length;
 
-    component.getTotalPrice();
+        component.addBill = true;
+        refresh();
 
-    expect(component.totalPrice.length).toBe(2);
-    expect(component.totalPrice[0].price).toBe(25);
-    expect(component.totalPrice[1]).toEqual({
-      priceType: 'usage',
-      price: 3,
-      unit: 'EUR',
-      text: '/ GB',
+        expect(fixture.nativeElement.querySelectorAll('app-billing-account-form').length).toBe(initialCount + 1);
     });
-  });
 
-  it('onClick should close billing form and request change detection when open', () => {
-    const detectSpy = spyOn((component as any).cdr, 'detectChanges');
-    component.addBill = true;
+    it('requestCloseAddBill should close directly when the form is untouched', () => {
+        component.addBill = true;
+        refresh();
 
-    component.onClick();
+        component.requestCloseAddBill();
 
-    expect(component.addBill).toBeFalse();
-    expect(detectSpy).toHaveBeenCalled();
-  });
+        expect(component.addBill).toBe(false);
+        expect(component.showDiscardConfirm).toBe(false);
+    });
 
-  it('should render an extra billing form for the add-billing modal only when addBill is true', () => {
-    fixture.detectChanges();
-    const initialCount = fixture.nativeElement.querySelectorAll('app-billing-account-form').length;
+    it('requestCloseAddBill should ask for confirmation when the form has unsaved changes', () => {
+        component.addBill = true;
+        refresh();
+        component.billingAccountFormRef!.billingForm.markAsDirty();
 
-    component.addBill = true;
-    fixture.detectChanges();
+        component.requestCloseAddBill();
 
-    expect(fixture.nativeElement.querySelectorAll('app-billing-account-form').length).toBe(initialCount + 1);
-  });
+        expect(component.addBill).toBe(true);
+        expect(component.showDiscardConfirm).toBe(true);
+    });
 
-  it('requestCloseAddBill should close directly when the form is untouched', () => {
-    component.addBill = true;
-    fixture.detectChanges();
+    it('confirmDiscardAddBill should close the modal and hide the confirmation', () => {
+        component.addBill = true;
+        component.showDiscardConfirm = true;
 
-    component.requestCloseAddBill();
+        component.confirmDiscardAddBill();
 
-    expect(component.addBill).toBeFalse();
-    expect(component.showDiscardConfirm).toBeFalse();
-  });
+        expect(component.addBill).toBe(false);
+        expect(component.showDiscardConfirm).toBe(false);
+    });
 
-  it('requestCloseAddBill should ask for confirmation when the form has unsaved changes', () => {
-    component.addBill = true;
-    fixture.detectChanges();
-    component.billingAccountFormRef!.billingForm.markAsDirty();
+    it('cancelDiscardAddBill should only hide the confirmation, keeping the modal open', () => {
+        component.addBill = true;
+        component.showDiscardConfirm = true;
 
-    component.requestCloseAddBill();
+        component.cancelDiscardAddBill();
 
-    expect(component.addBill).toBeTrue();
-    expect(component.showDiscardConfirm).toBeTrue();
-  });
+        expect(component.addBill).toBe(true);
+        expect(component.showDiscardConfirm).toBe(false);
+    });
 
-  it('confirmDiscardAddBill should close the modal and hide the confirmation', () => {
-    component.addBill = true;
-    component.showDiscardConfirm = true;
+    it('createProductOrder should include buyer, billing account and optional note', () => {
+        component.relatedParty = 'party-1';
+        component.selectedBillingAddress = { id: 'bill-1', email: 'buyer@example.com' } as any;
+        component.orderNote = 'Urgent order';
 
-    component.confirmDiscardAddBill();
+        const result = (component as any).createProductOrder([{ id: 'prod-item' }]);
 
-    expect(component.addBill).toBeFalse();
-    expect(component.showDiscardConfirm).toBeFalse();
-  });
+        expect(result.productOrderItem).toEqual([{ id: 'prod-item' }]);
+        expect(result.relatedParty[0].id).toBe('party-1');
+        expect(result.relatedParty[0].role).toBe(environment.BUYER_ROLE);
+        expect(result.billingAccount.id).toBe('bill-1');
+        expect(result.notificationContact).toBe('buyer@example.com');
+        expect(result.note[0].text).toBe('Urgent order');
+    });
 
-  it('cancelDiscardAddBill should only hide the confirmation, keeping the modal open', () => {
-    component.addBill = true;
-    component.showDiscardConfirm = true;
+    it('groupItemsByOwner should keep only items from selected seller', () => {
+        component.items = [
+            { id: 'one', relatedParty: [{ role: environment.SELLER_ROLE, id: 'seller-a' }] },
+            { id: 'two', relatedParty: [{ role: environment.SELLER_ROLE, id: 'seller-b' }] },
+        ] as any;
 
-    component.cancelDiscardAddBill();
+        component.groupItemsByOwner('seller-b');
 
-    expect(component.addBill).toBeTrue();
-    expect(component.showDiscardConfirm).toBeFalse();
-  });
+        expect(component.items).toEqual([{ id: 'two', relatedParty: [{ role: environment.SELLER_ROLE, id: 'seller-b' }] } as any]);
+    });
 
-  it('createProductOrder should include buyer, billing account and optional note', () => {
-    component.relatedParty = 'party-1';
-    component.selectedBillingAddress = { id: 'bill-1', email: 'buyer@example.com' } as any;
-    component.orderNote = 'Urgent order';
+    it('initCheckoutData should set contact and relatedParty from login and load cart', async () => {
+        localStorageSpy.getObject.mockReturnValue({
+            id: 'user-1',
+            user: 'user',
+            email: 'user@example.com',
+            token: 'token',
+            expire: 9999999999,
+            partyId: 'party-1',
+            username: 'username',
+            roles: [],
+            organizations: [{ id: 'org-1', partyId: 'party-org' }],
+            logged_as: 'user-1',
+        } as any);
+        cartServiceSpy.getShoppingCart.mockResolvedValue([{ id: 'prod-1', options: { pricing: [] } }] as any);
+        vi.spyOn(component, 'getBilling').mockResolvedValue();
+        vi.spyOn(component, 'getTotalPrice').mockReturnValue(undefined);
 
-    const result = (component as any).createProductOrder([{ id: 'prod-item' }]);
+        await component.initCheckoutData();
 
-    expect(result.productOrderItem).toEqual([{ id: 'prod-item' }]);
-    expect(result.relatedParty[0].id).toBe('party-1');
-    expect(result.relatedParty[0].role).toBe(environment.BUYER_ROLE);
-    expect(result.billingAccount.id).toBe('bill-1');
-    expect(result.notificationContact).toBe('buyer@example.com');
-    expect(result.note[0].text).toBe('Urgent order');
-  });
+        expect(component.contact.email).toBe('user@example.com');
+        expect(component.contact.username).toBe('username');
+        expect(component.relatedParty).toBe('party-1');
+        expect(component.items.length).toBe(1);
+        expect(component.getBilling).toHaveBeenCalled();
+        expect(component.getTotalPrice).toHaveBeenCalled();
+    });
 
-  it('groupItemsByOwner should keep only items from selected seller', () => {
-    component.items = [
-      { id: 'one', relatedParty: [{ role: environment.SELLER_ROLE, id: 'seller-a' }] },
-      { id: 'two', relatedParty: [{ role: environment.SELLER_ROLE, id: 'seller-b' }] },
-    ] as any;
+    it('initCheckoutData should use organization party when logged_as is organization', async () => {
+        localStorageSpy.getObject.mockReturnValue({
+            id: 'user-1',
+            user: 'user',
+            email: 'user@example.com',
+            token: 'token',
+            expire: 9999999999,
+            partyId: 'party-1',
+            username: 'username',
+            roles: [],
+            organizations: [{ id: 'org-1', partyId: 'party-org' }],
+            logged_as: 'org-1',
+        } as any);
+        vi.spyOn(component, 'getBilling').mockResolvedValue();
 
-    component.groupItemsByOwner('seller-b');
+        await component.initCheckoutData();
 
-    expect(component.items).toEqual([{ id: 'two', relatedParty: [{ role: environment.SELLER_ROLE, id: 'seller-b' }] } as any]);
-  });
+        expect(component.relatedParty).toBe('party-org');
+    });
 
-  it('initCheckoutData should set contact and relatedParty from login and load cart', async () => {
-    localStorageSpy.getObject.and.returnValue({
-      id: 'user-1',
-      user: 'user',
-      email: 'user@example.com',
-      token: 'token',
-      expire: 9999999999,
-      partyId: 'party-1',
-      username: 'username',
-      roles: [],
-      organizations: [{ id: 'org-1', partyId: 'party-org' }],
-      logged_as: 'user-1',
-    } as any);
-    cartServiceSpy.getShoppingCart.and.resolveTo([{ id: 'prod-1', options: { pricing: [] } }] as any);
-    spyOn(component, 'getBilling').and.resolveTo();
-    spyOn(component, 'getTotalPrice');
+    it('getBilling should map accounts and select preferred address', async () => {
+        accountSpy.getBillingAccount.mockResolvedValue([
+            {
+                id: 'ba-1',
+                href: '/billing/ba-1',
+                name: 'Main billing',
+                contact: [
+                    {
+                        contactMedium: [
+                            { mediumType: 'Email', preferred: true, characteristic: { emailAddress: 'bill@example.com' } },
+                            { mediumType: 'PostalAddress', characteristic: { city: 'Madrid', country: 'ES', postCode: '28001', stateOrProvince: 'MD', street1: 'Street 1' } },
+                            { mediumType: 'TelephoneNumber', characteristic: { phoneNumber: '+34', contactType: 'mobile' } },
+                        ],
+                    },
+                ],
+            },
+        ] as any);
 
-    await component.initCheckoutData();
+        await component.getBilling();
 
-    expect(component.contact.email).toBe('user@example.com');
-    expect(component.contact.username).toBe('username');
-    expect(component.relatedParty).toBe('party-1');
-    expect(component.items.length).toBe(1);
-    expect(component.getBilling).toHaveBeenCalled();
-    expect(component.getTotalPrice).toHaveBeenCalled();
-  });
+        expect(component.billingAddresses.length).toBe(1);
+        expect(component.selectedBillingAddress!.id).toBe('ba-1');
+        expect(component.validBillAddr).toBe(true);
+        expect(component.preferred).toBe(false);
+    });
 
-  it('initCheckoutData should use organization party when logged_as is organization', async () => {
-    localStorageSpy.getObject.and.returnValue({
-      id: 'user-1',
-      user: 'user',
-      email: 'user@example.com',
-      token: 'token',
-      expire: 9999999999,
-      partyId: 'party-1',
-      username: 'username',
-      roles: [],
-      organizations: [{ id: 'org-1', partyId: 'party-org' }],
-      logged_as: 'org-1',
-    } as any);
-    spyOn(component, 'getBilling').and.resolveTo();
+    it('deleteProduct should remove item, emit event and refresh cart', async () => {
+        cartServiceSpy.getShoppingCart.mockResolvedValue([]);
+        vi.spyOn(component, 'getTotalPrice').mockReturnValue(undefined);
+        const product = { id: 'prod-1' } as any;
 
-    await component.initCheckoutData();
+        await component.deleteProduct(product);
+        await flushPromises();
 
-    expect(component.relatedParty).toBe('party-org');
-  });
+        expect(cartServiceSpy.removeItemShoppingCart).toHaveBeenCalledWith('prod-1');
+        expect(eventMessageSpy.emitRemovedCartItem).toHaveBeenCalledWith(product);
+        expect(component.getTotalPrice).toHaveBeenCalled();
+    });
 
-  it('getBilling should map accounts and select preferred address', async () => {
-    accountSpy.getBillingAccount.and.resolveTo([
-      {
-        id: 'ba-1',
-        href: '/billing/ba-1',
-        name: 'Main billing',
-        contact: [
-          {
-            contactMedium: [
-              { mediumType: 'Email', preferred: true, characteristic: { emailAddress: 'bill@example.com' } },
-              { mediumType: 'PostalAddress', characteristic: { city: 'Madrid', country: 'ES', postCode: '28001', stateOrProvince: 'MD', street1: 'Street 1' } },
-              { mediumType: 'TelephoneNumber', characteristic: { phoneNumber: '+34', contactType: 'mobile' } },
-            ],
-          },
-        ],
-      },
-    ] as any);
+    it('orderProduct should post order and navigate when no redirect header is returned', async () => {
+        vi.spyOn((component as any).cdr, 'markForCheck').mockReturnValue(undefined);
+        orderServiceSpy.postProductOrder.mockReturnValue(of(new HttpResponse({ headers: new HttpHeaders() })) as any);
+        vi.spyOn(component as any, 'emptyShoppingCart').mockResolvedValue(undefined);
+        vi.spyOn(component, 'goToInventory').mockReturnValue(undefined);
+        component.items = [
+            { id: 'offer-1', options: { pricing: [{ id: 'pop-1' }], characteristics: [{ name: 'size', value: 1 }] } },
+        ] as any;
+        component.relatedParty = 'party-1';
+        component.selectedBillingAddress = { id: 'ba-1', email: 'bill@example.com' } as any;
 
-    await component.getBilling();
+        await component.orderProduct();
 
-    expect(component.billingAddresses.length).toBe(1);
-    expect(component.selectedBillingAddress.id).toBe('ba-1');
-    expect(component.validBillAddr).toBeTrue();
-    expect(component.preferred).toBeFalse();
-  });
+        expect(orderServiceSpy.postProductOrder).toHaveBeenCalled();
+        expect((component as any).emptyShoppingCart).toHaveBeenCalled();
+        expect(component.goToInventory).toHaveBeenCalled();
+        expect(component.loading_purchase).toBe(false);
+    });
 
-  it('deleteProduct should remove item, emit event and refresh cart', async () => {
-    cartServiceSpy.getShoppingCart.and.resolveTo([]);
-    spyOn(component, 'getTotalPrice');
-    const product = { id: 'prod-1' } as any;
+    it('orderProduct should surface API error message', async () => {
+        vi.spyOn((component as any).cdr, 'markForCheck').mockReturnValue(undefined);
+        const notificationService = TestBed.inject(NotificationService);
+        const errorSpy = vi.spyOn(notificationService, 'showError').mockReturnValue(undefined);
+        orderServiceSpy.postProductOrder.mockReturnValue(throwError(() => ({ error: { error: 'Boom' } })));
+        component.items = [
+            { id: 'offer-1', options: { pricing: [{ id: 'pop-1' }], characteristics: [] } },
+        ] as any;
+        component.relatedParty = 'party-1';
+        component.selectedBillingAddress = { id: 'ba-1', email: 'bill@example.com' } as any;
 
-    await component.deleteProduct(product);
-    await flushPromises();
+        await component.orderProduct();
 
-    expect(cartServiceSpy.removeItemShoppingCart).toHaveBeenCalledWith('prod-1');
-    expect(eventMessageSpy.emitRemovedCartItem).toHaveBeenCalledWith(product);
-    expect(component.getTotalPrice).toHaveBeenCalled();
-  });
+        expect(errorSpy).toHaveBeenCalledWith('SHOPPING_CART._order_error', { details: 'Boom' });
+        expect(component.loading_purchase).toBe(false);
+    });
 
-  it('orderProduct should post order and navigate when no redirect header is returned', async () => {
-    spyOn((component as any).cdr, 'detectChanges');
-    orderServiceSpy.postProductOrder.and.returnValue(
-      of(new HttpResponse({ headers: new HttpHeaders() })) as any,
-    );
-    spyOn<any>(component, 'emptyShoppingCart').and.resolveTo();
-    spyOn(component, 'goToInventory');
-    component.items = [
-      { id: 'offer-1', options: { pricing: [{ id: 'pop-1' }], characteristics: [{ name: 'size', value: 1 }] } },
-    ] as any;
-    component.relatedParty = 'party-1';
-    component.selectedBillingAddress = { id: 'ba-1', email: 'bill@example.com' } as any;
+    it('handleError should show error and auto-hide after timeout', async () => {
+        (component as any).handleError({ error: { error: 'Invalid data' } }, 'fallback');
 
-    await component.orderProduct();
+        expect(component.showError).toBe(true);
+        expect(component.errorMessage).toBe('Error: Invalid data');
 
-    expect(orderServiceSpy.postProductOrder).toHaveBeenCalled();
-    expect((component as any).emptyShoppingCart).toHaveBeenCalled();
-    expect(component.goToInventory).toHaveBeenCalled();
-    expect(component.loading_purchase).toBeFalse();
-  });
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(component.showError).toBe(false);
+    });
 
-  it('orderProduct should surface API error message', async () => {
-    spyOn((component as any).cdr, 'detectChanges');
-    const notificationService = TestBed.inject(NotificationService);
-    const errorSpy = spyOn(notificationService, 'showError');
-    orderServiceSpy.postProductOrder.and.returnValue(
-      throwError(() => ({ error: { error: 'Boom' } })),
-    );
-    component.items = [
-      { id: 'offer-1', options: { pricing: [{ id: 'pop-1' }], characteristics: [] } },
-    ] as any;
-    component.relatedParty = 'party-1';
-    component.selectedBillingAddress = { id: 'ba-1', email: 'bill@example.com' } as any;
+    it('goToInventory and goToProdDetails should navigate to expected routes', () => {
+        component.goToInventory();
+        component.goToProdDetails({ id: 'prod-9' } as any);
 
-    await component.orderProduct();
+        expect(routerSpy.navigate).toHaveBeenCalledWith([ProductOrdersPaths.root()]);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/search/', 'prod-9']);
+    });
 
-    expect(errorSpy).toHaveBeenCalledWith('SHOPPING_CART._order_error', { details: 'Boom' });
-    expect(component.loading_purchase).toBeFalse();
-  });
-
-  it('handleError should show error and auto-hide after timeout', fakeAsync(() => {
-    (component as any).handleError({ error: { error: 'Invalid data' } }, 'fallback');
-
-    expect(component.showError).toBeTrue();
-    expect(component.errorMessage).toBe('Error: Invalid data');
-
-    tick(3000);
-    expect(component.showError).toBeFalse();
-  }));
-
-  it('goToInventory and goToProdDetails should navigate to expected routes', () => {
-    component.goToInventory();
-    component.goToProdDetails({ id: 'prod-9' } as any);
-
-    expect(routerSpy.navigate).toHaveBeenCalledWith([ProductOrdersPaths.root()]);
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/search/', 'prod-9']);
-  });
-
-  it('hasLongWord should respect threshold and undefined strings', () => {
-    expect(component.hasLongWord('short words', 20)).toBeFalse();
-    expect(component.hasLongWord('thiswordiswaytoolong', 10)).toBeTrue();
-    expect(component.hasLongWord(undefined, 10)).toBeFalse();
-  });
+    it('hasLongWord should respect threshold and undefined strings', () => {
+        expect(component.hasLongWord('short words', 20)).toBe(false);
+        expect(component.hasLongWord('thiswordiswaytoolong', 10)).toBe(true);
+        expect(component.hasLongWord(undefined, 10)).toBe(false);
+    });
 });

@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild } from '@angular/core';
+
+import { Component, ElementRef, forwardRef, HostListener, Input, ViewChild, ChangeDetectionStrategy, inject, ChangeDetectorRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
 import { phoneNumbers } from 'src/app/models/country.const';
 
@@ -11,27 +11,31 @@ type PhonePrefix = typeof phoneNumbers[number];
 const normalize = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 @Component({
-  selector: 'app-phone-number-input',
-  standalone: true,
-  imports: [CommonModule, TranslateModule],
-  templateUrl: './phone-number-input.component.html',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => PhoneNumberInputComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-phone-number-input',
+    imports: [TranslatePipe],
+    templateUrl: './phone-number-input.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => PhoneNumberInputComponent),
+            multi: true,
+        },
+    ]
 })
 export class PhoneNumberInputComponent implements ControlValueAccessor {
-  @Input() isReadonly: boolean = false;
+  private readonly cdr = inject(ChangeDetectorRef);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private translate = inject(TranslateService);
+
+  @Input() isReadonly = false;
   /** Already translated hint for the number box while it is empty. */
-  @Input() placeholder: string = '';
+  @Input() placeholder = '';
 
   readonly prefixes: PhonePrefix[] = phoneNumbers;
 
   prefix: PhonePrefix = phoneNumbers[0];
-  nationalNumber: string = '';
+  nationalNumber = '';
   prefixMenuOpen = false;
   /** What was typed in the search box of the prefixes. */
   prefixQuery = '';
@@ -42,15 +46,13 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
   private regionNames: { of(code: string): string | undefined } | null = null;
   private regionNamesLanguage?: string;
 
-  constructor(private host: ElementRef<HTMLElement>, private translate: TranslateService) {}
-
   private localizedCountry(code: string): string {
-    const language = this.translate.currentLang || this.translate.defaultLang;
+    const language = this.translate.getCurrentLang() || this.translate.getFallbackLang();
     if (!language) return '';
     if (this.regionNamesLanguage !== language) {
       this.regionNamesLanguage = language;
       try {
-        this.regionNames = new (Intl as any).DisplayNames([language], { type: 'region' });
+        this.regionNames = new Intl.DisplayNames([language], { type: 'region' });
       } catch {
         this.regionNames = null; // an old browser: only the names of the list are searched
       }
@@ -94,6 +96,8 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
     } catch {
       // Malformed stored value — keep the defaults rather than crash the field.
     }
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: string) => void): void {
@@ -106,6 +110,7 @@ export class PhoneNumberInputComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isReadonly = isDisabled;
+    this.cdr.markForCheck();
   }
 
   togglePrefixMenu(): void {

@@ -1,17 +1,17 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CompletionSource } from '@codemirror/autocomplete';
 import { javascript } from '@codemirror/lang-javascript';
 import { json, jsonParseLinter } from '@codemirror/lang-json';
 import { yaml } from '@codemirror/lang-yaml';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { Diagnostic, lintGutter, linter } from '@codemirror/lint';
-import { Compartment, EditorState, Text } from '@codemirror/state';
+import { Compartment, EditorState, Extension, Text } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { placeholder as placeholderExtension } from '@codemirror/view';
 import { basicSetup, EditorView } from 'codemirror';
-import * as yamlParser from 'js-yaml';
+import { loadYaml } from 'src/app/shared/yaml-utils';
 import { CodeLanguage, CodeTheme } from 'src/app/models/formFields/form-field.model';
 
 /** The JSON linter, except that an empty document is not an error: an empty field is the form's to ask for (`required`), not a broken JSON. */
@@ -25,29 +25,30 @@ function yamlParseLinter() {
     const doc = view.state.doc.toString();
     if (!doc.trim()) return [];
     try {
-      yamlParser.load(doc);
+      loadYaml(doc);
       return [];
-    } catch (error: any) {
-      const mark = error?.mark;
+    } catch (error: unknown) {
+      const err = error as { mark?: { position?: number }; reason?: string; message?: string } | null;
+      const mark = err?.mark;
       const pos = mark?.position != null ? Math.min(mark.position, doc.length) : 0;
       return [{
         from: pos,
         to: pos,
         severity: 'error',
-        message: error?.reason ?? error?.message ?? 'Invalid YAML',
+        message: err?.reason ?? err?.message ?? 'Invalid YAML',
       }];
     }
   };
 }
 
-const LANG_EXTENSIONS: Record<CodeLanguage, () => any> = {
+const LANG_EXTENSIONS: Record<CodeLanguage, () => Extension> = {
   json: () => json(),
   yaml: () => yaml(),
   typescript: () => javascript({ typescript: true }),
   javascript: () => javascript(),
 };
 
-const LANG_LINTERS: Partial<Record<CodeLanguage, () => any>> = {
+const LANG_LINTERS: Partial<Record<CodeLanguage, () => Extension>> = {
   json: () => [linter(jsonLinter()), lintGutter()],
   yaml: () => [linter(yamlParseLinter()), lintGutter()],
 };
@@ -84,15 +85,15 @@ const INPUT_THEME = EditorView.theme({
 });
 
 @Component({
-  selector: 'app-code-editor',
-  standalone: true,
-  imports: [ButtonComponent, TranslateModule],
-  templateUrl: './code-editor.component.html',
-  styleUrl: './code-editor.component.scss',
-  host: { class: 'block min-w-0 max-w-full' },
-  providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CodeEditorComponent), multi: true },
-  ],
+    selector: 'app-code-editor',
+    imports: [ButtonComponent, TranslatePipe],
+    templateUrl: './code-editor.component.html',
+    styleUrl: './code-editor.component.css',
+    host: { class: 'block min-w-0 max-w-full' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CodeEditorComponent), multi: true },
+    ]
 })
 export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy, ControlValueAccessor {
   @Input() language: CodeLanguage = 'json';
@@ -138,7 +139,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
     }
   }
 
-  private placeholderExtensions(): any {
+  private placeholderExtensions(): Extension {
     return this.placeholder ? placeholderExtension(this.placeholder) : [];
   }
 
@@ -158,6 +159,8 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
           this.placeholderCompartment.of(this.placeholderExtensions()),
           this.completions ? EditorState.languageData.of(() => [{ autocomplete: this.completions }]) : [],
           EditorView.updateListener.of(update => {
+            // CodeMirror edits the document on its own events: the Format button follows what is typed
+            if (update.docChanged) this.changeDetector.markForCheck();
             if (!update.docChanged || this.skipNextEmit) {
               this.skipNextEmit = false;
               return;
@@ -219,7 +222,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
     return true;
   }
 
-  private resolveTheme(): any {
+  private resolveTheme(): Extension {
     if (this.theme === 'oneDark') return oneDark;
     if (this.theme === 'auto') return document.documentElement.classList.contains('dark') ? oneDark : [];
     return [];
@@ -244,13 +247,14 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges, OnDestroy,
   setDisabledState(disabled: boolean): void {
     this.isDisabled = disabled;
     this.applyLock();
+    this.changeDetector.markForCheck();
   }
 
   /**
    * What makes the editor impossible to change: not only refusing the edits (`readOnly`), which leaves a caret in the text and a focus ring
    * and so looks as if it could be typed in, but also not being editable at all (no caret, nothing to focus). The text can still be selected and copied.
    */
-  private lockExtensions(): any {
+  private lockExtensions(): Extension {
     const locked = this.readonly || this.isDisabled;
     return [EditorState.readOnly.of(locked), EditorView.editable.of(!locked)];
   }

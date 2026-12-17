@@ -1,11 +1,9 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, SecurityContext, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
-import { initFlowbite } from 'flowbite';
-import moment from 'moment';
+import { TranslatePipe } from '@ngx-translate/core';
 import { map, Subject, takeUntil } from 'rxjs';
 import { LoginInfo } from 'src/app/models/interfaces';
 import { ProductOffering } from 'src/app/models/product.model';
@@ -29,6 +27,7 @@ import { LandingStatsComponent } from './landing-stats/landing-stats.component';
 import { LandingWhatsDome } from './landing-whatsdome/landing-whatsdome.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SearchInputComponent } from 'src/app/shared/search-input/search-input.component';
+import { nowEpochSeconds } from 'src/app/shared/date-utils';
 
 export interface ILandingStats {
   services: number;
@@ -36,13 +35,24 @@ export interface ILandingStats {
 }
 
 @Component({
-  selector: 'app-landing',
-  templateUrl: './landing.component.html',
-  styleUrl: './landing.component.css',
-  standalone: true,
-  imports: [TranslateModule, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent],
+    selector: 'app-landing',
+    templateUrl: './landing.component.html',
+    styleUrl: './landing.component.css',
+    imports: [TranslatePipe, FeaturedComponent, NgClass, LandingWhatsDome, LandingHeroComponent, LandingStatsComponent, LandingServicesComponent, LandingCustomersComponent, LandingProvidersComponent, LandingNewsComponent, LandingEcosystemComponent, ButtonComponent, SearchInputComponent]
 })
 export class LandingComponent implements OnInit, OnDestroy {
+  private productService = inject(ApiServiceService);
+  private domSanitizer = inject(DomSanitizer);
+  private route = inject(ActivatedRoute);
+  private loginService = inject(LoginServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private statsService = inject(StatsServiceService);
+  private themeService = inject(ThemeService);
+  private notificationService = inject(NotificationService);
+
   customersLink = environment.DOME_CUSTOMER_REGISTER_LINK;
   providersLink = environment.DOME_REGISTER_LINK;
 
@@ -69,23 +79,10 @@ export class LandingComponent implements OnInit, OnDestroy {
 
   stats?: ILandingStats;
 
-  constructor(
-    private productService: ApiServiceService,
-    private domSanitizer: DomSanitizer,
-    private route: ActivatedRoute,
-    private loginService: LoginServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private statsService: StatsServiceService,
-    private themeService: ThemeService,
-    private notificationService: NotificationService,
-  ) { }
-
   ngOnInit() {
     this.themeService.currentTheme$.pipe(takeUntil(this.unSub)).subscribe((theme) => {
       this.currentTheme = theme;
+      this.cdr.markForCheck();
     });
 
     this.getFirstThreeRandomProductOfferings();
@@ -105,6 +102,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       if (this.publishers.length > 0) {
         this.currentIndexPub = (this.currentIndexPub + 1) % this.publishers.length;
       }
+      this.cdr.markForCheck();
     }, this.delay);
   }
 
@@ -119,6 +117,7 @@ export class LandingComponent implements OnInit, OnDestroy {
       };
 
       this.startTagTransition();
+      this.cdr.markForCheck();
     });
   }
 
@@ -146,10 +145,11 @@ export class LandingComponent implements OnInit, OnDestroy {
 
         this.localStorage.addLoginInfo(info);
         this.eventMessage.emitLogin(info);
-        initFlowbite();
+        this.cdr.markForCheck();
       }).catch((error) => {
         console.error('Error exchanging login token', error);
         this.notificationService.showError('There was an error logging you in. Please try again.');
+        this.cdr.markForCheck();
       });
       this.router.navigate(['/']);
     } else {
@@ -159,12 +159,12 @@ export class LandingComponent implements OnInit, OnDestroy {
         console.debug('moment');
         console.info(`Expire: ${new Date(aux['expire'] * 1000)}`);
         console.debug(`Now: ${Date.now()}`);
-        console.debug(`Remain: ${aux['expire'] - moment().unix()}s`);
-        console.debug(aux['expire'] - moment().unix() <= 5);
+        console.debug(`Remain: ${aux['expire'] - nowEpochSeconds()}s`);
+        console.debug(aux['expire'] - nowEpochSeconds() <= 5);
       }
     }
 
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
     console.log('----')
   }
 
@@ -199,6 +199,7 @@ export class LandingComponent implements OnInit, OnDestroy {
               (a) => a.attachmentType === 'Picture' || a.name === 'Profile Picture'
             )
           );
+          this.cdr.markForCheck();
         })
       });
   }

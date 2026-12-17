@@ -1,18 +1,18 @@
-import { Component } from "@angular/core";
-import { TranslateModule } from "@ngx-translate/core";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
-type WhyJoinCard = {
+interface WhyJoinCard {
   titleStartKey: string;
   titleAccentKey: string;
   titleEndKey?: string;
   descKey: string;
-};
+}
 
 @Component({
-  selector: "app-landingpage-customers-why-join",
-  standalone: true,
-  imports: [TranslateModule],
-  templateUrl: "./landing-customers-whyJoin.component.html",
+    selector: "app-landingpage-customers-why-join",
+    imports: [TranslatePipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: "./landing-customers-whyJoin.component.html"
 })
 export class LandingpageCustomersWhyJoinComponent {
 

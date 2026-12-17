@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -22,17 +22,15 @@ export function shouldAttachAuthHeaders(requestUrl: string, internalBaseUrls: st
 
 @Injectable()
 export class RequestInterceptor implements HttpInterceptor {
+    private localStorage = inject(LocalStorageService);
+    private eventMessage = inject(EventMessageService);
 
-    public static BASE_URL: String = environment.BASE_URL;
-    public static API_ORDERING: String = environment.PRODUCT_ORDER;
-    public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
 
-    constructor(
-        private localStorage: LocalStorageService,
-        private eventMessage: EventMessageService
-    ) { }
+    public static BASE_URL: string = environment.BASE_URL;
+    public static API_ORDERING: string = environment.PRODUCT_ORDER;
+    public static ORDER_LIMIT: number = environment.ORDER_LIMIT;
 
-    intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
         const aux = this.localStorage.getValidLoginInfo();
 
         if(aux) {

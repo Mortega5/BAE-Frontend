@@ -31,10 +31,10 @@
     <nav class="flex min-w-0 items-center gap-2 pt-4 pb-4 text-[16px] text-content-muted">
       <a [routerLink]="['/']" class="shrink-0 hover:text-link transition-colors">{{
         'ORGANIZATION._bc_home' | translate }}</a>
-      <fa-icon [icon]="faChevronRight" class="text-xs shrink-0" aria-hidden="true"></fa-icon>
+      <app-icon name="chevron-right" class="text-xs shrink-0" />
       <a [routerLink]="['/catalogues']" class="shrink-0 hover:text-link transition-colors">{{
         'ORGANIZATION._bc_marketplace' | translate }}</a>
-      <fa-icon [icon]="faChevronRight" class="text-xs shrink-0" aria-hidden="true"></fa-icon>
+      <app-icon name="chevron-right" class="text-xs shrink-0" />
       <span class="min-w-0 truncate font-medium text-link">{{ orgInfo?.tradingName }}</span>
     </nav>
   </div>
@@ -88,15 +88,15 @@
             @for (contact of supportContacts; track contact.kind + contact.value + $index) {
             <div class="flex items-center gap-[16px]">
               <div
-                class="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[8px] bg-surface">
+                class="flex size-[48px] shrink-0 items-center justify-center rounded-[8px] bg-surface">
                 @if (contact.kind === 'email') {
-                <fa-icon [icon]="faEnvelope" class="text-xl text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="mail" class="text-xl text-link" />
                 } @else if (contact.kind === 'website') {
-                <fa-icon [icon]="faGlobe" class="text-xl text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="world" class="text-xl text-link" />
                 } @else if (contact.kind === 'address') {
-                <fa-icon [icon]="faLocationDot" class="text-xl text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="map-pin" class="text-xl text-link" />
                 } @else {
-                <fa-icon [icon]="faPhone" class="text-xl text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="phone" class="text-xl text-link" />
                 }
               </div>
               <div class="flex min-w-0 flex-col">
@@ -126,8 +126,7 @@
           </h2>
           <div
             class="relative mt-[24px] flex h-[72px] items-center gap-[24px] overflow-hidden rounded-[16px] bg-surface-inset px-[24px]">
-            <fa-icon [icon]="faEarthAmericas"
-              class="pointer-events-none absolute -bottom-7 right-1 text-[120px] leading-none text-link opacity-10"></fa-icon>
+            <app-icon name="world" class="pointer-events-none absolute -bottom-7 right-1 text-[120px] leading-none text-link opacity-10" />
             <span class="relative z-10 text-[16px] font-normal leading-[24px] text-content">{{
               country }}</span>
           </div>
@@ -143,15 +142,15 @@
 
       <div class="flex flex-col gap-[16px] py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-[40px]">
         <div class="relative flex items-center gap-[16px]">
-          <div class="flex h-[48px] w-[48px] items-center justify-center rounded-[4px] bg-surface-inset">
-            <fa-icon [icon]="faGrid2" class="text-3xl text-link" aria-hidden="true"></fa-icon>
+          <div class="flex size-[48px] items-center justify-center rounded-[4px] bg-surface-inset">
+            <app-icon name="layout-grid" class="text-3xl text-link" />
           </div>
           <button (click)="toggleCategoryDropdown($event)" class="flex min-w-0 items-center gap-[8px]">
             <h2
               class="truncate text-[20px] leading-[24px] sm:text-[30px] font-bold sm:leading-[36px] text-content">
               {{
               activeCategoryName || ('ORGANIZATION._all_services' | translate) }}</h2>
-            <fa-icon [icon]="faChevronDown" class="text-xl inline-flex shrink-0 text-content-muted transition-transform" [ngClass]="showCategoryDropdown ? 'rotate-180' : ''" aria-hidden="true"></fa-icon>
+            <app-icon name="chevron-down" class="text-xl inline-flex shrink-0 text-content-muted transition-transform" [ngClass]="showCategoryDropdown ? 'rotate-180' : ''" />
           </button>
           @if (showCategoryDropdown) {
           <app-dropdown-panel (click)="$event.stopPropagation()"
@@ -160,21 +159,20 @@
               <button (click)="selectCategory(null)"
                 [ngClass]="!activeCategoryName ? 'bg-surface-selected' : 'hover:bg-surface-hover'"
                 class="flex h-12 w-full items-center gap-3 rounded-lg px-4 text-[16px] font-medium text-content">
-                <fa-icon [icon]="faGrid2" class="text-xl shrink-0 text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="layout-grid" class="text-xl shrink-0 text-link" />
                 <span>{{ 'ORGANIZATION._all_services' | translate }}</span>
                 @if (!activeCategoryName) {
-                <fa-icon [icon]="faCheck" class="text-base ml-auto text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="check" class="text-base ml-auto text-link" />
                 }
               </button>
               @for (cat of rootCategories; track cat.id) {
               <button (click)="selectCategory(cat)"
                 [ngClass]="activeCategoryId === cat.id ? 'bg-surface-selected' : 'hover:bg-surface-hover'"
                 class="flex h-12 w-full items-center gap-3 rounded-lg px-4 text-[16px] text-content">
-                <fa-icon [icon]="iconForCategory(cat.name)"
-                  class="text-[20px] text-content-muted shrink-0"></fa-icon>
+                <app-icon [name]="iconForCategory(cat.name)" class="text-[20px] text-content-muted shrink-0" />
                 <span class="text-left">{{ cat.name }}</span>
                 @if (activeCategoryId === cat.id) {
-                <fa-icon [icon]="faCheck" class="text-base ml-auto text-link" aria-hidden="true"></fa-icon>
+                <app-icon name="check" class="text-base ml-auto text-link" />
                 }
               </button>
               }
@@ -183,7 +181,7 @@
           }
         </div>
         <app-search-input [control]="serviceSearch" [placeholder]="'ORGANIZATION._search_keywords' | translate"
-          (search)="filterServices()"></app-search-input>
+          (searched)="filterServices()"></app-search-input>
       </div>
 
       <!-- Configured search facets (Admin > Search filters); nothing to show when none are configured -->
@@ -202,7 +200,7 @@
                   class="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-surface-selected px-1.5 text-[12px] font-semibold text-link">{{
                   f.selectedIds.length }}</span>
                 }
-                <fa-icon [icon]="faChevronDown" class="text-base inline-flex transition-transform" [ngClass]="f.open ? 'rotate-180' : ''" aria-hidden="true"></fa-icon>
+                <app-icon name="chevron-down" class="text-base inline-flex transition-transform" [ngClass]="f.open ? 'rotate-180' : ''" />
               </button>
               @if (f.open) {
               <app-dropdown-panel (click)="$event.stopPropagation()" [style.top.px]="f.dropTop"
@@ -212,10 +210,10 @@
                   <button (click)="toggleToolbarOption(f, option, $event)"
                     [ngClass]="isToolbarOptionSelected(f, option) ? 'bg-surface-selected' : 'hover:bg-surface-hover'"
                     class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] text-content">
-                    <div class="flex h-4 w-4 shrink-0 items-center justify-center rounded border"
+                    <div class="flex size-4 shrink-0 items-center justify-center rounded-sm border"
                       [ngClass]="isToolbarOptionSelected(f, option) ? 'od-primary-border od-primary-bg od-primary-text' : 'border-line-input bg-surface-input'">
                       @if (isToolbarOptionSelected(f, option)) {
-                      <fa-icon [icon]="faCheck" class="text-[10px]" aria-hidden="true"></fa-icon>
+                      <app-icon name="check" class="text-[10px]" />
                       }
                     </div>
                     <span class="text-left">{{ option.name }}</span>
@@ -231,7 +229,7 @@
             }
           </div>
           @if (hasActiveToolbarFilters) {
-          <app-button (click)="clearServiceFilters()" variant="link" prefixIcon="rotate" class="hidden lg:flex">
+          <app-button (click)="clearServiceFilters()" variant="link" prefixIcon="refresh" class="hidden lg:flex">
             {{ 'ORGANIZATION._clear_all' | translate }}
           </app-button>
           }
@@ -242,7 +240,7 @@
       @if (activeCategoryName || hasActiveToolbarFilters) {
       <div class="flex items-center justify-between gap-[12px] lg:hidden">
         @if (activeCategoryName) {
-        <app-button (click)="openCategoriesOverlay($event)" variant="secondary" prefixIcon="sliders">
+        <app-button (click)="openCategoriesOverlay($event)" variant="secondary" prefixIcon="adjustments-horizontal">
           {{ 'ORGANIZATION._categories' | translate }}
           @if (selectedCategoryCount) {
           <span
@@ -252,7 +250,7 @@
         </app-button>
         }
         @if (hasActiveToolbarFilters) {
-        <app-button (click)="clearServiceFilters()" variant="link" prefixIcon="rotate" class="ml-auto">
+        <app-button (click)="clearServiceFilters()" variant="link" prefixIcon="refresh" class="ml-auto">
           {{ 'ORGANIZATION._clear_all' | translate }}
         </app-button>
         }
@@ -297,7 +295,7 @@
             <button (click)="toggleServiceSort($event)"
               class="flex items-center gap-[4px] text-[14px] font-semibold leading-[16px] tracking-[0.5px] text-link">
               {{ serviceSortLabel | translate }}
-              <fa-icon [icon]="faChevronDown" class="text-base inline-flex transition-transform" [ngClass]="showServiceSort ? 'rotate-180' : ''" aria-hidden="true"></fa-icon>
+              <app-icon name="chevron-down" class="text-base inline-flex transition-transform" [ngClass]="showServiceSort ? 'rotate-180' : ''" />
             </button>
             @if (showServiceSort) {
             <app-dropdown-panel (click)="$event.stopPropagation()" class="absolute left-0 top-full z-40 mt-2 w-[200px]">
@@ -321,7 +319,7 @@
         <div
           [ngClass]="activeCategoryName ? 'grid grid-cols-1 sm:grid-cols-2 gap-[24px]' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[24px]'">
           @for (off of services; track off.id) {
-          <bae-off-card [productOff]="off" [cardId]="$index" [viewMode]="'grid'" class="w-full h-full"></bae-off-card>
+          <bae-off-card [productOff]="off" [cardId]="$index" [viewMode]="'grid'" class="size-full"></bae-off-card>
           }
         </div>
         @if (!loading_more) {
@@ -344,7 +342,7 @@
   @if (showCategoriesOverlay) {
   <div class="fixed inset-0 z-[70] flex flex-col bg-page font-[Blinker]">
     <div class="flex items-center justify-end px-[24px] pt-[16px]">
-      <app-button (click)="cancelCategoriesOverlay()" variant="ghost" size="sm" prefixIcon="xmark">
+      <app-button (click)="cancelCategoriesOverlay()" variant="ghost" size="sm" prefixIcon="x">
         <span class="sr-only">{{ 'ORGANIZATION._close' | translate }}</span>
       </app-button>
     </div>
@@ -352,7 +350,7 @@
       <h2 class="text-[20px] font-bold leading-[24px] text-content">{{ 'ORGANIZATION._categories' |
         translate }}
       </h2>
-      <app-button (click)="clearOverlayCategories()" variant="link" prefixIcon="rotate">
+      <app-button (click)="clearOverlayCategories()" variant="link" prefixIcon="refresh">
         {{ 'ORGANIZATION._clear_all' | translate }}
       </app-button>
     </div>
@@ -377,7 +375,7 @@
   <app-modal [visible]="showDescModal" width="max-w-[720px]" (closed)="closeDescModal()">
     <div appCardHeader class="flex items-start justify-between gap-[16px]">
       <h2 class="text-[24px] font-bold leading-[28px] text-content">{{ orgInfo?.tradingName }}</h2>
-      <app-button (click)="closeDescModal()" variant="ghost" size="sm" prefixIcon="xmark">
+      <app-button (click)="closeDescModal()" variant="ghost" size="sm" prefixIcon="x">
         <span class="sr-only">{{ 'ORGANIZATION._close' | translate }}</span>
       </app-button>
     </div>

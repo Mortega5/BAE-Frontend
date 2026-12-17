@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CredentialConfigTemplate } from 'src/app/models/credential-config.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -17,10 +17,10 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
  * the values each allows) and when it is valid. The list has all of it, so there is no request of its own. A configuration that the builder cannot
  * read (not a shape it knows) is shown as the JSON it is. */
 @Component({
-  selector: 'app-credential-config-detail',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
-  template: `
+    selector: 'app-credential-config-detail',
+    imports: [CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, ShowMoreComponent, TableInputComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     @if (config) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="credentialConfigDetail">
       <div class="flex flex-col gap-5 md:col-span-2">
@@ -40,7 +40,7 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
             @for (line of schemaLines; track $index) {
             <li class="flex min-w-0 items-baseline gap-2" [style.padding-left.rem]="line.depth * 1.25">
               <span class="break-all font-medium text-content">{{ line.name }}</span>
-              <span class="shrink-0 font-mono text-xs text-content-muted">{{ line.type }}</span>
+              <span class="shrink-0 text-xs text-content-muted">{{ line.type }}</span>
             </li>
             }
           </ul>
@@ -68,11 +68,11 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
       <aside class="flex flex-col gap-5">
         <dl class="grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
           <dt class="text-content-muted">{{ 'CREDENTIAL_CONFIGS._credential_type' | translate }}</dt>
-          <dd class="break-all font-mono text-xs text-content">{{ config.credentialsType || '-' }}</dd>
+          <dd class="break-all text-xs text-content">{{ config.credentialsType || '-' }}</dd>
 
           @if (model?.format) {
           <dt class="text-content-muted">{{ 'CREDENTIAL_CONFIGS._format' | translate }}</dt>
-          <dd class="break-all font-mono text-xs text-content" data-cy="credentialConfigFormat">{{ model?.format }}</dd>
+          <dd class="break-all text-xs text-content" data-cy="credentialConfigFormat">{{ model?.format }}</dd>
           }
 
           @if (model?.validFromIso || model?.validToIso) {
@@ -96,14 +96,14 @@ import { SellerOfferingsPaths } from '../../../seller-offerings.paths';
         </dl>
 
         <div class="flex flex-wrap gap-2">
-          <app-button variant="primary" size="sm" prefixIcon="pen-to-square" [appNewTabLink]="editPath">
+          <app-button variant="primary" size="sm" prefixIcon="edit" [appNewTabLink]="editPath">
             {{ 'OFFERINGS._detail_open' | translate }}
           </app-button>
         </div>
       </aside>
     </div>
     }
-  `,
+  `
 })
 export class CredentialConfigDetailComponent implements OnChanges {
   @Input() config?: CredentialConfigTemplate;
@@ -116,7 +116,7 @@ export class CredentialConfigDetailComponent implements OnChanges {
   /** The claims, as the other tables show them: what it is called, where it is in the credential, and the values it allows. */
   readonly claimColumns: TableColumn<ClaimModel>[] = [
     { header: 'CREDENTIAL_CONFIGS._claim_name', width: 'w-1/4', getValue: claim => claim.name, cellClass: 'break-words font-medium' },
-    { header: 'CREDENTIAL_CONFIGS._claim_path', width: 'w-1/3', getValue: claim => claim.path, cellClass: 'break-all font-mono text-xs' },
+    { header: 'CREDENTIAL_CONFIGS._claim_path', width: 'w-1/3', getValue: claim => claim.path, cellClass: 'break-all text-xs' },
     { header: 'CREDENTIAL_CONFIGS._claim_values', getValue: claim => claim.values.join(', ') || '-', cellClass: 'break-words' },
   ];
 

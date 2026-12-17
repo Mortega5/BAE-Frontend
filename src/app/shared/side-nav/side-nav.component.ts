@@ -1,13 +1,14 @@
-import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, Inject, Input, OnDestroy, Renderer2 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowUpRightFromSquare, faChevronDown } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { Component, HostListener, Input, OnDestroy, OnInit, Renderer2, DOCUMENT, ChangeDetectionStrategy, ChangeDetectorRef, DoCheck, inject } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { SideNavItem, SideNavSection } from './side-nav.model';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Shared sidebar-nav + content shell, consolidating the near-identical
  * "desktop sidebar list + mobile off-canvas drawer + router-outlet" layout
  * duplicated across seller-offerings, product-orders, product-inventory,
@@ -15,12 +16,21 @@ import { SideNavItem, SideNavSection } from './side-nav.model';
  * app-button/app-card. The page's own content (typically a <router-outlet>)
  * is projected in, not owned by this component. */
 @Component({
-  selector: 'app-side-nav',
-  standalone: true,
-  imports: [NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, FaIconComponent, TranslateModule],
-  templateUrl: './side-nav.component.html',
+    selector: 'app-side-nav',
+    imports: [IconComponent, ActivateDirective, NgClass, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './side-nav.component.html'
 })
-export class SideNavComponent implements OnDestroy {
+export class SideNavComponent implements OnInit, DoCheck, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private renderer = inject(Renderer2);
+  private document = inject<Document>(DOCUMENT);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
+  private navigationSub?: Subscription;
+  private lastSectionsSignature = '';
+
   @Input() sections: SideNavSection[] = [];
   /** i18n key for the heading shown above the desktop list and inside the
    * mobile drawer (omit for no heading). */
@@ -41,8 +51,6 @@ export class SideNavComponent implements OnDestroy {
   protected mobileMenuOpen = false;
   /** Shown next to the label of every `onClick` item — those open an
    * external URL in a new tab rather than navigating within the app. */
-  protected readonly externalLinkIcon = faArrowUpRightFromSquare;
-  protected readonly chevronIcon = faChevronDown;
   /** The items of a section with a title hang from a line on the left: no continuous one, each item has its own mark (`markClass`). */
   protected readonly guideClass = 'ml-4 pl-4';
   /** The mark of an item: grey at rest, in the primary colour while the pointer is over the item or it is the page being shown. It sits 6px in from
@@ -55,22 +63,33 @@ export class SideNavComponent implements OnDestroy {
   /** What the user left collapsed in earlier visits, by section label; read once, when first needed. */
   private savedCollapsed?: Record<string, boolean>;
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private renderer: Renderer2,
-    @Inject(DOCUMENT) private document: Document,
-    private router: Router,
-    private route: ActivatedRoute,
-  ) {}
-
   @HostListener('document:keydown.escape')
   protected onEscape() {
     this.closeMobileMenu();
   }
 
+  /** A section that starts collapsed opens on its own while the page being shown is one of its items, so a navigation has to be drawn. */
+  ngOnInit() {
+    this.navigationSub = this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) this.cdr.markForCheck();
+    });
+  }
+
+  /** The hosts may change their sections in place, which does not come through the input: what is drawn of them is compared on every pass. */
+  ngDoCheck() {
+    const signature = (this.sections ?? [])
+      .map(section => `${section.label}|${section.collapsible}|${section.divider}|${section.items.map(item => `${item.label}|${item.routerLink}|${item.icon}|${item.dataCy}`).join(',')}`)
+      .join(';');
+    if (signature !== this.lastSectionsSignature) {
+      this.lastSectionsSignature = signature;
+      this.cdr.markForCheck();
+    }
+  }
+
   /** Guards against a body-scroll-lock leak if this instance is torn down
    * (e.g. the page it's on is navigated away from) while the drawer is open. */
   ngOnDestroy() {
+    this.navigationSub?.unsubscribe();
     this.renderer.removeClass(this.document.body, 'overflow-hidden');
   }
 

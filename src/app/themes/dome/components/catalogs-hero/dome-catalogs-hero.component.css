@@ -22,7 +22,7 @@
 }
 
 .dome-catalogs-hero__decoration {
-  color: rgb(var(--theme-secondary-50));
+  color: var(--theme-secondary-50);
   mix-blend-mode: multiply;
   position: absolute;
   right: 0;
@@ -30,7 +30,7 @@
 }
 
 .dome-catalogs-hero__glow {
-  background: rgb(var(--theme-primary-50));
+  background: var(--theme-primary-50);
   border-radius: 9999px;
   filter: blur(100px);
   height: 500px;
@@ -49,7 +49,7 @@
 }
 
 .dome-catalogs-hero__title {
-  color: rgb(var(--theme-primary-100));
+  color: var(--theme-primary-100);
   font-size: 36px;
   font-weight: 800;
   letter-spacing: 0;
@@ -58,11 +58,11 @@
 }
 
 .dome-catalogs-hero__title span {
-  color: rgb(var(--theme-primary-50));
+  color: var(--theme-primary-50);
 }
 
 .dome-catalogs-hero__subtitle {
-  color: rgb(var(--theme-primary-100));
+  color: var(--theme-primary-100);
   font-size: 20px;
   font-weight: 600;
   line-height: 24px;

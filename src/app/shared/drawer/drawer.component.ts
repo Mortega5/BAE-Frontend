@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
@@ -18,11 +18,11 @@ const SLIDE_MS = 300;
  * transformed ancestor (e.g. a carousel track) and the CDK handles the backdrop,
  * Escape and scroll blocking. */
 @Component({
-  selector: 'app-drawer',
-  standalone: true,
-  imports: [NgClass],
-  templateUrl: './drawer.component.html',
-  styleUrl: './drawer.component.scss',
+    selector: 'app-drawer',
+    imports: [NgClass],
+    templateUrl: './drawer.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './drawer.component.css'
 })
 export class DrawerComponent implements OnChanges, OnDestroy {
   @Input() isOpen = false;
@@ -52,7 +52,11 @@ export class DrawerComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen']) {
-      this.isOpen ? this.open() : this.close();
+      if (this.isOpen) {
+        this.open();
+      } else {
+        this.close();
+      }
     }
   }
 

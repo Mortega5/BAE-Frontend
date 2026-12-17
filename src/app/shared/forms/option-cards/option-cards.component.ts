@@ -1,10 +1,10 @@
-import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, EventEmitter, forwardRef, Input, Output, QueryList, ViewChildren, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { findButtonIcon } from 'src/app/config/popular-icons';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 /** Single-choice selector shown as a row of cards, each with an icon, a title, an optional badge and description, and a
  * radio mark in the corner. For a choice between a few options that are really different things, where a dropdown would
  * hide what each one means. A control value accessor, so it binds with `formControlName`. It behaves as a radio group:
@@ -12,14 +12,15 @@ import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 let nextId = 0;
 
 @Component({
-  selector: 'app-option-cards',
-  standalone: true,
-  imports: [FaIconComponent, TranslateModule],
-  templateUrl: './option-cards.component.html',
-  styleUrl: './option-cards.component.scss',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }],
+    selector: 'app-option-cards',
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: './option-cards.component.html',
+    styleUrl: './option-cards.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }]
 })
 export class OptionCardsComponent implements ControlValueAccessor {
+  private readonly cdr = inject(ChangeDetectorRef);
   @Input() options: OptionCardOption[] = [];
   /** How many cards go side by side from the small breakpoint up; one column below it. */
   @Input() columns: 1 | 2 | 3 = 2;
@@ -43,6 +44,8 @@ export class OptionCardsComponent implements ControlValueAccessor {
 
   writeValue(value: unknown): void {
     this.value = value;
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: unknown) => void): void {
@@ -55,6 +58,7 @@ export class OptionCardsComponent implements ControlValueAccessor {
 
   setDisabledState(disabled: boolean): void {
     this.disabled = disabled;
+    this.cdr.markForCheck();
   }
 
   get inactive(): boolean {
@@ -96,7 +100,7 @@ export class OptionCardsComponent implements ControlValueAccessor {
     event.preventDefault();
     // Arrow keys skip the cards that cannot be chosen
     let next = index;
-    for (let tried = 0; tried < this.options.length; tried++) {
+    for (const _option of this.options) { // one try per card
       next = (next + step + this.options.length) % this.options.length;
       if (!this.options[next].disabled) {
         this.select(this.options[next]);

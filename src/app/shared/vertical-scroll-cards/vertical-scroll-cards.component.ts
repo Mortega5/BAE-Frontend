@@ -9,19 +9,20 @@ import {
   OnDestroy,
   Output,
   QueryList,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy,
+  signal
 } from "@angular/core";
-import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
-import { faChevronDown, faChevronUp } from "@fortawesome/pro-solid-svg-icons";
 import { VerticalScrollCardsDirective } from './vertical-scroll-cards-directive';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: "app-vertical-scroll-cards",
-  standalone: true,
-  imports: [FontAwesomeModule, TranslateModule],
-  templateUrl: "./vertical-scroll-cards.component.html",
-  styleUrl: "./vertical-scroll-cards.component.css"
+    selector: "app-vertical-scroll-cards",
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: "./vertical-scroll-cards.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./vertical-scroll-cards.component.css"
 })
 export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy {
   /*
@@ -74,35 +75,33 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
     Internal UI state
   */
 
-  activeIndex = 0;
+  readonly activeIndex = signal(0);
 
-  indicatorTop = 0;
-  indicatorHeight = 0;
-  indicatorVisible = false;
+  readonly indicatorTop = signal(0);
+  readonly indicatorHeight = signal(0);
+  readonly indicatorVisible = signal(false);
 
-  stackPaddingTop = 0;
-  stackPaddingBottom = 0;
+  readonly stackPaddingTop = signal(0);
+  readonly stackPaddingBottom = signal(0);
 
-  protected readonly faChevronUp = faChevronUp;
-  protected readonly faChevronDown = faChevronDown;
 
   get canScrollUp(): boolean {
-    return this.activeIndex > 0;
+    return this.activeIndex() > 0;
   }
 
   get canScrollDown(): boolean {
     const total = this.itemDirectives?.length ?? 0;
-    return this.activeIndex < total - 1;
+    return this.activeIndex() < total - 1;
   }
 
   scrollPrev(): void {
     if (!this.canScrollUp) return;
-    this.scrollToIndex(this.activeIndex - 1, "smooth");
+    this.scrollToIndex(this.activeIndex() - 1, "smooth");
   }
 
   scrollNext(): void {
     if (!this.canScrollDown) return;
-    this.scrollToIndex(this.activeIndex + 1, "smooth");
+    this.scrollToIndex(this.activeIndex() + 1, "smooth");
   }
 
   /*
@@ -130,7 +129,7 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
       items change dynamically.
     */
     this.itemDirectives.changes.subscribe(() => {
-      this.runInitialLayout(this.activeIndex);
+      this.runInitialLayout(this.activeIndex());
     });
   }
 
@@ -158,7 +157,7 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
   @HostListener("window:resize")
   onResize(): void {
 
-    this.runInitialLayout(this.activeIndex);
+    this.runInitialLayout(this.activeIndex());
 
   }
 
@@ -182,10 +181,10 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
 
     const nextIndex =
       direction > 0
-        ? Math.min(this.activeIndex + 1, items.length - 1)
-        : Math.max(this.activeIndex - 1, 0);
+        ? Math.min(this.activeIndex() + 1, items.length - 1)
+        : Math.max(this.activeIndex() - 1, 0);
 
-    if (nextIndex === this.activeIndex) return;
+    if (nextIndex === this.activeIndex()) return;
 
     this.wheelLocked = true;
 
@@ -246,7 +245,7 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
   */
   private runInitialLayout(index = 0): void {
 
-    this.indicatorVisible = false;
+    this.indicatorVisible.set(false);
 
     if (this.initialLayoutTimer) {
 
@@ -271,7 +270,7 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
 
           this.scrollToIndex(index, "auto");
 
-          this.indicatorVisible = true;
+          this.indicatorVisible.set(true);
 
         }, 60);
 
@@ -308,15 +307,15 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
     const firstItem = items[0];
     const lastItem = items[items.length - 1];
 
-    this.stackPaddingTop = Math.max(
+    this.stackPaddingTop.set(Math.max(
       0,
       (container.clientHeight - firstItem.offsetHeight) / 2
-    );
+    ));
 
-    this.stackPaddingBottom = Math.max(
+    this.stackPaddingBottom.set(Math.max(
       0,
       (container.clientHeight - lastItem.offsetHeight) / 2
-    );
+    ));
   }
 
   /*
@@ -465,11 +464,13 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
     const currentScrollTop =
       scrollTop ?? container.scrollTop;
 
-    this.indicatorTop =
-      item.offsetTop - currentScrollTop;
+    this.indicatorTop.set(
+      item.offsetTop - currentScrollTop
+    );
 
-    this.indicatorHeight =
-      item.offsetHeight;
+    this.indicatorHeight.set(
+      item.offsetHeight
+    );
   }
 
   /*
@@ -478,7 +479,7 @@ export class VerticalScrollCardsComponent implements AfterContentInit, OnDestroy
   */
   private setActiveIndex(index: number): void {
 
-    this.activeIndex = index;
+    this.activeIndex.set(index);
 
     this.activeIndexChange.emit(index);
 

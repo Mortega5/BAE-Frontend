@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { switchMap } from 'rxjs/operators';
-import { components } from "../../models/product-catalog";
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
+import type { ProductOffering, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+type Product = ProductOffering;
 import { QuoteService } from 'src/app/features/quotes/services/quote.service';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
+import type { Quote } from 'src/app/models/quote.model';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { EventMessageService } from 'src/app/services/event-message.service';
 
@@ -17,10 +18,10 @@ export interface QuoteRequestData {
 }
 
 @Component({
-  selector: 'app-quote-request-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, ModalComponent],
-  template: `
+    selector: 'app-quote-request-modal',
+    imports: [FormsModule, ReactiveFormsModule, ModalComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     <app-modal [visible]="isOpen" width="max-w-2xl" (closed)="onClose()">
         <!-- Modal Header -->
         <div appCardHeader class="flex items-center justify-between">
@@ -31,7 +32,7 @@ export interface QuoteRequestData {
             type="button" 
             class="text-content-muted bg-transparent hover:bg-surface-muted hover:text-content rounded-lg text-sm p-1.5 ml-auto inline-flex items-center" 
             (click)="onClose()">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="size-5" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
             </svg>
           </button>
@@ -42,7 +43,7 @@ export interface QuoteRequestData {
           <!-- Success Message -->
           @if (showSuccessMessage) {
             <div class="flex flex-col items-center justify-center py-12">
-              <svg class="w-16 h-16 text-success mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="size-16 text-success mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
               <p class="text-lg font-medium text-content text-center">
@@ -54,7 +55,7 @@ export interface QuoteRequestData {
           <!-- Error Message -->
           @if (showErrorMessage) {
             <div class="flex flex-col items-center justify-center py-12">
-              <svg class="w-16 h-16 text-danger mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="size-16 text-danger mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
               <p class="text-lg font-medium text-danger text-center">
@@ -89,7 +90,7 @@ export interface QuoteRequestData {
                     id="customerMessage"
                     formControlName="customerMessage"
                     rows="5"
-                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-primary-100 resize-vertical"
+                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus focus:border-primary-100 resize-vertical"
                     [class.border-danger]="isFieldInvalid('customerMessage')"
                     placeholder="Please describe your requirements or any specific questions about this product..."
                   ></textarea>
@@ -110,7 +111,7 @@ export interface QuoteRequestData {
                     id="requestDate"
                     type="date"
                     formControlName="requestDate"
-                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-primary-100"
+                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus focus:border-primary-100"
                     [class.border-danger]="isFieldInvalid('requestDate')"
                     [min]="minDate"
                   />
@@ -130,7 +131,7 @@ export interface QuoteRequestData {
             <div class="flex justify-end">
               <button
                 type="button"
-                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
+                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
                 (click)="onClose()"
               >
                 Close
@@ -143,7 +144,7 @@ export interface QuoteRequestData {
             <div class="flex justify-end space-x-3">
               <button
                 type="button"
-                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
+                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
                 (click)="onClose()"
               >
                 Cancel
@@ -152,11 +153,11 @@ export interface QuoteRequestData {
                 type="submit"
                 (click)="onSubmit()"
                 [disabled]="quoteForm.invalid || isSubmitting"
-                class="px-4 py-2 text-sm font-medium text-on-primary bg-primary-100 border border-primary-100 rounded-md hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                class="px-4 py-2 text-sm font-medium text-on-primary bg-primary-100 border border-primary-100 rounded-md hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 @if (isSubmitting) {
                   <span class="flex items-center">
-                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-on-primary" fill="none" viewBox="0 0 24 24">
+                    <svg class="animate-spin -ml-1 mr-2 size-4 text-on-primary" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -173,17 +174,20 @@ export interface QuoteRequestData {
   `
 })
 export class QuoteRequestModalComponent {
+  private eventMessage = inject(EventMessageService);
+
   @Input() productOff: Product | undefined;
-  @Input() prodSpec: ProductSpecification | {};
-  @Input() orgInfo: any | undefined;
-  @Input() customerId: string = '';
+  @Input() prodSpec: ProductSpecification | Record<string, never>;
+  @Input() orgInfo: Organization | undefined;
+  @Input() customerId = '';
   @Input() isOpen = false;
   @Output() closeModal = new EventEmitter<void>();
   @Output() submitRequest = new EventEmitter<QuoteRequestData>();
-  @Output() quoteCreated = new EventEmitter<any>();
+  @Output() quoteCreated = new EventEmitter<Quote>();
 
   private fb = inject(FormBuilder);
   private quoteService = inject(QuoteService);
+  private cdr = inject(ChangeDetectorRef);
 
   quoteForm: FormGroup;
   isSubmitting = false;
@@ -191,7 +195,7 @@ export class QuoteRequestModalComponent {
   showErrorMessage = false;
   errorMessage = '';
 
-  constructor(private eventMessage: EventMessageService) {
+  constructor() {
     this.quoteForm = this.fb.group({
       customerMessage: ['', [Validators.required, Validators.minLength(10)]],
       requestDate: ['', [Validators.required]]
@@ -252,7 +256,7 @@ export class QuoteRequestModalComponent {
       // Step 1: Create the quote
       this.quoteService.createQuoteFromRequest(requestData).pipe(
         // Step 2: After quote is created, update the request date
-        switchMap((response: any) => {
+        switchMap((response) => {
           const quoteId = response?.id;
           console.log('Quote created successfully with ID:', quoteId);
 
@@ -266,19 +270,21 @@ export class QuoteRequestModalComponent {
           }
         })
       ).subscribe({
-        next: (response: any) => {
+        next: (response) => {
           console.log('Quote creation and date update completed:', response);
           this.quoteCreated.emit(response);
           this.submitRequest.emit(requestData);
           this.isSubmitting = false;
           this.showSuccessMessage = true;
+          this.cdr.markForCheck();
         },
-        error: (error: any) => {
+        error: (error: { error?: { message?: string }; message?: string } | null) => {
           console.error('Error creating quote or updating date:', error);
           this.isSubmitting = false;
           this.showErrorMessage = true;
           // Extract user-friendly message from backend response
           this.errorMessage = error?.error?.message || error?.message || 'Error during the creation of the quote';
+          this.cdr.markForCheck();
         }
       });
     } else {

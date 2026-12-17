@@ -5,8 +5,8 @@
 
 .hero-bg {
   background:
-    radial-gradient(900px 520px at 50% 44%, rgb(var(--theme-primary-100) / 0.14), rgba(7, 15, 36, 0) 62%),
-    radial-gradient(1200px 700px at 50% 40%, rgb(var(--theme-primary-50) / 0.10), rgba(7, 15, 36, 0) 68%),
+    radial-gradient(900px 520px at 50% 44%, color-mix(in srgb, var(--theme-primary-100) 14%, transparent), rgba(7, 15, 36, 0) 62%),
+    radial-gradient(1200px 700px at 50% 40%, color-mix(in srgb, var(--theme-primary-50) 10%, transparent), rgba(7, 15, 36, 0) 68%),
     var(--theme-hero-deep);
 }
 
@@ -18,7 +18,7 @@
 }
 
 .hero-accent {
-  color: rgb(var(--theme-primary-50));
+  color: var(--theme-primary-50);
 }
 
 .hero-sub {
@@ -46,27 +46,27 @@
 }
 
 .hero-btn--primary {
-  background: rgb(var(--theme-primary-100));
+  background: var(--theme-primary-100);
   color: var(--theme-primary-text);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
 }
 
 .hero-btn--primary:hover {
-  background: rgb(var(--theme-primary-50));
+  background: var(--theme-primary-50);
   box-shadow: 0 22px 55px rgba(0, 0, 0, 0.32);
 }
 
 .hero-btn--ghost {
   background: transparent;
-  border: 1px solid rgb(var(--theme-primary-100) / 0.45);
+  border: 1px solid color-mix(in srgb, var(--theme-primary-100) 45%, transparent);
   color: rgba(255, 255, 255, 0.92);
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.20);
   backdrop-filter: blur(6px);
 }
 
 .hero-btn--ghost:hover {
-  border-color: rgb(var(--theme-primary-100));
-  color: rgb(var(--theme-primary-100));
+  border-color: var(--theme-primary-100);
+  color: var(--theme-primary-100);
   background: white;
 }
 
@@ -97,12 +97,12 @@
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 0 40px rgb(var(--theme-primary-50) / 0.35));
+  filter: drop-shadow(0 0 40px color-mix(in srgb, var(--theme-primary-50) 35%, transparent));
 }
 
 .eco-cta-bg {
   background:
-    radial-gradient(900px 520px at 35% 25%, rgb(var(--theme-primary-100) / 0.35) 0%, rgb(var(--theme-primary-100) / 0) 60%),
-    radial-gradient(900px 520px at 85% 35%, rgb(var(--theme-primary-50) / 0.10) 0%, rgb(var(--theme-primary-50) / 0) 60%),
+    radial-gradient(900px 520px at 35% 25%, color-mix(in srgb, var(--theme-primary-100) 35%, transparent) 0%, color-mix(in srgb, var(--theme-primary-100) 0%, transparent) 60%),
+    radial-gradient(900px 520px at 85% 35%, color-mix(in srgb, var(--theme-primary-50) 10%, transparent) 0%, color-mix(in srgb, var(--theme-primary-50) 0%, transparent) 60%),
     var(--theme-hero-deep);
 }

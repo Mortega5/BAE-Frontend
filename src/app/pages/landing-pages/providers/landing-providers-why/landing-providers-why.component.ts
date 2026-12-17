@@ -1,6 +1,5 @@
-import { Component } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 interface WhyJoinCard {
   titleKey: string;
@@ -9,11 +8,11 @@ interface WhyJoinCard {
 }
 
 @Component({
-  selector: "app-landing-page-providers-why",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-providers-why.component.html",
-  styleUrl: "./landing-providers-why.component.css"
+    selector: "app-landing-page-providers-why",
+    imports: [TranslatePipe],
+    templateUrl: "./landing-providers-why.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./landing-providers-why.component.css"
 })
 export class LandingPageProvidersWhyComponent {
   readonly cards: WhyJoinCard[] = [

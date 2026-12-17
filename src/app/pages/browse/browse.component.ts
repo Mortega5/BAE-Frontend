@@ -1,10 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import type { ProductOffering } from 'src/app/models/tmf/product-catalog';
+
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faArrowRight, faChevronLeft, faChevronRight } from '@fortawesome/pro-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { Category } from 'src/app/models/interfaces';
@@ -13,6 +12,7 @@ import { searchCategoriesConfig, SEARCH_ACTIVE_CATEGORY_STORAGE_KEY } from 'src/
 import { getShortOfferDescription } from 'src/app/shared/card/offer-card-text.util';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 interface PopularOffer {
   id: string;
   name: string;
@@ -21,19 +21,20 @@ interface PopularOffer {
 }
 
 @Component({
-  selector: 'app-browse',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, FontAwesomeModule, ButtonComponent],
-  templateUrl: './browse.component.html',
-  styleUrl: './browse.component.css',
+    selector: 'app-browse',
+    imports: [IconComponent, FormsModule, TranslatePipe, ButtonComponent],
+    templateUrl: './browse.component.html',
+    styleUrl: './browse.component.css'
 })
 export class BrowseComponent implements OnInit {
+  private api = inject(ApiServiceService);
+  private router = inject(Router);
+  private localStorage = inject(LocalStorageService);
+  private cdr = inject(ChangeDetectorRef);
+
   categories: Category[] = [];
   searchQuery = '';
   loading = true;
-  faArrowRight = faArrowRight;
-  faChevronLeft = faChevronLeft;
-  faChevronRight = faChevronRight;
   iconForCategory = iconForCategory;
 
   private readonly POPULAR_PER_PAGE = 3;
@@ -60,12 +61,6 @@ export class BrowseComponent implements OnInit {
     return this.popularPages.length;
   }
 
-  constructor(
-    private api: ApiServiceService,
-    private router: Router,
-    private localStorage: LocalStorageService,
-  ) {}
-
   ngOnInit(): void {
     this.loadCategories();
     this.loadPopularOffers();
@@ -78,7 +73,7 @@ export class BrowseComponent implements OnInit {
       if (searchCategoriesConfig.primaryCategoriesMode === 'catalogFirstLevel') {
         this.categories = list;
       } else {
-        const primaryRoot = list.find((c: any) => c?.name === searchCategoriesConfig.primaryRootName);
+        const primaryRoot = list.find(c => c?.name === searchCategoriesConfig.primaryRootName);
         if (primaryRoot?.id) {
           const children = await this.api.getCategoriesByParentId(primaryRoot.id);
           this.categories = Array.isArray(children) ? children : [];
@@ -90,6 +85,7 @@ export class BrowseComponent implements OnInit {
       console.error('Error loading categories:', e);
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -101,7 +97,7 @@ export class BrowseComponent implements OnInit {
       );
 
       const seen = new Set<string>();
-      const pool: any[] = [];
+      const pool: ProductOffering[] = [];
       for (const batch of batches) {
         if (!Array.isArray(batch)) continue;
         for (const o of batch) {
@@ -117,16 +113,16 @@ export class BrowseComponent implements OnInit {
 
       const candidates: PopularOffer[] = detailed
         .map(offer => {
-          const attachments = (offer as any)?.attachment ?? [];
-          const profile = attachments.find((a: any) => a?.name === 'Profile Picture');
-          const picture = profile ?? attachments.find((a: any) => {
+          const attachments = offer?.attachment ?? [];
+          const profile = attachments.find(a => a?.name === 'Profile Picture');
+          const picture = profile ?? attachments.find(a => {
             const type = (a?.attachmentType ?? '').toLowerCase();
             return type === 'picture' || type.startsWith('image/');
           });
           return {
-            id: (offer as any).id,
-            name: (offer as any).name ?? '',
-            description: (offer as any).description ?? '',
+            id: offer.id!,
+            name: offer.name ?? '',
+            description: offer.description ?? '',
             imageUrl: picture?.url ?? '',
           };
         })
@@ -146,6 +142,7 @@ export class BrowseComponent implements OnInit {
       this.popularCandidates = [];
     } finally {
       this.popularLoading = false;
+      this.cdr.markForCheck();
     }
   }
 

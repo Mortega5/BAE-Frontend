@@ -21,7 +21,7 @@
         {{ 'UPDATE_CATALOG._delete' | translate }}
       </app-button>
       @if (isDraft) {
-      <app-button type="button" size="sm" [disabled]="loading" prefixIcon="rocket-launch" (click)="showPublishConfirm = true">
+      <app-button type="button" size="sm" [disabled]="loading" prefixIcon="rocket" (click)="showPublishConfirm = true">
         {{ 'UPDATE_CATALOG._publish' | translate }}
       </app-button>
       }

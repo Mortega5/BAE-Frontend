@@ -16,8 +16,7 @@
           @if (socialLinks.length) {
           <div class="mt-8 flex items-center gap-6">
             @for (social of socialLinks; track social.url) {
-            <fa-icon (click)="openNewTab(social.url!)" size="lg"
-              class="cursor-pointer opacity-90 hover:opacity-100 transition" [icon]="social.icon"></fa-icon>
+            <app-icon [name]="social.icon" (click)="openNewTab(social.url!)" class="cursor-pointer opacity-90 hover:opacity-100 transition" />
             }
           </div>
           }
@@ -36,7 +35,7 @@
                 <li>
 
                   @if(navLink.label === 'Feedback') {
-                  <a (click)="feedback = !feedback; $event.stopPropagation()" target="_blank" rel="noopener noreferrer"
+                  <a appActivate (activated)="feedback = !feedback; $event.stopPropagation()" target="_blank" rel="noopener noreferrer"
                     class="block text-[14px] leading-[1.6] text-white/65 hover:text-on-primary transition cursor-pointer">
                     {{ navLink.label | translate }}
                   </a>
@@ -47,7 +46,7 @@
                     {{ navLink.label | translate }}
                   </a>
                   } @else {
-                  <a (click)="goToRoute(navLink.url!)"
+                  <a appActivate (activated)="goToRoute(navLink.url!)"
                     class="block text-[14px] leading-[1.6] text-white/65 hover:text-on-primary transition cursor-pointer">
                     {{ navLink.label | translate }}
                   </a>
@@ -74,12 +73,11 @@
 } @else {
 <div>
   <div
-    class="flex h-[25px] justify-center items-center bg-surface border-t border-line shadow dark:bg-tertiary-50 p-4">
+    class="flex h-[25px] justify-center items-center bg-surface border-t border-line shadow-sm dark:bg-tertiary-50 p-4">
     <div class="flex w-full max-w-[1180px] justify-center md:justify-between items-center">
     <div class="hidden md:flex justify-start text-content-muted">
       @for (social of socialLinks; track social.url) {
-      <fa-icon (click)="openNewTab(social.url!)" [ngClass]="{ 'mr-4': !$last }" class="cursor-pointer"
-        [icon]="social.icon"></fa-icon>
+      <app-icon [name]="social.icon" (click)="openNewTab(social.url!)" [ngClass]="{ 'mr-4': !$last }" class="cursor-pointer" />
       }
     </div>
 
@@ -98,7 +96,7 @@
           {{ link.label | translate }}
         </a>
         } @else {
-        <a (click)="goToRoute(link.url!)" class="mr-4 hover:underline md:mr-6 cursor-pointer">
+        <a appActivate (activated)="goToRoute(link.url!)" class="mr-4 hover:underline md:mr-6 cursor-pointer">
           {{ link.label | translate }}
         </a>
         }

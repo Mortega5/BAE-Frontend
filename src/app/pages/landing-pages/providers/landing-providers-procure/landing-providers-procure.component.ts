@@ -1,20 +1,20 @@
-import { Component, input } from '@angular/core';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faBagShopping, faHandshake, faMagnifyingGlass, faUser } from '@fortawesome/pro-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { AppIconName } from 'src/app/shared/icon/icons';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
-type ProcureStep = {
+import { IconComponent } from 'src/app/shared/icon/icon.component';
+interface ProcureStep {
   number: number;
   textKey: string;
-  icon: any;
-};
+  icon: AppIconName;
+}
 
 @Component({
-  selector: "app-landing-page-providers-procure",
-  standalone: true,
-  imports: [TranslateModule, FontAwesomeModule],
-  templateUrl: "./landing-providers-procure.component.html",
-  styleUrl: "./landing-providers-procure.component.css"
+    selector: "app-landing-page-providers-procure",
+    imports: [IconComponent, TranslatePipe],
+    templateUrl: "./landing-providers-procure.component.html",
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: "./landing-providers-procure.component.css"
 })
 export class LandingPageProvidersProcureComponent {
   url = input.required<string>();
@@ -23,22 +23,22 @@ export class LandingPageProvidersProcureComponent {
     {
       number: 1,
       textKey: 'LANDINGPAGE.providers.procureSteps.steps.step1',
-      icon: faUser
+      icon: 'user'
     },
     {
       number: 2,
       textKey: 'LANDINGPAGE.providers.procureSteps.steps.step2',
-      icon: faMagnifyingGlass
+      icon: 'search'
     },
     {
       number: 3,
       textKey: 'LANDINGPAGE.providers.procureSteps.steps.step3',
-      icon: faBagShopping
+      icon: 'shopping-bag'
     },
     {
       number: 4,
       textKey: 'LANDINGPAGE.providers.procureSteps.steps.step4',
-      icon: faHandshake
+      icon: 'friends'
     }
   ];
 }

@@ -27,7 +27,7 @@
                     <h2 class="min-w-0 font-bold text-content break-words" [ngClass]="getCardTitleClass()">{{ entry.title }}</h2>
                     @if(canManageEntry(entry)){
                         <div class="flex shrink-0 items-center">
-                            <app-button type="button" (click)="goToUpdate(entry._id)" variant="ghost" size="sm" prefixIcon="pen-to-square" [title]="'BLOG_ENTRY._edit_entry' | translate">
+                            <app-button type="button" (click)="goToUpdate(entry._id)" variant="ghost" size="sm" prefixIcon="edit" [title]="'BLOG_ENTRY._edit_entry' | translate">
                               <span class="sr-only">{{ 'BLOG_ENTRY._edit_entry' | translate }}</span>
                             </app-button>
                             <app-button type="button" (click)="openDeleteDialog(entry)" [disabled]="isDeletingEntry(entry)"

@@ -1,42 +1,38 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { DomeBlogEntry, DomeBlogServiceService } from 'src/app/services/dome-blog-service.service';
+import { extractBlogEntries, matchesBlogContentType } from 'src/app/pages/dome-blog/blog-entry.util';
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MarkdownComponent } from 'ngx-markdown';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronDown, faCircleQuestion } from '@fortawesome/pro-solid-svg-icons';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { ConfirmModalComponent } from 'src/app/shared/confirm-modal/confirm-modal.component';
 import { ContentCardComponent } from 'src/app/shared/content-card/content-card.component';
 import { EmptyStateComponent } from 'src/app/shared/empty-state/empty-state.component';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'app-faq',
-  standalone: true,
-  imports: [TranslateModule, MarkdownComponent, FaIconComponent, ButtonComponent, ConfirmModalComponent,
-    ContentCardComponent, EmptyStateComponent],
-  templateUrl: './faq.component.html'
+    selector: 'app-faq',
+    imports: [IconComponent, TranslatePipe, MarkdownComponent, ButtonComponent, ConfirmModalComponent,
+        ContentCardComponent, EmptyStateComponent],
+    templateUrl: './faq.component.html'
 })
 export class FaqComponent implements OnInit {
-  protected readonly faChevronDown = faChevronDown;
-  protected readonly faCircleQuestion = faCircleQuestion;
-  faqs: any[] = [];
+  private router = inject(Router);
+  private domeBlogService = inject(DomeBlogServiceService);
+  private localStorage = inject(LocalStorageService);
+  private translate = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
+
+  faqs: DomeBlogEntry[] = [];
   openFaqId = '';
   checkAdmin = false;
   deletingEntryId: string | null = null;
   showDeleteConfirm = false;
-  pendingDeleteEntry: any = null;
+  pendingDeleteEntry: DomeBlogEntry | null = null;
   deleteConfirmTitle = 'FAQ._delete_faq';
   deleteConfirmMessage = '';
   deleteConfirmButtonText = 'BLOG_ENTRY._delete';
-
-  constructor(
-    private router: Router,
-    private domeBlogService: DomeBlogServiceService,
-    private localStorage: LocalStorageService,
-    private translate: TranslateService
-  ) {}
 
   async ngOnInit(): Promise<void> {
     this.initPartyInfo();
@@ -46,9 +42,11 @@ export class FaqComponent implements OnInit {
   async loadFaqs() {
     try {
       const response = await this.domeBlogService.getBlogEntries({ contentType: 'faq' });
-      this.faqs = this.extractEntries(response).filter((entry) => this.isFaqEntry(entry));
-    } catch (error) {
+      this.faqs = extractBlogEntries(response).filter((entry) => matchesBlogContentType(entry, 'faq'));
+    } catch {
       this.faqs = [];
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -60,16 +58,16 @@ export class FaqComponent implements OnInit {
     return this.openFaqId === id;
   }
 
-  getEntryId(entry: any): string {
-    return entry?._id || entry?.id || entry?.slug || entry?.title;
+  getEntryId(entry: DomeBlogEntry): string {
+    return entry?._id || (entry?.['id'] as string) || entry?.slug || entry?.title;
   }
 
   goToCreate() {
     this.router.navigate(['/blog-entry'], { queryParams: { type: 'faq' } });
   }
 
-  goToUpdate(entry: any) {
-    const id = entry?._id || entry?.id;
+  goToUpdate(entry: DomeBlogEntry) {
+    const id = (entry?._id || entry?.['id']) as string | undefined;
     if (!id) {
       return;
     }
@@ -81,12 +79,12 @@ export class FaqComponent implements OnInit {
     return this.checkAdmin;
   }
 
-  isDeletingEntry(entry: any): boolean {
-    return this.deletingEntryId === (entry?._id || entry?.id);
+  isDeletingEntry(entry: DomeBlogEntry): boolean {
+    return this.deletingEntryId === (entry?._id || entry?.['id']);
   }
 
-  openDeleteDialog(entry: any) {
-    const id = entry?._id || entry?.id;
+  openDeleteDialog(entry: DomeBlogEntry) {
+    const id = (entry?._id || entry?.['id']) as string | undefined;
     if (!id || this.isDeletingEntry(entry)) {
       return;
     }
@@ -102,7 +100,7 @@ export class FaqComponent implements OnInit {
   }
 
   async confirmDeleteEntry() {
-    const id = this.pendingDeleteEntry?._id || this.pendingDeleteEntry?.id;
+    const id = (this.pendingDeleteEntry?._id || this.pendingDeleteEntry?.['id']) as string | undefined;
     if (!id) {
       this.closeDeleteDialog();
       return;
@@ -117,6 +115,7 @@ export class FaqComponent implements OnInit {
       console.error('There was an error while deleting the FAQ entry!', error);
     } finally {
       this.deletingEntryId = null;
+      this.cdr.markForCheck();
     }
   }
 
@@ -127,20 +126,6 @@ export class FaqComponent implements OnInit {
         role.name === 'admin'
       );
     }
-  }
-
-  private extractEntries(response: any): any[] {
-    if (Array.isArray(response)) {
-      return response;
-    }
-
-    const possibleEntries = response?.items || response?.entries || response?.data || response?.results || response?.content;
-    return Array.isArray(possibleEntries) ? possibleEntries : [];
-  }
-
-  private isFaqEntry(entry: any): boolean {
-    const contentType = (entry?.contentType || entry?.type || '').toString().trim().toLowerCase();
-    return contentType === 'faq';
   }
 
 }

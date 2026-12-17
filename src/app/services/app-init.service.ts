@@ -1,20 +1,56 @@
 import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import moment from "moment";
+import { Injectable, inject } from "@angular/core";
 import { Observer } from "rxjs";
 import { applyRuntimeSearchFiltersConfig } from "src/app/data/availableFilters";
 import { applyRuntimeFeaturesConfig } from "src/app/data/featuresConfig";
 import { environment } from "src/environments/environment";
+import { addDuration } from 'src/app/shared/date-utils';
+
+/** The runtime configuration the server answers on `/config`. */
+export interface RuntimeConfig {
+  siop: typeof environment.SIOP_INFO;
+  chat: string;
+  matomoId: string;
+  matomoUrl: string;
+  knowledgeBaseUrl: string;
+  ticketingUrl: string;
+  domeTrust: string;
+  domeAbout: string;
+  domeRegister: string;
+  domeRegisterCustomer: string;
+  domePublish: string;
+  domeOnboardingGuidelines: string;
+  domeGuidelines: string;
+  domeRegistrationForm: string;
+  defaultId: string;
+  systemCategories?: Record<string, string>;
+  reservedCatalogNames?: string[];
+  roles: { seller: string; customer: string; admin: string; orgAdmin: string; certifier: string };
+  quoteApi?: string;
+  analyticsEnabled?: boolean;
+  analytics?: string | { link?: string; url?: string; domain?: string };
+  feedbackCampaign?: boolean;
+  feedbackCampaignExpiration?: number;
+  documentApi?: string;
+  googleTagManagerId?: string;
+  theme?: string;
+  learUrl?: string;
+  dspContractDefinitionSchema?: string;
+  dspSchema?: string;
+  blueprintSchema?: string;
+  [key: string]: unknown;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AppInitService {
-  constructor(private http: HttpClient) { }
+  private http = inject(HttpClient);
 
-  init(): Promise<any> {
+
+  init(): Promise<RuntimeConfig> {
     return new Promise((resolve, reject) => {
-      const obs: Observer<any> = {
+      const obs: Observer<RuntimeConfig> = {
         next: ((config) => {
           // Load dynamic environment data
           environment.SIOP_INFO = config.siop;
@@ -43,7 +79,7 @@ export class AppInitService {
           environment.analyticsEnabled = config.analyticsEnabled ?? false;
           environment.analytics = this.getAnalyticsUrl(config);
           environment.feedbackCampaign = config.feedbackCampaign ?? false;
-          environment.feedbackCampaignExpiration = config.feedbackCampaign ?? moment().add(1, 'week').unix();
+          environment.feedbackCampaignExpiration = config.feedbackCampaignExpiration ?? Math.floor(addDuration(1, 'weeks').getTime() / 1000);
           environment.documentApi = config.documentApi ?? environment.documentApi;
           environment.googleTagManagerId = config.googleTagManagerId ?? '';
           environment.providerThemeName = config.theme ?? 'default';
@@ -61,11 +97,11 @@ export class AppInitService {
         },
         complete: () => { }
       }
-      this.http.get<any>(`${environment.BASE_URL}/config`).subscribe(obs);
+      this.http.get<RuntimeConfig>(`${environment.BASE_URL}/config`).subscribe(obs);
     });
   }
 
-  private getAnalyticsUrl(config: any): string {
+  private getAnalyticsUrl(config: RuntimeConfig): string {
     if (typeof config?.analytics === 'string') {
       return config.analytics;
     }

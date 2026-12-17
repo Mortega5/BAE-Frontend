@@ -1,5 +1,5 @@
-import { Component, inject, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, inject, Input, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NotificationService } from 'src/app/services/notification.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { SoldAccess } from './sold-access';
@@ -7,10 +7,10 @@ import { SoldAccess } from './sold-access';
 /** Where the buyer reads what the product sells (a dataset or an API): its address, to open or copy, and the operations of
  * an API. Until the purchase is active the address does not work yet, so it is not shown. */
 @Component({
-  selector: 'app-access-info',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent],
-  template: `
+    selector: 'app-access-info',
+    imports: [TranslatePipe, ButtonComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     @if (access) {
     <section class="flex flex-col gap-3" data-cy="accessInfo">
       <h3 class="text-xl font-bold text-content">{{ 'PRODUCT_INVENTORY._access' | translate }}</h3>
@@ -33,8 +33,8 @@ import { SoldAccess } from './sold-access';
         <ul class="flex flex-col gap-1" data-cy="accessOperations">
           @for (operation of access.operations; track operation.id) {
           <li class="flex items-baseline gap-2 text-sm">
-            <span class="shrink-0 rounded border border-line bg-surface-muted px-1.5 py-0.5 text-xs uppercase text-primary-100 dark:text-primary-50">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
-            <span class="break-all font-mono text-content">{{ operation.path }}</span>
+            <span class="shrink-0 rounded-sm border border-line bg-surface-muted px-1.5 py-0.5 text-xs uppercase text-accent">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
+            <span class="break-all text-content">{{ operation.path }}</span>
             @if (operation.description) {
             <span class="text-content-muted">{{ operation.description }}</span>
             }
@@ -46,7 +46,7 @@ import { SoldAccess } from './sold-access';
       }
     </section>
     }
-  `,
+  `
 })
 export class AccessInfoComponent {
   private readonly notificationService = inject(NotificationService);

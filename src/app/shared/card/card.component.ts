@@ -1,30 +1,17 @@
-import {
-  Component,
-  Input,
-  OnInit,
-  ChangeDetectorRef,
-  HostListener,
-  ElementRef, ViewChild, AfterViewInit, OnDestroy,
-  OnChanges
-} from '@angular/core';
-import {components} from "../../models/product-catalog";
-import { FastAverageColor } from 'fast-average-color';
-import {faScaleBalanced, faArrowProgress, faArrowRightArrowLeft, faObjectExclude, faSwap, faGlobe, faBook, faShieldHalved, faAtom, faClose, faEllipsis} from "@fortawesome/pro-solid-svg-icons";
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
+import { Component, Input, OnInit, ChangeDetectorRef, HostListener, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductSpecification } from 'src/app/models/tmf/product-catalog';
+import type { Organization } from 'src/app/models/tmf/party-catalog';
+import type { CharacteristicChange } from '../characteristic/characteristic.component';
+type Product = ProductOffering;
 import {LocalStorageService} from "../../services/local-storage.service";
 import {EventMessageService} from "../../services/event-message.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { AccountServiceService } from 'src/app/services/account-service.service';
-import { Modal } from 'flowbite';
 import { Router } from '@angular/router';
 import { PriceServiceService } from 'src/app/services/price-service.service';
-import { initFlowbite } from 'flowbite';
 import { cartProduct,productSpecCharacteristicValueCart } from '../../models/interfaces';
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import { certifications } from 'src/app/models/certification-standards.const';
-import { jwtDecode } from "jwt-decode";
 import { environment } from 'src/environments/environment';
 import {ThemeConfig} from "../../themes";
 import {Subscription} from "rxjs";
@@ -33,13 +20,37 @@ import { NotificationService } from '../../services/notification.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { getShortOfferDescription, getVisibleOfferDescription } from './offer-card-text.util';
+import { NgClass, DecimalPipe } from '@angular/common';
+import { PricePlanDrawerComponent } from '../price-plan-drawer/price-plan-drawer.component';
+import { ButtonComponent } from '../button/button.component';
+import { BadgeComponent } from '../badge/badge.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { CartCardComponent } from '../cart-card/cart-card.component';
+import { QuoteRequestModalComponent } from '../quote-request-modal/quote-request-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LocaleDatePipe } from '../pipes/locale-date.pipe';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'bae-off-card',
-  templateUrl: './card.component.html',
-  styleUrl: './card.component.css'
+    selector: 'bae-off-card',
+    templateUrl: './card.component.html',
+    styleUrl: './card.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent, ActivateDirective, NgClass, PricePlanDrawerComponent, ButtonComponent, BadgeComponent, MarkdownComponent, CartCardComponent, QuoteRequestModalComponent, DecimalPipe, TranslatePipe, LocaleDatePipe]
 })
 export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
+  private cdr = inject(ChangeDetectorRef);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private priceService = inject(PriceServiceService);
+  private cartService = inject(ShoppingCartServiceService);
+  private accService = inject(AccountServiceService);
+  private themeService = inject(ThemeService);
+  private router = inject(Router);
+  private notificationService = inject(NotificationService);
+
 
   @Input() productOff: Product | undefined;
   @Input() prodSpecInput: ProductSpecification | undefined;
@@ -48,73 +59,54 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   providerThemeName = environment.providerThemeName;
   quotesEnabled = environment.QUOTES_ENABLED;
-  category: string = 'none';
-  categories: any[] | undefined  = [];
-  categoriesMore: any[] | undefined  = [];
-  price: any = {price:0,priceType:'X'};
+  category = 'none';
+  categories: ProductOffering['category']  = [];
+  categoriesMore: ProductOffering['category']  = [];
+  price = {price:0,priceType:'X'};
   images: AttachmentRefOrValue[]  = [];
-  bgColor: string = '';
-  detailsModalVisibility: boolean = false;
-  targetModal: any;
-  modal: Modal;
+  bgColor = '';
   prodSpec:ProductSpecification = {};
-  complianceProf:any[] = certifications;
-  complianceLevel:string = 'NL';
-  showModal:boolean=false;
-  cartSelection:boolean=false;
-  check_prices:boolean=false;
-  selected_price:any;
-  check_char:boolean=false;
-  check_terms:boolean=false;
-  selected_terms:boolean=false;
+  complianceProf = certifications;
+  complianceLevel = 'NL';
+  showModal=false;
+  cartSelection=false;
+  check_prices=false;
+  selected_price: ProductOfferingPrice | undefined;
+  check_char=false;
+  check_terms=false;
+  selected_terms=false;
   selected_chars:productSpecCharacteristicValueCart[]=[];
-  formattedPrices:any[]=[];
+  formattedPrices: unknown[]=[];
   @ViewChild('myProdImage') myProdImage!: ElementRef<HTMLImageElement>;
   @ViewChild('descWrapper') descWrapper?: ElementRef<HTMLElement>;
   @ViewChild('descWrapperList') descWrapperList?: ElementRef<HTMLElement>;
   descLineClamp = 2;
   descLineClampList = 2;
   private descResizeObserver?: ResizeObserver;
-  check_logged:boolean=false;
-  protected readonly faAtom = faAtom;
-  protected readonly faClose = faClose;
-  protected readonly faEllipsis = faEllipsis;
+  check_logged=false;
   PURCHASE_ENABLED: boolean = environment.PURCHASE_ENABLED;
-  checkMoreCats:boolean=false;
-  closeCats:boolean=false;
-  loadMoreCats:boolean=false;
+  checkMoreCats=false;
+  closeCats=false;
+  loadMoreCats=false;
 
-  orgInfo:any=undefined;
+  orgInfo: Organization | undefined = undefined;
 
   selectedPricePlanId: string | null = null;
-  selectedPricePlan:any = null;
+  selectedPricePlan: ProductOfferingPrice | null = null;
 
   currentTheme: ThemeConfig | null = null;
   private themeSubscription: Subscription = new Subscription();
   private destroy$ = new Subject<void>();
 
 
-  productAlreadyInCart:boolean=false;
-  showQuoteModal:boolean=false;
-  customerId:string='';
-  isCustomPrice:boolean = false;
-  cheapestPrice: any = null;
+  productAlreadyInCart=false;
+  showQuoteModal=false;
+  customerId='';
+  isCustomPrice = false;
+  /** What `formatCheapestPricePlan` answers: the cheapest plan's price, or a `text` telling the card what to show instead. */
+  cheapestPrice: { priceType?: string; price?: number; unit?: string; text?: string } | null = null;
 
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private priceService: PriceServiceService,
-    private cartService: ShoppingCartServiceService,
-    private accService: AccountServiceService,
-    private themeService: ThemeService,
-    private router: Router,
-    private notificationService: NotificationService
-    ) {
-      this.targetModal = document.getElementById('details-modal');
-      this.modal = new Modal(this.targetModal);
-
+  constructor() {
       this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -129,21 +121,23 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
           this.cdr.detectChanges();
         } else if (ev.type == 'RemovedCartItem'){
           this.cartService.getShoppingCart().then(data => {
-            const exists = data.some((item: any) => item.id === this.productOff?.id);
+            const exists = data.some((item) => item.id === this.productOff?.id);
             if (exists) {
               this.productAlreadyInCart=true;
             } else {
               this.productAlreadyInCart=false;
             }
+           this.cdr.markForCheck();
           })
         } else if (ev.type == 'AddedCartItem'){
           this.cartService.getShoppingCart().then(data => {
-            const exists = data.some((item: any) => item.id === this.productOff?.id);
+            const exists = data.some((item) => item.id === this.productOff?.id);
             if (exists) {
               this.productAlreadyInCart=true;
             } else {
               this.productAlreadyInCart=false;
             }
+           this.cdr.markForCheck();
           })
         }
       })
@@ -161,9 +155,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       }
       this.cdr.detectChanges();
     }
-    if(this.showQuoteModal=true){
-      this.showQuoteModal=false;
-    }
+    this.showQuoteModal=false;
     if(this.cartSelection==true){
       this.cartSelection=false;
       this.check_char=false;
@@ -209,6 +201,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   async ngOnInit() {
     this.themeSubscription = this.themeService.currentTheme$.subscribe(theme => {
       this.currentTheme = theme;
+      this.cdr.markForCheck();
     });
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
@@ -216,16 +209,16 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       if(aux.logged_as==aux.id){
         this.customerId = aux.partyId;
       } else {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find((element) => element.id == aux.logged_as)!
         this.customerId = loggedOrg.partyId
       }
       this.cdr.detectChanges();
-      let cart = await this.cartService.getShoppingCart();
-      const exists = cart.some((item: any) => item.id === this.productOff?.id);
+      const cart = await this.cartService.getShoppingCart();
+      const exists = cart.some((item) => item.id === this.productOff?.id);
       this.productAlreadyInCart=exists;
       this.cdr.detectChanges();
     } else {
-      this.check_logged=false,
+      this.check_logged=false;
       this.cdr.detectChanges();
     }
 
@@ -239,7 +232,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
       this.checkMoreCats=false;
     }
 
-    let profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
+    const profile = this.productOff?.attachment?.filter(item => item.name === 'Profile Picture') ?? [];
     if(profile.length==0){
       this.images = this.productOff?.attachment?.filter(item => item.attachmentType === 'Picture') ?? [];
     } else {
@@ -299,16 +292,7 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    initFlowbite();
     this.setupDescriptionClamp();
-    /*const fac = new FastAverageColor();
-    fac.getColorAsync(this.myProdImage.nativeElement)
-      .then(color => {
-        this.bgColor = color.rgba;
-      })
-      .catch(e => {
-        console.error(e);
-      });*/
   }
 
   async addProductToCart(productOff: Product | undefined, options: boolean) {
@@ -325,9 +309,10 @@ export class CardComponent implements OnInit, OnDestroy, AfterViewInit {
 
       // Emitir evento de producto añadido
       this.eventMessage.emitAddedCartItem(productOff as cartProduct);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error while adding item to the cart!', error);
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('CARD._add_cart_error', detail ? { details: detail } : undefined);
     }
 
@@ -373,9 +358,10 @@ async deleteProduct(product: Product | undefined){
         console.log('removed');
         this.eventMessage.emitRemovedCartItem(product as Product);
         this.notificationService.showSuccess('SHOPPING_CART._remove_item_success');
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('There was an error while removing the item from the cart!', error);
-        const detail = error?.error?.error || error?.error?.message || error?.message;
+        const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
         this.notificationService.showError('SHOPPING_CART._remove_item_error', detail ? { details: detail } : undefined);
       }
     }
@@ -384,13 +370,6 @@ async deleteProduct(product: Product | undefined){
   toggleDetailsModal(){
     this.showModal=true;
     this.cdr.detectChanges();
-    /*initFlowbite();
-    this.targetModal = document.getElementById('details-modal');
-    this.modal = new Modal(this.targetModal);
-    this.cdr.detectChanges();
-    this.modal.toggle();
-    this.cdr.detectChanges();
-    initFlowbite();*/
   }
 
   toggleCartSelection(){
@@ -411,7 +390,7 @@ async deleteProduct(product: Product | undefined){
       // A license text OR an uploaded T&C file both require the buyer to accept
       // before checking out — not just inline license text.
       const hasTermsFile = this.productOff.productOfferingTerm.some(
-        (term: any) => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description
+        (term) => String(term?.name || '').toLowerCase() === 'terms-file' && term?.description
       );
 
       this.check_terms = !!licenseTerm || hasTermsFile;
@@ -428,18 +407,18 @@ async deleteProduct(product: Product | undefined){
 
   prepareOffData() {
     if(this.prodSpec.productSpecCharacteristic != undefined){
-      for(let i=0; i<this.prodSpec.productSpecCharacteristic.length; i++){
-        let charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+      for (const current of this.prodSpec.productSpecCharacteristic) {
+        const charvalue = current.productSpecCharacteristicValue;
         if(charvalue != undefined){
           if(charvalue?.length>1){
             this.check_char = true;
           }
-          for(let j=0; j<charvalue.length;j++){
-            if(charvalue[j]?.isDefault == true){
+          for (const entry of charvalue) {
+            if(entry?.isDefault == true){
               this.selected_chars.push(
                 {
-                  "characteristic": this.prodSpec.productSpecCharacteristic[i],
-                  "value": charvalue[j]
+                  "characteristic": current,
+                  "value": entry
                 });
             }
           }
@@ -467,29 +446,25 @@ async deleteProduct(product: Product | undefined){
     this.loadMoreCats=false;
     this.checkMoreCats=true;
     this.cdr.detectChanges();
-    /*this.targetModal = document.getElementById('details-modal');
-    this.modal = new Modal(this.targetModal);
-    this.modal.hide();*/
   }
 
   goToProductDetails(productOff:Product| undefined) {
-    document.querySelector("body > div[modal-backdrop]")?.remove()
     this.router.navigate(['/search', productOff?.id]);
   }
 
-  goToOrgDetails(id:any) {
-    document.querySelector("body > div[modal-backdrop]")?.remove()
+  goToOrgDetails(id: string | undefined) {
     this.router.navigate(['/org-details', id]);
   }
 
   getOwner(){
-    let parties = this.prodSpec?.relatedParty;
+    const parties = this.prodSpec?.relatedParty;
     if(parties)
-    for(let i=0; i<parties.length;i++){
-      if(parties[i].role == environment.SELLER_ROLE){
-        if(parties[i].id.includes('organization')){
-          this.accService.getOrgInfo(parties[i].id).then(org => {
+    for (const item of parties) {
+      if(item.role == environment.SELLER_ROLE){
+        if(item.id.includes('organization')){
+          this.accService.getOrgInfo(item.id).then(org => {
             this.orgInfo=org;
+            this.cdr.markForCheck();
             console.log('orginfo')
             console.log(this.orgInfo)
           })
@@ -498,13 +473,13 @@ async deleteProduct(product: Product | undefined){
     }
   }
 
-  onPricePlanSelected(pricePlan:any) {
+  onPricePlanSelected(pricePlan: ProductOfferingPrice) {
     console.log(pricePlan.id);
-    this.selectedPricePlanId = pricePlan.id;
+    this.selectedPricePlanId = pricePlan.id!;
     this.selectedPricePlan = pricePlan;
   }
 
-  onValueChange(event: { characteristicId: string; selectedValue: any }): void {
+  onValueChange(event: CharacteristicChange): void {
     //this.form.get(event.characteristicId)?.setValue(event.selectedValue);
     console.log('Selected Value:', event);
   }

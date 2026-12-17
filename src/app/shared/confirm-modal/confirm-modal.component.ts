@@ -1,15 +1,15 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent, ButtonVariant } from 'src/app/shared/button/button.component';
 import { ModalComponent } from 'src/app/shared/modal/modal.component';
 
 /** Small confirm/cancel modal, stacked above whatever else is open (e.g. an edit
  * modal asking "discard unsaved changes?" before it lets itself be closed). */
 @Component({
-  selector: 'app-confirm-modal',
-  standalone: true,
-  imports: [TranslateModule, ButtonComponent, ModalComponent],
-  templateUrl: './confirm-modal.component.html',
+    selector: 'app-confirm-modal',
+    imports: [TranslatePipe, ButtonComponent, ModalComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './confirm-modal.component.html'
 })
 export class ConfirmModalComponent {
   @Input() visible = false;

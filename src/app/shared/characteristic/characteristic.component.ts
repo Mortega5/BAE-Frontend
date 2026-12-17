@@ -1,14 +1,12 @@
 import { NgClass } from "@angular/common";
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MarkdownComponent } from "ngx-markdown";
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { components } from "../../models/product-catalog";
+import type { ProductSpecificationCharacteristic } from 'src/app/models/tmf/product-catalog';
 import { DynamicFormComponent } from '../forms/dynamic-form/dynamic-form.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faLock } from '@fortawesome/pro-solid-svg-icons';
 
-type ProductSpecificationCharacteristic = components["schemas"]["ProductSpecificationCharacteristic"];
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 type CharacteristicValue = NonNullable<ProductSpecificationCharacteristic["productSpecCharacteristicValue"]>[number];
 
 /** What kind of widget this characteristic renders as, decided once in ngOnInit
@@ -16,27 +14,31 @@ type CharacteristicValue = NonNullable<ProductSpecificationCharacteristic["produ
  * `formGroup`, rendered through a single <app-dynamic-form>. */
 type Mode = 'boolean' | 'slider' | 'select' | 'free';
 
+/** What the component emits: the characteristic and the value picked/typed for it (a scalar, or `{value|valueFrom/valueTo, unitOfMeasure}` for the free inputs). */
+export interface CharacteristicChange {
+  characteristicId?: string;
+  selectedValue: unknown;
+}
+
 @Component({
-  selector: 'app-characteristic',
-  standalone: true,
-  imports: [
-    NgClass,
-    ReactiveFormsModule,
-    MarkdownComponent,
-    DynamicFormComponent,
-    FaIconComponent,
-  ],
-  templateUrl: './characteristic.component.html',
-  styleUrl: './characteristic.component.css'
+    selector: 'app-characteristic',
+    imports: [IconComponent, 
+        NgClass,
+        ReactiveFormsModule,
+        MarkdownComponent,
+        DynamicFormComponent,
+    ],
+    templateUrl: './characteristic.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './characteristic.component.css'
 })
 export class CharacteristicComponent implements OnInit, OnChanges {
-  protected readonly faLock = faLock;
 
   @Input() characteristic!: ProductSpecificationCharacteristic;
-  @Input() readOnly: boolean = false;
-  @Input() isDisabled: boolean = false;
-  @Input() canBeDisabled: boolean = false;
-  @Output() valueChange = new EventEmitter<any>();
+  @Input() readOnly = false;
+  @Input() isDisabled = false;
+  @Input() canBeDisabled = false;
+  @Output() valueChange = new EventEmitter<CharacteristicChange>();
 
   /** Holds the scalar value for boolean/slider/select and for the 'string'/'object'
    * free-input case — always the FormGroup's 'value' control, so `{{ control.value }}`
@@ -101,7 +103,7 @@ export class CharacteristicComponent implements OnInit, OnChanges {
     return this.values.some((val) => val.valueFrom !== undefined && val.valueTo !== undefined);
   }
 
-  private defaultValue(): any {
+  private defaultValue(): unknown {
     const defaultVal = this.values.find((val) => val.isDefault);
     return defaultVal?.value ?? defaultVal?.valueFrom;
   }
@@ -201,7 +203,7 @@ export class CharacteristicComponent implements OnInit, OnChanges {
     // on the event — so it's part of what the characteristics FormGroup control (in
     // price-plan-drawer) actually validates as a whole.
     const raw = this.formGroup.value;
-    let selectedValue: any;
+    let selectedValue: unknown;
     if ('valueFrom' in raw) {
       selectedValue = { valueFrom: raw.valueFrom, valueTo: raw.valueTo, unitOfMeasure: raw.unitOfMeasure };
     } else if ('unitOfMeasure' in raw) {

@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, TemplateRef, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize, firstValueFrom } from 'rxjs';
 import { PluginInfo } from 'src/app/models/asset-type.model';
 import { AttachmentFormField, FormField } from 'src/app/models/formFields/form-field.model';
@@ -36,7 +36,7 @@ const DELETE_ERRORS: Record<number, string> = { 401: '_unauthorized', 403: '_for
 @Component({
   selector: 'admin-plugins',
   standalone: true,
-  imports: [TranslateModule, ContentCardComponent, ButtonComponent, AlertComponent, ConfirmModalComponent, DynamicFormComponent, FilteredPaginatedTableComponent, PluginActionsComponent],
+  imports: [TranslatePipe, ContentCardComponent, ButtonComponent, AlertComponent, ConfirmModalComponent, DynamicFormComponent, FilteredPaginatedTableComponent, PluginActionsComponent],
   templateUrl: './plugins.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -58,12 +58,12 @@ export class PluginsComponent {
   successMessage = '';
   uncertain = false;
 
-  constructor(
-    private api: PluginManagementService,
-    private translate: TranslateService,
-    private destroyRef: DestroyRef,
-    private cdr: ChangeDetectorRef
-  ) {
+  private readonly api = inject(PluginManagementService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  constructor() {
     this.resetInstallForm();
     this.columns = [
       { header: 'ADMIN_PLUGINS._name', getValue: (item: PluginInfo) => item.name, sortKey: 'name', cellClass: 'break-words', dataCy: 'adminPluginRow' },

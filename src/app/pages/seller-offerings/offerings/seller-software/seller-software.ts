@@ -1,9 +1,7 @@
 
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { FormField } from 'src/app/models/formFields/form-field.model';
@@ -17,19 +15,30 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
 import { resourceStatusBadgeVariant } from 'src/app/shared/badge/badge.component';
 import { RESOURCE_STATUS_TYPES, ResourceStatusType, SoftwareResource } from '../../../../models/software.model';
 import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { FilteredPaginatedTableComponent as FilteredPaginatedTableComponent_1 } from '../../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: 'app-seller-software',
-  templateUrl: './seller-software.html',
-  styleUrl: './seller-software.css'
+    selector: 'app-seller-software',
+    templateUrl: './seller-software.html',
+    styleUrl: './seller-software.css',
+    imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent_1, TranslatePipe]
 })
 export class SellerSoftware implements OnInit, OnDestroy {
+  private api = inject(ApiServiceService);
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
 
   @ViewChild(FilteredPaginatedTableComponent) paginatedTable?: FilteredPaginatedTableComponent<SoftwareResource>;
 
   searchField = new FormControl();
   filter: Record<string, string> | undefined = undefined;
-  partyId: any;
+  partyId = '';
   private destroy$ = new Subject<void>();
   defaultSort: TableSort = { key: 'name', direction: 'desc' };
 
@@ -40,7 +49,7 @@ export class SellerSoftware implements OnInit, OnDestroy {
       name: 'status',
       label: 'OFFERINGS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: ['standby', 'available'],
       options: RESOURCE_STATUS_TYPES.map(status => ({
@@ -50,13 +59,7 @@ export class SellerSoftware implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(
-    private api: ApiServiceService,
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private router: Router,
-    private route: ActivatedRoute,
-  ) {
+  constructor() {
     this.softwareColumns = [
       {
         header: 'OFFERINGS._name',
@@ -108,18 +111,18 @@ export class SellerSoftware implements OnInit, OnDestroy {
   }
 
   initSoftware() {
-    let aux = this.localStorage.getObject('login_items') as LoginInfo;
+    const aux = this.localStorage.getObject('login_items') as LoginInfo;
     if (aux.logged_as == aux.id) {
       this.partyId = aux.partyId;
     } else {
-      let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
-      this.partyId = loggedOrg.partyId
+      const loggedOrg = aux.organizations.find((element: { id: string }) => element.id == aux.logged_as)
+      this.partyId = loggedOrg!.partyId
     }
 
     this.paginatedTable?.refresh(true);
-    let input = document.querySelector('[type=search]')
+    const input = document.querySelector('[type=search]')
     if (input != undefined) {
-      input.addEventListener('input', e => {
+      input.addEventListener('input', () => {
         // Easy way to get the value of the element who trigger the current `e` event
         console.log(`Input updated`)
         if (this.searchField.value == '') {
@@ -128,20 +131,11 @@ export class SellerSoftware implements OnInit, OnDestroy {
         }
       });
     }
-    initFlowbite();
   }
 
-  ngAfterViewInit() {
-    initFlowbite();
-  }
-
-  fetchSoftware = (params: PageRequest, filters: Record<string, any>): Promise<PageResult<SoftwareResource>> => {
+  fetchSoftware = (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<SoftwareResource>> => {
     const status = (filters['status'] ?? []) as ResourceStatusType[];
     return this.api.getSoftwareResourceByUserPaged(params, this.filter, status, this.partyId);
-  }
-
-  filterInventoryByKeywords() {
-
   }
 
   hasLongWord(str: string | undefined, threshold = 20) {

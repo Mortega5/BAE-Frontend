@@ -1,7 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { embedDashboard, type EmbeddedDashboard } from '@superset-ui/embedded-sdk';
 import { firstValueFrom, Subscription } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -12,14 +11,17 @@ import { ContentCardComponent } from 'src/app/shared/content-card/content-card.c
 /** One dashboard of the analytics: the route says which (the first of the ones the user can see when it does not), and this component
  * embeds it. The menu with the dashboards lives in the dashboard shell. */
 @Component({
-  selector: 'app-analytics-dashboard',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, ContentCardComponent],
-  templateUrl: './analytics-dashboard.component.html',
-  styleUrl: './analytics-dashboard.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'app-analytics-dashboard',
+    imports: [TranslatePipe, ContentCardComponent],
+    templateUrl: './analytics-dashboard.component.html',
+    styleUrl: './analytics-dashboard.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
+  private dashboards = inject(AnalyticsDashboardsService);
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+
   @ViewChild('supersetMount') supersetMount?: ElementRef<HTMLElement>;
 
   /** The label of the dashboard that is shown, which is the one of its tab. */
@@ -31,12 +33,6 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
   private embeddedDashboard: EmbeddedDashboard | null = null;
   private embedSequence = 0;
   private routeSub?: Subscription;
-
-  constructor(
-    private dashboards: AnalyticsDashboardsService,
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
-  ) {}
 
   ngAfterViewInit(): void {
     this.routeSub = this.route.paramMap.subscribe(params => {
@@ -91,6 +87,7 @@ export class AnalyticsDashboardComponent implements AfterViewInit, OnDestroy {
 
     this.loading = true;
     this.statusMessage = 'Loading dashboard...';
+    this.cdr.markForCheck();
 
     this.cdr.markForCheck();
 

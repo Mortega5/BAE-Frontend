@@ -1,33 +1,30 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+
 import {EventMessageService} from "../../services/event-message.service";
-import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import {Category} from "../../models/interfaces";
 import {LocalStorageService} from "../../services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MarkdownModule } from 'ngx-markdown';
 import { ThemeService } from 'src/app/services/theme.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 @Component({
-  selector: 'bae-off-featured',
-  templateUrl: './featured.component.html',
-  styleUrl: './featured.component.css',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, MarkdownModule, ButtonComponent]
+    selector: 'bae-off-featured',
+    templateUrl: './featured.component.html',
+    styleUrl: './featured.component.css',
+    imports: [TranslatePipe, MarkdownModule, ButtonComponent]
 })
 export class FeaturedComponent implements OnInit {
-  categories:any[]=[];
+  private eventMessage = inject(EventMessageService);
+  private localStorage = inject(LocalStorageService);
+  private router = inject(Router);
+  private api = inject(ApiServiceService);
+  private themeService = inject(ThemeService);
+  private cdr = inject(ChangeDetectorRef);
 
-  constructor(
-    private eventMessage: EventMessageService,
-    private localStorage: LocalStorageService,
-    private router: Router,
-    private api: ApiServiceService,
-    private themeService: ThemeService
-    ) {
-    }
+  categories: Category[] = [];
 
   get cardDefaultBgUrl(): string | undefined {
     return this.themeService.getCurrentThemeConfig()?.assets?.cardDefaultBgUrl;
@@ -35,11 +32,13 @@ export class FeaturedComponent implements OnInit {
 
   ngOnInit(): void {
     this.api.getDefaultCategories().then(data => {
-      for(let i=0; i < data.length; i++){
-        if(data[i].isRoot==true){
-          this.categories.push(data[i])
+      for (const item of data) {
+        if(item.isRoot==true){
+          this.categories.push(item)
         }
       }
+      this.categories = [...this.categories];
+      this.cdr.markForCheck();
     })
   }
 

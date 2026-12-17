@@ -1,18 +1,27 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { environment } from 'src/environments/environment';
+
+/** What the payment provider sends back to the portal: the confirmation fields, plus whatever else the provider adds. */
+export interface PaymentConfirmationParams {
+  action: string;
+  ref: string;
+  sig: string;
+  client: string;
+  [providerParam: string]: unknown;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class PaymentService {
-  public static BASE_URL: String = environment.BASE_URL;
-  public static CHARGING: String = environment.CHARGING;
-  public static ORDER_LIMIT: Number = environment.ORDER_LIMIT;
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+  public static BASE_URL: string = environment.BASE_URL;
+  public static CHARGING: string = environment.CHARGING;
+  public static ORDER_LIMIT: number = environment.ORDER_LIMIT;
 
-  completePayment(params: any) {
+  completePayment(params: PaymentConfirmationParams) {
     const {
       action,
       ref,
@@ -21,7 +30,7 @@ export class PaymentService {
       ...providerParams
     } = params;
 
-    const body: any = {
+    const body = {
       ...providerParams,
       confirm_action: action,
       reference: ref,
@@ -29,8 +38,8 @@ export class PaymentService {
       signature: sig
     }
 
-    let url = `${PaymentService.BASE_URL}${PaymentService.CHARGING}/api/orderManagement/orders/confirm/`;
-    return this.http.post<any>(url, body, { observe: 'response' });
+    const url = `${PaymentService.BASE_URL}${PaymentService.CHARGING}/api/orderManagement/orders/confirm/`;
+    return this.http.post<unknown>(url, body, { observe: 'response' });
   }
 
 }

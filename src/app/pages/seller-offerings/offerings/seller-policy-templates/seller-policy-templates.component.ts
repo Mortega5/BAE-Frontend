@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
-import { TableColumn, TableSort } from 'src/app/models/table-column.model';
+import { TableColumn } from 'src/app/models/table-column.model';
 import { AdminPaths } from 'src/app/pages/admin/admin.paths';
 import { PolicyTemplateService } from 'src/app/services/policy-template.service';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -22,10 +22,10 @@ import { PolicyTemplateDetailComponent } from './policy-template-detail.componen
  * It is the page of two routes (the seller's and, with `data.platform`, the administration's): see `TemplateListPage`.
  */
 @Component({
-  selector: 'seller-policy-templates',
-  standalone: true,
-  imports: [TranslateModule, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
-  templateUrl: './seller-policy-templates.component.html',
+    selector: 'seller-policy-templates',
+    imports: [TranslatePipe, TemplateOriginComponent, ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TemplateActionsComponent, TemplateDockComponent, PolicyTemplateDetailComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './seller-policy-templates.component.html'
 })
 export class SellerPolicyTemplatesComponent extends TemplateListPage<PolicyTemplate> {
   private readonly translate = inject(TranslateService);

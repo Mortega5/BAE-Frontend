@@ -3,11 +3,11 @@
   [attr.data-outline]="outline ? '' : null" [attr.data-spread]="resolvedPrefixIcon && resolvedSuffixIcon ? '' : null">
   <span class="app-button-group">
     @if (resolvedPrefixIcon) {
-    <fa-icon [icon]="resolvedPrefixIcon" />
+    <app-icon [name]="resolvedPrefixIcon" />
     }
     <ng-content></ng-content>
   </span>
   @if (resolvedSuffixIcon) {
-  <fa-icon [icon]="resolvedSuffixIcon" />
+  <app-icon [name]="resolvedSuffixIcon" />
   }
 </button>

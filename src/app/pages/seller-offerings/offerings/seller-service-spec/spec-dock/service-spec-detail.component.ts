@@ -1,8 +1,9 @@
+import type { ServiceSpecification } from 'src/app/models/tmf/service-catalog';
 import { CommonModule } from '@angular/common';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { OfferKind } from 'src/app/models/offer-kind.model';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
@@ -18,13 +19,13 @@ import { isReservedServiceCharacteristic, serviceSpecKind, serviceSpecTypeLabel 
 /** The detail of a service specification shown in the bottom dock of its list: what it carries (the list has all of it, so no request of
  * its own) and, for a dataset or an API, what it is, read from its own service. */
 @Component({
-  selector: 'app-service-spec-detail',
-  standalone: true,
-  imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslateModule, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
-  templateUrl: './service-spec-detail.component.html',
+    selector: 'app-service-spec-detail',
+    imports: [NewTabLinkDirective, CommonModule, RouterLink, TranslatePipe, ButtonComponent, CopyButtonComponent, OfferKindDetailComponent, TabsComponent, TabDirective, ShowMoreComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './service-spec-detail.component.html'
 })
 export class ServiceSpecDetailComponent implements OnChanges {
-  @Input() spec: any;
+  @Input() spec?: ServiceSpecification;
   tab = 'general';
 
   /** The strip of tabs only when there is something besides General to switch to. */
@@ -46,15 +47,15 @@ export class ServiceSpecDetailComponent implements OnChanges {
   }
 
   get editPath(): string {
-    return SellerOfferingsPaths.serviceSpecs.edit(this.spec.id);
+    return SellerOfferingsPaths.serviceSpecs.edit(this.spec?.id ?? '');
   }
 
   /** The characteristics the seller made, not the ones that make the service a dataset or an API. */
   get options(): { name: string; values: string }[] {
     return (this.spec?.specCharacteristic ?? [])
-      .filter((c: any) => !isReservedServiceCharacteristic(c))
-      .map((c: any) => ({
-        name: c.name,
+      .filter(c => !isReservedServiceCharacteristic(c))
+      .map(c => ({
+        name: c.name ?? '',
         values: valuesText(c.characteristicValueSpecification),
       }));
   }

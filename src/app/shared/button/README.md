@@ -13,9 +13,9 @@ Adopt it incrementally when touching a file for another reason; it's not meant t
   {{ 'NS._delete' | translate }}
 </app-button>
 
-<app-button variant="ghost" size="sm" prefixIcon="xmark" dataCy="closeModal" (click)="close()" />
+<app-button variant="ghost" size="sm" prefixIcon="x" dataCy="closeModal" (click)="close()" />
 
-<app-button variant="neutral" prefixIcon="file-lines" suffixIcon="download" (click)="download()">
+<app-button variant="neutral" prefixIcon="file-text" suffixIcon="download" (click)="download()">
   {{ 'NS._download_template' | translate }}
 </app-button>
 ```
@@ -28,29 +28,29 @@ Each variable has a default on `body` (light) and, where it differs, an override
 
 | Variable | Affects | Light default | Dark default |
 |---|---|---|---|
-| `--button-primary-bg` | `primary` background | `rgb(var(--theme-primary-100))` | *(inherits)* |
-| `--button-primary-bg-hover` | `primary` hover background | `rgb(var(--theme-primary-50))` | *(inherits — see note below)* |
+| `--button-primary-bg` | `primary` background | `var(--theme-primary-100)` | *(inherits)* |
+| `--button-primary-bg-hover` | `primary` hover background | `var(--theme-primary-50)` | *(inherits — see note below)* |
 | `--button-primary-text` | `primary` text/icon color | `var(--theme-primary-text)` | *(inherits)* |
-| `--button-primary-ring` | `primary` focus ring color | `rgb(var(--theme-primary-50) / 30%)` | *(inherits)* |
-| `--button-secondary-bg` | `secondary` background | `transparent` | `rgb(var(--theme-secondary-300))` |
-| `--button-secondary-bg-hover` | `secondary` hover background | `rgb(var(--theme-primary-50) / 10%)` | `rgb(var(--theme-secondary-200))` |
+| `--button-primary-ring` | `primary` focus ring color | `color-mix(in srgb, var(--theme-primary-50) 30%, transparent)` | *(inherits)* |
+| `--button-secondary-bg` | `secondary` background | `transparent` | `var(--theme-secondary-300)` |
+| `--button-secondary-bg-hover` | `secondary` hover background | `color-mix(in srgb, var(--theme-primary-50) 10%, transparent)` | `var(--theme-secondary-200)` |
 | `--button-secondary-text` | `secondary` text color | `rgb(17 24 39)` (gray-900) | `#fff` |
-| `--button-secondary-border` | `secondary` border color | `rgb(var(--theme-primary-100))` | `rgb(var(--theme-secondary-200))` |
-| `--button-secondary-ring` | `secondary` focus ring color | `rgb(var(--theme-primary-50) / 30%)` | `rgb(var(--theme-secondary-100) / 50%)` |
+| `--button-secondary-border` | `secondary` border color | `var(--theme-primary-100)` | `var(--theme-secondary-200)` |
+| `--button-secondary-ring` | `secondary` focus ring color | `color-mix(in srgb, var(--theme-primary-50) 30%, transparent)` | `color-mix(in srgb, var(--theme-secondary-100) 50%, transparent)` |
 | `--button-danger-bg` | `danger` background | `rgb(220 38 38)` (red-600) | *(inherits)* |
 | `--button-danger-bg-hover` | `danger` hover background | `rgb(185 28 28)` (red-700) | *(inherits)* |
 | `--button-danger-text` | `danger` text color | `#fff` | *(inherits)* |
 | `--button-danger-ring` | `danger` focus ring color | `rgb(252 165 165 / 50%)` (red-300) | *(inherits)* |
-| `--button-link-text` | `link` text color | `rgb(var(--theme-primary-100))` | `rgb(var(--theme-primary-50))` |
-| `--button-link-text-hover` | `link` hover text color | `rgb(var(--theme-primary-50))` | `rgb(var(--theme-primary-100))` |
+| `--button-link-text` | `link` text color | `var(--theme-primary-100)` | `var(--theme-primary-50)` |
+| `--button-link-text-hover` | `link` hover text color | `var(--theme-primary-50)` | `var(--theme-primary-100)` |
 | `--button-ghost-text` | `ghost` text/icon color | `rgb(156 163 175)` (gray-400) | *(inherits)* |
 | `--button-ghost-text-hover` | `ghost` hover text/icon color | `rgb(17 24 39)` (gray-900) | `#fff` |
 | `--button-ghost-bg-hover` | `ghost` hover background | `rgb(229 231 235)` (gray-200) | `rgb(75 85 99)` (gray-600) |
-| `--button-ghost-ring` | `ghost` focus ring color | `rgb(156 163 175 / 50%)` | `rgb(var(--theme-secondary-100) / 50%)` |
+| `--button-ghost-ring` | `ghost` focus ring color | `rgb(156 163 175 / 50%)` | `color-mix(in srgb, var(--theme-secondary-100) 50%, transparent)` |
 | `--button-neutral-text` | `neutral` text/icon color | `rgb(55 65 81)` (gray-700) | `rgb(209 213 219)` (gray-300) |
-| `--button-neutral-border` | `neutral` border color | `rgb(209 213 219)` (gray-300) | `rgb(var(--theme-secondary-200))` |
-| `--button-neutral-bg-hover` | `neutral` hover background | `rgb(249 250 251)` (gray-50) | `rgb(var(--theme-secondary-300) / 50%)` |
-| `--button-neutral-ring` | `neutral` focus ring color | `rgb(209 213 219 / 50%)` | `rgb(var(--theme-secondary-100) / 50%)` |
+| `--button-neutral-border` | `neutral` border color | `rgb(209 213 219)` (gray-300) | `var(--theme-secondary-200)` |
+| `--button-neutral-bg-hover` | `neutral` hover background | `rgb(249 250 251)` (gray-50) | `color-mix(in srgb, var(--theme-secondary-300) 50%, transparent)` |
+| `--button-neutral-ring` | `neutral` focus ring color | `rgb(209 213 219 / 50%)` | `color-mix(in srgb, var(--theme-secondary-100) 50%, transparent)` |
 
 `neutral` vs `ghost` — both are gray and transparent at rest, but `neutral` always shows a border (a self-contained "card" look for a row-style clickable item, e.g. a download link with a leading and trailing icon), while `ghost` has no border and is meant for bare icon-only actions (a modal's "×", a row action) where the hover-only background is what signals interactivity. `neutral` has no color of its own to give via `outline` — it's already an outline.
 
@@ -72,8 +72,8 @@ Each variable has a default on `body` (light) and, where it differs, an override
 | `outline` | `boolean` | `false` | Transparent background with a colored border/text (using the variant's own bg color) that fills solid on hover. Only has a visible effect on `primary` and `danger` — `link`/`ghost` have no fill to outline, and `secondary` already reads as an outline style |
 | `type` | `'button' \| 'submit'` | `'button'` | Native `<button>` type |
 | `disabled` | `boolean` | `false` | Native disabled state |
-| `prefixIcon` | `IconName` (FontAwesome) | `undefined` | Icon before the content, by name — resolved via `findButtonIcon` in [popular-icons.ts](../../config/popular-icons.ts). Only names already in that registry render; add new ones there when a button needs an icon that isn't preloaded yet |
-| `suffixIcon` | `IconName` | `undefined` | Icon after the content. Set alongside `prefixIcon` when a button needs an icon on both sides (e.g. a file icon before the label and a download icon after) — when both resolve, the button automatically switches to `justify-between` (full width, prefix+content hugging the left, the suffix icon pinned to the right), that's the `[data-spread]` attribute in `button.component.css` |
+| `prefixIcon` | `AppIconName` (Tabler) | `undefined` | Icon before the content, by name — a name registered in [icon/icons.ts](../icon/icons.ts), drawn with `app-icon`. Only names already in that registry render; add new ones there when a button needs an icon that isn't preloaded yet |
+| `suffixIcon` | `AppIconName` | `undefined` | Icon after the content. Set alongside `prefixIcon` when a button needs an icon on both sides (e.g. a file icon before the label and a download icon after) — when both resolve, the button automatically switches to `justify-between` (full width, prefix+content hugging the left, the suffix icon pinned to the right), that's the `[data-spread]` attribute in `button.component.css` |
 | `dataCy` | `string` | `undefined` | Forwarded to the native `<button>` as `data-cy`, for e2e tests |
 
 There's no `click` output — bind `(click)` directly on `<app-button>` and it's picked up via native DOM event bubbling from the inner `<button>`, same as any other component host.
@@ -81,14 +81,14 @@ There's no `click` output — bind `(click)` directly on `<app-button>` and it's
 **`class` doesn't reach the inner `<button>`.** Angular applies a static/bound `class` on `<app-button>` to the *host* element (the `<app-button>` tag itself), which is a separate DOM node wrapping the real `<button class="app-button">` rendered by this component's own template — the two never merge. Spacing/sizing utilities that only need a box the same size as the button (`mt-2`, `me-2`, `shrink-0`) happen to look right because the host has no border/padding of its own and tightly wraps its one child, but anything that needs to affect the *button's own* box — a width constraint like `max-w-[420px]`, or a border/background you want the button itself to carry — has no effect on `<app-button>` and needs a wrapping element in the caller's template instead:
 ```html
 <div class="max-w-[420px]">
-  <app-button variant="neutral" prefixIcon="file-lines" suffixIcon="download">
+  <app-button variant="neutral" prefixIcon="file-text" suffixIcon="download">
     {{ 'NS._download_template' | translate }}
   </app-button>
 </div>
 ```
 Anything that's about the button's own *appearance* (color, border, radius, padding) should be a proper `@Input` (`variant`/`size`/`shape`/`outline`) instead of a passed-in class, precisely because those can't reach the real button anyway.
 
-**One-off color overrides: use a CSS custom property, not `class`/`style` on the button's own properties.** Unlike `class`, an inline `style` *does* reach the inner `<button>` for CSS custom properties specifically — custom properties inherit through the component boundary regardless of which element declares them, while `class` never crosses it at all. Every variant's colors are already tokens (`--button-<variant>-text`, `-bg`, `-border`, etc.) consumed by `button.component.scss`, and the `outline` modifier's resting color additionally goes through an overridable `--button-outline-text`/`--button-outline-border` pair (falling back to the variant's own bg token) precisely so a single instance can override it without touching the shared variant. For example, an outline CTA sitting on a dark background image needs a white border/text instead of the variant's usual tinted one:
+**One-off color overrides: use a CSS custom property, not `class`/`style` on the button's own properties.** Unlike `class`, an inline `style` *does* reach the inner `<button>` for CSS custom properties specifically — custom properties inherit through the component boundary regardless of which element declares them, while `class` never crosses it at all. Every variant's colors are already tokens (`--button-<variant>-text`, `-bg`, `-border`, etc.) consumed by `button.component.css`, and the `outline` modifier's resting color additionally goes through an overridable `--button-outline-text`/`--button-outline-border` pair (falling back to the variant's own bg token) precisely so a single instance can override it without touching the shared variant. For example, an outline CTA sitting on a dark background image needs a white border/text instead of the variant's usual tinted one:
 ```html
 <app-button variant="primary" [outline]="true" style="--button-outline-text: white; --button-outline-border: white">
   {{ 'NS._browse' | translate }}

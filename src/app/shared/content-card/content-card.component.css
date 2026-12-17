@@ -1,0 +1,100 @@
+@reference "../../../tailwind.css";
+/* --card-* variables are defined globally in styles.css (body / .dark body) so
+   any theme can override them directly. Everything below only consumes them. */
+
+:host {
+  /* Custom elements default to display:inline, which silently breaks width
+     utilities and sibling-margin spacing (e.g. space-y-*) in any non-flex
+     parent. Flex/grid parents auto-blockify their children, which is why
+     this went unnoticed in modal/backdrop usages. */
+  display: block;
+}
+
+.app-card {
+  @apply rounded-2xl border;
+  background-color: var(--card-bg);
+  border-color: var(--card-border);
+  /* Width utilities on the host (e.g. max-w-7xl) reach this inner box for free —
+     a block box fills its parent's width by default. Height utilities (e.g.
+     min-h-[26rem], to give a searchable select's dropdown room to open without
+     the modal's own overflow-y-auto clipping it) don't get that for free, since
+     block boxes size to content height by default — inherit pulls the host's
+     computed min-height down onto the box that actually needs it. */
+  min-height: inherit;
+
+  &[data-variant="panel"] {
+    @apply shadow-xs;
+  }
+
+  &[data-variant="modal"] {
+    /* A dialog must never exceed the viewport — cap it and let only the body
+       scroll internally, so the header/footer stay pinned in view (title+close
+       button, action buttons) rather than being scrolled out of sight along
+       with a tall body. This is scoped to this one instance's own box, unlike
+       the reverted stretch-to-match-a-sibling's-height work — no ancestor
+       markup needs to cooperate for this to work. */
+    @apply shadow-xl flex flex-col;
+    /* Must be viewport-based: a % here resolves against the host element, whose
+       height is auto, so the whole min() would be discarded and the cap lost.
+       2rem matches the p-4 of the modal backdrop. */
+    max-height: calc(100vh - 2rem);
+    /* Same surface as app-drawer's panel, so a card placed inside a modal reads as a card
+       on a page — exactly as it does inside a drawer — instead of white-on-white. */
+    background-color: var(--theme-page-bg);
+  }
+
+  /* For a card nested inside another card (e.g. a characteristics picker inside
+     a modal) — a tinted background reads as "belongs to the surface above it"
+     without competing for attention the way a second shadow/border would. */
+  &[data-variant="inset"] {
+    background-color: var(--card-inset-bg);
+  }
+
+  /* An alternate background for a card that should stand out from the plain
+     panel/inset look — reuses app-item-card's own "selected" tokens (same
+     --card-selected-bg/border pair) instead of inventing a third color, so an
+     accented app-card and a selected app-item-card read as the same "highlighted"
+     state wherever they appear. */
+  &[data-variant="accent"] {
+    @apply shadow-xs;
+    background-color: var(--card-selected-bg);
+    border-color: var(--card-selected-border);
+  }
+}
+
+.app-card-header {
+  @apply px-4 md:px-6 py-4 shrink-0;
+  border-color: var(--card-border);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.app-card-content {
+  @apply p-4 md:p-6;
+  border-width: 0px;
+  /* Matches the 300ms ease-in-out used by the grid-rows collapse trick that
+     usually pairs with data-content-padding, so the padding shrinks in sync
+     with the height instead of snapping instantly. */
+  transition: padding-top 300ms ease-in-out, padding-bottom 300ms ease-in-out;
+
+  .app-card[data-variant="modal"] & {
+    @apply flex-1 min-h-0 overflow-y-auto;
+  }
+
+  /* Only the vertical padding collapses — keeping the horizontal padding avoids
+     a jarring left/right jump as the content animates open/closed. */
+  &[data-content-padding="false"] {
+    @apply py-0;
+  }
+}
+
+.app-card-footer {
+  @apply flex justify-end gap-3 px-4 md:px-6 py-4 border-t shrink-0;
+  border-color: var(--card-border);
+
+  &:empty {
+    display: none;
+  }
+}

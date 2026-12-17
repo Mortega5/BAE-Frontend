@@ -68,8 +68,8 @@ export abstract class TemplateHttpService<T extends TemplateBase, F extends Temp
       const form = this.copyFormOf(source, nameOf(attempt));
       try {
         return platform ? await this.createForPlatform(form) : await this.create(form);
-      } catch (error: any) {
-        if (error?.status !== 409) throw error;
+      } catch (error: unknown) {
+        if ((error as { status?: number } | null)?.status !== 409) throw error;
       }
     }
     throw new Error('Every name that was tried is taken');

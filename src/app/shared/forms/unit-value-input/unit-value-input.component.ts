@@ -1,7 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, forwardRef, Input } from '@angular/core';
+
+import { Component, forwardRef, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 
 export interface UnitValueEntry {
@@ -10,27 +10,28 @@ export interface UnitValueEntry {
 }
 
 @Component({
-  selector: 'app-unit-value-input',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule, ButtonComponent],
-  templateUrl: './unit-value-input.component.html',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => UnitValueInputComponent),
-      multi: true,
-    },
-  ],
+    selector: 'app-unit-value-input',
+    imports: [FormsModule, TranslatePipe, ButtonComponent],
+    templateUrl: './unit-value-input.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => UnitValueInputComponent),
+            multi: true,
+        },
+    ]
 })
 export class UnitValueInputComponent implements ControlValueAccessor {
-  @Input() addLabel: string = '_add';
-  @Input() valuePlaceholder: string = '';
-  @Input() unitPlaceholder: string = '';
-  @Input() isReadonly: boolean = false;
+  private readonly cdr = inject(ChangeDetectorRef);
+  @Input() addLabel = '_add';
+  @Input() valuePlaceholder = '';
+  @Input() unitPlaceholder = '';
+  @Input() isReadonly = false;
 
   entries: UnitValueEntry[] = [];
   inputValue: number | string = '';
-  inputUnit: string = '';
+  inputUnit = '';
 
   private onChange = (_: UnitValueEntry[]) => {};
   private onTouched = () => {};
@@ -41,6 +42,8 @@ export class UnitValueInputComponent implements ControlValueAccessor {
 
   writeValue(value: UnitValueEntry[]): void {
     this.entries = Array.isArray(value) ? value : [];
+    // The forms API calls this from outside the view: OnPush does not notice it
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (value: UnitValueEntry[]) => void): void {
@@ -53,6 +56,7 @@ export class UnitValueInputComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.isReadonly = isDisabled;
+    this.cdr.markForCheck();
   }
 
   add(): void {

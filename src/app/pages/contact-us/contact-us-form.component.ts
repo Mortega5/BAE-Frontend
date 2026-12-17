@@ -1,5 +1,5 @@
-import { CommonModule } from "@angular/common";
-import { Component, inject, OnDestroy } from "@angular/core";
+
+import { Component, inject, OnDestroy, ChangeDetectorRef } from "@angular/core";
 import {
   FormBuilder,
   FormControl,
@@ -8,14 +8,13 @@ import {
   Validators
 } from "@angular/forms";
 import { Router } from '@angular/router';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faThumbsUp } from '@fortawesome/pro-regular-svg-icons';
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subject, takeUntil } from 'rxjs';
 import { CONTACT_US_SUPPORT_TYPES } from "src/app/models/contact-us.constants";
 import { NotificationService } from '../../services/notification.service';
 import { ContactUsService } from '../../services/contactUs.service';
 
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 export interface IContactUs {
   supportType: string;
   firstName: string;
@@ -33,24 +32,21 @@ export type IContactUsForm = {
 };
 
 @Component({
-  selector: "app-contact-us",
-  standalone: true,
-  imports: [
-    CommonModule,
+    selector: "app-contact-us",
+    imports: [IconComponent, 
     ReactiveFormsModule,
-    TranslateModule,
-    FontAwesomeModule
-  ],
-  templateUrl: "./contact-us-form.component.html",
-  styleUrl: "./contact-us-form.component.css"
+    TranslatePipe
+],
+    templateUrl: "./contact-us-form.component.html",
+    styleUrl: "./contact-us-form.component.css"
 })
 export class ContactUsFormComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly contactUsService = inject(ContactUsService)
   private readonly notificationService = inject(NotificationService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  faThumbsUp = faThumbsUp;
 
   unsub = new Subject<void>();
 
@@ -94,6 +90,7 @@ export class ContactUsFormComponent implements OnDestroy {
     this.contactUsService.sendEmail(rawValue).pipe(takeUntil(this.unsub)).subscribe({
       next: () => {
         this.submittedSuccessfully = true;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('There was an error while sending the contact us message!', error);

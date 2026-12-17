@@ -1,14 +1,11 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { BillingAccountFormComponent } from 'src/app/shared/billing-account-form/billing-account-form.component';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
-import { faEdit } from '@fortawesome/pro-solid-svg-icons';
-import { initFlowbite } from 'flowbite';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { countries } from 'src/app/models/country.const';
 import { billingAccountCart } from 'src/app/models/interfaces';
-import { components } from "src/app/models/product-catalog";
 import { TableColumn } from 'src/app/models/table-column.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
 import { EventMessageService } from "src/app/services/event-message.service";
@@ -17,53 +14,62 @@ import { NotificationService } from 'src/app/services/notification.service';
 import { ProductOrderService } from 'src/app/services/product-order-service.service';
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { environment } from 'src/environments/environment';
-type ProductOffering = components["schemas"]["ProductOffering"];
+import { LoadingSpinnerComponent } from '../../../../shared/loading-spinner/loading-spinner.component';
+import { ContentCardComponent } from '../../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../../shared/button/button.component';
+import { TableInputComponent } from '../../../../shared/forms/table-input/table-input.component';
+import { ModalComponent } from '../../../../shared/modal/modal.component';
+import { BillingAccountFormComponent as BillingAccountFormComponent_1 } from '../../../../shared/billing-account-form/billing-account-form.component';
+import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  selector: 'billing-info',
-  templateUrl: './billing-info.component.html',
-  styleUrl: './billing-info.component.css'
+    selector: 'billing-info',
+    templateUrl: './billing-info.component.html',
+    styleUrl: './billing-info.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [LoadingSpinnerComponent, ContentCardComponent, ButtonComponent, TableInputComponent, ModalComponent, BillingAccountFormComponent_1, ConfirmModalComponent, TranslatePipe]
 })
 export class BillingInfoComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private api = inject(ApiServiceService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private accountService = inject(AccountServiceService);
+  private orderService = inject(ProductOrderService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
 
-  loading: boolean = false;
-  orders: any[] = [];
-  profile: any;
-  partyId: any = '';
-  partyInfo: any = {
+
+  loading = false;
+  orders: unknown[] = [];
+  profile: unknown;
+  partyId = '';
+  partyInfo: { id: string; name?: string; href: string; role?: string } = {
     id: '',
     name: '',
     href: ''
   }
   billing_accounts: billingAccountCart[] = [];
-  selectedBilling: any;
-  billToDelete: any;
-  billToUpdate: any;
-  showBillingModal: boolean = false;
-  showDiscardConfirm: boolean = false;
+  selectedBilling: Partial<billingAccountCart> | undefined;
+  billToDelete: billingAccountCart | undefined;
+  billToUpdate: billingAccountCart | undefined;
+  showBillingModal = false;
+  showDiscardConfirm = false;
   @ViewChild('billingAccountForm') billingAccountFormRef?: BillingAccountFormComponent;
-  deleteBill: boolean = false;
-  showOrderDetails: boolean = false;
-  orderToShow: any;
+  deleteBill = false;
+  showOrderDetails = false;
+  orderToShow: unknown;
   dateRange = new FormControl();
-  selectedDate: any;
-  countries: any[] = countries;
-  preferred: boolean = false;
-  isReadOnly: boolean = false;
-  billingColumns: TableColumn[] = this.buildBillingColumns();
+  selectedDate: string | undefined;
+  countries = countries;
+  preferred = false;
+  isReadOnly = false;
+  billingColumns: TableColumn<billingAccountCart>[] = this.buildBillingColumns();
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private api: ApiServiceService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private accountService: AccountServiceService,
-    private orderService: ProductOrderService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -91,7 +97,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.loading = true;
-    let today = new Date();
+    const today = new Date();
     today.setMonth(today.getMonth() - 1);
     this.selectedDate = today.toISOString();
     this.initPartyInfo();
@@ -106,7 +112,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     const aux = this.localStorage.getValidLoginInfo();
     if (aux) {
       if (aux.logged_as !== aux.id) {
-        let loggedOrg = aux.organizations.find((element: { id: any; }) => element.id == aux.logged_as)
+        const loggedOrg = aux.organizations.find(element => element.id == aux.logged_as)!
         this.partyId = loggedOrg.partyId;
         console.log('loggedOrg info')
         console.log(loggedOrg)
@@ -119,8 +125,8 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
 
         // Check if user has orgAdmin role for edit permission
         if (loggedOrg && loggedOrg.roles) {
-          const orgRoles = loggedOrg.roles.map((role: any) => role.name);
-          const hasOrgAdminRole = orgRoles.some((role: any) => role === environment.ORG_ADMIN_ROLE);
+          const orgRoles = loggedOrg.roles.map(role => role.name);
+          const hasOrgAdminRole = orgRoles.some(role => role === environment.ORG_ADMIN_ROLE);
           this.isReadOnly = !hasOrgAdminRole;
         }
       } else {
@@ -138,14 +144,13 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
       this.billingColumns = this.buildBillingColumns();
       this.getBilling();
     }
-    initFlowbite();
   }
 
   getBilling() {
     let isBillSelected = false;
     this.accountService.getBillingAccount().then(data => {
       this.billing_accounts = [];
-      for (let i = 0; i < data.length; i++) {
+      for (const entry of data) {
         isBillSelected = false;
         let email = ''
         let phone = ''
@@ -157,30 +162,30 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
           "stateOrProvince": '',
           "street": ''
         }
-        for (let j = 0; j < data[i].contact[0].contactMedium.length; j++) {
-          if (data[i].contact[0].contactMedium[j].mediumType == 'Email') {
-            email = data[i].contact[0].contactMedium[j].characteristic.emailAddress
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'PostalAddress') {
+        for (const item of entry.contact?.[0]?.contactMedium ?? []) {
+          if (item.mediumType == 'Email') {
+            email = item.characteristic.emailAddress
+          } else if (item.mediumType == 'PostalAddress') {
             address = {
-              "city": data[i].contact[0].contactMedium[j].characteristic.city,
-              "country": data[i].contact[0].contactMedium[j].characteristic.country,
-              "postCode": data[i].contact[0].contactMedium[j].characteristic.postCode,
-              "stateOrProvince": data[i].contact[0].contactMedium[j].characteristic.stateOrProvince,
-              "street": data[i].contact[0].contactMedium[j].characteristic.street1
+              "city": item.characteristic.city,
+              "country": item.characteristic.country,
+              "postCode": item.characteristic.postCode,
+              "stateOrProvince": item.characteristic.stateOrProvince,
+              "street": item.characteristic.street1
             }
-          } else if (data[i].contact[0].contactMedium[j].mediumType == 'TelephoneNumber') {
-            phone = data[i].contact[0].contactMedium[j].characteristic.phoneNumber
-            phoneType = data[i].contact[0].contactMedium[j].characteristic.contactType
+          } else if (item.mediumType == 'TelephoneNumber') {
+            phone = item.characteristic.phoneNumber
+            phoneType = item.characteristic.contactType
           }
-          if (data[i].contact[0].contactMedium[j].preferred == true) {
+          if (item.preferred == true) {
             isBillSelected = true;
           }
         }
-        console.log(data[i])
+        console.log(entry)
         this.billing_accounts.push({
-          "id": data[i].id,
-          "href": data[i].href,
-          "name": data[i].name,
+          "id": entry.id,
+          "href": entry.href,
+          "name": entry.name,
           "email": email,
           "postalAddress": address,
           "telephoneNumber": phone,
@@ -189,9 +194,9 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
         })
         if (isBillSelected) {
           this.selectedBilling = {
-            "id": data[i].id,
-            "href": data[i].href,
-            "name": data[i].name,
+            "id": entry.id,
+            "href": entry.href,
+            "name": entry.name,
             "email": email,
             "postalAddress": address,
             "telephoneNumber": phone,
@@ -210,7 +215,6 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     })
 
     this.cdr.detectChanges();
-    initFlowbite();
   }
 
   selectBill(baddr: billingAccountCart) {
@@ -226,16 +230,16 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
         this.updateBilling(this.billing_accounts[i])
       }
     }
-    for (let i = 0; i < this.billing_accounts.length; i++) {
-      if (this.billing_accounts[i].selected == true) {
-        this.updateBilling(this.billing_accounts[i])
+    for (const entry of this.billing_accounts) {
+      if (entry.selected == true) {
+        this.updateBilling(entry)
       }
     }
     this.cdr.detectChanges();
   }
 
   updateBilling(bill: billingAccountCart) {
-    let bill_body = {
+    const bill_body = {
       name: bill.name,
       contact: [{
         contactMedium: [
@@ -277,7 +281,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     // user for what is a single logical action from their perspective — only the
     // failure case is surfaced here.
     this.accountService.updateBillingAccount(bill.id, bill_body).subscribe({
-      next: data => {
+      next: () => {
         this.eventMessage.emitBillAccChange(false);
       },
       error: error => {
@@ -287,7 +291,7 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     });
   }
 
-  onDeletedBill(baddr: billingAccountCart) {
+  onDeletedBill(_baddr: billingAccountCart) {
     console.log('--- DELETE BILLING ADDRESS ---')
     //this.accountService.deleteBillingAccount(baddr.id).subscribe(() => this.getBilling());
     this.deleteBill = false;
@@ -341,23 +345,23 @@ export class BillingInfoComponent implements OnInit, OnDestroy {
     }
   }
 
-  private buildBillingColumns(): TableColumn[] {
+  private buildBillingColumns(): TableColumn<billingAccountCart>[] {
     return [
       {
         header: 'BILLING._title', getValue: bill => bill.name,
         cellClass: bill => `${this.hasLongWord(bill.name, 20) ? 'break-all' : 'break-words'}`,
       },
-      { header: 'BILLING._email', getValue: bill => bill.email, cellClass: bill => `break-all` },
+      { header: 'BILLING._email', getValue: bill => bill.email, cellClass: () => `break-all` },
       {
         header: 'BILLING._postalAddress', getValue: bill => this.formatBillingAddress(bill),
-        cellClass: bill => `break-all`,
+        cellClass: () => `break-all`,
       },
       { header: 'BILLING._phone', getValue: bill => `(${bill.telephoneType}) ${bill.telephoneNumber}` },
       ...(!this.isReadOnly ? [{
         type: 'actions', header: 'BILLING._action',
         width: 'w-28',
-        actions: [{ icon: faEdit, onClick: (bill: billingAccountCart) => this.toggleEditBill(bill), dataCy: 'billingEdit' }],
-      } as TableColumn] : []),
+        actions: [{ icon: 'edit', onClick: (bill: billingAccountCart) => this.toggleEditBill(bill), dataCy: 'billingEdit' }],
+      } as TableColumn<billingAccountCart>] : []),
     ];
   }
 

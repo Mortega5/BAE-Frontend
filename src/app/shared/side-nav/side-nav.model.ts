@@ -1,4 +1,4 @@
-import { IconName } from '@fortawesome/fontawesome-svg-core';
+import { AppIconName } from 'src/app/shared/icon/icons';
 
 export interface SideNavItem {
   /** i18n key, resolved via `| translate` in the template; a text that is not a key is shown as it is (the dashboards of analytics are named by the admin). */
@@ -11,7 +11,7 @@ export interface SideNavItem {
    * never gets an active state (there's no route for it to match). */
   onClick?: () => void;
   /** Resolved via `findButtonIcon` in popular-icons.ts — same registry app-button uses. */
-  icon?: IconName;
+  icon?: AppIconName;
   /** Passed to [routerLinkActiveOptions] — defaults to {exact: false}. Ignored for `onClick` items. */
   exact?: boolean;
   dataCy?: string;

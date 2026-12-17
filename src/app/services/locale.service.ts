@@ -1,5 +1,5 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, inject } from '@angular/core';
+
+import { Injectable, inject, DOCUMENT } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { LocalStorageService } from './local-storage.service';
@@ -23,9 +23,9 @@ export class LocaleService {
   private lang$ = new BehaviorSubject<string>(DEFAULT_LANG);
   readonly currentLang$: Observable<string> = this.lang$.asObservable();
 
-  init(): Observable<any> {
+  init(): Observable<unknown> {
     this.translate.addLangs(AVAILABLE_LANGS);
-    this.translate.setDefaultLang(DEFAULT_LANG);
+    this.translate.setFallbackLang(DEFAULT_LANG);
 
     this.translate.onLangChange.subscribe(({ lang }) => {
       this.document.documentElement.lang = lang;

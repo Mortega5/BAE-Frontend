@@ -22,12 +22,12 @@
       <app-help-icon class="ml-2" [heading]="'PROFILE._logo_requirements' | translate"
         [text]="'PROFILE._logo_requirements_desc' | translate" dataCy="logoHelp" />
     </div>
-    <label class="font-bold text-content block">{{ 'PROFILE._logo_file_label' | translate }}</label>
-    <app-attachment-upload [(ngModel)]="logo" [ngModelOptions]="{standalone: true}" data-cy="orgLogo"
+    <span id="org-info-logo-file-label" class="font-bold text-content block">{{ 'PROFILE._logo_file_label' | translate }}</span>
+    <app-attachment-upload role="group" aria-labelledby="org-info-logo-file-label" [(ngModel)]="logo" [ngModelOptions]="{standalone: true}" data-cy="orgLogo"
       accept="image/svg+xml,image/png" [multiple]="false" [validateImage]="true" [deferUpload]="true"
       [maxFileSize]="MAX_FILE_SIZE" />
     @if (!logo) {
-    <label class="font-bold text-content">{{ 'PROFILE._logo_url_label' | translate }}</label>
+    <label for="att-name" class="font-bold text-content">{{ 'PROFILE._logo_url_label' | translate }}</label>
     <div class="relative w-full mt-2 mb-2">
       <div class="flex items-center h-fit w-full justify-between">
         <!-- Input Field -->
@@ -65,8 +65,8 @@
       <div
         class="rounded-2xl border border-dashed border-line-input flex flex-col items-center justify-center px-6 py-12 text-center">
         <div
-          class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
-          <svg class="w-10 h-10 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg"
+          class="size-[72px] rounded-full flex items-center justify-center mb-5 bg-secondary-50 dark:bg-secondary-300">
+          <svg class="size-10 text-accent" xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24" fill="currentColor">
             <path fill-rule="evenodd" clip-rule="evenodd"
               d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375z" />
@@ -102,7 +102,7 @@
     <h3 class="text-xl font-bold text-content">
       {{ (selectedMedium ? 'PROFILE._edit' : 'PROFILE._add_new_contact') | translate }}
     </h3>
-    <app-button type="button" (click)="cancelMedium()" variant="ghost" size="sm" prefixIcon="xmark" />
+    <app-button type="button" (click)="cancelMedium()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
 
   <div class="flex flex-col gap-4">
@@ -116,7 +116,7 @@
     </app-button>
     <app-button type="button" (click)="saveMediumModal()"
       [disabled]="selectedMedium ? !!mediumForm.get('contactTitle')?.invalid : !mediumForm.valid"
-      suffixIcon="floppy-disk">
+      suffixIcon="device-floppy">
       {{ 'PROFILE._save' | translate }}
     </app-button>
   </div>
@@ -125,26 +125,26 @@
 <!-- INFO (CREATED/UPDATED/ERROR) TOAST -->
 @if (toastVisibility) {
 <div id="toast-warning"
-  class="flex m-2 items-center w-fit max-w-xs p-4 text-content-muted bg-surface rounded-lg shadow fixed top-1/2 right-0 z-50 justify-center"
+  class="flex m-2 items-center w-fit max-w-xs p-4 text-content-muted bg-surface rounded-lg shadow-sm fixed top-1/2 right-0 z-50 justify-center"
   role="alert">
-  <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8 bg-danger-soft text-danger rounded-lg">
-    <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+  <div class="inline-flex items-center justify-center shrink-0 size-8 bg-danger-soft text-danger rounded-lg">
+    <svg class="size-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
       <path
         d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM10 15a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm1-4a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v5Z" />
     </svg>
   </div>
   <div>
-    @if(mediumForm.get('telephoneNumber')?.errors?.['invalidPhoneNumber'] == true){
+    @if(mediumForm.get('telephoneNumber')?.errors?.['invalidPhoneNumber'] === true){
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_phone' | translate }}</div>
     }
-    @if(this.mediumForm.get('email')?.invalid == true){
+    @if(this.mediumForm.get('email')?.invalid === true){
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_email' | translate }}</div>
     }
-    @if(this.mediumForm.get('contactTitle')?.invalid == true){
+    @if(this.mediumForm.get('contactTitle')?.invalid === true){
     <div class="block ms-3 text-sm font-normal">{{ 'PROFILE._invalid_contact_title' | translate }}</div>
     }
   </div>
-  <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="xmark"
+  <app-button type="button" (click)="toastVisibility=false" variant="ghost" size="sm" prefixIcon="x"
     class="ms-auto">
     <span class="sr-only">Close</span>
   </app-button>

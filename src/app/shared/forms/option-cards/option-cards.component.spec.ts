@@ -1,14 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { OptionCardOption } from 'src/app/models/formFields/form-field.model';
 import { OptionCardsComponent } from './option-cards.component';
 
 @Component({
-  standalone: true,
-  imports: [OptionCardsComponent, ReactiveFormsModule],
-  template: `<app-option-cards [formControl]="control" [options]="options" dataCy="group" />`,
+    imports: [OptionCardsComponent, ReactiveFormsModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `<app-option-cards [formControl]="control" [options]="options" dataCy="group" />`
 })
 class HostComponent {
   control = new FormControl('a');
@@ -25,7 +25,9 @@ describe('OptionCardsComponent', () => {
   const cards = () => Array.from(fixture.nativeElement.querySelectorAll('[role=radio]')) as HTMLButtonElement[];
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [HostComponent],
+    providers: [provideTranslateService()]
+}).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();

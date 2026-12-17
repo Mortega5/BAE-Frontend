@@ -1,51 +1,55 @@
-import { Component, Input, OnInit, ElementRef, ViewChild,ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, Input, OnInit, ElementRef, ChangeDetectorRef, HostListener, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiServiceService } from 'src/app/services/product-service.service';
-import {components} from "../../models/product-catalog";
+import type { AttachmentRefOrValue, ProductOffering, ProductOfferingPrice, ProductOfferingTerm, ProductSpecification, CharacteristicValueSpecification } from 'src/app/models/tmf/product-catalog';
 import { PriceServiceService } from 'src/app/services/price-service.service';
-type Product = components["schemas"]["ProductOffering"];
-type ProductSpecification = components["schemas"]["ProductSpecification"];
-type AttachmentRefOrValue = components["schemas"]["AttachmentRefOrValue"];
+type Product = ProductOffering;
 import { LocalStorageService } from 'src/app/services/local-storage.service';
-import { LoginInfo, cartProduct,productSpecCharacteristicValueCart } from '../../models/interfaces';
+import { cartProduct, productSpecCharacteristicValueCart } from '../../models/interfaces';
 import { ShoppingCartServiceService } from 'src/app/services/shopping-cart-service.service';
 import {EventMessageService} from "../../services/event-message.service";
 import { NotificationService } from '../../services/notification.service';
+import { ModalComponent } from '../modal/modal.component';
+import { ButtonComponent } from '../button/button.component';
+import { MarkdownComponent } from 'ngx-markdown';
+import { NgClass } from '@angular/common';
+import { AlertComponent } from '../alert/alert.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
 @Component({
-  selector: 'cart-card',
-  templateUrl: './cart-card.component.html',
-  styleUrl: './cart-card.component.css'
+    selector: 'cart-card',
+    templateUrl: './cart-card.component.html',
+    styleUrl: './cart-card.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ActivateDirective, ModalComponent, ButtonComponent, MarkdownComponent, NgClass, AlertComponent, TranslatePipe]
 })
 export class CartCardComponent implements OnInit {
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
+  private api = inject(ApiServiceService);
+  private priceService = inject(PriceServiceService);
+  private router = inject(Router);
+  private elementRef = inject(ElementRef);
+  private localStorage = inject(LocalStorageService);
+  private cartService = inject(ShoppingCartServiceService);
+  private eventMessage = inject(EventMessageService);
+  private notificationService = inject(NotificationService);
 
-  @Input() productOff: any;
-  @Input() prodSpec: any;
+
+  @Input() productOff: ProductOffering | undefined;
+  @Input() prodSpec: ProductSpecification | undefined;
   @Input() images: AttachmentRefOrValue[]  = [];
-  @Input() cartSelection: boolean  = true;
+  @Input() cartSelection  = true;
 
-  check_prices:boolean=false;
-  selected_price:any;
-  check_char:boolean=false;
-  check_terms:boolean=false;
-  selected_terms:boolean=false;
+  check_prices=false;
+  selected_price: ProductOfferingPrice | undefined;
+  check_char=false;
+  check_terms=false;
+  selected_terms=false;
   selected_chars:productSpecCharacteristicValueCart[]=[];
-  formattedPrices:any[]=[];
+  formattedPrices: unknown[]=[];
   lastAddedProd:cartProduct | undefined;
-
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute,
-    private api: ApiServiceService,
-    private priceService: PriceServiceService,
-    private router: Router,
-    private elementRef: ElementRef,
-    private localStorage: LocalStorageService,
-    private cartService: ShoppingCartServiceService,
-    private eventMessage: EventMessageService,
-    private notificationService: NotificationService,
-  ) {
-  }
 
   @HostListener('document:click')
   onClick() {
@@ -83,19 +87,19 @@ export class CartCardComponent implements OnInit {
       }*/
     }
 
-    if(this.prodSpec.productSpecCharacteristic != undefined){
-      for(let i=0; i<this.prodSpec.productSpecCharacteristic.length; i++){
-        let charvalue = this.prodSpec.productSpecCharacteristic[i].productSpecCharacteristicValue;
+    if(this.prodSpec?.productSpecCharacteristic != undefined){
+      for (const entry of this.prodSpec.productSpecCharacteristic) {
+        const charvalue = entry.productSpecCharacteristicValue;
         if(charvalue != undefined){
           if(charvalue?.length>1){
             this.check_char = true;
           }
-          for(let j=0; j<charvalue.length;j++){
-            if(charvalue[j]?.isDefault == true){
+          for (const item of charvalue) {
+            if(item?.isDefault == true){
               this.selected_chars.push(
                 {
-                "characteristic": this.prodSpec.productSpecCharacteristic[i],
-                "value": charvalue[j]
+                "characteristic": entry,
+                "value": item
               });
             }
           }
@@ -125,9 +129,10 @@ export class CartCardComponent implements OnInit {
 
       // Resetear las selecciones
       this.resetSelections();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('There was an error while adding item to the cart!', error);
-      const detail = error?.error?.error || error?.error?.message || error?.message;
+      const err = error as { error?: { error?: string; message?: string }; message?: string } | undefined;
+      const detail = err?.error?.error || err?.error?.message || err?.message;
       this.notificationService.showError('CARD._add_cart_error', detail ? { details: detail } : undefined);
     }
 
@@ -176,17 +181,17 @@ export class CartCardComponent implements OnInit {
     return this.images.length > 0 ? this.images?.at(0)?.url : 'https://placehold.co/600x400/svg';
   }
 
-  onPriceChange(price:any){
+  onPriceChange(price: ProductOfferingPrice){
     this.selected_price=price;
     console.log('change price')
     console.log(this.selected_price)
-    this.cdr.detectChanges;
+    this.cdr.detectChanges();
   }
 
-  onCharChange(idx:number,validx:number,char:any){
-    let defaultChar = { "isDefault": true, "value": char.value}
+  onCharChange(idx:number,validx:number,char: CharacteristicValueSpecification){
+    const defaultChar = { "isDefault": true, "value": char.value}
     this.selected_chars[idx].value=defaultChar;
-    let prodcharval = this.selected_chars[idx]['characteristic'].productSpecCharacteristicValue
+    const prodcharval = this.selected_chars[idx]['characteristic'].productSpecCharacteristicValue
     if( prodcharval != undefined){
       for(let i=0; i<prodcharval.length; i++){
         if(i==validx){
@@ -203,7 +208,7 @@ export class CartCardComponent implements OnInit {
   }
 
   removeClass(elem: HTMLElement, cls:string) {
-    var str = " " + elem.className + " ";
+    const str = " " + elem.className + " ";
     elem.className = str.replace(" " + cls + " ", " ").replace(/^\s+|\s+$/g, "");
   }
 
@@ -258,9 +263,9 @@ export class CartCardComponent implements OnInit {
 
   clickShowPrice(back:boolean){
     this.selectStep('step-price','circle-price','text-price')
-    let price_elem = document.getElementById('price')
-    let char_elem = document.getElementById('char')
-    let terms_elem = document.getElementById('terms')
+    const price_elem = document.getElementById('price')
+    const char_elem = document.getElementById('char')
+    const terms_elem = document.getElementById('terms')
 
     this.unselectTag(price_elem,'hidden')
     this.selectTag(char_elem,'hidden')
@@ -273,9 +278,9 @@ export class CartCardComponent implements OnInit {
 
   clickShowChar(back:boolean){
     this.selectStep('step-char','circle-char','text-char')
-    let price_elem = document.getElementById('price')
-    let char_elem = document.getElementById('char')
-    let terms_elem = document.getElementById('terms')
+    const price_elem = document.getElementById('price')
+    const char_elem = document.getElementById('char')
+    const terms_elem = document.getElementById('terms')
 
     this.unselectTag(char_elem,'hidden')
     this.selectTag(price_elem,'hidden')
@@ -288,9 +293,9 @@ export class CartCardComponent implements OnInit {
 
   clickShowTerms(back:boolean){
     this.selectStep('step-terms','circle-terms','text-terms')
-    let price_elem = document.getElementById('price')
-    let char_elem = document.getElementById('char')
-    let terms_elem = document.getElementById('terms')
+    const price_elem = document.getElementById('price')
+    const char_elem = document.getElementById('char')
+    const terms_elem = document.getElementById('terms')
 
     this.unselectTag(terms_elem,'hidden')
     this.selectTag(price_elem,'hidden')
@@ -310,14 +315,14 @@ export class CartCardComponent implements OnInit {
     }
   }
 
-  isTermsFile(term: any): boolean {
+  isTermsFile(term: ProductOfferingTerm | undefined): boolean {
     return String(term?.name || '').toLowerCase() === 'terms-file';
   }
 
   fileNameFromUrl(value: string): string {
     const last = value.split('/').pop() || value;
     let decoded = last;
-    try { decoded = decodeURIComponent(last); } catch { }
+    try { decoded = decodeURIComponent(last); } catch { /* malformed escape: keep the raw value */ }
     const underscore = decoded.indexOf('_');
     return underscore > -1 ? decoded.slice(underscore + 1) : decoded;
   }

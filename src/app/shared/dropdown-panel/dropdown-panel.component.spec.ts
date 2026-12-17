@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DropdownPanelComponent } from './dropdown-panel.component';
 
 @Component({
-  standalone: true,
-  imports: [DropdownPanelComponent],
-  template: `<app-dropdown-panel>Item one</app-dropdown-panel>`,
+    imports: [DropdownPanelComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `<app-dropdown-panel>Item one</app-dropdown-panel>`
 })
 class HostComponent {}
 

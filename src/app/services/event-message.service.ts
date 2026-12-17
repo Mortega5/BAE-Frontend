@@ -62,7 +62,7 @@ export class EventMessageService {
     this.eventMessageSubject.next({ type: 'CategoryAdded', value: cat });
   }
 
-  emitChangedSession(session: any) {
+  emitChangedSession(session: LoginInfo) {
     this.eventMessageSubject.next({ type: 'ChangedSession', value: session });
   }
 
@@ -75,11 +75,11 @@ export class EventMessageService {
     this.eventMessageSubject.next({ type: 'CloseCartCard', value: val })
   }
 
-  emitSavePricePlan(pricePlan: any) {
+  emitSavePricePlan(pricePlan: object) {
     this.eventMessageSubject.next({ type: 'SavePricePlan', value: pricePlan })
   }
 
-  emitUpdatePricePlan(pricePlan: any) {
+  emitUpdatePricePlan(pricePlan: object) {
     this.eventMessageSubject.next({ type: 'UpdatePricePlan', value: pricePlan })
   }
 

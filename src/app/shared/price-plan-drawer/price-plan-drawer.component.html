@@ -4,8 +4,7 @@
     aria-labelledby="drawer-right-label">
 
     <div class="flex items-center pb-2">
-      <fa-icon [icon]="faCircleInfo" class="w-4 h-4 me-2.5 text-content-muted"
-        aria-hidden="true"></fa-icon>
+      <app-icon name="info-circle" class="size-4 me-2.5 text-content-muted" />
       <h5 id="drawer-right-label" [ngClass]="{
       'break-all': hasLongWord(productOff?.name, 20),
       'break-words': !hasLongWord(productOff?.name, 20)
@@ -14,7 +13,7 @@
         {{productOff?.name}}
         {{ mode === 'modify' ? '' : ('PRICE_PLAN_DRAWER._to_cart_suffix' | translate) }}
       </h5>
-      <app-button type="button" (click)="onClose()" variant="ghost" size="sm" prefixIcon="xmark">
+      <app-button type="button" (click)="onClose()" variant="ghost" size="sm" prefixIcon="x">
         <span class="sr-only">{{ 'PRICE_PLAN_DRAWER._close' | translate }}</span>
       </app-button>
     </div>
@@ -50,12 +49,12 @@
         [ngClass]="{
                     'border-primary-100 text-wrap border': pp.id !== form.get('selectedPricePlan')?.value?.id,
                     'border-transparent outline outline-2 outline-primary-100 bg-surface-selected ring-1 ring-primary-100': pp.id === form.get('selectedPricePlan')?.value?.id
-              }" (click)="onPricePlanSelected(pp)">
+              }" appActivate (activated)="onPricePlanSelected(pp)">
         <div
           class="text-base font-semibold text-primary-100 dark:text-content-muted flex justify-between content-center text-wrap break-words">
           <span class="flex items-center gap-1.5">
             @if (pp.id === form.get('selectedPricePlan')?.value?.id){
-            <svg class="w-4 h-4 text-link shrink-0" viewBox="0 0 20 20" fill="currentColor"
+            <svg class="size-4 text-link shrink-0" viewBox="0 0 20 20" fill="currentColor"
               aria-hidden="true">
               <path fill-rule="evenodd"
                 d="M16.704 5.29a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.42 0l-3.5-3.5a1 1 0 011.42-1.42l2.79 2.79 6.79-6.79a1 1 0 011.42 0z"
@@ -128,7 +127,7 @@
                   <input type="checkbox" [checked]="!disabledCharacteristics.includes(ch.id)"
                     (change)="onToggleChange($event, ch.name)" class="sr-only peer">
                   <div
-                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
+                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-hidden peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
                   </div>
                 </label>
                 }
@@ -155,7 +154,7 @@
                   <input type="checkbox" [checked]="!disabledCharacteristics.includes(ch.id)"
                     (change)="onToggleChange($event, ch.name)" class="sr-only peer">
                   <div
-                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
+                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-hidden peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
                   </div>
                 </label>
                 }
@@ -186,7 +185,7 @@
               }" class="text-wrap break-words text-base text-primary-100 dark:text-content-muted">{{ metric.unitOfMeasure }}
           </h5>
           <input type="number" (input)="onMetricChange($event, metric)"
-            class="mt-1 block w-full rounded-md border-line-input shadow-sm focus:border-primary-100 focus:ring-focus sm:text-sm dark:bg-secondary-300 text-content"
+            class="mt-1 block w-full rounded-md border-line-input shadow-xs focus:border-primary-100 focus:ring-focus sm:text-sm dark:bg-secondary-300 text-content"
             placeholder="{{metric.value}}" />
         </div>
 
@@ -194,11 +193,11 @@
         <!--}-->
       </div>
       }
-      @if (form.get('selectedPricePlan')?.value && form.get('characteristics')?.valid && (tsAndCs.description!='' || termsFileAttachments.length > 0)) {
+      @if (form.get('selectedPricePlan')?.value && form.get('characteristics')?.valid && (tsAndCs.description!=='' || termsFileAttachments.length > 0)) {
       <div class="mb-6 text-sm text-content-muted">
         <h5 class="text-wrap break-words text-base font-semibold text-primary-100 dark:text-content-muted">{{
           'PRICE_PLAN_DRAWER._terms_conditions' | translate }}</h5>
-        @if (tsAndCs.description != '') {
+        @if (tsAndCs.description !== '') {
         <div class="max-h-[300px] overflow-y-auto mb-2">
           <markdown [ngClass]="{
           'break-all': hasLongWord(tsAndCs.description, 20),
@@ -211,7 +210,7 @@
           @for (file of termsFileAttachments; track file.id) {
           <li>
             <a [href]="file.url" target="_blank" rel="noopener"
-              class="text-primary-100 dark:text-primary-50 font-medium hover:underline">{{ file.name }}</a>
+              class="text-accent font-medium hover:underline">{{ file.name }}</a>
           </li>
           }
         </ul>
@@ -251,8 +250,8 @@
         @for (item of price; track item) {
         <div data-cy="previewPrices" class="flex justify-between mb-2">
           <span class="font-medium capitalize">{{ item['priceType'] }}:</span>
-          <span class="font-bold">{{ formatPrice(item['price']['taxIncludedAmount']['value']) }} {{
-            item['price']['taxIncludedAmount']['unit'] }}
+          <span class="font-bold">{{ formatPrice(item['price']?.['taxIncludedAmount']?.['value']!) }} {{
+            item['price']?.['taxIncludedAmount']?.['unit'] }}
             @if(hasKey(item, 'recurringChargePeriod')){
             / {{ item['recurringChargePeriod'] }}
             }
@@ -275,5 +274,5 @@
   </div>
 </app-drawer>
 
-<app-set-country-modal [visible]="showSetCountryModal" [partyId]="buyerOrgPartyId" (saved)="onCountrySaved()"
+<app-set-country-modal [visible]="showSetCountryModal" [partyId]="buyerOrgPartyId ?? undefined" (saved)="onCountrySaved()"
   (closed)="showSetCountryModal = false" />

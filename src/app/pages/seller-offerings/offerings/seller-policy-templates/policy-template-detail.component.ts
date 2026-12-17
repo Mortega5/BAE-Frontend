@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
@@ -13,10 +13,10 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 /** The preview of a predefined policy in the bottom dock of its list: its description, the uses it is meant for and the policy itself as the JSON it
  * is. The list has all of it, so there is no request of its own. */
 @Component({
-  selector: 'app-policy-template-detail',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
-  template: `
+    selector: 'app-policy-template-detail',
+    imports: [CommonModule, TranslatePipe, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">
       <div class="flex flex-col gap-5 md:col-span-2">
@@ -43,7 +43,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
                   <span class="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-content-muted">{{ typeLabel(one.type) | translate }}</span>
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <code class="rounded bg-surface-muted px-1.5 py-0.5 text-xs text-primary-100 dark:text-primary-50">{{ marker(one.key) }}</code>
+                  <code class="rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs text-accent">{{ marker(one.key) }}</code>
                   @if (one.description) {
                   <span class="text-xs text-content-secondary">{{ one.description }}</span>
                   }
@@ -103,14 +103,14 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
         </dl>
 
         <div class="flex flex-wrap gap-2">
-          <app-button variant="primary" size="sm" [prefixIcon]="policy.editable === false ? 'eye' : 'pen-to-square'" [appNewTabLink]="editPath">
+          <app-button variant="primary" size="sm" [prefixIcon]="policy.editable === false ? 'eye' : 'edit'" [appNewTabLink]="editPath">
             {{ (policy.editable === false ? 'POLICY_TEMPLATES._view' : 'OFFERINGS._detail_open') | translate }}
           </app-button>
         </div>
       </aside>
     </div>
     }
-  `,
+  `
 })
 export class PolicyTemplateDetailComponent {
   @Input() policy?: PolicyTemplate;

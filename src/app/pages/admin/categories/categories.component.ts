@@ -1,14 +1,13 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { isSystemCategoryId } from 'src/app/models/offer-kind.model';
 import { firstValueFrom, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { AuthGuard } from 'src/app/guard/auth.guard';
 import { EventMessageService } from 'src/app/services/event-message.service';
-import { faSwatchbook } from "@fortawesome/pro-solid-svg-icons";
 import { environment } from 'src/environments/environment';
-import { components } from "src/app/models/product-catalog";
+import type { Category } from 'src/app/models/tmf/product-catalog';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { fetchAllPages, PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
@@ -16,23 +15,34 @@ import { ApiServiceService } from 'src/app/services/product-service.service';
 import { expandLifecycleStatusFilter, lifecycleStatusBadgeVariant, lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 import { canManageCategories } from '../admin.access';
 import { AdminPaths } from '../admin.paths';
-type Category = components["schemas"]["Category"];
+import { ContentCardComponent } from '../../../shared/content-card/content-card.component';
+import { ButtonComponent } from '../../../shared/button/button.component';
+import { FilteredPaginatedTableComponent } from '../../../shared/forms/filtered-paginated-table/filtered-paginated-table.component';
 
 /** A category row: parentName names its direct parent, since the table has no nested rows. */
 type CategoryRow = Category & { parentName: string };
 
 @Component({
-  selector: 'admin-categories',
-  templateUrl: './categories.component.html',
-  styleUrl: './categories.component.css'
+    selector: 'admin-categories',
+    templateUrl: './categories.component.html',
+    styleUrl: './categories.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [ContentCardComponent, ButtonComponent, FilteredPaginatedTableComponent, TranslatePipe]
 })
 export class CategoriesComponent implements OnDestroy {
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private api = inject(ApiServiceService);
+  private auth = inject(AuthGuard);
+  private eventMessage = inject(EventMessageService);
+  private translate = inject(TranslateService);
+
   categoryFilters: FormField[] = [
     {
       name: 'status',
       label: 'OFFERINGS._filter_state',
       type: 'select',
-      icon: faSwatchbook,
+      icon: 'color-swatch',
       multiple: true,
       defaultValue: ['Active', 'Launched'],
       options: [
@@ -81,20 +91,17 @@ export class CategoriesComponent implements OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private router: Router,
-    private api: ApiServiceService,
-    private auth: AuthGuard,
-    private eventMessage: EventMessageService,
-    private translate: TranslateService,
-  ) {
+  constructor() {
     this.canManage = canManageCategories(this.auth);
     this.eventMessage.messages$
       .pipe(
         filter(ev => ev.type === 'ChangedSession'),
         takeUntil(this.destroy$),
       )
-      .subscribe(() => this.canManage = canManageCategories(this.auth));
+      .subscribe(() => {
+        this.canManage = canManageCategories(this.auth);
+        this.cdr.markForCheck();
+      });
   }
 
   ngOnDestroy() {
@@ -114,7 +121,7 @@ export class CategoriesComponent implements OnDestroy {
    * The status filter applies per row rather than per subtree, so a matching category
    * still shows (with its parent named) under a parent whose own status is filtered out.
    */
-  fetchCategories = async (params: PageRequest, filters: Record<string, any>): Promise<PageResult<CategoryRow>> => {
+  fetchCategories = async (params: PageRequest, filters: Record<string, unknown>): Promise<PageResult<CategoryRow>> => {
     this.systemSuffix = await firstValueFrom(this.translate.get('UPDATE_CATEGORIES._system_suffix'));
     this.allRows ??= this.loadAllRows();
     let rows: CategoryRow[];
@@ -142,8 +149,8 @@ export class CategoriesComponent implements OnDestroy {
     const catalogs = await fetchAllPages(params => this.api.getAllCatalogsPaged(params));
     return new Set(
       catalogs
-        .filter((catalog: any) => catalog.id !== environment.DFT_CATALOG_ID)
-        .flatMap((catalog: any) => (catalog.category ?? []).map((category: any) => category.id)),
+        .filter(catalog => catalog.id !== environment.DFT_CATALOG_ID)
+        .flatMap(catalog => (catalog.category ?? []).map(category => category.id!)),
     );
   }
 

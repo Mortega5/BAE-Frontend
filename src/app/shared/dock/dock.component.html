@@ -22,7 +22,7 @@
           dataCy="toggleDockSize" (click)="toggleSize()">
           <span class="sr-only">{{ (isLarge ? 'DOCK._smaller' : 'DOCK._larger') | translate }}</span>
         </app-button>
-        <app-button type="button" variant="ghost" size="sm" prefixIcon="xmark" dataCy="closeDock"
+        <app-button type="button" variant="ghost" size="sm" prefixIcon="x" dataCy="closeDock"
           (click)="closed.emit()">
           <span class="sr-only">{{ 'DOCK._close' | translate }}</span>
         </app-button>

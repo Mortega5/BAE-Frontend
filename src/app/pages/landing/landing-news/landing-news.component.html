@@ -14,7 +14,7 @@
 
       <a [routerLink]="routeBase" class="flex items-center gap-2 text-primary-100 font-semibold" data-cy="landing-news-viewall">
         {{ 'DASHBOARD.news._viewAll' | translate }}
-        <fa-icon [icon]="faArrowRight"></fa-icon>
+        <app-icon name="arrow-right" />
       </a>
     </div>
 
@@ -31,7 +31,7 @@
             <p class="text-[15px] leading-[24px] line-clamp-3">{{ excerpt(entry) }}</p>
             <span class="mt-2 inline-flex items-center gap-2 font-semibold text-link">
               {{ 'DASHBOARD.news._readMore' | translate }}
-              <fa-icon [icon]="faArrowRight"></fa-icon>
+              <app-icon name="arrow-right" />
             </span>
           </div>
         </app-tile-card>

@@ -1,29 +1,37 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { faCircle } from "@fortawesome/pro-regular-svg-icons";
-import { faCircleCheck } from "@fortawesome/pro-solid-svg-icons";
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Subject } from "rxjs";
 import { takeUntil } from 'rxjs/operators';
 import { Category } from "../../models/interfaces";
 import { EventMessageService } from "../../services/event-message.service";
 import { LocalStorageService } from "../../services/local-storage.service";
+import { FormsModule } from '@angular/forms';
+import { NgClass } from '@angular/common';
 
+import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
+import { IconComponent } from 'src/app/shared/icon/icon.component';
 @Component({
-  selector: 'bae-category-item',
-  templateUrl: './category-item.component.html',
-  styleUrl: './category-item.component.css'
+    selector: 'bae-category-item',
+    templateUrl: './category-item.component.html',
+    styleUrl: './category-item.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [IconComponent, ActivateDirective, FormsModule, NgClass]
 })
 export class CategoryItemComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private cdr = inject(ChangeDetectorRef);
 
-  protected readonly faCircleCheck = faCircleCheck;
-  protected readonly faCircle = faCircle;
-  checked: boolean = false;
-  option: String | undefined;
-  checkedCategories: any[] = [];
-  simplifiedId:any;
-  labelClass: string = "inline-flex items-center justify-between w-full px-5 py-3 text-content-muted bg-surface border-2 rounded-lg cursor-pointer dark:border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
-  labelClassParentFirst: string = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
-  labelClassParentLast: string = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
-  labelClassParent: string = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border-t border-r border-l border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
+
+  checked = false;
+  option: string | undefined;
+  checkedCategories: (string | undefined)[] = [];
+  simplifiedId: string | undefined;
+  /** Whether the children of this category are shown. */
+  open = false;
+  labelClass = "inline-flex items-center justify-between w-full px-5 py-3 text-content-muted bg-surface border-2 rounded-lg cursor-pointer dark:border-line peer-checked:border-primary-50 hover:text-content-secondary dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary hover:bg-surface-muted dark:bg-tertiary-100 dark:hover:bg-primary-50";
+  labelClassParentFirst = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
+  labelClassParentLast = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
+  labelClassParent = "flex items-center justify-between w-full px-5 py-3 font-medium rtl:text-right text-content-muted border-t border-r border-l border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted gap-3 peer-checked:border peer-checked:border-primary-50 dark:peer-checked:bg-primary-50 dark:peer-checked:text-secondary-100 peer-checked:text-content-secondary";
 
   classListFirst = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-b-0 border-line rounded-t-xl focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3';
   classListLast  = 'flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted border border-line focus:ring-4 focus:ring-focus hover:bg-surface-muted dark:hover:bg-tertiary-100 gap-3';
@@ -40,7 +48,7 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  constructor(private localStorage: LocalStorageService, private eventMessage: EventMessageService, private cdr: ChangeDetectorRef) {
+  constructor() {
     this.eventMessage.messages$
     .pipe(takeUntil(this.destroy$))
     .subscribe(ev => {
@@ -61,6 +69,8 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
         }
         console.log(this.isCheckedCategory(cat))
       }
+      // Filters are added and removed by messages from other components
+      this.cdr.markForCheck();
     })
   }
 
@@ -139,12 +149,12 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   isChildsChecked(childs:Category[]|undefined):boolean {
     let check = false
     if (childs != undefined){
-        for(let i=0; i<childs.length;i++){
-          if(this.isCheckedCategory(childs[i])){
+        for (const entry of childs) {
+          if(this.isCheckedCategory(entry)){
             check = true
             return check;
           } else {
-            check = this.isChildsChecked(childs[i].children)
+            check = this.isChildsChecked(entry.children)
             if(check==true){
               return check;
             }
@@ -155,7 +165,7 @@ export class CategoryItemComponent implements OnInit, OnDestroy {
   }
 
   checkClasses(first:boolean,last:boolean,cat:Category){
-    let categoryCheck=this.isChildsChecked(cat.children);
+    const categoryCheck=this.isChildsChecked(cat.children);
     if(first==true){
       if(categoryCheck){
         return this.classListFirstChecked

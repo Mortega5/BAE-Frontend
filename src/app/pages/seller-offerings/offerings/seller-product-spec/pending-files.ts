@@ -1,4 +1,8 @@
+import { UploadedAttachment } from 'src/app/shared/forms/attachment-upload/attachment-upload.component';
 import { AttachmentServiceService } from 'src/app/services/attachment-service.service';
+
+/** What an attachment field reports of each file: all the compliance fields need of it. */
+export type PickedFile = Pick<UploadedAttachment, 'name' | 'url'> & { file?: File };
 
 /** The files a seller picked in a form and that are not uploaded yet, by the local url they are known by until then. The compliance fields keep only
  * the url of each file (it is what the characteristic stores), so the file itself is remembered here and uploaded when the product is saved. */
@@ -6,7 +10,7 @@ export class PendingFiles {
   private readonly files = new Map<string, File>();
 
   /** Remembers the files of what an attachment field reported (one value, a list, or nothing). */
-  remember(value: any): void {
+  remember(value: PickedFile | PickedFile[] | null | undefined): void {
     for (const item of [value].flat()) {
       if (item?.file && item.url) this.files.set(item.url, item.file);
     }

@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { countries } from 'src/app/models/country.const';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { AccountServiceService } from 'src/app/services/account-service.service';
@@ -14,18 +14,22 @@ import { ModalComponent } from 'src/app/shared/modal/modal.component';
  * in to the full profile page. Reuses AccountServiceService.updateOrgCountry, which
  * rebuilds the whole partyCharacteristic array so logo/description/website survive. */
 @Component({
-  selector: 'app-set-country-modal',
-  standalone: true,
-  imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslateModule],
-  templateUrl: './set-country-modal.component.html',
+    selector: 'app-set-country-modal',
+    imports: [ModalComponent, DynamicFormComponent, ButtonComponent, TranslatePipe],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    templateUrl: './set-country-modal.component.html'
 })
 export class SetCountryModalComponent implements OnChanges {
+  private accountService = inject(AccountServiceService);
+  private notificationService = inject(NotificationService);
+
   @Input() visible = false;
-  @Input() partyId: any;
+  @Input() partyId: string | undefined;
   @Output() saved = new EventEmitter<string>();
   @Output() closed = new EventEmitter<void>();
 
-  saving = false;
+  /** A signal: it is cleared after an await, where OnPush would not notice a plain field. */
+  readonly saving = signal(false);
   countryFields: FormField[] = [
     {
       type: 'select', name: 'country', label: 'PROFILE._country', required: true,
@@ -34,11 +38,6 @@ export class SetCountryModalComponent implements OnChanges {
     },
   ];
   form = buildFormGroup(this.countryFields);
-
-  constructor(
-    private accountService: AccountServiceService,
-    private notificationService: NotificationService,
-  ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['visible']?.currentValue === true) {
@@ -51,21 +50,22 @@ export class SetCountryModalComponent implements OnChanges {
   }
 
   async save(): Promise<void> {
-    if (this.form.invalid || this.saving || !this.partyId) {
+    if (this.form.invalid || this.saving() || !this.partyId) {
       this.form.markAllAsTouched();
       return;
     }
-    this.saving = true;
+    this.saving.set(true);
     try {
       await this.accountService.updateOrgCountry(this.partyId, this.form.value.country);
       this.notificationService.showSuccess('PROFILE._success');
       this.saved.emit(this.form.value.country);
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const e = error as { error?: { error?: string; message?: string }; message?: string } | null | undefined;
       this.notificationService.showError('PROFILE._update_error', {
-        details: error?.error?.error || error?.error?.message || error?.message
+        details: e?.error?.error || e?.error?.message || e?.message
       });
     } finally {
-      this.saving = false;
+      this.saving.set(false);
     }
   }
 }

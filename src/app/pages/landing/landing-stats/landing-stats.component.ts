@@ -1,18 +1,15 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ILandingStats } from '../landing.component';
 
 @Component({
-  selector: 'app-landing-stats',
-  standalone: true,
-  templateUrl: './landing-stats.component.html',
-  styleUrl: './landing-stats.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslateModule]
+    selector: 'app-landing-stats',
+    templateUrl: './landing-stats.component.html',
+    styleUrl: './landing-stats.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [TranslatePipe]
 })
 export class LandingStatsComponent {
   stats = input.required<ILandingStats>();
-
-  constructor() { }
 
 }

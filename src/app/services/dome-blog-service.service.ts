@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { HttpParams } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
@@ -6,6 +6,22 @@ import { environment } from 'src/environments/environment';
 import {LocalStorageService} from "./local-storage.service";
 
 export type DomeBlogContentType = 'blog' | 'news' | 'faq';
+
+/** A blog, news or FAQ entry as the blog API returns it. */
+export interface DomeBlogEntry {
+  _id?: string;
+  contentType?: string;
+  title: string;
+  slug?: string;
+  featuredImage?: unknown;
+  metaDescription?: string;
+  excerpt?: string;
+  tags?: unknown;
+  author?: string;
+  date?: string | number;
+  content: string;
+  [key: string]: unknown;
+}
 
 export interface DomeBlogEntryQuery {
   contentType?: DomeBlogContentType;
@@ -17,17 +33,18 @@ export interface DomeBlogEntryQuery {
   providedIn: 'root'
 })
 export class DomeBlogServiceService {
-  public static BASE_URL: String = environment.BASE_URL;
+  private http = inject(HttpClient);
+  private localStorage = inject(LocalStorageService);
 
-  constructor(private http: HttpClient,private localStorage: LocalStorageService) { }
+  public static BASE_URL: string = environment.BASE_URL;
 
-  createBlogEntry(feedback:any) {
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
-    return this.http.post<any>(url, feedback);
+  createBlogEntry(feedback: Record<string, unknown>) {
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
+    return this.http.post<unknown>(url, feedback);
   }
 
   getBlogEntries(query?: DomeBlogEntryQuery){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog`;
     let params = new HttpParams();
     if (query?.contentType) {
       params = params.set('contentType', query.contentType);
@@ -39,23 +56,23 @@ export class DomeBlogServiceService {
       params = params.set('limit', query.limit);
     }
  
-    return lastValueFrom(this.http.get<any>(url, { params }));
+    return lastValueFrom(this.http.get<unknown>(url, { params }));
   }
 
-  getBlogEntryById(id:any){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
+  getBlogEntryById(id: string){
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
  
-    return lastValueFrom(this.http.get<any>(url));
+    return lastValueFrom(this.http.get<DomeBlogEntry>(url));
   }
 
-  updateBlogEntry(body:any,id:any){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
+  updateBlogEntry(body: Record<string, unknown>, id: string){
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
  
     return lastValueFrom(this.http.patch(url, body))
   }
 
-  deleteBlogEntry(id:any){
-    let url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
+  deleteBlogEntry(id: string){
+    const url = `${DomeBlogServiceService.BASE_URL}/domeblog/${id}`;
 
     return lastValueFrom(this.http.delete(url));
   }

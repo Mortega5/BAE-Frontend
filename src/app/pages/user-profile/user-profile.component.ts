@@ -1,16 +1,21 @@
 import { HttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { SideNavSection } from 'src/app/shared/side-nav/side-nav.model';
 import { environment } from 'src/environments/environment';
 import { UserProfilePaths } from './user-profile.paths';
+import { SideNavComponent } from '../../shared/side-nav/side-nav.component';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  selector: 'app-user-profile',
-  templateUrl: './user-profile.component.html',
-  styleUrl: './user-profile.component.css'
+    selector: 'app-user-profile',
+    templateUrl: './user-profile.component.html',
+    styleUrl: './user-profile.component.css',
+    imports: [SideNavComponent, RouterOutlet]
 })
 export class UserProfileComponent {
+  private http = inject(HttpClient);
+
   readonly paths = UserProfilePaths;
 
   readonly sections: SideNavSection[] = [
@@ -25,12 +30,10 @@ export class UserProfileComponent {
     },
   ];
 
-  constructor(private http: HttpClient) { }
-
   getPayment() {
     const paymentInfoUrl = `${environment.BASE_URL}/paymentInfo`;
 
-    lastValueFrom(this.http.get<any>(paymentInfoUrl)).then(data => {
+    lastValueFrom(this.http.get<{ providerUrl?: string }>(paymentInfoUrl)).then(data => {
       window.open(data.providerUrl, '_blank');
     }).catch(() => {
     });

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -11,18 +11,26 @@ import { LocalStorageService } from "src/app/services/local-storage.service";
 import { ApiServiceService } from 'src/app/services/product-service.service';
 import { noWhitespaceValidator } from 'src/app/validators/validators';
 
-import { components } from "src/app/models/software-catalog";
+import { TranslatePipe } from '@ngx-translate/core';
+import type { ResourceSpecification } from 'src/app/models/tmf/resource-catalog';
+import type { Characteristic, Resource_Create } from 'src/app/models/tmf/software-catalog';
 import { environment } from 'src/environments/environment';
 import { FormField, SelectOption } from '../../../../../models/formFields/form-field.model';
 import { RESOURCE_STATUS_TYPES } from '../../../../../models/software.model';
 import { TableColumn, TableSort } from '../../../../../models/table-column.model';
 import { NotificationService } from '../../../../../services/notification.service';
 import { ResourceSpecServiceService } from '../../../../../services/resource-spec-service.service';
-import { StepChangedEvent } from '../../../../../shared/stepper/stepper.component';
 import { lifecycleStatusBadgeVariant, lifecycleStatusLabel } from '../../../../../shared/badge/badge.component';
+import { ButtonComponent } from '../../../../../shared/button/button.component';
+import { DynamicFormComponent } from '../../../../../shared/forms/dynamic-form/dynamic-form.component';
+import { PaginatedTableComponent } from '../../../../../shared/forms/paginated-table/paginated-table.component';
+import { StepperStepDirective } from '../../../../../shared/stepper/stepper-step.directive';
+import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
+import { errorDetail } from '../../seller-product-spec/spec-error';
+import { SoftwareCharacteristicsComponent } from '../software-characteristics/software-characteristics.component';
 
-type SoftwareCreate = components["schemas"]["Resource_Create"];
-type CharacteristicValueSpecification = components["schemas"]["Characteristic"];
+type SoftwareCreate = Resource_Create;
+type CharacteristicValueSpecification = Characteristic;
 
 const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
   value,
@@ -34,12 +42,21 @@ const statusOptions: SelectOption[] = RESOURCE_STATUS_TYPES.map(value => ({
   templateUrl: './create-software.component.html',
   styleUrl: './create-software.component.css',
   providers: [DatePipe],
+  imports: [ButtonComponent, StepperComponent, StepperStepDirective, DynamicFormComponent, FormsModule, ReactiveFormsModule, PaginatedTableComponent, SoftwareCharacteristicsComponent, TranslatePipe]
 })
 export class CreateSoftwareComponent implements OnInit, OnDestroy {
+  private localStorage = inject(LocalStorageService);
+  private eventMessage = inject(EventMessageService);
+  private api = inject(ApiServiceService);
+  private resSpecService = inject(ResourceSpecServiceService);
+  private notificationService = inject(NotificationService);
+  private datePipe = inject(DatePipe);
+  private router = inject(Router);
 
-  partyId: any = '';
+
+  partyId = '';
   softwareToCreate: SoftwareCreate | undefined;
-  currentStepId: string = 'general';
+  currentStepId = 'general';
   loading = false;
 
   steps = [
@@ -62,30 +79,21 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
   });
 
   defaultSort: TableSort = { key: 'lastUpdate', direction: 'desc' };
-  softwareSpecColumns: TableColumn[] = [
+  softwareSpecColumns: TableColumn<ResourceSpecification>[] = [
     { header: 'Name', getValue: item => item.name ?? '-', sortKey: 'name' },
     { header: 'Version', getValue: item => item.version ?? '-', width: 'w-24' },
-    { header: 'Status', getValue: item => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-28', type: 'status-badge', getStatus: item => lifecycleStatusBadgeVariant(item.lifecycleStatus), sortKey: 'lifecycleStatus' },
+    { header: 'Status', getValue: item => lifecycleStatusLabel(item.lifecycleStatus ?? ''), width: 'w-28', type: 'status-badge', getStatus: item => lifecycleStatusBadgeVariant(item.lifecycleStatus ?? ''), sortKey: 'lifecycleStatus' },
     { header: 'Last update', getValue: item => this.datePipe.transform(item.lastUpdate, 'dd/MM/yy, HH:mm') ?? '-', width: 'w-36', sortKey: 'lastUpdate' },
   ];
   softwareSpecForm = new FormGroup({
-    softwareSpec: new FormControl<any>(null, Validators.required),
+    softwareSpec: new FormControl<ResourceSpecification | null>(null, Validators.required),
   });
 
   resourceCharacteristics: CharacteristicValueSpecification[] = [];
 
   private destroy$ = new Subject<void>();
 
-  constructor(
-    private localStorage: LocalStorageService,
-    private eventMessage: EventMessageService,
-    private api: ApiServiceService,
-    private resSpecService: ResourceSpecServiceService,
-    private notificationService: NotificationService,
-    private datePipe: DatePipe,
-    private route: ActivatedRoute,
-    private router: Router,
-  ) {
+  constructor() {
     this.eventMessage.messages$
       .pipe(takeUntil(this.destroy$))
       .subscribe(ev => {
@@ -99,13 +107,13 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
     this.initPartyInfo();
   }
 
-  fetchSoftwareSpecs = (params: PageRequest): Promise<PageResult<any>> => {
+  fetchSoftwareSpecs = (params: PageRequest): Promise<PageResult<ResourceSpecification>> => {
     return this.resSpecService.getResourceSpecByUserPaged(
       params, { '@type': 'SoftwareSupportPackageSpecification' }, ['Active', 'Launched'], this.partyId, 'SoftwareSupportPackageSpecification'
     );
   }
 
-  onSoftwareSpecChange(spec: any): void {
+  onSoftwareSpecChange(spec: ResourceSpecification): void {
     this.softwareSpecForm.get('softwareSpec')?.setValue(spec);
   }
 
@@ -135,8 +143,8 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
       if (aux.logged_as === aux.id) {
         this.partyId = aux.partyId;
       } else {
-        const loggedOrg = aux.organizations.find((element: { id: any }) => element.id === aux.logged_as);
-        this.partyId = loggedOrg.partyId;
+        const loggedOrg = aux.organizations.find((element: { id: string }) => element.id === aux.logged_as);
+        this.partyId = loggedOrg!.partyId;
       }
     }
   }
@@ -155,7 +163,7 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
         resourceStatus: 'available',
         usageState: 'active',
         resourceCharacteristic: this.resourceCharacteristics,
-        resourceSpecification: { id: this.softwareSpecForm.value.softwareSpec?.id },
+        resourceSpecification: { id: this.softwareSpecForm.value.softwareSpec?.id as string },
         relatedParty: [{
           id: this.partyId,
           role: environment.SELLER_ROLE,
@@ -167,7 +175,7 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
 
   createSoftware() {
     this.loading = true;
-    this.api.postSoftware(this.softwareToCreate).subscribe({
+    this.api.postSoftware(this.softwareToCreate!).subscribe({
       next: () => {
         this.loading = false;
         this.notificationService.showSuccess('CREATE_SOFTWARE._create_success');
@@ -176,7 +184,7 @@ export class CreateSoftwareComponent implements OnInit, OnDestroy {
       error: error => {
         console.error('There was an error while creating the software!', error);
         this.loading = false;
-        this.notificationService.showError('CREATE_SOFTWARE._create_error', { details: error?.error?.error || error?.error?.message || error?.message });
+        this.notificationService.showError('CREATE_SOFTWARE._create_error', { details: errorDetail(error) });
       },
     });
   }
