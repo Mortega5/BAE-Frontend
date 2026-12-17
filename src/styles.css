@@ -11,32 +11,43 @@
   html {
     font-family: "Blinker", system-ui, sans-serif;
   }
+
+  /* Tailwind 4 Preflight gives buttons the browser's default cursor; Tailwind 3 made them a pointer. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 .blinker {
   font-family: "Blinker", system-ui, sans-serif;
 }
 
-/* app-icon is sized from the font size of its context, so text-xl / text-2xl on the tag resize it; the SVG
-   inside fills the box and takes the text colour. A Tabler icon draws inside a margin of its box, so it is a
-   bit larger than 1em to look as big as the Font Awesome icons did: --app-icon-size is that size. */
-app-icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: var(--app-icon-size);
-  height: var(--app-icon-size);
-  vertical-align: -0.25em;
-}
-/* !important on tabler-icon: the component sets width/height (24px) as inline styles, which beat any rule here. */
-app-icon tabler-icon {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-app-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* In @layer base on purpose. Tailwind 4 puts its utilities in a cascade layer and any rule outside a layer beats a
+   layered one whatever its specificity, so a plain `app-icon { width }` would override `w-10 h-10` on the tag.
+   Inside the base layer, utilities win again, as they did with Tailwind 3. */
+@layer base {
+  /* app-icon is sized from the font size of its context, so text-xl / text-2xl on the tag resize it; the SVG
+     inside fills the box and takes the text colour. A Tabler icon draws inside a margin of its box, so it is a
+     bit larger than 1em to look as big as the Font Awesome icons did: --app-icon-size is that size. */
+  app-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--app-icon-size);
+    height: var(--app-icon-size);
+    vertical-align: -0.25em;
+  }
+  /* !important on tabler-icon: the component sets width/height (24px) as inline styles, which beat any rule here. */
+  app-icon tabler-icon {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  app-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 
@@ -496,10 +507,13 @@ body.theme-bae {
   --offer-card-chip-bg: rgb(var(--theme-secondary-200));
 }
 
-/* Default styles for Markdown elements */
-markdown {
-  font-family: "Blinker", system-ui, sans-serif;
-  line-height: 1.6;
+/* Default styles for Markdown elements. This first rule is in @layer base so a utility on the tag (text-sm,
+   font-normal) overrides it, as it did with Tailwind 3: outside a layer it would beat every Tailwind 4 utility. */
+@layer base {
+  markdown {
+    font-family: "Blinker", system-ui, sans-serif;
+    line-height: 1.6;
+  }
 }
 
 markdown h1 {
