@@ -1,4 +1,3 @@
-import { AppIconName } from 'src/app/shared/icon/icons';
 import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { firstValueFrom, Subject } from 'rxjs';
