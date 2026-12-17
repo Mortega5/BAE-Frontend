@@ -1,8 +1,12 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideTranslateService } from '@ngx-translate/core';
+import { AuthGuard } from 'src/app/guard/auth.guard';
+import { OdrlEditorMappings } from 'src/app/services/odrl-editor-mappings.service';
 import { environment } from 'src/environments/environment';
 import { CodeEditorComponent } from '../code-editor/code-editor.component';
 import { EMPTY_POLICY, OdrlPolicyInputComponent } from './odrl-policy-input.component';
@@ -16,6 +20,15 @@ class TestOdrlPolicyInputComponent extends OdrlPolicyInputComponent {
         return this.failLoad ? Promise.reject(new Error('offline')) : Promise.resolve();
     }
 }
+
+/** Who is logged in, and the mappings the portal reads for the editor: the policy field only asks for them. */
+let roles: string[] = [];
+const authGuard = { hasAnyRole: (wanted: string[]) => wanted.some((role) => roles.includes(role)) };
+const editorBackend = { read: vi.fn().mockName('read') };
+const servedBy = [
+    { provide: AuthGuard, useValue: authGuard },
+    { provide: OdrlEditorMappings, useValue: editorBackend },
+];
 
 describe('OdrlPolicyInputComponent', () => {
     let component: TestOdrlPolicyInputComponent;
@@ -34,9 +47,12 @@ describe('OdrlPolicyInputComponent', () => {
     }
 
     beforeEach(async () => {
+        roles = [];
+        editorBackend.read.mockClear();
+        editorBackend.read.mockResolvedValue({ actions: [{ name: 'odrl:read' }] });
         await TestBed.configureTestingModule({
             imports: [TestOdrlPolicyInputComponent, ReactiveFormsModule],
-            providers: [provideTranslateService()]
+            providers: [provideTranslateService(), ...servedBy],
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestOdrlPolicyInputComponent);
@@ -111,7 +127,7 @@ describe('OdrlPolicyInputComponent', () => {
         it('offers the picker only to a field that asks for it, with the feature on and where the text can be written', () => {
             expect(component.pickerVisible).toBe(false);
 
-            component.predefined = 'api';
+            component.predefined = true;
             expect(component.pickerVisible).toBe(true);
 
             environment.POLICY_TEMPLATES_ENABLED = false;
@@ -198,7 +214,12 @@ describe('OdrlPolicyInputComponent', () => {
             expect(el('app-code-editor')).not.toBeNull();
         });
 
-        it('runs the editor with every PAP capability off', async () => {
+        it('runs the editor with every PAP capability off, and the proxy is not asked for anything when the feature is off', async () => {
+            // The test build uses the development environment, which has the feature on.
+            const flag = environment.POLICY_TEMPLATES_ENABLED;
+            environment.POLICY_TEMPLATES_ENABLED = false;
+            onTestFinished(() => { environment.POLICY_TEMPLATES_ENABLED = flag; });
+            roles = ['seller', 'admin'];
             await open();
 
             const editor = inBody('odrl-policy-editor')!;
@@ -206,6 +227,62 @@ describe('OdrlPolicyInputComponent', () => {
                 expect(editor.getAttribute(capability)).toBe('none');
             }
             expect(editor.hasAttribute('api-base-url')).toBe(false);
+            expect(editorBackend.read).not.toHaveBeenCalled();
+        });
+
+        describe('served by the portal', () => {
+            let flag: boolean;
+            beforeEach(() => {
+                flag = environment.POLICY_TEMPLATES_ENABLED;
+                environment.POLICY_TEMPLATES_ENABLED = true;
+            });
+            afterEach(() => (environment.POLICY_TEMPLATES_ENABLED = flag));
+
+            it('gives a seller the mappings of the proxy, and nothing is served from the PAP', async () => {
+                roles = ['seller'];
+                await open();
+
+                const editor = inBody('odrl-policy-editor')! as HTMLElement & {
+                    mappings?: unknown;
+                };
+                for (const capability of ['load', 'save', 'validate', 'templates', 'mappings']) {
+                    expect(editor.getAttribute(capability)).toBe('none');
+                }
+                expect(editor.hasAttribute('api-base-url')).toBe(false);
+                expect(editor.mappings).toEqual({ actions: [{ name: 'odrl:read' }] });
+            });
+
+            it('gives an administrator the same', async () => {
+                roles = ['admin'];
+                await open();
+
+                const editor = inBody('odrl-policy-editor')! as HTMLElement & {
+                    mappings?: unknown;
+                };
+                expect(editor.mappings).toEqual({ actions: [{ name: 'odrl:read' }] });
+            });
+
+            it('gives a buyer nothing: the proxy is not asked for the mappings', async () => {
+                roles = ['customer'];
+                await open();
+
+                const editor = inBody('odrl-policy-editor')! as HTMLElement & {
+                    mappings?: unknown;
+                };
+                expect(editor.mappings).toBeUndefined();
+                expect(editorBackend.read).not.toHaveBeenCalled();
+            });
+
+            it('opens with the editor`s own mappings when the proxy cannot give them', async () => {
+                roles = ['seller'];
+                editorBackend.read.mockRejectedValue(new Error('502'));
+                await open();
+
+                const editor = inBody('odrl-policy-editor')! as HTMLElement & {
+                    mappings?: unknown;
+                };
+                expect(editor.mappings).toBeUndefined();
+            });
         });
 
         it('leaves Cancel to the modal footer and puts the summary in a tab', async () => {
@@ -388,9 +465,9 @@ describe('OdrlPolicyInputComponent', () => {
 });
 
 @Component({
+    standalone: true,
     imports: [OdrlPolicyInputComponent, ReactiveFormsModule],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    template: `<app-odrl-policy-input [formControl]="control" label="Policy" />`
+    template: `<app-odrl-policy-input [formControl]="control" label="Policy" />`,
 })
 class HostComponent {
     control = new FormControl('{"x":1}');
@@ -398,9 +475,7 @@ class HostComponent {
 
 describe('OdrlPolicyInputComponent as a form control', () => {
     it('reads and writes through the FormControl', async () => {
-        await TestBed.configureTestingModule({ imports: [HostComponent],
-            providers: [provideTranslateService()]
-        }).compileComponents();
+        await TestBed.configureTestingModule({ imports: [HostComponent], providers: [provideTranslateService(), ...servedBy] }).compileComponents();
         const fixture = TestBed.createComponent(HostComponent);
         fixture.detectChanges();
         await fixture.whenStable();
@@ -419,23 +494,20 @@ describe('OdrlPolicyInputComponent as a form control', () => {
 describe('marketplace theme for the ODRL policy editor', () => {
     let editor: HTMLElement;
 
-    let style: HTMLStyleElement;
+    let sheet: HTMLStyleElement;
 
-    beforeEach(async () => {
-        // The Vitest runner does not apply the global styles (Karma did), so load the stylesheet under test.
-        const nodeFs = 'node:fs';
-        const { readFileSync } = (await import(/* @vite-ignore */ nodeFs)) as { readFileSync: (path: string, encoding: string) => string };
-        const css = readFileSync(`${(globalThis as any).process.cwd()}/src/styles.css`, 'utf8');
-        style = document.createElement('style');
-        style.textContent = css;
-        document.head.appendChild(style);
+    // The test runner loads no global stylesheet, so the one that is under test is put in the document
+    beforeEach(() => {
+        sheet = document.createElement('style');
+        sheet.textContent = readFileSync('src/styles.css', 'utf8');
+        document.head.appendChild(sheet);
         editor = document.createElement('odrl-policy-editor');
         document.body.appendChild(editor);
     });
 
     afterEach(() => {
         editor.remove();
-        style.remove();
+        sheet.remove();
     });
 
     const token = (name: string) => getComputedStyle(editor).getPropertyValue(name).trim();

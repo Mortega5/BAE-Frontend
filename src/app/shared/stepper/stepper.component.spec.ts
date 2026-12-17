@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -7,15 +7,15 @@ import { StepperStepDirective } from './stepper-step.directive';
 import { StepperComponent } from './stepper.component';
 
 @Component({
+    standalone: true,
     imports: [StepperComponent, StepperStepDirective],
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <app-stepper [canAdvance]="true" [startAt]="startAt" [beforeNext]="beforeNext">
       <ng-template stepperStep="One" stepId="one"><p class="body">one</p></ng-template>
       <ng-template stepperStep="Two" stepId="two"><p class="body">two</p></ng-template>
       <ng-template stepperStep="Three" stepId="three"><p class="body">three</p></ng-template>
     </app-stepper>
-  `
+  `,
 })
 class HostComponent {
     startAt = 0;
@@ -28,8 +28,7 @@ describe('StepperComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [HostComponent],
-            providers: [provideTranslateService()]
+            imports: [HostComponent], providers: [provideTranslateService()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(HostComponent);
@@ -67,12 +66,24 @@ describe('StepperComponent', () => {
         expect(host.beforeNext).toHaveBeenCalledWith('one');
     });
 
-    it('only lets a step click move forward one step through beforeNext', async () => {
+    it('asks beforeNext at each step that a click forward goes through, and moves when all accept', async () => {
         host.beforeNext = vi.fn().mockName('beforeNext').mockReturnValue(true);
         fixture.detectChanges();
+        stepper().highestStep = 2;
 
         stepper().handleStepClick(2);
-        expect(stepper().currentStep).toBe(0);
-        expect(host.beforeNext).not.toHaveBeenCalled();
+        await new Promise(resolve => setTimeout(resolve));
+        expect(host.beforeNext).toHaveBeenCalledTimes(2);
+        expect(stepper().currentStep).toBe(2);
+    });
+
+    it('stops at the step that refuses when a click forward goes through several', async () => {
+        host.beforeNext = vi.fn().mockName('beforeNext').mockImplementation((id: string) => Promise.resolve(id !== 'two'));
+        fixture.detectChanges();
+        stepper().highestStep = 2;
+
+        stepper().handleStepClick(2);
+        await new Promise(resolve => setTimeout(resolve));
+        expect(stepper().currentStep).toBe(1);
     });
 });

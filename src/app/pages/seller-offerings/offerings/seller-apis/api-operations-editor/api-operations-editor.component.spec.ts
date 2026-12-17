@@ -16,9 +16,7 @@ describe('ApiOperationsEditorComponent', () => {
     ];
 
     beforeEach(async () => {
-        await TestBed.configureTestingModule({ imports: [ApiOperationsEditorComponent],
-            providers: [provideTranslateService()]
-        }).compileComponents();
+        await TestBed.configureTestingModule({ imports: [ApiOperationsEditorComponent], providers: [provideTranslateService()] }).compileComponents();
         fixture = TestBed.createComponent(ApiOperationsEditorComponent);
         component = fixture.componentInstance;
         emitted = [];
@@ -33,6 +31,17 @@ describe('ApiOperationsEditorComponent', () => {
         expect(fixture.nativeElement.querySelectorAll('[data-cy="apiOperationRow"]').length).toBe(2);
         expect(fixture.nativeElement.querySelectorAll('app-dynamic-form').length).toBe(2);
         expect(component.rows[0].group.getRawValue()).toEqual({ id: 'list', action: 'read', path: '/items', policy: '', description: '' });
+    });
+
+    it('shows the operations without letting them be changed or added while it is read-only', () => {
+        fixture.componentRef.setInput('readonly', true);
+        component.ngOnChanges({ readonly: new SimpleChange(false, true, false) });
+        fixture.detectChanges();
+
+        expect(component.rows.every(row => row.fields.every(field => field.readonly))).toBe(true);
+        expect(fixture.nativeElement.querySelector('[data-cy="apiOperationRemove"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('[data-cy="apiOperationAdd"]')).toBeNull();
+        expect(component.rows[0].group.getRawValue()).toEqual(expect.objectContaining({ id: 'list', path: '/items' }));
     });
 
     it('offers the four accesses and a custom policy in a select', () => {
@@ -257,6 +266,64 @@ describe('ApiOperationsEditorComponent', () => {
 
             expect(component.rows.length).toBe(1);
             expect(component.rows[0].open).toBe(true);
+        });
+    });
+
+    describe('restrictions by claim', () => {
+        const roles = { name: 'roles', path: '$.roles', allowedValues: [], operators: ['odrl:hasPart' as const] };
+        const restriction = { path: '$.roles', operator: 'odrl:hasPart' as const, value: 'OPERATOR' };
+
+        const withClaims = (claims: any[]) => {
+            fixture.componentRef.setInput('claims', claims);
+            fixture.detectChanges();
+        };
+
+        it('writes the conditions of a guided operation, and not those of a custom one', () => {
+            withClaims([roles]);
+            component.setRestrictions(component.rows[0], [restriction]);
+
+            expect(emitted[emitted.length - 1][0].restrictions).toEqual([restriction]);
+            expect(emitted[emitted.length - 1][1].restrictions).toBeUndefined();
+
+            control(0, 'action').setValue('custom');
+            expect(emitted[emitted.length - 1][0].restrictions).toBeUndefined();
+        });
+
+        it('offers the selector only to guided operations while the credentials have claims', () => {
+            expect(component.restrictable(component.rows[0])).toBe(false);
+            withClaims([roles]);
+            expect(component.restrictable(component.rows[0])).toBe(true);
+            control(0, 'action').setValue('custom');
+            expect(component.restrictable(component.rows[0])).toBe(false);
+        });
+
+        it('starts from the conditions an operation has', () => {
+            fixture.componentRef.setInput('operations', [{ ...operations[0], restrictions: [restriction] }]);
+            component.ngOnChanges({ operations: new SimpleChange(operations, [{ ...operations[0], restrictions: [restriction] }], false) });
+
+            expect(component.rows[0].restrictions).toEqual([restriction]);
+        });
+
+        it('drops the conditions whose claim the credentials lost', () => {
+            withClaims([roles]);
+            component.setRestrictions(component.rows[0], [restriction]);
+
+            withClaims([]);
+
+            expect(emitted[emitted.length - 1][0].restrictions).toBeUndefined();
+            expect(component.rows[0].restrictions).toEqual([]);
+        });
+
+        it('keeps the conditions of a stored operation while the credentials are still loading', () => {
+            const stored = [{ ...operations[0], restrictions: [restriction] }];
+            fixture.componentRef.setInput('operations', stored);
+            fixture.detectChanges();
+            const before = emitted.length;
+
+            withClaims([roles]);
+
+            expect(emitted.length).toBe(before);
+            expect(component.rows[0].restrictions).toEqual([restriction]);
         });
     });
 });

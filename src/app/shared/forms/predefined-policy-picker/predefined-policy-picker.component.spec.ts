@@ -5,21 +5,19 @@ import { PolicyTemplate } from 'src/app/models/policy-template.model';
 import { PolicyTemplateCatalog } from 'src/app/services/policy-template-catalog.service';
 import { PredefinedPolicyPickerComponent } from './predefined-policy-picker.component';
 
-const make = (id: string, uses: PolicyTemplate['appliesTo'], policy: Record<string, unknown> = { '@type': id }): PolicyTemplate => ({
-    id, name: `Name ${id}`, description: `About ${id}`, version: 1, odrl: policy, placeholders: [], scope: 'own', editable: true, readOnly: false, enabled: true, appliesTo: uses,
-    createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
+const make = (id: string, policy: Record<string, unknown> = { '@type': id }): PolicyTemplate => ({
+    id, name: `Name ${id}`, description: `About ${id}`, odrl: policy, placeholders: [], editable: true,
 });
-const everything = make('all', [], { '@type': 'odrl:Policy', 'odrl:uid': 'urn:uuid:old' });
-const api = make('api', ['api']);
-const dsp = make('dsp', ['dsp-access']);
+const everything = make('all', { '@type': 'odrl:Policy', 'odrl:uid': 'urn:uuid:old' });
+const api = make('api');
+const dsp = make('dsp');
 
 describe('PredefinedPolicyPickerComponent', () => {
     let catalog: MockedObject<PolicyTemplateCatalog>;
 
-    const create = async (use: any, hasContent = false, templates = [everything, api, dsp]) => {
+    const create = async (hasContent = false, templates = [everything, api, dsp]) => {
         catalog.list.mockResolvedValue(templates);
         const fixture = TestBed.createComponent(PredefinedPolicyPickerComponent);
-        fixture.componentInstance.use = use;
         fixture.componentInstance.hasContent = hasContent;
         fixture.detectChanges();
         await fixture.whenStable();
@@ -38,52 +36,22 @@ describe('PredefinedPolicyPickerComponent', () => {
     });
 
     it('draws nothing when there are no predefined policies', async () => {
-        const { fixture } = await create('api', false, []);
+        const { fixture } = await create(false, []);
 
         expect(fixture.nativeElement.querySelector('[data-cy="predefinedPolicyPicker"]')).toBeNull();
     });
 
-    it('offers first the policies of the use of the field and the ones for all uses, and tells how many are hidden', async () => {
-        const { component } = await create('api');
-
-        expect(component.options.map((o) => o.value)).toEqual(['all', 'api']);
-        expect(component.hiddenCount).toBe(1);
-        expect(component.canToggle).toBe(true);
-    });
-
-    it('offers the rest with "Show all", saying what they are for', async () => {
-        const { component } = await create('api');
-
-        component.showAll = true;
-
+    it('offers every policy, with its description', async () => {
+        const { component } = await create();
         expect(component.options.map((o) => o.value)).toEqual(['all', 'api', 'dsp']);
-        expect(component.options.find((o) => o.value === 'dsp')!.subtitle).toBe('POLICY_TEMPLATES._use_dsp-access · About dsp');
-        expect(component.options.find((o) => o.value === 'api')!.subtitle).toBe('POLICY_TEMPLATES._use_api · About api');
-        expect(component.options.find((o) => o.value === 'all')!.subtitle).toBe('POLICY_TEMPLATES._applies_to_all · About all');
-        expect(component.canToggle).toBe(true);
+        expect(component.options.find((o) => o.value === 'api')!.subtitle).toBe('About api');
     });
-
-    it('shows the policy type under options even when the field filter matches', async () => {
-        const { component } = await create('api');
-
-        expect(component.options.find((o) => o.value === 'api')!.subtitle).toBe('POLICY_TEMPLATES._use_api · About api');
+    it('has no subtitle for a policy with no description', async () => {
+        const { component } = await create(false, [{ ...api, description: undefined }]);
+        expect(component.options[0].subtitle).toBeUndefined();
     });
-
-    it('offers every policy and no toggle for a field that is not for one use', async () => {
-        const { component } = await create(true);
-
-        expect(component.options.map((o) => o.value)).toEqual(['all', 'api', 'dsp']);
-        expect(component.canToggle).toBe(false);
-    });
-
-    it('has no toggle when nothing is hidden', async () => {
-        const { component } = await create('api', false, [everything, api]);
-
-        expect(component.canToggle).toBe(false);
-    });
-
     it('copies the policy chosen into the field, with a new root id and nothing else changed', async () => {
-        const { component } = await create('api');
+        const { component } = await create();
         const picked: string[] = [];
         component.picked.subscribe((text) => picked.push(text));
 
@@ -98,7 +66,7 @@ describe('PredefinedPolicyPickerComponent', () => {
     });
 
     it('asks before replacing text that is already in the field, and copies only when the user agrees', async () => {
-        const { component } = await create('api', true);
+        const { component } = await create(true);
         const picked: string[] = [];
         component.picked.subscribe((text) => picked.push(text));
 
@@ -116,7 +84,7 @@ describe('PredefinedPolicyPickerComponent', () => {
     });
 
     it('ignores a choice that is not one of the policies', async () => {
-        const { component } = await create('api');
+        const { component } = await create();
         const picked: string[] = [];
         component.picked.subscribe((text) => picked.push(text));
 
@@ -129,13 +97,13 @@ describe('PredefinedPolicyPickerComponent', () => {
 
     describe('a policy with placeholders', () => {
         const limited: PolicyTemplate = {
-            ...make('limited', []),
+            ...make('limited'),
             odrl: { '@type': 'odrl:Policy', 'odrl:uid': 'urn:{{ID}}', max: '{{MAX}}' },
             placeholders: [{ key: 'ID', name: 'Id', type: 'string' }, { key: 'MAX', name: 'Maximum', type: 'number' }],
         };
 
         const setup = async (hasContent = false) => {
-            const made = await create('api', hasContent, [everything, limited]);
+            const made = await create(hasContent, [everything, limited]);
             const picked: string[] = [];
             made.component.picked.subscribe((text) => picked.push(text));
             return { ...made, picked };
@@ -159,7 +127,7 @@ describe('PredefinedPolicyPickerComponent', () => {
 
         it('puts the value given in an id that has a placeholder, instead of a new one', async () => {
             const withId = { ...limited, id: 'withId', odrl: { 'odrl:uid': 'urn:{{ID}}', max: '{{MAX}}' } };
-            const { component } = await create('api', false, [withId]);
+            const { component } = await create(false, [withId]);
             const picked: string[] = [];
             component.picked.subscribe((text) => picked.push(text));
 

@@ -6,7 +6,7 @@ import { PolicyTemplateCatalog } from './policy-template-catalog.service';
 import { PolicyTemplateService } from './policy-template.service';
 
 const template = (id: string): PolicyTemplate => ({
-    id, name: id, version: 1, odrl: {}, placeholders: [], scope: 'own', editable: true, readOnly: false, enabled: true, appliesTo: [], createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
+    id, name: id, odrl: {}, placeholders: [], editable: true,
 });
 
 describe('PolicyTemplateCatalog', () => {
@@ -29,6 +29,14 @@ describe('PolicyTemplateCatalog', () => {
 
         expect(service.listAll).toHaveBeenCalledTimes(1);
         expect(lists.every((list) => list[0].id === 'a')).toBe(true);
+    });
+
+    it('keeps a list for the marketplace\u2019s own PAP apart from the one of the organisation', async () => {
+        await catalog.list();
+        await catalog.list(true);
+        await catalog.list(true);
+        expect(service.listAll).toHaveBeenCalledTimes(2);
+        expect(vi.mocked(service.listAll).mock.calls[1]).toEqual([{ local: true }]);
     });
 
     it('asks again after the section changed a policy', async () => {

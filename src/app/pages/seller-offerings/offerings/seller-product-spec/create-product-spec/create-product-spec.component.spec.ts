@@ -1,6 +1,4 @@
-import type { Mock, MockedObject } from "vitest";
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import type { MockInstance, MockedObject } from "vitest";
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -40,8 +38,8 @@ describe('CreateProductSpecComponent', () => {
         page: 10
     };
 
-    // Jasmine removed the spies after each test; the spy on document.createElement would break the next TestBed root element.
-    afterEach(() => vi.restoreAllMocks());
+    // Jasmine put back its spies after every test; Vitest does it only when asked.
+    afterEach(() => { vi.restoreAllMocks(); });
 
     beforeEach(async () => {
         messagesSubject = new Subject<any>();
@@ -81,9 +79,8 @@ describe('CreateProductSpecComponent', () => {
         await TestBed.configureTestingModule({
             imports: [CreateProductSpecComponent],
             schemas: [NO_ERRORS_SCHEMA],
-            providers: [provideTranslateService(),
-                provideHttpClient(),
-                provideHttpClientTesting(),
+            providers: [
+                provideTranslateService(),
                 { provide: Router, useValue: routerSpy },
                 { provide: ActivatedRoute, useValue: {} },
                 { provide: ProductSpecServiceService, useValue: prodSpecServiceSpy },
@@ -201,7 +198,7 @@ describe('CreateProductSpecComponent', () => {
     });
 
     it('onStepChanged should load related product specs on relationships step', () => {
-        const relSpy = vi.spyOn(component, 'getProdSpecsRel').mockReturnValue(undefined as never);
+        const relSpy = vi.spyOn(component, 'getProdSpecsRel').mockResolvedValue();
         component.onStepChanged({ step: 7, isLastStep: false, label: 'Relationships', stepId: 'relationships' });
         expect(relSpy).toHaveBeenCalledWith(false);
     });
@@ -535,15 +532,12 @@ describe('CreateProductSpecComponent', () => {
         expect((component.productSpecToCreate as any)?.orchestrationPlan).toEqual({ steps: [{ step: 1 }] });
     });
 
-    // the product is saved after its pending files are uploaded, so it is saved a moment after the call
-    const savedAfterUploads = () => new Promise<void>(resolve => setTimeout(resolve));
-
     it('saveDraft should call the API and go back on success', async () => {
         const backSpy = vi.spyOn(component, 'goBack').mockReturnValue(undefined);
         component.productSpecToCreate = { name: 'Prod' } as any;
         component.saveDraft();
-        await savedAfterUploads();
-        expect(prodSpecServiceSpy.postProdSpec).toHaveBeenCalledWith(component.productSpecToCreate!);
+        await fixture.whenStable();
+        expect(prodSpecServiceSpy.postProdSpec).toHaveBeenCalledWith(component.productSpecToCreate);
         expect(component.loading).toBe(false);
         expect(backSpy).toHaveBeenCalled();
     });
@@ -554,7 +548,7 @@ describe('CreateProductSpecComponent', () => {
         prodSpecServiceSpy.postProdSpec.mockReturnValue(throwError(() => ({ error: { error: 'boom' } })));
         component.productSpecToCreate = { name: 'Prod' } as any;
         component.saveDraft();
-        await savedAfterUploads();
+        await fixture.whenStable();
         expect(component.loading).toBe(false);
         expect(showErrorSpy).toHaveBeenCalledWith('CREATE_PROD_SPEC._save_error', { details: 'boom' });
     });
@@ -872,13 +866,13 @@ describe('CreateProductSpecComponent', () => {
             expect(component.apiMode).toBe(false);
         });
 
-        it('needs an API to go past the general information when it reuses one', () => {
-            component.generalForm.patchValue({ baseTemplate: 'api' });
+        it('needs the reused API to be chosen to leave the general step', () => {
+            component.generalForm.patchValue({ baseTemplate: 'api', name: 'A', brand: 'B', version: '1.0' });
             component.apiSource.sourceForm.patchValue({ source: 'existing' });
             component.currentStepId = 'general' as any;
             expect(component.canAdvance).toBe(false);
             component.onApiChange(api);
-            expect(component.canAdvance).toBe(component.generalForm.valid && component.apiConnectionValid);
+            expect(component.canAdvance).toBe(true);
         });
 
         describe('the DSP configuration', () => {
@@ -898,7 +892,7 @@ describe('CreateProductSpecComponent', () => {
             it('keeps the credentials out of the fields of the form and offers the predefined policies for the authorization of a product for its policy', () => {
                 expect(component.dspFormFields.map(f => f.name)).not.toContain('credentialsConfig');
                 expect(component.dspFormFields.map(f => f.name)).not.toContain('policyConfig');
-                expect(component.dspPolicyFields.map(f => [f.name, (f as any).predefined])).toEqual([['policyConfig', 'authorization']]);
+                expect(component.dspPolicyFields.map(f => [f.name, (f as any).predefined])).toEqual([['policyConfig', true]]);
             });
 
             it('requires at least one endpoint to advance or save a DSP-compatible product specification', () => {
@@ -1027,12 +1021,12 @@ describe('CreateProductSpecComponent', () => {
 
         describe('a new API', () => {
             const created = { ...api, id: 'urn:ngsi-ld:service-specification:77', name: 'Weather data API' };
-            let createSpy: Mock;
+            let createSpy: MockInstance;
 
             beforeEach(() => {
                 component.embedded = true;
                 component.generalForm.patchValue({ name: 'Weather data', version: '2.0', baseTemplate: 'api' });
-                createSpy = vi.spyOn((component as any).apiService, 'create').mockReturnValue(of(created)) as unknown as Mock;
+                createSpy = vi.spyOn((component as any).apiService, 'create').mockReturnValue(of(created));
                 prodSpecServiceSpy.postProdSpec.mockReturnValue(of({ id: 'prod-1' } as any));
                 component.apiSource.form.patchValue({ url: 'https://api.example.org/v1' });
                 component.apiSource.setOperations([{ id: 'list', action: 'read', path: '/items' } as any]);

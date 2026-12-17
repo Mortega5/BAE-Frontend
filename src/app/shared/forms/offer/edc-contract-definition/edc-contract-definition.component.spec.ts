@@ -83,12 +83,12 @@ describe('EdcContractDefinitionComponent', () => {
 
     // --- getters ---
 
-    it('policyFormFields should offer the predefined policies of each policy: access for the access, contract for the contract', () => {
+    it('policyFormFields should offer the predefined policies on both policies', () => {
         const fields = component.policyFormFields as any[];
 
         expect(fields.map(f => [f.name, f.predefined])).toEqual([
-            ['accessPolicy', 'dsp-access'],
-            ['contractPolicy', 'dsp-contract'],
+            ['accessPolicy', true],
+            ['contractPolicy', true],
         ]);
     });
 
@@ -352,34 +352,5 @@ describe('EdcContractDefinitionComponent', () => {
         };
         fixture.detectChanges();
         expect(component.accessControl?.value).toBe('');
-    });
-
-    // --- getDirtyFields: the stored policies are objects, the form holds their text ---
-
-    describe('getDirtyFields', () => {
-        const policy = { '@context': 'http://www.w3.org/ns/odrl.jsonld', permission: [{ action: 'use' }] };
-
-        function current(accessPolicy: unknown, contractPolicy: unknown) {
-            return { name: 'edc:contractDefinition' as const, accessPolicy, contractPolicy, dspCompatible: true };
-        }
-
-        beforeEach(() => {
-            (component as any).originalValue = current(policy, policy);
-        });
-
-        it('reports nothing when the text is the stored policy, whatever its formatting', () => {
-            const text = JSON.stringify(policy, null, 2);
-            expect((component as any).getDirtyFields(current(text, JSON.stringify(policy)))).toEqual([]);
-        });
-
-        it('reports only the policy that changed', () => {
-            const changed = JSON.stringify({ ...policy, permission: [] });
-            expect((component as any).getDirtyFields(current(JSON.stringify(policy), changed))).toEqual(['contractPolicy']);
-        });
-
-        it('treats an empty text as the empty policy', () => {
-            (component as any).originalValue = current('', '');
-            expect((component as any).getDirtyFields(current('', ''))).toEqual([]);
-        });
     });
 });
