@@ -11,79 +11,79 @@ import { BillingAddressComponent } from './billing-address.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('BillingAddressComponent', () => {
-  let component: BillingAddressComponent;
-  let fixture: ComponentFixture<BillingAddressComponent>;
+    let component: BillingAddressComponent;
+    let fixture: ComponentFixture<BillingAddressComponent>;
 
-  const refresh = () => {
-    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
-    fixture.detectChanges();
-  };
+    const refresh = () => {
+        fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+        fixture.detectChanges();
+    };
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [BillingAddressComponent, BillingAccountFormComponent],
-    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
-})
-    .overrideComponent(BillingAddressComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
-    .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [BillingAddressComponent, BillingAccountFormComponent],
+            providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .overrideComponent(BillingAddressComponent, { remove: { imports: [ModalComponent] }, add: { imports: [ModalStubComponent] } })
+            .compileComponents();
 
-    fixture = TestBed.createComponent(BillingAddressComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(BillingAddressComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('should render the edit modal with the billing form only when editBill is true', () => {
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeNull();
+    it('should render the edit modal with the billing form only when editBill is true', () => {
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeNull();
 
-    component.editBill = true;
-    refresh();
-    expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeTruthy();
-  });
+        component.editBill = true;
+        refresh();
+        expect(fixture.nativeElement.querySelector('app-billing-account-form')).toBeTruthy();
+    });
 
-  it('requestCloseEditBill should close directly when the form is untouched', () => {
-    component.editBill = true;
-    refresh();
+    it('requestCloseEditBill should close directly when the form is untouched', () => {
+        component.editBill = true;
+        refresh();
 
-    component.requestCloseEditBill();
+        component.requestCloseEditBill();
 
-    expect(component.editBill).toBeFalse();
-    expect(component.showDiscardConfirm).toBeFalse();
-  });
+        expect(component.editBill).toBe(false);
+        expect(component.showDiscardConfirm).toBe(false);
+    });
 
-  it('requestCloseEditBill should ask for confirmation when the form has unsaved changes', () => {
-    component.editBill = true;
-    refresh();
-    component.billingAccountFormRef!.billingForm.markAsDirty();
+    it('requestCloseEditBill should ask for confirmation when the form has unsaved changes', () => {
+        component.editBill = true;
+        refresh();
+        component.billingAccountFormRef!.billingForm.markAsDirty();
 
-    component.requestCloseEditBill();
+        component.requestCloseEditBill();
 
-    expect(component.editBill).toBeTrue();
-    expect(component.showDiscardConfirm).toBeTrue();
-  });
+        expect(component.editBill).toBe(true);
+        expect(component.showDiscardConfirm).toBe(true);
+    });
 
-  it('confirmDiscardEditBill should close the modal and hide the confirmation', () => {
-    component.editBill = true;
-    component.showDiscardConfirm = true;
+    it('confirmDiscardEditBill should close the modal and hide the confirmation', () => {
+        component.editBill = true;
+        component.showDiscardConfirm = true;
 
-    component.confirmDiscardEditBill();
+        component.confirmDiscardEditBill();
 
-    expect(component.editBill).toBeFalse();
-    expect(component.showDiscardConfirm).toBeFalse();
-  });
+        expect(component.editBill).toBe(false);
+        expect(component.showDiscardConfirm).toBe(false);
+    });
 
-  it('cancelDiscardEditBill should only hide the confirmation, keeping the modal open', () => {
-    component.editBill = true;
-    component.showDiscardConfirm = true;
+    it('cancelDiscardEditBill should only hide the confirmation, keeping the modal open', () => {
+        component.editBill = true;
+        component.showDiscardConfirm = true;
 
-    component.cancelDiscardEditBill();
+        component.cancelDiscardEditBill();
 
-    expect(component.editBill).toBeTrue();
-    expect(component.showDiscardConfirm).toBeFalse();
-  });
+        expect(component.editBill).toBe(true);
+        expect(component.showDiscardConfirm).toBe(false);
+    });
 });

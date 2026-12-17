@@ -8,47 +8,47 @@ import { BadgeComponent } from './badge.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('BadgeComponent', () => {
-  let component: BadgeComponent;
-  let fixture: ComponentFixture<BadgeComponent>;
+    let component: BadgeComponent;
+    let fixture: ComponentFixture<BadgeComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [BadgeComponent],
-    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
-})
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(BadgeComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [BadgeComponent],
+            providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  describe('status pill over a picture', () => {
-    const pill = () => fixture.nativeElement.querySelector('.bae-badge-status');
-
-    beforeEach(() => {
-      fixture.componentRef.setInput('variant', 'status');
-      fixture.componentRef.setInput('status', 'info');
-      fixture.componentRef.setInput('label', 'Active');
+        fixture = TestBed.createComponent(BadgeComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
     });
 
-    it('is the translucent tint by default', () => {
-      fixture.detectChanges();
-
-      expect(pill().hasAttribute('data-solid')).toBeFalse();
+    it('should create', () => {
+        expect(component).toBeTruthy();
     });
 
-    it('is marked solid when it is laid over a picture', () => {
-      fixture.componentRef.setInput('solid', true);
-      fixture.detectChanges();
+    describe('status pill over a picture', () => {
+        const pill = () => fixture.nativeElement.querySelector('.bae-badge-status');
 
-      expect(pill().hasAttribute('data-solid')).toBeTrue();
-      expect(pill().getAttribute('data-status')).toBe('info');
+        beforeEach(() => {
+            fixture.componentRef.setInput('variant', 'status');
+            fixture.componentRef.setInput('status', 'info');
+            fixture.componentRef.setInput('label', 'Active');
+        });
+
+        it('is the translucent tint by default', () => {
+            fixture.detectChanges();
+
+            expect(pill().hasAttribute('data-solid')).toBe(false);
+        });
+
+        it('is marked solid when it is laid over a picture', () => {
+            fixture.componentRef.setInput('solid', true);
+            fixture.detectChanges();
+
+            expect(pill().hasAttribute('data-solid')).toBe(true);
+            expect(pill().getAttribute('data-status')).toBe('info');
+        });
     });
-  });
 });

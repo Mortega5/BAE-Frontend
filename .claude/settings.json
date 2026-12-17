@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat jasmine-vitest-*.md | head -40 | cut -c1-200; mv jasmine-vitest-*.md /private/tmp/claude-503/s/291291173286/scratchpad/)",
+      "Bash(python3 -I /private/tmp/claude-503/s/291291173286/scratchpad/fix1.py)",
+      "Bash(cd /private/tmp/claude-503/s/291291173286/scratchpad && sed 's/\\\\x1b\\\\[[0-9;]*m//g' vitest-run2.log > r2.txt; grep -E \"^ FAIL \" r2.txt | sed -E 's/ > .*//' | sort | uniq -c | sort -rn | head -30; echo ===; grep -E \"^\\(Error|TypeError|ReferenceError|AssertionError|[A-Za-z]*Error\\):\" r2.txt | cut -c1-140 | sort | uniq -c | sort -rn | head -12)"
+    ],
+    "additionalDirectories": [
+      "/Users/mortega/fiware/BAE-Frontend"
+    ]
+  }
+}

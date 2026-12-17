@@ -36,6 +36,8 @@ describe('LocaleDatePipe', () => {
     expect(text()).toBe('Tuesday, 17/11/26');
 
     lang = 'es';
+    // The language lives outside the component tree, so mark the (zoneless) host dirty as a real app event would
+    fixture.componentRef.changeDetectorRef.markForCheck();
     fixture.detectChanges();
 
     expect(text()).toBe('martes, 17/11/26');

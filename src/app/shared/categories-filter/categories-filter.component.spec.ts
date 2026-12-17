@@ -4,40 +4,41 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
+import { LocalStorageService } from 'src/app/services/local-storage.service';
 import { CategoriesFilterComponent } from './categories-filter.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('CategoriesFilterComponent', () => {
-  let component: CategoriesFilterComponent;
-  let fixture: ComponentFixture<CategoriesFilterComponent>;
+    let component: CategoriesFilterComponent;
+    let fixture: ComponentFixture<CategoriesFilterComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [CategoriesFilterComponent],
-    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
-})
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(CategoriesFilterComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [CategoriesFilterComponent],
+            providers: [provideTranslateService(), provideRouter([]), { provide: LocalStorageService, useValue: { getObject: vi.fn().mockName('getObject').mockReturnValue([]), setObject: vi.fn().mockName('setObject') } }, provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(CategoriesFilterComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('keeps several accordion sections open at once and toggles each one', () => {
-    expect(component.isExpanded(0)).toBeFalse();
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-    component.toggleExpanded(0);
-    component.toggleExpanded(2);
-    expect(component.isExpanded(0)).toBeTrue();
-    expect(component.isExpanded(2)).toBeTrue();
+    it('keeps several accordion sections open at once and toggles each one', () => {
+        expect(component.isExpanded(0)).toBe(false);
 
-    component.toggleExpanded(0);
-    expect(component.isExpanded(0)).toBeFalse();
-    expect(component.isExpanded(2)).toBeTrue();
-  });
+        component.toggleExpanded(0);
+        component.toggleExpanded(2);
+        expect(component.isExpanded(0)).toBe(true);
+        expect(component.isExpanded(2)).toBe(true);
+
+        component.toggleExpanded(0);
+        expect(component.isExpanded(0)).toBe(false);
+        expect(component.isExpanded(2)).toBe(true);
+    });
 });

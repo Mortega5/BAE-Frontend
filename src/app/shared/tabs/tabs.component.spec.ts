@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 
@@ -9,19 +9,19 @@ import { TabsComponent } from './tabs.component';
     imports: [TabsComponent, TabDirective],
     changeDetection: ChangeDetectionStrategy.Eager,
     template: `
-    <app-tabs [(activeTab)]="active" [variant]="variant">
+    <app-tabs [(activeTab)]="active" [variant]="variant()">
       <ng-template appTab="First" tabId="first" dataCy="firstTab"><p class="body">first body</p></ng-template>
-      <ng-template appTab="Second" tabId="second" [tabHidden]="hideSecond"><p class="body">second body</p></ng-template>
-      <ng-template appTab="Third" tabId="third" [tabCount]="thirdCount"></ng-template>
+      <ng-template appTab="Second" tabId="second" [tabHidden]="hideSecond()"><p class="body">second body</p></ng-template>
+      <ng-template appTab="Third" tabId="third" [tabCount]="thirdCount()"></ng-template>
       <p class="shared">shared body</p>
     </app-tabs>
   `
 })
 class HostComponent {
-  active?: string;
-  hideSecond = false;
-  variant: 'pill' | 'underline' = 'pill';
-  thirdCount: number | null | undefined = 7;
+  active = signal<string | undefined>(undefined);
+  hideSecond = signal(false);
+  variant = signal<'pill' | 'underline'>('pill');
+  thirdCount = signal<number | null | undefined>(7);
 }
 
 @Component({
@@ -64,7 +64,7 @@ describe('TabsComponent', () => {
     tabButtons()[1].click();
     fixture.detectChanges();
 
-    expect(host.active).toBe('second');
+    expect(host.active()).toBe('second');
     expect(body()).toBe('second body');
   });
 
@@ -77,9 +77,9 @@ describe('TabsComponent', () => {
   });
 
   it('hides tabs marked as hidden and falls back when the active one is hidden', () => {
-    host.active = 'second';
+    host.active.set('second');
     fixture.detectChanges();
-    host.hideSecond = true;
+    host.hideSecond.set(true);
     fixture.detectChanges();
 
     expect(tabButtons().length).toBe(2);
@@ -96,7 +96,7 @@ describe('TabsComponent', () => {
   });
 
   it('can go back to the underline style', () => {
-    host.variant = 'underline';
+    host.variant.set('underline');
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.tabs-track')).toBeNull();
@@ -108,11 +108,11 @@ describe('TabsComponent', () => {
     expect(tabButtons()[2].textContent).toContain('7');
     expect(tabButtons()[0].textContent?.trim()).toBe('First');
 
-    host.thirdCount = 0;
+    host.thirdCount.set(0);
     fixture.detectChanges();
     expect(tabButtons()[2].textContent).toContain('0');
 
-    host.thirdCount = undefined;
+    host.thirdCount.set(undefined);
     fixture.detectChanges();
     expect(tabButtons()[2].textContent?.trim()).toBe('Third');
   });

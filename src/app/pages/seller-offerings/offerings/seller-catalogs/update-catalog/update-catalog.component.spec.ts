@@ -9,58 +9,58 @@ import { UpdateCatalogComponent } from './update-catalog.component';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 
 describe('UpdateCatalogComponent', () => {
-  let component: UpdateCatalogComponent;
-  let fixture: ComponentFixture<UpdateCatalogComponent>;
-  let router: Router;
+    let component: UpdateCatalogComponent;
+    let fixture: ComponentFixture<UpdateCatalogComponent>;
+    let router: Router;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-    schemas: [NO_ERRORS_SCHEMA],
-    imports: [UpdateCatalogComponent],
-    providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
-})
-      .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            schemas: [NO_ERRORS_SCHEMA],
+            imports: [UpdateCatalogComponent],
+            providers: [provideTranslateService(), provideRouter([]), provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+        })
+            .compileComponents();
 
-    fixture = TestBed.createComponent(UpdateCatalogComponent);
-    component = fixture.componentInstance;
-    router = TestBed.inject(Router);
-    component.cat = {
-      id: 'cat-1',
-      name: 'Current Catalog',
-      description: 'Current description',
-      lifecycleStatus: 'Active',
-    };
-  });
+        fixture = TestBed.createComponent(UpdateCatalogComponent);
+        component = fixture.componentInstance;
+        router = TestBed.inject(Router);
+        component.cat = {
+            id: 'cat-1',
+            name: 'Current Catalog',
+            description: 'Current description',
+            lifecycleStatus: 'Active',
+        };
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-  it('setCatalogData should include changed name and status', () => {
-    component.generalForm.patchValue({ name: 'Updated Catalog', description: 'New desc', lifecycleStatus: 'Launched' });
+    it('setCatalogData should include changed name and status', () => {
+        component.generalForm.patchValue({ name: 'Updated Catalog', description: 'New desc', lifecycleStatus: 'Launched' });
 
-    component.setCatalogData();
+        component.setCatalogData();
 
-    expect(component.catalogToUpdate?.description).toBe('New desc');
-    expect(component.catalogToUpdate?.lifecycleStatus).toBe('Launched');
-    expect(component.catalogToUpdate?.name).toBe('Updated Catalog');
-  });
+        expect(component.catalogToUpdate?.description).toBe('New desc');
+        expect(component.catalogToUpdate?.lifecycleStatus).toBe('Launched');
+        expect(component.catalogToUpdate?.name).toBe('Updated Catalog');
+    });
 
-  it('goBack should emit seller catalog event', () => {
-    spyOn(router, 'navigate');
+    it('goBack should emit seller catalog event', () => {
+        vi.spyOn(router, 'navigate').mockReturnValue(undefined as never);
 
-    component.goBack();
+        component.goBack();
 
-    expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.catalogues.list()], { queryParams: undefined });
-  });
+        expect(router.navigate).toHaveBeenCalledWith([SellerOfferingsPaths.catalogues.list()], { queryParams: undefined });
+    });
 
-  it('updateCatalog should refresh catalogToUpdate from the current form before submitting (no step change needed, since the wizard has a single step)', () => {
-    component.generalForm.patchValue({ name: 'Updated Catalog', description: 'New desc', lifecycleStatus: 'Launched' });
+    it('updateCatalog should refresh catalogToUpdate from the current form before submitting (no step change needed, since the wizard has a single step)', () => {
+        component.generalForm.patchValue({ name: 'Updated Catalog', description: 'New desc', lifecycleStatus: 'Launched' });
 
-    component.updateCatalog();
+        component.updateCatalog();
 
-    expect(component.catalogToUpdate?.name).toBe('Updated Catalog');
-    expect(component.catalogToUpdate?.description).toBe('New desc');
-    expect(component.catalogToUpdate?.lifecycleStatus).toBe('Launched');
-  });
+        expect(component.catalogToUpdate?.name).toBe('Updated Catalog');
+        expect(component.catalogToUpdate?.description).toBe('New desc');
+        expect(component.catalogToUpdate?.lifecycleStatus).toBe('Launched');
+    });
 });
