@@ -36,7 +36,7 @@ jobs:
       - name: Run unit tests
         env:
           CI: true
-        run: npm test -- --no-watch --coverage
+        run: npm run test:ci
 
       - name: Upload coverage report
         if: always()
