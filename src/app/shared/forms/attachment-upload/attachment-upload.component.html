@@ -7,7 +7,7 @@
       <input #fileInput type="file" class="hidden" [accept]="accept" [multiple]="multiple" [disabled]="dropDisabled"
         (change)="onFilesSelected($event)" />
       <div class="w-full flex flex-col justify-items-center justify-center py-2">
-        <app-icon name="cloud-upload" class="block text-5xl text-center text-primary-100 dark:text-primary-50" />
+        <app-icon name="cloud-upload" class="block mx-auto text-5xl text-primary-100 dark:text-primary-50" />
         <div class="flex w-full justify-center">
           <p class="text-content-muted mr-2 w-fit">{{ dropLabel | translate }}
             <button type="button" [attr.data-cy]="dataCy ? dataCy + 'SelectFile' : null" [disabled]="dropDisabled"
