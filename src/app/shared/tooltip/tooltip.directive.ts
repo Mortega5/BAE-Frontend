@@ -25,7 +25,7 @@ let nextId = 0;
     } @else {
       <div class="app-tooltip" role="tooltip" [id]="id">{{ text }}</div>
     }`,
-  styleUrl: './tooltip.component.scss',
+  styleUrl: './tooltip.component.css',
 })
 export class TooltipBubbleComponent {
   text = '';

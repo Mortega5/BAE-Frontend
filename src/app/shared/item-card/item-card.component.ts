@@ -11,7 +11,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
   standalone: true,
   templateUrl: './item-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './item-card.component.scss',
+  styleUrl: './item-card.component.css',
 })
 export class ItemCardComponent {
   @Input() selected = false;

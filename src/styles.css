@@ -1,5 +1,5 @@
 /* 1. LIBRERÍAS Y TEMAS: ya no se importan desde aquí sino que angular.json los carga como entradas de `styles`
-   (picker de emojis, dome.theme.scss, bae.theme.scss, animations.css), antes de este fichero. Tailwind 4 resuelve
+   (picker de emojis, dome.theme.css, bae.theme.css, animations.css), antes de este fichero. Tailwind 4 resuelve
    por su cuenta cualquier `@import` de la hoja que procesa y no sabe leer `.scss` ni rutas como `app/themes/...`. */
 
 /* 2. TAILWIND: su configuración y sus capas viven en tailwind.css, que angular.json carga antes que este fichero */
@@ -355,7 +355,7 @@ body.theme-bae {
 .dark body {
   --theme-page-bg: #0b1117;
   --theme-default-text: rgb(255 255 255);
-  /* Overrides the theme's own --theme-secondary-300 (bae.theme.scss / dome.theme.scss)
+  /* Overrides the theme's own --theme-secondary-300 (bae.theme.css / dome.theme.css)
      for every theme in dark mode — this is the "input" surface color (dark:bg-secondary-300),
      used across ~40 components (form inputs, drawers, cards...) app-wide, not just the
      table. Per the Stitch "Modern View Redesign" dark mockup, dark mode drops the

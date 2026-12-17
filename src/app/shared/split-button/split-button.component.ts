@@ -23,7 +23,7 @@ export interface SplitButtonAction {
     imports: [IconComponent, ButtonComponent, DropdownPanelComponent, TranslatePipe],
     templateUrl: './split-button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './split-button.component.scss'
+    styleUrl: './split-button.component.css'
 })
 export class SplitButtonComponent {
   @Input() variant: ButtonVariant = 'primary';

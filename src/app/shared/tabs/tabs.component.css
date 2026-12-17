@@ -3,7 +3,7 @@
 }
 
 .tabs-indicator {
-  // Hidden until the first position is set, so it does not slide in from the corner
+  /* Hidden until the first position is set, so it does not slide in from the corner */
   opacity: 0;
   will-change: transform, width;
 

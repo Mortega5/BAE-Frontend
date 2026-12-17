@@ -12,7 +12,7 @@ than inventing a parallel set.
 
 Like [app-card](../content-card/README.md#colors-are-css-variables-not-hardcoded),
 the panel surface reuses `--card-bg`/`--card-border` (defined globally in
-[src/styles.css](../../../styles.css)) — `dropdown-panel.component.scss` only
+[src/styles.css](../../../styles.css)) — `dropdown-panel.component.css` only
 *consumes* them, no new bg/border tokens exist for this component. The one token
 it does own is `--dropdown-item-hover-bg` (also in `styles.css`, `body`/`.dark
 body`), for the hover state on whatever buttons/links a caller projects inside —

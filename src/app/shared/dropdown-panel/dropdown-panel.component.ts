@@ -16,6 +16,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   standalone: true,
   templateUrl: './dropdown-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './dropdown-panel.component.scss',
+  styleUrl: './dropdown-panel.component.css',
 })
 export class DropdownPanelComponent {}

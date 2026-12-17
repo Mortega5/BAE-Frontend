@@ -21,7 +21,7 @@ const CONTINUITY_MS = 1500;
     imports: [IconComponent, NgClass, NgTemplateOutlet, TranslatePipe],
     templateUrl: './tabs.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './tabs.component.scss'
+    styleUrl: './tabs.component.css'
 })
 export class TabsComponent implements AfterContentChecked, AfterViewChecked, OnDestroy {
   private zone = inject(NgZone);

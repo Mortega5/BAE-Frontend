@@ -11,7 +11,7 @@ import { IconComponent } from 'src/app/shared/icon/icon.component';
     imports: [IconComponent, TranslatePipe],
     templateUrl: './empty-state.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './empty-state.component.scss'
+    styleUrl: './empty-state.component.css'
 })
 export class EmptyStateComponent {
   @Input() icon: AppIconName = 'inbox';

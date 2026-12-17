@@ -165,7 +165,7 @@ describe('ButtonComponent', () => {
     });
 
     it('should show the not-allowed cursor on the real button when disabled', () => {
-        // Deliberately no pointer-events:none anywhere in button.component.scss — that would
+        // Deliberately no pointer-events:none anywhere in button.component.css — that would
         // exclude the button from hit-testing, hiding this cursor and making a real mouse click's
         // hit-test fall through to the <app-button> host (which has its own independent native
         // (click) listener with no idea the button is disabled). Blocking relies purely on the

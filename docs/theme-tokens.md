@@ -178,7 +178,7 @@ These remain as fixed colors because they are part of the component's design rat
 
 ## Themes
 
-A theme only changes token values (`src/app/themes/*.theme.scss`). Components and templates never contain theme-specific colors or classes: if a page needs a different look in DOME, the token changes in `dome.theme.scss`, not the markup. DOME overrides the brand palette and its light-mode neutrals (`--theme-default-text`, `--theme-text-secondary`, `--form-hint-text`, `--theme-surface-muted`).
+A theme only changes token values (`src/app/themes/*.theme.scss`). Components and templates never contain theme-specific colors or classes: if a page needs a different look in DOME, the token changes in `dome.theme.css`, not the markup. DOME overrides the brand palette and its light-mode neutrals (`--theme-default-text`, `--theme-text-secondary`, `--form-hint-text`, `--theme-surface-muted`).
 
 ## Known gaps
 

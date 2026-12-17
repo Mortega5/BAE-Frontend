@@ -1,4 +1,4 @@
-// Colors come from the card tokens in styles.css, which already have a light and a dark value.
+/* Colors come from the card tokens in styles.css, which already have a light and a dark value. */
 .option-cards {
   display: grid;
   gap: 0.75rem;
@@ -36,7 +36,7 @@
   &.is-selected {
     border-color: var(--card-selected-border);
     background: var(--card-selected-bg);
-    // A second pixel of border without moving the content
+    /* A second pixel of border without moving the content */
     box-shadow: 0 0 0 1px var(--card-selected-border);
   }
 

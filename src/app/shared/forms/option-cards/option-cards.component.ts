@@ -15,7 +15,7 @@ let nextId = 0;
     selector: 'app-option-cards',
     imports: [IconComponent, TranslatePipe],
     templateUrl: './option-cards.component.html',
-    styleUrl: './option-cards.component.scss',
+    styleUrl: './option-cards.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OptionCardsComponent), multi: true }]
 })

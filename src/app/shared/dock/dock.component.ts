@@ -60,7 +60,7 @@ let nextId = 0;
     imports: [TranslatePipe, ButtonComponent],
     templateUrl: './dock.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './dock.component.scss'
+    styleUrl: './dock.component.css'
 })
 export class DockComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input() isOpen = false;

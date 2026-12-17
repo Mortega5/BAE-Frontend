@@ -47,7 +47,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     imports: [ActivateDirective, NgClass, FormsModule, TranslatePipe, ConfirmModalComponent, DynamicFormComponent, ButtonComponent,
         ModalComponent, DropdownPanelComponent, LoadingSpinnerComponent, StepperComponent, StepperStepDirective],
     templateUrl: './create-tender-modal.component.html',
-    styleUrl: './create-tender-modal.component.scss'
+    styleUrl: './create-tender-modal.component.css'
 })
 export class CreateTenderModalComponent implements OnInit, OnChanges {
   @Input() isOpen = false;

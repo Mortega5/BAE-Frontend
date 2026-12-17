@@ -88,7 +88,7 @@ const INPUT_THEME = EditorView.theme({
     selector: 'app-code-editor',
     imports: [ButtonComponent, TranslatePipe],
     templateUrl: './code-editor.component.html',
-    styleUrl: './code-editor.component.scss',
+    styleUrl: './code-editor.component.css',
     host: { class: 'block min-w-0 max-w-full' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [

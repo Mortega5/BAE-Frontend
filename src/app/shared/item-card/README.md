@@ -13,7 +13,7 @@ Same approach as [app-card](../content-card/README.md) and
 [app-button](../button/README.md): colors are CSS custom properties defined
 globally in [src/styles.css](../../../styles.css) (`--card-bg`, `--card-border`,
 `--card-selected-bg`, `--card-selected-border`, `--card-hover-border`, on `body` /
-`.dark body`) — `item-card.component.scss` only *consumes* them.
+`.dark body`) — `item-card.component.css` only *consumes* them.
 
 `--card-selected-border` and `--card-hover-border` both resolve to
 `--theme-primary-100` in light mode and `--theme-primary-50` in dark mode — the

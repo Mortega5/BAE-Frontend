@@ -141,8 +141,8 @@ You must register the new theme in two places for it to be loaded by the applica
 **File:** `src/styles.css`
 ``` css
 /* ... */
-@import 'app/themes/dome.theme.scss';
-@import 'app/themes/bae.theme.scss';
+@import 'app/themes/dome.theme.css';
+@import 'app/themes/bae.theme.css';
 @import 'app/themes/galaxy.theme.scss'; /* Add this line */
 /* ... */
 ```

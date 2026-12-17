@@ -18,7 +18,7 @@ export type ButtonJoin = 'start' | 'end';
     imports: [IconComponent],
     templateUrl: './button.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './button.component.scss'
+    styleUrl: './button.component.css'
 })
 export class ButtonComponent {
   @Input() variant: ButtonVariant = 'primary';
