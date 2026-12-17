@@ -181,10 +181,13 @@
           <p class="text-sm text-content-muted mt-2">{{ 'DATASETS._file_step_desc_update' | translate }}</p>
         </div>
         @if (selectedDatasets.length > 0) {
+        @if (!isDraft) {
+        <app-alert variant="warning" size="sm" [bordered]="true" data-cy="datasetChangesNotice">{{ 'DATASETS._locked_notice' | translate }}</app-alert>
+        }
         <app-dataset-file-panel [dataset]="selectedDatasets[0]" [form]="replaceForm" />
         @if (credentialsEnabled) {
         <app-credentials-config-section [model]="datasetCredentials" dataCy="datasetCredentialsConfiguration"
-          titleKey="DATASETS._credentials_title" descKey="DATASETS._credentials_desc"
+          [readonly]="!isDraft" titleKey="DATASETS._credentials_title" descKey="DATASETS._credentials_desc"
           requiredKey="DATASETS._credentials_required" />
         }
         } @else {
@@ -214,7 +217,10 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._apis_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'CREATE_PROD_SPEC._apis_update_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" />
+        @if (!isDraft) {
+        <app-alert variant="warning" size="sm" [bordered]="true" data-cy="apiLockedNotice">{{ 'DATASETS._locked_notice' | translate }}</app-alert>
+        }
+        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" [readonly]="!isDraft" />
       </div>
     </ng-template>
     }

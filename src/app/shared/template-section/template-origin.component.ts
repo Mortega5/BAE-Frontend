@@ -1,6 +1,6 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PlatformTemplateFields, TemplateBase } from 'src/app/models/template.model';
+import { PlatformTemplateFields, TemplateIdentity } from 'src/app/models/template.model';
 import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 
 /**
@@ -29,7 +29,7 @@ import { BadgeComponent } from 'src/app/shared/badge/badge.component';
   `
 })
 export class TemplateOriginComponent {
-  @Input() template?: TemplateBase & Partial<PlatformTemplateFields>;
+  @Input() template?: TemplateIdentity & Partial<PlatformTemplateFields>;
   /** The namespace of the texts of the kind, e.g. `POLICY_TEMPLATES`. */
   @Input({ required: true }) textKey!: string;
   /** The page of the administration: the labels that only it needs are shown. */

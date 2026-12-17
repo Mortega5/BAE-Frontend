@@ -1,30 +1,64 @@
 @if (valueType === 'credentialsConfiguration') {
-@if (showTemplatePicker) {
-<app-credential-config-picker class="mb-3 block" [target]="form" />
-}
-<!-- Advanced: the configuration, as fields or as JSON. The template picker above edits the same control, which keeps the configuration as text -->
-<div class="w-full rounded-lg border border-line bg-surface" data-cy="credentialsAdvanced">
-  <h3>
-    <button type="button" (click)="advancedOpen = !advancedOpen" data-cy="credentialsAdvancedToggle"
-      class="flex w-full items-center justify-between gap-3 p-4 font-medium text-content-muted"
-      [attr.aria-expanded]="advancedOpen" aria-controls="credentials-advanced-body">
-      <span class="text-accent">{{ 'CREDENTIAL_CONFIGS._advanced_title' | translate }}</span>
-      <svg class="size-4 text-accent transition-transform duration-500 ease-out"
-        [style.transform]="advancedOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
-      </svg>
-    </button>
-  </h3>
-  <div id="credentials-advanced-body" class="grid transition-[grid-template-rows] duration-300 ease-out"
-    [style.grid-template-rows]="advancedOpen ? '1fr' : '0fr'">
-    <div class="overflow-hidden">
-      <div class="flex flex-col gap-3 p-4 pt-0">
-        <app-credential-config-fields [control]="form.controls['value']" [readonly]="readonly" />
-      </div>
+<!-- The configuration is shown as a line and edited in a modal; while there is none, the box offers the saved ones next to the button that defines it. The picker and the fields work on the same control, which keeps the configuration as text -->
+<div class="flex w-full flex-col gap-3 rounded-lg border border-line bg-surface p-4" data-cy="credentialsSummary">
+  @if (summary; as current) {
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      @if (current.type) {
+      <p class="break-all text-sm font-semibold text-content" data-cy="credentialsSummaryType">{{ current.type }}</p>
+      }
+      <p class="text-xs text-content-muted">
+        {{ (current.readable ? 'CREDENTIAL_CONFIGS._summary_claims' : 'CREDENTIAL_CONFIGS._summary_unreadable') | translate: { count: current.claims } }}
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <app-button type="button" variant="secondary" size="sm" dataCy="credentialsEdit" (click)="open()">
+        {{ (readonly ? 'CREDENTIAL_CONFIGS._summary_view' : 'CREDENTIAL_CONFIGS._summary_edit') | translate }}
+      </app-button>
+      @if (!readonly) {
+      <app-button type="button" variant="danger" [outline]="true" size="sm" dataCy="credentialsClear" (click)="clear()">
+        {{ 'CREDENTIAL_CONFIGS._summary_remove' | translate }}
+      </app-button>
+      }
     </div>
   </div>
+  } @else {
+  <p class="text-sm text-content-muted" data-cy="credentialsSummaryNone">{{ 'CREDENTIAL_CONFIGS._summary_none' | translate }}</p>
+  @if (!readonly) {
+  <div class="flex items-center gap-2">
+    @if (showTemplatePicker) {
+    <app-credential-config-picker class="block min-w-0 flex-1" [target]="form" [notice]="false" />
+    }
+    <app-button type="button" variant="secondary" dataCy="credentialsEdit" (click)="open()">
+      {{ 'CREDENTIAL_CONFIGS._summary_define' | translate }}
+    </app-button>
+  </div>
+  }
+  }
 </div>
+<app-modal [visible]="modalOpen" width="max-w-4xl" (closed)="cancel()">
+  <div appCardHeader>
+    <h3 class="text-xl font-bold text-content">{{ 'CREDENTIAL_CONFIGS._advanced_title' | translate }}</h3>
+  </div>
+  @if (modalOpen) {
+  <div class="flex max-h-[65vh] flex-col gap-3 overflow-y-auto" data-cy="credentialsModal">
+    @if (showTemplatePicker) {
+    <app-credential-config-picker class="block" [target]="form" />
+    }
+    <app-credential-config-fields [control]="form.controls['value']" [readonly]="readonly" />
+  </div>
+  }
+  <div appCardFooter class="flex w-full justify-end gap-2">
+    @if (readonly) {
+    <app-button type="button" variant="secondary" dataCy="credentialsClose" (click)="cancel()">{{ 'CREDENTIAL_CONFIGS._summary_close' | translate }}</app-button>
+    } @else {
+    <app-button type="button" variant="secondary" dataCy="credentialsCancel" (click)="cancel()">{{ 'CONFIRM_MODAL._cancel' | translate }}</app-button>
+    <app-button type="button" variant="primary" dataCy="credentialsAccept" [disabled]="form.controls['value'].invalid" (click)="accept()">
+      {{ 'CREDENTIAL_CONFIGS._summary_accept' | translate }}
+    </app-button>
+    }
+  </div>
+</app-modal>
 } @else {
 <app-dynamic-form [fields]="fields" [formGroup]="form" [columns]="3" />
 }

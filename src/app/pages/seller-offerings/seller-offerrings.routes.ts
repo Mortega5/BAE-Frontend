@@ -5,7 +5,7 @@ import { environment } from 'src/environments/environment';
 import { CredentialConfigFormComponent } from './offerings/seller-credential-configs/credential-config-form/credential-config-form.component';
 import { SellerCredentialConfigsComponent } from './offerings/seller-credential-configs/seller-credential-configs.component';
 import { PolicyTemplateFormComponent } from './offerings/seller-policy-templates/policy-template-form/policy-template-form.component';
-import { SellerPolicyTemplatesComponent } from './offerings/seller-policy-templates/seller-policy-templates.component';
+import { PolicyTemplatesComponent } from './offerings/seller-policy-templates/seller-policy-templates.component';
 import { CreateCatalogComponent } from './offerings/seller-catalogs/create-catalog/create-catalog.component';
 import { SellerCatalogsComponent } from './offerings/seller-catalogs/seller-catalogs.component';
 import { UpdateCatalogComponent } from './offerings/seller-catalogs/update-catalog/update-catalog.component';
@@ -162,8 +162,8 @@ export const sellerOfferingsRoutes: Routes = [
     path: segments.policyTemplates,
     canActivate: [policyTemplatesEnabled],
     children: [
-      { path: '', component: SellerPolicyTemplatesComponent },
-      { path: segments.new, component: PolicyTemplateFormComponent, data: { mode: 'create' }, canDeactivate: [unsavedChangesGuard] },
+      { path: '', component: PolicyTemplatesComponent },
+      // A seller only looks at a template: making one is the administrator's
       { path: segments.id, component: PolicyTemplateFormComponent, data: { mode: 'update' }, canDeactivate: [unsavedChangesGuard] },
     ],
   },

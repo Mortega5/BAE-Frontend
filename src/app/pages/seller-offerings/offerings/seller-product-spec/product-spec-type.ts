@@ -60,4 +60,4 @@ export const isSoldKindCharacteristic = (characteristic: ProductSpecificationCha
 /** The characteristics of a product specification that a seller edits as its metadata and configuration options: not the ones the portal writes
  * (see above), nor the compliance certificates and the data space configuration, which have their own steps. */
 export const isSellerCharacteristic = (characteristic: ProductSpecificationCharacteristic): boolean =>
-  !isSoldKindCharacteristic(characteristic) && !characteristic?.name?.startsWith('Compliance:') && characteristic?.valueType !== 'credentialsConfiguration' && !isHelmDeploymentCharacteristic(characteristic);
+  !isSoldKindCharacteristic(characteristic) && characteristic?.valueType !== 'contractManagementTarget' && !characteristic?.name?.startsWith('Compliance:') && characteristic?.valueType !== 'credentialsConfiguration' && !isHelmDeploymentCharacteristic(characteristic);

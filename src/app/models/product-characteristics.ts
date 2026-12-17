@@ -23,8 +23,8 @@ export interface CharacteristicGroups {
 }
 
 /** The value types the portal keeps in the characteristics of a product for itself: the access policies, the credentials,
- * and the mark of a product that sells a dataset. */
-const INTERNAL_VALUE_TYPES = ['authorizationPolicy', 'credentialsConfiguration', 'dataset'];
+ * the mark of a product that sells a dataset, and where the proxy has the policies installed (`contractManagementTarget`, which is the proxy's). */
+const INTERNAL_VALUE_TYPES = ['authorizationPolicy', 'credentialsConfiguration', 'dataset', 'contractManagementTarget'];
 
 /** What of a value of a characteristic the texts here read: the value, or the range it covers, with its unit. */
 export interface CharacteristicValueLike {

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { fetchAllPages, PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { TemplateBase, TemplateFormBase } from 'src/app/models/template.model';
+import { TemplateFormBase, TemplateIdentity } from 'src/app/models/template.model';
 import { pagedGet } from './paged-http';
 
 /** How many names a copy tries (the name with "(copy)", "(copy 2)"…) before it gives up. */
@@ -16,7 +16,7 @@ export interface TemplateRemover {
  * The templates of one kind that the proxy keeps for the user, or for the organisation they act for (the proxy decides which): the calls
  * that every kind has, the same for all. A kind extends it with its route and with whatever else its endpoint offers.
  */
-export abstract class TemplateHttpService<T extends TemplateBase, F extends TemplateFormBase> implements TemplateRemover {
+export abstract class TemplateHttpService<T extends TemplateIdentity, F extends TemplateFormBase> implements TemplateRemover {
   protected constructor(protected readonly http: HttpClient, protected readonly url: string) {}
 
   /** What of a template goes into the copy that "Duplicate" makes, under the name given: its content, not whose it is nor its switches. */

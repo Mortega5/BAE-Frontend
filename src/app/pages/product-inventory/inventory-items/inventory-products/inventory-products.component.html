@@ -80,21 +80,14 @@
         </app-button>
       </app-empty-state>
       }
-      @if (loading_more) {
-      <div class="size-full min-h-[280px] flex items-center justify-center">
-        <app-loading-spinner containerClass="" data-cy="loadMoreLoading" />
-      </div>
-      } @else if (hasMore) {
-      <button type="button" data-cy="loadMore" (click)="next()"
-        class="size-full min-h-[280px] flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line-input text-content-muted hover:border-primary-100 hover:text-primary-100 dark:hover:border-primary-50 dark:hover:text-primary-50 transition-colors">
-        <svg class="size-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
-        <span class="text-sm font-medium">{{ 'PRODUCT_INVENTORY._load_more' | translate }}</span>
-      </button>
-      }
     </div>
+    @if (hasMore) {
+    <div class="mt-6 flex justify-center">
+      <app-button variant="primary" [disabled]="loading_more" dataCy="loadMore" (click)="next()">
+        {{ (loading_more ? 'PRODUCT_INVENTORY._loading_more' : 'PRODUCT_INVENTORY._load_more') | translate }}
+      </app-button>
+    </div>
+    }
     }
   </app-card>
 

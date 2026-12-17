@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { LeaveConfirmable } from 'src/app/guard/unsaved-changes.guard';
 import { FormField } from 'src/app/models/formFields/form-field.model';
-import { PlatformTemplateFields, TemplateBase, TemplateFormBase } from 'src/app/models/template.model';
+import { PlatformTemplateFields, TemplateFormBase, TemplateIdentity } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TemplateHttpService } from 'src/app/services/template-http.service';
 import { TemplateFormShellComponent } from './template-form-shell.component';
@@ -29,7 +29,7 @@ export const templateFormFields = (textKey: string, prefix: string): FormField[]
  * `_delete_confirm_title`/`_message`, `_save_success`, `_save_error`, `_name_taken`, `_delete_success` and `_delete_error`.
  */
 @Directive()
-export abstract class TemplateFormPage<T extends TemplateBase, F extends TemplateFormBase> implements OnInit, LeaveConfirmable {
+export abstract class TemplateFormPage<T extends TemplateIdentity, F extends TemplateFormBase> implements OnInit, LeaveConfirmable {
   @ViewChild(TemplateFormShellComponent) private shell?: TemplateFormShellComponent;
 
   protected abstract readonly service: TemplateHttpService<T, F>;

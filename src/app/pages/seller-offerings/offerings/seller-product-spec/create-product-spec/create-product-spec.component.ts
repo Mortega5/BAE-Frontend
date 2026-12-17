@@ -445,7 +445,7 @@ export class CreateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   /** The policy of the DSP configuration, which is the authorization policy of the product: it can be loaded from the predefined policies. */
   dspPolicyFields: FormField[] = withDspContext([
-    { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true, predefined: 'authorization' }
+    { type: 'odrlPolicy', name: 'policyConfig', label: 'CREATE_PROD_SPEC._dsp_policyConfig', required: true, predefined: true }
   ])
 
   get dspCredentialsForm(): FormGroup {

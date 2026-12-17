@@ -3,10 +3,14 @@
  * whatever it holds. Using one is a COPY: what is in it goes into the product that is being made and nothing there says which
  * template it came from, so changing or removing a template never changes what was copied.
  */
-export interface TemplateBase {
+export interface TemplateIdentity {
   id: string;
   name: string;
   description?: string;
+}
+
+/** What a template that the proxy keeps for an organisation also has: when it was made and changed. */
+export interface TemplateBase extends TemplateIdentity {
   /** Starts at 1 and goes up every time the template is replaced. */
   version: number;
   createdAt: string;

@@ -1,4 +1,5 @@
 import { ApiOperation } from '../models/api-access.model';
+import { withRestrictions } from '../shared/forms/claim-restrictions/claim-restrictions';
 
 /** The access policy of the product of an API. Contract-management reads the first product characteristic of value type
  * `authorizationPolicy`, whose value is a list of policies, each with a `odrl:uid` and exactly one `odrl:permission` object.
@@ -66,7 +67,7 @@ export function buildOperationPolicy(serviceSpecId: string, apiUrl: string, oper
   if (operation.action === 'custom') {
     return { ...JSON.parse(operation.policy ?? '{}'), 'odrl:uid': apiPolicyUid(serviceSpecId, operation.id) };
   }
-  return {
+  const policy = {
     '@context': { odrl: 'http://www.w3.org/ns/odrl/2/' },
     '@type': 'odrl:Policy',
     'odrl:uid': apiPolicyUid(serviceSpecId, operation.id),
@@ -79,6 +80,7 @@ export function buildOperationPolicy(serviceSpecId: string, apiUrl: string, oper
       'odrl:action': { '@id': `odrl:${operation.action}` },
     },
   };
+  return withRestrictions(policy, operation.restrictions ?? []);
 }
 
 /** The `authorizationPolicy` characteristic of the product of an API: every operation of the API, nothing else. */

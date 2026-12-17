@@ -1,20 +1,3 @@
-import { PolicyTemplate, PolicyUse } from 'src/app/models/policy-template.model';
-
-/**
- * Which of the predefined policies a field offers. A policy that names no use is for all of them. With `use` the ones that name it (or none)
- * come first and the rest are only offered when `showAll`; without `use` (a field that is not for one use in particular) every one is offered.
- * It is a hint, not a rule: what the field really needs of a policy is checked where it is used.
- */
-export function policiesFor(all: PolicyTemplate[], use: PolicyUse | undefined, showAll: boolean): PolicyTemplate[] {
-  if (use === undefined || showAll) return all;
-  return all.filter((template) => appliesTo(template, use));
-}
-
-/** Whether a policy is meant for a use: it names it, or it names none (all of them). */
-export function appliesTo(template: PolicyTemplate, use: PolicyUse): boolean {
-  return template.appliesTo.length === 0 || template.appliesTo.includes(use);
-}
-
 /** The keys of the root of a policy that name it. What is under them (the `@id` of an action, of an operator…) is vocabulary, and is never touched. */
 const ID_KEYS = ['@id', 'odrl:uid', 'uid'] as const;
 

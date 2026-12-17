@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
 import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { CredentialsConfigSectionComponent } from 'src/app/shared/forms/credentials-config/credentials-config-section.component';
+import { ClaimRestrictionsComponent } from 'src/app/shared/forms/claim-restrictions/claim-restrictions.component';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { DatasetFileFormatComponent } from '../dataset-file-panel/dataset-file-panel.component';
 import { DatasetSourceModel } from './dataset-source.model';
@@ -9,7 +10,7 @@ import { DatasetSourceModel } from './dataset-source.model';
  * shows (the dataset or the product picked) is given by the form, as the content of this one. */
 @Component({
     selector: 'app-dataset-source',
-    imports: [DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent, RevealComponent],
+    imports: [DynamicFormComponent, DatasetFileFormatComponent, CredentialsConfigSectionComponent, RevealComponent, ClaimRestrictionsComponent],
     host: { class: 'flex flex-col gap-5' },
     template: `
     <app-dynamic-form class="block" [fields]="model.sourceFields" [formGroup]="model.sourceForm" />
@@ -18,6 +19,11 @@ import { DatasetSourceModel } from './dataset-source.model';
       <ng-content />
     </div>
     } @else {
+    @if (model.urlSource) {
+    <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.urlFields" [formGroup]="model.urlForm" />
+    } @else {
+    <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
+    }
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <app-dynamic-form class="block" [fields]="model.fields" [formGroup]="model.form" />
       @if (model.urlSource) {
@@ -26,21 +32,19 @@ import { DatasetSourceModel } from './dataset-source.model';
       <app-dataset-file-format animate.enter="anim-swap" class="block" [form]="model.fileForm" />
       }
     </div>
-    @if (model.urlSource) {
-    <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.urlFields" [formGroup]="model.urlForm" />
-    } @else {
-    <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="model.fileFields" [formGroup]="model.fileForm" />
-    }
-    }
-    @if (credentials && (!model.existing || credentialsOnExisting)) {
-    <!-- Under the file or the endpoint: the credentials the buyer has to present, kept in the product of the dataset -->
-    <app-credentials-config-section [model]="model.credentials" dataCy="datasetCredentialsConfiguration" titleKey="DATASETS._credentials_title"
-      descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
     }
     @if (custom) {
     <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out">
       <app-dynamic-form [fields]="model.policyFields" [formGroup]="model.policyForm" />
     </app-reveal>
+    }
+    @if (credentials && (!model.existing || credentialsOnExisting)) {
+    <!-- Under the policy: the credentials the buyer has to present, kept in the product of the dataset -->
+    <app-credentials-config-section [model]="model.credentials" dataCy="datasetCredentialsConfiguration" titleKey="DATASETS._credentials_title"
+      descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
+    }
+    @if (credentials && !model.existing) {
+    <app-claim-restrictions [claims]="model.claims" [restrictions]="model.restrictions" (restrictionsChange)="model.setRestrictions($event)" />
     }
   `
 })
@@ -62,7 +66,7 @@ export class DatasetSourceComponent implements DoCheck {
   @Input({ required: true }) model!: DatasetSourceModel;
   /** The dataset sold has the seller's policy: the one picked, or the one a new dataset is made with. */
   @Input() custom = false;
-  /** Asks for the credentials configuration of the dataset's product, under the file or the endpoint. */
+  /** Asks for the credentials configuration of the dataset's product, under the policy. */
   @Input() credentials = false;
   /** It is asked for when the dataset reused is picked too, for the form whose product is always a new one (the offer's reuses the product, which has its own). */
   @Input() credentialsOnExisting = false;

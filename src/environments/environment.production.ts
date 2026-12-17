@@ -124,6 +124,8 @@ export const environment = {
   API_ACCESS_ENABLED: false,
   CREDENTIAL_TEMPLATES_ENABLED: false,
   POLICY_TEMPLATES_ENABLED: false,
+  // Where the claims of a credential are in the token the buyer presents: what a policy that restricts by a claim reads them under
+  CREDENTIAL_CLAIMS_ROOT: '$.verifiableCredential.credentialSubject',
   BLUEPRINTS_ENABLED: true,
   SOFTWARE_ENABLED: true,
   DSP_CONTRACT_DEFINITION_SCHEMA: 'https://raw.githubusercontent.com/wistefan/edc-dsc/refs/heads/init/schemas/contract-definition.json',

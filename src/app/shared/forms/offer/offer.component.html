@@ -49,7 +49,7 @@
 
   <app-stepper [allUnlocked]="isUpdate" [canAdvance]="canAdvance" [loading]="loading"
     [submitLabel]="isUpdate ? (offerKind ? updateKindKey : 'UPDATE_OFFER._finish_update') : createKindKey" [submitAlwaysVisible]="isUpdate"
-    [submitDisabled]="!canSubmit || loading" (stepChanged)="onStepChanged($event)" (submitted)="submitForm()">
+    [submitDisabled]="!canSubmit || loading" [beforeNext]="beforeNext" (stepChanged)="onStepChanged($event)" (submitted)="submitForm()">
 
     <ng-template stepperStep="CREATE_OFFER._step_general_info" stepId="general">
       <div class="flex flex-col gap-5">
@@ -187,7 +187,10 @@
           <h2 class="text-2xl font-bold text-content">{{ 'API_ACCESS._step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'API_ACCESS._step_desc' | translate }}</p>
         </div>
-        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" />
+        @if (productLocked) {
+        <app-alert variant="warning" size="sm" [bordered]="true" data-cy="apiLockedNotice">{{ 'DATASETS._locked_notice' | translate }}</app-alert>
+        }
+        <app-api-source [model]="apiSource" [choice]="false" [credentials]="credentialsEnabled" [readonly]="productLocked" />
       </div>
     </ng-template>
     } @else if (blueprintOffer) {
@@ -233,10 +236,22 @@
           <h2 class="text-2xl font-bold text-content">{{ 'CREATE_PROD_SPEC._datasets_step' | translate }}</h2>
           <p class="text-sm text-content-muted mt-2">{{ 'DATASETS._file_step_desc_update' | translate }}</p>
         </div>
-        <app-dataset-file-panel [dataset]="storedDataset" [form]="replaceForm" />
+        @if (productLocked) {
+        <app-alert variant="warning" size="sm" [bordered]="true" data-cy="datasetLockedNotice">{{ 'DATASETS._locked_notice' | translate }}</app-alert>
+        }
+        <app-dataset-file-panel [dataset]="storedDataset" [form]="replaceForm" [policyState]="datasetPolicyState" />
+        @if (datasetPolicyState === 'editable') {
+        <app-dynamic-form class="block" [fields]="datasetPolicy.visibilityFields" [formGroup]="datasetPolicy.visibilityForm" />
+        }
+        @if (datasetPolicy.kind === 'custom') {
+        <app-dynamic-form class="block" [fields]="datasetPolicy.fields" [formGroup]="datasetPolicy.form" />
+        }
         @if (credentialsEnabled) {
         <app-credentials-config-section [model]="datasetCredentials" dataCy="datasetCredentialsConfiguration" titleKey="DATASETS._credentials_title"
-          descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" />
+          descKey="DATASETS._credentials_desc" requiredKey="DATASETS._credentials_required" [readonly]="productLocked" />
+        @if (datasetPolicy.kind !== 'none' && !productLocked) {
+        <app-claim-restrictions [claims]="datasetClaims" [restrictions]="datasetPolicy.restrictions" (restrictionsChange)="datasetPolicy.setRestrictions($event)" />
+        }
         }
       </div>
     </ng-template>

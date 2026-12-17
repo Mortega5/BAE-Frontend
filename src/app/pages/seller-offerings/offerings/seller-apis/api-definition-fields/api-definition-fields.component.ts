@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PolicyClaim } from 'src/app/shared/forms/claim-restrictions/claim-restrictions';
 import { ApiOperation } from 'src/app/models/api-access.model';
 import { ApiOperationsEditorComponent } from '../api-operations-editor/api-operations-editor.component';
 
@@ -13,5 +14,8 @@ import { ApiOperationsEditorComponent } from '../api-operations-editor/api-opera
 })
 export class ApiDefinitionFieldsComponent {
   @Input() operations: ApiOperation[] = [];
+  @Input() readonly = false;
+  /** The claims of the API's credentials that its policies can be restricted by. */
+  @Input() claims: PolicyClaim[] = [];
   @Output() operationsChange = new EventEmitter<ApiOperation[]>();
 }

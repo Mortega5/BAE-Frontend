@@ -7,6 +7,7 @@ import { CredentialsConfigModel } from 'src/app/shared/forms/credentials-config/
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { environment } from 'src/environments/environment';
 import { DATASET_FILE_FIELD, DATASET_URL_FIELD } from '../dataset-file-panel/dataset-file-panel.component';
+import { ClaimRestriction, claimsOf, PolicyClaim, restrictionsOf, withoutOrphans, withRestrictions } from 'src/app/shared/forms/claim-restrictions/claim-restrictions';
 import { checkDatasetPolicy, DATASET_POLICY_TEMPLATE, JsonObject } from '../dataset-policy';
 import { DATASET_SOLD_VISIBILITY_FIELD } from '../dataset-visibility';
 
@@ -29,7 +30,9 @@ export class DatasetSourceModel {
   /** The seller's access policy for a custom dataset; kept while the same dataset stays chosen. */
   readonly policyForm = new FormGroup({ policy: new FormControl(DATASET_POLICY_TEMPLATE) });
   readonly policyFields: FormField[] = [{
-    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', help: 'DATASETS._policy_hint', required: true, rows: 12, predefined: 'dataset', dataCy: 'datasetPolicy',
+    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', help: 'DATASETS._policy_hint', required: true, rows: 12, predefined: true, dataCy: 'datasetPolicy',
+    // The marketplace serves an uploaded file, so its own PAP installs the policy, whatever contract management the organisation has
+    local: () => this.fileSource,
     // The policy is judged by `checkDatasetPolicy` and, when the proxy refuses it (422), by the server: the field shows both in its foot
     externalError: () => this.policyError(true) ?? (this.policyServerError || undefined),
   }];
@@ -45,6 +48,41 @@ export class DatasetSourceModel {
   constructor(existingHint: string, readonly credentialsEnabled = false) {
     this.sourceFields = [datasetSourceFieldWithExisting(this.filesEnabled, existingHint)];
     this.sourceForm = buildFormGroup(this.sourceFields);
+    this.credentials.form.controls.value.valueChanges.subscribe(() => this.dropOrphanRestrictions());
+  }
+
+  /** The claims of the credentials configuration that the policy can restrict by. */
+  get claims(): PolicyClaim[] {
+    return claimsOf(this.credentials.object);
+  }
+
+  /** The conditions on claims of a dataset that has the policy the system makes: it has no text to write them in, so they are kept here. */
+  private conditions: ClaimRestriction[] = [];
+
+  /** The conditions on claims that the policy has now: the ones in the text of the seller's policy, or the ones for the policy the system makes. */
+  get restrictions(): ClaimRestriction[] {
+    return this.newIsCustom ? restrictionsOf(checkDatasetPolicy(this.policyForm.value.policy).policy) : this.conditions;
+  }
+
+  /** Writes the conditions on claims into the policy the seller is editing, which is not written while it is not a policy yet. */
+  setRestrictions(restrictions: ClaimRestriction[]): void {
+    if (!this.newIsCustom) {
+      this.conditions = restrictions;
+      return;
+    }
+    const policy = checkDatasetPolicy(this.policyForm.value.policy).policy;
+    if (!policy) return;
+    this.policyForm.controls.policy.setValue(JSON.stringify(withRestrictions(policy, restrictions), null, 2));
+    this.policyForm.controls.policy.markAsDirty();
+  }
+
+  /** A condition on a claim goes when its credentials configuration no longer has the claim, which is also when the configuration is taken away.
+   * A configuration that is being typed (not JSON yet) leaves them alone. */
+  private dropOrphanRestrictions(): void {
+    if (this.credentials.text !== '' && !this.credentials.object) return;
+    const current = this.restrictions;
+    const kept = withoutOrphans(current, this.claims);
+    if (kept.length !== current.length) this.setRestrictions(kept);
   }
 
   get filesEnabled(): boolean {
@@ -77,13 +115,16 @@ export class DatasetSourceModel {
   policyError(custom: boolean): string | undefined {
     return custom ? checkDatasetPolicy(this.policyForm.value.policy).error : undefined;
   }
-  /** The policy the seller wrote, when the dataset sold has it (`custom`). */
+  /** The policy the seller wrote, when the dataset sold has it (`custom`); otherwise the one that grants reading it, when there are conditions on
+   * claims to add to it, and none when there are not (the system makes it). */
   policy(custom: boolean): JsonObject | undefined {
-    return custom ? checkDatasetPolicy(this.policyForm.value.policy).policy : undefined;
+    if (custom) return checkDatasetPolicy(this.policyForm.value.policy).policy;
+    return this.conditions.length > 0 ? withRestrictions(JSON.parse(DATASET_POLICY_TEMPLATE), this.conditions) : undefined;
   }
   /** The draft is only worth keeping for the dataset it was written for. */
   resetPolicy(): void {
     this.policyForm.reset({ policy: DATASET_POLICY_TEMPLATE });
+    this.conditions = [];
   }
 
   /** Makes the dataset the seller described, named after what is sold, and tells the progress of its file (a percentage, then null) while it is

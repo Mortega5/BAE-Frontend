@@ -1,22 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PolicyTemplate } from 'src/app/models/policy-template.model';
-import { BadgeComponent } from 'src/app/shared/badge/badge.component';
 import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { CopyButtonComponent } from 'src/app/shared/copy-button/copy-button.component';
 import { TabDirective } from 'src/app/shared/tabs/tab.directive';
 import { TabsComponent } from 'src/app/shared/tabs/tabs.component';
 import { NewTabLinkDirective } from 'src/app/shared/new-tab-link/new-tab-link.directive';
-import { SellerOfferingsPaths } from '../../seller-offerings.paths';
+import { AdminPaths } from 'src/app/pages/admin/admin.paths';
+import { SellerOfferingsPaths } from 'src/app/pages/seller-offerings/seller-offerings.paths';
+import { ActivatedRoute } from '@angular/router';
 
-/** The preview of a predefined policy in the bottom dock of its list: its description, the uses it is meant for and the policy itself as the JSON it
+/** The preview of a predefined policy in the bottom dock of its list: its description and the policy itself as the JSON it
  * is. The list has all of it, so there is no request of its own. */
 @Component({
-    selector: 'app-policy-template-detail',
-    imports: [CommonModule, TranslatePipe, BadgeComponent, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
+  selector: 'app-policy-template-detail',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CommonModule, TranslatePipe, ButtonComponent, CopyButtonComponent, NewTabLinkDirective, TabsComponent, TabDirective],
+  template: `
     @if (policy) {
     <div class="grid gap-8 md:grid-cols-3" data-cy="policyTemplateDetail">
       <div class="flex flex-col gap-5 md:col-span-2">
@@ -65,36 +66,6 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
 
       <aside class="flex flex-col gap-5">
         <dl class="grid content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-content-muted">{{ 'POLICY_TEMPLATES._applies_to' | translate }}</dt>
-          <dd class="text-content">
-            @if (policy.appliesTo.length > 0) {
-              @for (use of policy.appliesTo; track use; let last = $last) {{{ 'POLICY_TEMPLATES._use_' + use | translate }}{{ last ? '' : ', ' }}}
-            } @else {
-              {{ 'POLICY_TEMPLATES._applies_to_all' | translate }}
-            }
-          </dd>
-
-          <dt class="text-content-muted">{{ 'POLICY_TEMPLATES._origin' | translate }}</dt>
-          <dd class="flex flex-wrap items-center gap-1.5 text-content" data-cy="policyTemplateDetailOrigin">
-            @if (policy.scope === 'platform') {
-              <bae-badge variant="plain" status="info" [label]="'POLICY_TEMPLATES._platform' | translate"></bae-badge>
-            } @else {
-              {{ 'POLICY_TEMPLATES._scope_own' | translate }}
-            }
-            @if (policy.enabled === false) {
-              <bae-badge variant="plain" status="warning" [label]="'POLICY_TEMPLATES._disabled' | translate"></bae-badge>
-            }
-            @if (policy.readOnly) {
-              <bae-badge variant="plain" status="neutral" [label]="'POLICY_TEMPLATES._read_only' | translate"></bae-badge>
-            }
-          </dd>
-
-          <dt class="text-content-muted">{{ 'OFFERINGS._detail_version' | translate }}</dt>
-          <dd class="text-content">{{ policy.version }}</dd>
-
-          <dt class="text-content-muted">{{ 'OFFERINGS._last_update' | translate }}</dt>
-          <dd class="text-content">{{ policy.updatedAt ? (policy.updatedAt | date: 'dd/MM/yy, HH:mm') : '-' }}</dd>
-
           <dt class="text-content-muted">ID</dt>
           <dd class="flex min-w-0 items-center gap-1.5 text-xs text-content-secondary">
             <app-copy-button [value]="policy.id"></app-copy-button>
@@ -110,9 +81,11 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
       </aside>
     </div>
     }
-  `
+  `,
 })
 export class PolicyTemplateDetailComponent {
+  /** The page of the administration opens the template there; the seller's opens it in the seller's section. */
+  private readonly platform = inject(ActivatedRoute).snapshot.data['platform'] === true;
   @Input() policy?: PolicyTemplate;
   tab = 'policy';
 
@@ -130,6 +103,6 @@ export class PolicyTemplateDetailComponent {
   }
 
   get editPath(): string {
-    return SellerOfferingsPaths.policyTemplates.edit(this.policy!.id);
+    return (this.platform ? AdminPaths : SellerOfferingsPaths).policyTemplates.edit(this.policy!.id);
   }
 }

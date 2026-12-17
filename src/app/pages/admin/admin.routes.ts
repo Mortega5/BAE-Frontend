@@ -5,7 +5,7 @@ import { unsavedChangesGuard } from 'src/app/guard/unsaved-changes.guard';
 import { CredentialConfigFormComponent } from 'src/app/pages/seller-offerings/offerings/seller-credential-configs/credential-config-form/credential-config-form.component';
 import { SellerCredentialConfigsComponent } from 'src/app/pages/seller-offerings/offerings/seller-credential-configs/seller-credential-configs.component';
 import { PolicyTemplateFormComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/policy-template-form/policy-template-form.component';
-import { SellerPolicyTemplatesComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/seller-policy-templates.component';
+import { PolicyTemplatesComponent } from 'src/app/pages/seller-offerings/offerings/seller-policy-templates/seller-policy-templates.component';
 import { environment } from 'src/environments/environment';
 import { ADMIN_SECTION_ORDER, AdminSection, adminSectionUrl, canManageCategories, canOpenAdminSection } from './admin.access';
 import { AdminPaths } from './admin.paths';
@@ -59,7 +59,7 @@ export const adminRoutes: Routes = [
     path: segments.policyTemplates,
     canActivate: [adminSectionGuard('policyTemplates'), policyTemplatesEnabled],
     children: [
-      { path: '', component: SellerPolicyTemplatesComponent, data: { platform: true } },
+      { path: '', component: PolicyTemplatesComponent, data: { platform: true } },
       { path: segments.new, component: PolicyTemplateFormComponent, data: { mode: 'create', platform: true }, canDeactivate: [unsavedChangesGuard] },
       { path: segments.id, component: PolicyTemplateFormComponent, data: { mode: 'update', platform: true }, canDeactivate: [unsavedChangesGuard] },
     ],

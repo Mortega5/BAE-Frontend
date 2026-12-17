@@ -27,6 +27,8 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
 
   /** The form of the value of the characteristic: its `value` control holds the JSON text. */
   @Input({ required: true }) target!: FormGroup;
+  /** Whether the note that it copies is shown under the select. */
+  @Input() notice = true;
 
   templates: CredentialConfigTemplate[] = [];
   /** Whether the list has come: until then the picker is drawn (empty), so a section that grows when it appears measures its real height. */
@@ -45,8 +47,8 @@ export class CredentialConfigPickerComponent implements OnInit, OnDestroy {
     // The select is there from the first moment, with no options yet: a section that grows when it appears measures its height with the select in it
     // (it used to be drawn after the list came, so the section jumped when the animation ended)
     const field: SelectableFormField = {
-      type: 'select', name: 'template', label: 'CREDENTIAL_CONFIGS._picker_label', searchable: true, showSearch: true,
-      placeholder: 'CREDENTIAL_CONFIGS._picker_placeholder', dataCy: 'credentialConfigPicker', options: [],
+      type: 'select', name: 'template', label: '', searchable: true, showSearch: true,
+      placeholder: 'CREDENTIAL_CONFIGS._picker_label', dataCy: 'credentialConfigPicker', options: [],
     };
     this.fields = [field];
     try {

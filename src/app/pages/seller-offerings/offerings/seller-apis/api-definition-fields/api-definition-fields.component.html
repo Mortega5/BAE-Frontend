@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-5" data-cy="apiDefinitionFields">
   <div>
-    <h3 class="mb-1 text-lg font-semibold text-content">{{ 'API_ACCESS._operations_title' | translate }}</h3>
+    <h3 class="mb-1 text-xl font-bold text-content">{{ 'API_ACCESS._operations_title' | translate }}<span class="text-danger" aria-hidden="true" data-cy="apiOperationsRequiredMark"> *</span></h3>
     <p class="mb-3 text-sm text-content-muted">{{ 'API_ACCESS._product_new_operations_desc' | translate }}</p>
-    <app-api-operations-editor [operations]="operations" (operationsChange)="operationsChange.emit($event)" />
+    <app-api-operations-editor [operations]="operations" [readonly]="readonly" [claims]="claims" (operationsChange)="operationsChange.emit($event)" />
   </div>
 </div>

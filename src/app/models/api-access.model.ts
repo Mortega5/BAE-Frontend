@@ -1,3 +1,4 @@
+import type { ClaimRestriction } from 'src/app/shared/forms/claim-restrictions/claim-restrictions';
 /** Selling an API. The API is a ServiceSpecification whose characteristics hold its whole definition, as a dataset served
  * from an address is; the product is a ProductSpecification that points at it and carries the access policy that
  * contract-management installs. The seller's own data space connector serves and protects the API, so the address is
@@ -39,6 +40,8 @@ export interface ApiOperation {
   /** Only when `action` is `custom`: the ODRL policy as JSON text. It is kept as text because the TM Forum stores
    * JSON-LD and would reshape a nested object. */
   policy?: string;
+  /** Conditions on the claims of the buyer's credential that the generated policy adds to the path. A custom policy says its own. */
+  restrictions?: ClaimRestriction[];
 }
 
 /** The API as the seller edits it; the ServiceSpecification characteristics are built from and read into it. */

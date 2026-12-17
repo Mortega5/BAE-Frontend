@@ -8,6 +8,8 @@ import { ButtonComponent } from 'src/app/shared/button/button.component';
 import { buildFormGroup } from 'src/app/shared/forms/dynamic-form/build-form-group.util';
 import { DynamicFormComponent } from 'src/app/shared/forms/dynamic-form/dynamic-form.component';
 import { API_POLICY_TEMPLATE } from 'src/app/services/api-policy';
+import { ClaimRestrictionsComponent } from 'src/app/shared/forms/claim-restrictions/claim-restrictions.component';
+import { ClaimRestriction, PolicyClaim, withoutOrphans } from 'src/app/shared/forms/claim-restrictions/claim-restrictions';
 import { operationErrors } from '../api-validation';
 
 interface OperationRow {
@@ -18,11 +20,17 @@ interface OperationRow {
   customFields: FormField[];
   /** Whether the row shows its fields or only its summary (id, access and path). */
   open: boolean;
+  /** Whether the row has finished opening: until then its content is clipped by the animation, and after it a dropdown can go past its edge. */
+  settled: boolean;
   /** Whether the access was custom the last time it was looked at, to tell a row that turns custom now from one that already was. */
   custom?: boolean;
+  /** Conditions on the claims of the buyer's credential, which a guided policy adds to its path. */
+  restrictions: ClaimRestriction[];
   subscription?: Subscription;
 }
 
+/** What the collapse of a row lasts: the same as the `duration-300` of its template. */
+const COLLAPSE_MS = 300;
 /** Messages of the checks that are not "required" (the dynamic form already says that one). */
 const ERROR_MESSAGES: Record<string, string> = {
   id_format: 'API_ACCESS._err_id_format',
@@ -42,7 +50,7 @@ const ERROR_MESSAGES: Record<string, string> = {
  * policy to write instead of the path. Emits a new list on every edit; the parent owns the data. */
 @Component({
     selector: 'app-api-operations-editor',
-    imports: [TranslatePipe, ButtonComponent, DynamicFormComponent],
+    imports: [TranslatePipe, ButtonComponent, DynamicFormComponent, ClaimRestrictionsComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './api-operations-editor.component.html'
 })
@@ -50,6 +58,10 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   @Input() operations: ApiOperation[] = [];
+  /** The operations can be seen and not changed. */
+  @Input() readonly = false;
+  /** The claims of the credentials configuration of the API, which the guided policies can be restricted by. */
+  @Input() claims: PolicyClaim[] = [];
   @Output() operationsChange = new EventEmitter<ApiOperation[]>();
 
   rows: OperationRow[] = [];
@@ -57,7 +69,9 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
   private lastEmitted: ApiOperation[] | null = null;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['operations'] && this.operations !== this.lastEmitted) {
+    const claims = changes['claims'];
+    if (claims && !claims.firstChange && !this.readonly && ((claims.previousValue as PolicyClaim[] | undefined) ?? []).length > 0) this.dropOrphans();
+    if ((changes['operations'] && this.operations !== this.lastEmitted) || changes['readonly']) {
       this.rows.forEach(row => row.subscription?.unsubscribe());
       // Rows loaded with the API start folded: only a new one is worth opening
       this.rows = this.operations.map(operation => this.buildRow(operation, false));
@@ -69,6 +83,26 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
     this.rows.forEach(row => row.subscription?.unsubscribe());
   }
 
+  setRestrictions(row: OperationRow, restrictions: ClaimRestriction[]): void {
+    row.restrictions = restrictions;
+    this.emit();
+  }
+  /** Whether a row can be restricted by claims: a custom policy says its own conditions. */
+  restrictable(row: OperationRow): boolean {
+    return this.claims.length > 0 && row.group.get('action')?.value !== 'custom';
+  }
+  /** The conditions whose claim the credentials no longer have go with it. Not done while the credentials are still being loaded (no claims yet). */
+  private dropOrphans(): void {
+    let changed = false;
+    for (const row of this.rows) {
+      const kept = withoutOrphans(row.restrictions, this.claims);
+      if (kept.length !== row.restrictions.length) {
+        row.restrictions = kept;
+        changed = true;
+      }
+    }
+    if (changed) this.emit();
+  }
   add(): void {
     this.rows = [...this.rows, this.buildRow({ id: '', action: 'read', path: '', description: '' }, true)];
     this.revalidate();
@@ -86,6 +120,8 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
     // Folding a row with problems must not hide them: they show in its summary
     if (row.open) row.group.markAllAsTouched();
     row.open = !row.open;
+    row.settled = false;
+    if (row.open) setTimeout(() => { row.settled = row.open; }, COLLAPSE_MS);
   }
 
   /** What the folded row shows: the operation as the seller has typed it so far. */
@@ -98,28 +134,28 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
   }
 
   private buildRow(operation: ApiOperation, open: boolean): OperationRow {
-    const row = { open } as OperationRow;
+    const row = { open, settled: open, restrictions: operation.restrictions ?? [] } as OperationRow;
     const id: FormField = {
-        type: 'string', name: 'id', label: 'API_ACCESS._operation_id', required: true, colSpan: 1, dataCy: 'apiOperationId',
+        type: 'string', name: 'id', readonly: this.readonly, label: 'API_ACCESS._operation_id', required: true, colSpan: 1, dataCy: 'apiOperationId',
         placeholder: 'API_ACCESS._operation_id_placeholder', validators: [this.checkOf(row, 'id')], errorMessages: ERROR_MESSAGES,
       };
     const action: FormField = {
         // A dropdown that says under each access what it allows
-        type: 'select', name: 'action', label: 'API_ACCESS._operation_action', required: true, colSpan: 1, dataCy: 'apiOperationAction',
+        type: 'select', name: 'action', readonly: this.readonly, label: 'API_ACCESS._operation_action', required: true, colSpan: 1, dataCy: 'apiOperationAction',
         searchable: true, showSearch: false,
         options: API_ACTIONS.map(value => ({ value, label: `API_ACCESS._action_${value}`, subtitle: `API_ACCESS._action_${value}_desc` })),
       };
     const path: FormField = {
-        type: 'string', name: 'path', label: 'API_ACCESS._operation_path', required: true, colSpan: 1, dataCy: 'apiOperationPath',
+        type: 'string', name: 'path', readonly: this.readonly, label: 'API_ACCESS._operation_path', required: true, colSpan: 1, dataCy: 'apiOperationPath',
         placeholder: 'API_ACCESS._operation_path_placeholder', validators: [this.checkOf(row, 'path')], errorMessages: ERROR_MESSAGES,
       };
     const policy: FormField = {
-        type: 'odrlPolicy', name: 'policy', label: 'API_ACCESS._operation_policy', help: 'API_ACCESS._operation_policy_hint',
-        colSpan: 3, rows: 12, required: true, predefined: 'api', dataCy: 'apiOperationPolicy',
+        type: 'odrlPolicy', name: 'policy', readonly: this.readonly, label: 'API_ACCESS._operation_policy', help: 'API_ACCESS._operation_policy_hint',
+        colSpan: 3, rows: 12, required: true, predefined: true, dataCy: 'apiOperationPolicy',
         validators: [this.checkOf(row, 'policy')], errorMessages: ERROR_MESSAGES,
       };
     const description: FormField = {
-      type: 'textarea', name: 'description', label: 'API_ACCESS._operation_description', placeholder: 'API_ACCESS._operation_description_placeholder',
+      type: 'textarea', name: 'description', readonly: this.readonly, label: 'API_ACCESS._operation_description', placeholder: 'API_ACCESS._operation_description_placeholder',
     };
     row.guidedFields = [id, action, path, description];
     row.customFields = [id, action, policy, description];
@@ -178,6 +214,8 @@ export class ApiOperationsEditorComponent implements OnChanges, OnDestroy {
     if (operation.action === 'custom') {
       operation.path = '';
       operation.policy = value.policy ?? '';
+    } else if (row.restrictions.length > 0) {
+      operation.restrictions = row.restrictions;
     }
     return operation;
   }

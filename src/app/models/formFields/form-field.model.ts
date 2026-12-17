@@ -2,7 +2,6 @@ import { AppIconName } from 'src/app/shared/icon/icons';
 import { ValidatorFn } from '@angular/forms';
 import { CompletionSource } from '@codemirror/autocomplete';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
-import { PolicyUse } from 'src/app/models/policy-template.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
 import { lifecycleStatusLabel } from 'src/app/shared/badge/badge.component';
 
@@ -278,8 +277,11 @@ export interface OdrlPolicyFormField extends BaseFormField {
   rows?: number;
   /** The most the editor grows before it scrolls inside (a CSS length); 24rem by default. */
   maxHeight?: string;
-  /** Offers the predefined policies to load into the field: the use it is for, or `true` when it is not for one in particular. */
-  predefined?: PolicyUse | true;
+  /** Offers the predefined policies to load into the field. */
+  predefined?: boolean;
+  /** Whether the policy is installed at the PAP of the marketplace itself (the dataset of an uploaded file), so that what the field reads and asks of the
+   * PAPs (the predefined policies, the mappings, the validation) is the marketplace's own, not the one of the organisation's contract management. */
+  local?: () => boolean;
   placeholder?: string;
 }
 

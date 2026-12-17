@@ -47,6 +47,7 @@ import { jsonValidator, noWhitespaceValidator } from 'src/app/validators/validat
 import { environment } from 'src/environments/environment';
 import { StepChangedEvent, StepperComponent } from '../../../../../shared/stepper/stepper.component';
 import { BlueprintProductFormValue, BlueprintProductFormComponent, OrchestrationStepEmit } from '../blueprint-product-form/blueprint-product-form.component';
+import { checkDatasetPolicy, withDatasetPolicy } from '../../seller-datasets/dataset-policy';
 import { datasetVisibility } from '../../seller-datasets/dataset-table';
 import { DATASET_REPLACE_FIELDS, datasetReplacement, showStoredDataset, DatasetFilePanelComponent } from '../../seller-datasets/dataset-file-panel/dataset-file-panel.component';
 import { buildBundleProductColumns } from '../bundle-product-columns';
@@ -424,13 +425,14 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   /** The characteristics of the product of a dataset with the credentials configuration the seller left in the dataset step. */
   private withDatasetCredentials(characteristics: ProductSpecificationCharacteristic[]): ProductSpecificationCharacteristic[] {
-    return this.datasetMode && this.credentialsEnabled ? withCredentialsConfiguration(characteristics, this.datasetCredentials.text) : characteristics;
+    return this.datasetMode && this.credentialsEnabled && this.isDraft ? withCredentialsConfiguration(characteristics, this.datasetCredentials.text) : characteristics;
   }
 
   /** The characteristics of the product of an API: its mark and the policy, which the portal rewrites from the API as it is now, and the
    * credentials configuration the seller left, followed by the other characteristics as they are. */
   private withApiCharacteristics(characteristics: ProductSpecificationCharacteristic[]): ProductSpecificationCharacteristic[] {
-    if (!this.apiMode || !this.storedApi) return characteristics;
+    // A published API keeps its policies and credentials as they are
+    if (!this.apiMode || !this.storedApi || !this.isDraft) return characteristics;
     const edited: ApiDefinition = { ...this.storedApi.definition, ...this.apiSource.connection(), operations: this.apiSource.operations };
     const others = characteristics.filter(c => !isSoldKindCharacteristic(c));
     const withCredentials = this.credentialsEnabled ? withCredentialsConfiguration(others, this.apiSource.credentialsText) : others;
@@ -508,12 +510,28 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
       this.cdr.markForCheck();
     }
   }
-  /** The policy of a custom dataset as stored (the proxy has added the path of the file); read-only. */
+  /** The policy of a custom dataset as stored (the proxy has added the path of the file); it can be changed while the product is a draft. */
   readonly datasetPolicyForm = new FormGroup({ policy: new FormControl('') });
   readonly datasetPolicyFields: FormField[] = [{
-    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', readonly: true, rows: 12, dataCy: 'datasetPolicy',
+    type: 'odrlPolicy', name: 'policy', label: 'DATASETS._policy_title', help: 'DATASETS._policy_hint', required: true, rows: 12, predefined: true, dataCy: 'datasetPolicy',
+    local: () => !!this.selectedDatasets[0]?.fileId,
+    externalError: () => this.datasetPolicyError,
   }];
   showDatasetPolicy = false;
+  private loadedDatasetPolicy = '';
+  /** First problem with the policy the seller is editing; none while it is as it was loaded. */
+  get datasetPolicyError(): string | undefined {
+    const text = this.datasetPolicyForm.value.policy;
+    return this.showDatasetPolicy && text !== this.loadedDatasetPolicy ? checkDatasetPolicy(text).error : undefined;
+  }
+  /** The characteristics with the policy of the dataset as the seller left it, when it was changed. */
+  private withDatasetPolicyEdited(characteristics: ProductSpecificationCharacteristic[]): ProductSpecificationCharacteristic[] {
+    const dataset = this.selectedDatasets[0];
+    const text = this.datasetPolicyForm.value.policy;
+    if (!this.datasetMode || !this.isDraft || !this.showDatasetPolicy || !dataset || text === this.loadedDatasetPolicy) return characteristics;
+    const policy = checkDatasetPolicy(text).policy;
+    return policy ? withDatasetPolicy(characteristics, dataset, policy) : characteristics;
+  }
 
   /** The datasets are the product's referenced resource specs. It may reference others next to them (the answer is a 404
    * for those, and they are left out); a dataset that cannot be read for any other reason is shown by its id. */
@@ -537,7 +555,10 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
     const own = custom ? policies.filter(policy => String(policy?.['odrl:uid'] ?? '').startsWith(datasetPolicyUid(custom.id))) : [];
 
     this.showDatasetPolicy = own.length > 0;
-    this.datasetPolicyForm.setValue({ policy: own.length ? JSON.stringify(own.length === 1 ? own[0] : own, null, 2) : '' });
+    // A published product keeps its policy
+    this.datasetPolicyFields[0].readonly = !this.isDraft;
+    this.loadedDatasetPolicy = own.length ? JSON.stringify(own.length === 1 ? own[0] : own, null, 2) : '';
+    this.datasetPolicyForm.setValue({ policy: this.loadedDatasetPolicy });
   }
 
   constructor() {
@@ -833,7 +854,8 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
 
   /** What is needed to save: the API of an API product, when it was read, has to be right whatever step the seller is on, since all of them are open. */
   get submittable(): boolean {
-    return (!this.apiMode || !this.storedApi || (this.apiSource.form.valid && this.apiSource.newValid)) && (!this.datasetMode || this.datasetCredentials.valid);
+    if (!this.isDraft) return true;
+    return (!this.apiMode || !this.storedApi || (this.apiSource.form.valid && this.apiSource.newValid)) && (!this.datasetMode || (this.datasetCredentials.valid && !this.datasetPolicyError));
   }
 
   get canAdvance(): boolean {
@@ -1548,7 +1570,7 @@ export class UpdateProductSpecComponent implements OnInit, OnDestroy, DoCheck, L
         lifecycleStatus: this.generalForm.value.lifecycleStatus ?? 'Active',
         //isBundle: this.bundleChecked,
         //bundledProductSpecification: this.prodSpecsBundle,
-        productSpecCharacteristic: this.withDatasetCredentials(this.withApiCharacteristics(this.finishChars)),
+        productSpecCharacteristic: this.withDatasetPolicyEdited(this.withDatasetCredentials(this.withApiCharacteristics(this.finishChars))),
         productSpecificationRelationship: rels,
         attachment: this.buildAttachments(),
         resourceSpecification: this.selectedResourceSpecs.map(res => ({ id: res.id!, href: res.href })),

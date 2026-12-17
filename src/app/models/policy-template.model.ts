@@ -1,8 +1,4 @@
-import { PlatformTemplateFields, TemplateBase, TemplateFormBase } from './template.model';
-
-/** The places where the portal asks for an ODRL policy: what a predefined policy can be meant for. */
-export const POLICY_USES = ['api', 'dataset', 'authorization', 'dsp-access', 'dsp-contract'] as const;
-export type PolicyUse = (typeof POLICY_USES)[number];
+import { TemplateFormBase, TemplateIdentity } from './template.model';
 
 /** What a placeholder stands for: a scalar value, as in the PAP's templates (`odrl-pap/api/odrl.yaml`). */
 export const PLACEHOLDER_TYPES = ['string', 'number', 'boolean', 'xsd:date'] as const;
@@ -25,18 +21,19 @@ export interface PolicyPlaceholder {
 }
 
 /**
- * A predefined ODRL policy ("template of policy" in the code), kept by the proxy for an organisation. Using one is a COPY: its `odrl` is written
- * into the field that is being filled and nothing there says which one it was, so changing or removing it never changes what was copied.
+ * A predefined ODRL policy ("template of policy" in the code), kept by the contract manager: nobody owns it, any user can use it and only an
+ * administrator changes it. Using one is a COPY: its `odrl` is written into the field that is being filled and nothing there says which one it
+ * was, so changing or removing it never changes what was copied.
  */
-export interface PolicyTemplate extends TemplateBase, PlatformTemplateFields {
+export interface PolicyTemplate extends TemplateIdentity {
   /** The ODRL policy as the field holds it, with `{{KEY}}` tokens where `placeholders` ask for a value. */
   odrl: Record<string, unknown>;
   /** The values the policy asks for; empty when it is a plain policy, which is copied as it is. */
   placeholders: PolicyPlaceholder[];
   /** Text with the same tokens, as the PAP's templates have it. Optional and not used for now. */
   naturalLanguage?: string;
-  /** The uses it is meant for; empty means all of them. A hint for the pickers, not a rule: the user decides what is valid where. */
-  appliesTo: PolicyUse[];
+  /** Whether the user can change or remove it: only an administrator can. */
+  editable: boolean;
 }
 
 /** What is sent to make or to replace a predefined policy (it is replaced whole). */
@@ -44,5 +41,4 @@ export interface PolicyTemplateForm extends TemplateFormBase {
   odrl: Record<string, unknown>;
   placeholders: PolicyPlaceholder[];
   naturalLanguage?: string;
-  appliesTo: PolicyUse[];
 }

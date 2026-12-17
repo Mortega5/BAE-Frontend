@@ -40,8 +40,8 @@
     <div class="relative shrink-0 w-28 snap-start">
       <div
         class="attachment-tile relative w-28 h-20 rounded-lg overflow-hidden bg-surface-muted dark:bg-secondary-300 border border-line flex items-center justify-center"
-        [attr.data-previewable]="canPreview(att) || null"
-        [attr.role]="canPreview(att) ? 'button' : null" [attr.tabindex]="canPreview(att) ? 0 : null"
+        [attr.data-previewable]="canPreview(att) || null" [attr.role]="canPreview(att) ? 'button' : null"
+        [attr.tabindex]="canPreview(att) ? 0 : null"
         [attr.title]="canPreview(att) ? ('FORMS.TEXT_PREVIEW._preview' | translate) : null"
         [attr.data-cy]="canPreview(att) && dataCy ? dataCy + 'Preview' : null"
         (click)="canPreview(att) && openPreview(att)" (keydown.enter)="canPreview(att) && openPreview(att)">
@@ -71,5 +71,6 @@
   }
 </div>
 
-<app-text-preview-modal [visible]="!!previewing" [title]="previewing?.name ?? ''" [preview]="preview" [loading]="!!previewing && !preview && !previewError"
-  [errorKey]="previewError" [downloadable]="true" [downloading]="downloading" (download)="downloadPreviewed()" (closed)="closePreview()" />
+<app-text-preview-modal [visible]="!!previewing" [title]="previewing?.name ?? ''" [preview]="preview"
+  [loading]="!!previewing && !preview && !previewError" [errorKey]="previewError" [downloadable]="true"
+  [downloading]="downloading" (download)="downloadPreviewed()" (closed)="closePreview()" />

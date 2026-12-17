@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TemplateBase } from 'src/app/models/template.model';
+import { TemplateIdentity } from 'src/app/models/template.model';
 import { TemplateRemover } from 'src/app/services/template-http.service';
 import { DockComponent } from 'src/app/shared/dock/dock.component';
 import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from './template-actions.component';
@@ -29,7 +29,7 @@ import { TemplateActionsComponent, TemplateDuplicator, TemplateSwitcher } from '
 })
 export class TemplateDockComponent {
   /** The template to show; the dock is closed without one. */
-  @Input() template?: TemplateBase;
+  @Input() template?: TemplateIdentity;
   @Input({ required: true }) service!: TemplateRemover;
   @Input({ required: true }) textKey!: string;
   @Input({ required: true }) editPath!: (id: string) => string;

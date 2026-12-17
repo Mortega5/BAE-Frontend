@@ -303,8 +303,7 @@
             <span class="text-sm font-bold text-content">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig' | translate }} <span
                 class="text-danger">*</span></span>
             <p class="text-xs text-content-muted">{{ 'CREATE_PROD_SPEC._dsp_credentialsConfig_help' | translate }}</p>
-            <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm"
-              [startClosed]="true" />
+            <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="dspCredentialsForm" />
           </div>
 
           <app-dynamic-form class="mt-2 block" [fields]="dspPolicyFields" [formGroup]="dspConfigForm" [columns]="3" />

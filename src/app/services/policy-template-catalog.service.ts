@@ -10,22 +10,23 @@ import { PolicyTemplateService } from './policy-template.service';
  */
 @Injectable({ providedIn: 'root' })
 export class PolicyTemplateCatalog {
-  private readonly service = inject(PolicyTemplateService);
+  /** One list for what the organisation's contract management has, another for the marketplace's own (`local`). */
+  private cached: Record<string, Promise<PolicyTemplate[]> | undefined> = {};
 
-  private cached?: Promise<PolicyTemplate[]>;
+  private readonly service = inject(PolicyTemplateService);
 
   constructor() {
     const service = this.service;
-
-    service.changes.subscribe(() => (this.cached = undefined));
+    service.changes.subscribe(() => (this.cached = {}));
   }
 
-  /** All of them that are switched on, by name (an administrator is not offered a switched-off one either). Empty when they cannot be read: the field still works by hand. */
-  list(): Promise<PolicyTemplate[]> {
-    this.cached ??= this.service.listAll({ enabled: true }).catch((error) => {
-      if (error?.status !== 404) this.cached = undefined;
+  /** All of them, in the order the contract manager gives. Empty when they cannot be read: the field still works by hand. */
+  list(local = false): Promise<PolicyTemplate[]> {
+    const key = String(local);
+    this.cached[key] ??= this.service.listAll(local ? { local: true } : {}).catch((error) => {
+      if (error?.status !== 404) this.cached[key] = undefined;
       return [];
     });
-    return this.cached;
+    return this.cached[key]!;
   }
 }

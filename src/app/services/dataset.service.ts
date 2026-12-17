@@ -459,6 +459,17 @@ export class DatasetService {
     })()));
   }
 
+  /** Whether the policy of the dataset is the one the system makes (`private`) or the seller's own (`custom`): both are read only by who bought it. A public
+   * dataset has no policy, and one that is private cannot become public, since its file is kept apart. */
+  setVisibility(id: string, visibility: 'private' | 'custom'): Observable<Dataset> {
+    return defer(() => from((async () => {
+      const spec = await this.getOwnedSpec(id);
+      if ((characteristicValue(spec, VISIBILITY_CHARACTERISTIC) ?? 'private') === 'public') throw datasetError(422, 'The policy of a public dataset cannot be changed');
+      const specCharacteristic = withCharacteristic({ specCharacteristic: spec.specCharacteristic ?? [] }, VISIBILITY_CHARACTERISTIC, visibility);
+      return this.toDataset(await lastValueFrom(this.servSpecs.updateServSpec({ specCharacteristic }, id)));
+    })()));
+  }
+
   /** Only the address changes: it is the one thing of a dataset that is not uploaded that can, with its format. */
   updateUrl(id: string, url: string): Observable<Dataset> {
     return this.updateExternal(id, { url });

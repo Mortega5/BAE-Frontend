@@ -92,7 +92,8 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
   ];
   loading_more = false;
   /** 5 per page, not 6, so a 6th grid cell is free for the "load more" tile when there's more. */
-  pageSize = 5;
+  /** A full row pair of the grid, in every page. */
+  readonly pageSize = 6;
   total = 0;
 
   get hasMore(): boolean {
@@ -204,7 +205,7 @@ export class InventoryProductsComponent implements OnInit, OnDestroy {
     const offset = next ? this.inventory.length : 0;
 
     const data = await this.paginationService.getInventoryPaged(
-      { limit: this.pageSize, offset },
+      { limit: this.pageSize, offset, orderBy: 'startDate', orderDirection: 'desc' },
       undefined,
       this.filters,
       this.partyId

@@ -1,7 +1,9 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormField } from 'src/app/models/formFields/form-field.model';
+import { ButtonComponent } from 'src/app/shared/button/button.component';
+import { ModalComponent } from 'src/app/shared/modal/modal.component';
 import { environment } from 'src/environments/environment';
 import { CredentialConfigFieldsComponent } from '../credential-config-fields/credential-config-fields.component';
 import { CredentialConfigPickerComponent } from '../credential-config-picker/credential-config-picker.component';
@@ -13,12 +15,12 @@ export type CharValueType = 'string' | 'number' | 'range' | 'boolean' | 'object'
 export const JSON_VALUE_TYPES: CharValueType[] = ['object', 'credentialsConfiguration', 'authorizationPolicy'];
 
 @Component({
-    selector: 'app-characteristic-value-spec-form',
-    templateUrl: './characteristic-value-spec-form.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslatePipe]
+  selector: 'app-characteristic-value-spec-form',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './characteristic-value-spec-form.component.html',
+  imports: [DynamicFormComponent, CredentialConfigFieldsComponent, CredentialConfigPickerComponent, TranslatePipe, ButtonComponent, ModalComponent],
 })
-export class CharacteristicValueSpecFormComponent implements OnInit {
+export class CharacteristicValueSpecFormComponent {
   @Input() valueType!: CharValueType;
   @Input() form!: FormGroup;
   @Input() readonly = false;
@@ -28,14 +30,42 @@ export class CharacteristicValueSpecFormComponent implements OnInit {
    * validators, set by the caller. */
   @Input() configurable = false;
 
-  /** The advanced section is always closed to begin with, even when there is a configuration to show: the forms that sell something (an API, a dataset) keep it so. */
-  @Input() startClosed = false;
-  /** The advanced section of a credentials configuration: closed, unless the characteristic already has a configuration to show (and `startClosed` is not set). */
-  advancedOpen = false;
+  /** The modal that edits a credentials configuration. */
+  modalOpen = false;
+  /** What the configuration was when the modal opened: what it goes back to when the edit is not accepted. */
+  private before = '';
 
-  ngOnInit(): void {
-    const value = this.form?.get('value')?.value;
-    this.advancedOpen = !this.startClosed && typeof value === 'string' && value.trim() !== '';
+  /** What the line of a credentials configuration says of it: none when it is empty; the type and how many claims it asks for when it is JSON. */
+  get summary(): { type: string; claims: number; readable: boolean } | undefined {
+    const text = String(this.form?.get('value')?.value ?? '').trim();
+    if (!text) return undefined;
+    try {
+      const config = JSON.parse(text);
+      const claims = Array.isArray(config?.claims) ? config.claims.length : 0;
+      return { type: typeof config?.credentialsType === 'string' ? config.credentialsType : '', claims, readable: true };
+    } catch {
+      return { type: '', claims: 0, readable: false };
+    }
+  }
+
+  open(): void {
+    this.before = String(this.form.controls['value'].value ?? '');
+    this.modalOpen = true;
+  }
+
+  accept(): void {
+    this.modalOpen = false;
+  }
+
+  /** Closing without accepting leaves the configuration as it was. */
+  cancel(): void {
+    if (!this.readonly && this.form.controls['value'].value !== this.before) this.form.controls['value'].setValue(this.before);
+    this.modalOpen = false;
+  }
+
+  clear(): void {
+    this.form.controls['value'].setValue('');
+    this.form.controls['value'].markAsDirty();
   }
 
   /** A credential configuration can be filled from a template of the organisation (a copy), while the feature is on. */
@@ -64,7 +94,7 @@ export class CharacteristicValueSpecFormComponent implements OnInit {
         ];
       case 'authorizationPolicy':
         return [
-          { type: 'odrlPolicy', name: 'value', label: 'CHAR_SPEC._value', required: valueRequired, readonly: ro, colSpan: 3, predefined: 'authorization', dataCy: 'charOdrlPolicyValue' }
+          { type: 'odrlPolicy', name: 'value', label: 'CHAR_SPEC._value', required: valueRequired, readonly: ro, colSpan: 3, predefined: true, dataCy: 'charOdrlPolicyValue' }
         ];
       default:
         if (JSON_VALUE_TYPES.includes(this.valueType)) {

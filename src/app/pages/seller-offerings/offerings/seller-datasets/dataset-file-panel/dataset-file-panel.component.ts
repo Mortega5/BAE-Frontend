@@ -38,7 +38,8 @@ export const DATASET_REPLACE_FIELDS: FormField[] = [
 ];
 
 const FILE_ONLY = DATASET_REPLACE_FIELDS.filter(field => field.name === 'file');
-const URL_ONLY = DATASET_REPLACE_FIELDS.filter(field => field.name === 'url' || field.name === 'format');
+// The address and its format go on one row, like the ones of a new dataset
+const URL_ONLY = DATASET_REPLACE_FIELDS.filter(field => field.name === 'url' || field.name === 'format').map(field => ({ ...field, colSpan: field.name === 'url' ? 2 : 1 }));
 
 /** The stored value of the dataset in its form: the file shown in the drop zone like an uploaded one (removing it frees
  * the zone for a new file), or the address. */
@@ -134,7 +135,9 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       <div class="sm:col-span-2"><dt class="text-content-muted">{{ 'DATASETS._url' | translate }}</dt><dd class="text-content break-all">{{ dataset?.url }}</dd></div>
       }
       <div><dt class="text-content-muted">{{ 'DATASETS._format' | translate }}</dt><dd class="text-content">{{ format }}</dd></div>
+      @if (policyState !== 'editable') {
       <div><dt class="text-content-muted">{{ 'DATASETS._visibility' | translate }}</dt><dd data-cy="datasetVisibilityValue" class="text-content">{{ ('DATASETS._visibility_' + visibility) | translate }}</dd></div>
+      }
       @if (!external) {
       @if (!form.value.file?.file) {
       <div><dt class="text-content-muted">{{ 'DATASETS._size' | translate }}</dt><dd class="text-content">{{ size }}</dd></div>
@@ -142,14 +145,16 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
       <div><dt class="text-content-muted">{{ 'DATASETS._checksum' | translate }}</dt><dd class="text-content break-all">{{ dataset?.checksum || '-' }}</dd></div>
       }
     </dl>
+    @if (policyState === 'fixed') {
     <p class="text-sm text-content-muted">{{ 'DATASETS._visibility_fixed_hint' | translate }}</p>
+    }
     @if (dataset?.incomplete) {
     <p class="text-sm text-content-muted">{{ 'DATASETS._incomplete_hint' | translate }}</p>
     }
     <div class="flex flex-col gap-3 border-t border-line pt-5">
-      <h3 class="text-lg font-semibold text-content">{{ (external ? 'DATASETS._change_url' : 'DATASETS._replace_file') | translate }}</h3>
+      <h3 class="text-xl font-bold text-content">{{ (external ? 'DATASETS._change_url' : 'DATASETS._replace_file') | translate }}</h3>
       <p class="text-sm text-content-muted">{{ (external ? 'DATASETS._change_url_hint' : 'DATASETS._replace_hint') | translate }}</p>
-      <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" />
+      <app-dynamic-form class="block" [fields]="fields" [formGroup]="form" [columns]="external ? 3 : 1" />
       @if (!external) {
       <app-dataset-file-format [form]="form" [stored]="storedFormat" />
       }
@@ -161,6 +166,9 @@ export class DatasetFileFormatComponent implements OnInit, OnChanges, OnDestroy 
 export class DatasetFilePanelComponent {
   @Input() dataset?: Dataset;
   @Input({ required: true }) form!: FormGroup;
+  /** What the form lets the seller do with the policy of the dataset: nothing (`fixed`), change it where the form asks for it (`editable`, so the
+   * summary does not say it), or nothing because the product is published (`locked`, which the form says once). */
+  @Input() policyState: 'fixed' | 'editable' | 'locked' = 'fixed';
 
   /** Only the field that applies to the dataset */
   get fields(): FormField[] {

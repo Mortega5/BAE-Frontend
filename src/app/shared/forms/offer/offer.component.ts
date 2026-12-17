@@ -38,7 +38,11 @@ import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn } from 'src/app/models/table-column.model';
 import { PaginatedTableComponent } from 'src/app/shared/forms/paginated-table/paginated-table.component';
 import { ServiceSpecsPickerComponent } from 'src/app/shared/forms/service-specs-picker/service-specs-picker.component';
-import { buildDatasetProductCharacteristics } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
+import { PolicyValidationService } from 'src/app/services/policy-validation.service';
+import { buildDatasetProductCharacteristics, restrictDatasetPolicy } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy';
+import { DatasetPolicyEdit } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-policy-edit';
+import { ClaimRestrictionsComponent } from 'src/app/shared/forms/claim-restrictions/claim-restrictions.component';
+import { claimsOf } from 'src/app/shared/forms/claim-restrictions/claim-restrictions';
 import { DatasetUploadProgressComponent } from 'src/app/pages/seller-offerings/offerings/seller-datasets/dataset-upload-progress/dataset-upload-progress.component';
 import { fetchAllPages } from 'src/app/models/pagination.model';
 import type { AttachmentRefOrValue, Catalog, Category, ProductOfferingPrice, ProductOffering_Create, ProductSpecification, ProductSpecificationCharacteristic, ServiceSpecificationRef, StoredProductOfferingPrice } from 'src/app/models/tmf/product-catalog';
@@ -85,6 +89,7 @@ import { addDuration, diffIn, DurationUnit } from 'src/app/shared/date-utils';
 @Component({
     selector: 'app-offer-form',
     imports: [
+        ClaimRestrictionsComponent,
         AlertComponent,
         GeneralInfoComponent,
         TranslatePipe,
@@ -187,7 +192,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
   /** The product of the offer sells an API, so the product step is replaced by the API's definition (update). */
   apiProduct = false;
-  /** The offer asks for the credentials configuration of the product of an API, under its operations: it is part of the data space configuration. */
+  /** The offer asks for the credentials configuration of the product of an API, before its operations: it is part of the data space configuration. */
   readonly credentialsEnabled = environment.DATA_SPACE_ENABLED;
   /** The credentials configuration of the product as it was loaded, to know whether the seller changed it. */
   private loadedApiCredentials = '';
@@ -522,6 +527,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The API is saved first and then the policy of its product, so what contract-management installs is what the seller left. The product is saved with
    * its characteristics too. Purchases already made keep the policy they were installed with. Resolves false, after telling the seller, when it fails. */
   private async saveApi(): Promise<boolean> {
+    if (this.productLocked) return this.saveProductCharacteristics();
     const { id, definition } = this.storedApi!;
     const edited: ApiDefinition = { ...definition, ...this.apiSource.connection(), operations: this.apiSource.operations };
     try {
@@ -608,6 +614,19 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
    * dataset is served from an endpoint (a file is the marketplace's own). */
   readonly datasetCredentials = new CredentialsConfigModel(() => this.credentialsEnabled && !!this.storedDataset && isExternalDataset(this.storedDataset));
   private loadedDatasetCredentials = '';
+  /** The product of the offer has been published: its policy and its credentials are kept as they are. */
+  get productLocked(): boolean {
+    return (this.datasetProduct || this.apiProduct) && this.selectedProdSpec?.lifecycleStatus !== 'Active';
+  }
+  /** What the summary of the dataset says about its policy: the selector below changes it while the product is a draft. */
+  get datasetPolicyState(): 'fixed' | 'editable' | 'locked' {
+    return this.productLocked ? 'locked' : this.datasetPolicy.has ? 'editable' : 'fixed';
+  }
+  get datasetClaims() {
+    return claimsOf(this.datasetCredentials.object);
+  }
+  /** The access policy of the dataset the offer sells, which the seller changes while the product is a draft. */
+  readonly datasetPolicy = new DatasetPolicyEdit(() => this.storedDataset, () => claimsOf(this.datasetCredentials.object), () => this.productLocked);
   /** What the seller changed in the credentials configuration of the product of the dataset. */
   get datasetCredentialsChanged(): boolean {
     return this.datasetProduct && this.credentialsEnabled
@@ -640,6 +659,8 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       try {
         const stored = await lastValueFrom(this.datasetService.get(id));
         this.setStoredDataset(stored);
+        this.datasetPolicy.load(prodSpec.productSpecCharacteristic ?? [], stored);
+        this.datasetCredentials.form.controls['value'].valueChanges.subscribe(() => this.datasetPolicy.dropOrphans());
         return;
       } catch (error) {
         if ((error as { status?: number } | null)?.status === 404) continue;
@@ -679,11 +700,18 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   /** The metadata and the configuration options of the product of the dataset the offer sells. Resolves false, after telling the seller, when it fails. */
   private async saveProductCharacteristics(): Promise<boolean> {
     try {
-      const characteristics = this.withDatasetCredentials(this.productCharacteristics(this.selectedProdSpec), this.datasetCredentials);
+      const kept = this.productCharacteristics(this.selectedProdSpec);
+      // A published product keeps its policy and credentials; only the metadata is sent changed
+      const characteristics = this.productLocked || !this.datasetProduct ? kept : this.datasetPolicy.apply(this.withDatasetCredentials(kept, this.datasetCredentials));
       await lastValueFrom(this.prodSpecService.updateProdSpec({ productSpecCharacteristic: characteristics }, this.selectedProdSpec.id!));
       this.selectedProdSpec = { ...this.selectedProdSpec, productSpecCharacteristic: characteristics };
       this.loadedCharacteristics = this.characteristics;
-      this.loadedDatasetCredentials = this.datasetCredentials.text;
+      if (this.datasetProduct) {
+        // The policy is written first, which the proxy checks, and then the mark that says which kind it is
+        if (this.datasetPolicy.visibilityChanged) this.setStoredDataset(await lastValueFrom(this.datasetService.setVisibility(this.storedDataset!.id, this.datasetPolicy.visibility)));
+        this.loadedDatasetCredentials = this.datasetCredentials.text;
+        this.datasetPolicy.markSaved();
+      }
       return true;
     } catch (error) {
       this.loading = false;
@@ -806,6 +834,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   private readonly attachmentService = inject(AttachmentServiceService);
+  private readonly policyValidation = inject(PolicyValidationService);
 
   constructor() {
 
@@ -902,7 +931,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get canSubmit(): boolean {
-    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!this.datasetProduct || this.datasetCredentials.valid) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!(this.softwareOffer || this.softwareProduct) || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
+    return this.isFormValid && this.hasRootCategory && (!this.dataset || this.datasetValid) && (!this.datasetProduct || this.productLocked || (this.datasetCredentials.valid && !this.datasetPolicy.error)) && (!(this.apiOffer || this.apiProduct) || this.apiValid) && (!this.blueprintOffer || this.blueprintValid) && (!(this.softwareOffer || this.softwareProduct) || this.softwareValid) && this.removedCharacteristicsInUse.length === 0;
   }
 
   validateCurrentStep(): boolean {
@@ -1746,6 +1775,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
     const general = this.productOfferForm.value.generalInfo;
     const name = (general.name ?? '').trim();
     let step: 'dataset' | 'product' = 'dataset';
+    if (!(await this.policyAccepted())) return false;
     try {
       if (!this.createdDataset) {
         this.createdDataset = await this.datasetSource.create(this.datasetService, `${name} dataset`, progress => { this.uploadProgress = progress; this.cdr.markForCheck(); });
@@ -1794,6 +1824,38 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
       }
       return false;
     }
+  }
+
+  /** The policy the PAP last accepted, so that it is not asked again for the same one. */
+  private acceptedPolicy?: string;
+
+  /** Leaving the step of the dataset, its policy has to be valid for the PAP: the seller is told there, not when saving. */
+  readonly beforeNext = async (stepId: string | undefined): Promise<boolean> => {
+    if (stepId !== 'dataset' || !this.dataset) return true;
+    return this.policyAccepted(false);
+  };
+
+  /** With the policy templates on, the PAP judges the seller's policy before anything is made, so that a refusal leaves nothing behind; the field
+   * shows its reason. The path is a stand-in: the dataset does not exist yet, and the policy is judged by its shape. */
+  private async policyAccepted(notify = true): Promise<boolean> {
+    const policy = this.datasetSource.policy(this.customDatasetSelected);
+    if (!policy || this.createdDataset) return true;
+    const local = this.datasetSource.fileSource;
+    const text = `${local}:${JSON.stringify(policy)}`;
+    if (text === this.acceptedPolicy) return true;
+    const path = '/private/validation';
+    const { error } = await this.policyValidation.validate(restrictDatasetPolicy(policy, path), path, local);
+    if (!error) {
+      this.acceptedPolicy = text;
+      this.datasetSource.policyServerError = '';
+      return true;
+    }
+    this.loading = false;
+    this.datasetSource.policyServerError = error;
+    this.datasetSource.policyForm.markAllAsTouched();
+    // On the step the field shows it; from the last one the seller cannot see the field
+    if (notify) this.notificationService.showError('CREATE_PROD_SPEC._save_error', { details: error });
+    return false;
   }
 
   /** An API is sold in three requests: the API (its service specification), the product specification that points at it
@@ -2093,7 +2155,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   }
 
   get leaveNeedsConfirmation(): boolean {
-    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || this.softwareChanged || (this.datasetProduct && (this.characteristicsEdited || this.datasetCredentialsChanged)) || (!this.isUpdate && this.characteristicsEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
+    return !this.leaveAllowed && (this.productOfferForm.dirty || this.canReplace || this.apiChanged || this.softwareChanged || (this.datasetProduct && (this.characteristicsEdited || this.datasetCredentialsChanged || this.datasetPolicy.changed)) || (!this.isUpdate && this.characteristicsEdited) || this.soldImageChanged || (this.isUpdate && this.hasChanges));
   }
 
   confirmLeave(): boolean | Promise<boolean> {
@@ -2267,7 +2329,7 @@ export class OfferComponent implements OnInit, OnChanges, OnDestroy, LeaveConfir
   private async updateOfferSteps(): Promise<void> {
     if (!(await this.uploadPendingFiles())) return;
     if (this.canReplace && !(await this.replaceDatasetFile())) return;
-    if (this.datasetProduct && this.storedDataset && (this.characteristicsEdited || this.datasetCredentialsChanged) && !(await this.saveProductCharacteristics())) return;
+    if (this.datasetProduct && this.storedDataset && (this.characteristicsEdited || this.datasetCredentialsChanged || this.datasetPolicy.changed) && !(await this.saveProductCharacteristics())) return;
     if (this.apiChanged && !(await this.saveApi())) return;
     if (this.softwareChanged && !(await this.saveSoftware())) return;
     if ((this.datasetProduct || this.apiProduct) && this.soldImageChanged && !(await this.saveSoldImage())) return;

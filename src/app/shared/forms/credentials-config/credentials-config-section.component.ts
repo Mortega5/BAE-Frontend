@@ -1,28 +1,27 @@
 import { ChangeDetectorRef, Component, DoCheck, Input, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { HelpIconComponent } from 'src/app/shared/help-icon/help-icon.component';
 import { RevealComponent } from 'src/app/shared/animations/reveal.component';
 import { CharacteristicValueSpecFormComponent } from 'src/app/shared/forms/characteristic-value-spec/characteristic-value-spec-form.component';
 import { CredentialsConfigModel } from './credentials-config.model';
 
-/** The credentials configuration of what a form sells, as a section of its step: a title (with a mark when it is mandatory), what it is for, and the
+/** The credentials configuration of what a form sells, as a section of its step: a title (with a mark when it is mandatory and a help icon that says what it is for), and the
  * selector of saved configurations and the editor of the configuration, which is the one of the characteristics. The texts are the form's. */
 @Component({
     selector: 'app-credentials-config-section',
-    imports: [TranslatePipe, CharacteristicValueSpecFormComponent, RevealComponent],
+    imports: [TranslatePipe, CharacteristicValueSpecFormComponent, RevealComponent, HelpIconComponent],
     template: `
     <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out"><div class="flex flex-col gap-3" [attr.data-cy]="dataCy">
-      <div>
-        <h3 class="text-xl font-bold text-content">{{ titleKey | translate }}
-          @if (model.required) {
-          <span class="text-danger" aria-hidden="true" data-cy="credentialsRequiredMark"> *</span>
-          }
-        </h3>
-        <p class="mt-1 text-sm text-content-muted">{{ descKey | translate }}</p>
-      </div>
+      <h3 class="flex items-center gap-1 text-xl font-bold text-content">{{ titleKey | translate }}
+        @if (model.required) {
+        <span class="text-danger" aria-hidden="true" data-cy="credentialsRequiredMark">*</span>
+        }
+        <app-help-icon [heading]="titleKey | translate" [text]="descKey | translate" dataCy="credentialsHelp" />
+      </h3>
       @if (model.required && !model.text) {
       <p class="text-xs text-danger" role="alert" data-cy="credentialsRequired">{{ requiredKey | translate }}</p>
       }
-      <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="model.form" [configurable]="true" [startClosed]="true" />
+      <app-characteristic-value-spec-form valueType="credentialsConfiguration" [form]="model.form" [configurable]="true" [readonly]="readonly" />
     </div></app-reveal>
   `
 })
@@ -46,4 +45,6 @@ export class CredentialsConfigSectionComponent implements DoCheck {
   /** What is said while it is mandatory and missing. */
   @Input({ required: true }) requiredKey!: string;
   @Input() dataCy = 'credentialsConfiguration';
+  /** The configuration can be seen and not changed. */
+  @Input() readonly = false;
 }

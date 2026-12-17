@@ -14,6 +14,13 @@ export type JsonObject = Record<string, unknown>;
 const isObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/** The permissions of a policy, which ODRL lets be one object or a list of them; undefined when there is none or one is not an object. */
+function permissionsOf(policy: JsonObject): JsonObject[] | undefined {
+  const value = policy['odrl:permission'];
+  const list = Array.isArray(value) ? value : [value];
+  return list.length > 0 && list.every(isObject) ? list : undefined;
+}
+
 export interface DatasetPolicyCheck {
   policy?: JsonObject;
   /** Translation key of the first problem found */
@@ -32,10 +39,10 @@ export function checkDatasetPolicy(text: string | null | undefined): DatasetPoli
   }
   if (!isObject(policy)) return { error: 'DATASETS._policy_error_not_object' };
 
-  const permission = policy['odrl:permission'];
-  if (!isObject(permission)) return { error: 'DATASETS._policy_error_permission' };
-  if ('odrl:assignee' in policy || 'odrl:assignee' in permission) return { error: 'DATASETS._policy_error_assignee' };
-  if (('odrl:target' in permission && !isObject(permission['odrl:target']))
+  const permissions = permissionsOf(policy);
+  if (!permissions) return { error: 'DATASETS._policy_error_permission' };
+  if ('odrl:assignee' in policy || permissions.some(permission => 'odrl:assignee' in permission)) return { error: 'DATASETS._policy_error_assignee' };
+  if (permissions.some(permission => 'odrl:target' in permission && !isObject(permission['odrl:target']))
     || ('odrl:target' in policy && !isObject(policy['odrl:target']))) {
     return { error: 'DATASETS._policy_error_target' };
   }
@@ -87,17 +94,28 @@ function refinedWith(refinement: unknown, constraint: JsonObject): JsonObject {
   return { '@type': 'odrl:LogicalConstraint', 'odrl:and': [refinement, constraint] };
 }
 
+/** Whether a refinement already restricts to that path, in whatever way the stored policy wrote it. */
+function restrictsTo(refinement: unknown, path: string): boolean {
+  if (Array.isArray(refinement)) return refinement.some(one => restrictsTo(one, path));
+  if (!isObject(refinement)) return false;
+  if (refinement['odrl:leftOperand'] === 'http:path' && refinement['odrl:rightOperand'] === path) return true;
+  return Object.values(refinement).some(value => restrictsTo(value, path));
+}
 /** A custom policy restricted to the path of one dataset: the constraint is added to the refinement of the permission's target,
- * creating the target if it has none, so the policy can never reach another file. */
+ * creating the target if it has none, in each permission when there are several, so the policy can never reach another file. */
 export function restrictDatasetPolicy(policy: JsonObject, path: string): JsonObject {
-  // The policy passed `checkDatasetPolicy`: its permission is an object and its target, if any, too
-  const permission = policy['odrl:permission'] as JsonObject;
-  const target = permission['odrl:target'] as JsonObject | undefined;
-  const refinement = refinedWith(target?.['odrl:refinement'], pathConstraint(path));
-  const restricted = target
-    ? { ...target, 'odrl:refinement': refinement }
-    : { '@type': 'odrl:AssetCollection', 'odrl:source': 'urn:asset', 'odrl:refinement': refinement };
-  return { ...policy, 'odrl:permission': { ...permission, 'odrl:target': restricted } };
+  const restrict = (permission: JsonObject) => {
+    // The policy passed `checkDatasetPolicy`: its permissions are objects and their target, if any, too
+    const target = permission['odrl:target'] as JsonObject | undefined;
+    if (restrictsTo(target?.['odrl:refinement'], path)) return permission;
+    const refinement = refinedWith(target?.['odrl:refinement'], pathConstraint(path));
+    const restricted = target
+      ? { ...target, 'odrl:refinement': refinement }
+      : { '@type': 'odrl:AssetCollection', 'odrl:source': 'urn:asset', 'odrl:refinement': refinement };
+    return { ...permission, 'odrl:target': restricted };
+  };
+  const permission = policy['odrl:permission'];
+  return { ...policy, 'odrl:permission': Array.isArray(permission) ? (permission as JsonObject[]).map(restrict) : restrict(permission as JsonObject) };
 }
 
 /** The characteristics that make a product the one of a dataset: its mark and the access policy that grants reading it. A dataset made
@@ -122,4 +140,29 @@ export function buildDatasetProductCharacteristics(dataset: Dataset, customPolic
       productSpecCharacteristicValue: [{ isDefault: true, value: [{ ...policy, 'odrl:uid': uid }] }],
     },
   ];
+}
+
+/** The characteristics of a product with the policy of its dataset replaced by the one the seller wrote, restricted to the path of the dataset and
+ * with the uid it had. The other policies of the product are left as they are. */
+export function withDatasetPolicy(characteristics: ProductSpecificationCharacteristic[], dataset: Dataset, policy: JsonObject): ProductSpecificationCharacteristic[] {
+  const prefix = datasetPolicyUid(dataset.id);
+  const isOwn = (one: unknown) => String((one as JsonObject)?.['odrl:uid'] ?? '').startsWith(prefix);
+  const written = { ...restrictDatasetPolicy(policy, datasetPolicyPath(dataset)), 'odrl:uid': `${prefix}:${dataset.fileId || EXTERNAL_KEY}` };
+  return characteristics.map(char => {
+    if (char?.valueType !== POLICY_VALUE_TYPE) return char;
+    const values = (char.productSpecCharacteristicValue ?? []).map(entry => {
+      const list: unknown[] = Array.isArray(entry.value) ? entry.value : [entry.value];
+      return list.some(isOwn) ? { ...entry, value: [...list.filter(one => !isOwn(one)), written] } : entry;
+    });
+    return { ...char, productSpecCharacteristicValue: values } as ProductSpecificationCharacteristic;
+  });
+}
+
+/** The policies of a product that are the ones of its dataset, told apart from the product's other policies by their uid. */
+export function ownDatasetPolicies(characteristics: ProductSpecificationCharacteristic[], dataset: Dataset): JsonObject[] {
+  const prefix = datasetPolicyUid(dataset.id);
+  return (characteristics ?? [])
+    .filter(char => char?.valueType === POLICY_VALUE_TYPE)
+    .flatMap(char => (char.productSpecCharacteristicValue ?? []).flatMap((entry): unknown[] => (Array.isArray(entry.value) ? entry.value : [entry.value])))
+    .filter((policy): policy is JsonObject => isObject(policy) && String(policy['odrl:uid'] ?? '').startsWith(prefix));
 }

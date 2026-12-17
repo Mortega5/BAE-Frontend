@@ -18,17 +18,22 @@
         <span class="shrink-0 text-xs text-danger" data-cy="apiOperationProblems">{{ 'API_ACCESS._operation_has_errors' | translate }}</span>
         }
       </button>
+      @if (!readonly) {
       <app-button type="button" variant="ghost" size="sm" prefixIcon="x" dataCy="apiOperationRemove"
         (click)="remove(i)">
         <span class="sr-only">{{ 'API_ACCESS._remove_operation' | translate }}</span>
       </app-button>
+      }
     </div>
     <div [id]="'api-operation-' + i" class="grid transition-[grid-template-rows] duration-300 ease-out"
       [style.grid-template-rows]="row.open ? '1fr' : '0fr'" [class.invisible]="!row.open"
       [attr.inert]="row.open ? null : ''">
-      <div class="overflow-hidden">
+      <div [class.overflow-hidden]="!row.settled">
         <div class="p-3 pt-0">
           <app-dynamic-form class="block" [fields]="row.fields" [formGroup]="row.group" [columns]="3" />
+          @if (restrictable(row) && !readonly) {
+          <app-claim-restrictions class="mt-4 block" [claims]="claims" [restrictions]="row.restrictions" (restrictionsChange)="setRestrictions(row, $event)" />
+          }
         </div>
       </div>
     </div>
@@ -37,9 +42,11 @@
   <p class="text-sm text-content-muted">{{ 'API_ACCESS._operations_empty' | translate }}</p>
   }
 
+  @if (!readonly) {
   <div>
     <app-button type="button" variant="secondary" size="sm" prefixIcon="plus" dataCy="apiOperationAdd" (click)="add()">
       {{ 'API_ACCESS._add_operation' | translate }}
     </app-button>
   </div>
+  }
 </div>

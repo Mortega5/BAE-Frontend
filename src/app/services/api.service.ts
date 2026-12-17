@@ -8,6 +8,7 @@ import {
   ApiDefinition,
   ApiOperation,
 } from '../models/api-access.model';
+import type { ClaimRestriction } from 'src/app/shared/forms/claim-restrictions/claim-restrictions';
 import { ProductSpecification_Create } from '../models/tmf/product-catalog';
 import { PageRequest, PageResult } from '../models/pagination.model';
 import { CREDENTIALS_SCHEMA_LOCATION } from '../models/product-characteristics';
@@ -51,6 +52,7 @@ interface StoredOperation {
   path?: string | string[];
   description?: string | string[];
   policy?: string | string[];
+  restrictions?: ClaimRestriction | ClaimRestriction[];
 }
 
 /** Value of the first characteristic called `name`, whichever of `*CharacteristicValue` carries it. */
@@ -76,6 +78,8 @@ function storedOperation(operation: StoredOperation): ApiOperation {
   const result: ApiOperation = { id: single(operation?.id) as string, action: single(operation?.action) as ApiAction, path: single(operation?.path) as string };
   if (operation?.description !== undefined) result.description = single(operation.description);
   if (operation?.policy !== undefined) result.policy = single(operation.policy);
+  const restrictions = asList<ClaimRestriction>(operation?.restrictions);
+  if (restrictions.length > 0) result.restrictions = restrictions;
   return result;
 }
 

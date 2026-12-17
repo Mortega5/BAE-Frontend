@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { TemplateBase } from 'src/app/models/template.model';
+import { TemplateIdentity } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TemplateRemover } from 'src/app/services/template-http.service';
 import { LifecycleActionsComponent, LifecycleExtraAction } from 'src/app/shared/lifecycle-actions/lifecycle-actions.component';
@@ -19,7 +19,7 @@ export function copyNameOf(name: string, suffix: string, max = MAX_NAME): string
 
 /** What makes a copy of a template, for the kind that offers it: it asks for the name of each attempt (1, 2, 3…) while the proxy says it is taken. */
 export interface TemplateDuplicator {
-  duplicate(template: TemplateBase, nameOf: (attempt: number) => string): Promise<TemplateBase>;
+  duplicate(template: TemplateIdentity, nameOf: (attempt: number) => string): Promise<TemplateIdentity>;
 }
 
 /** What switches a template of the platform on or off, for the kind that has them. */
@@ -28,7 +28,7 @@ export interface TemplateSwitcher {
 }
 
 /** A template as the actions see it: what every kind has, and what only the kinds with templates of the platform add. */
-type ActedTemplate = TemplateBase & { editable?: boolean; enabled?: boolean };
+type ActedTemplate = TemplateIdentity & { editable?: boolean; enabled?: boolean };
 
 /** What can be done to a saved template of any kind: edit it in a new tab and delete it and, for the kinds that offer it, make a copy and switch
  * it on or off, for the actions slot of its dock or, compact, for a row of the list. Deleting does not touch what was already copied from it, and

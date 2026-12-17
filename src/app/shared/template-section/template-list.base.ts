@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
 import { TableColumn, TableSort } from 'src/app/models/table-column.model';
-import { PlatformTemplateFields, TemplateBase, TemplateFormBase } from 'src/app/models/template.model';
+import { PlatformTemplateFields, TemplateBase, TemplateFormBase, TemplateIdentity } from 'src/app/models/template.model';
 import { NotificationService } from 'src/app/services/notification.service';
 import { TemplateHttpService } from 'src/app/services/template-http.service';
 import { DockSelectionState } from 'src/app/shared/dock/dock-selection-state';
@@ -24,7 +24,7 @@ import { FilteredPaginatedTableComponent } from 'src/app/shared/forms/filtered-p
  * The texts of the kind are in the namespace `textKey`: `_name`, `_description`, `_origin`, `_search_placeholder`, `_show_platform`, `_load_error`.
  */
 @Directive()
-export abstract class TemplateListPage<T extends TemplateBase> {
+export abstract class TemplateListPage<T extends TemplateIdentity> {
   @ViewChild('rowMenu', { static: true }) protected rowMenu?: TemplateRef<{ $implicit: T }>;
   @ViewChild('originCell', { static: true }) protected originCell?: TemplateRef<{ $implicit: T }>;
   @ViewChild(FilteredPaginatedTableComponent) protected table?: FilteredPaginatedTableComponent<T>;
@@ -46,7 +46,7 @@ export abstract class TemplateListPage<T extends TemplateBase> {
   /** How many columns the filter bar has: the search and, in the seller's list, the switch. */
   get filterColumns(): number { return this.platform ? 1 : 4; }
   /** What makes a copy of a template ("Duplicate"): in the administration it is the platform's. */
-  protected get duplicator(): TemplateDuplicator {
+  protected get duplicator(): TemplateDuplicator | undefined {
     return { duplicate: (template, nameOf) => this.service.duplicate(template as T, nameOf, this.platform) };
   }
   /** What switches a template of the platform on or off: only the administration has it. */
@@ -81,7 +81,7 @@ export abstract class TemplateListPage<T extends TemplateBase> {
       type: 'date',
       hideOnMobile: true,
       sortKey: 'updatedAt',
-      getValue: (template) => template.updatedAt,
+      getValue: (template) => (template as Partial<TemplateBase>).updatedAt,
       width: 'w-[200px]',
     };
   }

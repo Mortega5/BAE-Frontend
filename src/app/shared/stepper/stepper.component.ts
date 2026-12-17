@@ -84,11 +84,26 @@ export class StepperComponent implements AfterContentInit {
     if (!this.canNavigate(index) || this.advancing) return;
     if (index > this.currentStep) {
       if (!this.canAdvance) return;
-      // With a beforeNext hook, forward moves go one step at a time so no step skips its own save
+      // With a beforeNext hook, a forward move goes through each step it passes, so no step skips its own save
       if (this.beforeNext) {
-        if (index === this.currentStep + 1) void this.goNext();
+        void this.goForwardTo(index);
         return;
       }
+    }
+    this._goToStep(index);
+  }
+  /** Moves forward to a step, asking beforeNext at every step on the way; it stops at the first one that refuses, which is where the seller is told. */
+  private async goForwardTo(index: number): Promise<void> {
+    this.advancing = true;
+    try {
+      for (let step = this.currentStep; step < index; step++) {
+        if (!(await this.beforeNext!(this.stepTemplates.get(step)?.stepId))) {
+          if (step > this.currentStep) this._goToStep(step);
+          return;
+        }
+      }
+    } finally {
+      this.advancing = false;
     }
     this._goToStep(index);
   }
