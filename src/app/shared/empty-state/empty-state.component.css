@@ -1,3 +1,4 @@
+@reference "../../../tailwind.css";
 /* Reuses the app-card tokens (--card-bg, --card-border, --card-inset-bg) and the text/link
    tokens, all defined in styles.css — no tokens of its own. */
 
@@ -13,7 +14,7 @@
 }
 
 .app-empty-state__icon {
-  @apply mb-5 flex h-16 w-16 items-center justify-center rounded-full text-2xl shadow-sm;
+  @apply mb-5 flex h-16 w-16 items-center justify-center rounded-full text-2xl shadow-xs;
   background-color: var(--card-bg);
   color: var(--button-link-text);
 }

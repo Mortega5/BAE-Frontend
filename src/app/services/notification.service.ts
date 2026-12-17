@@ -21,7 +21,7 @@ export interface Notification {
   /** True once this notification is playing its exit animation. It's kept in the
    * array (rather than removed immediately) so notification.component's `@for`
    * doesn't destroy the DOM node before the CSS slide-out finishes — see
-   * notification.component.scss's `--leaving` modifier. */
+   * notification.component.css's `--leaving` modifier. */
   leaving?: boolean;
 }
 
@@ -34,11 +34,11 @@ export interface NotificationOptions {
   params?: Record<string, string>;
 }
 
-/** Default auto-dismiss delay, and what notification.component.scss's progress bar
+/** Default auto-dismiss delay, and what notification.component.css's progress bar
  * animates over when a call site doesn't pass its own `duration`. */
 export const NOTIFICATION_DURATION_MS = 3000;
 
-/** How long the slide-out plays — must match notification.component.scss's
+/** How long the slide-out plays — must match notification.component.css's
  * `app-toast-out` animation duration. The stack's own reflow (the gap closing
  * once a toast leaves) is deliberately delayed until after this finishes, so the
  * toast isn't visibly squashed by its row shrinking while it's still sliding —

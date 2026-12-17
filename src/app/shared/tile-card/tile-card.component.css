@@ -1,3 +1,4 @@
+@reference "../../../tailwind.css";
 /* --card-* variables are defined globally in styles.css (body / .dark body) so
    any theme can override them directly. Everything below only consumes them. */
 
@@ -11,7 +12,7 @@
 }
 
 .app-tile-card {
-  @apply relative h-full flex rounded-2xl overflow-hidden shadow-sm transition-all duration-200;
+  @apply relative h-full flex rounded-2xl overflow-hidden shadow-xs transition-all duration-200;
   background-color: var(--card-bg);
   border: 1px solid var(--card-border);
 

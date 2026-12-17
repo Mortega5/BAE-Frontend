@@ -13,7 +13,7 @@
 
     <div #messagesContainer class="h-96 overflow-y-auto rounded-2xl border border-line bg-surface p-4">
       @if (isLoading && messages.length === 0) {
-      <app-loading-spinner containerClass="w-full h-full flex justify-center items-center" />
+      <app-loading-spinner containerClass="size-full flex justify-center items-center" />
       } @else if (error) {
       <p class="text-center text-sm text-danger">{{ 'CHAT_MODAL._load_error' | translate }}</p>
       } @else if (messages.length === 0) {

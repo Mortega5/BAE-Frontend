@@ -33,8 +33,8 @@ import { SoldAccess } from './sold-access';
         <ul class="flex flex-col gap-1" data-cy="accessOperations">
           @for (operation of access.operations; track operation.id) {
           <li class="flex items-baseline gap-2 text-sm">
-            <span class="shrink-0 rounded border border-line bg-surface-muted px-1.5 py-0.5 text-xs uppercase text-primary-100 dark:text-primary-50">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
-            <span class="break-all font-mono text-content">{{ operation.path }}</span>
+            <span class="shrink-0 rounded-sm border border-line bg-surface-muted px-1.5 py-0.5 text-xs uppercase text-accent">{{ 'API_ACCESS._action_' + operation.action | translate }}</span>
+            <span class="break-all text-content">{{ operation.path }}</span>
             @if (operation.description) {
             <span class="text-content-muted">{{ operation.description }}</span>
             }

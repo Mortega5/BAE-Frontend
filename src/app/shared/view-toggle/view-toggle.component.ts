@@ -10,7 +10,7 @@ export type ViewMode = 'grid' | 'list';
     imports: [IconComponent, TranslatePipe],
     templateUrl: './view-toggle.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './view-toggle.component.scss'
+    styleUrl: './view-toggle.component.css'
 })
 export class ViewToggleComponent {
   @Input() mode: ViewMode = 'grid';

@@ -1,3 +1,4 @@
+@reference "../../../../tailwind.css";
 /* Drop zone: border colours come from the --attachment-drop-* tokens in styles.css. */
 .attachment-dropzone {
   border-color: var(--attachment-drop-border);

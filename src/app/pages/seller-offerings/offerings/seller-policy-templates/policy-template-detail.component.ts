@@ -43,7 +43,7 @@ import { SellerOfferingsPaths } from '../../seller-offerings.paths';
                   <span class="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-content-muted">{{ typeLabel(one.type) | translate }}</span>
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <code class="rounded bg-surface-muted px-1.5 py-0.5 text-xs text-primary-100 dark:text-primary-50">{{ marker(one.key) }}</code>
+                  <code class="rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs text-accent">{{ marker(one.key) }}</code>
                   @if (one.description) {
                   <span class="text-xs text-content-secondary">{{ one.description }}</span>
                   }

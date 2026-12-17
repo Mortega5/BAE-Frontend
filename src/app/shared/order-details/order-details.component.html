@@ -98,10 +98,10 @@
                   @for (action of bulkItemActions; track action.dataCy) {
                     <button type="button" [attr.data-cy]="(action.dataCy ?? '') + 'All'"
                       [ngClass]="action.buttonClass ?? 'table-input-action-bg'"
-                      class="flex items-center gap-2 px-3 h-9 text-sm font-medium rounded-full focus:ring-4 focus:outline-none table-input-action-text disabled:opacity-60 disabled:cursor-not-allowed"
+                      class="flex items-center gap-2 px-3 h-9 text-sm font-medium rounded-full focus:ring-4 focus:ring-focus focus:outline-hidden table-input-action-text disabled:opacity-60 disabled:cursor-not-allowed"
                       [disabled]="!!bulkActionLoading" (click)="runBulkAction(action)">
                       @if (bulkActionLoading === (action.dataCy ?? action.state)) {
-                        <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                        <svg class="animate-spin size-4" fill="none" viewBox="0 0 24 24">
                           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                           <path class="opacity-75" fill="currentColor"
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
@@ -122,7 +122,7 @@
                 <app-item-card>
                   <div class="w-full">
                     <div class="flex gap-3">
-                      <img class="rounded-xl w-16 h-16 object-cover shrink-0" [src]="getProductImage(item)" alt="">
+                      <img class="rounded-xl size-16 object-cover shrink-0" [src]="getProductImage(item)" alt="">
                       <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-2">
                           <p class="text-sm font-semibold text-content truncate">{{ item.name }}</p>
@@ -151,12 +151,12 @@
                           @if (!action.showIf || action.showIf(item)) {
                             <button type="button" [attr.data-cy]="action.dataCy"
                               [ngClass]="action.buttonClass ?? 'table-input-action-bg'"
-                              class="flex items-center gap-2 px-3 h-9 text-sm font-medium rounded-full focus:ring-4 focus:outline-none table-input-action-text disabled:opacity-60 disabled:cursor-not-allowed"
+                              class="flex items-center gap-2 px-3 h-9 text-sm font-medium rounded-full focus:ring-4 focus:ring-focus focus:outline-hidden table-input-action-text disabled:opacity-60 disabled:cursor-not-allowed"
                               [disabled]="loadingAction?.itemId === item.productOrderItem.id || !!bulkActionLoading"
                               (click)="action.onClick(item)">
                               @if (loadingAction?.itemId === item.productOrderItem.id && loadingAction?.actionKey === action.dataCy)
                                 {
-                                <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                <svg class="animate-spin size-4" fill="none" viewBox="0 0 24 24">
                                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                   <path class="opacity-75" fill="currentColor"
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
@@ -202,7 +202,7 @@
       <app-button data-cy="confirmActionBtn" type="button" (click)="confirmAction()" variant="danger" size="sm"
         [disabled]="confirmActionLoading">
         @if (confirmActionLoading) {
-          <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+          <svg class="animate-spin size-4" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor"
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
@@ -221,7 +221,7 @@
     <!-- Header -->
     <div class="flex justify-between items-center border-b pb-3">
       <h5 id="drawer-notes-label" class="flex items-center text-base font-semibold text-content-muted">
-        <svg class="w-4 h-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+        <svg class="size-4 mr-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
           viewBox="0 0 448 512">
           <path
             d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l224 0 0-112c0-26.5 21.5-48 48-48l112 0 0-224c0-35.3-28.7-64-64-64L64 32zM448 352l-45.3 0L336 352c-8.8 0-16 7.2-16 16l0 66.7 0 45.3 32-32 64-64 32-32z" />
@@ -236,7 +236,7 @@
     <!-- Loading Spinner (visible for 1s) -->
     @if (isLoading) {
       <div class="flex flex-col items-center justify-center flex-1">
-        <div class="animate-spin rounded-full h-8 w-8 border-t-4 border-primary-100"></div>
+        <div class="animate-spin rounded-full size-8 border-t-4 border-primary-100"></div>
         <p class="text-content-muted mt-2">{{ 'PRODUCT_ORDERS._loading_notes' | translate }}</p>
       </div>
     }

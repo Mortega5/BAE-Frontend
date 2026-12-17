@@ -219,7 +219,7 @@ describe('ProductInvDetailComponent loaded', () => {
         expect(component.thumbnail).toBe('https://media.example.org/logo.png');
         expect(find(fixture, 'inventoryName').textContent).toContain('Hourly energy');
         expect(component.access?.url).toBe('https://api.example.org');
-        expect(find(fixture, 'inventoryThumbnail').className).toContain('h-20');
+        expect(find(fixture, 'inventoryThumbnail').className).toContain('size-20');
     });
 
     it('has the documents, the license, the files of conditions and the SLA of the offering', async () => {

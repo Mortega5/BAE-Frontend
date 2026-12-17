@@ -14,7 +14,7 @@ import { IconComponent } from 'src/app/shared/icon/icon.component';
     imports: [IconComponent, ReactiveFormsModule, TranslatePipe],
     templateUrl: './search-input.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './search-input.component.scss'
+    styleUrl: './search-input.component.css'
 })
 export class SearchInputComponent {
   private readonly cdr = inject(ChangeDetectorRef);

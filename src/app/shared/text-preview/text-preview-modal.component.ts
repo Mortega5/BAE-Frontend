@@ -26,7 +26,7 @@ import { formatBytes, TextPreview } from './text-preview';
         {{ 'FORMS.TEXT_PREVIEW._truncated' | translate: { shown: format(preview.shownBytes), total: format(preview.totalBytes) } }}
       </p>
       }
-      <pre class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-surface-muted p-3 text-xs text-content font-mono whitespace-pre"
+      <pre class="max-h-[60vh] overflow-auto rounded-lg border border-line bg-surface-muted p-3 text-xs text-content whitespace-pre"
         data-cy="textPreviewContent">{{ preview.text }}</pre>
       }
       <div appCardFooter class="flex justify-end gap-2">

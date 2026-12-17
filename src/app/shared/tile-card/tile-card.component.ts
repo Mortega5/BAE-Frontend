@@ -19,7 +19,7 @@ import { ActivateDirective } from 'src/app/shared/activate/activate.directive';
     imports: [ActivateDirective, RouterLink],
     templateUrl: './tile-card.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './tile-card.component.scss'
+    styleUrl: './tile-card.component.css'
 })
 export class TileCardComponent {
   @Input() viewMode: 'grid' | 'list' = 'grid';

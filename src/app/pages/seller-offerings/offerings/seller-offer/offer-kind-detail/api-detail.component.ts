@@ -23,7 +23,7 @@ import { LoadingSpinnerComponent } from 'src/app/shared/loading-spinner/loading-
           <span class="text-content-muted">{{ 'OFFER_KIND_DETAIL._url' | translate }}</span>
           @if (d.url) {
             <app-copy-button [value]="d.url"></app-copy-button>
-            <span class="truncate font-mono text-xs text-content" [attr.title]="d.url">{{ d.url }}</span>
+            <span class="truncate text-xs text-content" [attr.title]="d.url">{{ d.url }}</span>
           } @else { - }
         </div>
         @if (d.operations.length) {
@@ -65,7 +65,7 @@ export class ApiDetailComponent implements OnChanges {
     {
       header: 'OFFER_KIND_DETAIL._url', width: 'w-1/3',
       getValue: operation => (operation.action === ('custom' as string) ? 'OFFER_KIND_DETAIL._custom_policy' : operation.path),
-      cellClass: operation => (operation.action === ('custom' as string) ? 'italic text-content-muted' : 'break-all font-mono text-xs'),
+      cellClass: operation => (operation.action === ('custom' as string) ? 'italic text-content-muted' : 'break-all text-xs'),
     },
     { header: 'OFFERINGS._detail_description', getValue: operation => operation.description ?? '', cellClass: 'truncate' },
   ];

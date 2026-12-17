@@ -173,7 +173,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
           if (JSON_VALUE_TYPES.includes(this.valueType)) {
             return [{
               header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => this.truncateValuePipe.transform(v.value),
-              cellClass: () => 'font-mono text-xs break-all',
+              cellClass: () => 'text-xs break-all',
             }];
           }
           return [];
@@ -186,7 +186,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
         header: '', type: 'actions', width: 'w-24',
         actions: [{
           icon: 'x', tooltip: '_delete', dataCy: 'removeCharValue',
-          buttonClass: '!w-7 !h-7 bg-red-500 hover:bg-red-600 focus:ring-red-300',
+          buttonClass: '!w-7 !h-7 bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring',
           onClick: (v: CharacteristicValueSpecification) => this.removeValue(this.savedValues.indexOf(v)),
         }],
       });

@@ -215,8 +215,8 @@ export class CarouselComponent<T> implements OnChanges {
    */
   get leftButtonClass(): string {
     return this.arrowTheme === 'dark'
-      ? 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
-      : 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
+      ? 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
+      : 'absolute left-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
   }
 
   /**
@@ -224,8 +224,8 @@ export class CarouselComponent<T> implements OnChanges {
    */
   get rightButtonClass(): string {
     return this.arrowTheme === 'dark'
-      ? 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
-      : 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
+      ? 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-white/90 bg-transparent text-white transition hover:bg-white/10 disabled:opacity-40'
+      : 'absolute right-2 top-1/2 z-10 -translate-y-1/2 flex size-10 items-center justify-center rounded-full border border-line bg-surface text-content shadow-md transition disabled:opacity-40';
   }
 
   /**

@@ -2,9 +2,9 @@
   <div class="relative flex items-center">
     <button type="button" (click)="togglePrefixMenu()" [disabled]="isReadonly"
       [class.opacity-60]="isReadonly" [class.cursor-not-allowed]="isReadonly"
-      class="flex-shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-content bg-surface-muted border border-line-input rounded-s-lg hover:bg-skeleton focus:ring-4 focus:outline-none focus:ring-focus">
+      class="shrink-0 z-10 inline-flex items-center py-2.5 px-4 text-sm font-medium text-center text-content bg-surface-muted border border-line-input rounded-s-lg hover:bg-skeleton focus:ring-4 focus:outline-hidden focus:ring-focus">
       {{ prefix.flag }} {{ prefix.code }}
-      <svg class="w-2.5 h-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+      <svg class="size-2.5 ms-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
         viewBox="0 0 10 6">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
           d="m1 1 4 4 4-4" />
@@ -12,7 +12,7 @@
     </button>
     @if (prefixMenuOpen) {
     <div
-      class="absolute bottom-full left-0 z-20 mb-1 w-full overflow-hidden bg-surface-input border border-line-input text-content rounded-lg shadow">
+      class="absolute bottom-full left-0 z-20 mb-1 w-full overflow-hidden bg-surface-input border border-line-input text-content rounded-lg shadow-sm">
       <div class="p-2 border-b border-line">
         <input #prefixSearch type="text" [value]="prefixQuery" (input)="prefixQuery = $any($event.target).value"
           (keydown.escape)="closePrefixMenu(); $event.stopPropagation()" [attr.aria-label]="'FORMS.PHONE_INPUT._search_placeholder' | translate"

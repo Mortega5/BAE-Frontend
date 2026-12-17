@@ -44,7 +44,7 @@
               (mouseenter)="showPopover = true"
               (mouseleave)="showPopover = false">
             <svg
-              class="w-5 h-5 text-primary-100 cursor-pointer"
+              class="size-5 text-primary-100 cursor-pointer"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="none"
@@ -112,17 +112,17 @@
             Not modifiable, in case you want Tiering range prices go to price plan modal and click on Tier Pricing button
           </span>
           <div class="relative w-full h-12 bg-skeleton dark:bg-secondary-100 rounded-lg px-4">
-            <div class="absolute top-1/2 left-4 right-4 h-2 bg-primary-100 rounded transform -translate-y-1/2"></div>
+            <div class="absolute top-1/2 left-4 right-4 h-2 bg-primary-100 rounded-sm transform -translate-y-1/2"></div>
 
             <div class="absolute top-1/2 left-4 transform -translate-y-1/2 -translate-x-1/2">
-              <div class="w-3 h-3 bg-primary-100 rounded-full border-2 border-surface"></div>
+              <div class="size-3 bg-primary-100 rounded-full border-2 border-surface"></div>
               <span class="absolute top-5 left-1/2 transform -translate-x-1/2 text-xs font-semibold text-info whitespace-nowrap">
                 {{ selectedCharacteristic.productSpecCharacteristicValue[0].valueFrom }}
               </span>
             </div>
 
             <div class="absolute top-1/2 right-4 transform -translate-y-1/2 translate-x-1/2">
-              <div class="w-3 h-3 bg-primary-100 rounded-full border-2 border-surface"></div>
+              <div class="size-3 bg-primary-100 rounded-full border-2 border-surface"></div>
               <span class="absolute top-5 left-1/2 transform -translate-x-1/2 text-xs font-semibold text-info whitespace-nowrap">
                 {{ selectedCharacteristic.productSpecCharacteristicValue[0].valueTo }}
               </span>
@@ -145,7 +145,7 @@
           <app-dynamic-form animate.enter="anim-swap" class="block" [fields]="usageFields" [formGroup]="priceComponentForm" [columns]="2" />
           @if(usageSpecs.length === 0){
             <app-reveal animate.enter="anim-reveal-in" animate.leave="anim-reveal-out"><div data-cy="pcNoUsageSpecs" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-danger-soft border border-danger-border">
-              <svg class="w-5 h-5 shrink-0 text-danger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <svg class="size-5 shrink-0 text-danger" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                 <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm9.75-4.5a.75.75 0 0 0-.75.75v3.75a.75.75 0 0 0 1.5 0V8.25a.75.75 0 0 0-.75-.75Zm0 8.25a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z" clip-rule="evenodd"/>
               </svg>
               <p class="text-sm text-danger">{{ 'CREATE_OFFER._pc_no_usage_specs' | translate }}</p>
@@ -161,7 +161,7 @@
             [ngModelOptions]="{ standalone: true }"
             class="sr-only peer"
           />
-          <span class="relative w-11 h-6 bg-skeleton rounded-full transition-colors peer-checked:bg-primary-100 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow after:transition-transform peer-checked:after:translate-x-5"></span>
+          <span class="relative w-11 h-6 bg-skeleton rounded-full transition-colors peer-checked:bg-primary-100 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow-sm after:transition-transform peer-checked:after:translate-x-5"></span>
           <span class="text-sm font-medium text-content">
             {{ 'CREATE_OFFER._pc_include_discount' | translate }}
           </span>

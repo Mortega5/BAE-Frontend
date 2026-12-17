@@ -5,14 +5,14 @@
 
   @if(loading){
   <div appCardContent>
-    <app-loading-spinner containerClass="w-full h-full flex justify-center align-middle py-6" />
+    <app-loading-spinner containerClass="size-full flex justify-center align-middle py-6" />
   </div>
   } @else {
   <div appCardContent data-cy="adminSearchFiltersConfig" class="flex flex-col gap-6">
     <div>
       <label for="search-filters-provided-json" class="font-bold text-sm text-content">{{ 'ADMIN.SEARCH_FILTERS_CONFIG._provide_json' | translate }}</label>
       <textarea id="search-filters-provided-json" data-cy="adminSearchFiltersJson" [(ngModel)]="providedJson" [ngModelOptions]="{ standalone: true }" rows="8"
-        class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5 font-mono"></textarea>
+        class="mt-1 bg-surface-input border border-line-input text-content text-sm rounded-lg focus:ring-primary-100 focus:border-primary-100 block w-full p-2.5"></textarea>
       <div class="flex gap-2 justify-end mt-2">
         <app-button data-cy="adminLoadSearchFiltersJson" type="button" (click)="loadProvidedJsonIntoForm()" variant="secondary">
           {{ 'ADMIN._load_json' | translate }}

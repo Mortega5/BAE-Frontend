@@ -23,7 +23,7 @@
   opacity: 0.5;
   pointer-events: none;
   user-select: none;
-  background-color: rgb(var(--theme-secondary-50));
+  background-color: var(--theme-secondary-50);
   mask-image: url("/assets/logos/DOME_Icon_White.svg");
   -webkit-mask-image: url("/assets/logos/DOME_Icon_White.svg");
   mask-repeat: no-repeat;

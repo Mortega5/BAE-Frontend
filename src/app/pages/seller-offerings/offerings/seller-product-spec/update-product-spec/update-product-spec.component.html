@@ -53,7 +53,7 @@
 
         <div class="flex items-start gap-3 p-4 rounded-lg border border-line">
           <input data-cy="prodSpecDspCompatible" type="checkbox" [formControl]="generalForm.controls.dspCompatible"
-            [attr.disabled]="true" class="mt-1 w-4 h-4 text-primary-100 rounded opacity-60 cursor-not-allowed" />
+            [attr.disabled]="true" class="mt-1 size-4 text-primary-100 rounded-sm opacity-60 cursor-not-allowed" />
           <span class="flex flex-col">
             <span class="text-sm font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_compatible' |
               translate }}</span>
@@ -109,8 +109,8 @@
           @if(keyFeatures.length === 0){
           <div
             class="rounded-2xl border border-dashed border-line-input flex flex-col items-center justify-center px-6 py-10">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-2">
-              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
+            <div class="size-10 rounded-lg flex items-center justify-center mb-2">
+              <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
                 <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
               </svg>
             </div>
@@ -134,8 +134,8 @@
           @if(businessBenefits.length === 0){
           <div
             class="rounded-2xl border border-dashed border-line-input flex flex-col items-center justify-center px-6 py-10">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-2">
-              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
+            <div class="size-10 rounded-lg flex items-center justify-center mb-2">
+              <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
                 <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
               </svg>
             </div>
@@ -159,8 +159,8 @@
           @if(useCases.length === 0){
           <div
             class="rounded-2xl border border-dashed border-line-input flex flex-col items-center justify-center px-6 py-10">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-2">
-              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
+            <div class="size-10 rounded-lg flex items-center justify-center mb-2">
+              <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
                 <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
               </svg>
             </div>
@@ -238,9 +238,9 @@
           emptyMessage="OFFERINGS._no_prod" />
         }
         <!--<div class="flex w-full justify-items-end justify-end ml-4">
-                        <button data-cy="btnNext" type="button" (click)="goToStep(currentStep + 1)" [disabled]="prodSpecsBundle.length<2 && bundleChecked" [ngClass]="(prodSpecsBundle.length<2 && bundleChecked) ? 'opacity-50' : 'hover:bg-primary-50'" class="flex text-white justify-end bg-primary-100 hover:bg-primary-50 focus:ring-4 focus:outline-none focus:ring-focus font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
+                        <button data-cy="btnNext" type="button" (click)="goToStep(currentStep + 1)" [disabled]="prodSpecsBundle.length<2 && bundleChecked" [ngClass]="(prodSpecsBundle.length<2 && bundleChecked) ? 'opacity-50' : 'hover:bg-primary-50'" class="flex text-white justify-end bg-primary-100 hover:bg-primary-50 focus:ring-4 focus:outline-hidden focus:ring-focus font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
                             {{ 'UPDATE_PROD_SPEC._next' | translate }}
-                            <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                            <svg class="rtl:rotate-180 size-3.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
                             </svg>
                         </button>
@@ -390,7 +390,7 @@
         </div>
         }
         } @else {
-        <app-loading-spinner containerClass="w-full h-full flex justify-center align-middle mt-2" />
+        <app-loading-spinner containerClass="size-full flex justify-center align-middle mt-2" />
         }
         }
         <div class="flex w-full justify-items-center justify-center mt-4">
@@ -438,8 +438,8 @@
         <div class="rounded-2xl border border-dashed border-line-input">
           <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
             <div
-              class="w-[72px] h-[72px] rounded-full flex items-center justify-center mb-5 p-4 bg-secondary-50 dark:bg-secondary-300">
-              <svg class="w-10 h-10 text-primary-100 dark:text-primary-50" xmlns="http://www.w3.org/2000/svg"
+              class="size-[72px] rounded-full flex items-center justify-center mb-5 p-4 bg-secondary-50 dark:bg-secondary-300">
+              <svg class="size-10 text-accent" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24" fill="currentColor">
                 <path fill-rule="evenodd" clip-rule="evenodd"
                   d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375z" />
@@ -465,7 +465,7 @@
               (dragend)="onFaqDragEnd()">
               <span class="text-content-muted cursor-move select-none"
                 title="{{ 'CREATE_PROD_SPEC._drag_to_reorder' | translate }}">
-                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                   <circle cx="9" cy="6" r="1.5" />
                   <circle cx="15" cy="6" r="1.5" />
                   <circle cx="9" cy="12" r="1.5" />
@@ -478,14 +478,14 @@
                 {{ faq.question || ('CREATE_PROD_SPEC._untitled_question' | translate) }}
               </span>
               <button type="button" (click)="toggleFaq(idx)" class="p-1 text-content-muted hover:text-content">
-                <svg class="w-4 h-4 transition-transform" [class.rotate-180]="!faq.expanded"
+                <svg class="size-4 transition-transform" [class.rotate-180]="!faq.expanded"
                   xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                   stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
                 </svg>
               </button>
               <button type="button" (click)="removeFaq(idx)" class="p-1 text-content-muted hover:text-danger">
-                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                   stroke-width="1.8" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round"
                     d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -669,7 +669,7 @@
           @for(opt of cat.icons; track opt.name){
           <button type="button" (click)="selectModalIcon(opt.name)" [title]="opt.name"
             [ngClass]="itemModal.icon === opt.name ? 'border-primary-100 bg-secondary-50' : 'border-line bg-surface-input hover:border-line-input'"
-            class="flex items-center justify-center w-10 h-10 rounded-lg border text-content">
+            class="flex items-center justify-center size-10 rounded-lg border text-content">
             <app-icon [name]="opt.icon" />
           </button>
           }
@@ -699,8 +699,8 @@
     <app-button type="button" (click)="cancelDeleteFaq()" variant="ghost" size="sm" prefixIcon="x" />
   </div>
   <div class="flex flex-col items-center text-center pb-2">
-    <div class="w-14 h-14 rounded-full flex items-center justify-center mb-4 bg-secondary-50">
-      <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
+    <div class="size-14 rounded-full flex items-center justify-center mb-4 bg-secondary-50">
+      <svg class="size-6" xmlns="http://www.w3.org/2000/svg" fill="#2D58A7" viewBox="0 0 24 24">
         <path
           d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 5a1.25 1.25 0 11-1.25 1.25A1.25 1.25 0 0112 7zm1.5 11h-3a.75.75 0 010-1.5h.75v-4h-.75a.75.75 0 010-1.5h1.5a.75.75 0 01.75.75V16.5h.75a.75.75 0 010 1.5z" />
       </svg>

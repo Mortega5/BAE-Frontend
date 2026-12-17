@@ -140,10 +140,10 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     return [
       { header: 'BLUEPRINT_PROD._step_product_spec', getValue: (s: OrchestrationStep) => this.findSpec(s.componentProductSpec)?.name ?? s.componentProductSpec },
       {
-        header: 'BLUEPRINT_PROD._step_id', cellClass: 'font-mono text-xs',
+        header: 'BLUEPRINT_PROD._step_id', cellClass: 'text-xs',
         getValue: (s: OrchestrationStep) => s.id,
       },
-      { header: 'BLUEPRINT_PROD._step_depends_on', cellClass: 'font-mono text-xs', getValue: (s: OrchestrationStep) => (s.dependsOn ?? []).map(d => d.id).join(', ') },
+      { header: 'BLUEPRINT_PROD._step_depends_on', cellClass: 'text-xs', getValue: (s: OrchestrationStep) => (s.dependsOn ?? []).map(d => d.id).join(', ') },
       {
         header: 'BLUEPRINT_PROD._actions', type: 'actions', width: 'w-48',
         actions: [
@@ -159,7 +159,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
           },
           {
             icon: 'trash', tooltip: 'BLUEPRINT_PROD._delete_step', dataCy: 'deleteStep',
-            buttonClass: 'bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white',
+            buttonClass: 'bg-danger-solid hover:bg-danger-solid-hover focus:ring-danger-solid-ring text-white',
             onClick: (s: OrchestrationStep) => this.deleteStep(this.orchestrationSteps.indexOf(s)),
           },
         ],

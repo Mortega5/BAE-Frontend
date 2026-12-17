@@ -1,13 +1,14 @@
-// Colors come from the card tokens in styles.css, which already have a light and a dark value.
+/* Colors come from the card tokens in styles.css, which already have a light and a dark value. */
 .option-cards {
   display: grid;
   gap: 0.75rem;
   grid-template-columns: minmax(0, 1fr);
+}
 
-  @media (min-width: 640px) {
-    &--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
+/* Written out in full: `&--2` (appending to the parent selector) is Sass, not CSS nesting. */
+@media (min-width: 640px) {
+  .option-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .option-card {
@@ -36,7 +37,7 @@
   &.is-selected {
     border-color: var(--card-selected-border);
     background: var(--card-selected-bg);
-    // A second pixel of border without moving the content
+    /* A second pixel of border without moving the content */
     box-shadow: 0 0 0 1px var(--card-selected-border);
   }
 

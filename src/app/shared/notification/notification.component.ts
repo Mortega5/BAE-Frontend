@@ -17,7 +17,7 @@ const NOTIFICATION_ICONS: Record<NotificationType, AppIconName> = {
     imports: [IconComponent, CommonModule, TranslatePipe],
     templateUrl: './notification.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './notification.component.scss'
+    styleUrl: './notification.component.css'
 })
 export class NotificationComponent {
   notificationService = inject(NotificationService);

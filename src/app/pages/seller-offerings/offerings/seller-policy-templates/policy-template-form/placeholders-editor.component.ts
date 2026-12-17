@@ -84,10 +84,10 @@ const optionsFieldsOf = (type: string): FormField[] => {
           <button type="button" (click)="row.open = !row.open" [attr.data-cy]="'placeholderToggle-' + row.key" [attr.aria-expanded]="row.open"
             [attr.aria-controls]="'placeholder-body-' + row.key" class="flex w-full items-center justify-between gap-3 p-4 text-left">
             <span class="flex min-w-0 items-baseline gap-3">
-              <code class="shrink-0 text-sm text-primary-100 dark:text-primary-50">{{ marker(row.key) }}</code>
+              <code class="shrink-0 text-sm text-accent">{{ marker(row.key) }}</code>
               <span class="truncate text-sm text-content-muted">{{ row.group.get('name')?.value }}</span>
             </span>
-            <svg class="h-4 w-4 shrink-0 text-primary-100 transition-transform duration-500 ease-out dark:text-primary-50"
+            <svg class="size-4 shrink-0 text-primary-100 transition-transform duration-500 ease-out dark:text-primary-50"
               [style.transform]="row.open ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
               height="24" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />

@@ -8,8 +8,8 @@
     <button type="button" (click)="advancedOpen = !advancedOpen" data-cy="credentialsAdvancedToggle"
       class="flex w-full items-center justify-between gap-3 p-4 font-medium text-content-muted"
       [attr.aria-expanded]="advancedOpen" aria-controls="credentials-advanced-body">
-      <span class="text-primary-100 dark:text-primary-50">{{ 'CREDENTIAL_CONFIGS._advanced_title' | translate }}</span>
-      <svg class="h-4 w-4 text-primary-100 dark:text-primary-50 transition-transform duration-500 ease-out"
+      <span class="text-accent">{{ 'CREDENTIAL_CONFIGS._advanced_title' | translate }}</span>
+      <svg class="size-4 text-accent transition-transform duration-500 ease-out"
         [style.transform]="advancedOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
         xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />

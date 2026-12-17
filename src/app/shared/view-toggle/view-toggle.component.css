@@ -1,3 +1,4 @@
+@reference "../../../tailwind.css";
 /* Reuses the app-card tokens (--card-bg/--card-border/--card-selected-bg) and the form/link
    text tokens, all defined in styles.css — no tokens of its own. :host keeps the default
    inline display so callers can hide/show it with plain utility classes. */

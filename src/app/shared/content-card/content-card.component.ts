@@ -11,7 +11,7 @@ export type ContentCardVariant = 'panel' | 'modal' | 'inset' | 'accent';
   standalone: true,
   templateUrl: './content-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './content-card.component.scss',
+  styleUrl: './content-card.component.css',
 })
 export class ContentCardComponent {
   @Input() variant: ContentCardVariant = 'panel';

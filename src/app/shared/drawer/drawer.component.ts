@@ -22,7 +22,7 @@ const SLIDE_MS = 300;
     imports: [NgClass],
     templateUrl: './drawer.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    styleUrl: './drawer.component.scss'
+    styleUrl: './drawer.component.css'
 })
 export class DrawerComponent implements OnChanges, OnDestroy {
   @Input() isOpen = false;

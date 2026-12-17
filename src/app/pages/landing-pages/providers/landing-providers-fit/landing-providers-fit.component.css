@@ -60,7 +60,7 @@
   height: 76px;
   border-radius: 18px;
   background: var(--theme-surface-muted);
-  color: rgb(var(--theme-primary-100));
+  color: var(--theme-primary-100);
   flex: 0 0 auto;
 }
 

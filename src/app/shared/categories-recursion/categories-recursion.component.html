@@ -8,7 +8,7 @@
         {{child.lastUpdate | localeDate:'EEEE, dd/MM/yy, HH:mm'}} 
     </td> 
     <td class="flex px-6 py-4 w-fit justify-end">
-        <input id="select-checkbox" data-cy="adminParentCategoryCheckbox" [checked]="isCategorySelected(child)" type="checkbox" value="" (click)="addCategory(child)" class="flex w-4 h-4 justify-end text-info bg-surface-muted border-line-input rounded focus:ring-focus ring-offset-surface focus:ring-2">
+        <input id="select-checkbox" data-cy="adminParentCategoryCheckbox" [checked]="isCategorySelected(child)" type="checkbox" value="" (click)="addCategory(child)" class="flex size-4 justify-end text-info bg-surface-muted border-line-input rounded-sm focus:ring-focus ring-offset-surface focus:ring-2">
     </td>
 </tr>
 
