@@ -9,7 +9,7 @@
         [ngClass]="[
           isPill ? 'relative z-10 px-4 py-2.5 rounded-md' : (dense ? 'px-4 py-2.5 border-b-2 border-transparent rounded-t-lg' : 'p-4 border-b-2 border-transparent rounded-t-lg'),
           tab === currentTab
-            ? (isPill ? 'font-semibold text-primary-100 dark:text-primary-50' : 'text-primary-100 dark:text-primary-50')
+            ? (isPill ? 'font-semibold text-accent' : 'text-accent')
             : (isPill ? 'text-content-muted hover:text-content-secondary' : 'text-content-muted hover:text-content-secondary hover:border-line-input')
         ]">
         @if (iconFor(tab); as icon) {

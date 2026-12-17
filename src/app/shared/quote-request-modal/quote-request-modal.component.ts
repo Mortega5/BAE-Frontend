@@ -32,7 +32,7 @@ export interface QuoteRequestData {
             type="button" 
             class="text-content-muted bg-transparent hover:bg-surface-muted hover:text-content rounded-lg text-sm p-1.5 ml-auto inline-flex items-center" 
             (click)="onClose()">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="size-5" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
             </svg>
           </button>
@@ -43,7 +43,7 @@ export interface QuoteRequestData {
           <!-- Success Message -->
           @if (showSuccessMessage) {
             <div class="flex flex-col items-center justify-center py-12">
-              <svg class="w-16 h-16 text-success mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="size-16 text-success mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
               <p class="text-lg font-medium text-content text-center">
@@ -55,7 +55,7 @@ export interface QuoteRequestData {
           <!-- Error Message -->
           @if (showErrorMessage) {
             <div class="flex flex-col items-center justify-center py-12">
-              <svg class="w-16 h-16 text-danger mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="size-16 text-danger mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
               <p class="text-lg font-medium text-danger text-center">
@@ -157,7 +157,7 @@ export interface QuoteRequestData {
               >
                 @if (isSubmitting) {
                   <span class="flex items-center">
-                    <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-on-primary" fill="none" viewBox="0 0 24 24">
+                    <svg class="animate-spin -ml-1 mr-2 size-4 text-on-primary" fill="none" viewBox="0 0 24 24">
                       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>

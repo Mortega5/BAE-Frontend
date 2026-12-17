@@ -11,7 +11,7 @@
           <span class="shrink-0">{{ selectedProcurementMode.labelKey | translate }}</span>
           <span class="truncate text-xs text-content-muted">{{ 'FORMS.PROCUREMENT_MODE._desc_' + selectedProcurementMode.id | translate }}</span>
         </span>
-        <svg class="w-5 h-5 text-content-muted shrink-0 transition-transform" [class.rotate-180]="showProcurementDropdown"
+        <svg class="size-5 text-content-muted shrink-0 transition-transform" [class.rotate-180]="showProcurementDropdown"
           xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
         </svg>
@@ -43,7 +43,7 @@
   @if (extBillingEnabledControl) {
     <div class="flex items-center gap-3">
       <input data-cy="extBillingToggle" id="extBilling" type="checkbox" [formControl]="extBillingEnabledControl"
-        class="w-4 h-4 text-primary-100 bg-surface-input border-line-input rounded-sm focus:ring-primary-100"/>
+        class="size-4 text-primary-100 bg-surface-input border-line-input rounded-sm focus:ring-primary-100"/>
       <label for="extBilling" class="text-sm font-bold text-content">{{ 'CREATE_OFFER._ext_billing' | translate }}</label>
     </div>
   }

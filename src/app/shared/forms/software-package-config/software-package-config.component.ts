@@ -27,8 +27,8 @@ export const buildSoftwareConfigForm = (): FormGroup => buildFormGroup(SOFTWARE_
             <button type="button" (click)="advancedConfigOpen = !advancedConfigOpen" data-cy="softwareAdvancedConfig"
               class="flex items-center justify-between w-full p-5 font-medium rtl:text-right text-content-muted gap-3"
               [attr.aria-expanded]="advancedConfigOpen" aria-controls="software-advanced-config-body">
-              <span class="text-primary-100 dark:text-primary-50">{{ 'CREATE_RES_SPEC._advanced_config' | translate }}</span>
-              <svg class="w-4 h-4 text-primary-100 dark:text-primary-50 transition-transform duration-500 ease-out"
+              <span class="text-accent">{{ 'CREATE_RES_SPEC._advanced_config' | translate }}</span>
+              <svg class="size-4 text-accent transition-transform duration-500 ease-out"
                 [style.transform]="advancedConfigOpen ? 'rotateX(180deg)' : 'rotateX(0deg)'" aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />

@@ -32,7 +32,7 @@
   min-height: 48px;
   padding: 12px 28px;
   border-radius: 6px;
-  background: rgb(var(--theme-primary-100));
+  background: var(--theme-primary-100);
   color: var(--theme-primary-text);
   font-weight: 600;
   font-size: 16px;
@@ -43,7 +43,7 @@
 }
 
 .providers-steps-cta__button:hover {
-  background: rgb(var(--theme-primary-50));
+  background: var(--theme-primary-50);
   color: var(--theme-primary-text);
 }
 
@@ -94,7 +94,7 @@
   right: -8px;
   bottom: -8px;
   font-size: 72px;
-  color: rgb(var(--theme-primary-100));
+  color: var(--theme-primary-100);
   opacity: 0.07;
 }
 
@@ -119,7 +119,7 @@
 }
 
 .gradient-number {
-  background: linear-gradient(180deg, var(--theme-primary-active) 0%, rgb(var(--theme-primary-50)) 100%);
+  background: linear-gradient(180deg, var(--theme-primary-active) 0%, var(--theme-primary-50) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -203,6 +203,6 @@
     height: 2px;
     align-self: center;
     flex: 0 0 auto;
-    background: linear-gradient(90deg, var(--theme-surface-muted) 0%, rgb(var(--theme-primary-50)) 50%, var(--theme-surface-muted) 100%);
+    background: linear-gradient(90deg, var(--theme-surface-muted) 0%, var(--theme-primary-50) 50%, var(--theme-surface-muted) 100%);
   }
 }

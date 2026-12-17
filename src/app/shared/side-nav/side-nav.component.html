@@ -5,7 +5,7 @@
     <button type="button" (click)="openMobileMenu()"
       [attr.aria-label]="mobileLabel ? (mobileLabel | translate) : 'Menu'"
       class="shrink-0 text-content shadow-sm bg-surface hover:bg-surface-muted focus:ring-4 focus:outline-hidden focus:ring-primary-100 font-medium rounded-lg text-sm p-2.5 inline-flex items-center justify-center shadow-lg">
-      <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
+      <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15" />
       </svg>
     </button>
@@ -33,7 +33,7 @@
       }
       <button type="button" (click)="closeMobileMenu()" [attr.aria-label]="'COMMON._close_menu' | translate"
         class="ml-auto shrink-0 text-content hover:bg-surface-muted focus:ring-4 focus:outline-hidden focus:ring-primary-100 font-medium rounded-lg text-sm p-2.5 inline-flex items-center justify-center">
-        <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+        <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
           <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1l12 12M13 1L1 13" />
         </svg>
       </button>
@@ -71,7 +71,7 @@
   <button type="button" (click)="toggleSection(section)" [attr.aria-expanded]="!isCollapsed(section)"
     class="flex items-center justify-between w-full text-xs uppercase font-semibold text-content-muted tracking-wider mb-3 px-4 cursor-pointer transition-colors hover:text-content hover:font-bold focus:outline-hidden">
     {{ section.label | translate }}
-    <app-icon name="chevron-down" class="w-3 h-3 transition-transform" [class.-rotate-90]="isCollapsed(section)" />
+    <app-icon name="chevron-down" class="size-3 transition-transform" [class.-rotate-90]="isCollapsed(section)" />
   </button>
   } @else if (section.label) {
   <p class="text-xs uppercase font-semibold text-content-muted tracking-wider mb-3 px-4">{{ section.label | translate }}</p>
@@ -107,11 +107,11 @@
 <ng-template #itemContent let-item="item" let-active="active">
   <span class="flex items-center gap-3">
     @if (resolvedIcon(item.icon)) {
-    <app-icon [name]="resolvedIcon(item.icon)!" class="w-5 h-5" />
+    <app-icon [name]="resolvedIcon(item.icon)!" class="size-5" />
     }
     {{ item.label | translate }}
   </span>
   @if (item.onClick) {
-  <app-icon name="external-link" class="w-3.5 h-3.5 opacity-60 shrink-0" />
+  <app-icon name="external-link" class="size-3.5 opacity-60 shrink-0" />
   }
 </ng-template>

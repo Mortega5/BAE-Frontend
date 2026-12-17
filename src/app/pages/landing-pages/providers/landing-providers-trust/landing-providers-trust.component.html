@@ -28,7 +28,7 @@
         @for (card of leftCards; track card.titleKey) {
         <article class="flex min-h-[221px] w-full flex-col items-start rounded-2xl bg-surface p-6 lg:w-[260px]"
           [class.justify-end]="card.alignEnd">
-          <div class="mb-6 flex h-10 w-10 items-center justify-center text-primary-100">
+          <div class="mb-6 flex size-10 items-center justify-center text-primary-100">
             <app-icon [name]="card.icon" class="text-[40px] leading-none" />
           </div>
 
@@ -49,7 +49,7 @@
       <div class="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:w-[260px] lg:flex-col lg:pt-12">
         @for (card of rightCards; track card.titleKey) {
         <article class="flex min-h-[221px] w-full flex-col items-start rounded-2xl bg-surface p-6 lg:w-[260px]">
-          <div class="mb-6 flex h-10 w-10 items-center justify-center text-primary-100">
+          <div class="mb-6 flex size-10 items-center justify-center text-primary-100">
             <app-icon [name]="card.icon" class="text-[40px] leading-none" />
           </div>
 

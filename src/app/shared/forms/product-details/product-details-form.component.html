@@ -57,7 +57,7 @@
           @for (opt of cat.icons; track opt.name) {
           <button type="button" (click)="selectModalIcon(opt.name)" [title]="opt.name"
             [ngClass]="itemModal.icon === opt.name ? 'border-primary-100 bg-secondary-50' : 'border-line bg-surface-input hover:border-line-input'"
-            class="flex items-center justify-center w-10 h-10 rounded-lg border text-content">
+            class="flex items-center justify-center size-10 rounded-lg border text-content">
             <app-icon [name]="opt.icon" />
           </button>
           }

@@ -88,7 +88,7 @@
             @for (contact of supportContacts; track contact.kind + contact.value + $index) {
             <div class="flex items-center gap-[16px]">
               <div
-                class="flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[8px] bg-surface">
+                class="flex size-[48px] shrink-0 items-center justify-center rounded-[8px] bg-surface">
                 @if (contact.kind === 'email') {
                 <app-icon name="mail" class="text-xl text-link" />
                 } @else if (contact.kind === 'website') {
@@ -142,7 +142,7 @@
 
       <div class="flex flex-col gap-[16px] py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-[40px]">
         <div class="relative flex items-center gap-[16px]">
-          <div class="flex h-[48px] w-[48px] items-center justify-center rounded-[4px] bg-surface-inset">
+          <div class="flex size-[48px] items-center justify-center rounded-[4px] bg-surface-inset">
             <app-icon name="layout-grid" class="text-3xl text-link" />
           </div>
           <button (click)="toggleCategoryDropdown($event)" class="flex min-w-0 items-center gap-[8px]">
@@ -210,7 +210,7 @@
                   <button (click)="toggleToolbarOption(f, option, $event)"
                     [ngClass]="isToolbarOptionSelected(f, option) ? 'bg-surface-selected' : 'hover:bg-surface-hover'"
                     class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] text-content">
-                    <div class="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border"
+                    <div class="flex size-4 shrink-0 items-center justify-center rounded-sm border"
                       [ngClass]="isToolbarOptionSelected(f, option) ? 'od-primary-border od-primary-bg od-primary-text' : 'border-line-input bg-surface-input'">
                       @if (isToolbarOptionSelected(f, option)) {
                       <app-icon name="check" class="text-[10px]" />
@@ -319,7 +319,7 @@
         <div
           [ngClass]="activeCategoryName ? 'grid grid-cols-1 sm:grid-cols-2 gap-[24px]' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[24px]'">
           @for (off of services; track off.id) {
-          <bae-off-card [productOff]="off" [cardId]="$index" [viewMode]="'grid'" class="w-full h-full"></bae-off-card>
+          <bae-off-card [productOff]="off" [cardId]="$index" [viewMode]="'grid'" class="size-full"></bae-off-card>
           }
         </div>
         @if (!loading_more) {

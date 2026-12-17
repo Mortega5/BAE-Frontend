@@ -60,11 +60,11 @@ body {
   /* app-icon box, as a multiple of the font size of its context. */
   --app-icon-size: 1.2em;
   /* app-attachment-upload drop zone border: idle and while a drag hovers it. */
-  --attachment-drop-border: rgb(var(--theme-primary-100));
-  --attachment-drop-border-active: rgb(var(--theme-primary-50));
+  --attachment-drop-border: var(--theme-primary-100);
+  --attachment-drop-border-active: var(--theme-primary-50);
   /* Markdown content (<markdown>): follows the active theme; a theme can override any of these. */
   --markdown-border: var(--card-border);
-  --markdown-code-bg: rgb(var(--theme-primary-100));
+  --markdown-code-bg: var(--theme-primary-100);
   --markdown-code-text: var(--theme-primary-text);
   --markdown-link: var(--button-link-text);
   --markdown-link-hover: var(--button-link-text-hover);
@@ -98,6 +98,10 @@ body {
   /* hints, meta lines, secondary icons */
   --theme-surface-muted: rgb(243 244 246);
   /* gray-100: chips, hovered rows, soft wells */
+  /* Accent text (links, icons, highlighted labels): brand colour, lighter in dark mode. */
+  --theme-accent: var(--theme-primary-100);
+  /* Headings and titles: deep brand tone in light mode, plain text colour in dark mode. */
+  --theme-heading: var(--theme-secondary-100);
   /* app-tabs: a muted track holding the tabs, and the raised pill that marks the active one */
   --tabs-track-bg: var(--theme-surface-muted);
   --tabs-active-bg: var(--card-bg);
@@ -105,7 +109,7 @@ body {
   --theme-skeleton: rgb(229 231 235);
   /* gray-200: loading placeholders, empty tracks */
   --theme-overlay: rgb(0 0 0 / 40%);
-  --theme-focus-ring: rgb(var(--theme-primary-100) / 50%);
+  --theme-focus-ring: color-mix(in srgb, var(--theme-primary-100) 50%, transparent);
   --theme-danger-text: rgb(220 38 38);
   --theme-danger-bg: rgb(254 242 242);
   --theme-danger-border: rgb(254 202 202);
@@ -115,14 +119,14 @@ body {
   --theme-warning-text: rgb(180 83 9);
   --theme-warning-bg: rgb(255 251 235);
   --theme-warning-border: rgb(253 230 138);
-  --theme-info-text: rgb(var(--theme-primary-100));
-  --theme-info-bg: color-mix(in srgb, rgb(var(--theme-primary-100)) 8%, transparent);
-  --theme-info-border: color-mix(in srgb, rgb(var(--theme-primary-100)) 25%, transparent);
+  --theme-info-text: var(--theme-primary-100);
+  --theme-info-bg: color-mix(in srgb, var(--theme-primary-100) 8%, transparent);
+  --theme-info-border: color-mix(in srgb, var(--theme-primary-100) 25%, transparent);
   /* Brand-derived shades, so every theme gets its own hover/pressed and dark-hero tones. */
-  --theme-primary-hover: color-mix(in srgb, rgb(var(--theme-primary-100)) 80%, black);
-  --theme-primary-active: color-mix(in srgb, rgb(var(--theme-primary-100)) 60%, black);
-  --theme-hero-deep: color-mix(in srgb, rgb(var(--theme-secondary-100)) 50%, black);
-  --theme-hero-mid: color-mix(in srgb, rgb(var(--theme-secondary-100)) 80%, black);
+  --theme-primary-hover: color-mix(in srgb, var(--theme-primary-100) 80%, black);
+  --theme-primary-active: color-mix(in srgb, var(--theme-primary-100) 60%, black);
+  --theme-hero-deep: color-mix(in srgb, var(--theme-secondary-100) 50%, black);
+  --theme-hero-mid: color-mix(in srgb, var(--theme-secondary-100) 80%, black);
   /* Offer page (product-details): body copy, secondary/meta text, emphasized text,
      the tinted icon chips and their hover, and placeholder/border tones. */
   --product-details-body-text: #526179;
@@ -146,36 +150,36 @@ body {
   --table-bg: #fff;
   --table-text: var(--theme-default-text);
   /* gray-500 */
-  --table-border-color: rgb(var(--theme-primary-100));
+  --table-border-color: var(--theme-primary-100);
   /* Deeper than --theme-primary-100 (used elsewhere for buttons/links) so the header
      reads as its own dark "band" per the Stitch redesign, while still following
      whichever theme is active instead of a fixed color. */
-  --table-header-bg: rgb(var(--theme-secondary-400));
+  --table-header-bg: var(--theme-secondary-400);
   --table-header-text: var(--theme-primary-text);
-  --table-header-hover-bg: rgb(var(--theme-primary-50) / 30%);
-  --table-row-border-color: rgb(var(--theme-primary-50) / 40%);
-  --table-row-hover-bg: rgb(var(--theme-secondary-50));
+  --table-header-hover-bg: color-mix(in srgb, var(--theme-primary-50) 30%, transparent);
+  --table-row-border-color: color-mix(in srgb, var(--theme-primary-50) 40%, transparent);
+  --table-row-hover-bg: var(--theme-secondary-50);
   /* The menu button of a row, on the row's own hover: stronger than the row so it is seen where the cursor is. */
   --table-cell-button-hover-bg: rgb(209 213 219);
   /* gray-300 */
-  --table-row-selected-bg: rgb(var(--theme-secondary-50));
+  --table-row-selected-bg: var(--theme-secondary-50);
   --table-empty-text: var(--theme-default-text);
   /* Solid filled action buttons — primary color by default, lightened on hover. */
-  --table-action-bg: rgb(var(--theme-primary-100));
+  --table-action-bg: var(--theme-primary-100);
   /* Display-only `icon` column (e.g. a product spec key feature's icon). */
-  --table-icon-color: rgb(var(--theme-primary-100));
+  --table-icon-color: var(--theme-primary-100);
   /* `link` column (e.g. a document URL). */
-  --table-link-color: rgb(var(--theme-primary-100));
-  --table-action-hover-bg: rgb(var(--theme-primary-50));
+  --table-link-color: var(--theme-primary-100);
+  --table-action-hover-bg: var(--theme-primary-50);
   --table-action-text: rgb(255 255 255);
   --table-action-text-hover: rgb(255 255 255);
-  --table-action-focus-ring: rgb(var(--theme-primary-50) / 50%);
-  --table-selection-accent: rgb(var(--theme-primary-100));
+  --table-action-focus-ring: color-mix(in srgb, var(--theme-primary-50) 50%, transparent);
+  --table-selection-accent: var(--theme-primary-100);
   --table-selection-bg: rgb(243 244 246);
   /* gray-100 */
   --table-selection-border: rgb(209 213 219);
   /* gray-300 */
-  --table-selection-ring: rgb(var(--theme-primary-50) / 50%);
+  --table-selection-ring: color-mix(in srgb, var(--theme-primary-50) 50%, transparent);
 
   /* bae-badge status-dot variant, "full color" pill style (Stitch redesign) — a
      translucent tint + matching border derived from each --status-badge-* dot
@@ -243,16 +247,16 @@ body {
   /* gray-900 */
 
   /* app-button theme tokens */
-  --button-primary-bg: rgb(var(--theme-primary-100));
-  --button-primary-bg-hover: rgb(var(--theme-primary-50));
+  --button-primary-bg: var(--theme-primary-100);
+  --button-primary-bg-hover: var(--theme-primary-50);
   --button-primary-text: var(--theme-primary-text);
-  --button-primary-ring: rgb(var(--theme-primary-50) / 30%);
+  --button-primary-ring: color-mix(in srgb, var(--theme-primary-50) 30%, transparent);
   --button-secondary-bg: transparent;
-  --button-secondary-bg-hover: rgb(var(--theme-primary-50) / 10%);
+  --button-secondary-bg-hover: color-mix(in srgb, var(--theme-primary-50) 10%, transparent);
   --button-secondary-text: rgb(17 24 39);
   /* gray-900 */
-  --button-secondary-border: rgb(var(--theme-primary-100));
-  --button-secondary-ring: rgb(var(--theme-primary-50) / 30%);
+  --button-secondary-border: var(--theme-primary-100);
+  --button-secondary-ring: color-mix(in srgb, var(--theme-primary-50) 30%, transparent);
   --button-danger-bg: rgb(220 38 38);
   /* red-600 */
   --button-danger-bg-hover: rgb(185 28 28);
@@ -260,8 +264,8 @@ body {
   --button-danger-text: #fff;
   --button-danger-ring: rgb(252 165 165 / 50%);
   /* red-300 */
-  --button-link-text: rgb(var(--theme-primary-100));
-  --button-link-text-hover: rgb(var(--theme-primary-50));
+  --button-link-text: var(--theme-primary-100);
+  --button-link-text-hover: var(--theme-primary-50);
   --button-ghost-text: rgb(156 163 175);
   /* gray-400 */
   --button-ghost-text-hover: rgb(17 24 39);
@@ -285,12 +289,12 @@ body {
      --card-bg with the theme's primary color instead of a flat gray, so it stays
      legible (and on-brand) across every theme without a hand-picked color per
      theme.scss. 6% mirrors Material's lowest elevation-overlay opacity. */
-  --card-inset-bg: color-mix(in srgb, var(--card-bg), rgb(var(--theme-primary-100)) 6%);
+  --card-inset-bg: color-mix(in srgb, var(--card-bg), var(--theme-primary-100) 6%);
   /* app-item-card theme tokens — border colors use primary-100 in light / primary-50
      in dark, the same pairing --card-hover-border and most button/link states use. */
-  --card-selected-bg: rgb(var(--theme-secondary-50));
-  --card-selected-border: rgb(var(--theme-primary-100));
-  --card-hover-border: rgb(var(--theme-primary-100));
+  --card-selected-bg: var(--theme-secondary-50);
+  --card-selected-border: var(--theme-primary-100);
+  --card-hover-border: var(--theme-primary-100);
 
   /* app-dock — bottom detail panel; surface follows the card, the shadow throws upward. */
   --dock-bg: var(--card-bg);
@@ -323,7 +327,7 @@ body {
   --offer-card-body-text: #0B1528;
   --offer-card-muted-text: #526179;
   --offer-card-label-text: #8896A8;
-  --offer-card-chip-bg: rgb(var(--theme-secondary-50));
+  --offer-card-chip-bg: var(--theme-secondary-50);
   /* gray-100 */
   /* "Free" price label. Same green as the success badge, but its own token so the
      price can be retuned without touching status badges. Not redefined in dark mode. */
@@ -355,15 +359,17 @@ body.theme-bae {
 .dark body {
   --theme-page-bg: #0b1117;
   --theme-default-text: rgb(255 255 255);
+  --theme-accent: var(--theme-primary-50);
+  --theme-heading: var(--theme-default-text);
   /* Overrides the theme's own --theme-secondary-300 (bae.theme.css / dome.theme.css)
      for every theme in dark mode — this is the "input" surface color (dark:bg-secondary-300),
      used across ~40 components (form inputs, drawers, cards...) app-wide, not just the
      table. Per the Stitch "Modern View Redesign" dark mockup, dark mode drops the
      per-theme branded green/blue tint here in favor of one flat neutral slate, while
      --theme-secondary-200 (borders, table header) stays untouched and still branded. */
-  --theme-secondary-300: 26 37 48;
+  --theme-secondary-300: rgb(26 37 48);
   /* #1a2530 */
-  --theme-input-bg: rgb(var(--theme-secondary-300));
+  --theme-input-bg: var(--theme-secondary-300);
   /* Its own standalone value (not aliased to --theme-secondary-200) so it can be
      retuned independently of the theme's branded border color — matches the
      Stitch dark mockup's neutral slate-700 border on inputs/selects. */
@@ -382,7 +388,7 @@ body.theme-bae {
   --theme-skeleton: rgb(55 65 81);
   /* gray-700 */
   --theme-overlay: rgb(0 0 0 / 60%);
-  --theme-focus-ring: rgb(var(--theme-primary-50) / 50%);
+  --theme-focus-ring: color-mix(in srgb, var(--theme-primary-50) 50%, transparent);
   --theme-danger-text: rgb(248 113 113);
   --theme-danger-bg: rgb(127 29 29 / 30%);
   --theme-danger-border: rgb(153 27 27 / 60%);
@@ -392,16 +398,16 @@ body.theme-bae {
   --theme-warning-text: rgb(252 211 77);
   --theme-warning-bg: rgb(120 53 15 / 30%);
   --theme-warning-border: rgb(146 64 14 / 60%);
-  --theme-info-text: rgb(var(--theme-primary-50));
-  --theme-info-bg: color-mix(in srgb, rgb(var(--theme-primary-50)) 12%, transparent);
-  --theme-info-border: color-mix(in srgb, rgb(var(--theme-primary-50)) 30%, transparent);
+  --theme-info-text: var(--theme-primary-50);
+  --theme-info-bg: color-mix(in srgb, var(--theme-primary-50) 12%, transparent);
+  --theme-info-border: color-mix(in srgb, var(--theme-primary-50) 30%, transparent);
   --product-details-body-text: rgb(156 163 175);
   --product-details-muted-text: rgb(156 163 175);
   --product-details-strong-text: rgb(209 213 219);
-  --product-details-chip-bg: rgb(var(--theme-secondary-300));
-  --product-details-chip-hover-bg: rgb(var(--theme-secondary-100));
-  --product-details-placeholder-bg: rgb(var(--theme-secondary-300));
-  --product-details-border: rgb(var(--theme-secondary-200));
+  --product-details-chip-bg: var(--theme-secondary-300);
+  --product-details-chip-hover-bg: var(--theme-secondary-100);
+  --product-details-placeholder-bg: var(--theme-secondary-300);
+  --product-details-border: var(--theme-secondary-200);
   /* Dark counterpart of the light default above — see the comment there. */
   --theme-header-v2-top-bg: var(--theme-page-bg);
   --theme-header-v2-glass-bg: rgba(7, 18, 40, 0.55);
@@ -413,7 +419,7 @@ body.theme-bae {
   /* slate-700/80 */
   --md-toolbar-icon: rgb(209 213 219);
   /* gray-300 */
-  --md-toolbar-icon-hover-bg: rgb(var(--theme-secondary-200));
+  --md-toolbar-icon-hover-bg: var(--theme-secondary-200);
   --md-toolbar-icon-hover: #ffffff;
   /* Matches --card-bg exactly (both now #131c24) rather than the input tone
      above — the table sits inside the card and reads as part of it, per Stitch. */
@@ -423,21 +429,21 @@ body.theme-bae {
   /* Matches the input border (slate-700) instead of the theme's branded
      secondary-200, so the table reads consistently with inputs/selects per Stitch. */
   --table-border-color: var(--theme-input-border);
-  --table-header-bg: rgb(var(--theme-secondary-200));
-  --table-header-hover-bg: rgb(var(--theme-secondary-300) / 60%);
+  --table-header-bg: var(--theme-secondary-200);
+  --table-header-hover-bg: color-mix(in srgb, var(--theme-secondary-300) 60%, transparent);
   --table-row-border-color: rgb(30 41 59 / 80%);
   /* slate-800/80 */
   --table-row-hover-bg: rgb(30 41 59 / 40%);
   --table-cell-button-hover-bg: rgb(55 65 81);
   /* gray-700 */
   /* slate-800/40 */
-  --table-row-selected-bg: rgb(var(--theme-primary-100) / 20%);
+  --table-row-selected-bg: color-mix(in srgb, var(--theme-primary-100) 20%, transparent);
   --table-empty-text: var(--theme-default-text);
-  --table-action-hover-bg: rgb(var(--theme-primary-50));
+  --table-action-hover-bg: var(--theme-primary-50);
   --table-action-text: rgb(255 255 255);
   --table-action-text-hover: rgb(255 255 255);
-  --table-icon-color: rgb(var(--theme-primary-50));
-  --table-link-color: rgb(var(--theme-primary-50));
+  --table-icon-color: var(--theme-primary-50);
+  --table-link-color: var(--theme-primary-50);
 
   --status-badge-success-bg: color-mix(in srgb, var(--status-badge-success) 22%, transparent);
   --status-badge-success-border: color-mix(in srgb, var(--status-badge-success) 45%, transparent);
@@ -452,38 +458,38 @@ body.theme-bae {
 
   /* Reuses the same flat input surface as --theme-secondary-300 above (both #1a2530
      in the Stitch mockup), instead of its own translucent slate. */
-  --badge-plain-bg: rgb(var(--theme-secondary-300));
+  --badge-plain-bg: var(--theme-secondary-300);
   --badge-plain-border: rgb(51 65 85 / 80%);
   /* slate-700/80 */
   --badge-plain-text: rgb(203 213 225);
   /* slate-300 */
 
-  --button-secondary-bg: rgb(var(--theme-secondary-300));
-  --button-secondary-bg-hover: rgb(var(--theme-secondary-200));
+  --button-secondary-bg: var(--theme-secondary-300);
+  --button-secondary-bg-hover: var(--theme-secondary-200);
   --button-secondary-text: #fff;
-  --button-secondary-border: rgb(var(--theme-secondary-200));
-  --button-secondary-ring: rgb(var(--theme-secondary-100) / 50%);
-  --button-link-text: rgb(var(--theme-primary-50));
-  --button-link-text-hover: rgb(var(--theme-primary-100));
+  --button-secondary-border: var(--theme-secondary-200);
+  --button-secondary-ring: color-mix(in srgb, var(--theme-secondary-100) 50%, transparent);
+  --button-link-text: var(--theme-primary-50);
+  --button-link-text-hover: var(--theme-primary-100);
   --button-ghost-text-hover: #fff;
   --button-ghost-bg-hover: rgb(75 85 99);
   /* gray-600 */
-  --button-ghost-ring: rgb(var(--theme-secondary-100) / 50%);
+  --button-ghost-ring: color-mix(in srgb, var(--theme-secondary-100) 50%, transparent);
   --button-neutral-text: rgb(209 213 219);
   /* gray-300 */
-  --button-neutral-border: rgb(var(--theme-secondary-200));
-  --button-neutral-bg-hover: rgb(var(--theme-secondary-300) / 50%);
-  --button-neutral-ring: rgb(var(--theme-secondary-100) / 50%);
+  --button-neutral-border: var(--theme-secondary-200);
+  --button-neutral-bg-hover: color-mix(in srgb, var(--theme-secondary-300) 50%, transparent);
+  --button-neutral-ring: color-mix(in srgb, var(--theme-secondary-100) 50%, transparent);
 
   --card-bg: #131c24;
   --card-border: rgb(30 41 59);
   /* slate-800 */
   /* Stronger tint than light mode's 6% — a subtle overlay reads as noise against
      a dark base, so this needs to be more saturated to stay perceivable. */
-  --card-inset-bg: color-mix(in srgb, var(--card-bg), rgb(var(--theme-primary-100)) 12%);
-  --card-selected-bg: rgb(var(--theme-primary-100) / 20%);
-  --card-selected-border: rgb(var(--theme-primary-50));
-  --card-hover-border: rgb(var(--theme-primary-50));
+  --card-inset-bg: color-mix(in srgb, var(--card-bg), var(--theme-primary-100) 12%);
+  --card-selected-bg: color-mix(in srgb, var(--theme-primary-100) 20%, transparent);
+  --card-selected-border: var(--theme-primary-50);
+  --card-hover-border: var(--theme-primary-50);
   --dock-shadow: 0 -8px 24px rgb(0 0 0 / 40%);
   --tooltip-bg: rgb(229 231 235);
   --tooltip-text: rgb(17 24 39);
@@ -495,8 +501,8 @@ body.theme-bae {
 
   /* bae-off-card dark-mode tones — matches the secondary-200/gray-300/gray-400/white
      pairing the card previously spelled out as individual dark: utility classes. */
-  --offer-card-border: rgb(var(--theme-secondary-200));
-  --offer-card-image-bg: rgb(var(--theme-secondary-200));
+  --offer-card-border: var(--theme-secondary-200);
+  --offer-card-image-bg: var(--theme-secondary-200);
   --offer-card-heading-text: #fff;
   --offer-card-body-text: rgb(209 213 219);
   /* gray-300 */
@@ -504,7 +510,7 @@ body.theme-bae {
   /* gray-400 */
   --offer-card-label-text: rgb(156 163 175);
   /* gray-400 */
-  --offer-card-chip-bg: rgb(var(--theme-secondary-200));
+  --offer-card-chip-bg: var(--theme-secondary-200);
 }
 
 /* Default styles for Markdown elements. This first rule is in @layer base so a utility on the tag (text-sm,

@@ -28,29 +28,29 @@ Each variable has a default on `body` (light) and, where it differs, an override
 
 | Variable | Affects | Light default | Dark default |
 |---|---|---|---|
-| `--button-primary-bg` | `primary` background | `rgb(var(--theme-primary-100))` | *(inherits)* |
-| `--button-primary-bg-hover` | `primary` hover background | `rgb(var(--theme-primary-50))` | *(inherits — see note below)* |
+| `--button-primary-bg` | `primary` background | `var(--theme-primary-100)` | *(inherits)* |
+| `--button-primary-bg-hover` | `primary` hover background | `var(--theme-primary-50)` | *(inherits — see note below)* |
 | `--button-primary-text` | `primary` text/icon color | `var(--theme-primary-text)` | *(inherits)* |
-| `--button-primary-ring` | `primary` focus ring color | `rgb(var(--theme-primary-50) / 30%)` | *(inherits)* |
-| `--button-secondary-bg` | `secondary` background | `transparent` | `rgb(var(--theme-secondary-300))` |
-| `--button-secondary-bg-hover` | `secondary` hover background | `rgb(var(--theme-primary-50) / 10%)` | `rgb(var(--theme-secondary-200))` |
+| `--button-primary-ring` | `primary` focus ring color | `color-mix(in srgb, var(--theme-primary-50) 30%, transparent)` | *(inherits)* |
+| `--button-secondary-bg` | `secondary` background | `transparent` | `var(--theme-secondary-300)` |
+| `--button-secondary-bg-hover` | `secondary` hover background | `color-mix(in srgb, var(--theme-primary-50) 10%, transparent)` | `var(--theme-secondary-200)` |
 | `--button-secondary-text` | `secondary` text color | `rgb(17 24 39)` (gray-900) | `#fff` |
-| `--button-secondary-border` | `secondary` border color | `rgb(var(--theme-primary-100))` | `rgb(var(--theme-secondary-200))` |
-| `--button-secondary-ring` | `secondary` focus ring color | `rgb(var(--theme-primary-50) / 30%)` | `rgb(var(--theme-secondary-100) / 50%)` |
+| `--button-secondary-border` | `secondary` border color | `var(--theme-primary-100)` | `var(--theme-secondary-200)` |
+| `--button-secondary-ring` | `secondary` focus ring color | `color-mix(in srgb, var(--theme-primary-50) 30%, transparent)` | `color-mix(in srgb, var(--theme-secondary-100) 50%, transparent)` |
 | `--button-danger-bg` | `danger` background | `rgb(220 38 38)` (red-600) | *(inherits)* |
 | `--button-danger-bg-hover` | `danger` hover background | `rgb(185 28 28)` (red-700) | *(inherits)* |
 | `--button-danger-text` | `danger` text color | `#fff` | *(inherits)* |
 | `--button-danger-ring` | `danger` focus ring color | `rgb(252 165 165 / 50%)` (red-300) | *(inherits)* |
-| `--button-link-text` | `link` text color | `rgb(var(--theme-primary-100))` | `rgb(var(--theme-primary-50))` |
-| `--button-link-text-hover` | `link` hover text color | `rgb(var(--theme-primary-50))` | `rgb(var(--theme-primary-100))` |
+| `--button-link-text` | `link` text color | `var(--theme-primary-100)` | `var(--theme-primary-50)` |
+| `--button-link-text-hover` | `link` hover text color | `var(--theme-primary-50)` | `var(--theme-primary-100)` |
 | `--button-ghost-text` | `ghost` text/icon color | `rgb(156 163 175)` (gray-400) | *(inherits)* |
 | `--button-ghost-text-hover` | `ghost` hover text/icon color | `rgb(17 24 39)` (gray-900) | `#fff` |
 | `--button-ghost-bg-hover` | `ghost` hover background | `rgb(229 231 235)` (gray-200) | `rgb(75 85 99)` (gray-600) |
-| `--button-ghost-ring` | `ghost` focus ring color | `rgb(156 163 175 / 50%)` | `rgb(var(--theme-secondary-100) / 50%)` |
+| `--button-ghost-ring` | `ghost` focus ring color | `rgb(156 163 175 / 50%)` | `color-mix(in srgb, var(--theme-secondary-100) 50%, transparent)` |
 | `--button-neutral-text` | `neutral` text/icon color | `rgb(55 65 81)` (gray-700) | `rgb(209 213 219)` (gray-300) |
-| `--button-neutral-border` | `neutral` border color | `rgb(209 213 219)` (gray-300) | `rgb(var(--theme-secondary-200))` |
-| `--button-neutral-bg-hover` | `neutral` hover background | `rgb(249 250 251)` (gray-50) | `rgb(var(--theme-secondary-300) / 50%)` |
-| `--button-neutral-ring` | `neutral` focus ring color | `rgb(209 213 219 / 50%)` | `rgb(var(--theme-secondary-100) / 50%)` |
+| `--button-neutral-border` | `neutral` border color | `rgb(209 213 219)` (gray-300) | `var(--theme-secondary-200)` |
+| `--button-neutral-bg-hover` | `neutral` hover background | `rgb(249 250 251)` (gray-50) | `color-mix(in srgb, var(--theme-secondary-300) 50%, transparent)` |
+| `--button-neutral-ring` | `neutral` focus ring color | `rgb(209 213 219 / 50%)` | `color-mix(in srgb, var(--theme-secondary-100) 50%, transparent)` |
 
 `neutral` vs `ghost` — both are gray and transparent at rest, but `neutral` always shows a border (a self-contained "card" look for a row-style clickable item, e.g. a download link with a leading and trailing icon), while `ghost` has no border and is meant for bare icon-only actions (a modal's "×", a row action) where the hover-only background is what signals interactivity. `neutral` has no color of its own to give via `outline` — it's already an outline.
 

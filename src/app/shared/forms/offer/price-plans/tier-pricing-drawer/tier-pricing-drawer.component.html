@@ -30,7 +30,7 @@
 
       <!-- Info message when no characteristic is selected -->
       @if (!selectedCharacteristic) {
-        <div class="p-4 my-2 text-sm text-primary-100 dark:text-primary-50 rounded-lg bg-info-soft">
+        <div class="p-4 my-2 text-sm text-accent rounded-lg bg-info-soft">
           <span class="font-medium">{{ 'CREATE_OFFER._tp_select_characteristic_info' | translate }}</span>
         </div>
       }
@@ -100,12 +100,12 @@
                         <div class="flex items-center space-x-2">
                           <!-- Status icon -->
                           @if (subRange.priceComponent) {
-                            <svg class="w-5 h-5 text-success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                            <svg class="size-5 text-success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                               <path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/>
                             </svg>
                           }
                           @if (!subRange.priceComponent) {
-                            <svg class="w-5 h-5 text-content-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                            <svg class="size-5 text-content-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                               <path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/>
                             </svg>
                           }
@@ -237,7 +237,7 @@
                               type="checkbox"
                               [(ngModel)]="showDiscount"
                               [ngModelOptions]="{ standalone: true }"
-                              class="w-4 h-4 text-primary-100 bg-surface-input border-line-input rounded-sm focus:ring-primary-100 cursor-pointer"
+                              class="size-4 text-primary-100 bg-surface-input border-line-input rounded-sm focus:ring-primary-100 cursor-pointer"
                               />
                             <span class="ml-2 text-xs font-semibold text-content">
                               {{ 'CREATE_OFFER._pc_include_discount' | translate }}

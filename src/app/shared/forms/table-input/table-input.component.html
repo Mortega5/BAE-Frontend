@@ -45,11 +45,11 @@
         @if (selectable) {
         <td class="px-4 py-3 w-[20px]">
           @if (multiple) {
-          <input type="checkbox" class="w-4 h-4 rounded-md transition-colors focus:ring-4 table-input-selection-control"
+          <input type="checkbox" class="size-4 rounded-md transition-colors focus:ring-4 table-input-selection-control"
             [class.cursor-not-allowed]="isReadonly || !isRowSelectable(item)" [checked]="isSelected(item)"
             [disabled]="isReadonly || !isRowSelectable(item)" (click)="$event.stopPropagation(); toggle(item)">
           } @else {
-          <input type="radio" class="w-4 h-4 rounded-md transition-colors focus:ring-4 table-input-selection-control"
+          <input type="radio" class="size-4 rounded-md transition-colors focus:ring-4 table-input-selection-control"
             [class.cursor-not-allowed]="isReadonly || !isRowSelectable(item)" [checked]="isSelected(item)"
             [disabled]="isReadonly || !isRowSelectable(item)" (click)="$event.stopPropagation(); toggle(item)">
           }
@@ -68,7 +68,7 @@
           <button type="button" [attr.data-cy]="col.dataCy"
             [attr.aria-label]="col.tooltip ? (col.tooltip | translate) : null"
             [ngClass]="col.buttonClass ?? 'table-input-action-bg'"
-            class="w-9 h-9 flex items-center justify-center focus:ring-4 focus:ring-focus focus:outline-hidden font-medium rounded-full me-2 table-input-action-text"
+            class="size-9 flex items-center justify-center focus:ring-4 focus:ring-focus focus:outline-hidden font-medium rounded-full me-2 table-input-action-text"
             (mouseenter)="showTooltip($event, col.tooltip)" (mouseleave)="hideTooltip()"
             (click)="onColumnAction(col, item, $event)">
             <app-icon [name]="col.icon" />
@@ -80,7 +80,7 @@
             <button type="button" [attr.data-cy]="action.dataCy"
               [attr.aria-label]="action.tooltip ? (action.tooltip | translate) : null"
               [ngClass]="action.buttonClass ?? 'table-input-action-bg'"
-              class="w-9 h-9 flex items-center justify-center focus:ring-4 focus:ring-focus focus:outline-hidden font-medium rounded-full me-2 table-input-action-text"
+              class="size-9 flex items-center justify-center focus:ring-4 focus:ring-focus focus:outline-hidden font-medium rounded-full me-2 table-input-action-text"
               (mouseenter)="showTooltip($event, action.tooltip)" (mouseleave)="hideTooltip()"
               (click)="onActionClick(action, item, $event)">
               <app-icon [name]="action.icon" />

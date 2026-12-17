@@ -2,10 +2,10 @@
   display: block;
 
   --landing-blue-900: var(--theme-hero-deep);
-  --landing-blue-700: rgb(var(--theme-secondary-400));
-  --landing-blue-600: rgb(var(--theme-primary-100));
-  --landing-blue-500: rgb(var(--theme-primary-100));
-  --landing-blue-100: rgb(var(--theme-secondary-50));
+  --landing-blue-700: var(--theme-secondary-400);
+  --landing-blue-600: var(--theme-primary-100);
+  --landing-blue-500: var(--theme-primary-100);
+  --landing-blue-100: var(--theme-secondary-50);
 
   --landing-gray-900: var(--theme-default-text);
   --landing-gray-700: var(--theme-text-secondary);
@@ -431,7 +431,7 @@
 .btn-primary:hover {
   background: var(--landing-blue-700);
   border-color: var(--landing-blue-700);
-  box-shadow: 0 4px 14px rgb(var(--theme-primary-100) / 0.25);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-primary-100) 25%, transparent);
 }
 
 .btn-outline {
@@ -443,7 +443,7 @@
 .btn-outline:hover {
   background: var(--landing-blue-100);
   color: var(--landing-blue-700);
-  box-shadow: 0 3px 10px rgb(var(--theme-primary-100) / 0.15);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--theme-primary-100) 15%, transparent);
 }
 
 .btn-outline-inverse {
