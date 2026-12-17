@@ -53,7 +53,7 @@
 
         <div class="flex items-start gap-3 p-4 rounded-lg border border-line">
           <input data-cy="prodSpecDspCompatible" type="checkbox" [formControl]="generalForm.controls.dspCompatible"
-            [attr.disabled]="true" class="mt-1 w-4 h-4 text-primary-100 rounded opacity-60 cursor-not-allowed" />
+            [attr.disabled]="true" class="mt-1 w-4 h-4 text-primary-100 rounded-sm opacity-60 cursor-not-allowed" />
           <span class="flex flex-col">
             <span class="text-sm font-semibold text-content">{{ 'CREATE_PROD_SPEC._dsp_compatible' |
               translate }}</span>
@@ -238,7 +238,7 @@
           emptyMessage="OFFERINGS._no_prod" />
         }
         <!--<div class="flex w-full justify-items-end justify-end ml-4">
-                        <button data-cy="btnNext" type="button" (click)="goToStep(currentStep + 1)" [disabled]="prodSpecsBundle.length<2 && bundleChecked" [ngClass]="(prodSpecsBundle.length<2 && bundleChecked) ? 'opacity-50' : 'hover:bg-primary-50'" class="flex text-white justify-end bg-primary-100 hover:bg-primary-50 focus:ring-4 focus:outline-none focus:ring-focus font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
+                        <button data-cy="btnNext" type="button" (click)="goToStep(currentStep + 1)" [disabled]="prodSpecsBundle.length<2 && bundleChecked" [ngClass]="(prodSpecsBundle.length<2 && bundleChecked) ? 'opacity-50' : 'hover:bg-primary-50'" class="flex text-white justify-end bg-primary-100 hover:bg-primary-50 focus:ring-4 focus:outline-hidden focus:ring-focus font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center">
                             {{ 'UPDATE_PROD_SPEC._next' | translate }}
                             <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
                             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>

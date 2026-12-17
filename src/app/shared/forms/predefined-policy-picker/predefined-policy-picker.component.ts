@@ -33,7 +33,7 @@ import { policiesFor, renewPolicyIds } from './predefined-policies';
         @if (canToggle) {
         <label searchSelectFooter class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm text-content-secondary">
           <input type="checkbox" data-cy="predefinedPolicyShowAll" [checked]="showAll" (change)="showAll = $any($event.target).checked"
-            class="h-4 w-4 rounded border-line-input bg-surface-muted checked:bg-primary-100 focus:ring-primary-100" />
+            class="h-4 w-4 rounded-sm border-line-input bg-surface-muted checked:bg-primary-100 focus:ring-primary-100" />
           <span>{{ 'FORMS.ODRL_POLICY._predefined_show_all' | translate }}</span>
           @if (!showAll) {
           <span class="text-content-muted">{{ 'FORMS.ODRL_POLICY._predefined_hidden' | translate: { count: hiddenCount } }}</span>

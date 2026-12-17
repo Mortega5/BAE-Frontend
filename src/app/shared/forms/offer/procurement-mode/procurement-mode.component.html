@@ -43,7 +43,7 @@
   @if (extBillingEnabledControl) {
     <div class="flex items-center gap-3">
       <input data-cy="extBillingToggle" id="extBilling" type="checkbox" [formControl]="extBillingEnabledControl"
-        class="w-4 h-4 text-primary-100 bg-surface-input border-line-input rounded focus:ring-primary-100"/>
+        class="w-4 h-4 text-primary-100 bg-surface-input border-line-input rounded-sm focus:ring-primary-100"/>
       <label for="extBilling" class="text-sm font-bold text-content">{{ 'CREATE_OFFER._ext_billing' | translate }}</label>
     </div>
   }

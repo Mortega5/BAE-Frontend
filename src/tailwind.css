@@ -3,9 +3,10 @@
    uses @apply points an `@reference` at it, so @apply sees the same tokens and variants.
 
    `source(none)` + `@source`: by default Tailwind 4 scans every non-ignored file from the project root
-   (docs, README, cypress...), which would turn words in prose into utilities. Only src/ holds templates. */
+   (docs, README, cypress...), which would turn words in prose into utilities. Only the templates and inline
+   templates under src/ (html, ts) hold classes, which is also what Tailwind 3 scanned. */
 @import "tailwindcss" source(none);
-@source "./";
+@source "./**/*.{html,ts}";
 
 /* The app puts `.dark` on <html> (ThemeService), the same contract as `darkMode: 'class'` in Tailwind 3. */
 @custom-variant dark (&:where(.dark, .dark *));

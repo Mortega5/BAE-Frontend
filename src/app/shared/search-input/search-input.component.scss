@@ -19,7 +19,7 @@
 }
 
 .app-search-input__field {
-  @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] leading-[24px] outline-none;
+  @apply min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] leading-[24px] outline-hidden;
   color: var(--theme-default-text);
 
   &:focus {
@@ -41,7 +41,7 @@
   }
 
   &:focus-visible {
-    @apply outline-none ring-2;
+    @apply outline-hidden ring-2;
     --tw-ring-color: var(--button-danger-ring);
   }
 }

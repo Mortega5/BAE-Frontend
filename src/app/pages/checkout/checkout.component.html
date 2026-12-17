@@ -1,5 +1,5 @@
 @if(loading_purchase){
-  <div class="absolute bg-surface dark:bg-opacity-60 bg-opacity-60 z-10 h-full w-full flex items-center justify-center">
+  <div class="absolute bg-surface z-10 h-full w-full flex items-center justify-center">
     <div class="flex items-center">
       <span class="text-3xl text-bold mr-4 text-primary-100">{{ 'SHOPPING_CART._loading_purchase' | translate }}</span>
       <svg class="animate-spin h-8 w-8 text-primary-100" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -13,7 +13,7 @@
   </div>
 }
 <div class="container mx-auto px-4 py-8 lg:py-10 lg:px-8 xl:py-14 xl:px-16 2xl:px-20">
-  <h1 class="mb-4 pb-2 mt-4 text-4xl font-extrabold leading-none tracking-tight text-content md:text-4xl lg:text-5xl w-full"><span class="underline underline-offset-3 decoration-8 decoration-primary-100 dark:decoration-primary-100">{{ 'SHOPPING_CART._checkout' | translate }}</span></h1>
+  <h1 class="mb-4 pb-2 mt-4 text-4xl font-extrabold leading-none tracking-tight text-content md:text-4xl lg:text-5xl w-full"><span class="underline decoration-8 decoration-primary-100 dark:decoration-primary-100">{{ 'SHOPPING_CART._checkout' | translate }}</span></h1>
   <div class="m-auto flex w-full flex-col items-center rtl:space-x-reverse lg:flex-row lg:items-start lg:space-x-8">
     
     <div class="w-full space-y-6 ">
@@ -60,7 +60,7 @@
             <p class="text-lg capitalize text-heading lg:text-xl text-content">{{ 'SHOPPING_CART._order_note' | translate }}</p></div>
         </div>
         <textarea id="large-input" name="orderNote" [(ngModel)]="orderNote"
-          class="flex w-full min-h-fit text-content dark:bg-secondary-300 dark:border-secondary-200 dark:focus:border-primary-100 items-center rounded px-4 py-3 text-sm text-heading transition duration-300 ease-in-out focus:outline-0 focus:ring-0 border border-border-base focus:border-accent"
+          class="flex w-full min-h-fit text-content dark:bg-secondary-300 dark:border-secondary-200 dark:focus:border-primary-100 items-center rounded-sm px-4 py-3 text-sm text-heading transition duration-300 ease-in-out focus:outline-0 focus:ring-0 border border-border-base focus:border-accent"
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           rows="4">
         </textarea>
@@ -146,7 +146,7 @@
         -->
         @if(!validBillAddr){
           <div class="flex items-center p-4 text-sm text-primary-50" role="alert">
-            <svg class="flex-shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="shrink-0 inline w-4 h-4 me-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z"/>
             </svg>
             <span class="sr-only">{{ 'FORMS.PRICE_PLANS._info' | translate }}</span>

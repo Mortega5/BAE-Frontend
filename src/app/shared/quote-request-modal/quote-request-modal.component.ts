@@ -90,7 +90,7 @@ export interface QuoteRequestData {
                     id="customerMessage"
                     formControlName="customerMessage"
                     rows="5"
-                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-primary-100 resize-vertical"
+                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus focus:border-primary-100 resize-vertical"
                     [class.border-danger]="isFieldInvalid('customerMessage')"
                     placeholder="Please describe your requirements or any specific questions about this product..."
                   ></textarea>
@@ -111,7 +111,7 @@ export interface QuoteRequestData {
                     id="requestDate"
                     type="date"
                     formControlName="requestDate"
-                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-primary-100"
+                    class="w-full px-3 py-2 border border-line-input bg-surface-input text-content rounded-md shadow-xs focus:outline-hidden focus:ring-2 focus:ring-focus focus:border-primary-100"
                     [class.border-danger]="isFieldInvalid('requestDate')"
                     [min]="minDate"
                   />
@@ -131,7 +131,7 @@ export interface QuoteRequestData {
             <div class="flex justify-end">
               <button
                 type="button"
-                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
+                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
                 (click)="onClose()"
               >
                 Close
@@ -144,7 +144,7 @@ export interface QuoteRequestData {
             <div class="flex justify-end space-x-3">
               <button
                 type="button"
-                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
+                class="px-4 py-2 text-sm font-medium text-content-secondary bg-surface-input border border-line-input rounded-md hover:bg-surface-muted dark:hover:bg-secondary-400 focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors"
                 (click)="onClose()"
               >
                 Cancel
@@ -153,7 +153,7 @@ export interface QuoteRequestData {
                 type="submit"
                 (click)="onSubmit()"
                 [disabled]="quoteForm.invalid || isSubmitting"
-                class="px-4 py-2 text-sm font-medium text-on-primary bg-primary-100 border border-primary-100 rounded-md hover:bg-primary-50 focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                class="px-4 py-2 text-sm font-medium text-on-primary bg-primary-100 border border-primary-100 rounded-md hover:bg-primary-50 focus:outline-hidden focus:ring-2 focus:ring-focus focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 @if (isSubmitting) {
                   <span class="flex items-center">

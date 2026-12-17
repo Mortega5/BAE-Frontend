@@ -2,7 +2,7 @@
     <!-- Clicks inside must not reach the document:click listener that closes this dialog -->
     <div id="cart-selection-modal" (click)="$event.stopPropagation()" role="presentation">
             <!-- Modal header -->
-            <div class="flex items-center justify-between rounded-t">
+            <div class="flex items-center justify-between rounded-t-sm">
               <app-button (click)="hideCartSelection()" type="button" variant="ghost" size="sm" prefixIcon="x" class="ms-auto">
                   <span class="sr-only">{{ 'CARD._close' | translate }}</span>
               </app-button>
@@ -49,7 +49,7 @@
                           <div class="flex items-center">
                             <input checked [id]="'price-radio-'+idx" (change)="onPriceChange(price)" type="radio" value="" name="price-radio" class="hidden peer w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus ">
                             <label [for]="'price-radio-'+idx" class="inline-flex items-center justify-center w-full p-5 peer-checked:border  rounded-lg cursor-pointer peer-checked:border-primary-100">
-                              <div class="max-w-sm bg-surface border border-line rounded-lg shadow w-full">
+                              <div class="max-w-sm bg-surface border border-line rounded-lg shadow-sm w-full">
                                 <div class="bg-success-soft rounded-t-lg w-full">
                                     <h5 class="flex justify-center mb-2 p-6 text-2xl font-bold tracking-tight text-content w-full">{{price.name}}</h5>
                                 </div>
@@ -69,7 +69,7 @@
                             <input checked [id]="'price-radio-'+idx" (change)="onPriceChange(price)" type="radio" value="" name="price-radio" class="hidden peer items-center w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus">
                             <label [for]="'price-radio-'+idx" class="inline-flex items-center justify-center w-full p-5 peer-checked:border  rounded-lg cursor-pointer peer-checked:border-primary-100">
 
-                              <div class="max-w-sm bg-surface border border-line rounded-lg shadow w-full">
+                              <div class="max-w-sm bg-surface border border-line rounded-lg shadow-sm w-full">
                                   <div class="bg-warning-soft rounded-t-lg w-full">
                                       <h5 [ngClass]="{
                                         'break-all': hasLongWord(price.name, 20),
@@ -90,7 +90,7 @@
                                 <input checked [id]="'price-radio-'+idx" (change)="onPriceChange(price)" type="radio" value="" name="price-radio" class="hidden peer items-center w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus">
                                 <label [for]="'price-radio-'+idx" class="inline-flex items-center justify-center w-full p-5 peer-checked:border  rounded-lg cursor-pointer peer-checked:border-primary-100">
     
-                                    <div class="mx-auto bg-surface border border-line rounded-lg shadow w-full p-4">
+                                    <div class="mx-auto bg-surface border border-line rounded-lg shadow-sm w-full p-4">
                                         <div class="flex justify-start mb-2">
                                             <h2 class="text-content text-3xl font-extrabold mb-2">{{price.name}}</h2>
                                         </div>
@@ -106,7 +106,7 @@
                             <input checked [id]="'price-radio-'+idx" (change)="onPriceChange(price)" type="radio" value="" name="price-radio" class="hidden peer w-4 h-4 text-info bg-surface-muted border-line-input focus:ring-focus">
                             <label [for]="'price-radio-'+idx" class="inline-flex items-center justify-center w-full p-5 peer-checked:border rounded-lg cursor-pointer peer-checked:border-primary-100">
 
-                            <div class="max-w-sm bg-surface border border-line rounded-lg shadow w-full justify-center">
+                            <div class="max-w-sm bg-surface border border-line rounded-lg shadow-sm w-full justify-center">
                                 <div class="bg-info-soft rounded-t-lg w-full">
                                     <h5 class="flex justify-center mb-2 p-6 text-2xl font-bold tracking-tight text-content">{{price.name}}</h5>
                                 </div>
@@ -124,7 +124,7 @@
                       </div>                    
                   } @else {
                     <div class="inline-flex items-center justify-center w-full">
-                        <div class="max-w-sm bg-surface border border-line  rounded-lg shadow w-full">
+                        <div class="max-w-sm bg-surface border border-line  rounded-lg shadow-sm w-full">
                             <div class="bg-info-soft rounded-t-lg w-full">
                                 <h5 class="flex justify-center mb-2 p-6 text-2xl font-bold tracking-tight text-content">{{ 'SHOPPING_CART._free' | translate }}</h5>
                             </div>
@@ -142,7 +142,7 @@
                   @if(check_char){                      
                       <h5 class="text-3xl font-semibold tracking-tight text-primary-100">{{ 'CARD._select_char' | translate }}:</h5>
                       @for(char of prodSpec?.productSpecCharacteristic; track char.id; let charidx = $index){
-                        <div class="min-h-19 pb-2">
+                        <div class="pb-2">
                           <h5 class="text-xl font-semibold tracking-tight text-primary-100">{{char.name}}:</h5>
                           @for (val of char?.productSpecCharacteristicValue; track val.value; let validx = $index) {
                             <div class="flex">
@@ -191,7 +191,7 @@
                       }
                       }
                       <div class="flex items-center mb-4">
-                          <input id="terms-checkbox" type="checkbox" (change)="selected_terms=!selected_terms" value="" class="w-4 h-4 text-info bg-surface-muted border-line-input rounded focus:ring-focus">
+                          <input id="terms-checkbox" type="checkbox" (change)="selected_terms=!selected_terms" value="" class="w-4 h-4 text-info bg-surface-muted border-line-input rounded-sm focus:ring-focus">
                           <label for="terms-checkbox" class="ms-2 text-sm font-medium text-content">{{ 'CARD._accept_terms' | translate }}</label>
                       </div>
                       <div class="flex justify-end">

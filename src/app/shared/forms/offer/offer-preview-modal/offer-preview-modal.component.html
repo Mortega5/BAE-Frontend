@@ -25,7 +25,7 @@
             <nav class="flex items-center gap-2 pt-4 pb-4 text-[16px] text-content-muted">
               <span>{{ 'OFFERINGS._marketplace' | translate }}</span>
               <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-              <div class="h-4 w-32 bg-skeleton animate-pulse rounded"></div>
+              <div class="h-4 w-32 bg-skeleton animate-pulse rounded-sm"></div>
             </nav>
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4">
               <div class="flex items-center gap-3">
@@ -35,13 +35,13 @@
                 <div class="h-8 w-52 bg-skeleton animate-pulse rounded-lg"></div>
               </div>
               <div class="relative w-full sm:min-w-[440px] sm:w-auto">
-                <div class="block w-full rounded-[12px] border border-line bg-surface py-3.5 pl-5 pr-14 text-[16px] shadow-sm h-[52px]"></div>
+                <div class="block w-full rounded-[12px] border border-line bg-surface py-3.5 pl-5 pr-14 text-[16px] shadow-xs h-[52px]"></div>
                 <div class="absolute top-0 end-0 h-full px-4 flex items-center">
                   <svg class="w-5 h-5 text-content-muted" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/></svg>
                 </div>
               </div>
             </div>
-            <div class="flex items-center justify-between rounded-2xl bg-surface border border-line shadow-sm p-3 flex-wrap gap-y-2">
+            <div class="flex items-center justify-between rounded-2xl bg-surface border border-line shadow-xs p-3 flex-wrap gap-y-2">
               <div class="flex items-center gap-2">
                 @for (chip of [
                   {label:'OFFERINGS._delivery_model', w: 120},
@@ -74,8 +74,8 @@
                     {w:130},{w:210},{w:80},{w:170},{w:220},{w:150},{w:190}
                   ]; track row.w) {
                   <div class="flex items-center gap-3 rounded-lg px-3 py-2.5">
-                    <div class="flex h-4 w-4 shrink-0 items-center justify-center rounded border border-line-input bg-surface"></div>
-                    <div class="h-[14px] bg-skeleton animate-pulse rounded" [style.width.px]="row.w"></div>
+                    <div class="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border border-line-input bg-surface"></div>
+                    <div class="h-[14px] bg-skeleton animate-pulse rounded-sm" [style.width.px]="row.w"></div>
                   </div>
                   }
                 </div>
@@ -84,9 +84,9 @@
                 <div class="mb-5 flex items-center justify-between">
                   <div class="flex items-center gap-4">
                     <span class="text-[16px] text-content-muted">
-                      <div class="h-4 w-16 bg-skeleton animate-pulse rounded inline-block"></div>
+                      <div class="h-4 w-16 bg-skeleton animate-pulse rounded-sm inline-block"></div>
                     </span>
-                    <div class="h-4 w-28 bg-skeleton animate-pulse rounded"></div>
+                    <div class="h-4 w-28 bg-skeleton animate-pulse rounded-sm"></div>
                   </div>
                   <div class="flex gap-2">
                     <div class="h-8 w-8 bg-skeleton animate-pulse rounded-lg"></div>
@@ -102,14 +102,14 @@
                     </div>
                     <div class="flex-1 flex flex-col px-4 pt-3 pb-4">
                       <div class="flex items-center gap-2 mb-2 text-[14px] text-content-muted">
-                        <div class="h-[18px] w-[18px] shrink-0 bg-skeleton animate-pulse rounded"></div>
-                        <div class="h-[14px] w-28 bg-skeleton animate-pulse rounded"></div>
+                        <div class="h-[18px] w-[18px] shrink-0 bg-skeleton animate-pulse rounded-sm"></div>
+                        <div class="h-[14px] w-28 bg-skeleton animate-pulse rounded-sm"></div>
                       </div>
-                      <div class="h-5 w-3/4 bg-skeleton animate-pulse rounded mb-2"></div>
+                      <div class="h-5 w-3/4 bg-skeleton animate-pulse rounded-sm mb-2"></div>
                       <div class="flex-1 flex flex-col gap-[8px]">
-                        <div class="h-6 w-full bg-skeleton animate-pulse rounded"></div>
-                        <div class="h-6 w-5/6 bg-skeleton animate-pulse rounded"></div>
-                        <div class="h-6 w-4/5 bg-skeleton animate-pulse rounded"></div>
+                        <div class="h-6 w-full bg-skeleton animate-pulse rounded-sm"></div>
+                        <div class="h-6 w-5/6 bg-skeleton animate-pulse rounded-sm"></div>
+                        <div class="h-6 w-4/5 bg-skeleton animate-pulse rounded-sm"></div>
                       </div>
                       <div class="flex justify-end mt-4">
                         <div class="h-10 w-10 rounded-full bg-skeleton animate-pulse"></div>

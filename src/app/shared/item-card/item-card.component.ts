@@ -17,4 +17,12 @@ export class ItemCardComponent {
   @Input() selected = false;
   @Input() clickable = false;
   @Input() shadow: 'none' | 'sm' | 'md' | 'lg' = 'none';
+
+  /** Written out in full so Tailwind finds each class in the source; a class built as 'shadow-' + size is never generated. */
+  protected readonly shadowClasses = {
+    none: 'shadow-none',
+    sm: 'shadow-xs',
+    md: 'shadow-md',
+    lg: 'shadow-lg',
+  } as const;
 }

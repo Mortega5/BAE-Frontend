@@ -1,4 +1,4 @@
-<div class="app-item-card" [class]="'shadow-' + shadow" [attr.data-selected]="selected || null"
+<div class="app-item-card" [class]="shadowClasses[shadow]" [attr.data-selected]="selected || null"
   [attr.data-clickable]="clickable || null">
   <ng-content></ng-content>
 </div>

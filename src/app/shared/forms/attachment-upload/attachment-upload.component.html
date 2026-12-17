@@ -52,7 +52,7 @@
           <app-icon name="file" class="text-3xl text-primary-100 dark:text-primary-50" />
           @if (fileExtension(att)) {
           <span
-            class="px-1.5 py-0.5 text-[10px] leading-none font-bold uppercase tracking-wide text-primary-100 dark:text-primary-50 bg-surface border border-primary-100/40 dark:border-primary-50/40 rounded">
+            class="px-1.5 py-0.5 text-[10px] leading-none font-bold uppercase tracking-wide text-primary-100 dark:text-primary-50 bg-surface border border-primary-100/40 dark:border-primary-50/40 rounded-sm">
             {{ fileExtension(att) }}
           </span>
           }
@@ -60,7 +60,7 @@
         }
         @if (!isReadonly) {
         <app-button type="button" (click)="$event.stopPropagation(); remove(att)" [attr.data-cy]="dataCy ? dataCy + 'Remove' : null"
-          variant="danger" size="xs" shape="pill" prefixIcon="x" class="z-10 absolute top-1 right-1 shadow" />
+          variant="danger" size="xs" shape="pill" prefixIcon="x" class="z-10 absolute top-1 right-1 shadow-sm" />
         }
       </div>
       <p class="mt-1 text-xs text-content-secondary text-center truncate" [title]="att.name">{{ att.name }}

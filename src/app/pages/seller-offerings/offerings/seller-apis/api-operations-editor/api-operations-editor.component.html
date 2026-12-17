@@ -11,7 +11,7 @@
           <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" />
         </svg>
         <span class="shrink-0 font-medium text-content" data-cy="apiOperationSummaryId">{{ summary(row).id || ('API_ACCESS._new_operation' | translate) }}</span>
-        <span class="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 text-xs uppercase text-content-secondary"
+        <span class="shrink-0 rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs uppercase text-content-secondary"
           data-cy="apiOperationSummaryAction">{{ 'API_ACCESS._action_' + summary(row).action | translate }}</span>
         <span class="min-w-0 truncate font-mono text-xs text-content-muted" data-cy="apiOperationSummaryPath" [title]="summary(row).path">{{ summary(row).path }}</span>
         @if (hasProblems(row)) {

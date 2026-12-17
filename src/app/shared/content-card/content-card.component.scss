@@ -23,7 +23,7 @@
   min-height: inherit;
 
   &[data-variant="panel"] {
-    @apply shadow-sm;
+    @apply shadow-xs;
   }
 
   &[data-variant="modal"] {
@@ -56,7 +56,7 @@
      accented app-card and a selected app-item-card read as the same "highlighted"
      state wherever they appear. */
   &[data-variant="accent"] {
-    @apply shadow-sm;
+    @apply shadow-xs;
     background-color: var(--card-selected-bg);
     border-color: var(--card-selected-border);
   }

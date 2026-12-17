@@ -127,7 +127,7 @@
                   <input type="checkbox" [checked]="!disabledCharacteristics.includes(ch.id)"
                     (change)="onToggleChange($event, ch.name)" class="sr-only peer">
                   <div
-                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
+                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-hidden peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
                   </div>
                 </label>
                 }
@@ -154,7 +154,7 @@
                   <input type="checkbox" [checked]="!disabledCharacteristics.includes(ch.id)"
                     (change)="onToggleChange($event, ch.name)" class="sr-only peer">
                   <div
-                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
+                    class="relative w-9 h-5 bg-skeleton border border-line-input peer-focus:outline-hidden peer-focus:ring-4 peer-focus:ring-focus rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:start-[1px] after:bg-white after:border-line-input after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-100 ">
                   </div>
                 </label>
                 }
@@ -185,7 +185,7 @@
               }" class="text-wrap break-words text-base text-primary-100 dark:text-content-muted">{{ metric.unitOfMeasure }}
           </h5>
           <input type="number" (input)="onMetricChange($event, metric)"
-            class="mt-1 block w-full rounded-md border-line-input shadow-sm focus:border-primary-100 focus:ring-focus sm:text-sm dark:bg-secondary-300 text-content"
+            class="mt-1 block w-full rounded-md border-line-input shadow-xs focus:border-primary-100 focus:ring-focus sm:text-sm dark:bg-secondary-300 text-content"
             placeholder="{{metric.value}}" />
         </div>
 

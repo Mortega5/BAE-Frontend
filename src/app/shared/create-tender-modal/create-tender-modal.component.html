@@ -150,7 +150,7 @@
               @for (option of complianceLevelOptions; track option.code) {
               <label class="tender-filter-option cursor-pointer">
                 <input type="checkbox" [checked]="isComplianceSelected(option.code)" (change)="toggleComplianceLevel(option.code, $event)"
-                  class="h-4 w-4 rounded border-line-input text-primary-100 focus:ring-primary-100" />
+                  class="h-4 w-4 rounded-sm border-line-input text-primary-100 focus:ring-primary-100" />
                 <span>{{ option.label }}</span>
               </label>
               }
@@ -172,7 +172,7 @@
               @for (option of addressableSectorOptions; track option.id) {
               <label class="tender-filter-option cursor-pointer">
                 <input type="checkbox" [checked]="isSectorSelected(option)" (change)="toggleAddressableSector(option, $event)"
-                  class="h-4 w-4 rounded border-line-input text-primary-100 focus:ring-primary-100" />
+                  class="h-4 w-4 rounded-sm border-line-input text-primary-100 focus:ring-primary-100" />
                 <span class="truncate">{{ option.name }}</span>
               </label>
               }
@@ -197,7 +197,7 @@
               @for (option of countryOptions; track option.code) {
               <label class="tender-filter-option cursor-pointer">
                 <input type="checkbox" [checked]="isCountrySelected(option.code)" (change)="toggleCountry(option.code, $event)"
-                  class="h-4 w-4 rounded border-line-input text-primary-100 focus:ring-primary-100" />
+                  class="h-4 w-4 rounded-sm border-line-input text-primary-100 focus:ring-primary-100" />
                 <span class="truncate">{{ option.label }}</span>
               </label>
               }
@@ -222,7 +222,7 @@
               @for (option of integrationFrameworkOptions; track option.id) {
               <label class="tender-filter-option cursor-pointer">
                 <input type="checkbox" [checked]="isFrameworkSelected(option)" (change)="toggleIntegrationFramework(option, $event)"
-                  class="h-4 w-4 rounded border-line-input text-primary-100 focus:ring-primary-100" />
+                  class="h-4 w-4 rounded-sm border-line-input text-primary-100 focus:ring-primary-100" />
                 <span class="truncate">{{ option.name }}</span>
               </label>
               }
@@ -253,7 +253,7 @@
           class="flex cursor-pointer items-center gap-3 border-b border-l-4 border-b-line px-4 py-3 transition-colors last:border-b-0"
           [ngClass]="candidate.selected ? 'border-l-primary-100 bg-surface-selected' : 'border-l-transparent hover:bg-surface-muted'">
           <input type="checkbox" [checked]="candidate.selected" (change)="toggleProviderSelection(candidate.provider.id!)"
-            class="h-4 w-4 rounded border-line-input text-primary-100 focus:ring-primary-100" />
+            class="h-4 w-4 rounded-sm border-line-input text-primary-100 focus:ring-primary-100" />
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-medium text-content">
               {{ candidate.provider.tradingName || ('TENDERS.CREATE._unnamed_provider' | translate) }}
