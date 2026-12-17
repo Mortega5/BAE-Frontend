@@ -1,14 +1,8 @@
-/* 1. IMPORTS DE LIBRERÍAS Y TEMAS: CSS exige los @import antes de cualquier otra regla; si van detrás, esbuild
-   no los resuelve y el navegador los ignora (se perderían los tokens del tema y los estilos del selector de emojis) */
-@import '@ctrl/ngx-emoji-mart/picker';
-@import 'app/themes/dome.theme.scss';
-@import 'app/themes/bae.theme.scss';
-@import 'app/shared/animations/animations.css';
+/* 1. LIBRERÍAS Y TEMAS: ya no se importan desde aquí sino que angular.json los carga como entradas de `styles`
+   (picker de emojis, dome.theme.scss, bae.theme.scss, animations.css), antes de este fichero. Tailwind 4 resuelve
+   por su cuenta cualquier `@import` de la hoja que procesa y no sabe leer `.scss` ni rutas como `app/themes/...`. */
 
-/* 2. DIRECTIVAS DE TAILWIND */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* 2. TAILWIND: su configuración y sus capas viven en tailwind.css, que angular.json carga antes que este fichero */
 
 /* 3. CAPAS PERSONALIZADAS Y ESTILOS GLOBALES AL FINAL */
 /* You can add global styles to this file, and also import other style files */
