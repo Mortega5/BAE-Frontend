@@ -43,7 +43,7 @@
     "jwt-decode": "^4.0.0",
     "katex": "^0.16.47",
     "libphonenumber-js": "^1.13.18",
-    "marked": "^17.0.6",
+    "marked": "^18.4.2",
     "marked-katex-extension": "^5.1.13",
     "ngx-markdown": "^22.1.1",
     "ngx-matomo-client": "^10.0.0",
