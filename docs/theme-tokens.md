@@ -54,7 +54,7 @@ Roles are meant to be applied without a `dark:` variant: the token already has a
 
 ## Role classes
 
-Token values are defined in `src/styles.css` (light under `body`, dark under `.dark body`). `tailwind.config.js` exposes them as Tailwind colors under `theme.extend.colors`.
+Token values are defined in `src/styles.css` (light under `body`, dark under `.dark body`). `src/tailwind.css` exposes them as Tailwind colors under `@theme inline` (`--color-<name>: var(--token)`). It has to be `inline`: the tokens are declared on `body` / `.dark body`, not on `:root`, so without it the utilities would read the variable where it does not exist and dark mode would never reach it.
 
 ### Text
 
@@ -116,7 +116,7 @@ Brand colors keep using `primary-*` and `secondary-*`, which are already theme-d
 
 ### Constraints
 
-- Role colors are complete colors, not RGB channels, so Tailwind opacity modifiers (`bg-surface/50`) do not apply to them.
+- Role colors are complete colors, not RGB channels. With Tailwind 4 opacity modifiers (`bg-surface/50`) work on them too (Tailwind mixes the color with `color-mix()`); with Tailwind 3 they were silently ignored, so check an old `/NN` on a role before relying on it.
 - A role works with any Tailwind property that takes a color: `border-content-secondary`, `bg-success`, `ring-offset-surface`…
 
 ## Shared pattern classes
@@ -159,9 +159,9 @@ Classes currently defined:
 ## Adding or changing a role
 
 1. Define the token in `src/styles.css`: the light value under `body` and the dark value under `.dark body`.
-2. Expose it in `tailwind.config.js` under `theme.extend.colors` if it is a generic role.
+2. Expose it in `src/tailwind.css` under `@theme inline` (`--color-<name>: var(--token);`) if it is a generic role.
 3. Add it to the matching table in this document.
-4. A theme may override any token in its own block (`src/app/themes/*.theme.scss`); do not hardcode theme-specific values in components.
+4. A theme may override any token in its own block (`src/app/themes/*.theme.css`); do not hardcode theme-specific values in components.
 
 Before introducing a new role, check that no existing one expresses the same meaning.
 
@@ -178,7 +178,7 @@ These remain as fixed colors because they are part of the component's design rat
 
 ## Themes
 
-A theme only changes token values (`src/app/themes/*.theme.scss`). Components and templates never contain theme-specific colors or classes: if a page needs a different look in DOME, the token changes in `dome.theme.css`, not the markup. DOME overrides the brand palette and its light-mode neutrals (`--theme-default-text`, `--theme-text-secondary`, `--form-hint-text`, `--theme-surface-muted`).
+A theme only changes token values (`src/app/themes/*.theme.css`). Components and templates never contain theme-specific colors or classes: if a page needs a different look in DOME, the token changes in `dome.theme.css`, not the markup. DOME overrides the brand palette and its light-mode neutrals (`--theme-default-text`, `--theme-text-secondary`, `--form-hint-text`, `--theme-surface-muted`).
 
 ## Known gaps
 
