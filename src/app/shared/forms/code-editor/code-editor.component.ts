@@ -11,7 +11,7 @@ import { Compartment, EditorState, Extension, Text } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { placeholder as placeholderExtension } from '@codemirror/view';
 import { basicSetup, EditorView } from 'codemirror';
-import * as yamlParser from 'js-yaml';
+import { loadYaml } from 'src/app/shared/yaml-utils';
 import { CodeLanguage, CodeTheme } from 'src/app/models/formFields/form-field.model';
 
 /** The JSON linter, except that an empty document is not an error: an empty field is the form's to ask for (`required`), not a broken JSON. */
@@ -25,7 +25,7 @@ function yamlParseLinter() {
     const doc = view.state.doc.toString();
     if (!doc.trim()) return [];
     try {
-      yamlParser.load(doc);
+      loadYaml(doc);
       return [];
     } catch (error: unknown) {
       const err = error as { mark?: { position?: number }; reason?: string; message?: string } | null;

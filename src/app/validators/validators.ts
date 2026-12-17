@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { environment } from 'src/environments/environment';
-import * as yaml from 'js-yaml';
+import { loadYaml } from 'src/app/shared/yaml-utils';
 import { parsePhoneNumber } from 'libphonenumber-js/max';
 
 export const pricePlanValidator: ValidatorFn = (form: AbstractControl): ValidationErrors | null => {
@@ -73,7 +73,7 @@ export function yamlValidator(control: AbstractControl): ValidationErrors | null
   const value = control.value;
   if (value == null) return null;
   const values = Array.isArray(value) ? value : [value];
-  return values.every(v => isValidSingleValue(v, yaml.load)) ? null : { invalidYaml: true };
+  return values.every(v => isValidSingleValue(v, loadYaml)) ? null : { invalidYaml: true };
 }
 
 /** Validates the combined dialable string `app-phone-number-input` produces (e.g. "+34612345678").
@@ -167,7 +167,7 @@ export const disjointValueChannelsValidator: ValidatorFn = (group: AbstractContr
     const text = Array.isArray(raw) ? raw[0] : raw;
     if (typeof text !== 'string' || !text.trim()) return null;
     try {
-      return yaml.load(text);
+      return loadYaml(text);
     } catch {
       return null; // shape errors belong to yamlValidator, not here
     }

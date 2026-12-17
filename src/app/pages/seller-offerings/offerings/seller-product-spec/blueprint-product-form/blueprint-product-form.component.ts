@@ -2,7 +2,7 @@ import { Component, ComponentRef, EventEmitter, Input, OnDestroy, OnInit, Output
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { TranslatePipe } from '@ngx-translate/core';
-import * as yaml from 'js-yaml';
+import { dumpYaml, loadYaml } from 'src/app/shared/yaml-utils';
 import { Subject } from 'rxjs';
 import { FormField } from 'src/app/models/formFields/form-field.model';
 import { PageRequest, PageResult } from 'src/app/models/pagination.model';
@@ -419,7 +419,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
 
   private toCharacteristics(value: string | null | undefined): StepCharacteristic[] | null {
     if (!value?.trim()) return null;
-    return [{ name: 'helmValuesOverride', valueType: 'object', value: yaml.load(value) as Record<string, unknown> }];
+    return [{ name: 'helmValuesOverride', valueType: 'object', value: loadYaml(value) as Record<string, unknown> }];
   }
 
   private toTemplate(value: string | null | undefined): OrchestrationStep['installedSoftwareTemplate'] {
@@ -430,7 +430,7 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
 
   private fromCharacteristics(characteristics: StepCharacteristic[] | null | undefined): string {
     const value = characteristics?.[0]?.value;
-    return value ? yaml.dump(value) : '';
+    return value ? dumpYaml(value) : '';
   }
 
   /**
