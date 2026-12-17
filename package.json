@@ -41,7 +41,7 @@
     "js-yaml": "^5.6.0",
     "json-p3": "^3.0.3",
     "jwt-decode": "^4.0.0",
-    "katex": "^0.16.47",
+    "katex": "^0.18.11",
     "libphonenumber-js": "^1.13.18",
     "marked": "^18.4.2",
     "marked-katex-extension": "^5.1.13",
