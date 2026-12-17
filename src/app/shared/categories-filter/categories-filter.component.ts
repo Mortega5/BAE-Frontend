@@ -86,7 +86,9 @@ export class CategoriesFilterComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   async ngOnInit() {
-    this.selected = this.localStorage.getObject('selected_categories') as Category[] || [];
+    // getObject returns {} (truthy, not iterable) when nothing is stored
+    const stored = this.localStorage.getObject('selected_categories');
+    this.selected = Array.isArray(stored) ? (stored as Category[]) : [];
     for (const entry of this.selected) {
       this.checkedCategories.push(entry.id)
     }

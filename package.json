@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:nowatch": "ng test --no-watch",
     "lint": "ng lint",
     "gen:types": "node scripts/gen-tmf-types.mjs",
     "e2e": "ng serve & npx cypress open --e2e",

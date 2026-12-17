@@ -29,6 +29,15 @@ describe('CategoriesFilterComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('starts with nothing selected when the storage has no saved categories, as it then returns {}', () => {
+        vi.mocked(TestBed.inject(LocalStorageService).getObject).mockReturnValue({});
+
+        // The assignment and the loop over it run before the first await of ngOnInit
+        void component.ngOnInit();
+
+        expect(component.selected).toEqual([]);
+    });
+
     it('keeps several accordion sections open at once and toggles each one', () => {
         expect(component.isExpanded(0)).toBe(false);
 
