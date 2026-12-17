@@ -3,11 +3,12 @@
   display: grid;
   gap: 0.75rem;
   grid-template-columns: minmax(0, 1fr);
+}
 
-  @media (min-width: 640px) {
-    &--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    &--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
+/* Written out in full: `&--2` (appending to the parent selector) is Sass, not CSS nesting. */
+@media (min-width: 640px) {
+  .option-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .option-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .option-card {

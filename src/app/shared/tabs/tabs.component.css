@@ -7,11 +7,6 @@
   opacity: 0;
   will-change: transform, width;
 
-  &--pill {
-    background: var(--tabs-active-bg);
-    box-shadow: var(--tabs-active-shadow);
-  }
-
   &.is-placed {
     opacity: 1;
     transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1), width 250ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -20,4 +15,10 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none !important;
   }
+}
+
+/* Written out in full: `&--pill` (appending to the parent selector) is Sass, not CSS nesting. */
+.tabs-indicator--pill {
+  background: var(--tabs-active-bg);
+  box-shadow: var(--tabs-active-shadow);
 }
