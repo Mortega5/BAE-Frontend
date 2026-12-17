@@ -1,4 +1,4 @@
-import { checkHeaderPreLogin } from "../support/constants"
+import { category_dft, checkHeaderPreLogin } from "../support/constants"
 
 // Offers without productSpecification/productOfferingPrice, so the page needs no extra requests
 // to render the cards (specs and prices are only fetched when an offer references them).
@@ -105,5 +105,44 @@ describe('/search', {
       cy.wait('@offerings').its('request.query.offset').should('eq', '6')
       cy.getBySel('baeCard').should('have.length', many.length)
       cy.getBySel('loadMore').should('not.exist')
+    })
+
+    it('should sort the offerings through the sort dropdown', () => {
+      cy.intercept({ method: 'GET', pathname: '/catalog/productOffering' }, {
+        statusCode: 200,
+        headers: { 'x-total-count': String(allOffers.length) },
+        body: allOffers,
+      }).as('offerings')
+
+      cy.visit('/search')
+      // Newest first by default
+      cy.wait('@offerings').its('request.query').should('include', { sort: '-lastUpdate' })
+
+      cy.getBySel('sortToggle').first().click()
+      cy.getBySel('sort-name_asc').first().click()
+      cy.wait('@offerings').its('request.query').should('include', { sort: 'name' })
+      cy.url().should('contain', 'name_asc')
+
+      cy.getBySel('sortToggle').first().click()
+      cy.getBySel('sort-name_desc').first().click()
+      cy.wait('@offerings').its('request.query').should('include', { sort: '-name' })
+    })
+
+    it('should filter the offerings by category', () => {
+      // The category list comes from the categories of the default catalog (mocked by checkHeaderPreLogin)
+      cy.intercept({ method: 'GET', pathname: '/catalog/productOffering' }, {
+        statusCode: 200,
+        headers: { 'x-total-count': String(allOffers.length) },
+        body: allOffers,
+      }).as('offerings')
+
+      cy.visit('/search')
+      cy.wait('@offerings')
+
+      cy.getBySel('searchCategoryFilter').find('input').click()
+      cy.getBySel('searchCategoryFilter').contains('li', category_dft.name).click()
+
+      cy.wait('@offerings').its('request.query').should('include', { 'category.id': category_dft.id })
+      cy.url().should('contain', category_dft.id)
     })
   })
