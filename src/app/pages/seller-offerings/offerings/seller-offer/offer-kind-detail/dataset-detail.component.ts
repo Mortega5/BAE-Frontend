@@ -27,7 +27,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
               <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._file_url' | translate }}</dt>
               <dd class="flex min-w-0 items-center gap-1.5">
                 <app-copy-button [value]="d.url"></app-copy-button>
-                <a [href]="d.url" target="_blank" rel="noopener noreferrer" class="truncate font-mono text-xs text-primary-100 hover:underline dark:text-primary-50" [attr.title]="d.url">{{ d.url }}</a>
+                <a [href]="d.url" target="_blank" rel="noopener noreferrer" class="truncate text-xs text-primary-100 hover:underline dark:text-primary-50" [attr.title]="d.url">{{ d.url }}</a>
               </dd>
             }
           } @else {
@@ -35,7 +35,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
             <dd class="flex min-w-0 items-center gap-1.5">
               @if (d.url) {
                 <app-copy-button [value]="d.url"></app-copy-button>
-                <span class="truncate font-mono text-xs text-content" [attr.title]="d.url">{{ d.url }}</span>
+                <span class="truncate text-xs text-content" [attr.title]="d.url">{{ d.url }}</span>
               } @else { - }
             </dd>
           }
@@ -49,7 +49,7 @@ import { datasetVisibility, datasetVisibilityBadgeVariant } from '../../seller-d
             <dt class="text-content-muted">{{ 'OFFER_KIND_DETAIL._checksum' | translate }}</dt>
             <dd class="flex min-w-0 items-center gap-1.5">
               <app-copy-button [value]="d.checksum"></app-copy-button>
-              <span class="truncate font-mono text-xs text-content-secondary" [attr.title]="d.checksum">{{ d.checksum }}</span>
+              <span class="truncate text-xs text-content-secondary" [attr.title]="d.checksum">{{ d.checksum }}</span>
             </dd>
           }
         </dl>

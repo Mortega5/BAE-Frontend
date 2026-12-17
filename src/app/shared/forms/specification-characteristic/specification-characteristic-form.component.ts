@@ -173,7 +173,7 @@ export class SpecificationCharacteristicFormComponent implements OnInit, OnChang
           if (JSON_VALUE_TYPES.includes(this.valueType)) {
             return [{
               header: 'CHAR_SPEC._value', getValue: (v: CharacteristicValueSpecification) => this.truncateValuePipe.transform(v.value),
-              cellClass: () => 'font-mono text-xs break-all',
+              cellClass: () => 'text-xs break-all',
             }];
           }
           return [];

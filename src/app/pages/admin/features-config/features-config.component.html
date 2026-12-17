@@ -25,7 +25,7 @@
           <div class="flex-1 min-w-0">
             <p class="font-semibold text-content">{{ getDefinition(flagControl.get('key')?.value ?? '')?.labelKey ?? '' | translate }}</p>
             <p class="text-sm text-content-muted">{{ getDefinition(flagControl.get('key')?.value ?? '')?.descriptionKey ?? '' | translate }}</p>
-            <p class="mt-1 font-mono text-xs text-content-muted">{{ flagControl.get('key')?.value }}</p>
+            <p class="mt-1 text-xs text-content-muted">{{ flagControl.get('key')?.value }}</p>
           </div>
 
           <label class="inline-flex items-center cursor-pointer shrink-0">

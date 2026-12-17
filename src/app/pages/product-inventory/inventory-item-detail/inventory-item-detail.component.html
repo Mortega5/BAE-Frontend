@@ -46,7 +46,7 @@
             <div>
               <dt class="text-content-muted">{{ 'PRODUCT_INVENTORY._inventory_id' | translate }}</dt>
               <dd class="mt-0.5 flex items-start gap-1">
-                <span class="min-w-0 break-all font-mono text-xs text-content" data-cy="inventoryItemId">{{ item.id }}</span>
+                <span class="min-w-0 break-all text-xs text-content" data-cy="inventoryItemId">{{ item.id }}</span>
                 <app-button type="button" variant="link" size="sm" prefixIcon="copy" class="shrink-0" dataCy="copyInventoryItemId"
                   [attr.aria-label]="'PRODUCT_INVENTORY._copy_id' | translate" [attr.title]="'PRODUCT_INVENTORY._copy_id' | translate"
                   (click)="copyId()" />

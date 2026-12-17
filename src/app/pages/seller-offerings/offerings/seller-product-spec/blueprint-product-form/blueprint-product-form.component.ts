@@ -140,10 +140,10 @@ export class BlueprintProductFormComponent implements OnInit, OnDestroy {
     return [
       { header: 'BLUEPRINT_PROD._step_product_spec', getValue: (s: OrchestrationStep) => this.findSpec(s.componentProductSpec)?.name ?? s.componentProductSpec },
       {
-        header: 'BLUEPRINT_PROD._step_id', cellClass: 'font-mono text-xs',
+        header: 'BLUEPRINT_PROD._step_id', cellClass: 'text-xs',
         getValue: (s: OrchestrationStep) => s.id,
       },
-      { header: 'BLUEPRINT_PROD._step_depends_on', cellClass: 'font-mono text-xs', getValue: (s: OrchestrationStep) => (s.dependsOn ?? []).map(d => d.id).join(', ') },
+      { header: 'BLUEPRINT_PROD._step_depends_on', cellClass: 'text-xs', getValue: (s: OrchestrationStep) => (s.dependsOn ?? []).map(d => d.id).join(', ') },
       {
         header: 'BLUEPRINT_PROD._actions', type: 'actions', width: 'w-48',
         actions: [

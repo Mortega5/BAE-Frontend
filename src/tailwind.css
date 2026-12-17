@@ -11,8 +11,9 @@
 /* The app puts `.dark` on <html> (ThemeService), the same contract as `darkMode: 'class'` in Tailwind 3. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Tailwind's default font families would make `font-mono` (33 uses in templates) monospace. With Tailwind 3 the
-   old config replaced the defaults, so `font-mono` generated nothing; keep that until those uses are reviewed. */
+/* Tailwind 3 replaced its default font families with the project's config, so `font-sans`/`font-serif`/`font-mono`
+   generated nothing here. This keeps it that way (and Preflight's font stacks unchanged). No font utility is used
+   in the app: the page font is set on `html` in styles.css. */
 @theme {
   --font-*: initial;
 }
@@ -22,9 +23,6 @@
    :root, where `--card-bg` does not exist, and dark mode could never reach it. With `inline` every utility
    reads the token variable at the element itself, which is what Tailwind 3 did. */
 @theme inline {
-  --font-display: var(--theme-font-display), "Blinker", "IBM Plex Mono", Menlo, monospace;
-  --font-body: var(--theme-font-body), "Blinker", "IBM Plex Mono", Menlo, monospace;
-
   /* Brand palette: channel triplets in the theme files, wrapped in rgb() here. Opacity modifiers (bg-primary-50/40)
      are done by Tailwind with color-mix(), so no <alpha-value> placeholder is needed. */
   --color-primary-50: rgb(var(--theme-primary-50));
